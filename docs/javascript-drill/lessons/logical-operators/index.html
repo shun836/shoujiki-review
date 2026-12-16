@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>&amp;&amp; と || が返す値 — true/false ではなく元の値。短絡評価と x === 1 || 2 の罠 | JavaScript入門ドリル</title>
+<meta name="description" content="JavaScript の論理演算子 &amp;&amp; と || は true / false ではなく、どちらか一方の元の値を返す。&amp;&amp; は最初の falsy か最後の値、|| は最初の truthy か最後の値。結果が決まると右側を実行しない短絡評価、&amp;&amp; が || より先に計算される優先順位、x === 1 || 2 の書き間違いを解説。">
+<link rel="canonical" href="https://shoujikireview.com/javascript-drill/lessons/logical-operators/">
+<meta property="og:title" content="&amp;&amp; と || が返す値 — true/false ではなく元の値。短絡評価と x === 1 || 2 の罠 | JavaScript入門ドリル">
+<meta property="og:description" content="JavaScript の論理演算子 &amp;&amp; と || は true / false ではなく、どちらか一方の元の値を返す。&amp;&amp; は最初の falsy か最後の値、|| は最初の truthy か最後の値。結果が決まると右側を実行しない短絡評価、&amp;&amp; が || より先に計算される優先順位、x === 1 || 2 の書き間違いを解説。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/javascript-drill/lessons/logical-operators/">
+<link rel="stylesheet" href="/javascript-drill/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "&& と || が返す値 — true/false ではなく元の値。短絡評価と x === 1 || 2 の罠", "description": "JavaScript の論理演算子 && と || は true / false ではなく、どちらか一方の元の値を返す。&& は最初の falsy か最後の値、|| は最初の truthy か最後の値。結果が決まると右側を実行しない短絡評価、&& が || より先に計算される優先順位、x === 1 || 2 の書き間違いを解説。", "url": "https://shoujikireview.com/javascript-drill/lessons/logical-operators/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "&& と ||", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "JavaScript"}, "isPartOf": {"@type": "Course", "name": "JavaScript入門ドリル", "url": "https://shoujikireview.com/javascript-drill/", "description": "console.log の出力を当てて覚える、採点つきの JavaScript 入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "&& と || ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "JavaScript"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、console には何と表示される？\nconsole.log(1 && 2 && 3);", "acceptedAnswer": {"@type": "Answer", "text": "3"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、console には何と表示される？\nconsole.log(0 || \"\" || \"x\");", "acceptedAnswer": {"@type": "Answer", "text": "x"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、console には何と表示される？\nconsole.log(null && undefined);", "acceptedAnswer": {"@type": "Answer", "text": "null"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、console には何と表示される？\nlet c = 0;\nfalse && c++;\ntrue || c++;\nconsole.log(c);", "acceptedAnswer": {"@type": "Answer", "text": "0"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "console の出力が下のとおりになるように、空欄 ___ に入るものを選んでください。\nconsole.log(0 ___ 5);\n目標の出力: 5", "acceptedAnswer": {"@type": "Answer", "text": "||"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "console の出力が「ok」になるのはどれ？\n目標の出力: ok", "acceptedAnswer": {"@type": "Answer", "text": "const a = [1];\nconsole.log(a.length && \"ok\");"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/javascript-drill/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/javascript-drill/lessons/"}, {"@type": "ListItem", "position": 3, "name": "&& と ||", "item": "https://shoujikireview.com/javascript-drill/lessons/logical-operators/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/javascript-drill/">JavaScript入門ドリル</a>
+    <nav><a href="/javascript-drill/lessons/">単元一覧</a><a href="/javascript-drill/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/javascript-drill/">トップ</a> › <a href="/javascript-drill/lessons/">単元一覧</a> › &amp;&amp; と ||</nav>
+<article class="lesson">
+<p class="unit">条件分岐とループ ・ 単元 31</p>
+<h1>&amp;&amp; と || が返す値 — true/false ではなく元の値。短絡評価と x === 1 || 2 の罠</h1>
+<p class="lead"><strong>結論: </strong><code>a &amp;&amp; b</code> は a が falsy なら a を、そうでなければ b を返します。<code>a || b</code> は a が truthy なら a を、そうでなければ b を返します。結果は true / false とは限りません。<strong></strong></p>
+<p class="problem">&quot;a&quot; &amp;&amp; &quot;b&quot; が true ではなく &quot;b&quot; になる、x === 1 || 2 が必ず通ってしまう、という &amp;&amp; と || の仕組みを出力で確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/javascript-drill/lessons/truthy-falsy/">truthy と falsy</a></p>
+<p>結果が左だけで決まるときは、右側は実行されません (短絡評価)。<code>user &amp;&amp; user.name</code> は user が null ならそこで止まるので、エラーになりません。</p><p><code>&amp;&amp;</code> は <code>||</code> より先に計算されます。迷ったら丸かっこで囲みます。</p><p>「x が 1 か 2」は <code>x === 1 || x === 2</code> と書きます。<code>x === 1 || 2</code> は「(x === 1) または 2」となり、2 は truthy なので常に通ります。</p>
+<h2>&amp;&amp; と || の結果</h2>
+<div class="tbl"><table><thead><tr><th>式</th><th>結果</th><th>理由</th></tr></thead><tbody><tr><td><code>&quot;a&quot; &amp;&amp; &quot;b&quot;</code></td><td><code>&quot;b&quot;</code></td><td>左が truthy なので右</td></tr><tr><td><code>0 &amp;&amp; &quot;b&quot;</code></td><td><code>0</code></td><td>左が falsy なので左</td></tr><tr><td><code>&quot;a&quot; || &quot;b&quot;</code></td><td><code>&quot;a&quot;</code></td><td>左が truthy なので左</td></tr><tr><td><code>0 || null</code></td><td><code>null</code></td><td>左が falsy なので右</td></tr><tr><td><code>!0</code>・<code>!&quot;x&quot;</code></td><td><code>true</code>・<code>false</code></td><td>! は true / false を返す</td></tr></tbody></table></div>
+<h2>例と console の出力</h2>
+<p class="ver">このページのコード (例・よくない例と直した例・ドリル) は、すべて Microsoft Edge 158 (ヘッドレス) で、ブラウザの普通の &lt;script&gt; (strict モードでない) として実行し、console に出た内容がページの出力・ドリルの正解と一致することを確かめています。赤い行は捕まえられなかったエラーです (Edge の表示に合わせて Uncaught をつけています)。エラーの文言はブラウザによって少し違う場合があります。</p>
+<section class="ex"><h3>例1: &amp;&amp; と || が返す値</h3><div class="codebox"><div class="fname">JavaScript</div><pre class="code"><code><span class="l">console.log(&quot;a&quot; &amp;&amp; &quot;b&quot;);</span><span class="l">console.log(0 &amp;&amp; &quot;b&quot;);</span><span class="l">console.log(&quot;a&quot; || &quot;b&quot;);</span><span class="l">console.log(0 || null);</span></code></pre></div><div class="outbox"><div class="fname">console の出力 (Microsoft Edge 158 で実行)</div><pre class="out">b
+0
+a
+null</pre></div></section><section class="ex"><h3>例2: 右側が実行されない (短絡評価)</h3><div class="codebox"><div class="fname">JavaScript</div><pre class="code"><code><span class="l">function hi() {</span><span class="l">  console.log(&quot;hi が呼ばれた&quot;);</span><span class="l">  return true;</span><span class="l">}</span><span class="l">console.log(false &amp;&amp; hi());</span><span class="l">console.log(true || hi());</span><span class="l">console.log(true &amp;&amp; hi());</span></code></pre></div><div class="outbox"><div class="fname">console の出力 (Microsoft Edge 158 で実行)</div><pre class="out">false
+true
+hi が呼ばれた
+true</pre></div></section><section class="ex"><h3>例3: null かもしれない値を守る</h3><div class="codebox"><div class="fname">JavaScript</div><pre class="code"><code><span class="l">const user = { name: &quot;A&quot; };</span><span class="l">const nobody = null;</span><span class="l">console.log(user &amp;&amp; user.name);</span><span class="l">console.log(nobody &amp;&amp; nobody.name);</span></code></pre></div><div class="outbox"><div class="fname">console の出力 (Microsoft Edge 158 で実行)</div><pre class="out">A
+null</pre></div></section><section class="ex"><h3>例4: 計算の順番</h3><div class="codebox"><div class="fname">JavaScript</div><pre class="code"><code><span class="l">console.log(true || false &amp;&amp; false);</span><span class="l">console.log((true || false) &amp;&amp; false);</span><span class="l">console.log(!0, !&quot;x&quot;);</span></code></pre></div><div class="outbox"><div class="fname">console の出力 (Microsoft Edge 158 で実行)</div><pre class="out">true
+false
+true false</pre></div><p class="note">1行目は false &amp;&amp; false が先に計算されて true || false = true です。</p></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>x === 1 || 2 と書く</h3><div class="bad"><p class="tag ng">よくない例</p><div class="codebox"><div class="fname">JavaScript</div><pre class="code"><code><span class="l">const x = 5;</span><span class="l">if (x === 1 || 2) {</span><span class="l">  console.log(&quot;1 か 2&quot;);</span><span class="l">} else {</span><span class="l">  console.log(&quot;それ以外&quot;);</span><span class="l">}</span></code></pre></div><div class="outbox"><div class="fname">console の出力 (Microsoft Edge 158 で実行)</div><pre class="out">1 か 2</pre></div></div><p class="why"><strong>理由:</strong> (x === 1) || 2 と解釈され、x === 1 が false でも 2 (truthy) が返るので必ず通ります。</p><div class="good"><p class="tag ok">直した例</p><div class="codebox"><div class="fname">JavaScript</div><pre class="code"><code><span class="l">const x = 5;</span><span class="l">if (x === 1 || x === 2) {</span><span class="l">  console.log(&quot;1 か 2&quot;);</span><span class="l">} else {</span><span class="l">  console.log(&quot;それ以外&quot;);</span><span class="l">}</span></code></pre></div><div class="outbox"><div class="fname">console の出力 (Microsoft Edge 158 で実行)</div><pre class="out">それ以外</pre></div></div></section>
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。「エラー (TypeError)」はその種類のエラーで止まることを表します。間違えた問題は <a href="/javascript-drill/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "logical-operators", "title": "&& と ||", "drills": [{"id": "logical-operators-1", "type": "output", "q": "このコードを実行すると、console には何と表示される？", "choices": ["3", "1", "true", "6"], "answer": "3", "explain": "すべて truthy なので最後の値 3 が返ります。", "code": "console.log(1 && 2 && 3);"}, {"id": "logical-operators-2", "type": "output", "q": "このコードを実行すると、console には何と表示される？", "choices": ["x", "0", "", "true"], "answer": "x", "explain": "0 も \"\" も falsy なので、最初の truthy の \"x\" です。", "code": "console.log(0 || \"\" || \"x\");"}, {"id": "logical-operators-3", "type": "output", "q": "このコードを実行すると、console には何と表示される？", "choices": ["null", "undefined", "false", "true"], "answer": "null", "explain": "左の null が falsy なので、そこで止まって null を返します。", "code": "console.log(null && undefined);"}, {"id": "logical-operators-4", "type": "output", "q": "このコードを実行すると、console には何と表示される？", "choices": ["0", "1", "2", "NaN"], "answer": "0", "explain": "どちらも左だけで結果が決まるので c++ は実行されず、0 のままです。", "code": "let c = 0;\nfalse && c++;\ntrue || c++;\nconsole.log(c);"}, {"id": "logical-operators-5", "type": "blank", "q": "console の出力が下のとおりになるように、空欄 ___ に入るものを選んでください。", "choices": ["||", "&&", "??", "*"], "answer": "||", "explain": "0 は falsy なので || は右の 5。&& は 0、?? は 0 が null でないので 0、* は 0 です。", "code": "console.log(0 ___ 5);", "expect": "5"}, {"id": "logical-operators-6", "type": "which", "q": "console の出力が「ok」になるのはどれ？", "choices": ["const a = [];\nconsole.log(a.length && \"ok\");", "const a = [1];\nconsole.log(a.length && \"ok\");", "const a = [1];\nconsole.log(a.length || \"ok\");", "const a = [];\nconsole.log(a && \"ok\" && a.length);"], "answer": "const a = [1];\nconsole.log(a.length && \"ok\");", "explain": "a.length が 1 (truthy) なので && は右の \"ok\"。空の配列の length 0 では 0、|| では 1、最後は a.length の 0 です。", "expect": "ok"}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScript の入門書を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/javascript-drill/lessons/truthy-falsy/">truthy と falsy の一覧 — if で false 扱いになる値は8つだけ</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/html-css-drill/">HTML・CSS入門ドリル</a> — JavaScript で動かす前の、ページの見た目を作る練習。</li><li><a href="/seiki-hyogen/">正規表現ドリル</a> — match や replace で使う正規表現を、マッチを当てて覚える。</li><li><a href="/python-basic/">Python 入門ドリル</a> — 同じ「出力を当てる」形式で Python の基本を。</li><li><a href="/sql-nyumon/">SQL入門ドリル</a> — データベースから取り出す SQL を、結果を当てて覚える。</li></ul>
+<nav class="pager"><a class="prev" href="/javascript-drill/lessons/loops/">← for と while</a><a class="next" href="/javascript-drill/lessons/function-basics/">関数の基本 →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/javascript-drill/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/javascript-drill/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JavaScript の正規表現の基本 — test・match・replace と g フラグの落とし穴 | JavaScript入門ドリル</title>
+<meta name="description" content="JavaScript で正規表現を使う基本。/パターン/.test(文字列) で形をチェック、match で取り出す (g の有無で結果が違う、なければ null)、replace の $1 でグループを使う、matchAll、i フラグ。g をつけた正規表現で test をくり返すと結果が変わる罠と、. のエスケープ忘れを出力で解説。">
+<link rel="canonical" href="https://shoujikireview.com/javascript-drill/lessons/regex/">
+<meta property="og:title" content="JavaScript の正規表現の基本 — test・match・replace と g フラグの落とし穴 | JavaScript入門ドリル">
+<meta property="og:description" content="JavaScript で正規表現を使う基本。/パターン/.test(文字列) で形をチェック、match で取り出す (g の有無で結果が違う、なければ null)、replace の $1 でグループを使う、matchAll、i フラグ。g をつけた正規表現で test をくり返すと結果が変わる罠と、. のエスケープ忘れを出力で解説。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/javascript-drill/lessons/regex/">
+<link rel="stylesheet" href="/javascript-drill/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "JavaScript の正規表現の基本 — test・match・replace と g フラグの落とし穴", "description": "JavaScript で正規表現を使う基本。/パターン/.test(文字列) で形をチェック、match で取り出す (g の有無で結果が違う、なければ null)、replace の $1 でグループを使う、matchAll、i フラグ。g をつけた正規表現で test をくり返すと結果が変わる罠と、. のエスケープ忘れを出力で解説。", "url": "https://shoujikireview.com/javascript-drill/lessons/regex/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "正規表現の基本", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "JavaScript"}, "isPartOf": {"@type": "Course", "name": "JavaScript入門ドリル", "url": "https://shoujikireview.com/javascript-drill/", "description": "console.log の出力を当てて覚える、採点つきの JavaScript 入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "正規表現の基本 ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "JavaScript"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、console には何と表示される？\nconsole.log(\"a-b_c\".replace(/[-_]/g, \"\"));", "acceptedAnswer": {"@type": "Answer", "text": "abc"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、console には何と表示される？\nconsole.log(/^\\d+$/.test(\"12a\"));", "acceptedAnswer": {"@type": "Answer", "text": "false"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、console には何と表示される？\nconsole.log(\"aaa\".match(/a/g).length, \"aaa\".match(/a/).length);", "acceptedAnswer": {"@type": "Answer", "text": "3 1"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、console には何と表示される？\nconsole.log(\"x\".match(/y/));", "acceptedAnswer": {"@type": "Answer", "text": "null"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "console の出力が下のとおりになるように、空欄 ___ に入るものを選んでください。\nconsole.log(\"Cat cat CAT\".replace(/cat/___, \"犬\"));\n目標の出力: 犬 犬 犬", "acceptedAnswer": {"@type": "Answer", "text": "gi"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、console には何と表示される？\nconst m = \"taro@example.com\".match(/^(.+)@(.+)$/);\nconsole.log(m[2]);", "acceptedAnswer": {"@type": "Answer", "text": "example.com"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/javascript-drill/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/javascript-drill/lessons/"}, {"@type": "ListItem", "position": 3, "name": "正規表現の基本", "item": "https://shoujikireview.com/javascript-drill/lessons/regex/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/javascript-drill/">JavaScript入門ドリル</a>
+    <nav><a href="/javascript-drill/lessons/">単元一覧</a><a href="/javascript-drill/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/javascript-drill/">トップ</a> › <a href="/javascript-drill/lessons/">単元一覧</a> › 正規表現の基本</nav>
+<article class="lesson">
+<p class="unit">JSON・日付・正規表現 ・ 単元 47</p>
+<h1>JavaScript の正規表現の基本 — test・match・replace と g フラグの落とし穴</h1>
+<p class="lead"><strong>結論: 文字列が形に合うかは </strong><code>/パターン/.test(文字列)</code>、合う部分を取り出すのは <code>文字列.match(/パターン/)</code>、置き換えは <code>文字列.replace(/パターン/g, 置き換え)</code> です。<strong></strong></p>
+<p class="problem">郵便番号や電話番号の形をチェックしたい、全部置き換えたい、/a/g.test() を2回呼んだら結果が変わった、という場面を出力で確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/javascript-drill/lessons/string-transform/">置換と分割</a></p>
+<p><code>match</code> は g なしなら最初の1つ (グループつきの配列)、g ありなら合う部分すべての配列を返し、1つもなければ <code>null</code> を返します。null の <code>length</code> を読むとエラーになるので注意します。</p><p><code>^</code> と <code>$</code> で文字列の先頭と末尾を指定しないと、「途中に含まれていれば合う」になります。形のチェックでは両方をつけます。</p><p>g フラグつきの正規表現は、前回どこまで調べたか (lastIndex) を覚えています。同じ正規表現で test を続けて呼ぶと、結果が交互に変わることがあります。チェックだけなら g はつけません。</p><p>正規表現の書き方そのもの (\d や [ ] や量指定子) は、このページでは基本だけを扱います。パターンを詳しく練習するなら、関連サイトの正規表現ドリルが向いています。</p>
+<h2>よく使う書き方</h2>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>意味</th></tr></thead><tbody><tr><td><code>\d</code></td><td>数字1文字</td></tr><tr><td><code>\d{3}</code></td><td>数字3文字</td></tr><tr><td><code>\d+</code></td><td>数字1文字以上</td></tr><tr><td><code>^</code>・<code>$</code></td><td>先頭・末尾</td></tr><tr><td><code>\.</code></td><td>ピリオドそのもの (<code>.</code> だけだと任意の1文字)</td></tr><tr><td><code>(…)</code> と <code>$1</code></td><td>グループと、置き換えでの参照</td></tr><tr><td>フラグ <code>g</code>・<code>i</code></td><td>すべて・大文字小文字を区別しない</td></tr></tbody></table></div>
+<h2>例と console の出力</h2>
+<p class="ver">このページのコード (例・よくない例と直した例・ドリル) は、すべて Microsoft Edge 158 (ヘッドレス) で、ブラウザの普通の &lt;script&gt; (strict モードでない) として実行し、console に出た内容がページの出力・ドリルの正解と一致することを確かめています。赤い行は捕まえられなかったエラーです (Edge の表示に合わせて Uncaught をつけています)。エラーの文言はブラウザによって少し違う場合があります。</p>
+<section class="ex"><h3>例1: 形のチェック</h3><div class="codebox"><div class="fname">JavaScript</div><pre class="code"><code><span class="l">const zip = /^\d{3}-\d{4}$/;</span><span class="l">console.log(zip.test(&quot;123-4567&quot;));</span><span class="l">console.log(zip.test(&quot;1234567&quot;));</span><span class="l">console.log(zip.test(&quot;123-45678&quot;));</span></code></pre></div><div class="outbox"><div class="fname">console の出力 (Microsoft Edge 158 で実行)</div><pre class="out">true
+false
+false</pre></div></section><section class="ex"><h3>例2: match と g</h3><div class="codebox"><div class="fname">JavaScript</div><pre class="code"><code><span class="l">const s = &quot;電話 03-1234-5678 / 090-1111-2222&quot;;</span><span class="l">console.log(s.match(/\d+/)[0]);</span><span class="l">console.log(s.match(/\d+/g).length);</span><span class="l">console.log(s.match(/\d+/g).join(&quot;,&quot;));</span></code></pre></div><div class="outbox"><div class="fname">console の出力 (Microsoft Edge 158 で実行)</div><pre class="out">03
+6
+03,1234,5678,090,1111,2222</pre></div></section><section class="ex"><h3>例3: グループで並べ替える</h3><div class="codebox"><div class="fname">JavaScript</div><pre class="code"><code><span class="l">const date = &quot;2024-12-17&quot;;</span><span class="l">console.log(date.replace(/(\d+)-(\d+)-(\d+)/, &quot;$1年$2月$3日&quot;));</span><span class="l">const m = date.match(/(\d+)-(\d+)-(\d+)/);</span><span class="l">console.log(m[1], m[2]);</span></code></pre></div><div class="outbox"><div class="fname">console の出力 (Microsoft Edge 158 で実行)</div><pre class="out">2024年12月17日
+2024 12</pre></div></section><section class="ex"><h3>例4: i フラグと matchAll</h3><div class="codebox"><div class="fname">JavaScript</div><pre class="code"><code><span class="l">console.log(/hello/i.test(&quot;Hello&quot;));</span><span class="l">const text = &quot;a1b22c333&quot;;</span><span class="l">for (const m of text.matchAll(/[a-z](\d+)/g)) {</span><span class="l">  console.log(m[0], m[1], m.index);</span><span class="l">}</span></code></pre></div><div class="outbox"><div class="fname">console の出力 (Microsoft Edge 158 で実行)</div><pre class="out">true
+a1 1 0
+b22 22 2
+c333 333 5</pre></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>g つきの正規表現で test をくり返す</h3><div class="bad"><p class="tag ng">よくない例</p><div class="codebox"><div class="fname">JavaScript</div><pre class="code"><code><span class="l">const re = /a/g;</span><span class="l">console.log(re.test(&quot;a&quot;));</span><span class="l">console.log(re.test(&quot;a&quot;));</span></code></pre></div><div class="outbox"><div class="fname">console の出力 (Microsoft Edge 158 で実行)</div><pre class="out">true
+false</pre></div></div><p class="why"><strong>理由:</strong> 1回目で lastIndex が 1 に進み、2回目は位置 1 から探すので見つかりません。チェックには g をつけません。</p><div class="good"><p class="tag ok">直した例</p><div class="codebox"><div class="fname">JavaScript</div><pre class="code"><code><span class="l">const re = /a/;</span><span class="l">console.log(re.test(&quot;a&quot;));</span><span class="l">console.log(re.test(&quot;a&quot;));</span></code></pre></div><div class="outbox"><div class="fname">console の出力 (Microsoft Edge 158 で実行)</div><pre class="out">true
+true</pre></div></div></section><section class="mistake"><h3>. をエスケープし忘れる</h3><div class="bad"><p class="tag ng">よくない例</p><div class="codebox"><div class="fname">JavaScript</div><pre class="code"><code><span class="l">console.log(/^\d+.\d+$/.test(&quot;3a5&quot;));</span></code></pre></div><div class="outbox"><div class="fname">console の出力 (Microsoft Edge 158 で実行)</div><pre class="out">true</pre></div></div><p class="why"><strong>理由:</strong> . は「任意の1文字」なので、a にも合ってしまいます。小数点そのものは \. と書きます。</p><div class="good"><p class="tag ok">直した例</p><div class="codebox"><div class="fname">JavaScript</div><pre class="code"><code><span class="l">console.log(/^\d+\.\d+$/.test(&quot;3a5&quot;));</span></code></pre></div><div class="outbox"><div class="fname">console の出力 (Microsoft Edge 158 で実行)</div><pre class="out">false</pre></div></div></section>
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。「エラー (TypeError)」はその種類のエラーで止まることを表します。間違えた問題は <a href="/javascript-drill/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "regex", "title": "正規表現の基本", "drills": [{"id": "regex-1", "type": "output", "q": "このコードを実行すると、console には何と表示される？", "choices": ["abc", "a-bc", "ab_c", "a b c"], "answer": "abc", "explain": "[-_] は - か _ の1文字。g で全部を空文字に置き換えます。", "code": "console.log(\"a-b_c\".replace(/[-_]/g, \"\"));"}, {"id": "regex-2", "type": "output", "q": "このコードを実行すると、console には何と表示される？", "choices": ["false", "true", "12", "null"], "answer": "false", "explain": "^ と $ で全体が数字かを調べるので、a が入っていると false です。", "code": "console.log(/^\\d+$/.test(\"12a\"));"}, {"id": "regex-3", "type": "output", "q": "このコードを実行すると、console には何と表示される？", "choices": ["3 1", "3 3", "1 1", "1 3"], "answer": "3 1", "explain": "g ありは3つすべて、g なしは最初の1つだけの配列 (グループがないので長さ 1) です。", "code": "console.log(\"aaa\".match(/a/g).length, \"aaa\".match(/a/).length);"}, {"id": "regex-4", "type": "output", "q": "このコードを実行すると、console には何と表示される？", "choices": ["null", "[]", "undefined", "false"], "answer": "null", "explain": "見つからないとき match は null を返します。", "code": "console.log(\"x\".match(/y/));"}, {"id": "regex-5", "type": "blank", "q": "console の出力が下のとおりになるように、空欄 ___ に入るものを選んでください。", "choices": ["gi", "g", "i", "m"], "answer": "gi", "explain": "全部 (g) を大文字小文字を区別せず (i) 置き換えます。g だけなら小文字の cat だけ、i だけなら最初の Cat だけ、m は行の扱いのフラグで cat だけです。", "code": "console.log(\"Cat cat CAT\".replace(/cat/___, \"犬\"));", "expect": "犬 犬 犬"}, {"id": "regex-6", "type": "output", "q": "このコードを実行すると、console には何と表示される？", "choices": ["example.com", "taro", "taro@example.com", "@"], "answer": "example.com", "explain": "m[1] が @ の前、m[2] が @ の後ろのグループです。", "code": "const m = \"taro@example.com\".match(/^(.+)@(.+)$/);\nconsole.log(m[2]);"}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=%E6%AD%A3%E8%A6%8F%E8%A1%A8%E7%8F%BE%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正規表現の入門書を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/javascript-drill/lessons/string-transform/">文字列の置換・分割・結合 — replace は最初の1つだけ、replaceAll・split・join・trim・padStart</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/html-css-drill/">HTML・CSS入門ドリル</a> — JavaScript で動かす前の、ページの見た目を作る練習。</li><li><a href="/seiki-hyogen/">正規表現ドリル</a> — match や replace で使う正規表現を、マッチを当てて覚える。</li><li><a href="/python-basic/">Python 入門ドリル</a> — 同じ「出力を当てる」形式で Python の基本を。</li><li><a href="/sql-nyumon/">SQL入門ドリル</a> — データベースから取り出す SQL を、結果を当てて覚える。</li></ul>
+<nav class="pager"><a class="prev" href="/javascript-drill/lessons/date/">← Date の落とし穴</a><a class="next" href="/javascript-drill/lessons/map-set/">Map と Set →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/javascript-drill/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/javascript-drill/assets/app.js" defer></script>
+</body>
+</html>

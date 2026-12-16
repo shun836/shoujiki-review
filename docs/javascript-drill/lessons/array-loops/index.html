@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配列のループ — for...of・forEach・for...in の違い。forEach は break できない | JavaScript入門ドリル</title>
+<meta name="description" content="JavaScript で配列を1つずつ処理する方法の比較。値を順に取り出す for...of、関数を渡す forEach (戻り値は undefined、break できない)、for...in はキーが文字列になるので配列には向かない。entries() で番号と値を同時に取る方法も出力で確認。">
+<link rel="canonical" href="https://shoujikireview.com/javascript-drill/lessons/array-loops/">
+<meta property="og:title" content="配列のループ — for...of・forEach・for...in の違い。forEach は break できない | JavaScript入門ドリル">
+<meta property="og:description" content="JavaScript で配列を1つずつ処理する方法の比較。値を順に取り出す for...of、関数を渡す forEach (戻り値は undefined、break できない)、for...in はキーが文字列になるので配列には向かない。entries() で番号と値を同時に取る方法も出力で確認。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/javascript-drill/lessons/array-loops/">
+<link rel="stylesheet" href="/javascript-drill/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "配列のループ — for...of・forEach・for...in の違い。forEach は break できない", "description": "JavaScript で配列を1つずつ処理する方法の比較。値を順に取り出す for...of、関数を渡す forEach (戻り値は undefined、break できない)、for...in はキーが文字列になるので配列には向かない。entries() で番号と値を同時に取る方法も出力で確認。", "url": "https://shoujikireview.com/javascript-drill/lessons/array-loops/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "配列のループ", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "JavaScript"}, "isPartOf": {"@type": "Course", "name": "JavaScript入門ドリル", "url": "https://shoujikireview.com/javascript-drill/", "description": "console.log の出力を当てて覚える、採点つきの JavaScript 入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "配列のループ ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "JavaScript"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、console には何と表示される？\nlet s = 0;\nfor (const n of [1, 2, 3]) s += n;\nconsole.log(s);", "acceptedAnswer": {"@type": "Answer", "text": "6"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、console には何と表示される？\nlet out = \"\";\nfor (const i in [\"a\", \"b\"]) out += i;\nconsole.log(out);", "acceptedAnswer": {"@type": "Answer", "text": "01"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、console には何と表示される？\nlet out = \"\";\nfor (const c of \"abc\") out = c + out;\nconsole.log(out);", "acceptedAnswer": {"@type": "Answer", "text": "cba"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、console には何と表示される？\nconst r = [\"a\"].forEach((x) => x);\nconsole.log(typeof r);", "acceptedAnswer": {"@type": "Answer", "text": "undefined"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "console の出力が下のとおりになるように、空欄 ___ に入るものを選んでください。\nlet out = \"\";\nfor (const v ___ [\"x\", \"y\"]) out += v;\nconsole.log(out);\n目標の出力: xy", "acceptedAnswer": {"@type": "Answer", "text": "of"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、console には何と表示される？\n[1, 2, 3].forEach((n) => {\n  if (n === 2) return;\n  console.log(n * 10);\n});", "acceptedAnswer": {"@type": "Answer", "text": "10\n30"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/javascript-drill/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/javascript-drill/lessons/"}, {"@type": "ListItem", "position": 3, "name": "配列のループ", "item": "https://shoujikireview.com/javascript-drill/lessons/array-loops/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/javascript-drill/">JavaScript入門ドリル</a>
+    <nav><a href="/javascript-drill/lessons/">単元一覧</a><a href="/javascript-drill/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/javascript-drill/">トップ</a> › <a href="/javascript-drill/lessons/">単元一覧</a> › 配列のループ</nav>
+<article class="lesson">
+<p class="unit">配列 ・ 単元 22</p>
+<h1>配列のループ — for...of・forEach・for...in の違い。forEach は break できない</h1>
+<p class="lead"><strong>結論: 配列を順に処理するときは </strong><code>for...of</code> を使うのが分かりやすく、途中で <code>break</code> や <code>continue</code> もできます。<code>forEach</code> は途中で止められず、<code>for...in</code> は配列には使いません。<strong></strong></p>
+<p class="problem">forEach の途中で抜けたいのに return しても止まらない、for...in で番号に 1 を足したら &quot;01&quot; になった、という疑問を確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/javascript-drill/lessons/array-basics/">push と pop</a></p>
+<p><code>forEach</code> の中の <code>return</code> は、その1回分の関数を終えるだけで、次の要素へ進みます (for の continue に近い動き)。</p><p><code>for...in</code> はオブジェクトのキーを取り出す書き方で、配列に使うと番号が<strong>文字列</strong>の &quot;0&quot;・&quot;1&quot; になります。</p><p>番号と値の両方が必要なときは <code>for (const [i, v] of 配列.entries())</code> と書けます。</p>
+<h2>ループの比べ方</h2>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>取り出すもの</th><th>break</th><th>メモ</th></tr></thead><tbody><tr><td><code>for (const v of a)</code></td><td>値</td><td>できる</td><td>おすすめ</td></tr><tr><td><code>a.forEach((v, i) =&gt; ...)</code></td><td>値と番号</td><td>できない</td><td>戻り値は undefined</td></tr><tr><td><code>for (let i = 0; i &lt; a.length; i++)</code></td><td>番号</td><td>できる</td><td>番号の計算が必要なとき</td></tr><tr><td><code>for (const k in a)</code></td><td>番号 (文字列)</td><td>できる</td><td>オブジェクト用。配列には使わない</td></tr></tbody></table></div>
+<h2>例と console の出力</h2>
+<p class="ver">このページのコード (例・よくない例と直した例・ドリル) は、すべて Microsoft Edge 158 (ヘッドレス) で、ブラウザの普通の &lt;script&gt; (strict モードでない) として実行し、console に出た内容がページの出力・ドリルの正解と一致することを確かめています。赤い行は捕まえられなかったエラーです (Edge の表示に合わせて Uncaught をつけています)。エラーの文言はブラウザによって少し違う場合があります。</p>
+<section class="ex"><h3>例1: for...of と forEach</h3><div class="codebox"><div class="fname">JavaScript</div><pre class="code"><code><span class="l">const fruits = [&quot;りんご&quot;, &quot;みかん&quot;];</span><span class="l">for (const f of fruits) {</span><span class="l">  console.log(f);</span><span class="l">}</span><span class="l">fruits.forEach((f, i) =&gt; console.log(i, f));</span></code></pre></div><div class="outbox"><div class="fname">console の出力 (Microsoft Edge 158 で実行)</div><pre class="out">りんご
+みかん
+0 りんご
+1 みかん</pre></div></section><section class="ex"><h3>例2: for...in の番号は文字列</h3><div class="codebox"><div class="fname">JavaScript</div><pre class="code"><code><span class="l">const a = [10, 20];</span><span class="l">for (const i in a) {</span><span class="l">  console.log(i, typeof i);</span><span class="l">}</span></code></pre></div><div class="outbox"><div class="fname">console の出力 (Microsoft Edge 158 で実行)</div><pre class="out">0 string
+1 string</pre></div></section><section class="ex"><h3>例3: entries で番号と値</h3><div class="codebox"><div class="fname">JavaScript</div><pre class="code"><code><span class="l">const a = [&quot;x&quot;, &quot;y&quot;];</span><span class="l">for (const [i, v] of a.entries()) {</span><span class="l">  console.log(i + 1, v);</span><span class="l">}</span></code></pre></div><div class="outbox"><div class="fname">console の出力 (Microsoft Edge 158 で実行)</div><pre class="out">1 x
+2 y</pre></div></section><section class="ex"><h3>例4: forEach の戻り値と break</h3><div class="codebox"><div class="fname">JavaScript</div><pre class="code"><code><span class="l">const r = [1, 2, 3].forEach((n) =&gt; n * 2);</span><span class="l">console.log(r);</span><span class="l">for (const n of [1, 2, 3]) {</span><span class="l">  if (n === 2) break;</span><span class="l">  console.log(n);</span><span class="l">}</span></code></pre></div><div class="outbox"><div class="fname">console の出力 (Microsoft Edge 158 で実行)</div><pre class="out">undefined
+1</pre></div><p class="note">forEach は何も返しません。結果の配列が欲しいときは <a href="/javascript-drill/lessons/map/">map</a> です。</p></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>forEach の中で return して途中で抜けようとする</h3><div class="bad"><p class="tag ng">よくない例</p><div class="codebox"><div class="fname">JavaScript</div><pre class="code"><code><span class="l">[1, 2, 3, 4].forEach((n) =&gt; {</span><span class="l">  if (n === 3) return;</span><span class="l">  console.log(n);</span><span class="l">});</span></code></pre></div><div class="outbox"><div class="fname">console の出力 (Microsoft Edge 158 で実行)</div><pre class="out">1
+2
+4</pre></div></div><p class="why"><strong>理由:</strong> return は 3 のときの1回分を飛ばすだけで、4 は処理されます。途中で止めるなら for...of と break を使います。</p><div class="good"><p class="tag ok">直した例</p><div class="codebox"><div class="fname">JavaScript</div><pre class="code"><code><span class="l">for (const n of [1, 2, 3, 4]) {</span><span class="l">  if (n === 3) break;</span><span class="l">  console.log(n);</span><span class="l">}</span></code></pre></div><div class="outbox"><div class="fname">console の出力 (Microsoft Edge 158 で実行)</div><pre class="out">1
+2</pre></div></div></section><section class="mistake"><h3>for...in の番号で計算する</h3><div class="bad"><p class="tag ng">よくない例</p><div class="codebox"><div class="fname">JavaScript</div><pre class="code"><code><span class="l">const a = [&quot;a&quot;, &quot;b&quot;];</span><span class="l">for (const i in a) {</span><span class="l">  console.log(i + 1);</span><span class="l">}</span></code></pre></div><div class="outbox"><div class="fname">console の出力 (Microsoft Edge 158 で実行)</div><pre class="out">01
+11</pre></div></div><p class="why"><strong>理由:</strong> for...in の i は文字列なので、+ 1 は連結になります。</p><div class="good"><p class="tag ok">直した例</p><div class="codebox"><div class="fname">JavaScript</div><pre class="code"><code><span class="l">const a = [&quot;a&quot;, &quot;b&quot;];</span><span class="l">for (let i = 0; i &lt; a.length; i++) {</span><span class="l">  console.log(i + 1);</span><span class="l">}</span></code></pre></div><div class="outbox"><div class="fname">console の出力 (Microsoft Edge 158 で実行)</div><pre class="out">1
+2</pre></div></div></section>
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。「エラー (TypeError)」はその種類のエラーで止まることを表します。間違えた問題は <a href="/javascript-drill/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "array-loops", "title": "配列のループ", "drills": [{"id": "array-loops-1", "type": "output", "q": "このコードを実行すると、console には何と表示される？", "choices": ["6", "3", "123", "0"], "answer": "6", "explain": "値を順に足して 1 + 2 + 3 = 6 です。", "code": "let s = 0;\nfor (const n of [1, 2, 3]) s += n;\nconsole.log(s);"}, {"id": "array-loops-2", "type": "output", "q": "このコードを実行すると、console には何と表示される？", "choices": ["01", "ab", "1", "0a1b"], "answer": "01", "explain": "for...in は番号 (文字列の \"0\" と \"1\") を取り出します。", "code": "let out = \"\";\nfor (const i in [\"a\", \"b\"]) out += i;\nconsole.log(out);"}, {"id": "array-loops-3", "type": "output", "q": "このコードを実行すると、console には何と表示される？", "choices": ["cba", "abc", "a", "c"], "answer": "cba", "explain": "文字列にも for...of が使えます。毎回前につなぐので逆順になります。", "code": "let out = \"\";\nfor (const c of \"abc\") out = c + out;\nconsole.log(out);"}, {"id": "array-loops-4", "type": "output", "q": "このコードを実行すると、console には何と表示される？", "choices": ["undefined", "object", "string", "function"], "answer": "undefined", "explain": "forEach は何も返さないので undefined です。", "code": "const r = [\"a\"].forEach((x) => x);\nconsole.log(typeof r);"}, {"id": "array-loops-5", "type": "blank", "q": "console の出力が下のとおりになるように、空欄 ___ に入るものを選んでください。", "choices": ["of", "in", "from", "="], "answer": "of", "explain": "値を取り出すのは of。in だと番号の \"01\"、from と = は文法エラーです。", "code": "let out = \"\";\nfor (const v ___ [\"x\", \"y\"]) out += v;\nconsole.log(out);", "expect": "xy"}, {"id": "array-loops-6", "type": "output", "q": "このコードを実行すると、console には何と表示される？", "choices": ["10\n30", "10", "10\n20\n30", "30"], "answer": "10\n30", "explain": "2 のときだけ return でその回を終え、3 は処理されます。", "code": "[1, 2, 3].forEach((n) => {\n  if (n === 2) return;\n  console.log(n * 10);\n});"}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScript の練習問題集を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/javascript-drill/lessons/array-basics/">配列の追加と削除 — push・pop・shift・unshift の違いと戻り値</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/html-css-drill/">HTML・CSS入門ドリル</a> — JavaScript で動かす前の、ページの見た目を作る練習。</li><li><a href="/seiki-hyogen/">正規表現ドリル</a> — match や replace で使う正規表現を、マッチを当てて覚える。</li><li><a href="/python-basic/">Python 入門ドリル</a> — 同じ「出力を当てる」形式で Python の基本を。</li><li><a href="/sql-nyumon/">SQL入門ドリル</a> — データベースから取り出す SQL を、結果を当てて覚える。</li></ul>
+<nav class="pager"><a class="prev" href="/javascript-drill/lessons/array-copy/">← コピーと参照</a><a class="next" href="/javascript-drill/lessons/object-basics/">オブジェクトの基本 →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/javascript-drill/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/javascript-drill/assets/app.js" defer></script>
+</body>
+</html>

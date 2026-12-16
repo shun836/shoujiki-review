@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文字列の切り出し — slice・substring・at の違いと、length が絵文字で2になる理由 | JavaScript入門ドリル</title>
+<meta name="description" content="JavaScript の文字列から一部を取り出す方法。s[0] と at(-1)、slice(開始, 終了) は終了の位置を含まない、負の数は slice なら後ろから数えるが substring では 0 扱い。文字列は書き換えられない点と、絵文字の length も実際の出力で確認。">
+<link rel="canonical" href="https://shoujikireview.com/javascript-drill/lessons/string-index/">
+<meta property="og:title" content="文字列の切り出し — slice・substring・at の違いと、length が絵文字で2になる理由 | JavaScript入門ドリル">
+<meta property="og:description" content="JavaScript の文字列から一部を取り出す方法。s[0] と at(-1)、slice(開始, 終了) は終了の位置を含まない、負の数は slice なら後ろから数えるが substring では 0 扱い。文字列は書き換えられない点と、絵文字の length も実際の出力で確認。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/javascript-drill/lessons/string-index/">
+<link rel="stylesheet" href="/javascript-drill/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "文字列の切り出し — slice・substring・at の違いと、length が絵文字で2になる理由", "description": "JavaScript の文字列から一部を取り出す方法。s[0] と at(-1)、slice(開始, 終了) は終了の位置を含まない、負の数は slice なら後ろから数えるが substring では 0 扱い。文字列は書き換えられない点と、絵文字の length も実際の出力で確認。", "url": "https://shoujikireview.com/javascript-drill/lessons/string-index/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "文字の取り出し", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "JavaScript"}, "isPartOf": {"@type": "Course", "name": "JavaScript入門ドリル", "url": "https://shoujikireview.com/javascript-drill/", "description": "console.log の出力を当てて覚える、採点つきの JavaScript 入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "文字の取り出し ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "JavaScript"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、console には何と表示される？\nconsole.log(\"hello\".slice(1, 3));", "acceptedAnswer": {"@type": "Answer", "text": "el"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、console には何と表示される？\nconsole.log(\"hello\".at(-2), \"hello\"[-1]);", "acceptedAnswer": {"@type": "Answer", "text": "l undefined"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、console には何と表示される？\nconsole.log(\"abc\".length + \"de\".length);", "acceptedAnswer": {"@type": "Answer", "text": "5"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、console には何と表示される？\nconsole.log(\"abcdef\".substring(4, 1));", "acceptedAnswer": {"@type": "Answer", "text": "bcd"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "console の出力が下のとおりになるように、空欄 ___ に入るものを選んでください。\nconst s = \"Tokyo\";\nconsole.log(s.slice(___));\n目標の出力: kyo", "acceptedAnswer": {"@type": "Answer", "text": "2"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、console には何と表示される？\nconst s = \"dog\";\ns[0] = \"f\";\nconsole.log(s);", "acceptedAnswer": {"@type": "Answer", "text": "dog"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/javascript-drill/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/javascript-drill/lessons/"}, {"@type": "ListItem", "position": 3, "name": "文字の取り出し", "item": "https://shoujikireview.com/javascript-drill/lessons/string-index/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/javascript-drill/">JavaScript入門ドリル</a>
+    <nav><a href="/javascript-drill/lessons/">単元一覧</a><a href="/javascript-drill/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/javascript-drill/">トップ</a> › <a href="/javascript-drill/lessons/">単元一覧</a> › 文字の取り出し</nav>
+<article class="lesson">
+<p class="unit">文字列 ・ 単元 9</p>
+<h1>文字列の切り出し — slice・substring・at の違いと、length が絵文字で2になる理由</h1>
+<p class="lead"><strong>結論: 文字列の一部を取り出すときは </strong><code>slice(開始, 終了)</code> を使います。終了の位置の文字は含まれず、負の数は後ろから数えます。1文字だけなら <code>s[番号]</code>、最後の文字は <code>s.at(-1)</code> です。<strong></strong></p>
+<p class="problem">&quot;2024-12-17&quot; から年や月だけを取り出したい、最後の1文字を取りたい、絵文字の length が 2 だった…という場面を出力で確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/javascript-drill/lessons/let-const-var/">let・const・var</a></p>
+<p>番号 (インデックス) は 0 から数えます。<code>&quot;JavaScript&quot;[0]</code> は &quot;J&quot; です。範囲外の番号を読むとエラーではなく undefined になります。</p><p><code>substring</code> も似ていますが、負の数を 0 として扱い、開始と終了が逆なら入れ替えます。迷ったら slice を使います。</p><p>文字列は書き換えられません (イミュータブル)。<code>s[0] = &quot;b&quot;</code> は何も起きないので、新しい文字列を作って変数に入れ直します。</p>
+<h2>s = &quot;JavaScript&quot; のとき</h2>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>結果</th></tr></thead><tbody><tr><td><code>s.length</code></td><td><code>10</code></td></tr><tr><td><code>s[0]</code>・<code>s[4]</code></td><td><code>&quot;J&quot;</code>・<code>&quot;S&quot;</code></td></tr><tr><td><code>s.at(-1)</code></td><td><code>&quot;t&quot;</code> (最後の文字)</td></tr><tr><td><code>s.slice(0, 4)</code></td><td><code>&quot;Java&quot;</code> (0〜3文字目)</td></tr><tr><td><code>s.slice(-6)</code></td><td><code>&quot;Script&quot;</code> (後ろから6文字)</td></tr><tr><td><code>s.substring(4)</code></td><td><code>&quot;Script&quot;</code></td></tr><tr><td><code>s[100]</code></td><td><code>undefined</code></td></tr></tbody></table></div>
+<h2>例と console の出力</h2>
+<p class="ver">このページのコード (例・よくない例と直した例・ドリル) は、すべて Microsoft Edge 158 (ヘッドレス) で、ブラウザの普通の &lt;script&gt; (strict モードでない) として実行し、console に出た内容がページの出力・ドリルの正解と一致することを確かめています。赤い行は捕まえられなかったエラーです (Edge の表示に合わせて Uncaught をつけています)。エラーの文言はブラウザによって少し違う場合があります。</p>
+<section class="ex"><h3>例1: 長さと1文字の取り出し</h3><div class="codebox"><div class="fname">JavaScript</div><pre class="code"><code><span class="l">const s = &quot;JavaScript&quot;;</span><span class="l">console.log(s.length);</span><span class="l">console.log(s[0], s[4]);</span><span class="l">console.log(s.at(-1));</span><span class="l">console.log(s[100]);</span></code></pre></div><div class="outbox"><div class="fname">console の出力 (Microsoft Edge 158 で実行)</div><pre class="out">10
+J S
+t
+undefined</pre></div></section><section class="ex"><h3>例2: slice で日付を分ける</h3><div class="codebox"><div class="fname">JavaScript</div><pre class="code"><code><span class="l">const s = &quot;2024-12-17&quot;;</span><span class="l">console.log(s.slice(0, 4));</span><span class="l">console.log(s.slice(5, 7));</span><span class="l">console.log(s.slice(-2));</span><span class="l">console.log(s.substring(5));</span></code></pre></div><div class="outbox"><div class="fname">console の出力 (Microsoft Edge 158 で実行)</div><pre class="out">2024
+12
+17
+12-17</pre></div></section><section class="ex"><h3>例3: 文字列は書き換えられない</h3><div class="codebox"><div class="fname">JavaScript</div><pre class="code"><code><span class="l">let s = &quot;cat&quot;;</span><span class="l">s[0] = &quot;b&quot;;</span><span class="l">console.log(s);</span><span class="l">s = &quot;b&quot; + s.slice(1);</span><span class="l">console.log(s);</span></code></pre></div><div class="outbox"><div class="fname">console の出力 (Microsoft Edge 158 で実行)</div><pre class="out">cat
+bat</pre></div><p class="note">s[0] = &quot;b&quot; はエラーにもならず無視されます (strict モードでは TypeError)。</p></section><section class="ex"><h3>例4: 絵文字の length</h3><div class="codebox"><div class="fname">JavaScript</div><pre class="code"><code><span class="l">console.log(&quot;あいう&quot;.length);</span><span class="l">console.log(&quot;😀&quot;.length);</span><span class="l">console.log([...&quot;😀&quot;].length);</span></code></pre></div><div class="outbox"><div class="fname">console の出力 (Microsoft Edge 158 で実行)</div><pre class="out">3
+2
+1</pre></div><p class="note">length は UTF-16 の単位で数えるので、絵文字の多くは 2 になります。[...文字列] で広げると1文字ずつに分かれます。</p></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>slice の終了位置を「最後の文字の番号」にしてしまう</h3><div class="bad"><p class="tag ng">よくない例</p><div class="codebox"><div class="fname">JavaScript</div><pre class="code"><code><span class="l">const code = &quot;ABC123&quot;;</span><span class="l">console.log(code.slice(3, 5));</span></code></pre></div><div class="outbox"><div class="fname">console の出力 (Microsoft Edge 158 で実行)</div><pre class="out">12</pre></div></div><p class="why"><strong>理由:</strong> 終了の位置 5 の文字は含まれないので、3・4文字目の &quot;12&quot; だけになります。最後まで取るなら終了を省略します。</p><div class="good"><p class="tag ok">直した例</p><div class="codebox"><div class="fname">JavaScript</div><pre class="code"><code><span class="l">const code = &quot;ABC123&quot;;</span><span class="l">console.log(code.slice(3));</span></code></pre></div><div class="outbox"><div class="fname">console の出力 (Microsoft Edge 158 で実行)</div><pre class="out">123</pre></div></div></section><section class="mistake"><h3>substring に負の数を渡して後ろから取ろうとする</h3><div class="bad"><p class="tag ng">よくない例</p><div class="codebox"><div class="fname">JavaScript</div><pre class="code"><code><span class="l">const file = &quot;photo.jpeg&quot;;</span><span class="l">console.log(file.substring(-4));</span></code></pre></div><div class="outbox"><div class="fname">console の出力 (Microsoft Edge 158 で実行)</div><pre class="out">photo.jpeg</pre></div></div><p class="why"><strong>理由:</strong> substring は負の数を 0 として扱うので、全体がそのまま返ります。後ろから数えるのは slice です。</p><div class="good"><p class="tag ok">直した例</p><div class="codebox"><div class="fname">JavaScript</div><pre class="code"><code><span class="l">const file = &quot;photo.jpeg&quot;;</span><span class="l">console.log(file.slice(-4));</span></code></pre></div><div class="outbox"><div class="fname">console の出力 (Microsoft Edge 158 で実行)</div><pre class="out">jpeg</pre></div></div></section>
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。「エラー (TypeError)」はその種類のエラーで止まることを表します。間違えた問題は <a href="/javascript-drill/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "string-index", "title": "文字の取り出し", "drills": [{"id": "string-index-1", "type": "output", "q": "このコードを実行すると、console には何と表示される？", "choices": ["el", "ell", "he", "hel"], "answer": "el", "explain": "1文字目 (e) から、3文字目 (l) の手前までなので \"el\" です。", "code": "console.log(\"hello\".slice(1, 3));"}, {"id": "string-index-2", "type": "output", "q": "このコードを実行すると、console には何と表示される？", "choices": ["l undefined", "l o", "o undefined", "l l"], "answer": "l undefined", "explain": "at(-2) は後ろから2番目の \"l\"。[ ] に負の数を入れても後ろからは数えず undefined です。", "code": "console.log(\"hello\".at(-2), \"hello\"[-1]);"}, {"id": "string-index-3", "type": "output", "q": "このコードを実行すると、console には何と表示される？", "choices": ["5", "32", "abcde", "6"], "answer": "5", "explain": "3 + 2 で 5 です (length は数値)。", "code": "console.log(\"abc\".length + \"de\".length);"}, {"id": "string-index-4", "type": "output", "q": "このコードを実行すると、console には何と表示される？", "choices": ["bcd", "", "edc", "bcde"], "answer": "bcd", "explain": "substring は開始と終了が逆なら入れ替え、substring(1, 4) と同じになります。slice(4, 1) なら空文字です。", "code": "console.log(\"abcdef\".substring(4, 1));"}, {"id": "string-index-5", "type": "blank", "q": "console の出力が下のとおりになるように、空欄 ___ に入るものを選んでください。", "choices": ["2", "3", "-2", "1"], "answer": "2", "explain": "slice(2) は2文字目から最後までの \"kyo\"。3 と -2 は \"yo\"、1 は \"okyo\" です。", "code": "const s = \"Tokyo\";\nconsole.log(s.slice(___));", "expect": "kyo"}, {"id": "string-index-6", "type": "output", "q": "このコードを実行すると、console には何と表示される？", "choices": ["dog", "fog", "f", "エラー (TypeError)"], "answer": "dog", "explain": "文字列の1文字だけを書き換えることはできず、s は \"dog\" のままです。", "code": "const s = \"dog\";\ns[0] = \"f\";\nconsole.log(s);"}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScript の入門書を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/javascript-drill/lessons/let-const-var/">let と const と var の違い — どれを使う？ 再代入・スコープ・巻き上げ</a></li><li><a href="/javascript-drill/lessons/string-search/">文字列を含むか調べる — includes・indexOf・startsWith の使い分けと if (indexOf) の罠</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/html-css-drill/">HTML・CSS入門ドリル</a> — JavaScript で動かす前の、ページの見た目を作る練習。</li><li><a href="/seiki-hyogen/">正規表現ドリル</a> — match や replace で使う正規表現を、マッチを当てて覚える。</li><li><a href="/python-basic/">Python 入門ドリル</a> — 同じ「出力を当てる」形式で Python の基本を。</li><li><a href="/sql-nyumon/">SQL入門ドリル</a> — データベースから取り出す SQL を、結果を当てて覚える。</li></ul>
+<nav class="pager"><a class="prev" href="/javascript-drill/lessons/math/">← Math</a><a class="next" href="/javascript-drill/lessons/string-search/">文字列の検索 →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/javascript-drill/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/javascript-drill/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文字列を含むか調べる — includes・indexOf・startsWith の使い分けと if (indexOf) の罠 | JavaScript入門ドリル</title>
+<meta name="description" content="JavaScript で文字列に指定の語が含まれるか調べる方法。includes・startsWith・endsWith は true/false、indexOf は位置を返し見つからなければ -1。先頭で見つかると 0 になり if が失敗する罠、大文字小文字の区別、lastIndexOf を出力で解説。">
+<link rel="canonical" href="https://shoujikireview.com/javascript-drill/lessons/string-search/">
+<meta property="og:title" content="文字列を含むか調べる — includes・indexOf・startsWith の使い分けと if (indexOf) の罠 | JavaScript入門ドリル">
+<meta property="og:description" content="JavaScript で文字列に指定の語が含まれるか調べる方法。includes・startsWith・endsWith は true/false、indexOf は位置を返し見つからなければ -1。先頭で見つかると 0 になり if が失敗する罠、大文字小文字の区別、lastIndexOf を出力で解説。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/javascript-drill/lessons/string-search/">
+<link rel="stylesheet" href="/javascript-drill/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "文字列を含むか調べる — includes・indexOf・startsWith の使い分けと if (indexOf) の罠", "description": "JavaScript で文字列に指定の語が含まれるか調べる方法。includes・startsWith・endsWith は true/false、indexOf は位置を返し見つからなければ -1。先頭で見つかると 0 になり if が失敗する罠、大文字小文字の区別、lastIndexOf を出力で解説。", "url": "https://shoujikireview.com/javascript-drill/lessons/string-search/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "文字列の検索", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "JavaScript"}, "isPartOf": {"@type": "Course", "name": "JavaScript入門ドリル", "url": "https://shoujikireview.com/javascript-drill/", "description": "console.log の出力を当てて覚える、採点つきの JavaScript 入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "文字列の検索 ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "JavaScript"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、console には何と表示される？\nconsole.log(\"JavaScript\".indexOf(\"S\"));", "acceptedAnswer": {"@type": "Answer", "text": "4"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、console には何と表示される？\nconsole.log(\"JavaScript\".includes(\"script\"));", "acceptedAnswer": {"@type": "Answer", "text": "false"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、console には何と表示される？\nconsole.log(\"abcabc\".indexOf(\"c\", 3));", "acceptedAnswer": {"@type": "Answer", "text": "5"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、console には何と表示される？\nconsole.log(\"report.pdf\".endsWith(\".PDF\"));", "acceptedAnswer": {"@type": "Answer", "text": "false"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "console の出力が下のとおりになるように、空欄 ___ に入るものを選んでください。\nconst mail = \"info@example.com\";\nconsole.log(mail.___(\"@\"));\n目標の出力: 4", "acceptedAnswer": {"@type": "Answer", "text": "indexOf"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "console の出力が「true」になるのはどれ？\n目標の出力: true", "acceptedAnswer": {"@type": "Answer", "text": "console.log(\"Tokyo\".endsWith(\"yo\"));"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/javascript-drill/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/javascript-drill/lessons/"}, {"@type": "ListItem", "position": 3, "name": "文字列の検索", "item": "https://shoujikireview.com/javascript-drill/lessons/string-search/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/javascript-drill/">JavaScript入門ドリル</a>
+    <nav><a href="/javascript-drill/lessons/">単元一覧</a><a href="/javascript-drill/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/javascript-drill/">トップ</a> › <a href="/javascript-drill/lessons/">単元一覧</a> › 文字列の検索</nav>
+<article class="lesson">
+<p class="unit">文字列 ・ 単元 10</p>
+<h1>文字列を含むか調べる — includes・indexOf・startsWith の使い分けと if (indexOf) の罠</h1>
+<p class="lead"><strong>結論: 「含まれているか」だけを知りたいときは </strong><code>includes()</code> を使います。位置が必要なときは <code>indexOf()</code> を使い、見つからないと <code>-1</code> になることを覚えておきます。<strong></strong></p>
+<p class="problem">文字列に特定の語が入っているか調べたい、何文字目にあるか知りたい、if (s.indexOf(...)) が先頭で失敗した、という場面を確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/javascript-drill/lessons/string-index/">文字の取り出し</a></p>
+<p>先頭や末尾にあるかは <code>startsWith()</code>・<code>endsWith()</code> で調べます。どれも大文字と小文字を区別するので、区別したくないときは両方を <code>toLowerCase()</code> でそろえてから比べます。</p><p><code>indexOf</code> は先頭で見つかると 0 を返します。0 は falsy なので、<code>if (s.indexOf(x))</code> と書くと、先頭にあるときだけ「見つからない」扱いになります。</p>
+<h2>s = &quot;banana&quot; のとき</h2>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>結果</th><th>意味</th></tr></thead><tbody><tr><td><code>s.includes(&quot;nan&quot;)</code></td><td><code>true</code></td><td>含むか</td></tr><tr><td><code>s.startsWith(&quot;ba&quot;)</code></td><td><code>true</code></td><td>先頭にあるか</td></tr><tr><td><code>s.endsWith(&quot;na&quot;)</code></td><td><code>true</code></td><td>末尾にあるか</td></tr><tr><td><code>s.indexOf(&quot;a&quot;)</code></td><td><code>1</code></td><td>最初の位置</td></tr><tr><td><code>s.lastIndexOf(&quot;a&quot;)</code></td><td><code>5</code></td><td>最後の位置</td></tr><tr><td><code>s.indexOf(&quot;x&quot;)</code></td><td><code>-1</code></td><td>見つからない</td></tr></tbody></table></div>
+<h2>例と console の出力</h2>
+<p class="ver">このページのコード (例・よくない例と直した例・ドリル) は、すべて Microsoft Edge 158 (ヘッドレス) で、ブラウザの普通の &lt;script&gt; (strict モードでない) として実行し、console に出た内容がページの出力・ドリルの正解と一致することを確かめています。赤い行は捕まえられなかったエラーです (Edge の表示に合わせて Uncaught をつけています)。エラーの文言はブラウザによって少し違う場合があります。</p>
+<section class="ex"><h3>例1: 含むか・先頭か・末尾か</h3><div class="codebox"><div class="fname">JavaScript</div><pre class="code"><code><span class="l">const s = &quot;東京都千代田区&quot;;</span><span class="l">console.log(s.includes(&quot;千代田&quot;));</span><span class="l">console.log(s.startsWith(&quot;東京&quot;));</span><span class="l">console.log(s.endsWith(&quot;市&quot;));</span></code></pre></div><div class="outbox"><div class="fname">console の出力 (Microsoft Edge 158 で実行)</div><pre class="out">true
+true
+false</pre></div></section><section class="ex"><h3>例2: indexOf と lastIndexOf</h3><div class="codebox"><div class="fname">JavaScript</div><pre class="code"><code><span class="l">const s = &quot;banana&quot;;</span><span class="l">console.log(s.indexOf(&quot;a&quot;));</span><span class="l">console.log(s.lastIndexOf(&quot;a&quot;));</span><span class="l">console.log(s.indexOf(&quot;a&quot;, 2));</span><span class="l">console.log(s.indexOf(&quot;x&quot;));</span></code></pre></div><div class="outbox"><div class="fname">console の出力 (Microsoft Edge 158 で実行)</div><pre class="out">1
+5
+3
+-1</pre></div><p class="note">indexOf の2つ目の引数は、探し始める位置です。</p></section><section class="ex"><h3>例3: 大文字と小文字の区別</h3><div class="codebox"><div class="fname">JavaScript</div><pre class="code"><code><span class="l">const s = &quot;Hello World&quot;;</span><span class="l">console.log(s.includes(&quot;world&quot;));</span><span class="l">console.log(s.toLowerCase().includes(&quot;world&quot;));</span></code></pre></div><div class="outbox"><div class="fname">console の出力 (Microsoft Edge 158 で実行)</div><pre class="out">false
+true</pre></div></section><section class="ex"><h3>例4: 空文字を探すと</h3><div class="codebox"><div class="fname">JavaScript</div><pre class="code"><code><span class="l">console.log(&quot;abc&quot;.includes(&quot;&quot;));</span><span class="l">console.log(&quot;abc&quot;.indexOf(&quot;&quot;));</span><span class="l">console.log(&quot;&quot;.startsWith(&quot;&quot;));</span></code></pre></div><div class="outbox"><div class="fname">console の出力 (Microsoft Edge 158 で実行)</div><pre class="out">true
+0
+true</pre></div><p class="note">空文字はどの文字列にも「含まれる」扱いです。入力が空のときの検索に注意します。</p></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>if (s.indexOf(...)) で含むかを調べる</h3><div class="bad"><p class="tag ng">よくない例</p><div class="codebox"><div class="fname">JavaScript</div><pre class="code"><code><span class="l">const s = &quot;apple pie&quot;;</span><span class="l">if (s.indexOf(&quot;apple&quot;)) {</span><span class="l">  console.log(&quot;見つかった&quot;);</span><span class="l">} else {</span><span class="l">  console.log(&quot;見つからない&quot;);</span><span class="l">}</span></code></pre></div><div class="outbox"><div class="fname">console の出力 (Microsoft Edge 158 で実行)</div><pre class="out">見つからない</pre></div></div><p class="why"><strong>理由:</strong> &quot;apple&quot; は先頭 (位置 0) にあるので indexOf は 0 を返し、0 は falsy なので else に入ります。逆に見つからないときの -1 は truthy です。</p><div class="good"><p class="tag ok">直した例</p><div class="codebox"><div class="fname">JavaScript</div><pre class="code"><code><span class="l">const s = &quot;apple pie&quot;;</span><span class="l">if (s.includes(&quot;apple&quot;)) {</span><span class="l">  console.log(&quot;見つかった&quot;);</span><span class="l">} else {</span><span class="l">  console.log(&quot;見つからない&quot;);</span><span class="l">}</span></code></pre></div><div class="outbox"><div class="fname">console の出力 (Microsoft Edge 158 で実行)</div><pre class="out">見つかった</pre></div></div></section>
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。「エラー (TypeError)」はその種類のエラーで止まることを表します。間違えた問題は <a href="/javascript-drill/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "string-search", "title": "文字列の検索", "drills": [{"id": "string-search-1", "type": "output", "q": "このコードを実行すると、console には何と表示される？", "choices": ["4", "5", "-1", "3"], "answer": "4", "explain": "J=0, a=1, v=2, a=3, S=4 です。", "code": "console.log(\"JavaScript\".indexOf(\"S\"));"}, {"id": "string-search-2", "type": "output", "q": "このコードを実行すると、console には何と表示される？", "choices": ["false", "true", "4", "-1"], "answer": "false", "explain": "大文字と小文字は区別されます。\"Script\" は含みますが \"script\" は含みません。", "code": "console.log(\"JavaScript\".includes(\"script\"));"}, {"id": "string-search-3", "type": "output", "q": "このコードを実行すると、console には何と表示される？", "choices": ["5", "2", "-1", "3"], "answer": "5", "explain": "位置 3 から探し始めるので、2つ目の c (位置 5) が見つかります。", "code": "console.log(\"abcabc\".indexOf(\"c\", 3));"}, {"id": "string-search-4", "type": "output", "q": "このコードを実行すると、console には何と表示される？", "choices": ["false", "true", "6", "エラー (TypeError)"], "answer": "false", "explain": "大文字の \".PDF\" と小文字の \".pdf\" は別の文字列です。", "code": "console.log(\"report.pdf\".endsWith(\".PDF\"));"}, {"id": "string-search-5", "type": "blank", "q": "console の出力が下のとおりになるように、空欄 ___ に入るものを選んでください。", "choices": ["indexOf", "includes", "startsWith", "at"], "answer": "indexOf", "explain": "indexOf は \"@\" の位置 4 を返します。includes は true、startsWith は false、at は数にできない引数を 0 として \"i\" を返します。", "code": "const mail = \"info@example.com\";\nconsole.log(mail.___(\"@\"));", "expect": "4"}, {"id": "string-search-6", "type": "which", "q": "console の出力が「true」になるのはどれ？", "choices": ["console.log(\"Tokyo\".startsWith(\"tokyo\"));", "console.log(\"Tokyo\".endsWith(\"yo\"));", "console.log(\"Tokyo\".indexOf(\"T\") > 0);", "console.log(\"Tokyo\".includes(\"Y\"));"], "answer": "console.log(\"Tokyo\".endsWith(\"yo\"));", "explain": "\"Tokyo\" は \"yo\" で終わります。startsWith と includes は大文字小文字が合わず false、indexOf(\"T\") は 0 なので 0 > 0 は false です。", "expect": "true"}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScript の入門書を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/javascript-drill/lessons/string-index/">文字列の切り出し — slice・substring・at の違いと、length が絵文字で2になる理由</a></li><li><a href="/javascript-drill/lessons/string-transform/">文字列の置換・分割・結合 — replace は最初の1つだけ、replaceAll・split・join・trim・padStart</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/html-css-drill/">HTML・CSS入門ドリル</a> — JavaScript で動かす前の、ページの見た目を作る練習。</li><li><a href="/seiki-hyogen/">正規表現ドリル</a> — match や replace で使う正規表現を、マッチを当てて覚える。</li><li><a href="/python-basic/">Python 入門ドリル</a> — 同じ「出力を当てる」形式で Python の基本を。</li><li><a href="/sql-nyumon/">SQL入門ドリル</a> — データベースから取り出す SQL を、結果を当てて覚える。</li></ul>
+<nav class="pager"><a class="prev" href="/javascript-drill/lessons/string-index/">← 文字の取り出し</a><a class="next" href="/javascript-drill/lessons/string-transform/">置換と分割 →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/javascript-drill/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/javascript-drill/assets/app.js" defer></script>
+</body>
+</html>
