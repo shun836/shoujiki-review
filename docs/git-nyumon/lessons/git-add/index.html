@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>git add の使い方 — ステージに載せる (git add . と ファイル名指定) | Git入門ドリル</title>
+<meta name="description" content="git add でファイルの変更をステージ (インデックス) に載せる方法。ファイル名を指定、git add . で今のフォルダ以下すべて、-u で追跡済みだけ。add してから変更した分は入らないことも。採点つきドリル付き。">
+<link rel="canonical" href="https://shoujikireview.com/git-nyumon/lessons/git-add/">
+<meta property="og:title" content="git add の使い方 — ステージに載せる (git add . と ファイル名指定) | Git入門ドリル">
+<meta property="og:description" content="git add でファイルの変更をステージ (インデックス) に載せる方法。ファイル名を指定、git add . で今のフォルダ以下すべて、-u で追跡済みだけ。add してから変更した分は入らないことも。採点つきドリル付き。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/git-nyumon/lessons/git-add/">
+<link rel="stylesheet" href="/git-nyumon/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "git add の使い方 — ステージに載せる (git add . と ファイル名指定)", "description": "git add でファイルの変更をステージ (インデックス) に載せる方法。ファイル名を指定、git add . で今のフォルダ以下すべて、-u で追跡済みだけ。add してから変更した分は入らないことも。採点つきドリル付き。", "url": "https://shoujikireview.com/git-nyumon/lessons/git-add/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "git add (ステージに載せる)", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Git"}, "isPartOf": {"@type": "Course", "name": "Git入門ドリル", "url": "https://shoujikireview.com/git-nyumon/", "description": "出力を当てて覚える、採点つきの Git 入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "git add (ステージに載せる) ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "Git"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git add memo.txt\n$ git status -s", "acceptedAnswer": {"@type": "Answer", "text": " M README.md\nA  memo.txt"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git add -A\n$ git status -s", "acceptedAnswer": {"@type": "Answer", "text": "M  README.md\nA  memo.txt"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git add -u\n$ git commit -q -m 'Save'\n$ git status -s", "acceptedAnswer": {"@type": "Answer", "text": "?? memo.txt"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git add memo\n$ git status -s", "acceptedAnswer": {"@type": "Answer", "text": "fatal: pathspec 'memo' did not match any files\n M README.md\n?? memo.txt"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。\n$ git add ___\n$ git status -s", "acceptedAnswer": {"@type": "Answer", "text": "memo.txt"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "README.md の変更だけをステージに載せたい。目標の出力になるのは？", "acceptedAnswer": {"@type": "Answer", "text": "git add -u\ngit status -s"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/git-nyumon/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/git-nyumon/lessons/"}, {"@type": "ListItem", "position": 3, "name": "git add (ステージに載せる)", "item": "https://shoujikireview.com/git-nyumon/lessons/git-add/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/git-nyumon/">Git入門ドリル</a>
+    <nav><a href="/git-nyumon/lessons/">単元一覧</a><a href="/git-nyumon/states/">始まりの状態</a><a href="/git-nyumon/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/git-nyumon/">トップ</a> › <a href="/git-nyumon/lessons/">単元一覧</a> › git add (ステージに載せる)</nav>
+<article class="lesson">
+<p class="unit">はじめの一歩 ・ 単元 4</p>
+<h1>git add の使い方 — ステージに載せる (git add . と ファイル名指定)</h1>
+<p class="lead"><strong>結論: </strong><code>git add ファイル名</code> で、その時点のファイルの内容を「次のコミットに入れるもの (ステージ)」に載せます。<code>git add .</code> なら今のフォルダ以下の変更と新しいファイルをまとめて載せます。<strong></strong></p>
+<p class="problem">git add で何が起きるのか、git add . と git add ファイル名の違い、「pathspec did not match」のエラーの意味を確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/git-nyumon/lessons/git-status/">git status (今の状態)</a></p>
+<p>add はファイルの「その時点の内容」を載せます。add したあとにファイルを変更したら、もう一度 add しないと、新しい変更は次のコミットに入りません。</p><p><code>git add -u</code> は、すでに追跡しているファイルの変更と削除だけを載せ、新しいファイル (Untracked) は載せません。存在しないファイル名を書くと「pathspec ... did not match any files」というエラーになります。</p>
+<h2>git add の早見表</h2>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>載せるもの</th></tr></thead><tbody><tr><td><code>git add app.py</code></td><td>app.py だけ</td></tr><tr><td><code>git add app.py README.md</code></td><td>複数のファイル</td></tr><tr><td><code>git add .</code></td><td>今のフォルダ以下のすべて (新しいファイル・変更・削除)</td></tr><tr><td><code>git add -A</code></td><td>リポジトリ全体のすべて</td></tr><tr><td><code>git add -u</code></td><td>追跡済みのファイルの変更と削除だけ (新しいファイルは載せない)</td></tr><tr><td><code>git add -n .</code></td><td>実際には載せず、何が載るかだけ表示 (dry run)</td></tr></tbody></table></div>
+
+<h2>この単元の始まりの状態</h2><p class="hint">どの例とドリルも、<code>/home/user/project</code> にこの状態を作り直してから始めています (<a href="/git-nyumon/states/">始まりの状態の一覧</a>)。</p><p>コミットが3つあるリポジトリで、README.md を書きかえ (まだ add していない)、新しいファイル memo.txt を作った</p><details class="sample"><summary>この状態を作るコマンド (11行)</summary><pre class="file">git init -q
+printf &#x27;# My App\n&#x27; &gt; README.md
+git add README.md
+git commit -q -m &#x27;Add README&#x27;
+printf &#x27;print(&quot;hello&quot;)\n&#x27; &gt; app.py
+git add app.py
+git commit -q -m &#x27;Add app.py&#x27;
+printf &#x27;print(&quot;hello&quot;)\nprint(&quot;bye&quot;)\n&#x27; &gt; app.py
+git commit -q -a -m &#x27;Say bye&#x27;
+printf &#x27;A small sample app.\n&#x27; &gt;&gt; README.md
+printf &#x27;buy milk\n&#x27; &gt; memo.txt</pre></details><div class="termbox"><div class="fname">始まりの状態</div><pre class="term"><span class="cl"><span class="ps">$ </span>git log --oneline --graph --all</span><span class="ol">* 0ee831e Say bye
+* 162a62e Add app.py
+* 00dbec1 Add README</span></pre></div>
+<h2>コマンドの例と出力</h2>
+<p class="ver">このページのコマンド (例・よくない例・直した例・ドリルの全選択肢) は、Git for Windows の git 2.56.1.windows.1 で、毎回新しく作った練習用のリポジトリ (/home/user/project) で実際に実行し、表示している出力と一致することを確かめています。名前・メールアドレス (user / user@example.com) と日時 (2025年4月1日 10:00 から git を実行するたびに1分ずつ進める) を固定しているので、コミットIDもページのとおりになります (自分の環境では、名前や日時が違うので別の ID になります)。 <code>$</code> の行が入力したコマンド、その下が出力です。</p>
+
+<section class="ex"><h3>例1: ファイルを指定して載せる</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git add README.md</span><span class="cl"><span class="ps">$ </span>git status -s</span><span class="ol">M  README.md
+?? memo.txt</span></pre></div></section><section class="ex"><h3>例2: まとめて載せる</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git add .</span><span class="cl"><span class="ps">$ </span>git status -s</span><span class="ol">M  README.md
+A  memo.txt</span></pre></div></section><section class="ex"><h3>例3: -u は新しいファイルを載せない</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git add -u</span><span class="cl"><span class="ps">$ </span>git status -s</span><span class="ol">M  README.md
+?? memo.txt</span></pre></div></section><section class="ex"><h3>例4: -n で何が載るかだけ見る</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git add -n .</span><span class="ol">add &#x27;README.md&#x27;
+add &#x27;memo.txt&#x27;</span><span class="cl"><span class="ps">$ </span>git status -s</span><span class="ol"> M README.md
+?? memo.txt</span></pre></div><p class="note">-n (dry run) なので、実際にはステージは変わっていません。</p></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>add したあとに変更して、そのままコミットする</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git add README.md</span><span class="cl"><span class="ps">$ </span>printf &#x27;Second line.\n&#x27; &gt;&gt; README.md</span><span class="cl"><span class="ps">$ </span>git commit -q -m &#x27;Update README&#x27;</span><span class="cl"><span class="ps">$ </span>git status -s</span><span class="ol"> M README.md
+?? memo.txt</span></pre></div></div><p class="why"><strong>理由:</strong> add したときの内容だけがコミットされ、そのあと追加した行は残っています。変更したら、コミットの直前にもう一度 add します。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>printf &#x27;Second line.\n&#x27; &gt;&gt; README.md</span><span class="cl"><span class="ps">$ </span>git add README.md</span><span class="cl"><span class="ps">$ </span>git commit -q -m &#x27;Update README&#x27;</span><span class="cl"><span class="ps">$ </span>git status -s</span><span class="ol">?? memo.txt</span></pre></div></div></section><section class="mistake"><h3>ファイル名を間違える</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git add readme.md</span></pre></div></div><p class="why"><strong>理由:</strong> Git のファイル名の指定は、大文字と小文字を区別するのが基本です (Windows や macOS では設定で区別しない場合があります)。git status に出ている名前をそのまま書きます。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git add README.md</span><span class="cl"><span class="ps">$ </span>git status -s</span><span class="ol">M  README.md
+?? memo.txt</span></pre></div></div></section>
+
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。どの問題も、上の「始まりの状態」から実行します。<code>-q</code> や <code>&gt;/dev/null</code> (出力を捨てる)・<code>2&gt;/dev/null</code> (エラー出力を捨てる) は、答えを短くするためにつけています。間違えた問題は <a href="/git-nyumon/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "git-add", "title": "git add (ステージに載せる)", "drills": [{"id": "git-add-1", "explain": "memo.txt だけがステージに載り、README.md は add していないままです。", "type": "choice", "choices": [" M README.md\nA  memo.txt", "M  README.md\nA  memo.txt", " M README.md\n?? memo.txt", "A  memo.txt"], "answer": " M README.md\nA  memo.txt", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git add memo.txt\n$ git status -s"}, {"id": "git-add-2", "explain": "-A はすべての変更と新しいファイルを載せます。README.md は前からあるので A ではなく M です。", "type": "choice", "choices": ["M  README.md\nA  memo.txt", " M README.md\n?? memo.txt", "M  README.md\n?? memo.txt", "A  README.md\nA  memo.txt"], "answer": "M  README.md\nA  memo.txt", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git add -A\n$ git status -s"}, {"id": "git-add-3", "explain": "-u は追跡済みのファイル (README.md) だけを載せるので、コミットのあとも新しい memo.txt が未追跡のまま残ります。", "type": "choice", "choices": ["?? memo.txt", "(何も表示されない)", " M README.md\n?? memo.txt", "A  memo.txt"], "answer": "?? memo.txt", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git add -u\n$ git commit -q -m 'Save'\n$ git status -s"}, {"id": "git-add-4", "explain": "memo というファイルはありません (memo.txt です)。add は失敗し、status は変わりません。", "type": "choice", "choices": ["fatal: pathspec 'memo' did not match any files\n M README.md\n?? memo.txt", "A  memo.txt\n M README.md", " M README.md\nA  memo.txt", "fatal: pathspec 'memo' did not match any files"], "answer": "fatal: pathspec 'memo' did not match any files\n M README.md\n?? memo.txt", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git add memo\n$ git status -s"}, {"id": "git-add-5", "explain": "目標の出力では memo.txt だけが A (ステージ済み) で、README.md は右の列の M (add していない) のままです。", "type": "choice", "choices": ["memo.txt", "README.md", ".", "-u"], "answer": "memo.txt", "q": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。", "cmd": "$ git add ___\n$ git status -s", "expect": " M README.md\nA  memo.txt"}, {"id": "git-add-6", "explain": "-u は追跡済みのファイル (README.md) だけを載せます。-n は表示するだけで載せません。", "type": "choice", "choices": ["git add -u\ngit status -s", "git add .\ngit status -s", "git add memo.txt\ngit status -s", "git add -n README.md\ngit status -s"], "answer": "git add -u\ngit status -s", "q": "README.md の変更だけをステージに載せたい。目標の出力になるのは？", "expect": "M  README.md\n?? memo.txt", "code_choices": true}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=Git%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGit の入門書を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/git-nyumon/lessons/git-status/">git status の見方 — Untracked・Changes not staged・Changes to be committed の違い</a></li><li><a href="/git-nyumon/lessons/git-commit/">git commit の使い方 — -m でメッセージ、-a で add を省く、出力の読み方</a></li><li><a href="/git-nyumon/lessons/git-rm-mv/">git rm と git mv — ファイルを消す・名前を変える (rm --cached で追跡だけやめる)</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/linux-command/">Linuxコマンド入門ドリル</a> — cd・ls・cat など、Git と一緒に使う端末のコマンドを出力を当てるドリルで。</li><li><a href="/python-basic/">Python 入門ドリル</a> — Python の基本文法を、出力を当てるドリルで。</li><li><a href="/seiki-hyogen/">正規表現ドリル</a> — .gitignore や grep で使うパターンの読み方を、マッチを当てるドリルで。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — バージョン管理などの IT 用語も出る ITパスポート向けのドリル。</li></ul>
+<nav class="pager"><a class="prev" href="/git-nyumon/lessons/git-status/">← git status (今の状態)</a><a class="next" href="/git-nyumon/lessons/git-commit/">git commit (記録する) →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/git-nyumon/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/git-nyumon/assets/app.js" defer></script>
+</body>
+</html>

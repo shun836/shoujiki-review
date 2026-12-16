@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>git branch の使い方 — ブランチを作る・一覧・名前を変える・消す (-d と -D) | Git入門ドリル</title>
+<meta name="description" content="git branch でブランチを作る・一覧を見る (* が今のブランチ)・-v で最新のコミットも、-m で名前を変える、-d で消す (マージ済みだけ)、-D で強制的に消す。ブランチは「コミットを指す名前」であることも。採点つきドリル付き。">
+<link rel="canonical" href="https://shoujikireview.com/git-nyumon/lessons/git-branch/">
+<meta property="og:title" content="git branch の使い方 — ブランチを作る・一覧・名前を変える・消す (-d と -D) | Git入門ドリル">
+<meta property="og:description" content="git branch でブランチを作る・一覧を見る (* が今のブランチ)・-v で最新のコミットも、-m で名前を変える、-d で消す (マージ済みだけ)、-D で強制的に消す。ブランチは「コミットを指す名前」であることも。採点つきドリル付き。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/git-nyumon/lessons/git-branch/">
+<link rel="stylesheet" href="/git-nyumon/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "git branch の使い方 — ブランチを作る・一覧・名前を変える・消す (-d と -D)", "description": "git branch でブランチを作る・一覧を見る (* が今のブランチ)・-v で最新のコミットも、-m で名前を変える、-d で消す (マージ済みだけ)、-D で強制的に消す。ブランチは「コミットを指す名前」であることも。採点つきドリル付き。", "url": "https://shoujikireview.com/git-nyumon/lessons/git-branch/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "git branch (作る・消す)", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Git"}, "isPartOf": {"@type": "Course", "name": "Git入門ドリル", "url": "https://shoujikireview.com/git-nyumon/", "description": "出力を当てて覚える、採点つきの Git 入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "git branch (作る・消す) ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "Git"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git branch", "acceptedAnswer": {"@type": "Answer", "text": "  feature\n* main"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git branch topic\n$ git branch --show-current", "acceptedAnswer": {"@type": "Answer", "text": "main"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git branch -m feature login\n$ git branch", "acceptedAnswer": {"@type": "Answer", "text": "  login\n* main"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git merge -q feature >/dev/null\n$ git branch -d feature", "acceptedAnswer": {"@type": "Answer", "text": "Deleted branch feature (was eba3ae5)."}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。\n$ git branch ___ old 162a62e\n$ git log --format=%s -n 1 old", "acceptedAnswer": {"@type": "Answer", "text": "-f"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "マージしていない feature を消したい。目標の出力になるのは？", "acceptedAnswer": {"@type": "Answer", "text": "git branch -D feature\ngit branch"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/git-nyumon/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/git-nyumon/lessons/"}, {"@type": "ListItem", "position": 3, "name": "git branch (作る・消す)", "item": "https://shoujikireview.com/git-nyumon/lessons/git-branch/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/git-nyumon/">Git入門ドリル</a>
+    <nav><a href="/git-nyumon/lessons/">単元一覧</a><a href="/git-nyumon/states/">始まりの状態</a><a href="/git-nyumon/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/git-nyumon/">トップ</a> › <a href="/git-nyumon/lessons/">単元一覧</a> › git branch (作る・消す)</nav>
+<article class="lesson">
+<p class="unit">ブランチとマージ ・ 単元 21</p>
+<h1>git branch の使い方 — ブランチを作る・一覧・名前を変える・消す (-d と -D)</h1>
+<p class="lead"><strong>結論: </strong><code>git branch</code> でブランチの一覧 (<code>*</code> が今いるブランチ)、<code>git branch 名前</code> で今のコミットから新しいブランチを作ります。作るだけで、移動はしません (移動は <a href="/git-nyumon/lessons/git-switch/">git switch</a>)。<strong></strong></p>
+<p class="problem">ブランチの一覧の見方 (* が今いるブランチ)、作り方、名前の変え方、消すときの -d と -D の違い (マージしていないと -d は失敗) を確かめます。</p>
+
+<p>ブランチは「あるコミットを指す名前」です。そのブランチでコミットすると、名前が新しいコミットに進みます。作っても、ファイルがコピーされるわけではありません。</p><p><code>git branch -d 名前</code> はマージ済みのブランチだけを消します。まだマージしていないコミットがあると失敗するので、本当に要らないときだけ <code>-D</code> で消します (消したあとも、しばらくは <a href="/git-nyumon/lessons/git-reflog/">reflog</a> から取り戻せます)。</p>
+<h2>git branch の早見表</h2>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>すること</th></tr></thead><tbody><tr><td><code>git branch</code></td><td>ローカルのブランチの一覧 (* が今のブランチ)</td></tr><tr><td><code>git branch -v</code></td><td>それぞれの最新のコミットも表示</td></tr><tr><td><code>git branch fix</code></td><td>今のコミットから fix を作る (移動しない)</td></tr><tr><td><code>git branch fix 162a62e</code></td><td>指定したコミットから作る</td></tr><tr><td><code>git branch -m 古い 新しい</code></td><td>名前を変える</td></tr><tr><td><code>git branch -d fix</code></td><td>消す (マージ済みのときだけ)</td></tr><tr><td><code>git branch -D fix</code></td><td>マージしていなくても消す</td></tr><tr><td><code>git branch --show-current</code></td><td>今いるブランチの名前だけ</td></tr></tbody></table></div>
+
+<h2>この単元の始まりの状態</h2><p class="hint">どの例とドリルも、<code>/home/user/project</code> にこの状態を作り直してから始めています (<a href="/git-nyumon/states/">始まりの状態の一覧</a>)。</p><p>main から作ったブランチ feature に2つコミットがあり、main はそのまま (今いるのは main)</p><details class="sample"><summary>この状態を作るコマンド (16行)</summary><pre class="file">git init -q
+printf &#x27;# My App\n&#x27; &gt; README.md
+git add README.md
+git commit -q -m &#x27;Add README&#x27;
+printf &#x27;print(&quot;hello&quot;)\n&#x27; &gt; app.py
+git add app.py
+git commit -q -m &#x27;Add app.py&#x27;
+printf &#x27;print(&quot;hello&quot;)\nprint(&quot;bye&quot;)\n&#x27; &gt; app.py
+git commit -q -a -m &#x27;Say bye&#x27;
+git switch -q -c feature
+printf &#x27;def login():\n    pass\n&#x27; &gt; login.py
+git add login.py
+git commit -q -m &#x27;Add login&#x27;
+printf &#x27;def login():\n    return True\n&#x27; &gt; login.py
+git commit -q -a -m &#x27;Fix login&#x27;
+git switch -q main</pre></details><div class="termbox"><div class="fname">始まりの状態</div><pre class="term"><span class="cl"><span class="ps">$ </span>git log --oneline --graph --all</span><span class="ol">* eba3ae5 Fix login
+* f44562d Add login
+* 0ee831e Say bye
+* 162a62e Add app.py
+* 00dbec1 Add README</span></pre></div>
+<h2>コマンドの例と出力</h2>
+<p class="ver">このページのコマンド (例・よくない例・直した例・ドリルの全選択肢) は、Git for Windows の git 2.56.1.windows.1 で、毎回新しく作った練習用のリポジトリ (/home/user/project) で実際に実行し、表示している出力と一致することを確かめています。名前・メールアドレス (user / user@example.com) と日時 (2025年4月1日 10:00 から git を実行するたびに1分ずつ進める) を固定しているので、コミットIDもページのとおりになります (自分の環境では、名前や日時が違うので別の ID になります)。 <code>$</code> の行が入力したコマンド、その下が出力です。</p>
+
+<section class="ex"><h3>例1: 一覧と最新のコミット</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git branch</span><span class="ol">  feature
+* main</span><span class="cl"><span class="ps">$ </span>git branch -v</span><span class="ol">  feature eba3ae5 Fix login
+* main    0ee831e Say bye</span></pre></div></section><section class="ex"><h3>例2: 作って、名前を変える</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git branch fix</span><span class="cl"><span class="ps">$ </span>git branch -m fix bugfix</span><span class="cl"><span class="ps">$ </span>git branch</span><span class="ol">  bugfix
+  feature
+* main</span></pre></div></section><section class="ex"><h3>例3: マージしていないブランチは -d で消せない</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git branch -d feature</span><span class="ol">error: the branch &#x27;feature&#x27; is not fully merged
+hint: If you are sure you want to delete it, run &#x27;git branch -D feature&#x27;
+hint: Disable this message with &quot;git config set advice.forceDeleteBranch false&quot;</span><span class="cl"><span class="ps">$ </span>git branch -D feature</span><span class="ol">Deleted branch feature (was eba3ae5).</span></pre></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>ブランチを作れば移動したと思う</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git branch topic</span><span class="cl"><span class="ps">$ </span>git commit -q --allow-empty -m &#x27;Work&#x27;</span><span class="cl"><span class="ps">$ </span>git log --oneline --decorate -n 2</span><span class="ol">580205a (HEAD -&gt; main) Work
+0ee831e (topic) Say bye</span></pre></div></div><p class="why"><strong>理由:</strong> git branch は作るだけで、今いるブランチは main のままです。Work は main に記録されました。作って移動するなら git switch -c topic です。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git switch -q -c topic</span><span class="cl"><span class="ps">$ </span>git commit -q --allow-empty -m &#x27;Work&#x27;</span><span class="cl"><span class="ps">$ </span>git log --oneline --decorate -n 2</span><span class="ol">580205a (HEAD -&gt; topic) Work
+0ee831e (main) Say bye</span></pre></div></div></section>
+
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。どの問題も、上の「始まりの状態」から実行します。<code>-q</code> や <code>&gt;/dev/null</code> (出力を捨てる)・<code>2&gt;/dev/null</code> (エラー出力を捨てる) は、答えを短くするためにつけています。間違えた問題は <a href="/git-nyumon/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "git-branch", "title": "git branch (作る・消す)", "drills": [{"id": "git-branch-1", "explain": "名前の順に並び、今いる main に * がつきます。", "type": "choice", "choices": ["  feature\n* main", "* feature\n  main", "main\nfeature", "  main\n* feature"], "answer": "  feature\n* main", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git branch"}, {"id": "git-branch-2", "explain": "作っただけなので、今いるのは main のままです。", "type": "choice", "choices": ["main", "topic", "* main", "(何も表示されない)"], "answer": "main", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git branch topic\n$ git branch --show-current"}, {"id": "git-branch-3", "explain": "-m で feature の名前が login に変わります。", "type": "choice", "choices": ["  login\n* main", "  feature\n* main", "  feature\n  login\n* main", "* login\n  main"], "answer": "  login\n* main", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git branch -m feature login\n$ git branch"}, {"id": "git-branch-4", "explain": "main にマージしたあとなので、-d で消せます。括弧の中はそのブランチが指していたコミットです。", "type": "choice", "choices": ["Deleted branch feature (was eba3ae5).", "error: the branch 'feature' is not fully merged", "(何も表示されない)", "Deleted branch feature."], "answer": "Deleted branch feature (was eba3ae5).", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git merge -q feature >/dev/null\n$ git branch -d feature"}, {"id": "git-branch-5", "explain": "git branch 名前 コミット でそのコミットから作れます (-f は同じ名前があっても作り直すオプション。ここでは old はないので普通に作られます)。-d・-m は消す・名前を変えるなので old が作られません。", "type": "choice", "choices": ["-f", "-d", "-m", "-D"], "answer": "-f", "q": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。", "cmd": "$ git branch ___ old 162a62e\n$ git log --format=%s -n 1 old", "expect": "Add app.py"}, {"id": "git-branch-6", "explain": "マージしていないブランチは -d では消せず、-D が必要です。", "type": "choice", "choices": ["git branch -D feature\ngit branch", "git branch -d feature\ngit branch", "git branch -m feature\ngit branch", "git branch feature\ngit branch"], "answer": "git branch -D feature\ngit branch", "q": "マージしていない feature を消したい。目標の出力になるのは？", "expect": "Deleted branch feature (was eba3ae5).\n* main", "code_choices": true}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=Git%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGit の入門書を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/git-nyumon/lessons/git-switch/">git switch でブランチを切りかえる — switch -c で作って移動、変更が残っているときのエラー</a></li><li><a href="/git-nyumon/lessons/head-ref/">HEAD とブランチ (ref) の正体 — .git/HEAD と refs/heads/main の中身を見る</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/linux-command/">Linuxコマンド入門ドリル</a> — cd・ls・cat など、Git と一緒に使う端末のコマンドを出力を当てるドリルで。</li><li><a href="/python-basic/">Python 入門ドリル</a> — Python の基本文法を、出力を当てるドリルで。</li><li><a href="/seiki-hyogen/">正規表現ドリル</a> — .gitignore や grep で使うパターンの読み方を、マッチを当てるドリルで。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — バージョン管理などの IT 用語も出る ITパスポート向けのドリル。</li></ul>
+<nav class="pager"><a class="prev" href="/git-nyumon/lessons/git-clean/">← git clean (未追跡を消す)</a><a class="next" href="/git-nyumon/lessons/git-switch/">git switch (切りかえ) →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/git-nyumon/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/git-nyumon/assets/app.js" defer></script>
+</body>
+</html>

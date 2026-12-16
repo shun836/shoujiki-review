@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HEAD とブランチ (ref) の正体 — .git/HEAD と refs/heads/main の中身を見る | Git入門ドリル</title>
+<meta name="description" content="Git の HEAD とブランチ (ref) の仕組み。ブランチはコミットIDを書いた名前 (refs/heads/main)、HEAD は今いるブランチを指す (ref: refs/heads/main)。cat .git/HEAD、git rev-parse HEAD、git symbolic-ref HEAD、git show-ref で確認。採点つきドリル付き。">
+<link rel="canonical" href="https://shoujikireview.com/git-nyumon/lessons/head-ref/">
+<meta property="og:title" content="HEAD とブランチ (ref) の正体 — .git/HEAD と refs/heads/main の中身を見る | Git入門ドリル">
+<meta property="og:description" content="Git の HEAD とブランチ (ref) の仕組み。ブランチはコミットIDを書いた名前 (refs/heads/main)、HEAD は今いるブランチを指す (ref: refs/heads/main)。cat .git/HEAD、git rev-parse HEAD、git symbolic-ref HEAD、git show-ref で確認。採点つきドリル付き。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/git-nyumon/lessons/head-ref/">
+<link rel="stylesheet" href="/git-nyumon/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "HEAD とブランチ (ref) の正体 — .git/HEAD と refs/heads/main の中身を見る", "description": "Git の HEAD とブランチ (ref) の仕組み。ブランチはコミットIDを書いた名前 (refs/heads/main)、HEAD は今いるブランチを指す (ref: refs/heads/main)。cat .git/HEAD、git rev-parse HEAD、git symbolic-ref HEAD、git show-ref で確認。採点つきドリル付き。", "url": "https://shoujikireview.com/git-nyumon/lessons/head-ref/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "HEAD と ref", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Git"}, "isPartOf": {"@type": "Course", "name": "Git入門ドリル", "url": "https://shoujikireview.com/git-nyumon/", "description": "出力を当てて覚える、採点つきの Git 入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "HEAD と ref ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "Git"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git switch -q -c topic\n$ cat .git/HEAD", "acceptedAnswer": {"@type": "Answer", "text": "ref: refs/heads/topic"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git rev-parse --abbrev-ref HEAD", "acceptedAnswer": {"@type": "Answer", "text": "main"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git symbolic-ref --short HEAD", "acceptedAnswer": {"@type": "Answer", "text": "main"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git branch dev\n$ git commit -q --allow-empty -m 'Next'\n$ git log --format=%s -n 1 dev", "acceptedAnswer": {"@type": "Answer", "text": "Say bye"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。\n$ git rev-parse ___ HEAD", "acceptedAnswer": {"@type": "Answer", "text": "--short"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "main が指しているコミットのIDを40文字のまま表示したい。目標の出力になるのは？", "acceptedAnswer": {"@type": "Answer", "text": "cat .git/refs/heads/main"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/git-nyumon/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/git-nyumon/lessons/"}, {"@type": "ListItem", "position": 3, "name": "HEAD と ref", "item": "https://shoujikireview.com/git-nyumon/lessons/head-ref/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/git-nyumon/">Git入門ドリル</a>
+    <nav><a href="/git-nyumon/lessons/">単元一覧</a><a href="/git-nyumon/states/">始まりの状態</a><a href="/git-nyumon/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/git-nyumon/">トップ</a> › <a href="/git-nyumon/lessons/">単元一覧</a> › HEAD と ref</nav>
+<article class="lesson">
+<p class="unit">履歴とコミットの指し方 ・ 単元 31</p>
+<h1>HEAD とブランチ (ref) の正体 — .git/HEAD と refs/heads/main の中身を見る</h1>
+<p class="lead"><strong>結論: ブランチ (main など) は「あるコミットのID」を指す名前で、</strong><code>refs/heads/main</code> として保存されています。HEAD は「今いるブランチ」を指す名前で、<code>.git/HEAD</code> には <code>ref: refs/heads/main</code> と書かれています。<strong></strong></p>
+<p class="problem">HEAD・main・refs/heads/main がそれぞれ何を指しているのかを、.git/HEAD の中身や git rev-parse・git symbolic-ref で確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/git-nyumon/lessons/git-branch/">git branch (作る・消す)</a></p>
+<p>コミットすると、HEAD が指しているブランチ (main) が新しいコミットを指すように進みます。HEAD 自体は main を指したままです。ブランチ・タグ・リモートのブランチのような「コミットを指す名前」をまとめて ref (参照) と呼びます。</p><p><code>git rev-parse 名前</code> は、名前が指すコミットのIDを表示します。<code>git symbolic-ref HEAD</code> は、HEAD がどのブランチを指しているかを表示します。HEAD がブランチではなくコミットを直接指している状態が <a href="/git-nyumon/lessons/detached-head/">detached HEAD</a> です。</p>
+<h2>ref の名前と保存場所</h2>
+<div class="tbl"><table><thead><tr><th>名前</th><th>正式な名前</th><th>指すもの</th></tr></thead><tbody><tr><td><code>HEAD</code></td><td><code>HEAD</code> (.git/HEAD)</td><td>今いるブランチ (ref: refs/heads/main)</td></tr><tr><td><code>main</code></td><td><code>refs/heads/main</code></td><td>main の最新のコミット</td></tr><tr><td><code>v1.0</code></td><td><code>refs/tags/v1.0</code></td><td>タグをつけたコミット (注釈つきならタグ)</td></tr><tr><td><code>origin/main</code></td><td><code>refs/remotes/origin/main</code></td><td>最後に取得したリモートの main (<a href="/git-nyumon/lessons/git-fetch/">fetch</a>)</td></tr></tbody></table></div>
+
+<h2>この単元の始まりの状態</h2><p class="hint">どの例とドリルも、<code>/home/user/project</code> にこの状態を作り直してから始めています (<a href="/git-nyumon/states/">始まりの状態の一覧</a>)。</p><p>コミットが3つあるリポジトリ (ブランチは main、変更なし)</p><details class="sample"><summary>この状態を作るコマンド (9行)</summary><pre class="file">git init -q
+printf &#x27;# My App\n&#x27; &gt; README.md
+git add README.md
+git commit -q -m &#x27;Add README&#x27;
+printf &#x27;print(&quot;hello&quot;)\n&#x27; &gt; app.py
+git add app.py
+git commit -q -m &#x27;Add app.py&#x27;
+printf &#x27;print(&quot;hello&quot;)\nprint(&quot;bye&quot;)\n&#x27; &gt; app.py
+git commit -q -a -m &#x27;Say bye&#x27;</pre></details><div class="termbox"><div class="fname">始まりの状態</div><pre class="term"><span class="cl"><span class="ps">$ </span>git log --oneline --graph --all</span><span class="ol">* 0ee831e Say bye
+* 162a62e Add app.py
+* 00dbec1 Add README</span></pre></div>
+<h2>コマンドの例と出力</h2>
+<p class="ver">このページのコマンド (例・よくない例・直した例・ドリルの全選択肢) は、Git for Windows の git 2.56.1.windows.1 で、毎回新しく作った練習用のリポジトリ (/home/user/project) で実際に実行し、表示している出力と一致することを確かめています。名前・メールアドレス (user / user@example.com) と日時 (2025年4月1日 10:00 から git を実行するたびに1分ずつ進める) を固定しているので、コミットIDもページのとおりになります (自分の環境では、名前や日時が違うので別の ID になります)。 <code>$</code> の行が入力したコマンド、その下が出力です。</p>
+
+<section class="ex"><h3>例1: HEAD とブランチのファイル</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>cat .git/HEAD</span><span class="ol">ref: refs/heads/main</span><span class="cl"><span class="ps">$ </span>cat .git/refs/heads/main</span><span class="ol">0ee831e52825d90dcb7ae304b64560d4f70ae525</span><span class="cl"><span class="ps">$ </span>git rev-parse HEAD</span><span class="ol">0ee831e52825d90dcb7ae304b64560d4f70ae525</span></pre></div></section><section class="ex"><h3>例2: HEAD がどのブランチか</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git symbolic-ref HEAD</span><span class="ol">refs/heads/main</span><span class="cl"><span class="ps">$ </span>git switch -q -c dev</span><span class="cl"><span class="ps">$ </span>git symbolic-ref HEAD</span><span class="ol">refs/heads/dev</span><span class="cl"><span class="ps">$ </span>cat .git/HEAD</span><span class="ol">ref: refs/heads/dev</span></pre></div></section><section class="ex"><h3>例3: コミットするとブランチが進む</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git rev-parse --short main</span><span class="ol">0ee831e</span><span class="cl"><span class="ps">$ </span>git commit -q --allow-empty -m &#x27;Next&#x27;</span><span class="cl"><span class="ps">$ </span>git rev-parse --short main</span><span class="ol">54fdb1e</span><span class="cl"><span class="ps">$ </span>git show-ref --heads</span><span class="ol">54fdb1e7e21ba8992222bfe20178beded8d305d2 refs/heads/main</span></pre></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>今いるブランチの名前を rev-parse HEAD で調べようとする</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git rev-parse HEAD</span><span class="ol">0ee831e52825d90dcb7ae304b64560d4f70ae525</span></pre></div></div><p class="why"><strong>理由:</strong> git rev-parse HEAD は、HEAD をたどった先のコミットのIDを表示します。ブランチの名前を知りたいときは git branch --show-current (または git symbolic-ref --short HEAD) を使います。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git branch --show-current</span><span class="ol">main</span></pre></div></div></section>
+
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。どの問題も、上の「始まりの状態」から実行します。<code>-q</code> や <code>&gt;/dev/null</code> (出力を捨てる)・<code>2&gt;/dev/null</code> (エラー出力を捨てる) は、答えを短くするためにつけています。間違えた問題は <a href="/git-nyumon/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "head-ref", "title": "HEAD と ref", "drills": [{"id": "head-ref-1", "explain": "HEAD は今いるブランチ topic を指します。", "type": "choice", "choices": ["ref: refs/heads/topic", "ref: refs/heads/main", "topic", "refs/heads/topic"], "answer": "ref: refs/heads/topic", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git switch -q -c topic\n$ cat .git/HEAD"}, {"id": "head-ref-2", "explain": "--abbrev-ref は、HEAD が指すブランチの短い名前を表示します。", "type": "choice", "choices": ["main", "HEAD", "refs/heads/main", "0ee831e"], "answer": "main", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git rev-parse --abbrev-ref HEAD"}, {"id": "head-ref-3", "explain": "--short で refs/heads/ を省いた名前になります。", "type": "choice", "choices": ["main", "refs/heads/main", "HEAD", "ref: main"], "answer": "main", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git symbolic-ref --short HEAD"}, {"id": "head-ref-4", "explain": "コミットで進むのは HEAD が指している main だけです。dev は作ったときの Say bye を指したままです。", "type": "choice", "choices": ["Say bye", "Next", "dev", "(何も表示されない)"], "answer": "Say bye", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git branch dev\n$ git commit -q --allow-empty -m 'Next'\n$ git log --format=%s -n 1 dev"}, {"id": "head-ref-5", "explain": "目標は7文字のコミットIDです。--abbrev-ref はブランチ名 (main) を表示します。", "type": "choice", "choices": ["--short", "--abbrev-ref", "--verify", "--all"], "answer": "--short", "q": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。", "cmd": "$ git rev-parse ___ HEAD", "expect": "0ee831e"}, {"id": "head-ref-6", "explain": "ブランチのファイルにはコミットIDがそのまま書かれています。.git/HEAD には ref: の行が書かれています。", "type": "choice", "choices": ["cat .git/refs/heads/main", "cat .git/HEAD", "git symbolic-ref HEAD", "git rev-parse --short main"], "answer": "cat .git/refs/heads/main", "q": "main が指しているコミットのIDを40文字のまま表示したい。目標の出力になるのは？", "expect": "0ee831e52825d90dcb7ae304b64560d4f70ae525", "code_choices": true}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=Git%20%E4%BB%95%E7%B5%84%E3%81%BF%20%E5%86%85%E9%83%A8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGit の仕組みを解説した本を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/git-nyumon/lessons/git-branch/">git branch の使い方 — ブランチを作る・一覧・名前を変える・消す (-d と -D)</a></li><li><a href="/git-nyumon/lessons/relative-ref/">HEAD~1・HEAD^・HEAD^2 の違い — 「何個前」と「何番目の親」</a></li><li><a href="/git-nyumon/lessons/detached-head/">detached HEAD とは — 過去のコミットに移動したときの状態と、作業を残す方法</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/linux-command/">Linuxコマンド入門ドリル</a> — cd・ls・cat など、Git と一緒に使う端末のコマンドを出力を当てるドリルで。</li><li><a href="/python-basic/">Python 入門ドリル</a> — Python の基本文法を、出力を当てるドリルで。</li><li><a href="/seiki-hyogen/">正規表現ドリル</a> — .gitignore や grep で使うパターンの読み方を、マッチを当てるドリルで。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — バージョン管理などの IT 用語も出る ITパスポート向けのドリル。</li></ul>
+<nav class="pager"><a class="prev" href="/git-nyumon/lessons/cherry-pick/">← git cherry-pick (1つだけ)</a><a class="next" href="/git-nyumon/lessons/short-id/">コミットIDの短縮 →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/git-nyumon/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/git-nyumon/assets/app.js" defer></script>
+</body>
+</html>

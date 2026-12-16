@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>git diff と git diff --staged の違い — add 前・add 後の変更を見る | Git入門ドリル</title>
+<meta name="description" content="git diff で変更の中身を見る方法。git diff は add していない変更、git diff --staged (--cached) は add 済みの変更、git diff HEAD は両方。--stat・--name-only、+ と - の行と @@ の読み方。採点つきドリル付き。">
+<link rel="canonical" href="https://shoujikireview.com/git-nyumon/lessons/git-diff/">
+<meta property="og:title" content="git diff と git diff --staged の違い — add 前・add 後の変更を見る | Git入門ドリル">
+<meta property="og:description" content="git diff で変更の中身を見る方法。git diff は add していない変更、git diff --staged (--cached) は add 済みの変更、git diff HEAD は両方。--stat・--name-only、+ と - の行と @@ の読み方。採点つきドリル付き。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/git-nyumon/lessons/git-diff/">
+<link rel="stylesheet" href="/git-nyumon/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "git diff と git diff --staged の違い — add 前・add 後の変更を見る", "description": "git diff で変更の中身を見る方法。git diff は add していない変更、git diff --staged (--cached) は add 済みの変更、git diff HEAD は両方。--stat・--name-only、+ と - の行と @@ の読み方。採点つきドリル付き。", "url": "https://shoujikireview.com/git-nyumon/lessons/git-diff/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "git diff (変更の中身)", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Git"}, "isPartOf": {"@type": "Course", "name": "Git入門ドリル", "url": "https://shoujikireview.com/git-nyumon/", "description": "出力を当てて覚える、採点つきの Git 入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "git diff (変更の中身) ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "Git"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git diff --name-only", "acceptedAnswer": {"@type": "Answer", "text": "README.md"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git diff --staged --name-only", "acceptedAnswer": {"@type": "Answer", "text": "app.py"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git diff HEAD --name-only", "acceptedAnswer": {"@type": "Answer", "text": "README.md\napp.py"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git add memo.txt\n$ git diff --staged --stat", "acceptedAnswer": {"@type": "Answer", "text": " app.py   | 2 +-\n memo.txt | 1 +\n 2 files changed, 2 insertions(+), 1 deletion(-)"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。\n$ git diff ___ --name-only", "acceptedAnswer": {"@type": "Answer", "text": "--staged"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "README.md に追加した行だけを見たい (ほかのファイルは出さない)。目標の出力になるのは？", "acceptedAnswer": {"@type": "Answer", "text": "git diff -- README.md"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/git-nyumon/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/git-nyumon/lessons/"}, {"@type": "ListItem", "position": 3, "name": "git diff (変更の中身)", "item": "https://shoujikireview.com/git-nyumon/lessons/git-diff/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/git-nyumon/">Git入門ドリル</a>
+    <nav><a href="/git-nyumon/lessons/">単元一覧</a><a href="/git-nyumon/states/">始まりの状態</a><a href="/git-nyumon/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/git-nyumon/">トップ</a> › <a href="/git-nyumon/lessons/">単元一覧</a> › git diff (変更の中身)</nav>
+<article class="lesson">
+<p class="unit">変更を見る・記録する ・ 単元 9</p>
+<h1>git diff と git diff --staged の違い — add 前・add 後の変更を見る</h1>
+<p class="lead"><strong>結論: </strong><code>git diff</code> は「まだ add していない変更」、<code>git diff --staged</code> は「add 済みで、次のコミットに入る変更」を表示します。両方まとめて見るなら <code>git diff HEAD</code> です。<strong></strong></p>
+<p class="problem">git diff に出る変更と出ない変更の違い (add 前か後か)、--staged・HEAD との比較、+ と - の行の読み方を確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/git-nyumon/lessons/git-status/">git status (今の状態)</a></p>
+<p>diff の <code>-</code> で始まる行は消えた行、<code>+</code> で始まる行は増えた行です。<code>@@ -1,2 +1,2 @@</code> は「元の1行目から2行分が、新しい1行目から2行分になった」という位置の情報です。</p><p>新しいファイル (Untracked) は、add するまで git diff には出ません。ファイル名だけ見たいときは <code>--name-only</code>、行数の集計は <code>--stat</code> を使います。</p>
+<h2>git diff の比べるもの</h2>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>比べるもの</th><th>この単元の状態で出るファイル</th></tr></thead><tbody><tr><td><code>git diff</code></td><td>ステージ と 作業ディレクトリ (add していない変更)</td><td>README.md</td></tr><tr><td><code>git diff --staged</code></td><td>最新のコミット と ステージ (add 済みの変更)</td><td>app.py</td></tr><tr><td><code>git diff HEAD</code></td><td>最新のコミット と 作業ディレクトリ (両方)</td><td>README.md・app.py</td></tr><tr><td><code>git diff --stat</code></td><td>ファイルごとの増減の行数</td><td></td></tr><tr><td><code>git diff --name-only</code></td><td>ファイル名だけ</td><td></td></tr></tbody></table></div>
+
+<h2>この単元の始まりの状態</h2><p class="hint">どの例とドリルも、<code>/home/user/project</code> にこの状態を作り直してから始めています (<a href="/git-nyumon/states/">始まりの状態の一覧</a>)。</p><p>コミットが3つあるリポジトリで、app.py を書きかえて add 済み、README.md を書きかえて add していない、memo.txt は新しいファイル</p><details class="sample"><summary>この状態を作るコマンド (13行)</summary><pre class="file">git init -q
+printf &#x27;# My App\n&#x27; &gt; README.md
+git add README.md
+git commit -q -m &#x27;Add README&#x27;
+printf &#x27;print(&quot;hello&quot;)\n&#x27; &gt; app.py
+git add app.py
+git commit -q -m &#x27;Add app.py&#x27;
+printf &#x27;print(&quot;hello&quot;)\nprint(&quot;bye&quot;)\n&#x27; &gt; app.py
+git commit -q -a -m &#x27;Say bye&#x27;
+printf &#x27;print(&quot;hello&quot;)\nprint(&quot;see you&quot;)\n&#x27; &gt; app.py
+git add app.py
+printf &#x27;A small sample app.\n&#x27; &gt;&gt; README.md
+printf &#x27;buy milk\n&#x27; &gt; memo.txt</pre></details><div class="termbox"><div class="fname">始まりの状態</div><pre class="term"><span class="cl"><span class="ps">$ </span>git log --oneline --graph --all</span><span class="ol">* 0ee831e Say bye
+* 162a62e Add app.py
+* 00dbec1 Add README</span></pre></div>
+<h2>コマンドの例と出力</h2>
+<p class="ver">このページのコマンド (例・よくない例・直した例・ドリルの全選択肢) は、Git for Windows の git 2.56.1.windows.1 で、毎回新しく作った練習用のリポジトリ (/home/user/project) で実際に実行し、表示している出力と一致することを確かめています。名前・メールアドレス (user / user@example.com) と日時 (2025年4月1日 10:00 から git を実行するたびに1分ずつ進める) を固定しているので、コミットIDもページのとおりになります (自分の環境では、名前や日時が違うので別の ID になります)。 <code>$</code> の行が入力したコマンド、その下が出力です。</p>
+
+<section class="ex"><h3>例1: add していない変更</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git diff</span><span class="ol">diff --git a/README.md b/README.md
+index 6318399..fe15e55 100644
+--- a/README.md
++++ b/README.md
+@@ -1 +1,2 @@
+ # My App
++A small sample app.</span></pre></div></section><section class="ex"><h3>例2: add 済みの変更</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git diff --staged</span><span class="ol">diff --git a/app.py b/app.py
+index 36af514..755ac29 100644
+--- a/app.py
++++ b/app.py
+@@ -1,2 +1,2 @@
+ print(&quot;hello&quot;)
+-print(&quot;bye&quot;)
++print(&quot;see you&quot;)</span></pre></div><p class="note">2行目の print(&quot;bye&quot;) が消えて、print(&quot;see you&quot;) が増えた、という意味です。</p></section><section class="ex"><h3>例3: 両方を集計で</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git diff HEAD --stat</span><span class="ol"> README.md | 1 +
+ app.py    | 2 +-
+ 2 files changed, 2 insertions(+), 1 deletion(-)</span></pre></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>add したら git diff に何も出なくなった</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git add README.md</span><span class="cl"><span class="ps">$ </span>git diff</span></pre></div></div><p class="why"><strong>理由:</strong> git diff は add していない変更だけを表示します。add した変更は --staged で見ます。消えたわけではありません。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git add README.md</span><span class="cl"><span class="ps">$ </span>git diff --staged --stat</span><span class="ol"> README.md | 1 +
+ app.py    | 2 +-
+ 2 files changed, 2 insertions(+), 1 deletion(-)</span></pre></div></div></section>
+
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。どの問題も、上の「始まりの状態」から実行します。<code>-q</code> や <code>&gt;/dev/null</code> (出力を捨てる)・<code>2&gt;/dev/null</code> (エラー出力を捨てる) は、答えを短くするためにつけています。間違えた問題は <a href="/git-nyumon/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "git-diff", "title": "git diff (変更の中身)", "drills": [{"id": "git-diff-1", "explain": "add していない変更があるのは README.md だけです。", "type": "choice", "choices": ["README.md", "app.py", "README.md\napp.py", "README.md\napp.py\nmemo.txt"], "answer": "README.md", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git diff --name-only"}, {"id": "git-diff-2", "explain": "add 済み (ステージ) の変更は app.py です。", "type": "choice", "choices": ["app.py", "README.md", "README.md\napp.py", "(何も表示されない)"], "answer": "app.py", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git diff --staged --name-only"}, {"id": "git-diff-3", "explain": "HEAD (最新のコミット) と今のファイルを比べるので、両方が出ます。未追跡の memo.txt は出ません。", "type": "choice", "choices": ["README.md\napp.py", "app.py", "README.md", "README.md\napp.py\nmemo.txt"], "answer": "README.md\napp.py", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git diff HEAD --name-only"}, {"id": "git-diff-4", "explain": "add すると新しいファイルも --staged に出ます。", "type": "choice", "choices": [" app.py   | 2 +-\n memo.txt | 1 +\n 2 files changed, 2 insertions(+), 1 deletion(-)", " app.py | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)", " memo.txt | 1 +\n 1 file changed, 1 insertion(+)", "(何も表示されない)"], "answer": " app.py   | 2 +-\n memo.txt | 1 +\n 2 files changed, 2 insertions(+), 1 deletion(-)", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git add memo.txt\n$ git diff --staged --stat"}, {"id": "git-diff-5", "explain": "目標の出力は app.py だけなので、add 済みの変更を見る --staged です。", "type": "choice", "choices": ["--staged", "HEAD", "--stat", "-w"], "answer": "--staged", "q": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。", "cmd": "$ git diff ___ --name-only", "expect": "app.py"}, {"id": "git-diff-6", "explain": "README.md は add していないので、--staged ではなく git diff で見えます。-- のあとにファイル名を書くと、そのファイルだけになります。", "type": "choice", "choices": ["git diff -- README.md", "git diff --staged -- README.md", "git diff --staged", "git diff -- app.py"], "answer": "git diff -- README.md", "q": "README.md に追加した行だけを見たい (ほかのファイルは出さない)。目標の出力になるのは？", "expect": "diff --git a/README.md b/README.md\nindex 6318399..fe15e55 100644\n--- a/README.md\n+++ b/README.md\n@@ -1 +1,2 @@\n # My App\n+A small sample app.", "code_choices": true}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=Git%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGit の入門書を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/git-nyumon/lessons/git-status/">git status の見方 — Untracked・Changes not staged・Changes to be committed の違い</a></li><li><a href="/git-nyumon/lessons/compare-commits/">main..feature と main...feature の違い — ブランチ同士を log と diff で比べる</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/linux-command/">Linuxコマンド入門ドリル</a> — cd・ls・cat など、Git と一緒に使う端末のコマンドを出力を当てるドリルで。</li><li><a href="/python-basic/">Python 入門ドリル</a> — Python の基本文法を、出力を当てるドリルで。</li><li><a href="/seiki-hyogen/">正規表現ドリル</a> — .gitignore や grep で使うパターンの読み方を、マッチを当てるドリルで。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — バージョン管理などの IT 用語も出る ITパスポート向けのドリル。</li></ul>
+<nav class="pager"><a class="prev" href="/git-nyumon/lessons/log-graph/">← log --graph --all (枝分かれ)</a><a class="next" href="/git-nyumon/lessons/git-show/">git show (コミットの中身) →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/git-nyumon/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/git-nyumon/assets/app.js" defer></script>
+</body>
+</html>

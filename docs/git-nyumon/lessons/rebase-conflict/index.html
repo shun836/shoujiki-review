@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rebase 中のコンフリクト — 直して add して git rebase --continue、やめるなら --abort | Git入門ドリル</title>
+<meta name="description" content="git rebase の途中のコンフリクトの解き方。git status の rebase in progress、ファイルを直して git add、git rebase --continue で続ける (commit ではない)、git rebase --abort で rebase の前に戻す、--skip。採点つきドリル付き。">
+<link rel="canonical" href="https://shoujikireview.com/git-nyumon/lessons/rebase-conflict/">
+<meta property="og:title" content="rebase 中のコンフリクト — 直して add して git rebase --continue、やめるなら --abort | Git入門ドリル">
+<meta property="og:description" content="git rebase の途中のコンフリクトの解き方。git status の rebase in progress、ファイルを直して git add、git rebase --continue で続ける (commit ではない)、git rebase --abort で rebase の前に戻す、--skip。採点つきドリル付き。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/git-nyumon/lessons/rebase-conflict/">
+<link rel="stylesheet" href="/git-nyumon/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "rebase 中のコンフリクト — 直して add して git rebase --continue、やめるなら --abort", "description": "git rebase の途中のコンフリクトの解き方。git status の rebase in progress、ファイルを直して git add、git rebase --continue で続ける (commit ではない)、git rebase --abort で rebase の前に戻す、--skip。採点つきドリル付き。", "url": "https://shoujikireview.com/git-nyumon/lessons/rebase-conflict/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "rebase のコンフリクト", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Git"}, "isPartOf": {"@type": "Course", "name": "Git入門ドリル", "url": "https://shoujikireview.com/git-nyumon/", "description": "出力を当てて覚える、採点つきの Git 入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "rebase のコンフリクト ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "Git"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git rebase -q main >/dev/null 2>/dev/null\n$ git status -s", "acceptedAnswer": {"@type": "Answer", "text": "UU app.py"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git rebase -q main >/dev/null 2>/dev/null\n$ git rebase --abort\n$ git log --format=%s -n 1", "acceptedAnswer": {"@type": "Answer", "text": "Say see you"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git rebase -q main >/dev/null 2>/dev/null\n$ git branch --show-current", "acceptedAnswer": {"@type": "Answer", "text": "(何も表示されない)"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git rebase -q main >/dev/null 2>/dev/null\n$ git rebase --skip\n$ git log --format=%s -n 2", "acceptedAnswer": {"@type": "Answer", "text": "Say goodbye\nSay bye"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。\n$ git rebase -q main >/dev/null 2>/dev/null\n$ printf 'print(\"hello\")\\nprint(\"goodbye\")\\nprint(\"see you\")\\n' > app.py\n$ git ___ app.py\n$ git status -s", "acceptedAnswer": {"@type": "Answer", "text": "add"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/git-nyumon/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/git-nyumon/lessons/"}, {"@type": "ListItem", "position": 3, "name": "rebase のコンフリクト", "item": "https://shoujikireview.com/git-nyumon/lessons/rebase-conflict/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/git-nyumon/">Git入門ドリル</a>
+    <nav><a href="/git-nyumon/lessons/">単元一覧</a><a href="/git-nyumon/states/">始まりの状態</a><a href="/git-nyumon/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/git-nyumon/">トップ</a> › <a href="/git-nyumon/lessons/">単元一覧</a> › rebase のコンフリクト</nav>
+<article class="lesson">
+<p class="unit">ブランチとマージ ・ 単元 29</p>
+<h1>rebase 中のコンフリクト — 直して add して git rebase --continue、やめるなら --abort</h1>
+<p class="lead"><strong>結論: rebase の途中でコンフリクトしたら、ファイルを直して </strong><code>git add</code> し、<code>git rebase --continue</code> で続けます。やめて rebase の前に戻すなら <code>git rebase --abort</code> です。<strong></strong></p>
+<p class="problem">git rebase の途中でコンフリクトしたときの状態 (rebase in progress) と、直して add してから --continue で続ける手順、--abort でやめる方法を確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/git-nyumon/lessons/git-rebase/">git rebase (付けかえ)</a>、<a href="/git-nyumon/lessons/merge-conflict/">コンフリクトの解き方</a></p>
+<p>rebase の途中は、どのブランチにもいない状態 (detached HEAD) で1コミットずつ作り直しています。git status には <code>rebase in progress</code> と表示されます。解決のあとに git commit を自分でする必要はなく、--continue が作り直しのコミットをします。</p><p>rebase のコンフリクトのマーカーでは、HEAD 側が付けかえ先 (main) の内容、もう一方が作り直している feature のコミットの内容です。merge のときと向きが逆に感じられるので、中身を見て判断します。</p>
+<h2>rebase の途中で使うコマンド</h2>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>すること</th></tr></thead><tbody><tr><td><code>git status</code></td><td>rebase in progress と、コンフリクトしたファイルを確認</td></tr><tr><td><code>git add app.py</code></td><td>直したことを知らせる</td></tr><tr><td><code>git rebase --continue</code></td><td>続ける (作り直しのコミットをして次へ)</td></tr><tr><td><code>git rebase --abort</code></td><td>やめて、rebase の前に戻す</td></tr><tr><td><code>git rebase --skip</code></td><td>今のコミットを飛ばして次へ</td></tr></tbody></table></div>
+
+<h2>この単元の始まりの状態</h2><p class="hint">どの例とドリルも、<code>/home/user/project</code> にこの状態を作り直してから始めています (<a href="/git-nyumon/states/">始まりの状態の一覧</a>)。</p><p>main と feature の両方で、app.py の同じ2行目を別々に書きかえてコミットした (今いるのは main)。さらに、この単元では次の行も実行しています: <code>git switch -q feature</code></p><details class="sample"><summary>この状態を作るコマンド (16行)</summary><pre class="file">git init -q
+printf &#x27;# My App\n&#x27; &gt; README.md
+git add README.md
+git commit -q -m &#x27;Add README&#x27;
+printf &#x27;print(&quot;hello&quot;)\n&#x27; &gt; app.py
+git add app.py
+git commit -q -m &#x27;Add app.py&#x27;
+printf &#x27;print(&quot;hello&quot;)\nprint(&quot;bye&quot;)\n&#x27; &gt; app.py
+git commit -q -a -m &#x27;Say bye&#x27;
+git switch -q -c feature
+printf &#x27;print(&quot;hello&quot;)\nprint(&quot;see you&quot;)\n&#x27; &gt; app.py
+git commit -q -a -m &#x27;Say see you&#x27;
+git switch -q main
+printf &#x27;print(&quot;hello&quot;)\nprint(&quot;goodbye&quot;)\n&#x27; &gt; app.py
+git commit -q -a -m &#x27;Say goodbye&#x27;
+git switch -q feature</pre></details><div class="termbox"><div class="fname">始まりの状態</div><pre class="term"><span class="cl"><span class="ps">$ </span>git log --oneline --graph --all</span><span class="ol">* bfe3ec4 Say goodbye
+| * c8cca75 Say see you
+|/
+* 0ee831e Say bye
+* 162a62e Add app.py
+* 00dbec1 Add README</span></pre></div>
+<h2>コマンドの例と出力</h2>
+<p class="ver">このページのコマンド (例・よくない例・直した例・ドリルの全選択肢) は、Git for Windows の git 2.56.1.windows.1 で、毎回新しく作った練習用のリポジトリ (/home/user/project) で実際に実行し、表示している出力と一致することを確かめています。名前・メールアドレス (user / user@example.com) と日時 (2025年4月1日 10:00 から git を実行するたびに1分ずつ進める) を固定しているので、コミットIDもページのとおりになります (自分の環境では、名前や日時が違うので別の ID になります)。 <code>$</code> の行が入力したコマンド、その下が出力です。</p>
+
+<section class="ex"><h3>例1: コンフリクトして止まる</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git rebase main</span><span class="ol omit">(出力は省略)</span><span class="cl"><span class="ps">$ </span>git status</span><span class="ol">interactive rebase in progress; onto bfe3ec4
+Last command done (1 command done):
+   pick c8cca75 # Say see you
+No commands remaining.
+You are currently rebasing branch &#x27;feature&#x27; on &#x27;bfe3ec4&#x27;.
+  (fix conflicts and then run &quot;git rebase --continue&quot;)
+  (use &quot;git rebase --skip&quot; to skip this patch)
+  (use &quot;git rebase --abort&quot; to check out the original branch)
+
+Unmerged paths:
+  (use &quot;git restore --staged &lt;file&gt;...&quot; to unstage)
+  (use &quot;git add &lt;file&gt;...&quot; to mark resolution)
+	both modified:   app.py
+
+no changes added to commit (use &quot;git add&quot; and/or &quot;git commit -a&quot;)</span></pre></div><p class="note">git rebase main は、標準出力とエラー出力の両方にメッセージを出すため、ここでは出力を省いています (端末では CONFLICT (content): Merge conflict in app.py などが表示されます)。</p></section><section class="ex"><h3>例2: 直して続ける</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git rebase -q main</span><span class="ol omit">(出力は省略)</span><span class="cl"><span class="ps">$ </span>printf &#x27;print(&quot;hello&quot;)\nprint(&quot;goodbye&quot;)\nprint(&quot;see you&quot;)\n&#x27; &gt; app.py</span><span class="cl"><span class="ps">$ </span>git add app.py</span><span class="cl"><span class="ps">$ </span>git rebase --continue</span><span class="ol">[detached HEAD 853da78] Say see you
+ 1 file changed, 1 insertion(+)</span><span class="cl"><span class="ps">$ </span>git log --oneline --graph --all</span><span class="ol">* 853da78 Say see you
+* bfe3ec4 Say goodbye
+* 0ee831e Say bye
+* 162a62e Add app.py
+* 00dbec1 Add README</span></pre></div><p class="note">--continue では、作り直すコミットのメッセージを確かめるエディタが開きます。この出力は、変えずに保存して閉じたときのものです。</p></section><section class="ex"><h3>例3: やめて元に戻す</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git rebase -q main</span><span class="ol omit">(出力は省略)</span><span class="cl"><span class="ps">$ </span>git rebase --abort</span><span class="cl"><span class="ps">$ </span>git log --oneline -n 1</span><span class="ol">c8cca75 Say see you</span><span class="cl"><span class="ps">$ </span>git branch --show-current</span><span class="ol">feature</span></pre></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>add せずに --continue する</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git rebase -q main</span><span class="ol omit">(出力は省略)</span><span class="cl"><span class="ps">$ </span>printf &#x27;print(&quot;hello&quot;)\nprint(&quot;goodbye&quot;)\n&#x27; &gt; app.py</span><span class="cl"><span class="ps">$ </span>git rebase --continue</span><span class="ol">app.py: needs merge
+You must edit all merge conflicts and then
+mark them as resolved using git add</span></pre></div></div><p class="why"><strong>理由:</strong> 直しただけでは、Git は解決したと分かりません。git add で知らせてから --continue します。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git rebase -q main</span><span class="ol omit">(出力は省略)</span><span class="cl"><span class="ps">$ </span>printf &#x27;print(&quot;hello&quot;)\nprint(&quot;goodbye&quot;)\n&#x27; &gt; app.py</span><span class="cl"><span class="ps">$ </span>git add app.py</span><span class="cl"><span class="ps">$ </span>git rebase --continue</span></pre></div></div><p class="note">このコマンドは、端末ではエディタ (コミットメッセージを書く画面) が開きます。ここに載せているのは、表示されたメッセージを変えずに保存して閉じたときの出力です。</p></section>
+
+<h2 id="drill">ドリル (5問)</h2>
+<p class="hint">選ぶとすぐ採点されます。どの問題も、上の「始まりの状態」から実行します。<code>-q</code> や <code>&gt;/dev/null</code> (出力を捨てる)・<code>2&gt;/dev/null</code> (エラー出力を捨てる) は、答えを短くするためにつけています。間違えた問題は <a href="/git-nyumon/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "rebase-conflict", "title": "rebase のコンフリクト", "drills": [{"id": "rebase-conflict-1", "explain": "rebase の途中でも、コンフリクトしたファイルは UU です。(>/dev/null 2>/dev/null は、rebase の出力とエラー出力を両方捨てる書き方です。)", "type": "choice", "choices": ["UU app.py", "M  app.py", " M app.py", "(何も表示されない)"], "answer": "UU app.py", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git rebase -q main >/dev/null 2>/dev/null\n$ git status -s"}, {"id": "rebase-conflict-2", "explain": "--abort で rebase の前の feature に戻ります。最新は Say see you です。", "type": "choice", "choices": ["Say see you", "Say goodbye", "(何も表示されない)", "Merge branch 'main'"], "answer": "Say see you", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git rebase -q main >/dev/null 2>/dev/null\n$ git rebase --abort\n$ git log --format=%s -n 1"}, {"id": "rebase-conflict-3", "explain": "rebase の途中はどのブランチにもいない (detached HEAD) ので、--show-current は何も表示しません。", "type": "choice", "choices": ["(何も表示されない)", "feature", "main", "* (no branch, rebasing feature)"], "answer": "(何も表示されない)", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git rebase -q main >/dev/null 2>/dev/null\n$ git branch --show-current"}, {"id": "rebase-conflict-4", "explain": "--skip で feature の Say see you を捨てたので、feature は main と同じ位置になります。", "type": "choice", "choices": ["Say goodbye\nSay bye", "Say see you\nSay goodbye", "Say see you\nSay bye", "Say goodbye\nSay see you"], "answer": "Say goodbye\nSay bye", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git rebase -q main >/dev/null 2>/dev/null\n$ git rebase --skip\n$ git log --format=%s -n 2"}, {"id": "rebase-conflict-5", "explain": "rebase の途中でも、直したファイルは git add で「解決した」と知らせます。目標では UU が M  (ステージに載った) になっています。このあと git rebase --continue で続けます。", "type": "choice", "choices": ["add", "restore", "diff", "rm"], "answer": "add", "q": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。", "cmd": "$ git rebase -q main >/dev/null 2>/dev/null\n$ printf 'print(\"hello\")\\nprint(\"goodbye\")\\nprint(\"see you\")\\n' > app.py\n$ git ___ app.py\n$ git status -s", "expect": "M  app.py"}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=Git%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGit の入門書を探す</a></li><li><a href="https://www.amazon.co.jp/s?k=Git%20%E3%83%81%E3%83%BC%E3%83%A0%E9%96%8B%E7%99%BA%20%E3%83%96%E3%83%A9%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGit のチーム開発・ブランチ運用の本を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/git-nyumon/lessons/git-rebase/">git rebase の基本 — ブランチの付け根を付けかえて履歴を一直線にする (merge との違い)</a></li><li><a href="/git-nyumon/lessons/merge-conflict/">マージのコンフリクトの解き方 — &lt;&lt;&lt;&lt;&lt;&lt;&lt; ======= &gt;&gt;&gt;&gt;&gt;&gt;&gt; の読み方から解決のコミットまで</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/linux-command/">Linuxコマンド入門ドリル</a> — cd・ls・cat など、Git と一緒に使う端末のコマンドを出力を当てるドリルで。</li><li><a href="/python-basic/">Python 入門ドリル</a> — Python の基本文法を、出力を当てるドリルで。</li><li><a href="/seiki-hyogen/">正規表現ドリル</a> — .gitignore や grep で使うパターンの読み方を、マッチを当てるドリルで。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — バージョン管理などの IT 用語も出る ITパスポート向けのドリル。</li></ul>
+<nav class="pager"><a class="prev" href="/git-nyumon/lessons/git-rebase/">← git rebase (付けかえ)</a><a class="next" href="/git-nyumon/lessons/cherry-pick/">git cherry-pick (1つだけ) →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/git-nyumon/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/git-nyumon/assets/app.js" defer></script>
+</body>
+</html>

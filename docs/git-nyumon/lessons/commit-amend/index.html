@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>git commit --amend で直前のコミットを直す — メッセージの修正・ファイルの入れ忘れ | Git入門ドリル</title>
+<meta name="description" content="git commit --amend で直前のコミットを作り直す方法。-m でメッセージを直す、add してから --amend --no-edit で入れ忘れたファイルを足す。新しいコミットに置きかわるので ID が変わる (push 済みなら注意)。採点つきドリル付き。">
+<link rel="canonical" href="https://shoujikireview.com/git-nyumon/lessons/commit-amend/">
+<meta property="og:title" content="git commit --amend で直前のコミットを直す — メッセージの修正・ファイルの入れ忘れ | Git入門ドリル">
+<meta property="og:description" content="git commit --amend で直前のコミットを作り直す方法。-m でメッセージを直す、add してから --amend --no-edit で入れ忘れたファイルを足す。新しいコミットに置きかわるので ID が変わる (push 済みなら注意)。採点つきドリル付き。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/git-nyumon/lessons/commit-amend/">
+<link rel="stylesheet" href="/git-nyumon/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "git commit --amend で直前のコミットを直す — メッセージの修正・ファイルの入れ忘れ", "description": "git commit --amend で直前のコミットを作り直す方法。-m でメッセージを直す、add してから --amend --no-edit で入れ忘れたファイルを足す。新しいコミットに置きかわるので ID が変わる (push 済みなら注意)。採点つきドリル付き。", "url": "https://shoujikireview.com/git-nyumon/lessons/commit-amend/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "commit --amend (直前を直す)", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Git"}, "isPartOf": {"@type": "Course", "name": "Git入門ドリル", "url": "https://shoujikireview.com/git-nyumon/", "description": "出力を当てて覚える、採点つきの Git 入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "commit --amend (直前を直す) ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "Git"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git commit -q --amend -m 'Bye'\n$ git log --format=%s", "acceptedAnswer": {"@type": "Answer", "text": "Bye\nAdd app.py\nAdd README"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git rev-parse --short HEAD\n$ git commit -q --amend --no-edit\n$ git rev-parse --short HEAD", "acceptedAnswer": {"@type": "Answer", "text": "0ee831e\nd584363"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ printf 'x\\n' > b.txt\n$ git add b.txt\n$ git commit -q --amend --no-edit\n$ git show --name-only --format=%s", "acceptedAnswer": {"@type": "Answer", "text": "Say bye\n\napp.py\nb.txt"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git commit -q --amend -m 'Bye'\n$ git rev-list --count HEAD", "acceptedAnswer": {"@type": "Answer", "text": "3"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。\n$ git commit -q ___ -m 'Bye'\n$ git log --format=%s -n 2", "acceptedAnswer": {"@type": "Answer", "text": "--amend"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "入れ忘れた LICENSE ファイルを直前のコミットに足して、メッセージは変えたくない。目標の出力になるのは？", "acceptedAnswer": {"@type": "Answer", "text": "printf 'MIT\\n' > LICENSE\ngit add LICENSE\ngit commit -q --amend --no-edit\ngit show --name-only --format=%s"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/git-nyumon/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/git-nyumon/lessons/"}, {"@type": "ListItem", "position": 3, "name": "commit --amend (直前を直す)", "item": "https://shoujikireview.com/git-nyumon/lessons/commit-amend/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/git-nyumon/">Git入門ドリル</a>
+    <nav><a href="/git-nyumon/lessons/">単元一覧</a><a href="/git-nyumon/states/">始まりの状態</a><a href="/git-nyumon/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/git-nyumon/">トップ</a> › <a href="/git-nyumon/lessons/">単元一覧</a> › commit --amend (直前を直す)</nav>
+<article class="lesson">
+<p class="unit">取り消す・やり直す ・ 単元 17</p>
+<h1>git commit --amend で直前のコミットを直す — メッセージの修正・ファイルの入れ忘れ</h1>
+<p class="lead"><strong>結論: </strong><code>git commit --amend -m &quot;新しいメッセージ&quot;</code> で直前のコミットのメッセージを直せます。ファイルを入れ忘れたときは、そのファイルを add してから <code>git commit --amend --no-edit</code> (メッセージはそのまま) を実行します。<strong></strong></p>
+<p class="problem">直前のコミットのメッセージを間違えた・ファイルを入れ忘れたときに git commit --amend で直す方法と、コミットIDが変わる点を確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/git-nyumon/lessons/git-commit/">git commit (記録する)</a></p>
+<p>amend は直前のコミットを「書きかえる」のではなく、内容を足した新しいコミットに置きかえます。そのため、コミットIDが変わります。すでに push したコミットを amend すると、リモートの履歴と食い違うので注意します。</p><p>amend できるのは直前のコミットだけです。もっと前のコミットを直すには rebase -i などを使いますが、このサイトでは扱いません。</p>
+<h2>amend の早見表</h2>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>すること</th></tr></thead><tbody><tr><td><code>git commit --amend -m &quot;Fix&quot;</code></td><td>直前のコミットのメッセージを直す</td></tr><tr><td><code>git add 忘れたファイル</code> → <code>git commit --amend --no-edit</code></td><td>メッセージはそのままで、ファイルを足す</td></tr><tr><td><code>git commit --amend</code></td><td>エディタでメッセージを直す</td></tr></tbody></table></div>
+
+<h2>この単元の始まりの状態</h2><p class="hint">どの例とドリルも、<code>/home/user/project</code> にこの状態を作り直してから始めています (<a href="/git-nyumon/states/">始まりの状態の一覧</a>)。</p><p>コミットが3つあるリポジトリ (ブランチは main、変更なし)</p><details class="sample"><summary>この状態を作るコマンド (9行)</summary><pre class="file">git init -q
+printf &#x27;# My App\n&#x27; &gt; README.md
+git add README.md
+git commit -q -m &#x27;Add README&#x27;
+printf &#x27;print(&quot;hello&quot;)\n&#x27; &gt; app.py
+git add app.py
+git commit -q -m &#x27;Add app.py&#x27;
+printf &#x27;print(&quot;hello&quot;)\nprint(&quot;bye&quot;)\n&#x27; &gt; app.py
+git commit -q -a -m &#x27;Say bye&#x27;</pre></details><div class="termbox"><div class="fname">始まりの状態</div><pre class="term"><span class="cl"><span class="ps">$ </span>git log --oneline --graph --all</span><span class="ol">* 0ee831e Say bye
+* 162a62e Add app.py
+* 00dbec1 Add README</span></pre></div>
+<h2>コマンドの例と出力</h2>
+<p class="ver">このページのコマンド (例・よくない例・直した例・ドリルの全選択肢) は、Git for Windows の git 2.56.1.windows.1 で、毎回新しく作った練習用のリポジトリ (/home/user/project) で実際に実行し、表示している出力と一致することを確かめています。名前・メールアドレス (user / user@example.com) と日時 (2025年4月1日 10:00 から git を実行するたびに1分ずつ進める) を固定しているので、コミットIDもページのとおりになります (自分の環境では、名前や日時が違うので別の ID になります)。 <code>$</code> の行が入力したコマンド、その下が出力です。</p>
+
+<section class="ex"><h3>例1: メッセージを直す</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git commit --amend -m &#x27;Say goodbye&#x27;</span><span class="ol">[main ab93d42] Say goodbye
+ Date: Tue Apr 1 10:06:00 2025 +0900
+ 1 file changed, 1 insertion(+)</span><span class="cl"><span class="ps">$ </span>git log --oneline</span><span class="ol">ab93d42 Say goodbye
+162a62e Add app.py
+00dbec1 Add README</span></pre></div><p class="note">出力の Date: は、元のコミットの日時 (作者の日時) がそのまま使われていることを示しています。</p></section><section class="ex"><h3>例2: 入れ忘れたファイルを足す</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>printf &#x27;print(&quot;test&quot;)\n&#x27; &gt; test.py</span><span class="cl"><span class="ps">$ </span>git add test.py</span><span class="cl"><span class="ps">$ </span>git commit -q --amend --no-edit</span><span class="cl"><span class="ps">$ </span>git show --stat --format=%s</span><span class="ol">Say bye
+
+ app.py  | 1 +
+ test.py | 1 +
+ 2 files changed, 2 insertions(+)</span></pre></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>新しいコミットのつもりで --amend をつける</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>printf &#x27;print(&quot;test&quot;)\n&#x27; &gt; test.py</span><span class="cl"><span class="ps">$ </span>git add test.py</span><span class="cl"><span class="ps">$ </span>git commit -q --amend -m &#x27;Add test&#x27;</span><span class="cl"><span class="ps">$ </span>git log --format=%s</span><span class="ol">Add test
+Add app.py
+Add README</span></pre></div></div><p class="why"><strong>理由:</strong> --amend は直前のコミット (Say bye) を置きかえるので、Say bye というメッセージが消え、app.py の変更と test.py が1つのコミットにまとまってしまいます。別の作業なら --amend をつけずにコミットします。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>printf &#x27;print(&quot;test&quot;)\n&#x27; &gt; test.py</span><span class="cl"><span class="ps">$ </span>git add test.py</span><span class="cl"><span class="ps">$ </span>git commit -q -m &#x27;Add test&#x27;</span><span class="cl"><span class="ps">$ </span>git log --format=%s</span><span class="ol">Add test
+Say bye
+Add app.py
+Add README</span></pre></div></div></section>
+
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。どの問題も、上の「始まりの状態」から実行します。<code>-q</code> や <code>&gt;/dev/null</code> (出力を捨てる)・<code>2&gt;/dev/null</code> (エラー出力を捨てる) は、答えを短くするためにつけています。間違えた問題は <a href="/git-nyumon/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "commit-amend", "title": "commit --amend (直前を直す)", "drills": [{"id": "commit-amend-1", "explain": "直前のコミットが置きかわるので、コミットの数は3つのままです。", "type": "choice", "choices": ["Bye\nAdd app.py\nAdd README", "Bye\nSay bye\nAdd app.py\nAdd README", "Say bye\nAdd app.py\nAdd README", "Bye"], "answer": "Bye\nAdd app.py\nAdd README", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git commit -q --amend -m 'Bye'\n$ git log --format=%s"}, {"id": "commit-amend-2", "explain": "メッセージも内容も同じでも、作り直したコミットなので ID が変わります (コミットした日時が記録し直されるため。ふつうは別の ID になります)。", "type": "choice", "choices": ["0ee831e\nd584363", "0ee831e\n0ee831e", "0ee831e", "162a62e\n0ee831e"], "answer": "0ee831e\nd584363", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git rev-parse --short HEAD\n$ git commit -q --amend --no-edit\n$ git rev-parse --short HEAD"}, {"id": "commit-amend-3", "explain": "直前のコミット (Say bye) に b.txt が足されます。", "type": "choice", "choices": ["Say bye\n\napp.py\nb.txt", "Say bye\n\nb.txt", "Add b.txt\n\napp.py\nb.txt", "Say bye\n\napp.py"], "answer": "Say bye\n\napp.py\nb.txt", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ printf 'x\\n' > b.txt\n$ git add b.txt\n$ git commit -q --amend --no-edit\n$ git show --name-only --format=%s"}, {"id": "commit-amend-4", "explain": "rev-list --count はコミットの数です。amend は置きかえなので3のままです。", "type": "choice", "choices": ["3", "4", "2", "1"], "answer": "3", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git commit -q --amend -m 'Bye'\n$ git rev-list --count HEAD"}, {"id": "commit-amend-5", "explain": "目標では Say bye が Bye に置きかわっています。--allow-empty は新しいコミットを足すので Say bye が残ります。", "type": "choice", "choices": ["--amend", "--allow-empty", "-a", "--no-edit"], "answer": "--amend", "q": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。", "cmd": "$ git commit -q ___ -m 'Bye'\n$ git log --format=%s -n 2", "expect": "Bye\nAdd app.py"}, {"id": "commit-amend-6", "explain": "add してから --amend --no-edit です。add しないと LICENSE は入りません。", "type": "choice", "choices": ["printf 'MIT\\n' > LICENSE\ngit add LICENSE\ngit commit -q --amend --no-edit\ngit show --name-only --format=%s", "printf 'MIT\\n' > LICENSE\ngit commit -q --amend --no-edit\ngit show --name-only --format=%s", "printf 'MIT\\n' > LICENSE\ngit add LICENSE\ngit commit -q -m 'Say bye'\ngit show --name-only --format=%s", "printf 'MIT\\n' > LICENSE\ngit add LICENSE\ngit commit -q --amend -m 'Add LICENSE'\ngit show --name-only --format=%s"], "answer": "printf 'MIT\\n' > LICENSE\ngit add LICENSE\ngit commit -q --amend --no-edit\ngit show --name-only --format=%s", "q": "入れ忘れた LICENSE ファイルを直前のコミットに足して、メッセージは変えたくない。目標の出力になるのは？", "expect": "Say bye\n\nLICENSE\napp.py", "code_choices": true}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=Git%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGit の入門書を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/git-nyumon/lessons/git-commit/">git commit の使い方 — -m でメッセージ、-a で add を省く、出力の読み方</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/linux-command/">Linuxコマンド入門ドリル</a> — cd・ls・cat など、Git と一緒に使う端末のコマンドを出力を当てるドリルで。</li><li><a href="/python-basic/">Python 入門ドリル</a> — Python の基本文法を、出力を当てるドリルで。</li><li><a href="/seiki-hyogen/">正規表現ドリル</a> — .gitignore や grep で使うパターンの読み方を、マッチを当てるドリルで。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — バージョン管理などの IT 用語も出る ITパスポート向けのドリル。</li></ul>
+<nav class="pager"><a class="prev" href="/git-nyumon/lessons/git-revert/">← git revert (打ち消す)</a><a class="next" href="/git-nyumon/lessons/git-stash/">git stash (一時退避) →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/git-nyumon/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/git-nyumon/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>git revert の使い方 — コミットを打ち消すコミットを作る (reset との違い) | Git入門ドリル</title>
+<meta name="description" content="git revert でコミットの変更を打ち消す新しいコミットを作る方法。履歴は消えないので push 済みでも安全。--no-edit でメッセージをそのまま、-n でコミットせずにステージだけ。reset との違いを表で。採点つきドリル付き。">
+<link rel="canonical" href="https://shoujikireview.com/git-nyumon/lessons/git-revert/">
+<meta property="og:title" content="git revert の使い方 — コミットを打ち消すコミットを作る (reset との違い) | Git入門ドリル">
+<meta property="og:description" content="git revert でコミットの変更を打ち消す新しいコミットを作る方法。履歴は消えないので push 済みでも安全。--no-edit でメッセージをそのまま、-n でコミットせずにステージだけ。reset との違いを表で。採点つきドリル付き。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/git-nyumon/lessons/git-revert/">
+<link rel="stylesheet" href="/git-nyumon/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "git revert の使い方 — コミットを打ち消すコミットを作る (reset との違い)", "description": "git revert でコミットの変更を打ち消す新しいコミットを作る方法。履歴は消えないので push 済みでも安全。--no-edit でメッセージをそのまま、-n でコミットせずにステージだけ。reset との違いを表で。採点つきドリル付き。", "url": "https://shoujikireview.com/git-nyumon/lessons/git-revert/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "git revert (打ち消す)", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Git"}, "isPartOf": {"@type": "Course", "name": "Git入門ドリル", "url": "https://shoujikireview.com/git-nyumon/", "description": "出力を当てて覚える、採点つきの Git 入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "git revert (打ち消す) ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "Git"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git revert --no-edit HEAD >/dev/null\n$ git log --format=%s -n 2", "acceptedAnswer": {"@type": "Answer", "text": "Revert \"Say bye\"\nSay bye"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git revert --no-edit HEAD >/dev/null\n$ cat app.py", "acceptedAnswer": {"@type": "Answer", "text": "print(\"hello\")"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git revert -n HEAD\n$ git log --format=%s -n 1", "acceptedAnswer": {"@type": "Answer", "text": "Say bye"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git revert --no-edit HEAD >/dev/null\n$ git revert --no-edit HEAD >/dev/null\n$ cat app.py", "acceptedAnswer": {"@type": "Answer", "text": "print(\"hello\")\nprint(\"bye\")"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。\n$ git revert ___ HEAD\n$ git log --format=%s -n 1", "acceptedAnswer": {"@type": "Answer", "text": "--no-edit"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "最初のコミット (Add README) の変更だけを打ち消すコミットを作りたい。目標の出力になるのは？", "acceptedAnswer": {"@type": "Answer", "text": "git revert --no-edit HEAD~2 >/dev/null\ngit ls-files"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/git-nyumon/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/git-nyumon/lessons/"}, {"@type": "ListItem", "position": 3, "name": "git revert (打ち消す)", "item": "https://shoujikireview.com/git-nyumon/lessons/git-revert/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/git-nyumon/">Git入門ドリル</a>
+    <nav><a href="/git-nyumon/lessons/">単元一覧</a><a href="/git-nyumon/states/">始まりの状態</a><a href="/git-nyumon/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/git-nyumon/">トップ</a> › <a href="/git-nyumon/lessons/">単元一覧</a> › git revert (打ち消す)</nav>
+<article class="lesson">
+<p class="unit">取り消す・やり直す ・ 単元 16</p>
+<h1>git revert の使い方 — コミットを打ち消すコミットを作る (reset との違い)</h1>
+<p class="lead"><strong>結論: </strong><code>git revert コミット</code> は、そのコミットの変更をちょうど打ち消す「新しいコミット」を作ります。元のコミットは履歴に残るので、push 済みの共有された履歴でも安全に取り消せます。<strong></strong></p>
+<p class="problem">すでに共有したコミットを取り消すときに使う git revert の動きと、履歴を消す reset との違い、-n (コミットしない) の使い方を確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/git-nyumon/lessons/git-reset/">git reset (soft/mixed/hard)</a></p>
+<p>メッセージは <code>Revert &quot;元のメッセージ&quot;</code> になります。そのままでよければ <code>--no-edit</code> をつけます (つけないとエディタが開きます)。<code>-n</code> (--no-commit) をつけると、打ち消す変更をステージに載せるだけで、コミットはしません。</p><p>reset は「ブランチを過去に戻して、コミットを無かったことにする」、revert は「打ち消すコミットを足す」です。自分だけの、まだ push していないコミットなら reset、共有済みなら revert、と使い分けます。</p>
+<h2>revert と reset の違い</h2>
+<div class="tbl"><table><thead><tr><th></th><th>git revert HEAD</th><th>git reset --hard HEAD~1</th></tr></thead><tbody><tr><td>履歴</td><td>打ち消すコミットが1つ増える</td><td>最後のコミットが消える</td></tr><tr><td>ファイル</td><td>最後のコミットの前と同じ内容</td><td>最後のコミットの前と同じ内容</td></tr><tr><td>push 済みのとき</td><td>安全 (普通に push できる)</td><td>ほかの人の履歴と食い違う</td></tr></tbody></table></div>
+
+<h2>この単元の始まりの状態</h2><p class="hint">どの例とドリルも、<code>/home/user/project</code> にこの状態を作り直してから始めています (<a href="/git-nyumon/states/">始まりの状態の一覧</a>)。</p><p>コミットが3つあるリポジトリ (ブランチは main、変更なし)</p><details class="sample"><summary>この状態を作るコマンド (9行)</summary><pre class="file">git init -q
+printf &#x27;# My App\n&#x27; &gt; README.md
+git add README.md
+git commit -q -m &#x27;Add README&#x27;
+printf &#x27;print(&quot;hello&quot;)\n&#x27; &gt; app.py
+git add app.py
+git commit -q -m &#x27;Add app.py&#x27;
+printf &#x27;print(&quot;hello&quot;)\nprint(&quot;bye&quot;)\n&#x27; &gt; app.py
+git commit -q -a -m &#x27;Say bye&#x27;</pre></details><div class="termbox"><div class="fname">始まりの状態</div><pre class="term"><span class="cl"><span class="ps">$ </span>git log --oneline --graph --all</span><span class="ol">* 0ee831e Say bye
+* 162a62e Add app.py
+* 00dbec1 Add README</span></pre></div>
+<h2>コマンドの例と出力</h2>
+<p class="ver">このページのコマンド (例・よくない例・直した例・ドリルの全選択肢) は、Git for Windows の git 2.56.1.windows.1 で、毎回新しく作った練習用のリポジトリ (/home/user/project) で実際に実行し、表示している出力と一致することを確かめています。名前・メールアドレス (user / user@example.com) と日時 (2025年4月1日 10:00 から git を実行するたびに1分ずつ進める) を固定しているので、コミットIDもページのとおりになります (自分の環境では、名前や日時が違うので別の ID になります)。 <code>$</code> の行が入力したコマンド、その下が出力です。</p>
+
+<section class="ex"><h3>例1: 最後のコミットを打ち消す</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git revert --no-edit HEAD</span><span class="ol">[main 4793515] Revert &quot;Say bye&quot;
+ Date: Tue Apr 1 10:07:00 2025 +0900
+ 1 file changed, 1 deletion(-)</span><span class="cl"><span class="ps">$ </span>git log --oneline</span><span class="ol">4793515 Revert &quot;Say bye&quot;
+0ee831e Say bye
+162a62e Add app.py
+00dbec1 Add README</span><span class="cl"><span class="ps">$ </span>cat app.py</span><span class="ol">print(&quot;hello&quot;)</span></pre></div></section><section class="ex"><h3>例2: -n でコミットせずに確かめる</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git revert -n HEAD</span><span class="cl"><span class="ps">$ </span>git status -s</span><span class="ol">M  app.py</span><span class="cl"><span class="ps">$ </span>git diff --staged</span><span class="ol">diff --git a/app.py b/app.py
+index 36af514..11b15b1 100644
+--- a/app.py
++++ b/app.py
+@@ -1,2 +1 @@
+ print(&quot;hello&quot;)
+-print(&quot;bye&quot;)</span></pre></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>共有済みのコミットを reset で消す</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git reset -q --hard HEAD~1</span><span class="cl"><span class="ps">$ </span>git log --format=%s</span><span class="ol">Add app.py
+Add README</span></pre></div></div><p class="why"><strong>理由:</strong> reset は Say bye のコミットを履歴から消します。すでに push してほかの人が持っている場合、履歴が食い違ってしまいます。共有済みなら revert で「打ち消すコミット」を足します。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git revert --no-edit HEAD</span><span class="ol">[main 4793515] Revert &quot;Say bye&quot;
+ Date: Tue Apr 1 10:07:00 2025 +0900
+ 1 file changed, 1 deletion(-)</span><span class="cl"><span class="ps">$ </span>git log --format=%s</span><span class="ol">Revert &quot;Say bye&quot;
+Say bye
+Add app.py
+Add README</span></pre></div></div></section>
+
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。どの問題も、上の「始まりの状態」から実行します。<code>-q</code> や <code>&gt;/dev/null</code> (出力を捨てる)・<code>2&gt;/dev/null</code> (エラー出力を捨てる) は、答えを短くするためにつけています。間違えた問題は <a href="/git-nyumon/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "git-revert", "title": "git revert (打ち消す)", "drills": [{"id": "git-revert-1", "explain": "打ち消すコミットが上に足され、元の Say bye も残ります。", "type": "choice", "choices": ["Revert \"Say bye\"\nSay bye", "Say bye\nAdd app.py", "Add app.py\nAdd README", "Revert \"Say bye\""], "answer": "Revert \"Say bye\"\nSay bye", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git revert --no-edit HEAD >/dev/null\n$ git log --format=%s -n 2"}, {"id": "git-revert-2", "explain": "Say bye で足した2行目が打ち消されます。", "type": "choice", "choices": ["print(\"hello\")", "print(\"hello\")\nprint(\"bye\")", "print(\"bye\")", "(何も表示されない)"], "answer": "print(\"hello\")", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git revert --no-edit HEAD >/dev/null\n$ cat app.py"}, {"id": "git-revert-3", "explain": "-n はコミットしないので、最新のコミットは Say bye のままです (変更はステージに載っています)。", "type": "choice", "choices": ["Say bye", "Revert \"Say bye\"", "Add app.py", "(何も表示されない)"], "answer": "Say bye", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git revert -n HEAD\n$ git log --format=%s -n 1"}, {"id": "git-revert-4", "explain": "2回目は「Revert のコミット」を打ち消すので、元の2行に戻ります。", "type": "choice", "choices": ["print(\"hello\")\nprint(\"bye\")", "print(\"hello\")", "(何も表示されない)", "print(\"bye\")"], "answer": "print(\"hello\")\nprint(\"bye\")", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git revert --no-edit HEAD >/dev/null\n$ git revert --no-edit HEAD >/dev/null\n$ cat app.py"}, {"id": "git-revert-5", "explain": "目標では Revert のコミットができています。-n はコミットせず、--abort と --skip は途中で止まった revert を扱うオプションです。", "type": "choice", "choices": ["--no-edit", "-n", "--abort", "--skip"], "answer": "--no-edit", "q": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。", "cmd": "$ git revert ___ HEAD\n$ git log --format=%s -n 1", "expect": "[main 4793515] Revert \"Say bye\"\n Date: Tue Apr 1 10:07:00 2025 +0900\n 1 file changed, 1 deletion(-)\nRevert \"Say bye\""}, {"id": "git-revert-6", "explain": "HEAD~2 が Add README です。打ち消すと README.md が消え、app.py は残ります。reset --hard HEAD~2 では app.py のほうが消えます。", "type": "choice", "choices": ["git revert --no-edit HEAD~2 >/dev/null\ngit ls-files", "git revert --no-edit HEAD >/dev/null\ngit ls-files", "git reset -q --hard HEAD~2\ngit ls-files", "git revert -n HEAD~1\ngit ls-files"], "answer": "git revert --no-edit HEAD~2 >/dev/null\ngit ls-files", "q": "最初のコミット (Add README) の変更だけを打ち消すコミットを作りたい。目標の出力になるのは？", "expect": "app.py", "code_choices": true}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=Git%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGit の入門書を探す</a></li><li><a href="https://www.amazon.co.jp/s?k=Git%20%E3%83%88%E3%83%A9%E3%83%96%E3%83%AB%20%E8%A7%A3%E6%B1%BA&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGit のトラブル解決の本を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/git-nyumon/lessons/git-reset/">git reset --soft・--mixed・--hard の違い — コミットを取り消したあと変更はどこに残るか</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/linux-command/">Linuxコマンド入門ドリル</a> — cd・ls・cat など、Git と一緒に使う端末のコマンドを出力を当てるドリルで。</li><li><a href="/python-basic/">Python 入門ドリル</a> — Python の基本文法を、出力を当てるドリルで。</li><li><a href="/seiki-hyogen/">正規表現ドリル</a> — .gitignore や grep で使うパターンの読み方を、マッチを当てるドリルで。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — バージョン管理などの IT 用語も出る ITパスポート向けのドリル。</li></ul>
+<nav class="pager"><a class="prev" href="/git-nyumon/lessons/git-reset/">← git reset (soft/mixed/hard)</a><a class="next" href="/git-nyumon/lessons/commit-amend/">commit --amend (直前を直す) →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/git-nyumon/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/git-nyumon/assets/app.js" defer></script>
+</body>
+</html>

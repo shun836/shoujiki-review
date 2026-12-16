@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>git pull とは — fetch と merge をまとめて実行する (分岐しているときのエラーも) | Git入門ドリル</title>
+<meta name="description" content="git pull でリモートの変更を取りこむ方法。git pull = git fetch + git merge origin/main。早送りできるとき、両方にコミットがあって Need to specify how to reconcile divergent branches と出るときは --no-rebase (merge) か --rebase を指定。採点つきドリル付き。">
+<link rel="canonical" href="https://shoujikireview.com/git-nyumon/lessons/git-pull/">
+<meta property="og:title" content="git pull とは — fetch と merge をまとめて実行する (分岐しているときのエラーも) | Git入門ドリル">
+<meta property="og:description" content="git pull でリモートの変更を取りこむ方法。git pull = git fetch + git merge origin/main。早送りできるとき、両方にコミットがあって Need to specify how to reconcile divergent branches と出るときは --no-rebase (merge) か --rebase を指定。採点つきドリル付き。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/git-nyumon/lessons/git-pull/">
+<link rel="stylesheet" href="/git-nyumon/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "git pull とは — fetch と merge をまとめて実行する (分岐しているときのエラーも)", "description": "git pull でリモートの変更を取りこむ方法。git pull = git fetch + git merge origin/main。早送りできるとき、両方にコミットがあって Need to specify how to reconcile divergent branches と出るときは --no-rebase (merge) か --rebase を指定。採点つきドリル付き。", "url": "https://shoujikireview.com/git-nyumon/lessons/git-pull/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "git pull (取りこむ)", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Git"}, "isPartOf": {"@type": "Course", "name": "Git入門ドリル", "url": "https://shoujikireview.com/git-nyumon/", "description": "出力を当てて覚える、採点つきの Git 入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "git pull (取りこむ) ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "Git"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git pull -q\n$ git log --format=%s -n 1", "acceptedAnswer": {"@type": "Answer", "text": "Add LICENSE"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git pull -q\n$ git status -sb", "acceptedAnswer": {"@type": "Answer", "text": "## main...origin/main"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git commit -q --allow-empty -m 'Local'\n$ git pull -q --rebase\n$ git log --format=%s -n 2", "acceptedAnswer": {"@type": "Answer", "text": "Local\nAdd LICENSE"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git commit -q --allow-empty -m 'Local'\n$ git pull -q --no-rebase --no-edit\n$ git log --format=%s -n 1", "acceptedAnswer": {"@type": "Answer", "text": "Merge branch 'main' of ../remote"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。\n$ git commit -q --allow-empty -m 'Local'\n$ git pull -q ___\n$ git rev-list --count HEAD", "acceptedAnswer": {"@type": "Answer", "text": "--rebase"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "早送りできるときだけ取りこみたい (勝手にマージコミットを作らない)。この状態で目標の出力になるのは？", "acceptedAnswer": {"@type": "Answer", "text": "git pull -q --ff-only\ngit log --format=%s -n 1"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/git-nyumon/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/git-nyumon/lessons/"}, {"@type": "ListItem", "position": 3, "name": "git pull (取りこむ)", "item": "https://shoujikireview.com/git-nyumon/lessons/git-pull/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/git-nyumon/">Git入門ドリル</a>
+    <nav><a href="/git-nyumon/lessons/">単元一覧</a><a href="/git-nyumon/states/">始まりの状態</a><a href="/git-nyumon/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/git-nyumon/">トップ</a> › <a href="/git-nyumon/lessons/">単元一覧</a> › git pull (取りこむ)</nav>
+<article class="lesson">
+<p class="unit">リモート ・ 単元 40</p>
+<h1>git pull とは — fetch と merge をまとめて実行する (分岐しているときのエラーも)</h1>
+<p class="lead"><strong>結論: </strong><code>git pull</code> は、<code>git fetch</code> で origin/main を最新にしてから、それを今のブランチに merge します。手元にコミットがなければ fast-forward で取りこまれます。<strong></strong></p>
+<p class="problem">git pull が fetch と merge を続けて実行するコマンドであることと、手元とリモートの両方にコミットがあるときの「divergent branches」のエラーと対処を確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/git-nyumon/lessons/git-fetch/">git fetch (取ってくる)</a></p>
+<p>手元とリモートの両方に新しいコミットがある (分岐している) と、どうやって合わせるかの設定がない Git では「Need to specify how to reconcile divergent branches」というエラーで止まります。<code>git pull --no-rebase</code> (merge でまとめる) か <code>git pull --rebase</code> (手元のコミットをリモートの上に付けかえる) を指定するか、<code>git config pull.rebase false</code> などで決めておきます。</p><p>このサイトでは、pull.rebase などを設定していない状態で確かめています。インストール時の設定や自分の設定ファイルで pull.rebase・pull.ff が決まっていると、エラーにならずに merge や rebase が行われる場合があります。</p>
+<h2>git pull の早見表</h2>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>すること</th></tr></thead><tbody><tr><td><code>git pull</code></td><td>fetch して merge (設定がないとき、分岐していればエラー)</td></tr><tr><td><code>git pull --ff-only</code></td><td>早送りできるときだけ取りこむ</td></tr><tr><td><code>git pull --no-rebase</code></td><td>分岐していればマージコミットを作る</td></tr><tr><td><code>git pull --rebase</code></td><td>手元のコミットをリモートの上に付けかえる</td></tr><tr><td><code>git config pull.rebase false</code></td><td>このリポジトリでは pull を merge にする</td></tr></tbody></table></div>
+
+<h2>この単元の始まりの状態</h2><p class="hint">どの例とドリルも、<code>/home/user/project</code> にこの状態を作り直してから始めています (<a href="/git-nyumon/states/">始まりの状態の一覧</a>)。</p><p>remote の状態から、別の場所 ../other (同じリモートを clone したもの) で1つコミットして push した。project はまだそれを取りこんでいない</p><details class="sample"><summary>この状態を作るコマンド (19行)</summary><pre class="file">git init -q
+printf &#x27;# My App\n&#x27; &gt; README.md
+git add README.md
+git commit -q -m &#x27;Add README&#x27;
+printf &#x27;print(&quot;hello&quot;)\n&#x27; &gt; app.py
+git add app.py
+git commit -q -m &#x27;Add app.py&#x27;
+printf &#x27;print(&quot;hello&quot;)\nprint(&quot;bye&quot;)\n&#x27; &gt; app.py
+git commit -q -a -m &#x27;Say bye&#x27;
+git init -q --bare ../remote.git
+git remote add origin ../remote.git
+git push -q -u origin main
+git clone -q ../remote.git ../other
+cd ../other
+printf &#x27;MIT\n&#x27; &gt; LICENSE
+git add LICENSE
+git commit -q -m &#x27;Add LICENSE&#x27;
+git push -q
+cd ../project</pre></details><div class="termbox"><div class="fname">始まりの状態</div><pre class="term"><span class="cl"><span class="ps">$ </span>git log --oneline --graph --all</span><span class="ol">* 0ee831e Say bye
+* 162a62e Add app.py
+* 00dbec1 Add README</span></pre></div>
+<h2>コマンドの例と出力</h2>
+<p class="ver">このページのコマンド (例・よくない例・直した例・ドリルの全選択肢) は、Git for Windows の git 2.56.1.windows.1 で、毎回新しく作った練習用のリポジトリ (/home/user/project) で実際に実行し、表示している出力と一致することを確かめています。名前・メールアドレス (user / user@example.com) と日時 (2025年4月1日 10:00 から git を実行するたびに1分ずつ進める) を固定しているので、コミットIDもページのとおりになります (自分の環境では、名前や日時が違うので別の ID になります)。 <code>$</code> の行が入力したコマンド、その下が出力です。</p>
+
+<section class="ex"><h3>例1: pull は fetch + merge</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git fetch</span><span class="ol">From ../remote
+   0ee831e..d668306  main       -&gt; origin/main</span><span class="cl"><span class="ps">$ </span>git merge origin/main</span><span class="ol">Updating 0ee831e..d668306
+Fast-forward
+ LICENSE | 1 +
+ 1 file changed, 1 insertion(+)
+ create mode 100644 LICENSE</span></pre></div></section><section class="ex"><h3>例2: git pull で一度に</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git pull</span><span class="ol omit">(出力は省略)</span><span class="cl"><span class="ps">$ </span>git log --oneline -n 2</span><span class="ol">d668306 Add LICENSE
+0ee831e Say bye</span><span class="cl"><span class="ps">$ </span>git status -sb</span><span class="ol">## main...origin/main</span></pre></div><p class="note">git pull は fetch の表示 (エラー出力) と merge の表示 (標準出力) の両方を出すので省略しています。端末では、From ../remote のあとに、上の例の merge と同じ Updating … Fast-forward の表示が出ます。</p></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>手元にもコミットがあるのに、何も指定せずに pull する</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git commit -q --allow-empty -m &#x27;Local work&#x27;</span><span class="cl"><span class="ps">$ </span>git pull</span><span class="ol">From ../remote
+   0ee831e..d668306  main       -&gt; origin/main
+hint: You have divergent branches and need to specify how to reconcile them.
+hint: You can do so by running one of the following commands sometime before
+hint: your next pull:
+hint:
+hint:   git config pull.rebase false  # merge
+hint:   git config pull.rebase true   # rebase
+hint:   git config pull.ff only       # fast-forward only
+hint:
+hint: You can replace &quot;git config&quot; with &quot;git config --global&quot; to set a default
+hint: preference for all repositories. You can also pass --rebase, --no-rebase,
+hint: or --ff-only on the command line to override the configured default per
+hint: invocation.
+fatal: Need to specify how to reconcile divergent branches.</span></pre></div></div><p class="why"><strong>理由:</strong> 手元 (Local work) とリモート (Add LICENSE) の両方が進んでいて、merge するか rebase するかの設定がないので止まります。どちらかを指定します。ここでは --no-rebase (マージコミットを作る) を指定しました。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git commit -q --allow-empty -m &#x27;Local work&#x27;</span><span class="cl"><span class="ps">$ </span>git pull --no-rebase --no-edit -q</span><span class="cl"><span class="ps">$ </span>git log --oneline --graph</span><span class="ol">*   b7fefe0 Merge branch &#x27;main&#x27; of ../remote
+|\
+| * d668306 Add LICENSE
+* | 0b49db3 Local work
+|/
+* 0ee831e Say bye
+* 162a62e Add app.py
+* 00dbec1 Add README</span></pre></div></div></section>
+
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。どの問題も、上の「始まりの状態」から実行します。<code>-q</code> や <code>&gt;/dev/null</code> (出力を捨てる)・<code>2&gt;/dev/null</code> (エラー出力を捨てる) は、答えを短くするためにつけています。間違えた問題は <a href="/git-nyumon/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "git-pull", "title": "git pull (取りこむ)", "drills": [{"id": "git-pull-1", "explain": "手元にコミットがないので、早送りで Add LICENSE まで進みます。", "type": "choice", "choices": ["Add LICENSE", "Say bye", "Merge branch 'main' of ../remote", "(何も表示されない)"], "answer": "Add LICENSE", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git pull -q\n$ git log --format=%s -n 1"}, {"id": "git-pull-2", "explain": "取りこんだので、origin/main との差はなくなります。", "type": "choice", "choices": ["## main...origin/main", "## main...origin/main [behind 1]", "## main...origin/main [ahead 1]", "## main"], "answer": "## main...origin/main", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git pull -q\n$ git status -sb"}, {"id": "git-pull-3", "explain": "--rebase では、手元の Local がリモートの Add LICENSE の上に付けかえられます。", "type": "choice", "choices": ["Local\nAdd LICENSE", "Add LICENSE\nLocal", "Merge branch 'main' of ../remote\nLocal", "Local\nSay bye"], "answer": "Local\nAdd LICENSE", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git commit -q --allow-empty -m 'Local'\n$ git pull -q --rebase\n$ git log --format=%s -n 2"}, {"id": "git-pull-4", "explain": "--no-rebase ではマージコミットができます。メッセージは Merge branch 'main' of 場所 です。", "type": "choice", "choices": ["Merge branch 'main' of ../remote", "Local", "Add LICENSE", "Merge remote-tracking branch 'origin/main'"], "answer": "Merge branch 'main' of ../remote", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git commit -q --allow-empty -m 'Local'\n$ git pull -q --no-rebase --no-edit\n$ git log --format=%s -n 1"}, {"id": "git-pull-5", "explain": "目標は 5 (3 + Add LICENSE + Local)。--rebase なら一直線で5つ、--no-rebase ならマージコミットが増えて6つ、--ff-only は分岐しているので失敗します。", "type": "choice", "choices": ["--rebase", "--no-rebase --no-edit", "--ff-only", "--dry-run"], "answer": "--rebase", "q": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。", "cmd": "$ git commit -q --allow-empty -m 'Local'\n$ git pull -q ___\n$ git rev-list --count HEAD", "expect": "5"}, {"id": "git-pull-6", "explain": "この状態は早送りできるので取りこまれます。--no-ff は早送りできてもマージコミットを作ります。fetch だけ・merge だけ (fetch していない古い origin/main) では main は進みません。", "type": "choice", "choices": ["git pull -q --ff-only\ngit log --format=%s -n 1", "git fetch -q\ngit log --format=%s -n 1", "git pull -q --no-ff --no-edit\ngit log --format=%s -n 1", "git merge -q origin/main\ngit log --format=%s -n 1"], "answer": "git pull -q --ff-only\ngit log --format=%s -n 1", "q": "早送りできるときだけ取りこみたい (勝手にマージコミットを作らない)。この状態で目標の出力になるのは？", "expect": "Add LICENSE", "code_choices": true}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=GitHub%20%E5%85%A5%E9%96%80&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGitHub の入門書を探す</a></li><li><a href="https://www.amazon.co.jp/s?k=Git%20%E3%83%81%E3%83%BC%E3%83%A0%E9%96%8B%E7%99%BA%20%E3%83%96%E3%83%A9%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGit のチーム開発・ブランチ運用の本を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/git-nyumon/lessons/git-fetch/">git fetch とは — リモートの変更を取ってくるだけ (ファイルは変わらない) と origin/main</a></li><li><a href="/git-nyumon/lessons/push-rejected/">git push が rejected (fetch first) で拒否されたとき — pull してから push する</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/linux-command/">Linuxコマンド入門ドリル</a> — cd・ls・cat など、Git と一緒に使う端末のコマンドを出力を当てるドリルで。</li><li><a href="/python-basic/">Python 入門ドリル</a> — Python の基本文法を、出力を当てるドリルで。</li><li><a href="/seiki-hyogen/">正規表現ドリル</a> — .gitignore や grep で使うパターンの読み方を、マッチを当てるドリルで。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — バージョン管理などの IT 用語も出る ITパスポート向けのドリル。</li></ul>
+<nav class="pager"><a class="prev" href="/git-nyumon/lessons/git-fetch/">← git fetch (取ってくる)</a><a class="next" href="/git-nyumon/lessons/push-rejected/">push が拒否されたとき →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/git-nyumon/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/git-nyumon/assets/app.js" defer></script>
+</body>
+</html>

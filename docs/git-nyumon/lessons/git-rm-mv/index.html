@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>git rm と git mv — ファイルを消す・名前を変える (rm --cached で追跡だけやめる) | Git入門ドリル</title>
+<meta name="description" content="git rm でファイルを削除してステージに載せる、git rm --cached でファイルを残して追跡だけやめる、git mv で名前を変える (status に R と出る)。普通の rm・mv との違い。採点つきドリル付き。">
+<link rel="canonical" href="https://shoujikireview.com/git-nyumon/lessons/git-rm-mv/">
+<meta property="og:title" content="git rm と git mv — ファイルを消す・名前を変える (rm --cached で追跡だけやめる) | Git入門ドリル">
+<meta property="og:description" content="git rm でファイルを削除してステージに載せる、git rm --cached でファイルを残して追跡だけやめる、git mv で名前を変える (status に R と出る)。普通の rm・mv との違い。採点つきドリル付き。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/git-nyumon/lessons/git-rm-mv/">
+<link rel="stylesheet" href="/git-nyumon/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "git rm と git mv — ファイルを消す・名前を変える (rm --cached で追跡だけやめる)", "description": "git rm でファイルを削除してステージに載せる、git rm --cached でファイルを残して追跡だけやめる、git mv で名前を変える (status に R と出る)。普通の rm・mv との違い。採点つきドリル付き。", "url": "https://shoujikireview.com/git-nyumon/lessons/git-rm-mv/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "git rm・git mv", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Git"}, "isPartOf": {"@type": "Course", "name": "Git入門ドリル", "url": "https://shoujikireview.com/git-nyumon/", "description": "出力を当てて覚える、採点つきの Git 入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "git rm・git mv ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "Git"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git mv README.md docs.md\n$ git status -s", "acceptedAnswer": {"@type": "Answer", "text": "R  README.md -> docs.md"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git rm --cached app.py\n$ git status -s", "acceptedAnswer": {"@type": "Answer", "text": "rm 'app.py'\nD  app.py\n?? app.py"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git rm -n app.py\n$ git status -s", "acceptedAnswer": {"@type": "Answer", "text": "rm 'app.py'"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ mv app.py main.py\n$ git status -s", "acceptedAnswer": {"@type": "Answer", "text": " D app.py\n?? main.py"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。\n$ git rm ___ app.py\n$ git status -s\n$ ls app.py", "acceptedAnswer": {"@type": "Answer", "text": "--cached"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "app.py の名前を main.py に変えて、その変更をステージに載せたい。目標の出力になるのは？", "acceptedAnswer": {"@type": "Answer", "text": "git mv app.py main.py\ngit status -s"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/git-nyumon/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/git-nyumon/lessons/"}, {"@type": "ListItem", "position": 3, "name": "git rm・git mv", "item": "https://shoujikireview.com/git-nyumon/lessons/git-rm-mv/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/git-nyumon/">Git入門ドリル</a>
+    <nav><a href="/git-nyumon/lessons/">単元一覧</a><a href="/git-nyumon/states/">始まりの状態</a><a href="/git-nyumon/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/git-nyumon/">トップ</a> › <a href="/git-nyumon/lessons/">単元一覧</a> › git rm・git mv</nav>
+<article class="lesson">
+<p class="unit">変更を見る・記録する ・ 単元 12</p>
+<h1>git rm と git mv — ファイルを消す・名前を変える (rm --cached で追跡だけやめる)</h1>
+<p class="lead"><strong>結論: </strong><code>git rm ファイル名</code> はファイルを消して、その削除をステージに載せます。<code>git mv 古い名前 新しい名前</code> は名前を変えて、その変更をステージに載せます。どちらも、あとは commit するだけです。<strong></strong></p>
+<p class="problem">Git で管理しているファイルを消す・名前を変えるときの git rm と git mv の使い方と、普通の rm との違い、--cached の意味を確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/git-nyumon/lessons/git-add/">git add (ステージに載せる)</a></p>
+<p>普通の <code>rm</code> で消すと、作業ディレクトリから消えるだけで、削除はまだステージにありません (status は <code> D</code>)。その場合は <code>git add ファイル名</code> か <code>git rm ファイル名</code> で削除をステージに載せます。</p><p><code>git rm --cached ファイル名</code> は、ファイルは残したまま、Git の追跡だけをやめます。間違ってコミットしたファイルを .gitignore で無視したいときに使います (<a href="/git-nyumon/lessons/gitignore/">.gitignore の単元</a>)。</p>
+<h2>git rm・git mv の早見表</h2>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>ファイル</th><th>status -s</th></tr></thead><tbody><tr><td><code>git rm app.py</code></td><td>消える</td><td><code>D  app.py</code></td></tr><tr><td><code>git rm --cached app.py</code></td><td>残る (追跡だけやめる)</td><td><code>D  app.py</code> と <code>?? app.py</code></td></tr><tr><td><code>git rm -n app.py</code></td><td>残る (何が消えるか表示だけ)</td><td>変わらない</td></tr><tr><td><code>git mv app.py main.py</code></td><td>名前が変わる</td><td><code>R  app.py -&gt; main.py</code></td></tr><tr><td><code>rm app.py</code> (普通の rm)</td><td>消える</td><td><code> D app.py</code> (まだステージにない)</td></tr></tbody></table></div>
+
+<h2>この単元の始まりの状態</h2><p class="hint">どの例とドリルも、<code>/home/user/project</code> にこの状態を作り直してから始めています (<a href="/git-nyumon/states/">始まりの状態の一覧</a>)。</p><p>コミットが3つあるリポジトリ (ブランチは main、変更なし)</p><details class="sample"><summary>この状態を作るコマンド (9行)</summary><pre class="file">git init -q
+printf &#x27;# My App\n&#x27; &gt; README.md
+git add README.md
+git commit -q -m &#x27;Add README&#x27;
+printf &#x27;print(&quot;hello&quot;)\n&#x27; &gt; app.py
+git add app.py
+git commit -q -m &#x27;Add app.py&#x27;
+printf &#x27;print(&quot;hello&quot;)\nprint(&quot;bye&quot;)\n&#x27; &gt; app.py
+git commit -q -a -m &#x27;Say bye&#x27;</pre></details><div class="termbox"><div class="fname">始まりの状態</div><pre class="term"><span class="cl"><span class="ps">$ </span>git log --oneline --graph --all</span><span class="ol">* 0ee831e Say bye
+* 162a62e Add app.py
+* 00dbec1 Add README</span></pre></div>
+<h2>コマンドの例と出力</h2>
+<p class="ver">このページのコマンド (例・よくない例・直した例・ドリルの全選択肢) は、Git for Windows の git 2.56.1.windows.1 で、毎回新しく作った練習用のリポジトリ (/home/user/project) で実際に実行し、表示している出力と一致することを確かめています。名前・メールアドレス (user / user@example.com) と日時 (2025年4月1日 10:00 から git を実行するたびに1分ずつ進める) を固定しているので、コミットIDもページのとおりになります (自分の環境では、名前や日時が違うので別の ID になります)。 <code>$</code> の行が入力したコマンド、その下が出力です。</p>
+
+<section class="ex"><h3>例1: ファイルを消す</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git rm app.py</span><span class="ol">rm &#x27;app.py&#x27;</span><span class="cl"><span class="ps">$ </span>git status -s</span><span class="ol">D  app.py</span><span class="cl"><span class="ps">$ </span>git commit -q -m &#x27;Remove app.py&#x27;</span><span class="cl"><span class="ps">$ </span>git log --oneline -n 1 --stat</span><span class="ol">9b128b3 Remove app.py
+ app.py | 2 --
+ 1 file changed, 2 deletions(-)</span></pre></div></section><section class="ex"><h3>例2: 追跡だけやめる</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git rm --cached README.md</span><span class="ol">rm &#x27;README.md&#x27;</span><span class="cl"><span class="ps">$ </span>git status -s</span><span class="ol">D  README.md
+?? README.md</span></pre></div></section><section class="ex"><h3>例3: 名前を変える</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git mv app.py main.py</span><span class="cl"><span class="ps">$ </span>git status -s</span><span class="ol">R  app.py -&gt; main.py</span></pre></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>普通の rm で消して、そのままコミットしようとする</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>rm app.py</span><span class="cl"><span class="ps">$ </span>git commit -m &#x27;Remove app.py&#x27;</span><span class="ol">On branch main
+Changes not staged for commit:
+  (use &quot;git add/rm &lt;file&gt;...&quot; to update what will be committed)
+  (use &quot;git restore &lt;file&gt;...&quot; to discard changes in working directory)
+	deleted:    app.py
+
+no changes added to commit (use &quot;git add&quot; and/or &quot;git commit -a&quot;)</span></pre></div></div><p class="why"><strong>理由:</strong> 普通の rm では削除がステージに載っていないので、コミットは作られません。git rm (または git add app.py) で削除をステージに載せます。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>rm app.py</span><span class="cl"><span class="ps">$ </span>git rm -q app.py</span><span class="cl"><span class="ps">$ </span>git commit -q -m &#x27;Remove app.py&#x27;</span><span class="cl"><span class="ps">$ </span>git status -s</span></pre></div></div></section>
+
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。どの問題も、上の「始まりの状態」から実行します。<code>-q</code> や <code>&gt;/dev/null</code> (出力を捨てる)・<code>2&gt;/dev/null</code> (エラー出力を捨てる) は、答えを短くするためにつけています。間違えた問題は <a href="/git-nyumon/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "git-rm-mv", "title": "git rm・git mv", "drills": [{"id": "git-rm-mv-1", "explain": "git mv は名前の変更 (Rename) としてステージに載せます。", "type": "choice", "choices": ["R  README.md -> docs.md", "D  README.md\nA  docs.md", " D README.md\n?? docs.md", "R  docs.md -> README.md"], "answer": "R  README.md -> docs.md", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git mv README.md docs.md\n$ git status -s"}, {"id": "git-rm-mv-2", "explain": "--cached はファイルを残すので、削除 (D) と、未追跡のファイル (??) の両方が出ます。", "type": "choice", "choices": ["rm 'app.py'\nD  app.py\n?? app.py", "D  app.py", " D app.py", "?? app.py"], "answer": "rm 'app.py'\nD  app.py\n?? app.py", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git rm --cached app.py\n$ git status -s"}, {"id": "git-rm-mv-3", "explain": "-n (dry run) は何が消えるかを表示するだけで、何も変えません。", "type": "choice", "choices": ["rm 'app.py'", "rm 'app.py'\nD  app.py", "D  app.py", "(何も表示されない)"], "answer": "rm 'app.py'", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git rm -n app.py\n$ git status -s"}, {"id": "git-rm-mv-4", "explain": "普通の mv では、Git から見ると「app.py が消えた ( D)」と「新しいファイル main.py (??)」です。add すると rename として扱われます。", "type": "choice", "choices": [" D app.py\n?? main.py", "R  app.py -> main.py", "D  app.py\nA  main.py", "?? main.py"], "answer": " D app.py\n?? main.py", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ mv app.py main.py\n$ git status -s"}, {"id": "git-rm-mv-5", "explain": "目標では、削除がステージに載り (D)、ファイルは残っています (?? と ls)。-n は何も変えず、-q はファイルも消します。", "type": "choice", "choices": ["--cached", "-q", "-n", "-r"], "answer": "--cached", "q": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。", "cmd": "$ git rm ___ app.py\n$ git status -s\n$ ls app.py", "expect": "rm 'app.py'\nD  app.py\n?? app.py\napp.py"}, {"id": "git-rm-mv-6", "explain": "git mv 古い名前 新しい名前 の順に書きます。", "type": "choice", "choices": ["git mv app.py main.py\ngit status -s", "mv app.py main.py\ngit status -s", "git mv main.py app.py\ngit status -s", "git rm app.py\ngit status -s"], "answer": "git mv app.py main.py\ngit status -s", "q": "app.py の名前を main.py に変えて、その変更をステージに載せたい。目標の出力になるのは？", "expect": "R  app.py -> main.py", "code_choices": true}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=Git%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGit の入門書を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/git-nyumon/lessons/git-add/">git add の使い方 — ステージに載せる (git add . と ファイル名指定)</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/linux-command/">Linuxコマンド入門ドリル</a> — cd・ls・cat など、Git と一緒に使う端末のコマンドを出力を当てるドリルで。</li><li><a href="/python-basic/">Python 入門ドリル</a> — Python の基本文法を、出力を当てるドリルで。</li><li><a href="/seiki-hyogen/">正規表現ドリル</a> — .gitignore や grep で使うパターンの読み方を、マッチを当てるドリルで。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — バージョン管理などの IT 用語も出る ITパスポート向けのドリル。</li></ul>
+<nav class="pager"><a class="prev" href="/git-nyumon/lessons/gitignore/">← .gitignore (無視する)</a><a class="next" href="/git-nyumon/lessons/git-tag/">git tag (目印) →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/git-nyumon/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/git-nyumon/assets/app.js" defer></script>
+</body>
+</html>

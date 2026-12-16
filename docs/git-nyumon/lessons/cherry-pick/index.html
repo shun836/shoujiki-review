@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>git cherry-pick で特定のコミットだけを取りこむ — ほかのブランチから1つだけ持ってくる | Git入門ドリル</title>
+<meta name="description" content="git cherry-pick でほかのブランチの特定のコミットだけを今のブランチにコピーする方法。コミットIDを指定、feature~1 の指定、main..feature で範囲、新しいIDのコミットになる、コンフリクトしたら --abort。採点つきドリル付き。">
+<link rel="canonical" href="https://shoujikireview.com/git-nyumon/lessons/cherry-pick/">
+<meta property="og:title" content="git cherry-pick で特定のコミットだけを取りこむ — ほかのブランチから1つだけ持ってくる | Git入門ドリル">
+<meta property="og:description" content="git cherry-pick でほかのブランチの特定のコミットだけを今のブランチにコピーする方法。コミットIDを指定、feature~1 の指定、main..feature で範囲、新しいIDのコミットになる、コンフリクトしたら --abort。採点つきドリル付き。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/git-nyumon/lessons/cherry-pick/">
+<link rel="stylesheet" href="/git-nyumon/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "git cherry-pick で特定のコミットだけを取りこむ — ほかのブランチから1つだけ持ってくる", "description": "git cherry-pick でほかのブランチの特定のコミットだけを今のブランチにコピーする方法。コミットIDを指定、feature~1 の指定、main..feature で範囲、新しいIDのコミットになる、コンフリクトしたら --abort。採点つきドリル付き。", "url": "https://shoujikireview.com/git-nyumon/lessons/cherry-pick/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "git cherry-pick (1つだけ)", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Git"}, "isPartOf": {"@type": "Course", "name": "Git入門ドリル", "url": "https://shoujikireview.com/git-nyumon/", "description": "出力を当てて覚える、採点つきの Git 入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "git cherry-pick (1つだけ) ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "Git"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git cherry-pick -n f44562d\n$ git status -s", "acceptedAnswer": {"@type": "Answer", "text": "A  login.py"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git cherry-pick f44562d >/dev/null\n$ git log --format=%s -n 2", "acceptedAnswer": {"@type": "Answer", "text": "Add login\nAdd version"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git cherry-pick feature~1 >/dev/null\n$ git rev-parse --short HEAD", "acceptedAnswer": {"@type": "Answer", "text": "6365246"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git cherry-pick main..feature >/dev/null\n$ git rev-list --count HEAD", "acceptedAnswer": {"@type": "Answer", "text": "6"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。\n$ git cherry-pick ___ >/dev/null\n$ git log --format=%s -n 1", "acceptedAnswer": {"@type": "Answer", "text": "feature~1"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/git-nyumon/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/git-nyumon/lessons/"}, {"@type": "ListItem", "position": 3, "name": "git cherry-pick (1つだけ)", "item": "https://shoujikireview.com/git-nyumon/lessons/cherry-pick/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/git-nyumon/">Git入門ドリル</a>
+    <nav><a href="/git-nyumon/lessons/">単元一覧</a><a href="/git-nyumon/states/">始まりの状態</a><a href="/git-nyumon/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/git-nyumon/">トップ</a> › <a href="/git-nyumon/lessons/">単元一覧</a> › git cherry-pick (1つだけ)</nav>
+<article class="lesson">
+<p class="unit">ブランチとマージ ・ 単元 30</p>
+<h1>git cherry-pick で特定のコミットだけを取りこむ — ほかのブランチから1つだけ持ってくる</h1>
+<p class="lead"><strong>結論: </strong><code>git cherry-pick コミット</code> で、そのコミットの変更だけを今のブランチに新しいコミットとして取りこみます。ブランチ全体ではなく、必要な1つだけを持ってきたいときに使います。<strong></strong></p>
+<p class="problem">ほかのブランチの特定のコミットだけを今のブランチに取りこむ git cherry-pick の使い方と、ブランチ名を書くと最新の1つだけになる点、範囲の指定を確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/git-nyumon/lessons/git-rebase/">git rebase (付けかえ)</a></p>
+<p>取りこんだコミットは、メッセージと変更は同じですが、別の ID の新しいコミットです。出力の Date: は、元のコミットの作者の日時です。</p><p><code>git cherry-pick feature</code> のようにブランチ名を書くと、そのブランチの最新のコミット1つだけです。<code>git cherry-pick main..feature</code> と書くと、main になくて feature にあるコミットを古い順にすべて取りこみます。</p>
+<h2>cherry-pick の早見表</h2>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>取りこむもの</th></tr></thead><tbody><tr><td><code>git cherry-pick f44562d</code></td><td>そのコミット1つ</td></tr><tr><td><code>git cherry-pick feature</code></td><td>feature の最新のコミット1つ</td></tr><tr><td><code>git cherry-pick feature~1</code></td><td>feature の1つ前のコミット</td></tr><tr><td><code>git cherry-pick main..feature</code></td><td>main になくて feature にあるコミットすべて (古い順)</td></tr><tr><td><code>git cherry-pick -n f44562d</code></td><td>変更だけ取りこみ、コミットしない</td></tr><tr><td><code>git cherry-pick --abort</code></td><td>コンフリクトしたときにやめる</td></tr></tbody></table></div>
+
+<h2>この単元の始まりの状態</h2><p class="hint">どの例とドリルも、<code>/home/user/project</code> にこの状態を作り直してから始めています (<a href="/git-nyumon/states/">始まりの状態の一覧</a>)。</p><p>feature に2つ、main にも1つ、別々のファイルのコミットがある (枝分かれ。今いるのは main)</p><details class="sample"><summary>この状態を作るコマンド (18行)</summary><pre class="file">git init -q
+printf &#x27;# My App\n&#x27; &gt; README.md
+git add README.md
+git commit -q -m &#x27;Add README&#x27;
+printf &#x27;print(&quot;hello&quot;)\n&#x27; &gt; app.py
+git add app.py
+git commit -q -m &#x27;Add app.py&#x27;
+printf &#x27;print(&quot;hello&quot;)\nprint(&quot;bye&quot;)\n&#x27; &gt; app.py
+git commit -q -a -m &#x27;Say bye&#x27;
+git switch -q -c feature
+printf &#x27;def login():\n    pass\n&#x27; &gt; login.py
+git add login.py
+git commit -q -m &#x27;Add login&#x27;
+printf &#x27;def login():\n    return True\n&#x27; &gt; login.py
+git commit -q -a -m &#x27;Fix login&#x27;
+git switch -q main
+printf &#x27;# My App\nVersion 1.0\n&#x27; &gt; README.md
+git commit -q -a -m &#x27;Add version&#x27;</pre></details><div class="termbox"><div class="fname">始まりの状態</div><pre class="term"><span class="cl"><span class="ps">$ </span>git log --oneline --graph --all</span><span class="ol">* 94c70df Add version
+| * eba3ae5 Fix login
+| * f44562d Add login
+|/
+* 0ee831e Say bye
+* 162a62e Add app.py
+* 00dbec1 Add README</span></pre></div>
+<h2>コマンドの例と出力</h2>
+<p class="ver">このページのコマンド (例・よくない例・直した例・ドリルの全選択肢) は、Git for Windows の git 2.56.1.windows.1 で、毎回新しく作った練習用のリポジトリ (/home/user/project) で実際に実行し、表示している出力と一致することを確かめています。名前・メールアドレス (user / user@example.com) と日時 (2025年4月1日 10:00 から git を実行するたびに1分ずつ進める) を固定しているので、コミットIDもページのとおりになります (自分の環境では、名前や日時が違うので別の ID になります)。 <code>$</code> の行が入力したコマンド、その下が出力です。</p>
+
+<section class="ex"><h3>例1: 1つだけ取りこむ</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git cherry-pick f44562d</span><span class="ol">[main 6365246] Add login
+ Date: Tue Apr 1 10:09:00 2025 +0900
+ 1 file changed, 2 insertions(+)
+ create mode 100644 login.py</span><span class="cl"><span class="ps">$ </span>git log --oneline --graph --all</span><span class="ol">* 6365246 Add login
+* 94c70df Add version
+| * eba3ae5 Fix login
+| * f44562d Add login
+|/
+* 0ee831e Say bye
+* 162a62e Add app.py
+* 00dbec1 Add README</span></pre></div></section><section class="ex"><h3>例2: 範囲で取りこむ</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git cherry-pick main..feature</span><span class="ol">[main 6365246] Add login
+ Date: Tue Apr 1 10:09:00 2025 +0900
+ 1 file changed, 2 insertions(+)
+ create mode 100644 login.py
+[main 2d03639] Fix login
+ Date: Tue Apr 1 10:10:00 2025 +0900
+ 1 file changed, 1 insertion(+), 1 deletion(-)</span><span class="cl"><span class="ps">$ </span>git log --format=%s -n 3</span><span class="ol">Fix login
+Add login
+Add version</span></pre></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>ブランチ名を書けばブランチの全部が来ると思う</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git cherry-pick feature</span><span class="ol omit">(出力は省略)</span><span class="cl"><span class="ps">$ </span>git status -s</span><span class="ol">DU login.py</span><span class="cl"><span class="ps">$ </span>git cherry-pick --abort</span></pre></div></div><p class="why"><strong>理由:</strong> ブランチ名だけだと最新の Fix login だけを取りこもうとします。Fix login は login.py を書きかえるコミットですが、main には login.py がまだないのでコンフリクトになりました (出力は標準出力とエラー出力が混ざるため省略)。必要なコミットを範囲で指定します。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git cherry-pick main..feature &gt;/dev/null</span><span class="cl"><span class="ps">$ </span>git log --format=%s -n 2</span><span class="ol">Fix login
+Add login</span><span class="cl"><span class="ps">$ </span>git ls-files</span><span class="ol">README.md
+app.py
+login.py</span></pre></div></div></section>
+
+<h2 id="drill">ドリル (5問)</h2>
+<p class="hint">選ぶとすぐ採点されます。どの問題も、上の「始まりの状態」から実行します。<code>-q</code> や <code>&gt;/dev/null</code> (出力を捨てる)・<code>2&gt;/dev/null</code> (エラー出力を捨てる) は、答えを短くするためにつけています。間違えた問題は <a href="/git-nyumon/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "cherry-pick", "title": "git cherry-pick (1つだけ)", "drills": [{"id": "cherry-pick-1", "explain": "-n はコミットせず、変更をステージに載せるだけです。新しいファイルなので A です。", "type": "choice", "choices": ["A  login.py", "?? login.py", "(何も表示されない)", "M  login.py"], "answer": "A  login.py", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git cherry-pick -n f44562d\n$ git status -s"}, {"id": "cherry-pick-2", "explain": "今のブランチ (main) の最新の上に、Add login が足されます。", "type": "choice", "choices": ["Add login\nAdd version", "Add version\nAdd login", "Add login\nSay bye", "Fix login\nAdd login"], "answer": "Add login\nAdd version", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git cherry-pick f44562d >/dev/null\n$ git log --format=%s -n 2"}, {"id": "cherry-pick-3", "explain": "同じ変更・メッセージでも、親が違う新しいコミットなので、元の f44562d とは違う ID です。", "type": "choice", "choices": ["6365246", "f44562d", "eba3ae5", "94c70df"], "answer": "6365246", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git cherry-pick feature~1 >/dev/null\n$ git rev-parse --short HEAD"}, {"id": "cherry-pick-4", "explain": "main の4つに、feature だけにある2つが足されて 6 つです (マージコミットはできません)。", "type": "choice", "choices": ["6", "5", "4", "7"], "answer": "6", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git cherry-pick main..feature >/dev/null\n$ git rev-list --count HEAD"}, {"id": "cherry-pick-5", "explain": "目標では Add login が取りこまれています。feature の1つ前 (feature~1) が Add login です。", "type": "choice", "choices": ["feature~1", "feature", "main", "HEAD"], "answer": "feature~1", "q": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。", "cmd": "$ git cherry-pick ___ >/dev/null\n$ git log --format=%s -n 1", "expect": "Add login"}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=Git%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGit の入門書を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/git-nyumon/lessons/git-rebase/">git rebase の基本 — ブランチの付け根を付けかえて履歴を一直線にする (merge との違い)</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/linux-command/">Linuxコマンド入門ドリル</a> — cd・ls・cat など、Git と一緒に使う端末のコマンドを出力を当てるドリルで。</li><li><a href="/python-basic/">Python 入門ドリル</a> — Python の基本文法を、出力を当てるドリルで。</li><li><a href="/seiki-hyogen/">正規表現ドリル</a> — .gitignore や grep で使うパターンの読み方を、マッチを当てるドリルで。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — バージョン管理などの IT 用語も出る ITパスポート向けのドリル。</li></ul>
+<nav class="pager"><a class="prev" href="/git-nyumon/lessons/rebase-conflict/">← rebase のコンフリクト</a><a class="next" href="/git-nyumon/lessons/head-ref/">HEAD と ref →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/git-nyumon/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/git-nyumon/assets/app.js" defer></script>
+</body>
+</html>

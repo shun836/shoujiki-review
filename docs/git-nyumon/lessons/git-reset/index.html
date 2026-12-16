@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>git reset --soft・--mixed・--hard の違い — コミットを取り消したあと変更はどこに残るか | Git入門ドリル</title>
+<meta name="description" content="git reset の3つのモード。--soft はコミットだけ取り消して変更は add 済みのまま、--mixed (既定) は add も取り消して変更はファイルに残る、--hard は変更も消す。HEAD~1 の意味、--hard の危険と取り戻し方も。採点つきドリル付き。">
+<link rel="canonical" href="https://shoujikireview.com/git-nyumon/lessons/git-reset/">
+<meta property="og:title" content="git reset --soft・--mixed・--hard の違い — コミットを取り消したあと変更はどこに残るか | Git入門ドリル">
+<meta property="og:description" content="git reset の3つのモード。--soft はコミットだけ取り消して変更は add 済みのまま、--mixed (既定) は add も取り消して変更はファイルに残る、--hard は変更も消す。HEAD~1 の意味、--hard の危険と取り戻し方も。採点つきドリル付き。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/git-nyumon/lessons/git-reset/">
+<link rel="stylesheet" href="/git-nyumon/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "git reset --soft・--mixed・--hard の違い — コミットを取り消したあと変更はどこに残るか", "description": "git reset の3つのモード。--soft はコミットだけ取り消して変更は add 済みのまま、--mixed (既定) は add も取り消して変更はファイルに残る、--hard は変更も消す。HEAD~1 の意味、--hard の危険と取り戻し方も。採点つきドリル付き。", "url": "https://shoujikireview.com/git-nyumon/lessons/git-reset/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "git reset (soft/mixed/hard)", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Git"}, "isPartOf": {"@type": "Course", "name": "Git入門ドリル", "url": "https://shoujikireview.com/git-nyumon/", "description": "出力を当てて覚える、採点つきの Git 入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "git reset (soft/mixed/hard) ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "Git"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git reset --soft HEAD~2\n$ git status -s", "acceptedAnswer": {"@type": "Answer", "text": "A  app.py"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git reset -q HEAD~2\n$ git status -s", "acceptedAnswer": {"@type": "Answer", "text": "?? app.py"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git reset -q --hard HEAD~2\n$ git ls-files", "acceptedAnswer": {"@type": "Answer", "text": "README.md"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git reset HEAD~1", "acceptedAnswer": {"@type": "Answer", "text": "Unstaged changes after reset:\nM\tapp.py"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。\n$ git reset ___ HEAD~1\n$ git status -s", "acceptedAnswer": {"@type": "Answer", "text": "--soft"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "git reset の説明 (git reset -h) で「reset only HEAD (HEAD だけを戻す)」と書かれているオプションは？", "acceptedAnswer": {"@type": "Answer", "text": "--soft"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/git-nyumon/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/git-nyumon/lessons/"}, {"@type": "ListItem", "position": 3, "name": "git reset (soft/mixed/hard)", "item": "https://shoujikireview.com/git-nyumon/lessons/git-reset/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/git-nyumon/">Git入門ドリル</a>
+    <nav><a href="/git-nyumon/lessons/">単元一覧</a><a href="/git-nyumon/states/">始まりの状態</a><a href="/git-nyumon/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/git-nyumon/">トップ</a> › <a href="/git-nyumon/lessons/">単元一覧</a> › git reset (soft/mixed/hard)</nav>
+<article class="lesson">
+<p class="unit">取り消す・やり直す ・ 単元 15</p>
+<h1>git reset --soft・--mixed・--hard の違い — コミットを取り消したあと変更はどこに残るか</h1>
+<p class="lead"><strong>結論: </strong><code>git reset HEAD~1</code> は、今のブランチを1つ前のコミットに戻します。取り消したコミットの変更は、--soft ならステージ (add 済み)、--mixed (何もつけないとき) なら作業ディレクトリ (add していない状態)、--hard なら消えます。<strong></strong></p>
+<p class="problem">git reset HEAD~1 でコミットを取り消したとき、変更がステージに残るのか、作業ディレクトリに残るのか、消えるのか — 3つのモードの違いを出力で確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/git-nyumon/lessons/git-commit/">git commit (記録する)</a>、<a href="/git-nyumon/lessons/git-restore/">git restore (変更を戻す)</a></p>
+<p>reset はブランチの指す先を動かすコマンドです。取り消したコミットは log に出なくなりますが、しばらくは <a href="/git-nyumon/lessons/git-reflog/">reflog</a> から取り戻せます。ただし --hard で消えた、まだコミットしていない変更は取り戻せません。</p><p>すでに push してほかの人も使っているコミットを reset で消すと、履歴が食い違います。共有済みのコミットを取り消すときは <a href="/git-nyumon/lessons/git-revert/">git revert</a> を使います。</p>
+<h2>reset の3つのモード (git reset --モード HEAD~1)</h2>
+<div class="tbl"><table><thead><tr><th>モード</th><th>ブランチ (HEAD)</th><th>ステージ</th><th>作業ディレクトリ</th><th>取り消したコミットの変更</th></tr></thead><tbody><tr><td><code>--soft</code></td><td>1つ前へ</td><td>そのまま</td><td>そのまま</td><td>add 済みで残る (<code>M </code>)</td></tr><tr><td><code>--mixed</code> (既定)</td><td>1つ前へ</td><td>1つ前に戻す</td><td>そのまま</td><td>add していない変更として残る (<code> M</code>)</td></tr><tr><td><code>--hard</code></td><td>1つ前へ</td><td>1つ前に戻す</td><td>1つ前に戻す</td><td>消える</td></tr></tbody></table></div>
+
+<h2>この単元の始まりの状態</h2><p class="hint">どの例とドリルも、<code>/home/user/project</code> にこの状態を作り直してから始めています (<a href="/git-nyumon/states/">始まりの状態の一覧</a>)。</p><p>コミットが3つあるリポジトリ (ブランチは main、変更なし)</p><details class="sample"><summary>この状態を作るコマンド (9行)</summary><pre class="file">git init -q
+printf &#x27;# My App\n&#x27; &gt; README.md
+git add README.md
+git commit -q -m &#x27;Add README&#x27;
+printf &#x27;print(&quot;hello&quot;)\n&#x27; &gt; app.py
+git add app.py
+git commit -q -m &#x27;Add app.py&#x27;
+printf &#x27;print(&quot;hello&quot;)\nprint(&quot;bye&quot;)\n&#x27; &gt; app.py
+git commit -q -a -m &#x27;Say bye&#x27;</pre></details><div class="termbox"><div class="fname">始まりの状態</div><pre class="term"><span class="cl"><span class="ps">$ </span>git log --oneline --graph --all</span><span class="ol">* 0ee831e Say bye
+* 162a62e Add app.py
+* 00dbec1 Add README</span></pre></div>
+<h2>コマンドの例と出力</h2>
+<p class="ver">このページのコマンド (例・よくない例・直した例・ドリルの全選択肢) は、Git for Windows の git 2.56.1.windows.1 で、毎回新しく作った練習用のリポジトリ (/home/user/project) で実際に実行し、表示している出力と一致することを確かめています。名前・メールアドレス (user / user@example.com) と日時 (2025年4月1日 10:00 から git を実行するたびに1分ずつ進める) を固定しているので、コミットIDもページのとおりになります (自分の環境では、名前や日時が違うので別の ID になります)。 <code>$</code> の行が入力したコマンド、その下が出力です。</p>
+
+<section class="ex"><h3>例1: --soft: 変更は add 済みで残る</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git reset --soft HEAD~1</span><span class="cl"><span class="ps">$ </span>git log --oneline</span><span class="ol">162a62e Add app.py
+00dbec1 Add README</span><span class="cl"><span class="ps">$ </span>git status -s</span><span class="ol">M  app.py</span></pre></div></section><section class="ex"><h3>例2: --mixed (何もつけない): 変更はファイルに残る</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git reset HEAD~1</span><span class="ol">Unstaged changes after reset:
+M	app.py</span><span class="cl"><span class="ps">$ </span>git status -s</span><span class="ol"> M app.py</span></pre></div></section><section class="ex"><h3>例3: --hard: 変更も消える</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git reset --hard HEAD~1</span><span class="ol">HEAD is now at 162a62e Add app.py</span><span class="cl"><span class="ps">$ </span>git status -s</span><span class="cl"><span class="ps">$ </span>cat app.py</span><span class="ol">print(&quot;hello&quot;)</span></pre></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>作業中の変更があるのに --hard を使う</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>printf &#x27;More text.\n&#x27; &gt;&gt; README.md</span><span class="cl"><span class="ps">$ </span>git reset -q --hard HEAD~1</span><span class="cl"><span class="ps">$ </span>cat README.md</span><span class="ol"># My App</span></pre></div></div><p class="why"><strong>理由:</strong> --hard は、取り消したコミットの変更だけでなく、まだコミットしていない README.md の変更も消します。コミットしていない変更は reflog にも残らないので取り戻せません。迷ったら --mixed (何もつけない) にします。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>printf &#x27;More text.\n&#x27; &gt;&gt; README.md</span><span class="cl"><span class="ps">$ </span>git reset -q HEAD~1</span><span class="cl"><span class="ps">$ </span>git status -s</span><span class="ol"> M README.md
+ M app.py</span></pre></div></div></section>
+
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。どの問題も、上の「始まりの状態」から実行します。<code>-q</code> や <code>&gt;/dev/null</code> (出力を捨てる)・<code>2&gt;/dev/null</code> (エラー出力を捨てる) は、答えを短くするためにつけています。間違えた問題は <a href="/git-nyumon/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "git-reset", "title": "git reset (soft/mixed/hard)", "drills": [{"id": "git-reset-1", "explain": "2つ前 (Add README) に戻ります。app.py はそのコミットにはまだないので、add 済みの新しいファイル (A) になります。", "type": "choice", "choices": ["A  app.py", "?? app.py", "M  app.py", "(何も表示されない)"], "answer": "A  app.py", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git reset --soft HEAD~2\n$ git status -s"}, {"id": "git-reset-2", "explain": "--mixed ではステージも戻るので、app.py は未追跡のファイル (??) として残ります。", "type": "choice", "choices": ["?? app.py", "A  app.py", " M app.py", "(何も表示されない)"], "answer": "?? app.py", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git reset -q HEAD~2\n$ git status -s"}, {"id": "git-reset-3", "explain": "--hard で app.py も消え、追跡しているのは README.md だけになります。", "type": "choice", "choices": ["README.md", "README.md\napp.py", "app.py", "(何も表示されない)"], "answer": "README.md", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git reset -q --hard HEAD~2\n$ git ls-files"}, {"id": "git-reset-4", "explain": "--mixed は、add していない状態で残った変更を表示します。「HEAD is now at」は --hard のときの表示です。", "type": "choice", "choices": ["Unstaged changes after reset:\nM\tapp.py", "HEAD is now at 162a62e Add app.py", "(何も表示されない)", "Unstaged changes after reset:\nM\tREADME.md"], "answer": "Unstaged changes after reset:\nM\tapp.py", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git reset HEAD~1"}, {"id": "git-reset-5", "explain": "目標では app.py の変更が add 済み (左の列の M) で残っています。それが --soft です。", "type": "choice", "choices": ["--soft", "--mixed", "--hard", "--keep"], "answer": "--soft", "q": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。", "cmd": "$ git reset ___ HEAD~1\n$ git status -s", "expect": "M  app.py"}, {"id": "git-reset-6", "explain": "--soft は HEAD (ブランチ) だけ、--mixed は HEAD とステージ (index)、--hard は HEAD・ステージ・作業ディレクトリを戻します。", "type": "choice", "choices": ["--soft", "--mixed", "--hard", "--merge"], "answer": "--soft", "q": "git reset の説明 (git reset -h) で「reset only HEAD (HEAD だけを戻す)」と書かれているオプションは？"}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=Git%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGit の入門書を探す</a></li><li><a href="https://www.amazon.co.jp/s?k=Git%20%E3%83%88%E3%83%A9%E3%83%96%E3%83%AB%20%E8%A7%A3%E6%B1%BA&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGit のトラブル解決の本を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/git-nyumon/lessons/git-commit/">git commit の使い方 — -m でメッセージ、-a で add を省く、出力の読み方</a></li><li><a href="/git-nyumon/lessons/git-restore/">git restore の使い方 — 変更を元に戻す・add を取り消す (--staged)</a></li><li><a href="/git-nyumon/lessons/git-revert/">git revert の使い方 — コミットを打ち消すコミットを作る (reset との違い)</a></li><li><a href="/git-nyumon/lessons/git-reflog/">git reflog で消えたコミットを取り戻す — reset --hard のあとでも HEAD@{1} で戻せる</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/linux-command/">Linuxコマンド入門ドリル</a> — cd・ls・cat など、Git と一緒に使う端末のコマンドを出力を当てるドリルで。</li><li><a href="/python-basic/">Python 入門ドリル</a> — Python の基本文法を、出力を当てるドリルで。</li><li><a href="/seiki-hyogen/">正規表現ドリル</a> — .gitignore や grep で使うパターンの読み方を、マッチを当てるドリルで。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — バージョン管理などの IT 用語も出る ITパスポート向けのドリル。</li></ul>
+<nav class="pager"><a class="prev" href="/git-nyumon/lessons/git-restore/">← git restore (変更を戻す)</a><a class="next" href="/git-nyumon/lessons/git-revert/">git revert (打ち消す) →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/git-nyumon/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/git-nyumon/assets/app.js" defer></script>
+</body>
+</html>

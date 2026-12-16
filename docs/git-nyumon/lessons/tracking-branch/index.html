@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>追跡ブランチ (upstream) と origin/main — git branch -vv と ahead・behind の読み方 | Git入門ドリル</title>
+<meta name="description" content="追跡ブランチ (upstream) の仕組み。origin/main はリモートの main の記録、git branch -vv の [origin/main: ahead 1]、git status の Your branch is ahead of、git branch -r と -a、git branch -u で追跡を設定、no tracking information のエラー。採点つきドリル付き。">
+<link rel="canonical" href="https://shoujikireview.com/git-nyumon/lessons/tracking-branch/">
+<meta property="og:title" content="追跡ブランチ (upstream) と origin/main — git branch -vv と ahead・behind の読み方 | Git入門ドリル">
+<meta property="og:description" content="追跡ブランチ (upstream) の仕組み。origin/main はリモートの main の記録、git branch -vv の [origin/main: ahead 1]、git status の Your branch is ahead of、git branch -r と -a、git branch -u で追跡を設定、no tracking information のエラー。採点つきドリル付き。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/git-nyumon/lessons/tracking-branch/">
+<link rel="stylesheet" href="/git-nyumon/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "追跡ブランチ (upstream) と origin/main — git branch -vv と ahead・behind の読み方", "description": "追跡ブランチ (upstream) の仕組み。origin/main はリモートの main の記録、git branch -vv の [origin/main: ahead 1]、git status の Your branch is ahead of、git branch -r と -a、git branch -u で追跡を設定、no tracking information のエラー。採点つきドリル付き。", "url": "https://shoujikireview.com/git-nyumon/lessons/tracking-branch/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "追跡ブランチと ahead/behind", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Git"}, "isPartOf": {"@type": "Course", "name": "Git入門ドリル", "url": "https://shoujikireview.com/git-nyumon/", "description": "出力を当てて覚える、採点つきの Git 入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "追跡ブランチと ahead/behind ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "Git"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git commit -q --allow-empty -m 'Local'\n$ git status -sb", "acceptedAnswer": {"@type": "Answer", "text": "## main...origin/main [ahead 1]"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git branch -r", "acceptedAnswer": {"@type": "Answer", "text": "  origin/main"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git commit -q --allow-empty -m 'Local'\n$ git push -q\n$ git status -sb", "acceptedAnswer": {"@type": "Answer", "text": "## main...origin/main"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git switch -q -c feature\n$ git status -sb", "acceptedAnswer": {"@type": "Answer", "text": "## feature"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。\n$ git switch -q -c feature\n$ git push -q origin feature\n$ git branch ___ origin/feature\n$ git branch -vv", "acceptedAnswer": {"@type": "Answer", "text": "-u"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "手元の main がリモートより何コミット進んでいるかを、1行で確かめたい (今の状態のまま)。目標の出力になるのは？", "acceptedAnswer": {"@type": "Answer", "text": "git commit -q --allow-empty -m 'A'\ngit status -sb"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/git-nyumon/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/git-nyumon/lessons/"}, {"@type": "ListItem", "position": 3, "name": "追跡ブランチと ahead/behind", "item": "https://shoujikireview.com/git-nyumon/lessons/tracking-branch/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/git-nyumon/">Git入門ドリル</a>
+    <nav><a href="/git-nyumon/lessons/">単元一覧</a><a href="/git-nyumon/states/">始まりの状態</a><a href="/git-nyumon/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/git-nyumon/">トップ</a> › <a href="/git-nyumon/lessons/">単元一覧</a> › 追跡ブランチと ahead/behind</nav>
+<article class="lesson">
+<p class="unit">リモート ・ 単元 42</p>
+<h1>追跡ブランチ (upstream) と origin/main — git branch -vv と ahead・behind の読み方</h1>
+<p class="lead"><strong>結論: </strong><code>origin/main</code> は「最後に fetch・push したときのリモートの main」を手元に記録したもの (リモート追跡ブランチ) です。手元の main が origin/main を追跡 (upstream に設定) していると、git status や <code>git branch -vv</code> で、どれだけ進んでいる (ahead)・遅れている (behind) かが分かります。<strong></strong></p>
+<p class="problem">main と origin/main の関係 (追跡、upstream)、git branch -vv と git status に出る ahead・behind の意味、新しいブランチに追跡を設定する方法を確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/git-nyumon/lessons/git-push/">git push (送る)</a>、<a href="/git-nyumon/lessons/git-fetch/">git fetch (取ってくる)</a></p>
+<p>ahead 2 は「手元にだけあるコミットが2つ (まだ push していない)」、behind 1 は「origin/main にだけあるコミットが1つ (まだ取りこんでいない)」です。</p><p>追跡の設定は、push -u や clone のときに自動でされます。あとから設定するには <code>git branch -u origin/ブランチ名</code> を使います。設定がないブランチで引数なしの git pull をすると「There is no tracking information」で止まります。</p>
+<h2>追跡ブランチの早見表</h2>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>表示・すること</th></tr></thead><tbody><tr><td><code>git branch -vv</code></td><td>各ブランチの追跡先と ahead/behind</td></tr><tr><td><code>git branch -r</code></td><td>リモート追跡ブランチ (origin/main など)</td></tr><tr><td><code>git branch -a</code></td><td>ローカルとリモート追跡ブランチの両方</td></tr><tr><td><code>git status -sb</code></td><td>## main...origin/main [ahead 1] の形で1行</td></tr><tr><td><code>git branch -u origin/feature</code></td><td>今のブランチの追跡先を設定</td></tr></tbody></table></div>
+
+<h2>この単元の始まりの状態</h2><p class="hint">どの例とドリルも、<code>/home/user/project</code> にこの状態を作り直してから始めています (<a href="/git-nyumon/states/">始まりの状態の一覧</a>)。</p><p>コミットが3つあるリポジトリと、リモート用のベアリポジトリ ../remote.git (origin として登録し、main を push 済み)</p><details class="sample"><summary>この状態を作るコマンド (12行)</summary><pre class="file">git init -q
+printf &#x27;# My App\n&#x27; &gt; README.md
+git add README.md
+git commit -q -m &#x27;Add README&#x27;
+printf &#x27;print(&quot;hello&quot;)\n&#x27; &gt; app.py
+git add app.py
+git commit -q -m &#x27;Add app.py&#x27;
+printf &#x27;print(&quot;hello&quot;)\nprint(&quot;bye&quot;)\n&#x27; &gt; app.py
+git commit -q -a -m &#x27;Say bye&#x27;
+git init -q --bare ../remote.git
+git remote add origin ../remote.git
+git push -q -u origin main</pre></details><div class="termbox"><div class="fname">始まりの状態</div><pre class="term"><span class="cl"><span class="ps">$ </span>git log --oneline --graph --all</span><span class="ol">* 0ee831e Say bye
+* 162a62e Add app.py
+* 00dbec1 Add README</span></pre></div>
+<h2>コマンドの例と出力</h2>
+<p class="ver">このページのコマンド (例・よくない例・直した例・ドリルの全選択肢) は、Git for Windows の git 2.56.1.windows.1 で、毎回新しく作った練習用のリポジトリ (/home/user/project) で実際に実行し、表示している出力と一致することを確かめています。名前・メールアドレス (user / user@example.com) と日時 (2025年4月1日 10:00 から git を実行するたびに1分ずつ進める) を固定しているので、コミットIDもページのとおりになります (自分の環境では、名前や日時が違うので別の ID になります)。 <code>$</code> の行が入力したコマンド、その下が出力です。</p>
+
+<section class="ex"><h3>例1: 追跡の設定と ahead</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git branch -vv</span><span class="ol">* main 0ee831e [origin/main] Say bye</span><span class="cl"><span class="ps">$ </span>git commit -q --allow-empty -m &#x27;Local 1&#x27;</span><span class="cl"><span class="ps">$ </span>git commit -q --allow-empty -m &#x27;Local 2&#x27;</span><span class="cl"><span class="ps">$ </span>git branch -vv</span><span class="ol">* main 8436ef5 [origin/main: ahead 2] Local 2</span><span class="cl"><span class="ps">$ </span>git status</span><span class="ol">On branch main
+Your branch is ahead of &#x27;origin/main&#x27; by 2 commits.
+  (use &quot;git push&quot; to publish your local commits)
+
+nothing to commit, working tree clean</span></pre></div></section><section class="ex"><h3>例2: リモート追跡ブランチの一覧</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git branch -r</span><span class="ol">  origin/main</span><span class="cl"><span class="ps">$ </span>git branch -a</span><span class="ol">* main
+  remotes/origin/main</span></pre></div></section><section class="ex"><h3>例3: 新しいブランチの追跡を設定する</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git switch -q -c feature</span><span class="cl"><span class="ps">$ </span>git push -q origin feature</span><span class="cl"><span class="ps">$ </span>git branch -u origin/feature</span><span class="ol">branch &#x27;feature&#x27; set up to track &#x27;origin/feature&#x27;.</span><span class="cl"><span class="ps">$ </span>git status -sb</span><span class="ol">## feature...origin/feature</span></pre></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>追跡の設定がないブランチで git pull する</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git switch -q -c feature</span><span class="cl"><span class="ps">$ </span>git push -q origin feature</span><span class="cl"><span class="ps">$ </span>git pull</span><span class="ol">There is no tracking information for the current branch.
+Please specify which branch you want to merge with.
+See git-pull(1) for details.
+
+    git pull &lt;remote&gt; &lt;branch&gt;
+
+If you wish to set tracking information for this branch you can do so with:
+
+    git branch --set-upstream-to=origin/&lt;branch&gt; feature</span></pre></div></div><p class="why"><strong>理由:</strong> feature は push しましたが、-u をつけなかったので追跡の設定がありません。git pull はどこから取りこむか分かりません。git branch -u で設定するか、最初の push で -u をつけます。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git switch -q -c feature</span><span class="cl"><span class="ps">$ </span>git push -q -u origin feature</span><span class="cl"><span class="ps">$ </span>git pull</span><span class="ol">Already up to date.</span></pre></div></div></section>
+
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。どの問題も、上の「始まりの状態」から実行します。<code>-q</code> や <code>&gt;/dev/null</code> (出力を捨てる)・<code>2&gt;/dev/null</code> (エラー出力を捨てる) は、答えを短くするためにつけています。間違えた問題は <a href="/git-nyumon/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "tracking-branch", "title": "追跡ブランチと ahead/behind", "drills": [{"id": "tracking-branch-1", "explain": "手元にだけ1つ多いので ahead 1 です。", "type": "choice", "choices": ["## main...origin/main [ahead 1]", "## main...origin/main [behind 1]", "## main", "## main...origin/main"], "answer": "## main...origin/main [ahead 1]", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git commit -q --allow-empty -m 'Local'\n$ git status -sb"}, {"id": "tracking-branch-2", "explain": "push したときに記録されたリモート追跡ブランチです。", "type": "choice", "choices": ["  origin/main", "  main", "* origin/main", "(何も表示されない)"], "answer": "  origin/main", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git branch -r"}, {"id": "tracking-branch-3", "explain": "push すると origin/main も進むので、差がなくなります。", "type": "choice", "choices": ["## main...origin/main", "## main...origin/main [ahead 1]", "## main...origin/main [behind 1]", "## main"], "answer": "## main...origin/main", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git commit -q --allow-empty -m 'Local'\n$ git push -q\n$ git status -sb"}, {"id": "tracking-branch-4", "explain": "新しく作った feature には、まだ追跡の設定がありません。", "type": "choice", "choices": ["## feature", "## feature...origin/feature", "## feature...origin/main", "## main...origin/main"], "answer": "## feature", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git switch -q -c feature\n$ git status -sb"}, {"id": "tracking-branch-5", "explain": "目標では feature に [origin/feature] がついています。追跡先を設定するのは -u (--set-upstream-to) です。", "type": "choice", "choices": ["-u", "-r", "-d", "-a"], "answer": "-u", "q": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。", "cmd": "$ git switch -q -c feature\n$ git push -q origin feature\n$ git branch ___ origin/feature\n$ git branch -vv", "expect": "branch 'feature' set up to track 'origin/feature'.\n* feature 0ee831e [origin/feature] Say bye\n  main    0ee831e [origin/main] Say bye"}, {"id": "tracking-branch-6", "explain": "コミットしたあと push していないので ahead 1 になります。", "type": "choice", "choices": ["git commit -q --allow-empty -m 'A'\ngit status -sb", "git commit -q --allow-empty -m 'A'\ngit branch -r", "git commit -q --allow-empty -m 'A'\ngit push -q\ngit status -sb", "git status -sb"], "answer": "git commit -q --allow-empty -m 'A'\ngit status -sb", "q": "手元の main がリモートより何コミット進んでいるかを、1行で確かめたい (今の状態のまま)。目標の出力になるのは？", "expect": "## main...origin/main [ahead 1]", "code_choices": true}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=GitHub%20%E5%85%A5%E9%96%80&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGitHub の入門書を探す</a></li><li><a href="https://www.amazon.co.jp/s?k=Git%20%E3%83%81%E3%83%BC%E3%83%A0%E9%96%8B%E7%99%BA%20%E3%83%96%E3%83%A9%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGit のチーム開発・ブランチ運用の本を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/git-nyumon/lessons/git-push/">git push の使い方 — 初回は git push -u origin main、2回目からは git push だけ</a></li><li><a href="/git-nyumon/lessons/git-fetch/">git fetch とは — リモートの変更を取ってくるだけ (ファイルは変わらない) と origin/main</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/linux-command/">Linuxコマンド入門ドリル</a> — cd・ls・cat など、Git と一緒に使う端末のコマンドを出力を当てるドリルで。</li><li><a href="/python-basic/">Python 入門ドリル</a> — Python の基本文法を、出力を当てるドリルで。</li><li><a href="/seiki-hyogen/">正規表現ドリル</a> — .gitignore や grep で使うパターンの読み方を、マッチを当てるドリルで。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — バージョン管理などの IT 用語も出る ITパスポート向けのドリル。</li></ul>
+<nav class="pager"><a class="prev" href="/git-nyumon/lessons/push-rejected/">← push が拒否されたとき</a><span></span></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/git-nyumon/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/git-nyumon/assets/app.js" defer></script>
+</body>
+</html>

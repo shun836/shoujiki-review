@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>git rebase の基本 — ブランチの付け根を付けかえて履歴を一直線にする (merge との違い) | Git入門ドリル</title>
+<meta name="description" content="git rebase の基本。feature にいて git rebase main で、feature のコミットを main の最新の上に作り直し、履歴を一直線にする。そのあと main で merge すると fast-forward。コミットIDが変わる、push 済みのブランチでは注意。採点つきドリル付き。">
+<link rel="canonical" href="https://shoujikireview.com/git-nyumon/lessons/git-rebase/">
+<meta property="og:title" content="git rebase の基本 — ブランチの付け根を付けかえて履歴を一直線にする (merge との違い) | Git入門ドリル">
+<meta property="og:description" content="git rebase の基本。feature にいて git rebase main で、feature のコミットを main の最新の上に作り直し、履歴を一直線にする。そのあと main で merge すると fast-forward。コミットIDが変わる、push 済みのブランチでは注意。採点つきドリル付き。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/git-nyumon/lessons/git-rebase/">
+<link rel="stylesheet" href="/git-nyumon/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "git rebase の基本 — ブランチの付け根を付けかえて履歴を一直線にする (merge との違い)", "description": "git rebase の基本。feature にいて git rebase main で、feature のコミットを main の最新の上に作り直し、履歴を一直線にする。そのあと main で merge すると fast-forward。コミットIDが変わる、push 済みのブランチでは注意。採点つきドリル付き。", "url": "https://shoujikireview.com/git-nyumon/lessons/git-rebase/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "git rebase (付けかえ)", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Git"}, "isPartOf": {"@type": "Course", "name": "Git入門ドリル", "url": "https://shoujikireview.com/git-nyumon/", "description": "出力を当てて覚える、採点つきの Git 入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "git rebase (付けかえ) ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "Git"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git switch -q feature\n$ git rebase -q main\n$ git log --format=%s", "acceptedAnswer": {"@type": "Answer", "text": "Fix login\nAdd login\nAdd version\nSay bye\nAdd app.py\nAdd README"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git switch -q feature\n$ git rebase -q main\n$ git log --format=%s -n 1 main", "acceptedAnswer": {"@type": "Answer", "text": "Add version"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git switch -q feature\n$ git rebase -q main\n$ git rev-parse --short HEAD", "acceptedAnswer": {"@type": "Answer", "text": "ee9e2ff"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git switch -q feature\n$ git rebase -q main\n$ git switch -q main\n$ git merge -q feature >/dev/null\n$ git rev-list --count HEAD", "acceptedAnswer": {"@type": "Answer", "text": "6"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。\n$ git switch -q feature\n$ git rebase -q ___\n$ git log --format=%s -n 3", "acceptedAnswer": {"@type": "Answer", "text": "main"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "feature を main の最新の上に付けかえて、履歴を一直線にしたい。目標の出力になるのは？", "acceptedAnswer": {"@type": "Answer", "text": "git switch -q feature\ngit rebase -q main\ngit log --oneline --graph --format=%s"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/git-nyumon/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/git-nyumon/lessons/"}, {"@type": "ListItem", "position": 3, "name": "git rebase (付けかえ)", "item": "https://shoujikireview.com/git-nyumon/lessons/git-rebase/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/git-nyumon/">Git入門ドリル</a>
+    <nav><a href="/git-nyumon/lessons/">単元一覧</a><a href="/git-nyumon/states/">始まりの状態</a><a href="/git-nyumon/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/git-nyumon/">トップ</a> › <a href="/git-nyumon/lessons/">単元一覧</a> › git rebase (付けかえ)</nav>
+<article class="lesson">
+<p class="unit">ブランチとマージ ・ 単元 28</p>
+<h1>git rebase の基本 — ブランチの付け根を付けかえて履歴を一直線にする (merge との違い)</h1>
+<p class="lead"><strong>結論: feature にいて </strong><code>git rebase main</code> を実行すると、feature のコミットを main の最新のコミットの上に順に作り直します。枝分かれがなくなり、履歴が一直線になります。<strong></strong></p>
+<p class="problem">feature を main の先に付けかえる git rebase main の動きと、コミットIDが変わる理由、merge との違い、どのブランチにいて実行するかを確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/git-nyumon/lessons/merge-3way/">merge (3-way・マージコミット)</a></p>
+<p>作り直すので、feature のコミットのIDは変わります (内容とメッセージは同じ)。すでに push してほかの人も使っているブランチを rebase すると、履歴が食い違うので注意します。自分だけの作業ブランチを整えるときに使うのが基本です。</p><p>rebase のあと main に移動して <code>git merge feature</code> をすると、fast-forward になります (マージコミットができません)。merge は枝分かれを残し、rebase は一直線にする、という違いです。</p>
+<h2>merge と rebase の違い (main と feature が両方進んでいるとき)</h2>
+<div class="tbl"><table><thead><tr><th></th><th>main で git merge feature</th><th>feature で git rebase main</th></tr></thead><tbody><tr><td>履歴</td><td>枝分かれとマージコミットが残る</td><td>一直線になる</td></tr><tr><td>コミットID</td><td>元のコミットはそのまま</td><td>feature のコミットが作り直されて変わる</td></tr><tr><td>動くブランチ</td><td>main が進む</td><td>feature が付けかわる (main は動かない)</td></tr><tr><td>push 済みのとき</td><td>安全</td><td>注意 (履歴が食い違う)</td></tr></tbody></table></div>
+
+<h2>この単元の始まりの状態</h2><p class="hint">どの例とドリルも、<code>/home/user/project</code> にこの状態を作り直してから始めています (<a href="/git-nyumon/states/">始まりの状態の一覧</a>)。</p><p>feature に2つ、main にも1つ、別々のファイルのコミットがある (枝分かれ。今いるのは main)</p><details class="sample"><summary>この状態を作るコマンド (18行)</summary><pre class="file">git init -q
+printf &#x27;# My App\n&#x27; &gt; README.md
+git add README.md
+git commit -q -m &#x27;Add README&#x27;
+printf &#x27;print(&quot;hello&quot;)\n&#x27; &gt; app.py
+git add app.py
+git commit -q -m &#x27;Add app.py&#x27;
+printf &#x27;print(&quot;hello&quot;)\nprint(&quot;bye&quot;)\n&#x27; &gt; app.py
+git commit -q -a -m &#x27;Say bye&#x27;
+git switch -q -c feature
+printf &#x27;def login():\n    pass\n&#x27; &gt; login.py
+git add login.py
+git commit -q -m &#x27;Add login&#x27;
+printf &#x27;def login():\n    return True\n&#x27; &gt; login.py
+git commit -q -a -m &#x27;Fix login&#x27;
+git switch -q main
+printf &#x27;# My App\nVersion 1.0\n&#x27; &gt; README.md
+git commit -q -a -m &#x27;Add version&#x27;</pre></details><div class="termbox"><div class="fname">始まりの状態</div><pre class="term"><span class="cl"><span class="ps">$ </span>git log --oneline --graph --all</span><span class="ol">* 94c70df Add version
+| * eba3ae5 Fix login
+| * f44562d Add login
+|/
+* 0ee831e Say bye
+* 162a62e Add app.py
+* 00dbec1 Add README</span></pre></div>
+<h2>コマンドの例と出力</h2>
+<p class="ver">このページのコマンド (例・よくない例・直した例・ドリルの全選択肢) は、Git for Windows の git 2.56.1.windows.1 で、毎回新しく作った練習用のリポジトリ (/home/user/project) で実際に実行し、表示している出力と一致することを確かめています。名前・メールアドレス (user / user@example.com) と日時 (2025年4月1日 10:00 から git を実行するたびに1分ずつ進める) を固定しているので、コミットIDもページのとおりになります (自分の環境では、名前や日時が違うので別の ID になります)。 <code>$</code> の行が入力したコマンド、その下が出力です。</p>
+
+<section class="ex"><h3>例1: feature を main の上に付けかえる</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git switch -q feature</span><span class="cl"><span class="ps">$ </span>git rebase -q main</span><span class="cl"><span class="ps">$ </span>git log --oneline --graph --all</span><span class="ol">* ee9e2ff Fix login
+* 4a0ca53 Add login
+* 94c70df Add version
+* 0ee831e Say bye
+* 162a62e Add app.py
+* 00dbec1 Add README</span></pre></div><p class="note">-q をつけないと、進み具合 (Rebasing (1/2) など) と Successfully rebased and updated refs/heads/feature. が表示されます。Add login と Fix login が Add version の上に作り直され、ID が変わっています (元は f44562d と eba3ae5)。</p></section><section class="ex"><h3>例2: そのあと main で merge すると早送り</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git switch -q feature</span><span class="cl"><span class="ps">$ </span>git rebase -q main</span><span class="cl"><span class="ps">$ </span>git switch -q main</span><span class="cl"><span class="ps">$ </span>git merge feature</span><span class="ol">Updating 94c70df..ee9e2ff
+Fast-forward
+ login.py | 2 ++
+ 1 file changed, 2 insertions(+)
+ create mode 100644 login.py</span></pre></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>main にいて git rebase feature をしてしまう</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git rebase -q feature</span><span class="cl"><span class="ps">$ </span>git log --format=%s</span><span class="ol">Add version
+Fix login
+Add login
+Say bye
+Add app.py
+Add README</span></pre></div></div><p class="why"><strong>理由:</strong> rebase は「今いるブランチ」を作り直します。main にいると、main の Add version が feature の上に付けかわり、main の履歴が変わってしまいます。feature を整えたいなら、feature に移動してから git rebase main です。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git switch -q feature</span><span class="cl"><span class="ps">$ </span>git rebase -q main</span><span class="cl"><span class="ps">$ </span>git log --format=%s</span><span class="ol">Fix login
+Add login
+Add version
+Say bye
+Add app.py
+Add README</span></pre></div></div></section>
+
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。どの問題も、上の「始まりの状態」から実行します。<code>-q</code> や <code>&gt;/dev/null</code> (出力を捨てる)・<code>2&gt;/dev/null</code> (エラー出力を捨てる) は、答えを短くするためにつけています。間違えた問題は <a href="/git-nyumon/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "git-rebase", "title": "git rebase (付けかえ)", "drills": [{"id": "git-rebase-1", "explain": "feature の2つが Add version の上に並びます。マージコミットはできません。", "type": "choice", "choices": ["Fix login\nAdd login\nAdd version\nSay bye\nAdd app.py\nAdd README", "Fix login\nAdd login\nSay bye\nAdd app.py\nAdd README", "Add version\nFix login\nAdd login\nSay bye\nAdd app.py\nAdd README", "Merge branch 'main'\nFix login\nAdd login\nAdd version\nSay bye\nAdd app.py\nAdd README"], "answer": "Fix login\nAdd login\nAdd version\nSay bye\nAdd app.py\nAdd README", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git switch -q feature\n$ git rebase -q main\n$ git log --format=%s"}, {"id": "git-rebase-2", "explain": "rebase で動くのは feature だけで、main はそのままです。", "type": "choice", "choices": ["Add version", "Fix login", "Merge branch 'feature'", "Add login"], "answer": "Add version", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git switch -q feature\n$ git rebase -q main\n$ git log --format=%s -n 1 main"}, {"id": "git-rebase-3", "explain": "内容とメッセージが同じでも、親が変わって作り直されたので、元の eba3ae5 とは違う ID になります。", "type": "choice", "choices": ["ee9e2ff", "eba3ae5", "94c70df", "f44562d"], "answer": "ee9e2ff", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git switch -q feature\n$ git rebase -q main\n$ git rev-parse --short HEAD"}, {"id": "git-rebase-4", "explain": "一直線なので、マージコミットなしの 3 + 1 + 2 = 6 つです。", "type": "choice", "choices": ["6", "7", "5", "4"], "answer": "6", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git switch -q feature\n$ git rebase -q main\n$ git switch -q main\n$ git merge -q feature >/dev/null\n$ git rev-list --count HEAD"}, {"id": "git-rebase-5", "explain": "feature を main の上に付けかえるので、付けかえ先の main を書きます。", "type": "choice", "choices": ["main", "feature", "HEAD", "--abort"], "answer": "main", "q": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。", "cmd": "$ git switch -q feature\n$ git rebase -q ___\n$ git log --format=%s -n 3", "expect": "Fix login\nAdd login\nAdd version"}, {"id": "git-rebase-6", "explain": "feature に移動して main を指定します。merge では枝分かれとマージコミットが残ります。", "type": "choice", "choices": ["git switch -q feature\ngit rebase -q main\ngit log --oneline --graph --format=%s", "git rebase -q feature\ngit log --oneline --graph --format=%s", "git switch -q feature\ngit merge -q --no-edit main\ngit log --oneline --graph --format=%s", "git switch -q feature\ngit rebase -q feature\ngit log --oneline --graph --format=%s"], "answer": "git switch -q feature\ngit rebase -q main\ngit log --oneline --graph --format=%s", "q": "feature を main の最新の上に付けかえて、履歴を一直線にしたい。目標の出力になるのは？", "expect": "* Fix login\n* Add login\n* Add version\n* Say bye\n* Add app.py\n* Add README", "code_choices": true}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=Git%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGit の入門書を探す</a></li><li><a href="https://www.amazon.co.jp/s?k=Git%20%E3%83%81%E3%83%BC%E3%83%A0%E9%96%8B%E7%99%BA%20%E3%83%96%E3%83%A9%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGit のチーム開発・ブランチ運用の本を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/git-nyumon/lessons/merge-3way/">3-way マージとマージコミット — 両方のブランチが進んでいるときの git merge</a></li><li><a href="/git-nyumon/lessons/rebase-conflict/">rebase 中のコンフリクト — 直して add して git rebase --continue、やめるなら --abort</a></li><li><a href="/git-nyumon/lessons/cherry-pick/">git cherry-pick で特定のコミットだけを取りこむ — ほかのブランチから1つだけ持ってくる</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/linux-command/">Linuxコマンド入門ドリル</a> — cd・ls・cat など、Git と一緒に使う端末のコマンドを出力を当てるドリルで。</li><li><a href="/python-basic/">Python 入門ドリル</a> — Python の基本文法を、出力を当てるドリルで。</li><li><a href="/seiki-hyogen/">正規表現ドリル</a> — .gitignore や grep で使うパターンの読み方を、マッチを当てるドリルで。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — バージョン管理などの IT 用語も出る ITパスポート向けのドリル。</li></ul>
+<nav class="pager"><a class="prev" href="/git-nyumon/lessons/merge-abort/">← merge --abort・ours/theirs</a><a class="next" href="/git-nyumon/lessons/rebase-conflict/">rebase のコンフリクト →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/git-nyumon/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/git-nyumon/assets/app.js" defer></script>
+</body>
+</html>

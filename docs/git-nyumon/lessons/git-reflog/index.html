@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>git reflog で消えたコミットを取り戻す — reset --hard のあとでも HEAD@{1} で戻せる | Git入門ドリル</title>
+<meta name="description" content="git reflog で HEAD が動いた記録を見て、reset --hard で消えたコミットを取り戻す方法。HEAD@{1} の意味、git reset --hard HEAD@{1}、消したブランチの復活。コミットしていない変更は取り戻せない点も。採点つきドリル付き。">
+<link rel="canonical" href="https://shoujikireview.com/git-nyumon/lessons/git-reflog/">
+<meta property="og:title" content="git reflog で消えたコミットを取り戻す — reset --hard のあとでも HEAD@{1} で戻せる | Git入門ドリル">
+<meta property="og:description" content="git reflog で HEAD が動いた記録を見て、reset --hard で消えたコミットを取り戻す方法。HEAD@{1} の意味、git reset --hard HEAD@{1}、消したブランチの復活。コミットしていない変更は取り戻せない点も。採点つきドリル付き。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/git-nyumon/lessons/git-reflog/">
+<link rel="stylesheet" href="/git-nyumon/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "git reflog で消えたコミットを取り戻す — reset --hard のあとでも HEAD@{1} で戻せる", "description": "git reflog で HEAD が動いた記録を見て、reset --hard で消えたコミットを取り戻す方法。HEAD@{1} の意味、git reset --hard HEAD@{1}、消したブランチの復活。コミットしていない変更は取り戻せない点も。採点つきドリル付き。", "url": "https://shoujikireview.com/git-nyumon/lessons/git-reflog/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "git reflog (取り戻す)", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Git"}, "isPartOf": {"@type": "Course", "name": "Git入門ドリル", "url": "https://shoujikireview.com/git-nyumon/", "description": "出力を当てて覚える、採点つきの Git 入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "git reflog (取り戻す) ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "Git"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git reflog -n 1", "acceptedAnswer": {"@type": "Answer", "text": "0ee831e HEAD@{0}: commit: Say bye"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git reset -q --hard HEAD~1\n$ git reflog -n 2", "acceptedAnswer": {"@type": "Answer", "text": "162a62e HEAD@{0}: reset: moving to HEAD~1\n0ee831e HEAD@{1}: commit: Say bye"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git commit -q --allow-empty -m 'Empty'\n$ git reflog -n 1 --format=%gs", "acceptedAnswer": {"@type": "Answer", "text": "commit: Empty"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git reset -q --hard HEAD~2\n$ git reset -q --hard HEAD@{1}\n$ git reset -q --hard HEAD@{1}\n$ git log --format=%s -n 1", "acceptedAnswer": {"@type": "Answer", "text": "Add README"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。\n$ git reset -q --hard HEAD~2\n$ git reset -q --hard ___\n$ git log --format=%s -n 1", "acceptedAnswer": {"@type": "Answer", "text": "HEAD@{1}"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "reset --hard で消した Say bye のコミットを、新しいブランチ rescue として取り戻したい。目標の出力になるのは？", "acceptedAnswer": {"@type": "Answer", "text": "git reset -q --hard HEAD~1\ngit branch rescue HEAD@{1}\ngit log --format=%s -n 1 rescue"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/git-nyumon/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/git-nyumon/lessons/"}, {"@type": "ListItem", "position": 3, "name": "git reflog (取り戻す)", "item": "https://shoujikireview.com/git-nyumon/lessons/git-reflog/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/git-nyumon/">Git入門ドリル</a>
+    <nav><a href="/git-nyumon/lessons/">単元一覧</a><a href="/git-nyumon/states/">始まりの状態</a><a href="/git-nyumon/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/git-nyumon/">トップ</a> › <a href="/git-nyumon/lessons/">単元一覧</a> › git reflog (取り戻す)</nav>
+<article class="lesson">
+<p class="unit">取り消す・やり直す ・ 単元 19</p>
+<h1>git reflog で消えたコミットを取り戻す — reset --hard のあとでも HEAD@{1} で戻せる</h1>
+<p class="lead"><strong>結論: </strong><code>git reflog</code> は、HEAD (今いる場所) が動いた記録を新しい順に表示します。reset で消えたように見えるコミットも、ここに残っている ID か <code>HEAD@{番号}</code> を使って <code>git reset --hard HEAD@{1}</code> のように取り戻せます。<strong></strong></p>
+<p class="problem">reset --hard などで log から消えたコミットを、git reflog (HEAD が動いた記録) から探して取り戻す方法を確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/git-nyumon/lessons/git-reset/">git reset (soft/mixed/hard)</a></p>
+<p><code>HEAD@{0}</code> は今、<code>HEAD@{1}</code> は1回前に HEAD がいた場所です。コミット・reset・switch・merge などで HEAD が動くたびに1行増えます。</p><p>reflog は自分のパソコンのリポジトリだけの記録で、push しても送られません。古い記録は一定期間 (設定による) で消えます。また、一度もコミットしていない変更は記録されていないので、reflog でも取り戻せません。</p>
+<h2>reflog の早見表</h2>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>意味</th></tr></thead><tbody><tr><td><code>git reflog</code></td><td>HEAD が動いた記録 (新しい順)</td></tr><tr><td><code>git reflog -n 3</code></td><td>新しい3つだけ</td></tr><tr><td><code>HEAD@{1}</code></td><td>1回前に HEAD がいたコミット</td></tr><tr><td><code>git reset --hard HEAD@{1}</code></td><td>1回前の場所に戻す</td></tr><tr><td><code>git branch 名前 HEAD@{2}</code></td><td>その場所に新しいブランチを作って取り戻す</td></tr></tbody></table></div>
+
+<h2>この単元の始まりの状態</h2><p class="hint">どの例とドリルも、<code>/home/user/project</code> にこの状態を作り直してから始めています (<a href="/git-nyumon/states/">始まりの状態の一覧</a>)。</p><p>コミットが3つあるリポジトリ (ブランチは main、変更なし)</p><details class="sample"><summary>この状態を作るコマンド (9行)</summary><pre class="file">git init -q
+printf &#x27;# My App\n&#x27; &gt; README.md
+git add README.md
+git commit -q -m &#x27;Add README&#x27;
+printf &#x27;print(&quot;hello&quot;)\n&#x27; &gt; app.py
+git add app.py
+git commit -q -m &#x27;Add app.py&#x27;
+printf &#x27;print(&quot;hello&quot;)\nprint(&quot;bye&quot;)\n&#x27; &gt; app.py
+git commit -q -a -m &#x27;Say bye&#x27;</pre></details><div class="termbox"><div class="fname">始まりの状態</div><pre class="term"><span class="cl"><span class="ps">$ </span>git log --oneline --graph --all</span><span class="ol">* 0ee831e Say bye
+* 162a62e Add app.py
+* 00dbec1 Add README</span></pre></div>
+<h2>コマンドの例と出力</h2>
+<p class="ver">このページのコマンド (例・よくない例・直した例・ドリルの全選択肢) は、Git for Windows の git 2.56.1.windows.1 で、毎回新しく作った練習用のリポジトリ (/home/user/project) で実際に実行し、表示している出力と一致することを確かめています。名前・メールアドレス (user / user@example.com) と日時 (2025年4月1日 10:00 から git を実行するたびに1分ずつ進める) を固定しているので、コミットIDもページのとおりになります (自分の環境では、名前や日時が違うので別の ID になります)。 <code>$</code> の行が入力したコマンド、その下が出力です。</p>
+
+<section class="ex"><h3>例1: 消えたコミットを取り戻す</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git reset --hard HEAD~2</span><span class="ol">HEAD is now at 00dbec1 Add README</span><span class="cl"><span class="ps">$ </span>git log --oneline</span><span class="ol">00dbec1 Add README</span><span class="cl"><span class="ps">$ </span>git reflog</span><span class="ol">00dbec1 HEAD@{0}: reset: moving to HEAD~2
+0ee831e HEAD@{1}: commit: Say bye
+162a62e HEAD@{2}: commit: Add app.py
+00dbec1 HEAD@{3}: commit (initial): Add README</span><span class="cl"><span class="ps">$ </span>git reset --hard HEAD@{1}</span><span class="ol">HEAD is now at 0ee831e Say bye</span><span class="cl"><span class="ps">$ </span>git log --oneline</span><span class="ol">0ee831e Say bye
+162a62e Add app.py
+00dbec1 Add README</span></pre></div></section><section class="ex"><h3>例2: 消したブランチを取り戻す</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git switch -q -c work</span><span class="cl"><span class="ps">$ </span>git commit -q --allow-empty -m &#x27;Work in progress&#x27;</span><span class="cl"><span class="ps">$ </span>git switch -q main</span><span class="cl"><span class="ps">$ </span>git branch -D work</span><span class="ol">Deleted branch work (was b0cd89e).</span><span class="cl"><span class="ps">$ </span>git reflog -n 3</span><span class="ol">0ee831e HEAD@{0}: checkout: moving from work to main
+b0cd89e HEAD@{1}: commit: Work in progress
+0ee831e HEAD@{2}: checkout: moving from main to work</span><span class="cl"><span class="ps">$ </span>git branch work HEAD@{1}</span><span class="cl"><span class="ps">$ </span>git log --oneline -n 1 work</span><span class="ol">b0cd89e Work in progress</span></pre></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>reset --hard で消えたとあきらめて、作り直す</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git reset -q --hard HEAD~2</span><span class="cl"><span class="ps">$ </span>git log --format=%s</span><span class="ol">Add README</span></pre></div></div><p class="why"><strong>理由:</strong> log からは見えなくなりましたが、コミットは reflog に残っています。作り直す前に reflog を見ましょう。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git reset -q --hard HEAD~2</span><span class="cl"><span class="ps">$ </span>git reset -q --hard HEAD@{1}</span><span class="cl"><span class="ps">$ </span>git log --format=%s</span><span class="ol">Say bye
+Add app.py
+Add README</span></pre></div></div></section>
+
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。どの問題も、上の「始まりの状態」から実行します。<code>-q</code> や <code>&gt;/dev/null</code> (出力を捨てる)・<code>2&gt;/dev/null</code> (エラー出力を捨てる) は、答えを短くするためにつけています。間違えた問題は <a href="/git-nyumon/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "git-reflog", "title": "git reflog (取り戻す)", "drills": [{"id": "git-reflog-1", "explain": "いちばん上 (HEAD@{0}) は、最後に HEAD を動かしたコミット Say bye です。", "type": "choice", "choices": ["0ee831e HEAD@{0}: commit: Say bye", "0ee831e HEAD@{1}: commit: Say bye", "0ee831e Say bye", "00dbec1 HEAD@{0}: commit (initial): Add README"], "answer": "0ee831e HEAD@{0}: commit: Say bye", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git reflog -n 1"}, {"id": "git-reflog-2", "explain": "reset も HEAD を動かすので reflog に記録されます。", "type": "choice", "choices": ["162a62e HEAD@{0}: reset: moving to HEAD~1\n0ee831e HEAD@{1}: commit: Say bye", "0ee831e HEAD@{0}: commit: Say bye\n162a62e HEAD@{1}: commit: Add app.py", "162a62e HEAD@{0}: reset: moving to HEAD~1", "162a62e HEAD@{1}: reset: moving to HEAD~1\n0ee831e HEAD@{0}: commit: Say bye"], "answer": "162a62e HEAD@{0}: reset: moving to HEAD~1\n0ee831e HEAD@{1}: commit: Say bye", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git reset -q --hard HEAD~1\n$ git reflog -n 2"}, {"id": "git-reflog-3", "explain": "--format=%gs は reflog の説明 (何で動いたか) だけを表示します。", "type": "choice", "choices": ["commit: Empty", "Empty", "commit (amend): Empty", "HEAD@{0}"], "answer": "commit: Empty", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git commit -q --allow-empty -m 'Empty'\n$ git reflog -n 1 --format=%gs"}, {"id": "git-reflog-4", "explain": "2回目の HEAD@{1} は「1回前の場所」= 最初の reset のあとの Add README です。番号は reflog が増えるたびにずれます。", "type": "choice", "choices": ["Add README", "Say bye", "Add app.py", "Add README\nSay bye"], "answer": "Add README", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git reset -q --hard HEAD~2\n$ git reset -q --hard HEAD@{1}\n$ git reset -q --hard HEAD@{1}\n$ git log --format=%s -n 1"}, {"id": "git-reflog-5", "explain": "HEAD@{1} は reset の前にいた Say bye です。HEAD~1 は「今のコミットの親」なので、ここでは意味が違います。", "type": "choice", "choices": ["HEAD@{1}", "HEAD@{2}", "HEAD~1", "HEAD"], "answer": "HEAD@{1}", "q": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。", "cmd": "$ git reset -q --hard HEAD~2\n$ git reset -q --hard ___\n$ git log --format=%s -n 1", "expect": "Say bye"}, {"id": "git-reflog-6", "explain": "reset の1回前 (HEAD@{1}) が Say bye です。何も書かないと今の場所 (Add app.py) にブランチができます。", "type": "choice", "choices": ["git reset -q --hard HEAD~1\ngit branch rescue HEAD@{1}\ngit log --format=%s -n 1 rescue", "git reset -q --hard HEAD~1\ngit branch rescue\ngit log --format=%s -n 1 rescue", "git reset -q --hard HEAD~1\ngit branch rescue HEAD~1\ngit log --format=%s -n 1 rescue", "git reset -q --hard HEAD~1\ngit branch rescue HEAD@{0}\ngit log --format=%s -n 1 rescue"], "answer": "git reset -q --hard HEAD~1\ngit branch rescue HEAD@{1}\ngit log --format=%s -n 1 rescue", "q": "reset --hard で消した Say bye のコミットを、新しいブランチ rescue として取り戻したい。目標の出力になるのは？", "expect": "Say bye", "code_choices": true}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=Git%20%E3%83%88%E3%83%A9%E3%83%96%E3%83%AB%20%E8%A7%A3%E6%B1%BA&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGit のトラブル解決の本を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/git-nyumon/lessons/git-reset/">git reset --soft・--mixed・--hard の違い — コミットを取り消したあと変更はどこに残るか</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/linux-command/">Linuxコマンド入門ドリル</a> — cd・ls・cat など、Git と一緒に使う端末のコマンドを出力を当てるドリルで。</li><li><a href="/python-basic/">Python 入門ドリル</a> — Python の基本文法を、出力を当てるドリルで。</li><li><a href="/seiki-hyogen/">正規表現ドリル</a> — .gitignore や grep で使うパターンの読み方を、マッチを当てるドリルで。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — バージョン管理などの IT 用語も出る ITパスポート向けのドリル。</li></ul>
+<nav class="pager"><a class="prev" href="/git-nyumon/lessons/git-stash/">← git stash (一時退避)</a><a class="next" href="/git-nyumon/lessons/git-clean/">git clean (未追跡を消す) →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/git-nyumon/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/git-nyumon/assets/app.js" defer></script>
+</body>
+</html>

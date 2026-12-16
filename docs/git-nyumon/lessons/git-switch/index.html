@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>git switch でブランチを切りかえる — switch -c で作って移動、変更が残っているときのエラー | Git入門ドリル</title>
+<meta name="description" content="git switch でブランチを切りかえる方法。switch -c で新しいブランチを作って移動、switch - で前のブランチに戻る。移動するとファイルの中身もそのブランチの内容になる。変更が上書きされるときのエラーと stash での対処。採点つきドリル付き。">
+<link rel="canonical" href="https://shoujikireview.com/git-nyumon/lessons/git-switch/">
+<meta property="og:title" content="git switch でブランチを切りかえる — switch -c で作って移動、変更が残っているときのエラー | Git入門ドリル">
+<meta property="og:description" content="git switch でブランチを切りかえる方法。switch -c で新しいブランチを作って移動、switch - で前のブランチに戻る。移動するとファイルの中身もそのブランチの内容になる。変更が上書きされるときのエラーと stash での対処。採点つきドリル付き。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/git-nyumon/lessons/git-switch/">
+<link rel="stylesheet" href="/git-nyumon/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "git switch でブランチを切りかえる — switch -c で作って移動、変更が残っているときのエラー", "description": "git switch でブランチを切りかえる方法。switch -c で新しいブランチを作って移動、switch - で前のブランチに戻る。移動するとファイルの中身もそのブランチの内容になる。変更が上書きされるときのエラーと stash での対処。採点つきドリル付き。", "url": "https://shoujikireview.com/git-nyumon/lessons/git-switch/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "git switch (切りかえ)", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Git"}, "isPartOf": {"@type": "Course", "name": "Git入門ドリル", "url": "https://shoujikireview.com/git-nyumon/", "description": "出力を当てて覚える、採点つきの Git 入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "git switch (切りかえ) ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "Git"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git switch -q feature\n$ git branch --show-current", "acceptedAnswer": {"@type": "Answer", "text": "feature"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git switch -q feature\n$ git ls-files", "acceptedAnswer": {"@type": "Answer", "text": "README.md\napp.py\nlogin.py"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git switch -q -c topic\n$ git switch -q feature\n$ git switch -q -\n$ git branch --show-current", "acceptedAnswer": {"@type": "Answer", "text": "topic"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ printf 'memo\\n' > memo.txt\n$ git switch -q feature\n$ git status -s", "acceptedAnswer": {"@type": "Answer", "text": "?? memo.txt"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。\n$ git switch ___ fix\n$ git branch", "acceptedAnswer": {"@type": "Answer", "text": "-c"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "feature の最新のコミットから新しいブランチ review を作って移動したい。目標の出力になるのは？", "acceptedAnswer": {"@type": "Answer", "text": "git switch -q -c review feature\ngit log --format=%s -n 1"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/git-nyumon/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/git-nyumon/lessons/"}, {"@type": "ListItem", "position": 3, "name": "git switch (切りかえ)", "item": "https://shoujikireview.com/git-nyumon/lessons/git-switch/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/git-nyumon/">Git入門ドリル</a>
+    <nav><a href="/git-nyumon/lessons/">単元一覧</a><a href="/git-nyumon/states/">始まりの状態</a><a href="/git-nyumon/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/git-nyumon/">トップ</a> › <a href="/git-nyumon/lessons/">単元一覧</a> › git switch (切りかえ)</nav>
+<article class="lesson">
+<p class="unit">ブランチとマージ ・ 単元 22</p>
+<h1>git switch でブランチを切りかえる — switch -c で作って移動、変更が残っているときのエラー</h1>
+<p class="lead"><strong>結論: </strong><code>git switch ブランチ名</code> で、そのブランチに移動します。作業ディレクトリのファイルも、そのブランチの最新のコミットの内容に入れかわります。<code>git switch -c 名前</code> は新しいブランチを作って移動します。<strong></strong></p>
+<p class="problem">git switch でブランチを移動したとき、ファイルがどう変わるか、switch -c で作って移動する方法、作業中の変更があって移動できないときのエラーと対処を確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/git-nyumon/lessons/git-branch/">git branch (作る・消す)</a></p>
+<p>まだコミットしていない変更は、移動先でも残ったままついてきます。ただし、移動先で同じファイルの中身が違うと「Your local changes … would be overwritten」というエラーで移動できません。その場合は、コミットするか <a href="/git-nyumon/lessons/git-stash/">stash</a> してから移動します。</p><p>switch は Git 2.23 で入ったコマンドで、それまでは <a href="/git-nyumon/lessons/git-checkout/">git checkout</a> を使っていました (今も使えます)。</p>
+<h2>git switch の早見表</h2>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>すること</th><th>checkout での書き方</th></tr></thead><tbody><tr><td><code>git switch feature</code></td><td>feature に移動</td><td><code>git checkout feature</code></td></tr><tr><td><code>git switch -c topic</code></td><td>topic を作って移動</td><td><code>git checkout -b topic</code></td></tr><tr><td><code>git switch -</code></td><td>1つ前にいたブランチに戻る</td><td><code>git checkout -</code></td></tr><tr><td><code>git switch -c fix 162a62e</code></td><td>指定したコミットから作って移動</td><td><code>git checkout -b fix 162a62e</code></td></tr><tr><td><code>git switch --detach 162a62e</code></td><td>ブランチではなくコミットに移動 (<a href="/git-nyumon/lessons/detached-head/">detached HEAD</a>)</td><td><code>git checkout 162a62e</code></td></tr></tbody></table></div>
+
+<h2>この単元の始まりの状態</h2><p class="hint">どの例とドリルも、<code>/home/user/project</code> にこの状態を作り直してから始めています (<a href="/git-nyumon/states/">始まりの状態の一覧</a>)。</p><p>main から作ったブランチ feature に2つコミットがあり、main はそのまま (今いるのは main)</p><details class="sample"><summary>この状態を作るコマンド (16行)</summary><pre class="file">git init -q
+printf &#x27;# My App\n&#x27; &gt; README.md
+git add README.md
+git commit -q -m &#x27;Add README&#x27;
+printf &#x27;print(&quot;hello&quot;)\n&#x27; &gt; app.py
+git add app.py
+git commit -q -m &#x27;Add app.py&#x27;
+printf &#x27;print(&quot;hello&quot;)\nprint(&quot;bye&quot;)\n&#x27; &gt; app.py
+git commit -q -a -m &#x27;Say bye&#x27;
+git switch -q -c feature
+printf &#x27;def login():\n    pass\n&#x27; &gt; login.py
+git add login.py
+git commit -q -m &#x27;Add login&#x27;
+printf &#x27;def login():\n    return True\n&#x27; &gt; login.py
+git commit -q -a -m &#x27;Fix login&#x27;
+git switch -q main</pre></details><div class="termbox"><div class="fname">始まりの状態</div><pre class="term"><span class="cl"><span class="ps">$ </span>git log --oneline --graph --all</span><span class="ol">* eba3ae5 Fix login
+* f44562d Add login
+* 0ee831e Say bye
+* 162a62e Add app.py
+* 00dbec1 Add README</span></pre></div>
+<h2>コマンドの例と出力</h2>
+<p class="ver">このページのコマンド (例・よくない例・直した例・ドリルの全選択肢) は、Git for Windows の git 2.56.1.windows.1 で、毎回新しく作った練習用のリポジトリ (/home/user/project) で実際に実行し、表示している出力と一致することを確かめています。名前・メールアドレス (user / user@example.com) と日時 (2025年4月1日 10:00 から git を実行するたびに1分ずつ進める) を固定しているので、コミットIDもページのとおりになります (自分の環境では、名前や日時が違うので別の ID になります)。 <code>$</code> の行が入力したコマンド、その下が出力です。</p>
+
+<section class="ex"><h3>例1: 移動するとファイルが入れかわる</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git ls-files</span><span class="ol">README.md
+app.py</span><span class="cl"><span class="ps">$ </span>git switch feature</span><span class="ol">Switched to branch &#x27;feature&#x27;</span><span class="cl"><span class="ps">$ </span>git ls-files</span><span class="ol">README.md
+app.py
+login.py</span><span class="cl"><span class="ps">$ </span>cat login.py</span><span class="ol">def login():
+    return True</span></pre></div></section><section class="ex"><h3>例2: 作って移動</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git switch -c topic</span><span class="ol">Switched to a new branch &#x27;topic&#x27;</span><span class="cl"><span class="ps">$ </span>git branch</span><span class="ol">  feature
+  main
+* topic</span></pre></div></section><section class="ex"><h3>例3: 前のブランチに戻る</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git switch -q feature</span><span class="cl"><span class="ps">$ </span>git switch -</span><span class="ol">Switched to branch &#x27;main&#x27;</span></pre></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>移動先で上書きされる変更があるのに switch する</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git switch -q -c other</span><span class="cl"><span class="ps">$ </span>printf &#x27;def login():\n    return False\n&#x27; &gt; login.py</span><span class="cl"><span class="ps">$ </span>git add login.py</span><span class="cl"><span class="ps">$ </span>git commit -q -m &#x27;Other login&#x27;</span><span class="cl"><span class="ps">$ </span>git switch -q main</span><span class="cl"><span class="ps">$ </span>printf &#x27;draft\n&#x27; &gt; login.py</span><span class="cl"><span class="ps">$ </span>git switch other</span><span class="ol">error: The following untracked working tree files would be overwritten by checkout:
+	login.py
+Please move or remove them before you switch branches.
+Aborting</span></pre></div></div><p class="why"><strong>理由:</strong> 今の login.py (コミットしていない draft) と、移動先 other の login.py の中身が違うので、移動すると今の変更が消えてしまいます。Git はそれを防いで止まります。stash でしまってから移動します。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git switch -q -c other</span><span class="cl"><span class="ps">$ </span>printf &#x27;def login():\n    return False\n&#x27; &gt; login.py</span><span class="cl"><span class="ps">$ </span>git add login.py</span><span class="cl"><span class="ps">$ </span>git commit -q -m &#x27;Other login&#x27;</span><span class="cl"><span class="ps">$ </span>git switch -q main</span><span class="cl"><span class="ps">$ </span>printf &#x27;draft\n&#x27; &gt; login.py</span><span class="cl"><span class="ps">$ </span>git stash -q -u</span><span class="cl"><span class="ps">$ </span>git switch other</span><span class="ol">Switched to branch &#x27;other&#x27;</span></pre></div></div></section>
+
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。どの問題も、上の「始まりの状態」から実行します。<code>-q</code> や <code>&gt;/dev/null</code> (出力を捨てる)・<code>2&gt;/dev/null</code> (エラー出力を捨てる) は、答えを短くするためにつけています。間違えた問題は <a href="/git-nyumon/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "git-switch", "title": "git switch (切りかえ)", "drills": [{"id": "git-switch-1", "explain": "-q でメッセージを消しています。今いるブランチは feature です。", "type": "choice", "choices": ["feature", "main", "* feature", "(何も表示されない)"], "answer": "feature", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git switch -q feature\n$ git branch --show-current"}, {"id": "git-switch-2", "explain": "feature には main のファイルに加えて login.py があります。", "type": "choice", "choices": ["README.md\napp.py\nlogin.py", "README.md\napp.py", "login.py", "README.md\nlogin.py"], "answer": "README.md\napp.py\nlogin.py", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git switch -q feature\n$ git ls-files"}, {"id": "git-switch-3", "explain": "- は「1つ前にいたブランチ」なので topic に戻ります。", "type": "choice", "choices": ["topic", "feature", "main", "-"], "answer": "topic", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git switch -q -c topic\n$ git switch -q feature\n$ git switch -q -\n$ git branch --show-current"}, {"id": "git-switch-4", "explain": "移動先と関係のない、コミットしていない変更 (新しいファイル) は、そのままついてきます。", "type": "choice", "choices": ["?? memo.txt", "(何も表示されない)", "A  memo.txt", "error: memo.txt would be overwritten"], "answer": "?? memo.txt", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ printf 'memo\\n' > memo.txt\n$ git switch -q feature\n$ git status -s"}, {"id": "git-switch-5", "explain": "目標では fix が作られ、そこに移動しています。-c (create) です。", "type": "choice", "choices": ["-c", "-d", "--detach", "-"], "answer": "-c", "q": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。", "cmd": "$ git switch ___ fix\n$ git branch", "expect": "Switched to a new branch 'fix'\n  feature\n* fix\n  main"}, {"id": "git-switch-6", "explain": "-c 名前 のあとに起点のブランチ (feature) を書きます。書かないと今いる main から作られます。", "type": "choice", "choices": ["git switch -q -c review feature\ngit log --format=%s -n 1", "git switch -q -c review\ngit log --format=%s -n 1", "git switch -q review\ngit log --format=%s -n 1", "git branch review\ngit log --format=%s -n 1"], "answer": "git switch -q -c review feature\ngit log --format=%s -n 1", "q": "feature の最新のコミットから新しいブランチ review を作って移動したい。目標の出力になるのは？", "expect": "Fix login", "code_choices": true}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=Git%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGit の入門書を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/git-nyumon/lessons/git-branch/">git branch の使い方 — ブランチを作る・一覧・名前を変える・消す (-d と -D)</a></li><li><a href="/git-nyumon/lessons/git-checkout/">git checkout の使い方 — ブランチの移動 (-b) とファイルを戻す (--) の2つの役割</a></li><li><a href="/git-nyumon/lessons/merge-ff/">git merge の fast-forward とは — ブランチの名前が前に進むだけのマージ</a></li><li><a href="/git-nyumon/lessons/detached-head/">detached HEAD とは — 過去のコミットに移動したときの状態と、作業を残す方法</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/linux-command/">Linuxコマンド入門ドリル</a> — cd・ls・cat など、Git と一緒に使う端末のコマンドを出力を当てるドリルで。</li><li><a href="/python-basic/">Python 入門ドリル</a> — Python の基本文法を、出力を当てるドリルで。</li><li><a href="/seiki-hyogen/">正規表現ドリル</a> — .gitignore や grep で使うパターンの読み方を、マッチを当てるドリルで。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — バージョン管理などの IT 用語も出る ITパスポート向けのドリル。</li></ul>
+<nav class="pager"><a class="prev" href="/git-nyumon/lessons/git-branch/">← git branch (作る・消す)</a><a class="next" href="/git-nyumon/lessons/git-checkout/">git checkout (古い書き方) →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/git-nyumon/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/git-nyumon/assets/app.js" defer></script>
+</body>
+</html>

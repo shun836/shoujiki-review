@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>git push の使い方 — 初回は git push -u origin main、2回目からは git push だけ | Git入門ドリル</title>
+<meta name="description" content="git push でコミットをリモートに送る方法。初回は git push -u origin main で追跡ブランチを設定、2回目からは git push だけ。出力の [new branch] と 0ee831e..1a2b3c4 の読み方、has no upstream branch のエラー、git push origin v1.0 でタグ。採点つきドリル付き。">
+<link rel="canonical" href="https://shoujikireview.com/git-nyumon/lessons/git-push/">
+<meta property="og:title" content="git push の使い方 — 初回は git push -u origin main、2回目からは git push だけ | Git入門ドリル">
+<meta property="og:description" content="git push でコミットをリモートに送る方法。初回は git push -u origin main で追跡ブランチを設定、2回目からは git push だけ。出力の [new branch] と 0ee831e..1a2b3c4 の読み方、has no upstream branch のエラー、git push origin v1.0 でタグ。採点つきドリル付き。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/git-nyumon/lessons/git-push/">
+<link rel="stylesheet" href="/git-nyumon/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "git push の使い方 — 初回は git push -u origin main、2回目からは git push だけ", "description": "git push でコミットをリモートに送る方法。初回は git push -u origin main で追跡ブランチを設定、2回目からは git push だけ。出力の [new branch] と 0ee831e..1a2b3c4 の読み方、has no upstream branch のエラー、git push origin v1.0 でタグ。採点つきドリル付き。", "url": "https://shoujikireview.com/git-nyumon/lessons/git-push/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "git push (送る)", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Git"}, "isPartOf": {"@type": "Course", "name": "Git入門ドリル", "url": "https://shoujikireview.com/git-nyumon/", "description": "出力を当てて覚える、採点つきの Git 入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "git push (送る) ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "Git"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git push -q origin main\n$ git -C ../remote.git log --format=%s", "acceptedAnswer": {"@type": "Answer", "text": "Say bye\nAdd app.py\nAdd README"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git push -q origin main\n$ git branch -r", "acceptedAnswer": {"@type": "Answer", "text": "  origin/main"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git push -q -u origin main\n$ git status -sb", "acceptedAnswer": {"@type": "Answer", "text": "## main...origin/main"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git push -q origin main\n$ git status -sb", "acceptedAnswer": {"@type": "Answer", "text": "## main"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。\n$ git push -q ___ origin main\n$ git branch -vv", "acceptedAnswer": {"@type": "Answer", "text": "-u"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "タグ v1.0 をつけてリモートに送り、リモートにタグがあることを確かめたい。目標の出力になるのは？", "acceptedAnswer": {"@type": "Answer", "text": "git tag v1.0\ngit push -q origin v1.0\ngit -C ../remote.git tag"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/git-nyumon/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/git-nyumon/lessons/"}, {"@type": "ListItem", "position": 3, "name": "git push (送る)", "item": "https://shoujikireview.com/git-nyumon/lessons/git-push/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/git-nyumon/">Git入門ドリル</a>
+    <nav><a href="/git-nyumon/lessons/">単元一覧</a><a href="/git-nyumon/states/">始まりの状態</a><a href="/git-nyumon/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/git-nyumon/">トップ</a> › <a href="/git-nyumon/lessons/">単元一覧</a> › git push (送る)</nav>
+<article class="lesson">
+<p class="unit">リモート ・ 単元 37</p>
+<h1>git push の使い方 — 初回は git push -u origin main、2回目からは git push だけ</h1>
+<p class="lead"><strong>結論: 最初の1回は </strong><code>git push -u origin main</code> で、main をリモート origin に送り、同時に「main の送り先は origin の main」という設定 (追跡、upstream) をします。2回目からは <code>git push</code> だけで送れます。<strong></strong></p>
+<p class="problem">コミットをリモートに送る git push の使い方と、初回に -u をつける理由 (追跡の設定)、「has no upstream branch」のエラー、タグの送り方を確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/git-nyumon/lessons/git-remote/">git remote (リモートの登録)</a></p>
+<p>送った結果は <code>To 送り先</code> の下に表示されます。初めて送るブランチは <code>* [new branch] main -&gt; main</code>、2回目からは <code>0ee831e..1a2b3c4  main -&gt; main</code> (リモートの main をこの範囲だけ進めた) の形です。</p><p>タグは <code>git push</code> では送られないので、<code>git push origin v1.0</code> のようにタグ名を書いて送ります。リモートが先に進んでいると push は拒否されます (<a href="/git-nyumon/lessons/push-rejected/">push が拒否されたとき</a>)。</p>
+<h2>git push の早見表</h2>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>すること</th></tr></thead><tbody><tr><td><code>git push -u origin main</code></td><td>main を送り、追跡の設定をする (初回)</td></tr><tr><td><code>git push</code></td><td>追跡の設定どおりに送る</td></tr><tr><td><code>git push origin feature</code></td><td>feature を origin に送る</td></tr><tr><td><code>git push origin v1.0</code></td><td>タグ v1.0 を送る</td></tr><tr><td><code>git push origin --delete feature</code></td><td>リモートの feature を消す</td></tr></tbody></table></div>
+
+<h2>この単元の始まりの状態</h2><p class="hint">どの例とドリルも、<code>/home/user/project</code> にこの状態を作り直してから始めています (<a href="/git-nyumon/states/">始まりの状態の一覧</a>)。</p><p>コミットが3つあるリポジトリ (ブランチは main、変更なし)。さらに、この単元では次の行も実行しています: <code>git init -q --bare ../remote.git</code>、<code>git remote add origin ../remote.git</code></p><details class="sample"><summary>この状態を作るコマンド (11行)</summary><pre class="file">git init -q
+printf &#x27;# My App\n&#x27; &gt; README.md
+git add README.md
+git commit -q -m &#x27;Add README&#x27;
+printf &#x27;print(&quot;hello&quot;)\n&#x27; &gt; app.py
+git add app.py
+git commit -q -m &#x27;Add app.py&#x27;
+printf &#x27;print(&quot;hello&quot;)\nprint(&quot;bye&quot;)\n&#x27; &gt; app.py
+git commit -q -a -m &#x27;Say bye&#x27;
+git init -q --bare ../remote.git
+git remote add origin ../remote.git</pre></details><div class="termbox"><div class="fname">始まりの状態</div><pre class="term"><span class="cl"><span class="ps">$ </span>git log --oneline --graph --all</span><span class="ol">* 0ee831e Say bye
+* 162a62e Add app.py
+* 00dbec1 Add README</span></pre></div>
+<h2>コマンドの例と出力</h2>
+<p class="ver">このページのコマンド (例・よくない例・直した例・ドリルの全選択肢) は、Git for Windows の git 2.56.1.windows.1 で、毎回新しく作った練習用のリポジトリ (/home/user/project) で実際に実行し、表示している出力と一致することを確かめています。名前・メールアドレス (user / user@example.com) と日時 (2025年4月1日 10:00 から git を実行するたびに1分ずつ進める) を固定しているので、コミットIDもページのとおりになります (自分の環境では、名前や日時が違うので別の ID になります)。 <code>$</code> の行が入力したコマンド、その下が出力です。</p>
+
+<section class="ex"><h3>例1: 初回の push</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git push -u origin main</span><span class="ol omit">(出力は省略)</span><span class="cl"><span class="ps">$ </span>git branch -vv</span><span class="ol">* main 0ee831e [origin/main] Say bye</span><span class="cl"><span class="ps">$ </span>git -C ../remote.git log --oneline</span><span class="ol">0ee831e Say bye
+162a62e Add app.py
+00dbec1 Add README</span></pre></div><p class="note">git push -u は標準出力とエラー出力の両方に書くので出力を省いています。端末には、送り先 (To ../remote.git)、新しいブランチを作ったこと (* [new branch] main -&gt; main)、追跡の設定 (branch &#x27;main&#x27; set up to track &#x27;origin/main&#x27;.) が表示されます。git branch -vv の [origin/main] が追跡の設定です。</p></section><section class="ex"><h3>例2: 2回目からは git push だけ</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git push -q -u origin main</span><span class="cl"><span class="ps">$ </span>printf &#x27;MIT\n&#x27; &gt; LICENSE</span><span class="cl"><span class="ps">$ </span>git add LICENSE</span><span class="cl"><span class="ps">$ </span>git commit -q -m &#x27;Add LICENSE&#x27;</span><span class="cl"><span class="ps">$ </span>git push</span><span class="ol">To ../remote.git
+   0ee831e..7bcf2bd  main -&gt; main</span></pre></div></section><section class="ex"><h3>例3: ブランチやタグを送る</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git switch -q -c feature</span><span class="cl"><span class="ps">$ </span>git push origin feature</span><span class="ol">To ../remote.git
+ * [new branch]      feature -&gt; feature</span><span class="cl"><span class="ps">$ </span>git tag v1.0</span><span class="cl"><span class="ps">$ </span>git push origin v1.0</span><span class="ol">To ../remote.git
+ * [new tag]         v1.0 -&gt; v1.0</span></pre></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>初回に -u も送り先も書かずに git push する</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git push</span><span class="ol">fatal: The current branch main has no upstream branch.
+To push the current branch and set the remote as upstream, use
+
+    git push --set-upstream origin main
+
+To have this happen automatically for branches without a tracking
+upstream, see &#x27;push.autoSetupRemote&#x27; in &#x27;git help config&#x27;.</span></pre></div></div><p class="why"><strong>理由:</strong> main の送り先 (upstream) がまだ決まっていないので、Git はどこに送るか分かりません。初回は git push -u origin main のように送り先を書きます。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git push origin main</span><span class="ol">To ../remote.git
+ * [new branch]      main -&gt; main</span></pre></div></div></section>
+
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。どの問題も、上の「始まりの状態」から実行します。<code>-q</code> や <code>&gt;/dev/null</code> (出力を捨てる)・<code>2&gt;/dev/null</code> (エラー出力を捨てる) は、答えを短くするためにつけています。間違えた問題は <a href="/git-nyumon/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "git-push", "title": "git push (送る)", "drills": [{"id": "git-push-1", "explain": "リモートに3つのコミットが送られています。", "type": "choice", "choices": ["Say bye\nAdd app.py\nAdd README", "(何も表示されない)", "Say bye", "Add README\nAdd app.py\nSay bye"], "answer": "Say bye\nAdd app.py\nAdd README", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git push -q origin main\n$ git -C ../remote.git log --format=%s"}, {"id": "git-push-2", "explain": "push すると、リモートの main を記録した origin/main (リモート追跡ブランチ) ができます。", "type": "choice", "choices": ["  origin/main", "  main", "  remotes/origin/main", "(何も表示されない)"], "answer": "  origin/main", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git push -q origin main\n$ git branch -r"}, {"id": "git-push-3", "explain": "-u で追跡の設定がされ、送り終わったので差はありません。", "type": "choice", "choices": ["## main...origin/main", "## main", "## main...origin/main [ahead 3]", "## origin/main"], "answer": "## main...origin/main", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git push -q -u origin main\n$ git status -sb"}, {"id": "git-push-4", "explain": "-u なしで送ると追跡の設定はされないので、status に origin/main が出ません。", "type": "choice", "choices": ["## main", "## main...origin/main", "## main [origin/main]", "(何も表示されない)"], "answer": "## main", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git push -q origin main\n$ git status -sb"}, {"id": "git-push-5", "explain": "目標では [origin/main] (追跡の設定) が表示されています。-u (--set-upstream) です。", "type": "choice", "choices": ["-u", "-f", "--tags", "-n"], "answer": "-u", "q": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。", "cmd": "$ git push -q ___ origin main\n$ git branch -vv", "expect": "* main 0ee831e [origin/main] Say bye"}, {"id": "git-push-6", "explain": "タグはブランチの push では送られません。タグ名を書いて送ります。", "type": "choice", "choices": ["git tag v1.0\ngit push -q origin v1.0\ngit -C ../remote.git tag", "git tag v1.0\ngit push -q origin main\ngit -C ../remote.git tag", "git push -q origin v1.0\ngit -C ../remote.git tag", "git tag v1.0\ngit -C ../remote.git tag"], "answer": "git tag v1.0\ngit push -q origin v1.0\ngit -C ../remote.git tag", "q": "タグ v1.0 をつけてリモートに送り、リモートにタグがあることを確かめたい。目標の出力になるのは？", "expect": "v1.0", "code_choices": true}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=GitHub%20%E5%85%A5%E9%96%80&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGitHub の入門書を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/git-nyumon/lessons/git-remote/">git remote の使い方 — origin とは何か・リモートを登録する・確認する (ベアリポジトリで実験)</a></li><li><a href="/git-nyumon/lessons/push-rejected/">git push が rejected (fetch first) で拒否されたとき — pull してから push する</a></li><li><a href="/git-nyumon/lessons/tracking-branch/">追跡ブランチ (upstream) と origin/main — git branch -vv と ahead・behind の読み方</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/linux-command/">Linuxコマンド入門ドリル</a> — cd・ls・cat など、Git と一緒に使う端末のコマンドを出力を当てるドリルで。</li><li><a href="/python-basic/">Python 入門ドリル</a> — Python の基本文法を、出力を当てるドリルで。</li><li><a href="/seiki-hyogen/">正規表現ドリル</a> — .gitignore や grep で使うパターンの読み方を、マッチを当てるドリルで。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — バージョン管理などの IT 用語も出る ITパスポート向けのドリル。</li></ul>
+<nav class="pager"><a class="prev" href="/git-nyumon/lessons/git-remote/">← git remote (リモートの登録)</a><a class="next" href="/git-nyumon/lessons/git-clone/">git clone (コピーして始める) →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/git-nyumon/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/git-nyumon/assets/app.js" defer></script>
+</body>
+</html>

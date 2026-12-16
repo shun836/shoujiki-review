@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>git commit の使い方 — -m でメッセージ、-a で add を省く、出力の読み方 | Git入門ドリル</title>
+<meta name="description" content="git commit でステージの内容を記録する方法。-m でメッセージを書く、-a で追跡済みファイルの add を省く (新しいファイルは入らない)、出力の [ブランチ名 コミットID] と 1 file changed の読み方。採点つきドリル付き。">
+<link rel="canonical" href="https://shoujikireview.com/git-nyumon/lessons/git-commit/">
+<meta property="og:title" content="git commit の使い方 — -m でメッセージ、-a で add を省く、出力の読み方 | Git入門ドリル">
+<meta property="og:description" content="git commit でステージの内容を記録する方法。-m でメッセージを書く、-a で追跡済みファイルの add を省く (新しいファイルは入らない)、出力の [ブランチ名 コミットID] と 1 file changed の読み方。採点つきドリル付き。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/git-nyumon/lessons/git-commit/">
+<link rel="stylesheet" href="/git-nyumon/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "git commit の使い方 — -m でメッセージ、-a で add を省く、出力の読み方", "description": "git commit でステージの内容を記録する方法。-m でメッセージを書く、-a で追跡済みファイルの add を省く (新しいファイルは入らない)、出力の [ブランチ名 コミットID] と 1 file changed の読み方。採点つきドリル付き。", "url": "https://shoujikireview.com/git-nyumon/lessons/git-commit/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "git commit (記録する)", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Git"}, "isPartOf": {"@type": "Course", "name": "Git入門ドリル", "url": "https://shoujikireview.com/git-nyumon/", "description": "出力を当てて覚える、採点つきの Git 入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "git commit (記録する) ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "Git"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git commit -q -a -m 'Save'\n$ git status -s", "acceptedAnswer": {"@type": "Answer", "text": "?? memo.txt"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git add .\n$ git commit -q -m 'Save'\n$ git status -s", "acceptedAnswer": {"@type": "Answer", "text": "(何も表示されない)"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git add .\n$ git commit -q -m 'Save'\n$ git commit -m 'Again'", "acceptedAnswer": {"@type": "Answer", "text": "On branch main\nnothing to commit, working tree clean"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git add memo.txt\n$ git commit -q -m 'Add memo'\n$ git log --format=%s -2", "acceptedAnswer": {"@type": "Answer", "text": "Add memo\nSay bye"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。\n$ git ___ -m 'Save'\n$ git status -s", "acceptedAnswer": {"@type": "Answer", "text": "commit -a"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "README.md と memo.txt の両方を1つのコミットに入れたい。最後の status に何も出ないのは？", "acceptedAnswer": {"@type": "Answer", "text": "git add README.md memo.txt\ngit commit -q -m 'Both'\ngit status -s"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/git-nyumon/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/git-nyumon/lessons/"}, {"@type": "ListItem", "position": 3, "name": "git commit (記録する)", "item": "https://shoujikireview.com/git-nyumon/lessons/git-commit/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/git-nyumon/">Git入門ドリル</a>
+    <nav><a href="/git-nyumon/lessons/">単元一覧</a><a href="/git-nyumon/states/">始まりの状態</a><a href="/git-nyumon/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/git-nyumon/">トップ</a> › <a href="/git-nyumon/lessons/">単元一覧</a> › git commit (記録する)</nav>
+<article class="lesson">
+<p class="unit">はじめの一歩 ・ 単元 5</p>
+<h1>git commit の使い方 — -m でメッセージ、-a で add を省く、出力の読み方</h1>
+<p class="lead"><strong>結論: </strong><code>git add</code> で載せた内容を、<code>git commit -m &quot;メッセージ&quot;</code> で1つの記録 (コミット) にします。コミットには、ID・作者・日時・メッセージ・その時点のファイルの内容が保存されます。<strong></strong></p>
+<p class="problem">git commit -m の出力 ([main 1a2b3c4] …・1 file changed) の読み方、-a でできること・できないこと、「nothing to commit」の意味を確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/git-nyumon/lessons/git-add/">git add (ステージに載せる)</a></p>
+<p>出力の1行目 <code>[main 1a2b3c4] メッセージ</code> は、ブランチ名と、作られたコミットのID (の先頭7文字) です。2行目は変わったファイルの数と、増えた行 (insertions)・減った行 (deletions) の数です。新しいファイルなら <code>create mode 100644 ファイル名</code> も出ます。</p><p><code>git commit -a -m &quot;…&quot;</code> は、追跡済みのファイルの変更を自動で add してからコミットします。ただし、新しいファイル (Untracked) は入りません。-m を書かないとエディタが開き、そこでメッセージを書きます。</p>
+<h2>git commit の早見表</h2>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>意味</th></tr></thead><tbody><tr><td><code>git commit -m &quot;Fix typo&quot;</code></td><td>ステージの内容をコミット</td></tr><tr><td><code>git commit -a -m &quot;…&quot;</code></td><td>追跡済みファイルの変更を add してからコミット (新しいファイルは入らない)</td></tr><tr><td><code>git commit -am &quot;…&quot;</code></td><td>-a -m と同じ</td></tr><tr><td><code>git commit</code></td><td>エディタが開いてメッセージを書く</td></tr><tr><td><code>git commit --amend</code></td><td>直前のコミットを作り直す (<a href="/git-nyumon/lessons/commit-amend/">amend の単元</a>)</td></tr><tr><td><code>git commit --allow-empty -m &quot;…&quot;</code></td><td>変更がなくてもコミットを作る</td></tr></tbody></table></div>
+
+<h2>この単元の始まりの状態</h2><p class="hint">どの例とドリルも、<code>/home/user/project</code> にこの状態を作り直してから始めています (<a href="/git-nyumon/states/">始まりの状態の一覧</a>)。</p><p>コミットが3つあるリポジトリで、README.md を書きかえ (まだ add していない)、新しいファイル memo.txt を作った</p><details class="sample"><summary>この状態を作るコマンド (11行)</summary><pre class="file">git init -q
+printf &#x27;# My App\n&#x27; &gt; README.md
+git add README.md
+git commit -q -m &#x27;Add README&#x27;
+printf &#x27;print(&quot;hello&quot;)\n&#x27; &gt; app.py
+git add app.py
+git commit -q -m &#x27;Add app.py&#x27;
+printf &#x27;print(&quot;hello&quot;)\nprint(&quot;bye&quot;)\n&#x27; &gt; app.py
+git commit -q -a -m &#x27;Say bye&#x27;
+printf &#x27;A small sample app.\n&#x27; &gt;&gt; README.md
+printf &#x27;buy milk\n&#x27; &gt; memo.txt</pre></details><div class="termbox"><div class="fname">始まりの状態</div><pre class="term"><span class="cl"><span class="ps">$ </span>git log --oneline --graph --all</span><span class="ol">* 0ee831e Say bye
+* 162a62e Add app.py
+* 00dbec1 Add README</span></pre></div>
+<h2>コマンドの例と出力</h2>
+<p class="ver">このページのコマンド (例・よくない例・直した例・ドリルの全選択肢) は、Git for Windows の git 2.56.1.windows.1 で、毎回新しく作った練習用のリポジトリ (/home/user/project) で実際に実行し、表示している出力と一致することを確かめています。名前・メールアドレス (user / user@example.com) と日時 (2025年4月1日 10:00 から git を実行するたびに1分ずつ進める) を固定しているので、コミットIDもページのとおりになります (自分の環境では、名前や日時が違うので別の ID になります)。 <code>$</code> の行が入力したコマンド、その下が出力です。</p>
+
+<section class="ex"><h3>例1: add してからコミット</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git add README.md</span><span class="cl"><span class="ps">$ </span>git commit -m &#x27;Describe the app&#x27;</span><span class="ol">[main 3516371] Describe the app
+ 1 file changed, 1 insertion(+)</span><span class="cl"><span class="ps">$ </span>git log --oneline -2</span><span class="ol">3516371 Describe the app
+0ee831e Say bye</span></pre></div></section><section class="ex"><h3>例2: 新しいファイルをコミット</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git add memo.txt</span><span class="cl"><span class="ps">$ </span>git commit -m &#x27;Add memo&#x27;</span><span class="ol">[main 77cf956] Add memo
+ 1 file changed, 1 insertion(+)
+ create mode 100644 memo.txt</span></pre></div></section><section class="ex"><h3>例3: -a は追跡済みのファイルだけ</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git commit -a -m &#x27;Update README&#x27;</span><span class="ol">[main f11c080] Update README
+ 1 file changed, 1 insertion(+)</span><span class="cl"><span class="ps">$ </span>git status -s</span><span class="ol">?? memo.txt</span></pre></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>add せずにコミットする</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git commit -m &#x27;Update&#x27;</span><span class="ol">On branch main
+Changes not staged for commit:
+  (use &quot;git add &lt;file&gt;...&quot; to update what will be committed)
+  (use &quot;git restore &lt;file&gt;...&quot; to discard changes in working directory)
+	modified:   README.md
+
+Untracked files:
+  (use &quot;git add &lt;file&gt;...&quot; to include in what will be committed)
+	memo.txt
+
+no changes added to commit (use &quot;git add&quot; and/or &quot;git commit -a&quot;)</span></pre></div></div><p class="why"><strong>理由:</strong> ステージに何もないので、コミットは作られません (「no changes added to commit」)。先に git add します。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git add README.md memo.txt</span><span class="cl"><span class="ps">$ </span>git commit -q -m &#x27;Update&#x27;</span><span class="cl"><span class="ps">$ </span>git log --oneline -1</span><span class="ol">f2f95b1 Update</span></pre></div></div></section>
+
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。どの問題も、上の「始まりの状態」から実行します。<code>-q</code> や <code>&gt;/dev/null</code> (出力を捨てる)・<code>2&gt;/dev/null</code> (エラー出力を捨てる) は、答えを短くするためにつけています。間違えた問題は <a href="/git-nyumon/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "git-commit", "title": "git commit (記録する)", "drills": [{"id": "git-commit-1", "explain": "-a は追跡済みの README.md だけを add します。新しい memo.txt は残ります。", "type": "choice", "choices": ["?? memo.txt", "(何も表示されない)", " M README.md\n?? memo.txt", "A  memo.txt"], "answer": "?? memo.txt", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git commit -q -a -m 'Save'\n$ git status -s"}, {"id": "git-commit-2", "explain": "すべてをコミットしたので、-s の status には何も出ません。", "type": "choice", "choices": ["(何も表示されない)", "?? memo.txt", " M README.md", "nothing to commit, working tree clean"], "answer": "(何も表示されない)", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git add .\n$ git commit -q -m 'Save'\n$ git status -s"}, {"id": "git-commit-3", "explain": "変更がないとコミットは作られず、「nothing to commit」と表示されます (終了ステータスは 1)。", "type": "choice", "choices": ["On branch main\nnothing to commit, working tree clean", "(何も表示されない)", "[main] Again", "fatal: nothing to commit"], "answer": "On branch main\nnothing to commit, working tree clean", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git add .\n$ git commit -q -m 'Save'\n$ git commit -m 'Again'"}, {"id": "git-commit-4", "explain": "git log は新しいコミットから順に表示します。%s はメッセージ (件名) です。", "type": "choice", "choices": ["Add memo\nSay bye", "Say bye\nAdd memo", "Add memo", "Add memo\nAdd README"], "answer": "Add memo\nSay bye", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git add memo.txt\n$ git commit -q -m 'Add memo'\n$ git log --format=%s -2"}, {"id": "git-commit-5", "explain": "目標では README.md の変更がなくなり、memo.txt だけが残っています。-a が追跡済みの README.md を add してコミットします。", "type": "choice", "choices": ["commit -a", "commit", "add -u", "commit --allow-empty"], "answer": "commit -a", "q": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。", "cmd": "$ git ___ -m 'Save'\n$ git status -s", "expect": "[main 2957a0b] Save\n 1 file changed, 1 insertion(+)\n?? memo.txt"}, {"id": "git-commit-6", "explain": "2つとも add してからコミットします。-a では新しい memo.txt が入りません。", "type": "choice", "choices": ["git add README.md memo.txt\ngit commit -q -m 'Both'\ngit status -s", "git commit -q -a -m 'Both'\ngit status -s", "git add memo.txt\ngit commit -q -m 'Both'\ngit status -s", "git commit -q -m 'Both' memo.txt\ngit status -s"], "answer": "git add README.md memo.txt\ngit commit -q -m 'Both'\ngit status -s", "q": "README.md と memo.txt の両方を1つのコミットに入れたい。最後の status に何も出ないのは？", "expect": "(何も表示されない)", "code_choices": true}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=Git%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGit の入門書を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/git-nyumon/lessons/git-add/">git add の使い方 — ステージに載せる (git add . と ファイル名指定)</a></li><li><a href="/git-nyumon/lessons/first-commit/">Git の最初のコミットまでの流れ — init・add・commit・log を通しで</a></li><li><a href="/git-nyumon/lessons/git-reset/">git reset --soft・--mixed・--hard の違い — コミットを取り消したあと変更はどこに残るか</a></li><li><a href="/git-nyumon/lessons/commit-amend/">git commit --amend で直前のコミットを直す — メッセージの修正・ファイルの入れ忘れ</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/linux-command/">Linuxコマンド入門ドリル</a> — cd・ls・cat など、Git と一緒に使う端末のコマンドを出力を当てるドリルで。</li><li><a href="/python-basic/">Python 入門ドリル</a> — Python の基本文法を、出力を当てるドリルで。</li><li><a href="/seiki-hyogen/">正規表現ドリル</a> — .gitignore や grep で使うパターンの読み方を、マッチを当てるドリルで。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — バージョン管理などの IT 用語も出る ITパスポート向けのドリル。</li></ul>
+<nav class="pager"><a class="prev" href="/git-nyumon/lessons/git-add/">← git add (ステージに載せる)</a><a class="next" href="/git-nyumon/lessons/first-commit/">最初のコミットまで →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/git-nyumon/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/git-nyumon/assets/app.js" defer></script>
+</body>
+</html>

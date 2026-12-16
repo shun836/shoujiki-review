@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>マージのコンフリクトの解き方 — &lt;&lt;&lt;&lt;&lt;&lt;&lt; ======= &gt;&gt;&gt;&gt;&gt;&gt;&gt; の読み方から解決のコミットまで | Git入門ドリル</title>
+<meta name="description" content="マージのコンフリクト (競合) の解き方。CONFLICT の出力、git status の both modified と Unmerged paths、ファイルの &lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD〜=======〜&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature の意味、直して git add・git commit で解決、マーカーを残したままにしない。採点つきドリル付き。">
+<link rel="canonical" href="https://shoujikireview.com/git-nyumon/lessons/merge-conflict/">
+<meta property="og:title" content="マージのコンフリクトの解き方 — &lt;&lt;&lt;&lt;&lt;&lt;&lt; ======= &gt;&gt;&gt;&gt;&gt;&gt;&gt; の読み方から解決のコミットまで | Git入門ドリル">
+<meta property="og:description" content="マージのコンフリクト (競合) の解き方。CONFLICT の出力、git status の both modified と Unmerged paths、ファイルの &lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD〜=======〜&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature の意味、直して git add・git commit で解決、マーカーを残したままにしない。採点つきドリル付き。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/git-nyumon/lessons/merge-conflict/">
+<link rel="stylesheet" href="/git-nyumon/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "マージのコンフリクトの解き方 — <<<<<<< ======= >>>>>>> の読み方から解決のコミットまで", "description": "マージのコンフリクト (競合) の解き方。CONFLICT の出力、git status の both modified と Unmerged paths、ファイルの <<<<<<< HEAD〜=======〜>>>>>>> feature の意味、直して git add・git commit で解決、マーカーを残したままにしない。採点つきドリル付き。", "url": "https://shoujikireview.com/git-nyumon/lessons/merge-conflict/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "コンフリクトの解き方", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Git"}, "isPartOf": {"@type": "Course", "name": "Git入門ドリル", "url": "https://shoujikireview.com/git-nyumon/", "description": "出力を当てて覚える、採点つきの Git 入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "コンフリクトの解き方 ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "Git"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git merge -q feature >/dev/null\n$ git status -s", "acceptedAnswer": {"@type": "Answer", "text": "UU app.py"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git merge -q feature >/dev/null\n$ git diff --name-only --diff-filter=U", "acceptedAnswer": {"@type": "Answer", "text": "app.py"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git merge -q feature >/dev/null\n$ head -n 3 app.py", "acceptedAnswer": {"@type": "Answer", "text": "print(\"hello\")\n<<<<<<< HEAD\nprint(\"goodbye\")"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git merge -q feature >/dev/null\n$ printf 'print(\"hello\")\\nprint(\"see you\")\\n' > app.py\n$ git add app.py\n$ git commit -q --no-edit\n$ cat app.py", "acceptedAnswer": {"@type": "Answer", "text": "print(\"hello\")\nprint(\"see you\")"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。\n$ git merge -q feature >/dev/null\n$ printf 'print(\"hello\")\\nprint(\"goodbye\")\\nprint(\"see you\")\\n' > app.py\n$ git ___ app.py\n$ git status -s", "acceptedAnswer": {"@type": "Answer", "text": "add"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "コンフリクトを main の内容 (goodbye) で解決して、マージコミットまで作りたい。最新のコミットが目標の出力になるのは？", "acceptedAnswer": {"@type": "Answer", "text": "git merge -q feature >/dev/null\nprintf 'print(\"hello\")\\nprint(\"goodbye\")\\n' > app.py\ngit add app.py\ngit commit -q --no-edit\ngit log --format=%s -n 1"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/git-nyumon/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/git-nyumon/lessons/"}, {"@type": "ListItem", "position": 3, "name": "コンフリクトの解き方", "item": "https://shoujikireview.com/git-nyumon/lessons/merge-conflict/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/git-nyumon/">Git入門ドリル</a>
+    <nav><a href="/git-nyumon/lessons/">単元一覧</a><a href="/git-nyumon/states/">始まりの状態</a><a href="/git-nyumon/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/git-nyumon/">トップ</a> › <a href="/git-nyumon/lessons/">単元一覧</a> › コンフリクトの解き方</nav>
+<article class="lesson">
+<p class="unit">ブランチとマージ ・ 単元 26</p>
+<h1>マージのコンフリクトの解き方 — &lt;&lt;&lt;&lt;&lt;&lt;&lt; ======= &gt;&gt;&gt;&gt;&gt;&gt;&gt; の読み方から解決のコミットまで</h1>
+<p class="lead"><strong>結論: コンフリクトは「両方のブランチが同じ場所を別々に変えたので、Git がどちらにするか決められない」状態です。ファイルを開いて正しい内容に直し、</strong><code>git add ファイル名</code> → <code>git commit</code> で解決します。<strong></strong></p>
+<p class="problem">git merge で「CONFLICT (content): Merge conflict in app.py」と出たときに、ファイルの中の &lt;&lt;&lt;&lt;&lt;&lt;&lt;・=======・&gt;&gt;&gt;&gt;&gt;&gt;&gt; の読み方と、直して add して commit するまでの手順を確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/git-nyumon/lessons/merge-3way/">merge (3-way・マージコミット)</a></p>
+<p>ファイルには、<code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> から <code>=======</code> までに今のブランチ (main) の内容、<code>=======</code> から <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature</code> までに取りこむブランチの内容が書かれます。どちらかを残す・両方を合わせるなど、正しい形に書きかえ、3種類のマーカーの行はすべて消します。</p><p>解決するまで、git status は <code>Unmerged paths</code> と <code>both modified</code> を表示し、<code>git status -s</code> では <code>UU</code> になります。やめたいときは <a href="/git-nyumon/lessons/merge-abort/">git merge --abort</a> でマージの前に戻せます。</p>
+<h2>コンフリクトを解く手順</h2>
+<div class="tbl"><table><thead><tr><th>順番</th><th>コマンド・作業</th><th>確かめること</th></tr></thead><tbody><tr><td>1</td><td><code>git merge feature</code></td><td>CONFLICT と出たファイル</td></tr><tr><td>2</td><td><code>git status</code></td><td>both modified のファイル</td></tr><tr><td>3</td><td>ファイルを開いて直す</td><td>&lt;&lt;&lt;&lt;&lt;&lt;&lt; ======= &gt;&gt;&gt;&gt;&gt;&gt;&gt; を残さない</td></tr><tr><td>4</td><td><code>git add app.py</code></td><td>status から Unmerged が消える</td></tr><tr><td>5</td><td><code>git commit</code> (--no-edit でメッセージそのまま)</td><td>マージコミットができる</td></tr></tbody></table></div>
+
+<h2>この単元の始まりの状態</h2><p class="hint">どの例とドリルも、<code>/home/user/project</code> にこの状態を作り直してから始めています (<a href="/git-nyumon/states/">始まりの状態の一覧</a>)。</p><p>main と feature の両方で、app.py の同じ2行目を別々に書きかえてコミットした (今いるのは main)</p><details class="sample"><summary>この状態を作るコマンド (15行)</summary><pre class="file">git init -q
+printf &#x27;# My App\n&#x27; &gt; README.md
+git add README.md
+git commit -q -m &#x27;Add README&#x27;
+printf &#x27;print(&quot;hello&quot;)\n&#x27; &gt; app.py
+git add app.py
+git commit -q -m &#x27;Add app.py&#x27;
+printf &#x27;print(&quot;hello&quot;)\nprint(&quot;bye&quot;)\n&#x27; &gt; app.py
+git commit -q -a -m &#x27;Say bye&#x27;
+git switch -q -c feature
+printf &#x27;print(&quot;hello&quot;)\nprint(&quot;see you&quot;)\n&#x27; &gt; app.py
+git commit -q -a -m &#x27;Say see you&#x27;
+git switch -q main
+printf &#x27;print(&quot;hello&quot;)\nprint(&quot;goodbye&quot;)\n&#x27; &gt; app.py
+git commit -q -a -m &#x27;Say goodbye&#x27;</pre></details><div class="termbox"><div class="fname">始まりの状態</div><pre class="term"><span class="cl"><span class="ps">$ </span>git log --oneline --graph --all</span><span class="ol">* bfe3ec4 Say goodbye
+| * c8cca75 Say see you
+|/
+* 0ee831e Say bye
+* 162a62e Add app.py
+* 00dbec1 Add README</span></pre></div>
+<h2>コマンドの例と出力</h2>
+<p class="ver">このページのコマンド (例・よくない例・直した例・ドリルの全選択肢) は、Git for Windows の git 2.56.1.windows.1 で、毎回新しく作った練習用のリポジトリ (/home/user/project) で実際に実行し、表示している出力と一致することを確かめています。名前・メールアドレス (user / user@example.com) と日時 (2025年4月1日 10:00 から git を実行するたびに1分ずつ進める) を固定しているので、コミットIDもページのとおりになります (自分の環境では、名前や日時が違うので別の ID になります)。 <code>$</code> の行が入力したコマンド、その下が出力です。</p>
+
+<section class="ex"><h3>例1: コンフリクトが起きる</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git merge feature</span><span class="ol">Auto-merging app.py
+CONFLICT (content): Merge conflict in app.py
+Automatic merge failed; fix conflicts and then commit the result.</span><span class="cl"><span class="ps">$ </span>git status</span><span class="ol">On branch main
+You have unmerged paths.
+  (fix conflicts and run &quot;git commit&quot;)
+  (use &quot;git merge --abort&quot; to abort the merge)
+
+Unmerged paths:
+  (use &quot;git add &lt;file&gt;...&quot; to mark resolution)
+	both modified:   app.py
+
+no changes added to commit (use &quot;git add&quot; and/or &quot;git commit -a&quot;)</span></pre></div></section><section class="ex"><h3>例2: ファイルの中身</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git merge -q feature</span><span class="ol">Auto-merging app.py
+CONFLICT (content): Merge conflict in app.py
+Automatic merge failed; fix conflicts and then commit the result.</span><span class="cl"><span class="ps">$ </span>cat app.py</span><span class="ol">print(&quot;hello&quot;)
+&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+print(&quot;goodbye&quot;)
+=======
+print(&quot;see you&quot;)
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature</span></pre></div><p class="note">HEAD (main) では goodbye、feature では see you に変えたので、2行目がぶつかっています。1行目は同じなのでそのままです。</p></section><section class="ex"><h3>例3: 直して add して commit</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git merge -q feature</span><span class="ol">Auto-merging app.py
+CONFLICT (content): Merge conflict in app.py
+Automatic merge failed; fix conflicts and then commit the result.</span><span class="cl"><span class="ps">$ </span>printf &#x27;print(&quot;hello&quot;)\nprint(&quot;goodbye&quot;)\n&#x27; &gt; app.py</span><span class="cl"><span class="ps">$ </span>git add app.py</span><span class="cl"><span class="ps">$ </span>git status -s</span><span class="cl"><span class="ps">$ </span>git commit --no-edit</span><span class="ol">[main e347358] Merge branch &#x27;feature&#x27;</span><span class="cl"><span class="ps">$ </span>git log --oneline --graph</span><span class="ol">*   e347358 Merge branch &#x27;feature&#x27;
+|\
+| * c8cca75 Say see you
+* | bfe3ec4 Say goodbye
+|/
+* 0ee831e Say bye
+* 162a62e Add app.py
+* 00dbec1 Add README</span></pre></div><p class="note">ここでは main の goodbye を残すように書きかえました (実際にはエディタで直します)。</p></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>マーカーを残したまま add してコミットする</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git merge -q feature</span><span class="ol">Auto-merging app.py
+CONFLICT (content): Merge conflict in app.py
+Automatic merge failed; fix conflicts and then commit the result.</span><span class="cl"><span class="ps">$ </span>git add app.py</span><span class="cl"><span class="ps">$ </span>git commit -q --no-edit</span><span class="cl"><span class="ps">$ </span>cat app.py</span><span class="ol">print(&quot;hello&quot;)
+&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+print(&quot;goodbye&quot;)
+=======
+print(&quot;see you&quot;)
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature</span></pre></div></div><p class="why"><strong>理由:</strong> git add は「解決した」という合図ですが、中身を確かめるわけではありません。マーカーの行が残ったままコミットされ、プログラムが動かなくなります。add の前にファイルを直し、git diff などで確かめます。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git merge -q feature</span><span class="ol">Auto-merging app.py
+CONFLICT (content): Merge conflict in app.py
+Automatic merge failed; fix conflicts and then commit the result.</span><span class="cl"><span class="ps">$ </span>printf &#x27;print(&quot;hello&quot;)\nprint(&quot;goodbye&quot;)\n&#x27; &gt; app.py</span><span class="cl"><span class="ps">$ </span>git add app.py</span><span class="cl"><span class="ps">$ </span>git commit -q --no-edit</span><span class="cl"><span class="ps">$ </span>cat app.py</span><span class="ol">print(&quot;hello&quot;)
+print(&quot;goodbye&quot;)</span></pre></div></div></section>
+
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。どの問題も、上の「始まりの状態」から実行します。<code>-q</code> や <code>&gt;/dev/null</code> (出力を捨てる)・<code>2&gt;/dev/null</code> (エラー出力を捨てる) は、答えを短くするためにつけています。間違えた問題は <a href="/git-nyumon/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "merge-conflict", "title": "コンフリクトの解き方", "drills": [{"id": "merge-conflict-1", "explain": "両方で変更 (both modified) は UU です。", "type": "choice", "choices": ["UU app.py", "M  app.py", "AA app.py", " M app.py"], "answer": "UU app.py", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git merge -q feature >/dev/null\n$ git status -s"}, {"id": "merge-conflict-2", "explain": "--diff-filter=U はコンフリクトしている (Unmerged) ファイルだけを表示します。", "type": "choice", "choices": ["app.py", "(何も表示されない)", "app.py\nREADME.md", "README.md"], "answer": "app.py", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git merge -q feature >/dev/null\n$ git diff --name-only --diff-filter=U"}, {"id": "merge-conflict-3", "explain": "1行目はそのまま、2行目から <<<<<<< HEAD と main の内容が始まります。", "type": "choice", "choices": ["print(\"hello\")\n<<<<<<< HEAD\nprint(\"goodbye\")", "<<<<<<< HEAD\nprint(\"goodbye\")\n=======", "print(\"hello\")\n<<<<<<< feature\nprint(\"see you\")", "print(\"hello\")\nprint(\"goodbye\")\nprint(\"see you\")"], "answer": "print(\"hello\")\n<<<<<<< HEAD\nprint(\"goodbye\")", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git merge -q feature >/dev/null\n$ head -n 3 app.py"}, {"id": "merge-conflict-4", "explain": "直した内容 (feature の see you を残す) でマージコミットができます。", "type": "choice", "choices": ["print(\"hello\")\nprint(\"see you\")", "print(\"hello\")\nprint(\"goodbye\")", "<<<<<<< HEAD\nprint(\"goodbye\")\n=======\nprint(\"see you\")\n>>>>>>> feature", "print(\"see you\")"], "answer": "print(\"hello\")\nprint(\"see you\")", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git merge -q feature >/dev/null\n$ printf 'print(\"hello\")\\nprint(\"see you\")\\n' > app.py\n$ git add app.py\n$ git commit -q --no-edit\n$ cat app.py"}, {"id": "merge-conflict-5", "explain": "目標では UU が M  (解決済みでステージに載った) になっています。直したあと git add で解決を知らせます。", "type": "choice", "choices": ["add", "diff", "restore", "status"], "answer": "add", "q": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。", "cmd": "$ git merge -q feature >/dev/null\n$ printf 'print(\"hello\")\\nprint(\"goodbye\")\\nprint(\"see you\")\\n' > app.py\n$ git ___ app.py\n$ git status -s", "expect": "M  app.py"}, {"id": "merge-conflict-6", "explain": "直す → add → commit の順です。add しないと「Unmerged」のままで commit できません。", "type": "choice", "choices": ["git merge -q feature >/dev/null\nprintf 'print(\"hello\")\\nprint(\"goodbye\")\\n' > app.py\ngit add app.py\ngit commit -q --no-edit\ngit log --format=%s -n 1", "git merge -q feature >/dev/null\nprintf 'print(\"hello\")\\nprint(\"goodbye\")\\n' > app.py\ngit commit -q --no-edit 2>/dev/null\ngit log --format=%s -n 1", "git merge -q feature >/dev/null\ngit commit -q --no-edit 2>/dev/null\ngit log --format=%s -n 1", "git merge -q feature >/dev/null\nprintf 'print(\"hello\")\\nprint(\"goodbye\")\\n' > app.py\ngit add app.py\ngit log --format=%s -n 1"], "answer": "git merge -q feature >/dev/null\nprintf 'print(\"hello\")\\nprint(\"goodbye\")\\n' > app.py\ngit add app.py\ngit commit -q --no-edit\ngit log --format=%s -n 1", "q": "コンフリクトを main の内容 (goodbye) で解決して、マージコミットまで作りたい。最新のコミットが目標の出力になるのは？", "expect": "Merge branch 'feature'", "code_choices": true}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=Git%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGit の入門書を探す</a></li><li><a href="https://www.amazon.co.jp/s?k=Git%20%E3%83%81%E3%83%BC%E3%83%A0%E9%96%8B%E7%99%BA%20%E3%83%96%E3%83%A9%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGit のチーム開発・ブランチ運用の本を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/git-nyumon/lessons/merge-3way/">3-way マージとマージコミット — 両方のブランチが進んでいるときの git merge</a></li><li><a href="/git-nyumon/lessons/merge-abort/">コンフリクトしたマージをやめる・片方を選ぶ — merge --abort と checkout --ours / --theirs</a></li><li><a href="/git-nyumon/lessons/rebase-conflict/">rebase 中のコンフリクト — 直して add して git rebase --continue、やめるなら --abort</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/linux-command/">Linuxコマンド入門ドリル</a> — cd・ls・cat など、Git と一緒に使う端末のコマンドを出力を当てるドリルで。</li><li><a href="/python-basic/">Python 入門ドリル</a> — Python の基本文法を、出力を当てるドリルで。</li><li><a href="/seiki-hyogen/">正規表現ドリル</a> — .gitignore や grep で使うパターンの読み方を、マッチを当てるドリルで。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — バージョン管理などの IT 用語も出る ITパスポート向けのドリル。</li></ul>
+<nav class="pager"><a class="prev" href="/git-nyumon/lessons/merge-3way/">← merge (3-way・マージコミット)</a><a class="next" href="/git-nyumon/lessons/merge-abort/">merge --abort・ours/theirs →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/git-nyumon/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/git-nyumon/assets/app.js" defer></script>
+</body>
+</html>

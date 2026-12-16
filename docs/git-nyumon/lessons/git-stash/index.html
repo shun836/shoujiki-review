@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>git stash の使い方 — 作業中の変更を一時的にしまう・pop で戻す (-u で新しいファイルも) | Git入門ドリル</title>
+<meta name="description" content="git stash で作業中の変更を一時的にしまう方法。git stash list で一覧、pop で戻して消す、apply で戻して残す、-u で未追跡のファイルも、push -m でメモをつける、drop で消す。採点つきドリル付き。">
+<link rel="canonical" href="https://shoujikireview.com/git-nyumon/lessons/git-stash/">
+<meta property="og:title" content="git stash の使い方 — 作業中の変更を一時的にしまう・pop で戻す (-u で新しいファイルも) | Git入門ドリル">
+<meta property="og:description" content="git stash で作業中の変更を一時的にしまう方法。git stash list で一覧、pop で戻して消す、apply で戻して残す、-u で未追跡のファイルも、push -m でメモをつける、drop で消す。採点つきドリル付き。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/git-nyumon/lessons/git-stash/">
+<link rel="stylesheet" href="/git-nyumon/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "git stash の使い方 — 作業中の変更を一時的にしまう・pop で戻す (-u で新しいファイルも)", "description": "git stash で作業中の変更を一時的にしまう方法。git stash list で一覧、pop で戻して消す、apply で戻して残す、-u で未追跡のファイルも、push -m でメモをつける、drop で消す。採点つきドリル付き。", "url": "https://shoujikireview.com/git-nyumon/lessons/git-stash/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "git stash (一時退避)", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Git"}, "isPartOf": {"@type": "Course", "name": "Git入門ドリル", "url": "https://shoujikireview.com/git-nyumon/", "description": "出力を当てて覚える、採点つきの Git 入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "git stash (一時退避) ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "Git"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git stash -q\n$ git stash list", "acceptedAnswer": {"@type": "Answer", "text": "stash@{0}: WIP on main: 0ee831e Say bye"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git stash -q -u\n$ git status -s", "acceptedAnswer": {"@type": "Answer", "text": "(何も表示されない)"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git stash -q\n$ git stash apply -q\n$ git stash list", "acceptedAnswer": {"@type": "Answer", "text": "stash@{0}: WIP on main: 0ee831e Say bye"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git stash push -q -m 'first'\n$ printf 'x\\n' >> app.py\n$ git stash push -q -m 'second'\n$ git stash list", "acceptedAnswer": {"@type": "Answer", "text": "stash@{0}: On main: second\nstash@{1}: On main: first"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。\n$ git stash ___\n$ git status -s", "acceptedAnswer": {"@type": "Answer", "text": "-u"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "変更をしまって、すぐに戻し、stash の一覧も空にしたい。目標の出力 (status) になるのは？", "acceptedAnswer": {"@type": "Answer", "text": "git stash -q\ngit stash pop -q\ngit status -s\ngit stash list"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/git-nyumon/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/git-nyumon/lessons/"}, {"@type": "ListItem", "position": 3, "name": "git stash (一時退避)", "item": "https://shoujikireview.com/git-nyumon/lessons/git-stash/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/git-nyumon/">Git入門ドリル</a>
+    <nav><a href="/git-nyumon/lessons/">単元一覧</a><a href="/git-nyumon/states/">始まりの状態</a><a href="/git-nyumon/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/git-nyumon/">トップ</a> › <a href="/git-nyumon/lessons/">単元一覧</a> › git stash (一時退避)</nav>
+<article class="lesson">
+<p class="unit">取り消す・やり直す ・ 単元 18</p>
+<h1>git stash の使い方 — 作業中の変更を一時的にしまう・pop で戻す (-u で新しいファイルも)</h1>
+<p class="lead"><strong>結論: </strong><code>git stash</code> で、まだコミットしていない変更をしまって、ファイルを最後のコミットの状態にします。<code>git stash pop</code> で、しまった変更を戻します。<strong></strong></p>
+<p class="problem">作業の途中でほかのブランチに移りたいときなどに、変更を一時的にしまう git stash と、戻す pop・apply、新しいファイルがしまわれない点を確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/git-nyumon/lessons/git-status/">git status (今の状態)</a></p>
+<p>何もつけない stash は、追跡しているファイルの変更だけをしまいます。新しいファイル (Untracked) もしまうには <code>-u</code> をつけます。<code>git stash push -m &quot;メモ&quot;</code> でメモをつけると、list で見分けやすくなります。</p><p>しまったものは <code>stash@{0}</code> (いちばん新しい)・<code>stash@{1}</code> … と番号で呼びます。pop は戻したあと stash から消し、apply は戻しても stash に残します。</p>
+<h2>git stash の早見表</h2>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>すること</th></tr></thead><tbody><tr><td><code>git stash</code></td><td>追跡しているファイルの変更をしまう</td></tr><tr><td><code>git stash -u</code></td><td>新しいファイル (未追跡) もしまう</td></tr><tr><td><code>git stash push -m &quot;メモ&quot;</code></td><td>メモをつけてしまう</td></tr><tr><td><code>git stash list</code></td><td>しまったものの一覧</td></tr><tr><td><code>git stash pop</code></td><td>いちばん新しいものを戻して、stash から消す</td></tr><tr><td><code>git stash apply stash@{1}</code></td><td>指定したものを戻す (stash には残す)</td></tr><tr><td><code>git stash drop</code></td><td>いちばん新しいものを消す</td></tr></tbody></table></div>
+
+<h2>この単元の始まりの状態</h2><p class="hint">どの例とドリルも、<code>/home/user/project</code> にこの状態を作り直してから始めています (<a href="/git-nyumon/states/">始まりの状態の一覧</a>)。</p><p>コミットが3つあるリポジトリで、README.md を書きかえ (まだ add していない)、新しいファイル memo.txt を作った</p><details class="sample"><summary>この状態を作るコマンド (11行)</summary><pre class="file">git init -q
+printf &#x27;# My App\n&#x27; &gt; README.md
+git add README.md
+git commit -q -m &#x27;Add README&#x27;
+printf &#x27;print(&quot;hello&quot;)\n&#x27; &gt; app.py
+git add app.py
+git commit -q -m &#x27;Add app.py&#x27;
+printf &#x27;print(&quot;hello&quot;)\nprint(&quot;bye&quot;)\n&#x27; &gt; app.py
+git commit -q -a -m &#x27;Say bye&#x27;
+printf &#x27;A small sample app.\n&#x27; &gt;&gt; README.md
+printf &#x27;buy milk\n&#x27; &gt; memo.txt</pre></details><div class="termbox"><div class="fname">始まりの状態</div><pre class="term"><span class="cl"><span class="ps">$ </span>git log --oneline --graph --all</span><span class="ol">* 0ee831e Say bye
+* 162a62e Add app.py
+* 00dbec1 Add README</span></pre></div>
+<h2>コマンドの例と出力</h2>
+<p class="ver">このページのコマンド (例・よくない例・直した例・ドリルの全選択肢) は、Git for Windows の git 2.56.1.windows.1 で、毎回新しく作った練習用のリポジトリ (/home/user/project) で実際に実行し、表示している出力と一致することを確かめています。名前・メールアドレス (user / user@example.com) と日時 (2025年4月1日 10:00 から git を実行するたびに1分ずつ進める) を固定しているので、コミットIDもページのとおりになります (自分の環境では、名前や日時が違うので別の ID になります)。 <code>$</code> の行が入力したコマンド、その下が出力です。</p>
+
+<section class="ex"><h3>例1: しまって一覧を見る</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git stash</span><span class="ol">Saved working directory and index state WIP on main: 0ee831e Say bye</span><span class="cl"><span class="ps">$ </span>git status -s</span><span class="ol">?? memo.txt</span><span class="cl"><span class="ps">$ </span>git stash list</span><span class="ol">stash@{0}: WIP on main: 0ee831e Say bye</span></pre></div></section><section class="ex"><h3>例2: pop で戻す</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git stash -q</span><span class="cl"><span class="ps">$ </span>git stash pop -q</span><span class="cl"><span class="ps">$ </span>git status -s</span><span class="ol"> M README.md
+?? memo.txt</span><span class="cl"><span class="ps">$ </span>git stash list</span></pre></div><p class="note">-q で表示を省いています。pop したあと、stash の一覧は空です。</p></section><section class="ex"><h3>例3: -u とメモ</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git stash push -u -m &#x27;readme and memo&#x27;</span><span class="ol">Saved working directory and index state On main: readme and memo</span><span class="cl"><span class="ps">$ </span>git status -s</span><span class="cl"><span class="ps">$ </span>git stash list</span><span class="ol">stash@{0}: On main: readme and memo</span></pre></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>新しいファイルもしまわれると思う</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git stash -q</span><span class="cl"><span class="ps">$ </span>git status -s</span><span class="ol">?? memo.txt</span></pre></div></div><p class="why"><strong>理由:</strong> 何もつけない stash は、追跡しているファイル (README.md) の変更だけをしまいます。memo.txt は残ったままです。-u をつけると、新しいファイルもしまいます。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git stash -q -u</span><span class="cl"><span class="ps">$ </span>git status -s</span></pre></div></div></section>
+
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。どの問題も、上の「始まりの状態」から実行します。<code>-q</code> や <code>&gt;/dev/null</code> (出力を捨てる)・<code>2&gt;/dev/null</code> (エラー出力を捨てる) は、答えを短くするためにつけています。間違えた問題は <a href="/git-nyumon/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "git-stash", "title": "git stash (一時退避)", "drills": [{"id": "git-stash-1", "explain": "いちばん新しいものが stash@{0} です。WIP on main は「main で作業中だった」という意味です。", "type": "choice", "choices": ["stash@{0}: WIP on main: 0ee831e Say bye", "stash@{1}: WIP on main: 0ee831e Say bye", "(何も表示されない)", "stash@{0}: On main: Say bye"], "answer": "stash@{0}: WIP on main: 0ee831e Say bye", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git stash -q\n$ git stash list"}, {"id": "git-stash-2", "explain": "-u で memo.txt もしまわれ、変更は何も残りません。", "type": "choice", "choices": ["(何も表示されない)", "?? memo.txt", " M README.md\n?? memo.txt", " M README.md"], "answer": "(何も表示されない)", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git stash -q -u\n$ git status -s"}, {"id": "git-stash-3", "explain": "apply は戻しても stash から消さないので、一覧に残ります。", "type": "choice", "choices": ["stash@{0}: WIP on main: 0ee831e Say bye", "(何も表示されない)", "stash@{1}: WIP on main: 0ee831e Say bye", " M README.md"], "answer": "stash@{0}: WIP on main: 0ee831e Say bye", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git stash -q\n$ git stash apply -q\n$ git stash list"}, {"id": "git-stash-4", "explain": "新しくしまったもの (second) が stash@{0} になり、前のものは stash@{1} にずれます。", "type": "choice", "choices": ["stash@{0}: On main: second\nstash@{1}: On main: first", "stash@{0}: On main: first\nstash@{1}: On main: second", "stash@{0}: On main: second", "stash@{0}: WIP on main: second\nstash@{1}: WIP on main: first"], "answer": "stash@{0}: On main: second\nstash@{1}: On main: first", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git stash push -q -m 'first'\n$ printf 'x\\n' >> app.py\n$ git stash push -q -m 'second'\n$ git stash list"}, {"id": "git-stash-5", "explain": "目標では、しまったメッセージのあと status に何も残っていません。新しい memo.txt もしまう -u です。", "type": "choice", "choices": ["-u", "-q", "list", "drop"], "answer": "-u", "q": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。", "cmd": "$ git stash ___\n$ git status -s", "expect": "Saved working directory and index state WIP on main: 0ee831e Say bye"}, {"id": "git-stash-6", "explain": "pop は戻してから消します。apply だと一覧に残り、drop だと戻さずに消してしまいます。", "type": "choice", "choices": ["git stash -q\ngit stash pop -q\ngit status -s\ngit stash list", "git stash -q\ngit stash apply -q\ngit status -s\ngit stash list", "git stash -q\ngit status -s\ngit stash list", "git stash -q\ngit stash drop -q\ngit status -s\ngit stash list"], "answer": "git stash -q\ngit stash pop -q\ngit status -s\ngit stash list", "q": "変更をしまって、すぐに戻し、stash の一覧も空にしたい。目標の出力 (status) になるのは？", "expect": " M README.md\n?? memo.txt", "code_choices": true}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=Git%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGit の入門書を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/git-nyumon/lessons/git-status/">git status の見方 — Untracked・Changes not staged・Changes to be committed の違い</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/linux-command/">Linuxコマンド入門ドリル</a> — cd・ls・cat など、Git と一緒に使う端末のコマンドを出力を当てるドリルで。</li><li><a href="/python-basic/">Python 入門ドリル</a> — Python の基本文法を、出力を当てるドリルで。</li><li><a href="/seiki-hyogen/">正規表現ドリル</a> — .gitignore や grep で使うパターンの読み方を、マッチを当てるドリルで。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — バージョン管理などの IT 用語も出る ITパスポート向けのドリル。</li></ul>
+<nav class="pager"><a class="prev" href="/git-nyumon/lessons/commit-amend/">← commit --amend (直前を直す)</a><a class="next" href="/git-nyumon/lessons/git-reflog/">git reflog (取り戻す) →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/git-nyumon/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/git-nyumon/assets/app.js" defer></script>
+</body>
+</html>

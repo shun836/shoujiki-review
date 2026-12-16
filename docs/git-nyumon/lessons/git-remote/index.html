@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>git remote の使い方 — origin とは何か・リモートを登録する・確認する (ベアリポジトリで実験) | Git入門ドリル</title>
+<meta name="description" content="git remote でリモートリポジトリを登録・確認する方法。origin はリモートの名前 (慣習)、git remote add origin URL、git remote -v、rename・remove・get-url・set-url。ネットワークを使わず、ローカルに作ったベアリポジトリ (git init --bare) で実行例を確認。採点つきドリル付き。">
+<link rel="canonical" href="https://shoujikireview.com/git-nyumon/lessons/git-remote/">
+<meta property="og:title" content="git remote の使い方 — origin とは何か・リモートを登録する・確認する (ベアリポジトリで実験) | Git入門ドリル">
+<meta property="og:description" content="git remote でリモートリポジトリを登録・確認する方法。origin はリモートの名前 (慣習)、git remote add origin URL、git remote -v、rename・remove・get-url・set-url。ネットワークを使わず、ローカルに作ったベアリポジトリ (git init --bare) で実行例を確認。採点つきドリル付き。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/git-nyumon/lessons/git-remote/">
+<link rel="stylesheet" href="/git-nyumon/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "git remote の使い方 — origin とは何か・リモートを登録する・確認する (ベアリポジトリで実験)", "description": "git remote でリモートリポジトリを登録・確認する方法。origin はリモートの名前 (慣習)、git remote add origin URL、git remote -v、rename・remove・get-url・set-url。ネットワークを使わず、ローカルに作ったベアリポジトリ (git init --bare) で実行例を確認。採点つきドリル付き。", "url": "https://shoujikireview.com/git-nyumon/lessons/git-remote/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "git remote (リモートの登録)", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Git"}, "isPartOf": {"@type": "Course", "name": "Git入門ドリル", "url": "https://shoujikireview.com/git-nyumon/", "description": "出力を当てて覚える、採点つきの Git 入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "git remote (リモートの登録) ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "Git"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git remote add origin ../remote.git\n$ git remote", "acceptedAnswer": {"@type": "Answer", "text": "origin"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git remote -v", "acceptedAnswer": {"@type": "Answer", "text": "(何も表示されない)"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git remote add origin ../remote.git\n$ git remote get-url origin", "acceptedAnswer": {"@type": "Answer", "text": "../remote.git"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git init -q --bare ../remote.git\n$ git -C ../remote.git rev-parse --is-bare-repository", "acceptedAnswer": {"@type": "Answer", "text": "true"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。\n$ git remote add origin ../remote.git\n$ git remote ___ origin ../new.git\n$ git remote -v", "acceptedAnswer": {"@type": "Answer", "text": "set-url"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "リモート upstream を ../remote.git として登録して、名前と場所を確かめたい。目標の出力になるのは？", "acceptedAnswer": {"@type": "Answer", "text": "git remote add upstream ../remote.git\ngit remote -v"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/git-nyumon/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/git-nyumon/lessons/"}, {"@type": "ListItem", "position": 3, "name": "git remote (リモートの登録)", "item": "https://shoujikireview.com/git-nyumon/lessons/git-remote/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/git-nyumon/">Git入門ドリル</a>
+    <nav><a href="/git-nyumon/lessons/">単元一覧</a><a href="/git-nyumon/states/">始まりの状態</a><a href="/git-nyumon/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/git-nyumon/">トップ</a> › <a href="/git-nyumon/lessons/">単元一覧</a> › git remote (リモートの登録)</nav>
+<article class="lesson">
+<p class="unit">リモート ・ 単元 36</p>
+<h1>git remote の使い方 — origin とは何か・リモートを登録する・確認する (ベアリポジトリで実験)</h1>
+<p class="lead"><strong>結論: </strong><code>git remote add origin 場所</code> で、共有用のリポジトリ (リモート) を origin という名前で登録します。登録したリモートは <code>git remote -v</code> で確かめられます。<strong></strong></p>
+<p class="problem">リモート (GitHub などにある、共有用のリポジトリ) を origin という名前で登録する git remote add と、-v での確認、名前の変更・削除を、パソコンの中に作ったベアリポジトリで確かめます。</p>
+
+<p>origin は「最初に登録した (clone 元の) リモート」によく使われる名前で、特別な意味はありません。場所には、GitHub などの URL のほか、同じパソコンの中のフォルダも指定できます。</p><p>リモートとして使うリポジトリは、ふつう作業用のファイルを持たない「ベアリポジトリ」(<code>git init --bare</code>) です。GitHub の上のリポジトリもベアリポジトリのようなものです。このサイトでは、ネットワークを使わずに試せるように、<code>../remote.git</code> というベアリポジトリをリモートにしています。</p>
+<h2>git remote の早見表</h2>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>すること</th></tr></thead><tbody><tr><td><code>git remote add origin 場所</code></td><td>origin という名前でリモートを登録</td></tr><tr><td><code>git remote</code> / <code>git remote -v</code></td><td>リモートの名前 / 名前と場所</td></tr><tr><td><code>git remote get-url origin</code></td><td>origin の場所</td></tr><tr><td><code>git remote set-url origin 場所</code></td><td>origin の場所を変える</td></tr><tr><td><code>git remote rename origin upstream</code></td><td>名前を変える</td></tr><tr><td><code>git remote remove origin</code></td><td>登録を消す</td></tr><tr><td><code>git init --bare remote.git</code></td><td>リモート用のベアリポジトリを作る</td></tr></tbody></table></div>
+
+<h2>この単元の始まりの状態</h2><p class="hint">どの例とドリルも、<code>/home/user/project</code> にこの状態を作り直してから始めています (<a href="/git-nyumon/states/">始まりの状態の一覧</a>)。</p><p>コミットが3つあるリポジトリ (ブランチは main、変更なし)</p><details class="sample"><summary>この状態を作るコマンド (9行)</summary><pre class="file">git init -q
+printf &#x27;# My App\n&#x27; &gt; README.md
+git add README.md
+git commit -q -m &#x27;Add README&#x27;
+printf &#x27;print(&quot;hello&quot;)\n&#x27; &gt; app.py
+git add app.py
+git commit -q -m &#x27;Add app.py&#x27;
+printf &#x27;print(&quot;hello&quot;)\nprint(&quot;bye&quot;)\n&#x27; &gt; app.py
+git commit -q -a -m &#x27;Say bye&#x27;</pre></details><div class="termbox"><div class="fname">始まりの状態</div><pre class="term"><span class="cl"><span class="ps">$ </span>git log --oneline --graph --all</span><span class="ol">* 0ee831e Say bye
+* 162a62e Add app.py
+* 00dbec1 Add README</span></pre></div>
+<h2>コマンドの例と出力</h2>
+<p class="ver">このページのコマンド (例・よくない例・直した例・ドリルの全選択肢) は、Git for Windows の git 2.56.1.windows.1 で、毎回新しく作った練習用のリポジトリ (/home/user/project) で実際に実行し、表示している出力と一致することを確かめています。名前・メールアドレス (user / user@example.com) と日時 (2025年4月1日 10:00 から git を実行するたびに1分ずつ進める) を固定しているので、コミットIDもページのとおりになります (自分の環境では、名前や日時が違うので別の ID になります)。 <code>$</code> の行が入力したコマンド、その下が出力です。</p>
+<p class="hint">GitHub などの URL (https://…) を使う例は、ネットワークにつながるので、このサイトの確認では実行していません (形だけ載せています)。実行例は、同じパソコンの中に作ったベアリポジトリ ../remote.git をリモートにしています。</p>
+<section class="ex"><h3>例1: GitHub のリポジトリを登録する (形だけ)</h3><div class="termbox"><div class="fname">コマンドの形 (実行例なし)</div><pre class="term"><span class="cl"><span class="ps">$ </span>git remote add origin https://github.com/ユーザー名/リポジトリ名.git</span><span class="cl"><span class="ps">$ </span>git remote -v</span></pre></div><p class="note">GitHub でリポジトリを作ると、この形のコマンドが表示されます。</p></section><section class="ex"><h3>例2: ベアリポジトリを作って登録する</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git init --bare ../remote.git</span><span class="ol">Initialized empty Git repository in /home/user/remote.git/</span><span class="cl"><span class="ps">$ </span>git remote add origin ../remote.git</span><span class="cl"><span class="ps">$ </span>git remote -v</span><span class="ol">origin	../remote.git (fetch)
+origin	../remote.git (push)</span></pre></div></section><section class="ex"><h3>例3: 名前を変える・消す</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git init -q --bare ../remote.git</span><span class="cl"><span class="ps">$ </span>git remote add origin ../remote.git</span><span class="cl"><span class="ps">$ </span>git remote rename origin upstream</span><span class="cl"><span class="ps">$ </span>git remote</span><span class="ol">upstream</span><span class="cl"><span class="ps">$ </span>git remote remove upstream</span><span class="cl"><span class="ps">$ </span>git remote</span></pre></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>同じ名前でもう一度 add する</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git remote add origin ../remote.git</span><span class="cl"><span class="ps">$ </span>git remote add origin ../other.git</span><span class="ol">error: remote origin already exists.</span></pre></div></div><p class="why"><strong>理由:</strong> origin はすでに登録されています。場所を変えたいときは set-url を使います。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git remote add origin ../remote.git</span><span class="cl"><span class="ps">$ </span>git remote set-url origin ../other.git</span><span class="cl"><span class="ps">$ </span>git remote get-url origin</span><span class="ol">../other.git</span></pre></div></div></section>
+
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。どの問題も、上の「始まりの状態」から実行します。<code>-q</code> や <code>&gt;/dev/null</code> (出力を捨てる)・<code>2&gt;/dev/null</code> (エラー出力を捨てる) は、答えを短くするためにつけています。間違えた問題は <a href="/git-nyumon/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "git-remote", "title": "git remote (リモートの登録)", "drills": [{"id": "git-remote-1", "explain": "-v がないと、名前だけが出ます。", "type": "choice", "choices": ["origin", "origin\t../remote.git", "../remote.git", "(何も表示されない)"], "answer": "origin", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git remote add origin ../remote.git\n$ git remote"}, {"id": "git-remote-2", "explain": "始まりの状態では、まだリモートを登録していないので何も出ません。", "type": "choice", "choices": ["(何も表示されない)", "origin", "fatal: No such remote 'origin'", "origin\t(none)"], "answer": "(何も表示されない)", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git remote -v"}, {"id": "git-remote-3", "explain": "登録したとおりの場所が出ます。", "type": "choice", "choices": ["../remote.git", "origin", "/home/user/remote.git", "remote.git"], "answer": "../remote.git", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git remote add origin ../remote.git\n$ git remote get-url origin"}, {"id": "git-remote-4", "explain": "--bare で作ったので、ベアリポジトリ (作業用のファイルを持たない) です。-C はそのフォルダで git を実行するオプションです。", "type": "choice", "choices": ["true", "false", "(何も表示されない)", "bare"], "answer": "true", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git init -q --bare ../remote.git\n$ git -C ../remote.git rev-parse --is-bare-repository"}, {"id": "git-remote-5", "explain": "目標では origin の場所が ../new.git に変わっています。", "type": "choice", "choices": ["set-url", "add", "rename", "remove"], "answer": "set-url", "q": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。", "cmd": "$ git remote add origin ../remote.git\n$ git remote ___ origin ../new.git\n$ git remote -v", "expect": "origin\t../new.git (fetch)\norigin\t../new.git (push)"}, {"id": "git-remote-6", "explain": "git remote add 名前 場所 の順です。-v で場所も出ます。", "type": "choice", "choices": ["git remote add upstream ../remote.git\ngit remote -v", "git remote add ../remote.git upstream\ngit remote -v", "git remote add upstream ../remote.git\ngit remote", "git remote rename origin upstream\ngit remote -v"], "answer": "git remote add upstream ../remote.git\ngit remote -v", "q": "リモート upstream を ../remote.git として登録して、名前と場所を確かめたい。目標の出力になるのは？", "expect": "upstream\t../remote.git (fetch)\nupstream\t../remote.git (push)", "code_choices": true}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=GitHub%20%E5%85%A5%E9%96%80&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGitHub の入門書を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/git-nyumon/lessons/git-push/">git push の使い方 — 初回は git push -u origin main、2回目からは git push だけ</a></li><li><a href="/git-nyumon/lessons/git-clone/">git clone の使い方 — リモートのリポジトリを丸ごとコピーして始める</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/linux-command/">Linuxコマンド入門ドリル</a> — cd・ls・cat など、Git と一緒に使う端末のコマンドを出力を当てるドリルで。</li><li><a href="/python-basic/">Python 入門ドリル</a> — Python の基本文法を、出力を当てるドリルで。</li><li><a href="/seiki-hyogen/">正規表現ドリル</a> — .gitignore や grep で使うパターンの読み方を、マッチを当てるドリルで。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — バージョン管理などの IT 用語も出る ITパスポート向けのドリル。</li></ul>
+<nav class="pager"><a class="prev" href="/git-nyumon/lessons/detached-head/">← detached HEAD</a><a class="next" href="/git-nyumon/lessons/git-push/">git push (送る) →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/git-nyumon/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/git-nyumon/assets/app.js" defer></script>
+</body>
+</html>

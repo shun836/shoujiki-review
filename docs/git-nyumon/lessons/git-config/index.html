@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>git config で名前とメールアドレスを設定する — --global と リポジトリごとの設定 | Git入門ドリル</title>
+<meta name="description" content="git config user.name と user.email でコミットの作者名・メールアドレスを設定する方法。--global はパソコン全体、何もつけないとそのリポジトリだけ。今の設定を確かめる git config user.name・git config --list。採点つきドリル付き。">
+<link rel="canonical" href="https://shoujikireview.com/git-nyumon/lessons/git-config/">
+<meta property="og:title" content="git config で名前とメールアドレスを設定する — --global と リポジトリごとの設定 | Git入門ドリル">
+<meta property="og:description" content="git config user.name と user.email でコミットの作者名・メールアドレスを設定する方法。--global はパソコン全体、何もつけないとそのリポジトリだけ。今の設定を確かめる git config user.name・git config --list。採点つきドリル付き。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/git-nyumon/lessons/git-config/">
+<link rel="stylesheet" href="/git-nyumon/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "git config で名前とメールアドレスを設定する — --global と リポジトリごとの設定", "description": "git config user.name と user.email でコミットの作者名・メールアドレスを設定する方法。--global はパソコン全体、何もつけないとそのリポジトリだけ。今の設定を確かめる git config user.name・git config --list。採点つきドリル付き。", "url": "https://shoujikireview.com/git-nyumon/lessons/git-config/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "git config (名前とメール)", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Git"}, "isPartOf": {"@type": "Course", "name": "Git入門ドリル", "url": "https://shoujikireview.com/git-nyumon/", "description": "出力を当てて覚える、採点つきの Git 入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "git config (名前とメール) ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "Git"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git config user.email", "acceptedAnswer": {"@type": "Answer", "text": "user@example.com"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git config user.name Jiro\n$ git config user.name", "acceptedAnswer": {"@type": "Answer", "text": "Jiro"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git config user.name Jiro\n$ git commit -q --allow-empty -m 'Test'\n$ git log -2 --format=%an", "acceptedAnswer": {"@type": "Answer", "text": "Jiro\nuser"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。\n$ git config user.name Jiro\n$ git config ___ user.name\n$ git config user.name", "acceptedAnswer": {"@type": "Answer", "text": "--unset"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "パソコン全体 (ユーザー全体) の設定にするオプションは？", "acceptedAnswer": {"@type": "Answer", "text": "--global"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/git-nyumon/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/git-nyumon/lessons/"}, {"@type": "ListItem", "position": 3, "name": "git config (名前とメール)", "item": "https://shoujikireview.com/git-nyumon/lessons/git-config/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/git-nyumon/">Git入門ドリル</a>
+    <nav><a href="/git-nyumon/lessons/">単元一覧</a><a href="/git-nyumon/states/">始まりの状態</a><a href="/git-nyumon/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/git-nyumon/">トップ</a> › <a href="/git-nyumon/lessons/">単元一覧</a> › git config (名前とメール)</nav>
+<article class="lesson">
+<p class="unit">はじめの一歩 ・ 単元 2</p>
+<h1>git config で名前とメールアドレスを設定する — --global と リポジトリごとの設定</h1>
+<p class="lead"><strong>結論: 最初に1回、</strong><code>git config --global user.name &quot;名前&quot;</code> と <code>git config --global user.email &quot;メールアドレス&quot;</code> を設定します。コミットするたびに、この名前とメールアドレスが記録されます。<strong></strong></p>
+<p class="problem">コミットに記録される名前とメールアドレスの設定方法と、--global (全体) とリポジトリごとの設定の違いを確かめます。</p>
+
+<p><code>--global</code> をつけるとパソコン (ユーザー) 全体の設定になり、どのリポジトリでも使われます。つけずにリポジトリの中で実行すると、そのリポジトリだけの設定になり、こちらが優先されます。仕事用と個人用でメールアドレスを分けたいときに使います。</p><p>値を書かずに <code>git config user.name</code> とすると、今の設定を表示します。GitHub などに公開するリポジトリでは、メールアドレスも公開されることに注意してください。</p>
+<h2>git config の早見表</h2>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>意味</th></tr></thead><tbody><tr><td><code>git config --global user.name &quot;Taro&quot;</code></td><td>全体の名前を設定</td></tr><tr><td><code>git config --global user.email &quot;taro@example.com&quot;</code></td><td>全体のメールアドレスを設定</td></tr><tr><td><code>git config user.name &quot;Taro&quot;</code></td><td>このリポジトリだけの名前を設定 (--local と同じ)</td></tr><tr><td><code>git config user.name</code></td><td>今の名前を表示</td></tr><tr><td><code>git config --list --show-origin</code></td><td>すべての設定と、どのファイルの設定かを表示</td></tr><tr><td><code>git config --unset user.name</code></td><td>このリポジトリの設定を消す</td></tr></tbody></table></div>
+
+<h2>この単元の始まりの状態</h2><p class="hint">どの例とドリルも、<code>/home/user/project</code> にこの状態を作り直してから始めています (<a href="/git-nyumon/states/">始まりの状態の一覧</a>)。</p><p>コミットが3つあるリポジトリ (ブランチは main、変更なし)</p><details class="sample"><summary>この状態を作るコマンド (9行)</summary><pre class="file">git init -q
+printf &#x27;# My App\n&#x27; &gt; README.md
+git add README.md
+git commit -q -m &#x27;Add README&#x27;
+printf &#x27;print(&quot;hello&quot;)\n&#x27; &gt; app.py
+git add app.py
+git commit -q -m &#x27;Add app.py&#x27;
+printf &#x27;print(&quot;hello&quot;)\nprint(&quot;bye&quot;)\n&#x27; &gt; app.py
+git commit -q -a -m &#x27;Say bye&#x27;</pre></details><div class="termbox"><div class="fname">始まりの状態</div><pre class="term"><span class="cl"><span class="ps">$ </span>git log --oneline --graph --all</span><span class="ol">* 0ee831e Say bye
+* 162a62e Add app.py
+* 00dbec1 Add README</span></pre></div>
+<h2>コマンドの例と出力</h2>
+<p class="ver">このページのコマンド (例・よくない例・直した例・ドリルの全選択肢) は、Git for Windows の git 2.56.1.windows.1 で、毎回新しく作った練習用のリポジトリ (/home/user/project) で実際に実行し、表示している出力と一致することを確かめています。名前・メールアドレス (user / user@example.com) と日時 (2025年4月1日 10:00 から git を実行するたびに1分ずつ進める) を固定しているので、コミットIDもページのとおりになります (自分の環境では、名前や日時が違うので別の ID になります)。 <code>$</code> の行が入力したコマンド、その下が出力です。</p>
+<p class="hint"><code>--global</code> の設定はパソコン全体の設定ファイルを書きかえるので、このサイトの確認では実行していません (形だけ載せています)。ほかの例は、一時的な設定ファイル (user / user@example.com を設定済み) で実行しています。</p>
+<section class="ex"><h3>例1: 全体の設定 (形だけ)</h3><div class="termbox"><div class="fname">コマンドの形 (実行例なし)</div><pre class="term"><span class="cl"><span class="ps">$ </span>git config --global user.name &quot;Taro Yamada&quot;</span><span class="cl"><span class="ps">$ </span>git config --global user.email &quot;taro@example.com&quot;</span></pre></div><p class="note">パソコンで最初に1回だけ実行します。名前は英字にしておくと、文字化けの心配がありません。</p></section><section class="ex"><h3>例2: 今の設定を表示する</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git config user.name</span><span class="ol">user</span><span class="cl"><span class="ps">$ </span>git config user.email</span><span class="ol">user@example.com</span></pre></div></section><section class="ex"><h3>例3: このリポジトリだけ別の名前にする</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git config user.name &quot;Taro&quot;</span><span class="cl"><span class="ps">$ </span>git config user.name</span><span class="ol">Taro</span><span class="cl"><span class="ps">$ </span>git commit -q --allow-empty -m &#x27;Empty commit&#x27;</span><span class="cl"><span class="ps">$ </span>git log -1 --format=&#x27;%an &lt;%ae&gt;&#x27;</span><span class="ol">Taro &lt;user@example.com&gt;</span></pre></div><p class="note"><code>--allow-empty</code> は変更がなくてもコミットを作るオプションです。リポジトリの設定 (Taro) が全体の設定 (user) より優先されています。メールアドレスは全体の設定のままです。</p></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>設定のつもりで値を書き忘れる</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git config user.name</span><span class="ol">user</span><span class="cl"><span class="ps">$ </span>git log -1 --format=%an</span><span class="ol">user</span></pre></div></div><p class="why"><strong>理由:</strong> <code>git config user.name</code> は表示するだけで、何も変わりません。変えるには、キーのあとに値を書きます。空白を含む名前は &quot; &quot; で囲みます。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git config user.name &quot;Hanako Sato&quot;</span><span class="cl"><span class="ps">$ </span>git commit -q --allow-empty -m &#x27;Empty commit&#x27;</span><span class="cl"><span class="ps">$ </span>git log -1 --format=%an</span><span class="ol">Hanako Sato</span></pre></div></div></section><section class="mistake"><h3>リポジトリだけの設定を消したつもりで全体の設定を消そうとする</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">コマンドの形</div><pre class="term"><span class="cl"><span class="ps">$ </span>git config --global --unset user.name</span></pre></div></div><p class="why"><strong>理由:</strong> --global をつけると全体の設定が消え、ほかのリポジトリでもコミットできなくなる場合があります。このリポジトリの設定だけを消すなら --global をつけません。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">コマンドの形</div><pre class="term"><span class="cl"><span class="ps">$ </span>git config --unset user.name</span></pre></div></div></section>
+
+<h2 id="drill">ドリル (5問)</h2>
+<p class="hint">選ぶとすぐ採点されます。どの問題も、上の「始まりの状態」から実行します。<code>-q</code> や <code>&gt;/dev/null</code> (出力を捨てる)・<code>2&gt;/dev/null</code> (エラー出力を捨てる) は、答えを短くするためにつけています。間違えた問題は <a href="/git-nyumon/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "git-config", "title": "git config (名前とメール)", "drills": [{"id": "git-config-1", "explain": "値を書かないと、今の設定を表示します。", "type": "choice", "choices": ["user@example.com", "user", "(何も表示されない)", "user.email=user@example.com"], "answer": "user@example.com", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git config user.email"}, {"id": "git-config-2", "explain": "リポジトリの設定が全体の設定より優先されます。設定するときは何も表示されません。", "type": "choice", "choices": ["Jiro", "user", "user.name=Jiro", "(何も表示されない)"], "answer": "Jiro", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git config user.name Jiro\n$ git config user.name"}, {"id": "git-config-3", "explain": "設定を変えたあとのコミット (いちばん上) だけが Jiro です。前からあるコミットの作者は変わりません。", "type": "choice", "choices": ["Jiro\nuser", "user\nJiro", "Jiro\nJiro", "user\nuser"], "answer": "Jiro\nuser", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git config user.name Jiro\n$ git commit -q --allow-empty -m 'Test'\n$ git log -2 --format=%an"}, {"id": "git-config-4", "explain": "--unset でリポジトリの設定を消すと、全体の設定 (user) が使われます。", "type": "choice", "choices": ["--unset", "--get", "--list", "--local"], "answer": "--unset", "q": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。", "cmd": "$ git config user.name Jiro\n$ git config ___ user.name\n$ git config user.name", "expect": "user"}, {"id": "git-config-5", "explain": "--global はユーザー全体の設定ファイル (~/.gitconfig) を使います。--local はそのリポジトリ、--system はパソコンのすべてのユーザーです。", "type": "choice", "choices": ["--global", "--local", "--system", "--all"], "answer": "--global", "q": "パソコン全体 (ユーザー全体) の設定にするオプションは？"}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=Git%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGit の入門書を探す</a></li></ul></aside>
+
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/linux-command/">Linuxコマンド入門ドリル</a> — cd・ls・cat など、Git と一緒に使う端末のコマンドを出力を当てるドリルで。</li><li><a href="/python-basic/">Python 入門ドリル</a> — Python の基本文法を、出力を当てるドリルで。</li><li><a href="/seiki-hyogen/">正規表現ドリル</a> — .gitignore や grep で使うパターンの読み方を、マッチを当てるドリルで。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — バージョン管理などの IT 用語も出る ITパスポート向けのドリル。</li></ul>
+<nav class="pager"><a class="prev" href="/git-nyumon/lessons/git-init/">← git init (リポジトリを作る)</a><a class="next" href="/git-nyumon/lessons/git-status/">git status (今の状態) →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/git-nyumon/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/git-nyumon/assets/app.js" defer></script>
+</body>
+</html>

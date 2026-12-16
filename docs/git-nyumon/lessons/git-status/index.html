@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>git status の見方 — Untracked・Changes not staged・Changes to be committed の違い | Git入門ドリル</title>
+<meta name="description" content="git status の読み方。Untracked files (未追跡)、Changes not staged for commit (add していない変更)、Changes to be committed (次のコミットに入る変更) の違い。git status -s の ?? ・ M ・ A ・左右の列の意味も表で。採点つきドリル付き。">
+<link rel="canonical" href="https://shoujikireview.com/git-nyumon/lessons/git-status/">
+<meta property="og:title" content="git status の見方 — Untracked・Changes not staged・Changes to be committed の違い | Git入門ドリル">
+<meta property="og:description" content="git status の読み方。Untracked files (未追跡)、Changes not staged for commit (add していない変更)、Changes to be committed (次のコミットに入る変更) の違い。git status -s の ?? ・ M ・ A ・左右の列の意味も表で。採点つきドリル付き。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/git-nyumon/lessons/git-status/">
+<link rel="stylesheet" href="/git-nyumon/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "git status の見方 — Untracked・Changes not staged・Changes to be committed の違い", "description": "git status の読み方。Untracked files (未追跡)、Changes not staged for commit (add していない変更)、Changes to be committed (次のコミットに入る変更) の違い。git status -s の ?? ・ M ・ A ・左右の列の意味も表で。採点つきドリル付き。", "url": "https://shoujikireview.com/git-nyumon/lessons/git-status/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "git status (今の状態)", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Git"}, "isPartOf": {"@type": "Course", "name": "Git入門ドリル", "url": "https://shoujikireview.com/git-nyumon/", "description": "出力を当てて覚える、採点つきの Git 入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "git status (今の状態) ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "Git"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git status --short", "acceptedAnswer": {"@type": "Answer", "text": " M README.md\nM  app.py\n?? memo.txt"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git add memo.txt\n$ git status -s", "acceptedAnswer": {"@type": "Answer", "text": " M README.md\nM  app.py\nA  memo.txt"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git add README.md\n$ git status -s", "acceptedAnswer": {"@type": "Answer", "text": "M  README.md\nM  app.py\n?? memo.txt"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git commit -q -m 'Save'\n$ git status -s", "acceptedAnswer": {"@type": "Answer", "text": " M README.md\n?? memo.txt"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "変更をすべてコミットし終えて、status に何も出ない状態にしたい。目標の出力になるのは？", "acceptedAnswer": {"@type": "Answer", "text": "git add .\ngit commit -q -m 'All'\ngit status -s"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/git-nyumon/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/git-nyumon/lessons/"}, {"@type": "ListItem", "position": 3, "name": "git status (今の状態)", "item": "https://shoujikireview.com/git-nyumon/lessons/git-status/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/git-nyumon/">Git入門ドリル</a>
+    <nav><a href="/git-nyumon/lessons/">単元一覧</a><a href="/git-nyumon/states/">始まりの状態</a><a href="/git-nyumon/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/git-nyumon/">トップ</a> › <a href="/git-nyumon/lessons/">単元一覧</a> › git status (今の状態)</nav>
+<article class="lesson">
+<p class="unit">はじめの一歩 ・ 単元 3</p>
+<h1>git status の見方 — Untracked・Changes not staged・Changes to be committed の違い</h1>
+<p class="lead"><strong>結論: </strong><code>git status</code> は「次のコミットに何が入るか」を教えてくれます。Changes to be committed に出ているものだけが、次の <code>git commit</code> で記録されます。<strong></strong></p>
+<p class="problem">git status に出る3つのグループ (未追跡・変更したがステージしていない・コミットされる変更) の意味と、-s の短い表示 (?? M A) の読み方を確かめます。</p>
+
+<p>Git では、ファイルの変更は「作業ディレクトリ (実際のファイル)」→「ステージ (インデックス)」→「リポジトリ (コミット)」の順に進みます。<code>git add</code> でステージに載せたものが Changes to be committed、変更したけれど add していないものが Changes not staged for commit、Git がまだ一度も追跡していない新しいファイルが Untracked files です。</p><p><code>git status -s</code> (short) は1ファイル1行の短い形です。左の列がステージの状態、右の列が作業ディレクトリの状態です。<code>M </code> (左に M) は add 済みの変更、<code> M</code> (右に M) は add していない変更、<code>??</code> は未追跡です。</p>
+<h2>git status -s の記号</h2>
+<div class="tbl"><table><thead><tr><th>表示</th><th>意味</th><th>git status での見出し</th></tr></thead><tbody><tr><td><code>??</code></td><td>未追跡の新しいファイル</td><td>Untracked files</td></tr><tr><td><code>A </code></td><td>新しいファイルを add した</td><td>Changes to be committed (new file)</td></tr><tr><td><code>M </code></td><td>変更を add した (次のコミットに入る)</td><td>Changes to be committed (modified)</td></tr><tr><td><code> M</code></td><td>変更したが add していない</td><td>Changes not staged for commit</td></tr><tr><td><code>MM</code></td><td>add したあと、さらに変更した</td><td>両方に出る</td></tr><tr><td><code>D </code></td><td>git rm で削除をステージした</td><td>Changes to be committed (deleted)</td></tr></tbody></table></div>
+
+<h2>この単元の始まりの状態</h2><p class="hint">どの例とドリルも、<code>/home/user/project</code> にこの状態を作り直してから始めています (<a href="/git-nyumon/states/">始まりの状態の一覧</a>)。</p><p>コミットが3つあるリポジトリで、app.py を書きかえて add 済み、README.md を書きかえて add していない、memo.txt は新しいファイル</p><details class="sample"><summary>この状態を作るコマンド (13行)</summary><pre class="file">git init -q
+printf &#x27;# My App\n&#x27; &gt; README.md
+git add README.md
+git commit -q -m &#x27;Add README&#x27;
+printf &#x27;print(&quot;hello&quot;)\n&#x27; &gt; app.py
+git add app.py
+git commit -q -m &#x27;Add app.py&#x27;
+printf &#x27;print(&quot;hello&quot;)\nprint(&quot;bye&quot;)\n&#x27; &gt; app.py
+git commit -q -a -m &#x27;Say bye&#x27;
+printf &#x27;print(&quot;hello&quot;)\nprint(&quot;see you&quot;)\n&#x27; &gt; app.py
+git add app.py
+printf &#x27;A small sample app.\n&#x27; &gt;&gt; README.md
+printf &#x27;buy milk\n&#x27; &gt; memo.txt</pre></details><div class="termbox"><div class="fname">始まりの状態</div><pre class="term"><span class="cl"><span class="ps">$ </span>git log --oneline --graph --all</span><span class="ol">* 0ee831e Say bye
+* 162a62e Add app.py
+* 00dbec1 Add README</span></pre></div>
+<h2>コマンドの例と出力</h2>
+<p class="ver">このページのコマンド (例・よくない例・直した例・ドリルの全選択肢) は、Git for Windows の git 2.56.1.windows.1 で、毎回新しく作った練習用のリポジトリ (/home/user/project) で実際に実行し、表示している出力と一致することを確かめています。名前・メールアドレス (user / user@example.com) と日時 (2025年4月1日 10:00 から git を実行するたびに1分ずつ進める) を固定しているので、コミットIDもページのとおりになります (自分の環境では、名前や日時が違うので別の ID になります)。 <code>$</code> の行が入力したコマンド、その下が出力です。</p>
+
+<section class="ex"><h3>例1: 3つのグループ</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git status</span><span class="ol">On branch main
+Changes to be committed:
+  (use &quot;git restore --staged &lt;file&gt;...&quot; to unstage)
+	modified:   app.py
+
+Changes not staged for commit:
+  (use &quot;git add &lt;file&gt;...&quot; to update what will be committed)
+  (use &quot;git restore &lt;file&gt;...&quot; to discard changes in working directory)
+	modified:   README.md
+
+Untracked files:
+  (use &quot;git add &lt;file&gt;...&quot; to include in what will be committed)
+	memo.txt</span></pre></div><p class="note">この状態で git commit をすると、app.py の変更だけが記録されます。</p></section><section class="ex"><h3>例2: 短い形 (-s)</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git status -s</span><span class="ol"> M README.md
+M  app.py
+?? memo.txt</span></pre></div></section><section class="ex"><h3>例3: add したあとにさらに変更すると MM</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>printf &#x27;print(&quot;hello&quot;)\nprint(&quot;see you&quot;)\nprint(&quot;!&quot;)\n&#x27; &gt; app.py</span><span class="cl"><span class="ps">$ </span>git status -s</span><span class="ol"> M README.md
+MM app.py
+?? memo.txt</span></pre></div><p class="note">add した時点の app.py がステージにあり、そのあとの変更はまだステージにありません。</p></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>変更したファイルは全部コミットされると思う</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git commit -q -m &#x27;Update files&#x27;</span><span class="cl"><span class="ps">$ </span>git status -s</span><span class="ol"> M README.md
+?? memo.txt</span></pre></div></div><p class="why"><strong>理由:</strong> コミットされるのは add (ステージ) したものだけです。README.md の変更と memo.txt は残っています。コミットの前に git status で Changes to be committed を確かめましょう。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git add README.md memo.txt</span><span class="cl"><span class="ps">$ </span>git commit -q -m &#x27;Update files&#x27;</span><span class="cl"><span class="ps">$ </span>git status -s</span></pre></div></div></section>
+
+<h2 id="drill">ドリル (5問)</h2>
+<p class="hint">選ぶとすぐ採点されます。どの問題も、上の「始まりの状態」から実行します。<code>-q</code> や <code>&gt;/dev/null</code> (出力を捨てる)・<code>2&gt;/dev/null</code> (エラー出力を捨てる) は、答えを短くするためにつけています。間違えた問題は <a href="/git-nyumon/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "git-status", "title": "git status (今の状態)", "drills": [{"id": "git-status-1", "explain": "--short は -s と同じです。add 済みの app.py は左の列に M、add していない README.md は右の列に M、新しい memo.txt は ?? です。", "type": "choice", "choices": [" M README.md\nM  app.py\n?? memo.txt", "M  README.md\n M app.py\n?? memo.txt", " M README.md\n M app.py\nA  memo.txt", "M  README.md\nM  app.py\nM  memo.txt"], "answer": " M README.md\nM  app.py\n?? memo.txt", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git status --short"}, {"id": "git-status-2", "explain": "新しいファイルを add すると A (added) になります。", "type": "choice", "choices": [" M README.md\nM  app.py\nA  memo.txt", " M README.md\nM  app.py\n?? memo.txt", " M README.md\nM  app.py\nM  memo.txt", "A  memo.txt"], "answer": " M README.md\nM  app.py\nA  memo.txt", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git add memo.txt\n$ git status -s"}, {"id": "git-status-3", "explain": "README.md の M が右の列から左の列に移ります (ステージに載った)。", "type": "choice", "choices": ["M  README.md\nM  app.py\n?? memo.txt", " M README.md\nM  app.py\n?? memo.txt", "MM README.md\nM  app.py\n?? memo.txt", "M  README.md\nM  app.py"], "answer": "M  README.md\nM  app.py\n?? memo.txt", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git add README.md\n$ git status -s"}, {"id": "git-status-4", "explain": "ステージにあった app.py だけがコミットされ、ほかは残ります。", "type": "choice", "choices": [" M README.md\n?? memo.txt", "(何も表示されない)", " M README.md\nM  app.py\n?? memo.txt", "?? memo.txt"], "answer": " M README.md\n?? memo.txt", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git commit -q -m 'Save'\n$ git status -s"}, {"id": "git-status-5", "explain": "git add . で新しいファイルも含めてすべてステージに載せます。commit -a は追跡済みのファイルだけなので、新しい memo.txt が残ります。", "type": "choice", "choices": ["git add .\ngit commit -q -m 'All'\ngit status -s", "git commit -q -a -m 'All'\ngit status -s", "git commit -q -m 'All'\ngit status -s", "git add app.py\ngit commit -q -m 'All'\ngit status -s"], "answer": "git add .\ngit commit -q -m 'All'\ngit status -s", "q": "変更をすべてコミットし終えて、status に何も出ない状態にしたい。目標の出力になるのは？", "expect": "(何も表示されない)", "code_choices": true}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=Git%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGit の入門書を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/git-nyumon/lessons/git-add/">git add の使い方 — ステージに載せる (git add . と ファイル名指定)</a></li><li><a href="/git-nyumon/lessons/git-diff/">git diff と git diff --staged の違い — add 前・add 後の変更を見る</a></li><li><a href="/git-nyumon/lessons/gitignore/">.gitignore の書き方 — *.log・ディレクトリ/ ・すでに追跡しているファイルは無視されない</a></li><li><a href="/git-nyumon/lessons/git-restore/">git restore の使い方 — 変更を元に戻す・add を取り消す (--staged)</a></li><li><a href="/git-nyumon/lessons/git-stash/">git stash の使い方 — 作業中の変更を一時的にしまう・pop で戻す (-u で新しいファイルも)</a></li><li><a href="/git-nyumon/lessons/git-clean/">git clean で未追跡のファイルを消す — まず -n で確かめてから -f、-d でディレクトリも</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/linux-command/">Linuxコマンド入門ドリル</a> — cd・ls・cat など、Git と一緒に使う端末のコマンドを出力を当てるドリルで。</li><li><a href="/python-basic/">Python 入門ドリル</a> — Python の基本文法を、出力を当てるドリルで。</li><li><a href="/seiki-hyogen/">正規表現ドリル</a> — .gitignore や grep で使うパターンの読み方を、マッチを当てるドリルで。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — バージョン管理などの IT 用語も出る ITパスポート向けのドリル。</li></ul>
+<nav class="pager"><a class="prev" href="/git-nyumon/lessons/git-config/">← git config (名前とメール)</a><a class="next" href="/git-nyumon/lessons/git-add/">git add (ステージに載せる) →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/git-nyumon/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/git-nyumon/assets/app.js" defer></script>
+</body>
+</html>

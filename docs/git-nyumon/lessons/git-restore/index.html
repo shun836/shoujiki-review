@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>git restore の使い方 — 変更を元に戻す・add を取り消す (--staged) | Git入門ドリル</title>
+<meta name="description" content="git restore ファイル名 で add していない変更を捨てて元に戻す、git restore --staged で add を取り消す (変更は残る)、--source で昔のコミットの内容に戻す。古い書き方 git checkout -- と git reset HEAD との対応も。採点つきドリル付き。">
+<link rel="canonical" href="https://shoujikireview.com/git-nyumon/lessons/git-restore/">
+<meta property="og:title" content="git restore の使い方 — 変更を元に戻す・add を取り消す (--staged) | Git入門ドリル">
+<meta property="og:description" content="git restore ファイル名 で add していない変更を捨てて元に戻す、git restore --staged で add を取り消す (変更は残る)、--source で昔のコミットの内容に戻す。古い書き方 git checkout -- と git reset HEAD との対応も。採点つきドリル付き。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/git-nyumon/lessons/git-restore/">
+<link rel="stylesheet" href="/git-nyumon/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "git restore の使い方 — 変更を元に戻す・add を取り消す (--staged)", "description": "git restore ファイル名 で add していない変更を捨てて元に戻す、git restore --staged で add を取り消す (変更は残る)、--source で昔のコミットの内容に戻す。古い書き方 git checkout -- と git reset HEAD との対応も。採点つきドリル付き。", "url": "https://shoujikireview.com/git-nyumon/lessons/git-restore/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "git restore (変更を戻す)", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Git"}, "isPartOf": {"@type": "Course", "name": "Git入門ドリル", "url": "https://shoujikireview.com/git-nyumon/", "description": "出力を当てて覚える、採点つきの Git 入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "git restore (変更を戻す) ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "Git"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git restore README.md\n$ git diff --name-only", "acceptedAnswer": {"@type": "Answer", "text": "(何も表示されない)"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git restore --staged app.py\n$ git status -s", "acceptedAnswer": {"@type": "Answer", "text": " M README.md\n M app.py\n?? memo.txt"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git restore --staged --worktree app.py\n$ git status -s", "acceptedAnswer": {"@type": "Answer", "text": " M README.md\n?? memo.txt"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git restore app.py\n$ git diff --staged --name-only", "acceptedAnswer": {"@type": "Answer", "text": "app.py"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。\n$ git restore ___ app.py\n$ git status -s", "acceptedAnswer": {"@type": "Answer", "text": "--staged"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "README.md の変更を捨てて、app.py は add 済みのまま残したい。目標の出力になるのは？", "acceptedAnswer": {"@type": "Answer", "text": "git restore README.md\ngit status -s"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/git-nyumon/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/git-nyumon/lessons/"}, {"@type": "ListItem", "position": 3, "name": "git restore (変更を戻す)", "item": "https://shoujikireview.com/git-nyumon/lessons/git-restore/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/git-nyumon/">Git入門ドリル</a>
+    <nav><a href="/git-nyumon/lessons/">単元一覧</a><a href="/git-nyumon/states/">始まりの状態</a><a href="/git-nyumon/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/git-nyumon/">トップ</a> › <a href="/git-nyumon/lessons/">単元一覧</a> › git restore (変更を戻す)</nav>
+<article class="lesson">
+<p class="unit">取り消す・やり直す ・ 単元 14</p>
+<h1>git restore の使い方 — 変更を元に戻す・add を取り消す (--staged)</h1>
+<p class="lead"><strong>結論: </strong><code>git restore ファイル名</code> は、add していない変更を捨てて、ファイルをステージ (なければ最後のコミット) の内容に戻します。<code>git restore --staged ファイル名</code> は add だけを取り消し、ファイルの変更は残します。<strong></strong></p>
+<p class="problem">ファイルの変更を最後のコミットの状態に戻す方法と、add (ステージ) だけを取り消す --staged の違い、未追跡のファイルは restore できないことを確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/git-nyumon/lessons/git-status/">git status (今の状態)</a></p>
+<p><code>git restore ファイル名</code> で捨てた変更は、Git に記録されていないので元に戻せません。実行の前に <code>git diff</code> で何が消えるか確かめましょう。</p><p>restore は Git 2.23 で入ったコマンドです。古い説明では、同じことを <code>git checkout -- ファイル名</code> (変更を捨てる)、<code>git reset HEAD ファイル名</code> (add を取り消す) と書いています。</p>
+<h2>git restore の早見表</h2>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>すること</th><th>古い書き方</th></tr></thead><tbody><tr><td><code>git restore app.py</code></td><td>add していない変更を捨てる</td><td><code>git checkout -- app.py</code></td></tr><tr><td><code>git restore --staged app.py</code></td><td>add を取り消す (変更は残る)</td><td><code>git reset HEAD app.py</code></td></tr><tr><td><code>git restore --staged --worktree app.py</code></td><td>add も変更も捨てて、最後のコミットに戻す</td><td><code>git checkout HEAD -- app.py</code></td></tr><tr><td><code>git restore --source=HEAD~1 app.py</code></td><td>1つ前のコミットの内容にする</td><td><code>git checkout HEAD~1 -- app.py</code></td></tr><tr><td><code>git restore .</code></td><td>今のフォルダ以下の変更をすべて捨てる</td><td></td></tr></tbody></table></div>
+
+<h2>この単元の始まりの状態</h2><p class="hint">どの例とドリルも、<code>/home/user/project</code> にこの状態を作り直してから始めています (<a href="/git-nyumon/states/">始まりの状態の一覧</a>)。</p><p>コミットが3つあるリポジトリで、app.py を書きかえて add 済み、README.md を書きかえて add していない、memo.txt は新しいファイル</p><details class="sample"><summary>この状態を作るコマンド (13行)</summary><pre class="file">git init -q
+printf &#x27;# My App\n&#x27; &gt; README.md
+git add README.md
+git commit -q -m &#x27;Add README&#x27;
+printf &#x27;print(&quot;hello&quot;)\n&#x27; &gt; app.py
+git add app.py
+git commit -q -m &#x27;Add app.py&#x27;
+printf &#x27;print(&quot;hello&quot;)\nprint(&quot;bye&quot;)\n&#x27; &gt; app.py
+git commit -q -a -m &#x27;Say bye&#x27;
+printf &#x27;print(&quot;hello&quot;)\nprint(&quot;see you&quot;)\n&#x27; &gt; app.py
+git add app.py
+printf &#x27;A small sample app.\n&#x27; &gt;&gt; README.md
+printf &#x27;buy milk\n&#x27; &gt; memo.txt</pre></details><div class="termbox"><div class="fname">始まりの状態</div><pre class="term"><span class="cl"><span class="ps">$ </span>git log --oneline --graph --all</span><span class="ol">* 0ee831e Say bye
+* 162a62e Add app.py
+* 00dbec1 Add README</span></pre></div>
+<h2>コマンドの例と出力</h2>
+<p class="ver">このページのコマンド (例・よくない例・直した例・ドリルの全選択肢) は、Git for Windows の git 2.56.1.windows.1 で、毎回新しく作った練習用のリポジトリ (/home/user/project) で実際に実行し、表示している出力と一致することを確かめています。名前・メールアドレス (user / user@example.com) と日時 (2025年4月1日 10:00 から git を実行するたびに1分ずつ進める) を固定しているので、コミットIDもページのとおりになります (自分の環境では、名前や日時が違うので別の ID になります)。 <code>$</code> の行が入力したコマンド、その下が出力です。</p>
+
+<section class="ex"><h3>例1: add していない変更を捨てる</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git restore README.md</span><span class="cl"><span class="ps">$ </span>git status -s</span><span class="ol">M  app.py
+?? memo.txt</span></pre></div></section><section class="ex"><h3>例2: add を取り消す</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git restore --staged app.py</span><span class="cl"><span class="ps">$ </span>git status -s</span><span class="ol"> M README.md
+ M app.py
+?? memo.txt</span><span class="cl"><span class="ps">$ </span>git diff --stat</span><span class="ol"> README.md | 1 +
+ app.py    | 2 +-
+ 2 files changed, 2 insertions(+), 1 deletion(-)</span></pre></div><p class="note">app.py は add していない変更 ( M) に戻りましたが、変更そのものは残っています。</p></section><section class="ex"><h3>例3: 昔のコミットの内容にする</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git restore --source=HEAD~1 app.py</span><span class="cl"><span class="ps">$ </span>cat app.py</span><span class="ol">print(&quot;hello&quot;)</span><span class="cl"><span class="ps">$ </span>git status -s</span><span class="ol"> M README.md
+MM app.py
+?? memo.txt</span></pre></div><p class="note">--source で取り出したのは作業ディレクトリだけです。ステージには add 済みの内容が残っているので MM になります。</p></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>新しいファイルを restore で消そうとする</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git restore memo.txt</span><span class="ol">error: pathspec &#x27;memo.txt&#x27; did not match any file(s) known to git</span></pre></div></div><p class="why"><strong>理由:</strong> restore は Git が知っているファイルを元に戻すコマンドです。一度も add していない memo.txt は Git が知らないのでエラーになります。要らない未追跡のファイルは普通に消すか、<a href="/git-nyumon/lessons/git-clean/">git clean</a> を使います。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>rm memo.txt</span><span class="cl"><span class="ps">$ </span>git status -s</span><span class="ol"> M README.md
+M  app.py</span></pre></div></div></section>
+
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。どの問題も、上の「始まりの状態」から実行します。<code>-q</code> や <code>&gt;/dev/null</code> (出力を捨てる)・<code>2&gt;/dev/null</code> (エラー出力を捨てる) は、答えを短くするためにつけています。間違えた問題は <a href="/git-nyumon/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "git-restore", "title": "git restore (変更を戻す)", "drills": [{"id": "git-restore-1", "explain": "README.md の add していない変更が捨てられたので、git diff (add していない変更) には何も出ません。app.py の変更は add 済みなので、もともと git diff には出ません (git diff --staged で見えます)。", "type": "choice", "choices": ["(何も表示されない)", "README.md", "app.py", "README.md\napp.py"], "answer": "(何も表示されない)", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git restore README.md\n$ git diff --name-only"}, {"id": "git-restore-2", "explain": "app.py の M が左の列 (ステージ) から右の列 (作業ディレクトリ) に移ります。", "type": "choice", "choices": [" M README.md\n M app.py\n?? memo.txt", " M README.md\n?? memo.txt", "M  README.md\n M app.py\n?? memo.txt", " M README.md\nM  app.py\n?? memo.txt"], "answer": " M README.md\n M app.py\n?? memo.txt", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git restore --staged app.py\n$ git status -s"}, {"id": "git-restore-3", "explain": "--staged と --worktree の両方で、add も変更も捨てて、最後のコミットの app.py に戻ります。", "type": "choice", "choices": [" M README.md\n?? memo.txt", " M README.md\n M app.py\n?? memo.txt", "(何も表示されない)", "M  app.py"], "answer": " M README.md\n?? memo.txt", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git restore --staged --worktree app.py\n$ git status -s"}, {"id": "git-restore-4", "explain": "--staged をつけない restore は作業ディレクトリだけを戻します。app.py はステージと同じ内容なので、add 済みの変更は残ります。", "type": "choice", "choices": ["app.py", "(何も表示されない)", "README.md", "README.md\napp.py"], "answer": "app.py", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git restore app.py\n$ git diff --staged --name-only"}, {"id": "git-restore-5", "explain": "目標では app.py が「add していない変更 ( M)」になっています。add だけを取り消すのは --staged です。", "type": "choice", "choices": ["--staged", "--worktree", "--source=HEAD", "--quiet"], "answer": "--staged", "q": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。", "cmd": "$ git restore ___ app.py\n$ git status -s", "expect": " M README.md\n M app.py\n?? memo.txt"}, {"id": "git-restore-6", "explain": "ファイル名を指定して、作業ディレクトリの変更だけを捨てます。--staged --worktree . は app.py の add 済みの変更まで捨ててしまいます。", "type": "choice", "choices": ["git restore README.md\ngit status -s", "git restore --staged --worktree .\ngit status -s", "git restore --staged README.md\ngit status -s", "git restore --staged app.py\ngit status -s"], "answer": "git restore README.md\ngit status -s", "q": "README.md の変更を捨てて、app.py は add 済みのまま残したい。目標の出力になるのは？", "expect": "M  app.py\n?? memo.txt", "code_choices": true}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=Git%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGit の入門書を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/git-nyumon/lessons/git-status/">git status の見方 — Untracked・Changes not staged・Changes to be committed の違い</a></li><li><a href="/git-nyumon/lessons/git-reset/">git reset --soft・--mixed・--hard の違い — コミットを取り消したあと変更はどこに残るか</a></li><li><a href="/git-nyumon/lessons/git-checkout/">git checkout の使い方 — ブランチの移動 (-b) とファイルを戻す (--) の2つの役割</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/linux-command/">Linuxコマンド入門ドリル</a> — cd・ls・cat など、Git と一緒に使う端末のコマンドを出力を当てるドリルで。</li><li><a href="/python-basic/">Python 入門ドリル</a> — Python の基本文法を、出力を当てるドリルで。</li><li><a href="/seiki-hyogen/">正規表現ドリル</a> — .gitignore や grep で使うパターンの読み方を、マッチを当てるドリルで。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — バージョン管理などの IT 用語も出る ITパスポート向けのドリル。</li></ul>
+<nav class="pager"><a class="prev" href="/git-nyumon/lessons/git-tag/">← git tag (目印)</a><a class="next" href="/git-nyumon/lessons/git-reset/">git reset (soft/mixed/hard) →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/git-nyumon/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/git-nyumon/assets/app.js" defer></script>
+</body>
+</html>

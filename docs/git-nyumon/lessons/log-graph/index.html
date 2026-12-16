@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>git log --graph --all でブランチの枝分かれを見る — ほかのブランチのコミットも表示 | Git入門ドリル</title>
+<meta name="description" content="git log --oneline --graph --all でブランチの枝分かれを文字の図で見る方法。何もつけない git log は今のブランチの履歴だけ。ブランチ名を指定、--decorate で名前を表示、--grep でメッセージ検索。採点つきドリル付き。">
+<link rel="canonical" href="https://shoujikireview.com/git-nyumon/lessons/log-graph/">
+<meta property="og:title" content="git log --graph --all でブランチの枝分かれを見る — ほかのブランチのコミットも表示 | Git入門ドリル">
+<meta property="og:description" content="git log --oneline --graph --all でブランチの枝分かれを文字の図で見る方法。何もつけない git log は今のブランチの履歴だけ。ブランチ名を指定、--decorate で名前を表示、--grep でメッセージ検索。採点つきドリル付き。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/git-nyumon/lessons/log-graph/">
+<link rel="stylesheet" href="/git-nyumon/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "git log --graph --all でブランチの枝分かれを見る — ほかのブランチのコミットも表示", "description": "git log --oneline --graph --all でブランチの枝分かれを文字の図で見る方法。何もつけない git log は今のブランチの履歴だけ。ブランチ名を指定、--decorate で名前を表示、--grep でメッセージ検索。採点つきドリル付き。", "url": "https://shoujikireview.com/git-nyumon/lessons/log-graph/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "log --graph --all (枝分かれ)", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Git"}, "isPartOf": {"@type": "Course", "name": "Git入門ドリル", "url": "https://shoujikireview.com/git-nyumon/", "description": "出力を当てて覚える、採点つきの Git 入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "log --graph --all (枝分かれ) ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "Git"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git log --format=%s feature", "acceptedAnswer": {"@type": "Answer", "text": "Fix login\nAdd login\nSay bye\nAdd app.py\nAdd README"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git log --format=%s --all --grep=Add", "acceptedAnswer": {"@type": "Answer", "text": "Add version\nAdd login\nAdd app.py\nAdd README"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git log --oneline -n 1 --decorate", "acceptedAnswer": {"@type": "Answer", "text": "94c70df (HEAD -> main) Add version"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git log --format=%s --all -n 1", "acceptedAnswer": {"@type": "Answer", "text": "Add version"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。\n$ git log --format=%s ___ --grep=login", "acceptedAnswer": {"@type": "Answer", "text": "--all"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "feature にだけあるコミットのメッセージを表示したい。目標の出力になるのは？", "acceptedAnswer": {"@type": "Answer", "text": "git log --format=%s -n 2 feature"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/git-nyumon/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/git-nyumon/lessons/"}, {"@type": "ListItem", "position": 3, "name": "log --graph --all (枝分かれ)", "item": "https://shoujikireview.com/git-nyumon/lessons/log-graph/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/git-nyumon/">Git入門ドリル</a>
+    <nav><a href="/git-nyumon/lessons/">単元一覧</a><a href="/git-nyumon/states/">始まりの状態</a><a href="/git-nyumon/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/git-nyumon/">トップ</a> › <a href="/git-nyumon/lessons/">単元一覧</a> › log --graph --all (枝分かれ)</nav>
+<article class="lesson">
+<p class="unit">変更を見る・記録する ・ 単元 8</p>
+<h1>git log --graph --all でブランチの枝分かれを見る — ほかのブランチのコミットも表示</h1>
+<p class="lead"><strong>結論: </strong><code>git log</code> は今いるブランチからたどれるコミットだけを表示します。ほかのブランチも含めて枝分かれを見るには <code>git log --oneline --graph --all</code> を使います。<strong></strong></p>
+<p class="problem">git log にほかのブランチのコミットが出ない理由と、--graph --all で枝分かれを図で見る方法、--grep でメッセージから探す方法を確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/git-nyumon/lessons/git-log/">git log (履歴を見る)</a></p>
+<p>--graph の図では、<code>*</code> が1つのコミット、<code>|</code> や <code>/</code> が親子のつながりです。左の列と右の列に分かれているところが、ブランチが枝分かれしているところです。</p><p><code>--decorate</code> をつけると、どのコミットをどのブランチ名・HEAD が指しているかが表示されます (端末に表示するときは、つけなくても表示される設定が普通です)。<code>git log feature</code> のようにブランチ名を書くと、そのブランチの履歴が出ます。</p>
+<h2>履歴の見方の早見表</h2>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>表示</th></tr></thead><tbody><tr><td><code>git log --oneline --graph --all</code></td><td>すべてのブランチを枝分かれの図で</td></tr><tr><td><code>git log --oneline feature</code></td><td>feature ブランチからたどれる履歴</td></tr><tr><td><code>git log --oneline --decorate</code></td><td>ブランチ名や HEAD も表示</td></tr><tr><td><code>git log --oneline --all --grep=login</code></td><td>メッセージに login を含むコミット</td></tr><tr><td><code>git log --oneline --author=user</code></td><td>作者で絞りこむ</td></tr></tbody></table></div>
+
+<h2>この単元の始まりの状態</h2><p class="hint">どの例とドリルも、<code>/home/user/project</code> にこの状態を作り直してから始めています (<a href="/git-nyumon/states/">始まりの状態の一覧</a>)。</p><p>feature に2つ、main にも1つ、別々のファイルのコミットがある (枝分かれ。今いるのは main)</p><details class="sample"><summary>この状態を作るコマンド (18行)</summary><pre class="file">git init -q
+printf &#x27;# My App\n&#x27; &gt; README.md
+git add README.md
+git commit -q -m &#x27;Add README&#x27;
+printf &#x27;print(&quot;hello&quot;)\n&#x27; &gt; app.py
+git add app.py
+git commit -q -m &#x27;Add app.py&#x27;
+printf &#x27;print(&quot;hello&quot;)\nprint(&quot;bye&quot;)\n&#x27; &gt; app.py
+git commit -q -a -m &#x27;Say bye&#x27;
+git switch -q -c feature
+printf &#x27;def login():\n    pass\n&#x27; &gt; login.py
+git add login.py
+git commit -q -m &#x27;Add login&#x27;
+printf &#x27;def login():\n    return True\n&#x27; &gt; login.py
+git commit -q -a -m &#x27;Fix login&#x27;
+git switch -q main
+printf &#x27;# My App\nVersion 1.0\n&#x27; &gt; README.md
+git commit -q -a -m &#x27;Add version&#x27;</pre></details><div class="termbox"><div class="fname">始まりの状態</div><pre class="term"><span class="cl"><span class="ps">$ </span>git log --oneline --graph --all</span><span class="ol">* 94c70df Add version
+| * eba3ae5 Fix login
+| * f44562d Add login
+|/
+* 0ee831e Say bye
+* 162a62e Add app.py
+* 00dbec1 Add README</span></pre></div>
+<h2>コマンドの例と出力</h2>
+<p class="ver">このページのコマンド (例・よくない例・直した例・ドリルの全選択肢) は、Git for Windows の git 2.56.1.windows.1 で、毎回新しく作った練習用のリポジトリ (/home/user/project) で実際に実行し、表示している出力と一致することを確かめています。名前・メールアドレス (user / user@example.com) と日時 (2025年4月1日 10:00 から git を実行するたびに1分ずつ進める) を固定しているので、コミットIDもページのとおりになります (自分の環境では、名前や日時が違うので別の ID になります)。 <code>$</code> の行が入力したコマンド、その下が出力です。</p>
+
+<section class="ex"><h3>例1: 今のブランチ (main) だけ</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git log --oneline</span><span class="ol">94c70df Add version
+0ee831e Say bye
+162a62e Add app.py
+00dbec1 Add README</span></pre></div></section><section class="ex"><h3>例2: すべてのブランチを図で</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git log --oneline --graph --all</span><span class="ol">* 94c70df Add version
+| * eba3ae5 Fix login
+| * f44562d Add login
+|/
+* 0ee831e Say bye
+* 162a62e Add app.py
+* 00dbec1 Add README</span></pre></div><p class="note">右の列 (feature) に2つ、左の列 (main) に1つ、別々にコミットがあります。どちらも 0ee831e から分かれています。</p></section><section class="ex"><h3>例3: ブランチ名も表示</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git log --oneline --graph --all --decorate</span><span class="ol">* 94c70df (HEAD -&gt; main) Add version
+| * eba3ae5 (feature) Fix login
+| * f44562d Add login
+|/
+* 0ee831e Say bye
+* 162a62e Add app.py
+* 00dbec1 Add README</span></pre></div></section><section class="ex"><h3>例4: メッセージで探す</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git log --oneline --all --grep=login</span><span class="ol">eba3ae5 Fix login
+f44562d Add login</span></pre></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>ほかのブランチのコミットが消えたと思う</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git log --format=%s -n 2</span><span class="ol">Add version
+Say bye</span></pre></div></div><p class="why"><strong>理由:</strong> git log は今いるブランチ (main) の履歴だけを表示します。feature のコミット (Add login・Fix login) は消えていません。--all をつけるか、ブランチ名を指定します。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git log --format=%s -n 2 feature</span><span class="ol">Fix login
+Add login</span></pre></div></div></section>
+
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。どの問題も、上の「始まりの状態」から実行します。<code>-q</code> や <code>&gt;/dev/null</code> (出力を捨てる)・<code>2&gt;/dev/null</code> (エラー出力を捨てる) は、答えを短くするためにつけています。間違えた問題は <a href="/git-nyumon/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "log-graph", "title": "log --graph --all (枝分かれ)", "drills": [{"id": "log-graph-1", "explain": "feature からたどれるのは、feature の2つと、分かれる前の3つです。main の Add version は入りません。", "type": "choice", "choices": ["Fix login\nAdd login\nSay bye\nAdd app.py\nAdd README", "Add version\nSay bye\nAdd app.py\nAdd README", "Fix login\nAdd login", "Fix login\nAdd login\nAdd version\nSay bye\nAdd app.py\nAdd README"], "answer": "Fix login\nAdd login\nSay bye\nAdd app.py\nAdd README", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git log --format=%s feature"}, {"id": "log-graph-2", "explain": "--all ですべてのブランチから、メッセージに Add を含むコミットを探します。", "type": "choice", "choices": ["Add version\nAdd login\nAdd app.py\nAdd README", "Add login\nAdd README", "Add version\nAdd app.py\nAdd README", "Add login"], "answer": "Add version\nAdd login\nAdd app.py\nAdd README", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git log --format=%s --all --grep=Add"}, {"id": "log-graph-3", "explain": "--decorate で、HEAD が main を指していること (HEAD -> main) が表示されます。", "type": "choice", "choices": ["94c70df (HEAD -> main) Add version", "94c70df Add version", "94c70df (main) Add version", "eba3ae5 (feature) Fix login"], "answer": "94c70df (HEAD -> main) Add version", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git log --oneline -n 1 --decorate"}, {"id": "log-graph-4", "explain": "--all ではすべてのブランチのコミットを日時の新しい順に並べます。いちばん新しいのは main の Add version です。", "type": "choice", "choices": ["Add version", "Fix login", "Fix login\nAdd version", "Add README"], "answer": "Add version", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git log --format=%s --all -n 1"}, {"id": "log-graph-5", "explain": "login のコミットは feature にしかないので、--all が必要です。ほかは main だけを探すので何も出ません。", "type": "choice", "choices": ["--all", "--graph", "--reverse", "--stat"], "answer": "--all", "q": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。", "cmd": "$ git log --format=%s ___ --grep=login", "expect": "Fix login\nAdd login"}, {"id": "log-graph-6", "explain": "ブランチ名 feature を書くと feature の履歴になります。新しい2つが feature だけのコミットです。", "type": "choice", "choices": ["git log --format=%s -n 2 feature", "git log --format=%s -n 2", "git log --format=%s -n 2 --all --reverse", "git log --format=%s -n 2 --grep=Fix"], "answer": "git log --format=%s -n 2 feature", "q": "feature にだけあるコミットのメッセージを表示したい。目標の出力になるのは？", "expect": "Fix login\nAdd login", "code_choices": true}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=Git%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGit の入門書を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/git-nyumon/lessons/git-log/">git log の見方 — --oneline・-n・--stat・ファイルごとの履歴</a></li><li><a href="/git-nyumon/lessons/compare-commits/">main..feature と main...feature の違い — ブランチ同士を log と diff で比べる</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/linux-command/">Linuxコマンド入門ドリル</a> — cd・ls・cat など、Git と一緒に使う端末のコマンドを出力を当てるドリルで。</li><li><a href="/python-basic/">Python 入門ドリル</a> — Python の基本文法を、出力を当てるドリルで。</li><li><a href="/seiki-hyogen/">正規表現ドリル</a> — .gitignore や grep で使うパターンの読み方を、マッチを当てるドリルで。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — バージョン管理などの IT 用語も出る ITパスポート向けのドリル。</li></ul>
+<nav class="pager"><a class="prev" href="/git-nyumon/lessons/git-log/">← git log (履歴を見る)</a><a class="next" href="/git-nyumon/lessons/git-diff/">git diff (変更の中身) →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/git-nyumon/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/git-nyumon/assets/app.js" defer></script>
+</body>
+</html>

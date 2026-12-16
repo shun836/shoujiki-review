@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>detached HEAD とは — 過去のコミットに移動したときの状態と、作業を残す方法 | Git入門ドリル</title>
+<meta name="description" content="detached HEAD (HEAD がブランチではなくコミットを直接指す状態) の意味。git switch --detach や git checkout コミットID でなる、git status の HEAD detached at、戻るときは git switch main、作ったコミットを残すなら git switch -c。採点つきドリル付き。">
+<link rel="canonical" href="https://shoujikireview.com/git-nyumon/lessons/detached-head/">
+<meta property="og:title" content="detached HEAD とは — 過去のコミットに移動したときの状態と、作業を残す方法 | Git入門ドリル">
+<meta property="og:description" content="detached HEAD (HEAD がブランチではなくコミットを直接指す状態) の意味。git switch --detach や git checkout コミットID でなる、git status の HEAD detached at、戻るときは git switch main、作ったコミットを残すなら git switch -c。採点つきドリル付き。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/git-nyumon/lessons/detached-head/">
+<link rel="stylesheet" href="/git-nyumon/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "detached HEAD とは — 過去のコミットに移動したときの状態と、作業を残す方法", "description": "detached HEAD (HEAD がブランチではなくコミットを直接指す状態) の意味。git switch --detach や git checkout コミットID でなる、git status の HEAD detached at、戻るときは git switch main、作ったコミットを残すなら git switch -c。採点つきドリル付き。", "url": "https://shoujikireview.com/git-nyumon/lessons/detached-head/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "detached HEAD", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Git"}, "isPartOf": {"@type": "Course", "name": "Git入門ドリル", "url": "https://shoujikireview.com/git-nyumon/", "description": "出力を当てて覚える、採点つきの Git 入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "detached HEAD ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "Git"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git switch -q --detach HEAD~2\n$ git branch --show-current", "acceptedAnswer": {"@type": "Answer", "text": "(何も表示されない)"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git switch -q --detach HEAD~1\n$ cat .git/HEAD", "acceptedAnswer": {"@type": "Answer", "text": "162a62eef3001ff70261d1d6ea79b066e4288954"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git switch -q --detach HEAD~1\n$ git log --format=%s -n 1 main", "acceptedAnswer": {"@type": "Answer", "text": "Say bye"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git switch -q --detach HEAD~1\n$ git status", "acceptedAnswer": {"@type": "Answer", "text": "HEAD detached at 162a62e\nnothing to commit, working tree clean"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。\n$ git switch -q ___ 162a62e\n$ git status", "acceptedAnswer": {"@type": "Answer", "text": "--detach"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "detached HEAD で作ったコミット Experiment を、ブランチ exp として残したい。目標の出力になるのは？", "acceptedAnswer": {"@type": "Answer", "text": "git switch -q --detach HEAD~1\ngit commit -q --allow-empty -m 'Experiment'\ngit switch -q -c exp\ngit log --format=%s -n 1 exp"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/git-nyumon/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/git-nyumon/lessons/"}, {"@type": "ListItem", "position": 3, "name": "detached HEAD", "item": "https://shoujikireview.com/git-nyumon/lessons/detached-head/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/git-nyumon/">Git入門ドリル</a>
+    <nav><a href="/git-nyumon/lessons/">単元一覧</a><a href="/git-nyumon/states/">始まりの状態</a><a href="/git-nyumon/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/git-nyumon/">トップ</a> › <a href="/git-nyumon/lessons/">単元一覧</a> › detached HEAD</nav>
+<article class="lesson">
+<p class="unit">履歴とコミットの指し方 ・ 単元 35</p>
+<h1>detached HEAD とは — 過去のコミットに移動したときの状態と、作業を残す方法</h1>
+<p class="lead"><strong>結論: detached HEAD は、HEAD がブランチではなく、コミットを直接指している状態です。過去のコミットの内容を見るだけなら問題ありません。戻るときは </strong><code>git switch main</code> です。<strong></strong></p>
+<p class="problem">git checkout コミットID や git switch --detach で過去のコミットに移動したときの「detached HEAD」の意味と、その状態でコミットしたものを失わない方法を確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/git-nyumon/lessons/head-ref/">HEAD と ref</a>、<a href="/git-nyumon/lessons/git-switch/">git switch (切りかえ)</a></p>
+<p>この状態でもコミットはできますが、そのコミットを指すブランチがないので、ほかのブランチに移ると見えなくなります (しばらくは <a href="/git-nyumon/lessons/git-reflog/">reflog</a> に残ります)。残したいときは、移る前に <code>git switch -c 新しいブランチ名</code> でブランチを作ります。</p><p><code>git checkout コミットID</code> でも detached HEAD になり、そのときは長い説明 (advice) が表示されます。rebase の途中も、一時的に detached HEAD になります。</p>
+<h2>detached HEAD の早見表</h2>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>すること</th></tr></thead><tbody><tr><td><code>git switch --detach 162a62e</code></td><td>そのコミットに移動 (detached HEAD)</td></tr><tr><td><code>git checkout 162a62e</code></td><td>同じ (説明のメッセージつき)</td></tr><tr><td><code>git status</code></td><td>HEAD detached at 162a62e と表示</td></tr><tr><td><code>git switch main</code></td><td>ブランチに戻る</td></tr><tr><td><code>git switch -c keep</code></td><td>今の場所にブランチを作って、作業を残す</td></tr></tbody></table></div>
+
+<h2>この単元の始まりの状態</h2><p class="hint">どの例とドリルも、<code>/home/user/project</code> にこの状態を作り直してから始めています (<a href="/git-nyumon/states/">始まりの状態の一覧</a>)。</p><p>コミットが3つあるリポジトリ (ブランチは main、変更なし)</p><details class="sample"><summary>この状態を作るコマンド (9行)</summary><pre class="file">git init -q
+printf &#x27;# My App\n&#x27; &gt; README.md
+git add README.md
+git commit -q -m &#x27;Add README&#x27;
+printf &#x27;print(&quot;hello&quot;)\n&#x27; &gt; app.py
+git add app.py
+git commit -q -m &#x27;Add app.py&#x27;
+printf &#x27;print(&quot;hello&quot;)\nprint(&quot;bye&quot;)\n&#x27; &gt; app.py
+git commit -q -a -m &#x27;Say bye&#x27;</pre></details><div class="termbox"><div class="fname">始まりの状態</div><pre class="term"><span class="cl"><span class="ps">$ </span>git log --oneline --graph --all</span><span class="ol">* 0ee831e Say bye
+* 162a62e Add app.py
+* 00dbec1 Add README</span></pre></div>
+<h2>コマンドの例と出力</h2>
+<p class="ver">このページのコマンド (例・よくない例・直した例・ドリルの全選択肢) は、Git for Windows の git 2.56.1.windows.1 で、毎回新しく作った練習用のリポジトリ (/home/user/project) で実際に実行し、表示している出力と一致することを確かめています。名前・メールアドレス (user / user@example.com) と日時 (2025年4月1日 10:00 から git を実行するたびに1分ずつ進める) を固定しているので、コミットIDもページのとおりになります (自分の環境では、名前や日時が違うので別の ID になります)。 <code>$</code> の行が入力したコマンド、その下が出力です。</p>
+
+<section class="ex"><h3>例1: 過去のコミットに移動して戻る</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git switch --detach HEAD~1</span><span class="ol">HEAD is now at 162a62e Add app.py</span><span class="cl"><span class="ps">$ </span>git status</span><span class="ol">HEAD detached at 162a62e
+nothing to commit, working tree clean</span><span class="cl"><span class="ps">$ </span>git branch</span><span class="ol">* (HEAD detached at 162a62e)
+  main</span><span class="cl"><span class="ps">$ </span>git switch main</span><span class="ol">Previous HEAD position was 162a62e Add app.py
+Switched to branch &#x27;main&#x27;</span></pre></div></section><section class="ex"><h3>例2: checkout で移動したとき</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git checkout 00dbec1</span><span class="ol">Note: switching to &#x27;00dbec1&#x27;.
+
+You are in &#x27;detached HEAD&#x27; state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c &lt;new-branch-name&gt;
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 00dbec1 Add README</span></pre></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>detached HEAD でコミットして、そのまま移動する</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git switch -q --detach HEAD~1</span><span class="cl"><span class="ps">$ </span>git commit -q --allow-empty -m &#x27;Experiment&#x27;</span><span class="cl"><span class="ps">$ </span>git switch -q main</span><span class="cl"><span class="ps">$ </span>git log --format=%s --all</span><span class="ol">Say bye
+Add app.py
+Add README</span></pre></div></div><p class="why"><strong>理由:</strong> Experiment のコミットを指すブランチがないので、main に戻ると log (--all でも) に出なくなります。移る前に git switch -c でブランチを作っておきます。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git switch -q --detach HEAD~1</span><span class="cl"><span class="ps">$ </span>git commit -q --allow-empty -m &#x27;Experiment&#x27;</span><span class="cl"><span class="ps">$ </span>git switch -q -c experiment</span><span class="cl"><span class="ps">$ </span>git switch -q main</span><span class="cl"><span class="ps">$ </span>git log --format=%s --all</span><span class="ol">Experiment
+Say bye
+Add app.py
+Add README</span></pre></div></div></section>
+
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。どの問題も、上の「始まりの状態」から実行します。<code>-q</code> や <code>&gt;/dev/null</code> (出力を捨てる)・<code>2&gt;/dev/null</code> (エラー出力を捨てる) は、答えを短くするためにつけています。間違えた問題は <a href="/git-nyumon/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "detached-head", "title": "detached HEAD", "drills": [{"id": "detached-head-1", "explain": "どのブランチにもいないので、--show-current は何も表示しません。", "type": "choice", "choices": ["(何も表示されない)", "main", "HEAD", "(HEAD detached at 00dbec1)"], "answer": "(何も表示されない)", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git switch -q --detach HEAD~2\n$ git branch --show-current"}, {"id": "detached-head-2", "explain": "detached HEAD では、.git/HEAD にコミットIDがそのまま書かれます。", "type": "choice", "choices": ["162a62eef3001ff70261d1d6ea79b066e4288954", "ref: refs/heads/main", "ref: 162a62e", "HEAD~1"], "answer": "162a62eef3001ff70261d1d6ea79b066e4288954", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git switch -q --detach HEAD~1\n$ cat .git/HEAD"}, {"id": "detached-head-3", "explain": "移動したのは HEAD だけで、main は Say bye を指したままです。", "type": "choice", "choices": ["Say bye", "Add app.py", "(何も表示されない)", "HEAD detached"], "answer": "Say bye", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git switch -q --detach HEAD~1\n$ git log --format=%s -n 1 main"}, {"id": "detached-head-4", "explain": "status の1行目に、どのコミットで切り離されているかが出ます。", "type": "choice", "choices": ["HEAD detached at 162a62e\nnothing to commit, working tree clean", "On branch main\nnothing to commit, working tree clean", "HEAD detached at 0ee831e\nnothing to commit, working tree clean", "detached HEAD"], "answer": "HEAD detached at 162a62e\nnothing to commit, working tree clean", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git switch -q --detach HEAD~1\n$ git status"}, {"id": "detached-head-5", "explain": "コミットIDに移動するには --detach が必要です (switch は既定ではブランチにしか移動しません)。", "type": "choice", "choices": ["--detach", "-c", "-", "--force"], "answer": "--detach", "q": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。", "cmd": "$ git switch -q ___ 162a62e\n$ git status", "expect": "HEAD detached at 162a62e\nnothing to commit, working tree clean"}, {"id": "detached-head-6", "explain": "コミットしたあと、その場所で switch -c します。先にブランチを作っても、detached HEAD のコミットではブランチは進みません。", "type": "choice", "choices": ["git switch -q --detach HEAD~1\ngit commit -q --allow-empty -m 'Experiment'\ngit switch -q -c exp\ngit log --format=%s -n 1 exp", "git switch -q --detach HEAD~1\ngit commit -q --allow-empty -m 'Experiment'\ngit switch -q main\ngit branch exp\ngit log --format=%s -n 1 exp", "git switch -q --detach HEAD~1\ngit branch exp\ngit commit -q --allow-empty -m 'Experiment'\ngit log --format=%s -n 1 exp", "git switch -q -c exp\ngit switch -q --detach HEAD~1\ngit commit -q --allow-empty -m 'Experiment'\ngit log --format=%s -n 1 exp"], "answer": "git switch -q --detach HEAD~1\ngit commit -q --allow-empty -m 'Experiment'\ngit switch -q -c exp\ngit log --format=%s -n 1 exp", "q": "detached HEAD で作ったコミット Experiment を、ブランチ exp として残したい。目標の出力になるのは？", "expect": "Experiment", "code_choices": true}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=Git%20%E4%BB%95%E7%B5%84%E3%81%BF%20%E5%86%85%E9%83%A8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGit の仕組みを解説した本を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/git-nyumon/lessons/head-ref/">HEAD とブランチ (ref) の正体 — .git/HEAD と refs/heads/main の中身を見る</a></li><li><a href="/git-nyumon/lessons/git-switch/">git switch でブランチを切りかえる — switch -c で作って移動、変更が残っているときのエラー</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/linux-command/">Linuxコマンド入門ドリル</a> — cd・ls・cat など、Git と一緒に使う端末のコマンドを出力を当てるドリルで。</li><li><a href="/python-basic/">Python 入門ドリル</a> — Python の基本文法を、出力を当てるドリルで。</li><li><a href="/seiki-hyogen/">正規表現ドリル</a> — .gitignore や grep で使うパターンの読み方を、マッチを当てるドリルで。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — バージョン管理などの IT 用語も出る ITパスポート向けのドリル。</li></ul>
+<nav class="pager"><a class="prev" href="/git-nyumon/lessons/compare-commits/">← 2つのブランチを比べる</a><a class="next" href="/git-nyumon/lessons/git-remote/">git remote (リモートの登録) →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/git-nyumon/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/git-nyumon/assets/app.js" defer></script>
+</body>
+</html>

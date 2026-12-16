@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HEAD~1・HEAD^・HEAD^2 の違い — 「何個前」と「何番目の親」 | Git入門ドリル</title>
+<meta name="description" content="Git のコミットの相対指定。HEAD~1 (= HEAD^) は1つ前、HEAD~2 は2つ前 (1番目の親をたどる)、HEAD^2 はマージコミットの2番目の親 (取りこんだ側)。main~1 のようにブランチ名にも使える。採点つきドリル付き。">
+<link rel="canonical" href="https://shoujikireview.com/git-nyumon/lessons/relative-ref/">
+<meta property="og:title" content="HEAD~1・HEAD^・HEAD^2 の違い — 「何個前」と「何番目の親」 | Git入門ドリル">
+<meta property="og:description" content="Git のコミットの相対指定。HEAD~1 (= HEAD^) は1つ前、HEAD~2 は2つ前 (1番目の親をたどる)、HEAD^2 はマージコミットの2番目の親 (取りこんだ側)。main~1 のようにブランチ名にも使える。採点つきドリル付き。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/git-nyumon/lessons/relative-ref/">
+<link rel="stylesheet" href="/git-nyumon/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "HEAD~1・HEAD^・HEAD^2 の違い — 「何個前」と「何番目の親」", "description": "Git のコミットの相対指定。HEAD~1 (= HEAD^) は1つ前、HEAD~2 は2つ前 (1番目の親をたどる)、HEAD^2 はマージコミットの2番目の親 (取りこんだ側)。main~1 のようにブランチ名にも使える。採点つきドリル付き。", "url": "https://shoujikireview.com/git-nyumon/lessons/relative-ref/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "HEAD~ と ^ (相対指定)", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Git"}, "isPartOf": {"@type": "Course", "name": "Git入門ドリル", "url": "https://shoujikireview.com/git-nyumon/", "description": "出力を当てて覚える、採点つきの Git 入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "HEAD~ と ^ (相対指定) ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "Git"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git log --format=%s -n 1 HEAD^", "acceptedAnswer": {"@type": "Answer", "text": "Add version"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git log --format=%s -n 1 HEAD~3", "acceptedAnswer": {"@type": "Answer", "text": "Add app.py"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git log --format=%s -n 1 feature~1", "acceptedAnswer": {"@type": "Answer", "text": "Add login"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git log --format=%s -n 1 HEAD^^", "acceptedAnswer": {"@type": "Answer", "text": "Say bye"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。\n$ git log --format=%s -n 1 HEAD___", "acceptedAnswer": {"@type": "Answer", "text": "^2"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "マージで取りこんだ feature 側の、最初のコミット (Add login) を指したい。目標の出力になるのは？", "acceptedAnswer": {"@type": "Answer", "text": "git log --format=%s -n 1 HEAD^2~1"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/git-nyumon/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/git-nyumon/lessons/"}, {"@type": "ListItem", "position": 3, "name": "HEAD~ と ^ (相対指定)", "item": "https://shoujikireview.com/git-nyumon/lessons/relative-ref/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/git-nyumon/">Git入門ドリル</a>
+    <nav><a href="/git-nyumon/lessons/">単元一覧</a><a href="/git-nyumon/states/">始まりの状態</a><a href="/git-nyumon/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/git-nyumon/">トップ</a> › <a href="/git-nyumon/lessons/">単元一覧</a> › HEAD~ と ^ (相対指定)</nav>
+<article class="lesson">
+<p class="unit">履歴とコミットの指し方 ・ 単元 33</p>
+<h1>HEAD~1・HEAD^・HEAD^2 の違い — 「何個前」と「何番目の親」</h1>
+<p class="lead"><strong>結論: </strong><code>~数字</code> は「1番目の親を数字の回数だけさかのぼる」、<code>^数字</code> は「何番目の親か」です。<code>HEAD~1</code> と <code>HEAD^</code> は同じ (1つ前)、<code>HEAD~2</code> は2つ前ですが、<code>HEAD^2</code> は「マージコミットの2番目の親」で、意味が違います。<strong></strong></p>
+<p class="problem">HEAD~1・HEAD~2・HEAD^・HEAD^2 がそれぞれどのコミットを指すのかを、マージコミットのある履歴で確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/git-nyumon/lessons/merge-3way/">merge (3-way・マージコミット)</a>、<a href="/git-nyumon/lessons/head-ref/">HEAD と ref</a></p>
+<p>マージコミットの1番目の親はマージしたときにいたブランチ (main) 側、2番目の親は取りこんだブランチ (feature) 側です。この単元の状態では、HEAD はマージコミットです。</p><p>HEAD だけでなく <code>main~1</code>・<code>feature^</code>・<code>v1.0~2</code>・コミットIDのあとにもつけられます。組み合わせて <code>HEAD^2~1</code> (2番目の親の、さらに1つ前) とも書けます。</p>
+<h2>この単元の履歴での指し方</h2>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>意味</th><th>指すコミット</th></tr></thead><tbody><tr><td><code>HEAD</code></td><td>今</td><td>Merge branch &#x27;feature&#x27;</td></tr><tr><td><code>HEAD~1</code> / <code>HEAD^</code> / <code>HEAD^1</code></td><td>1番目の親</td><td>Add version (main 側)</td></tr><tr><td><code>HEAD^2</code></td><td>2番目の親</td><td>Fix login (feature 側)</td></tr><tr><td><code>HEAD~2</code> / <code>HEAD^^</code></td><td>1番目の親を2回</td><td>Say bye</td></tr><tr><td><code>HEAD^2~1</code></td><td>2番目の親の1つ前</td><td>Add login</td></tr></tbody></table></div>
+
+<h2>この単元の始まりの状態</h2><p class="hint">どの例とドリルも、<code>/home/user/project</code> にこの状態を作り直してから始めています (<a href="/git-nyumon/states/">始まりの状態の一覧</a>)。</p><p>feature に2つ、main にも1つ、別々のファイルのコミットがある (枝分かれ。今いるのは main)。さらに、この単元では次の行も実行しています: <code>git merge -q --no-edit feature</code></p><details class="sample"><summary>この状態を作るコマンド (19行)</summary><pre class="file">git init -q
+printf &#x27;# My App\n&#x27; &gt; README.md
+git add README.md
+git commit -q -m &#x27;Add README&#x27;
+printf &#x27;print(&quot;hello&quot;)\n&#x27; &gt; app.py
+git add app.py
+git commit -q -m &#x27;Add app.py&#x27;
+printf &#x27;print(&quot;hello&quot;)\nprint(&quot;bye&quot;)\n&#x27; &gt; app.py
+git commit -q -a -m &#x27;Say bye&#x27;
+git switch -q -c feature
+printf &#x27;def login():\n    pass\n&#x27; &gt; login.py
+git add login.py
+git commit -q -m &#x27;Add login&#x27;
+printf &#x27;def login():\n    return True\n&#x27; &gt; login.py
+git commit -q -a -m &#x27;Fix login&#x27;
+git switch -q main
+printf &#x27;# My App\nVersion 1.0\n&#x27; &gt; README.md
+git commit -q -a -m &#x27;Add version&#x27;
+git merge -q --no-edit feature</pre></details><div class="termbox"><div class="fname">始まりの状態</div><pre class="term"><span class="cl"><span class="ps">$ </span>git log --oneline --graph --all</span><span class="ol">*   c011b65 Merge branch &#x27;feature&#x27;
+|\
+| * eba3ae5 Fix login
+| * f44562d Add login
+* | 94c70df Add version
+|/
+* 0ee831e Say bye
+* 162a62e Add app.py
+* 00dbec1 Add README</span></pre></div>
+<h2>コマンドの例と出力</h2>
+<p class="ver">このページのコマンド (例・よくない例・直した例・ドリルの全選択肢) は、Git for Windows の git 2.56.1.windows.1 で、毎回新しく作った練習用のリポジトリ (/home/user/project) で実際に実行し、表示している出力と一致することを確かめています。名前・メールアドレス (user / user@example.com) と日時 (2025年4月1日 10:00 から git を実行するたびに1分ずつ進める) を固定しているので、コミットIDもページのとおりになります (自分の環境では、名前や日時が違うので別の ID になります)。 <code>$</code> の行が入力したコマンド、その下が出力です。</p>
+
+<section class="ex"><h3>例1: 履歴の形</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git log --oneline --graph</span><span class="ol">*   c011b65 Merge branch &#x27;feature&#x27;
+|\
+| * eba3ae5 Fix login
+| * f44562d Add login
+* | 94c70df Add version
+|/
+* 0ee831e Say bye
+* 162a62e Add app.py
+* 00dbec1 Add README</span></pre></div></section><section class="ex"><h3>例2: ~ と ^ で指す</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git log --format=%s -n 1 HEAD~1</span><span class="ol">Add version</span><span class="cl"><span class="ps">$ </span>git log --format=%s -n 1 HEAD^2</span><span class="ol">Fix login</span><span class="cl"><span class="ps">$ </span>git log --format=%s -n 1 HEAD~2</span><span class="ol">Say bye</span><span class="cl"><span class="ps">$ </span>git log --format=%s -n 1 HEAD^2~1</span><span class="ol">Add login</span></pre></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>HEAD^2 を「2つ前」だと思う</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git log --format=%s -n 1 HEAD^2</span><span class="ol">Fix login</span></pre></div></div><p class="why"><strong>理由:</strong> ^2 は「2番目の親」なので、マージで取りこんだ feature 側の Fix login になります。2つ前 (1番目の親を2回) は ~2 です。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git log --format=%s -n 1 HEAD~2</span><span class="ol">Say bye</span></pre></div></div></section>
+
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。どの問題も、上の「始まりの状態」から実行します。<code>-q</code> や <code>&gt;/dev/null</code> (出力を捨てる)・<code>2&gt;/dev/null</code> (エラー出力を捨てる) は、答えを短くするためにつけています。間違えた問題は <a href="/git-nyumon/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "relative-ref", "title": "HEAD~ と ^ (相対指定)", "drills": [{"id": "relative-ref-1", "explain": "HEAD^ は HEAD~1 と同じ、1番目の親 (main 側) です。", "type": "choice", "choices": ["Add version", "Fix login", "Say bye", "Merge branch 'feature'"], "answer": "Add version", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git log --format=%s -n 1 HEAD^"}, {"id": "relative-ref-2", "explain": "1番目の親を3回たどると、Add version → Say bye → Add app.py です。", "type": "choice", "choices": ["Add app.py", "Say bye", "Add login", "Add README"], "answer": "Add app.py", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git log --format=%s -n 1 HEAD~3"}, {"id": "relative-ref-3", "explain": "ブランチ名にも使えます。feature の1つ前は Add login です。", "type": "choice", "choices": ["Add login", "Fix login", "Add version", "Say bye"], "answer": "Add login", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git log --format=%s -n 1 feature~1"}, {"id": "relative-ref-4", "explain": "^^ は ^ を2回なので、HEAD~2 と同じ Say bye です。", "type": "choice", "choices": ["Say bye", "Add version", "Fix login", "Add login"], "answer": "Say bye", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git log --format=%s -n 1 HEAD^^"}, {"id": "relative-ref-5", "explain": "目標は feature 側の Fix login です。2番目の親は ^2 です。", "type": "choice", "choices": ["^2", "~2", "^1", "~1"], "answer": "^2", "q": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。", "cmd": "$ git log --format=%s -n 1 HEAD___", "expect": "Fix login"}, {"id": "relative-ref-6", "explain": "2番目の親 (Fix login) の、さらに1つ前です。", "type": "choice", "choices": ["git log --format=%s -n 1 HEAD^2~1", "git log --format=%s -n 1 HEAD~2", "git log --format=%s -n 1 HEAD^2", "git log --format=%s -n 1 HEAD~1^2"], "answer": "git log --format=%s -n 1 HEAD^2~1", "q": "マージで取りこんだ feature 側の、最初のコミット (Add login) を指したい。目標の出力になるのは？", "expect": "Add login", "code_choices": true}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=Git%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGit の入門書を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/git-nyumon/lessons/merge-3way/">3-way マージとマージコミット — 両方のブランチが進んでいるときの git merge</a></li><li><a href="/git-nyumon/lessons/head-ref/">HEAD とブランチ (ref) の正体 — .git/HEAD と refs/heads/main の中身を見る</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/linux-command/">Linuxコマンド入門ドリル</a> — cd・ls・cat など、Git と一緒に使う端末のコマンドを出力を当てるドリルで。</li><li><a href="/python-basic/">Python 入門ドリル</a> — Python の基本文法を、出力を当てるドリルで。</li><li><a href="/seiki-hyogen/">正規表現ドリル</a> — .gitignore や grep で使うパターンの読み方を、マッチを当てるドリルで。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — バージョン管理などの IT 用語も出る ITパスポート向けのドリル。</li></ul>
+<nav class="pager"><a class="prev" href="/git-nyumon/lessons/short-id/">← コミットIDの短縮</a><a class="next" href="/git-nyumon/lessons/compare-commits/">2つのブランチを比べる →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/git-nyumon/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/git-nyumon/assets/app.js" defer></script>
+</body>
+</html>

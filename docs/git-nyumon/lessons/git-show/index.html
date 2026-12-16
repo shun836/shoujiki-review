@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>git show でコミットの中身を見る — 変更内容と、昔のファイルの中身 (HEAD:ファイル名) | Git入門ドリル</title>
+<meta name="description" content="git show の使い方。何も書かないと最新のコミットの情報と変更、コミットIDやタグを指定、--stat・--name-only で変わったファイルだけ、git show HEAD~1:app.py で1つ前のコミットのファイルの中身を表示。採点つきドリル付き。">
+<link rel="canonical" href="https://shoujikireview.com/git-nyumon/lessons/git-show/">
+<meta property="og:title" content="git show でコミットの中身を見る — 変更内容と、昔のファイルの中身 (HEAD:ファイル名) | Git入門ドリル">
+<meta property="og:description" content="git show の使い方。何も書かないと最新のコミットの情報と変更、コミットIDやタグを指定、--stat・--name-only で変わったファイルだけ、git show HEAD~1:app.py で1つ前のコミットのファイルの中身を表示。採点つきドリル付き。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/git-nyumon/lessons/git-show/">
+<link rel="stylesheet" href="/git-nyumon/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "git show でコミットの中身を見る — 変更内容と、昔のファイルの中身 (HEAD:ファイル名)", "description": "git show の使い方。何も書かないと最新のコミットの情報と変更、コミットIDやタグを指定、--stat・--name-only で変わったファイルだけ、git show HEAD~1:app.py で1つ前のコミットのファイルの中身を表示。採点つきドリル付き。", "url": "https://shoujikireview.com/git-nyumon/lessons/git-show/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "git show (コミットの中身)", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Git"}, "isPartOf": {"@type": "Course", "name": "Git入門ドリル", "url": "https://shoujikireview.com/git-nyumon/", "description": "出力を当てて覚える、採点つきの Git 入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "git show (コミットの中身) ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "Git"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git show HEAD:app.py", "acceptedAnswer": {"@type": "Answer", "text": "print(\"hello\")\nprint(\"bye\")"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git show HEAD~2:README.md", "acceptedAnswer": {"@type": "Answer", "text": "# My App"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git show HEAD~2:app.py", "acceptedAnswer": {"@type": "Answer", "text": "fatal: path 'app.py' exists on disk, but not in 'HEAD~2'"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "始まりの状態からこのコマンドを実行したときの出力はどれ？\n$ git show --name-only --format=%s HEAD~2", "acceptedAnswer": {"@type": "Answer", "text": "Add README\n\nREADME.md"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。\n$ git show ___ --format=%s HEAD", "acceptedAnswer": {"@type": "Answer", "text": "--stat"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "「Add app.py」のコミットの時点の app.py の中身を表示したい。目標の出力になるのは？", "acceptedAnswer": {"@type": "Answer", "text": "git show 162a62e:app.py"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/git-nyumon/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/git-nyumon/lessons/"}, {"@type": "ListItem", "position": 3, "name": "git show (コミットの中身)", "item": "https://shoujikireview.com/git-nyumon/lessons/git-show/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/git-nyumon/">Git入門ドリル</a>
+    <nav><a href="/git-nyumon/lessons/">単元一覧</a><a href="/git-nyumon/states/">始まりの状態</a><a href="/git-nyumon/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/git-nyumon/">トップ</a> › <a href="/git-nyumon/lessons/">単元一覧</a> › git show (コミットの中身)</nav>
+<article class="lesson">
+<p class="unit">変更を見る・記録する ・ 単元 10</p>
+<h1>git show でコミットの中身を見る — 変更内容と、昔のファイルの中身 (HEAD:ファイル名)</h1>
+<p class="lead"><strong>結論: </strong><code>git show</code> は1つのコミットの情報 (ID・作者・日時・メッセージ) と変更の中身を表示します。何も書かなければ最新のコミット (HEAD) です。<strong></strong></p>
+<p class="problem">git show でコミット1つの情報と変更 (diff) を見る方法と、HEAD~1:app.py の形で昔のファイルの中身を表示する方法を確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/git-nyumon/lessons/git-log/">git log (履歴を見る)</a></p>
+<p><code>git show コミット:ファイル名</code> の形で書くと、そのコミットの時点のファイルの中身を表示します。<code>HEAD~1</code> は「1つ前のコミット」です (<a href="/git-nyumon/lessons/relative-ref/">HEAD~ と ^ の単元</a>)。</p><p>変更の中身は要らず、変わったファイルだけ見たいときは <code>--stat</code> か <code>--name-only</code> をつけます。</p>
+<h2>git show の早見表</h2>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>表示</th></tr></thead><tbody><tr><td><code>git show</code></td><td>最新のコミットの情報と変更</td></tr><tr><td><code>git show 162a62e</code></td><td>IDで指定したコミット</td></tr><tr><td><code>git show --stat</code></td><td>変更の中身の代わりに、ファイルごとの増減</td></tr><tr><td><code>git show --name-only --format=%s</code></td><td>メッセージと、変わったファイル名だけ</td></tr><tr><td><code>git show HEAD~1:app.py</code></td><td>1つ前のコミットの時点の app.py の中身</td></tr></tbody></table></div>
+
+<h2>この単元の始まりの状態</h2><p class="hint">どの例とドリルも、<code>/home/user/project</code> にこの状態を作り直してから始めています (<a href="/git-nyumon/states/">始まりの状態の一覧</a>)。</p><p>コミットが3つあるリポジトリ (ブランチは main、変更なし)</p><details class="sample"><summary>この状態を作るコマンド (9行)</summary><pre class="file">git init -q
+printf &#x27;# My App\n&#x27; &gt; README.md
+git add README.md
+git commit -q -m &#x27;Add README&#x27;
+printf &#x27;print(&quot;hello&quot;)\n&#x27; &gt; app.py
+git add app.py
+git commit -q -m &#x27;Add app.py&#x27;
+printf &#x27;print(&quot;hello&quot;)\nprint(&quot;bye&quot;)\n&#x27; &gt; app.py
+git commit -q -a -m &#x27;Say bye&#x27;</pre></details><div class="termbox"><div class="fname">始まりの状態</div><pre class="term"><span class="cl"><span class="ps">$ </span>git log --oneline --graph --all</span><span class="ol">* 0ee831e Say bye
+* 162a62e Add app.py
+* 00dbec1 Add README</span></pre></div>
+<h2>コマンドの例と出力</h2>
+<p class="ver">このページのコマンド (例・よくない例・直した例・ドリルの全選択肢) は、Git for Windows の git 2.56.1.windows.1 で、毎回新しく作った練習用のリポジトリ (/home/user/project) で実際に実行し、表示している出力と一致することを確かめています。名前・メールアドレス (user / user@example.com) と日時 (2025年4月1日 10:00 から git を実行するたびに1分ずつ進める) を固定しているので、コミットIDもページのとおりになります (自分の環境では、名前や日時が違うので別の ID になります)。 <code>$</code> の行が入力したコマンド、その下が出力です。</p>
+
+<section class="ex"><h3>例1: 最新のコミット</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git show</span><span class="ol">commit 0ee831e52825d90dcb7ae304b64560d4f70ae525
+Author: user &lt;user@example.com&gt;
+Date:   Tue Apr 1 10:06:00 2025 +0900
+
+    Say bye
+
+diff --git a/app.py b/app.py
+index 11b15b1..36af514 100644
+--- a/app.py
++++ b/app.py
+@@ -1 +1,2 @@
+ print(&quot;hello&quot;)
++print(&quot;bye&quot;)</span></pre></div></section><section class="ex"><h3>例2: 昔のファイルの中身</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git show HEAD~1:app.py</span><span class="ol">print(&quot;hello&quot;)</span><span class="cl"><span class="ps">$ </span>cat app.py</span><span class="ol">print(&quot;hello&quot;)
+print(&quot;bye&quot;)</span></pre></div><p class="note">1つ前のコミット (Add app.py) の時点では、app.py は1行だけでした。今のファイル (cat) は変わりません。</p></section><section class="ex"><h3>例3: 変わったファイルだけ</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git show --name-only --format=%s 162a62e</span><span class="ol">Add app.py
+
+app.py</span></pre></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>コミットとファイル名の間に空白を入れる</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git show HEAD~1 app.py</span><span class="ol">commit 162a62eef3001ff70261d1d6ea79b066e4288954
+Author: user &lt;user@example.com&gt;
+Date:   Tue Apr 1 10:05:00 2025 +0900
+
+    Add app.py
+
+diff --git a/app.py b/app.py
+new file mode 100644
+index 0000000..11b15b1
+--- /dev/null
++++ b/app.py
+@@ -0,0 +1 @@
++print(&quot;hello&quot;)</span></pre></div></div><p class="why"><strong>理由:</strong> 空白で区切ると「HEAD~1 のコミットの、app.py に関する変更」の表示になり、ファイルの中身にはなりません。中身を見るときは : でつなぎます。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>git show HEAD~1:app.py</span><span class="ol">print(&quot;hello&quot;)</span></pre></div></div></section>
+
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。どの問題も、上の「始まりの状態」から実行します。<code>-q</code> や <code>&gt;/dev/null</code> (出力を捨てる)・<code>2&gt;/dev/null</code> (エラー出力を捨てる) は、答えを短くするためにつけています。間違えた問題は <a href="/git-nyumon/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "git-show", "title": "git show (コミットの中身)", "drills": [{"id": "git-show-1", "explain": "最新のコミットの app.py は2行です。", "type": "choice", "choices": ["print(\"hello\")\nprint(\"bye\")", "print(\"hello\")", "print(\"bye\")", "app.py"], "answer": "print(\"hello\")\nprint(\"bye\")", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git show HEAD:app.py"}, {"id": "git-show-2", "explain": "HEAD~2 は2つ前、最初のコミット (Add README) です。", "type": "choice", "choices": ["# My App", "README.md", "(何も表示されない)", "print(\"hello\")"], "answer": "# My App", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git show HEAD~2:README.md"}, {"id": "git-show-3", "explain": "最初のコミットの時点では app.py はまだありません。", "type": "choice", "choices": ["fatal: path 'app.py' exists on disk, but not in 'HEAD~2'", "print(\"hello\")", "(何も表示されない)", "fatal: not a git repository (or any of the parent directories): .git"], "answer": "fatal: path 'app.py' exists on disk, but not in 'HEAD~2'", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git show HEAD~2:app.py"}, {"id": "git-show-4", "explain": "--format=%s でメッセージ、--name-only で変わったファイル名が出ます (間に空の行)。", "type": "choice", "choices": ["Add README\n\nREADME.md", "Add README", "README.md", "Add app.py\n\napp.py"], "answer": "Add README\n\nREADME.md", "q": "始まりの状態からこのコマンドを実行したときの出力はどれ？", "cmd": "$ git show --name-only --format=%s HEAD~2"}, {"id": "git-show-5", "explain": "目標の出力にはファイルごとの増減 (| 1 +) があるので --stat です。", "type": "choice", "choices": ["--stat", "--name-only", "-s", "--oneline"], "answer": "--stat", "q": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。", "cmd": "$ git show ___ --format=%s HEAD", "expect": "Say bye\n\n app.py | 1 +\n 1 file changed, 1 insertion(+)"}, {"id": "git-show-6", "explain": "162a62e が「Add app.py」のコミットです (この単元の始まりの状態を参照)。: でつなぐと、その時点の中身になります。", "type": "choice", "choices": ["git show 162a62e:app.py", "git show 162a62e app.py", "git show 0ee831e:app.py", "git show 00dbec1:app.py"], "answer": "git show 162a62e:app.py", "q": "「Add app.py」のコミットの時点の app.py の中身を表示したい。目標の出力になるのは？", "expect": "print(\"hello\")", "code_choices": true}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=Git%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGit の入門書を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/git-nyumon/lessons/git-log/">git log の見方 — --oneline・-n・--stat・ファイルごとの履歴</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/linux-command/">Linuxコマンド入門ドリル</a> — cd・ls・cat など、Git と一緒に使う端末のコマンドを出力を当てるドリルで。</li><li><a href="/python-basic/">Python 入門ドリル</a> — Python の基本文法を、出力を当てるドリルで。</li><li><a href="/seiki-hyogen/">正規表現ドリル</a> — .gitignore や grep で使うパターンの読み方を、マッチを当てるドリルで。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — バージョン管理などの IT 用語も出る ITパスポート向けのドリル。</li></ul>
+<nav class="pager"><a class="prev" href="/git-nyumon/lessons/git-diff/">← git diff (変更の中身)</a><a class="next" href="/git-nyumon/lessons/gitignore/">.gitignore (無視する) →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/git-nyumon/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/git-nyumon/assets/app.js" defer></script>
+</body>
+</html>
