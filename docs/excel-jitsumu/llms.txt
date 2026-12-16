@@ -1,0 +1,79 @@
+# Excel 実務の型ドリル
+
+> 重複チェック・前年比・締め日・営業日・照合など、仕事でよく使う Excel の式の組み合わせを、表と採点つきドリルで身につける。全48ページ。式の結果は関数の動きを再現したプログラムで、コピー先のセルまで計算して照合。
+
+## 重複・照合
+
+- [Excel で重複をチェックする式 — COUNTIF で2件以上の行に「重複」と表示](https://shoujikireview.com/excel-jitsumu/p/dup-flag/): 会員番号や商品コードの重複を見つける式 =IF(COUNTIF($A$2:$A$8,A2)>1,"重複","") の作り方。範囲に $ を付けないとコピー先で判定がずれる理由、範囲の終わりが足りないときの見落とし、件数で見る方法。
+- [2回目以降の重複だけに印を付ける — COUNTIF($B$2:B2,B2) の広がる範囲](https://shoujikireview.com/excel-jitsumu/p/dup-second/): 同じメールアドレスの2回目以降の申込みだけに「重複」と付ける式。COUNTIF($B$2:B2,B2) のように範囲の始まりだけを固定すると、コピーするたびに範囲が広がる。両方固定・両方相対との結果の違いとドリル。
+- [重複を除いた件数 (ユニーク数) を数える — COUNTA(UNIQUE()) と SUMPRODUCT](https://shoujikireview.com/excel-jitsumu/p/unique-count/): 注文一覧から「何人の顧客が買ったか」のように、重複を除いた件数を数える式。COUNTA(UNIQUE(B2:B8)) と、古い Excel でも使える SUMPRODUCT(1/COUNTIF(B2:B8,B2:B8)) の仕組みと違い。
+- [2つの名簿を照合して、片方にしかない番号を探す — COUNTIF=0 で「新規」「退会」](https://shoujikireview.com/excel-jitsumu/p/list-compare/): 今月と先月の名簿を照合し、今月だけにある番号に「新規」、先月だけにある番号に「退会」と表示する式。COUNTIF(...)=0 と ISNUMBER(MATCH()) の2通り、$ を忘れたときの誤判定、FILTER で一覧にする方法。
+- [2つの表の金額を照合して差額を出す — XLOOKUP と IFERROR で「先方になし」](https://shoujikireview.com/excel-jitsumu/p/diff-amount/): 自社の請求一覧と先方の支払一覧を番号で照合し、差額を出す式 =IFERROR(B2-XLOOKUP(A2,$C$2:$C$6,$D$2:$D$6),"先方になし")。見つからないとき 0 にすると差額に化ける理由、VLOOKUP との比較。
+
+## 検索
+
+- [VLOOKUP の #N/A を消す — IFERROR で「未登録」、空欄の行は IF で空白に](https://shoujikireview.com/excel-jitsumu/p/lookup-notfound/): 商品マスタからコードで名前と単価を引くとき、見つからないコードの #N/A を IFERROR で「未登録」に、コードが空欄の行を IF で空白にする式。表の範囲の $ 忘れ、FALSE の省略で別の商品が出る例、XLOOKUP との比較。
+- [複数条件で検索する — INDEX と MATCH(1,(条件1)*(条件2),0)](https://shoujikireview.com/excel-jitsumu/p/multi-key/): 店舗と月の2つの条件に合う行の売上を引く式 =INDEX($C$2:$C$7,MATCH(1,($A$2:$A$7=D2)*($B$2:$B$7=E2),0))。条件を掛け算すると AND になる仕組み、+ にすると OR になる誤り、XLOOKUP・SUMIFS・& でつなぐ方法との比較。
+- [作業列で複数条件の VLOOKUP — 区分&曜日 のキー列を作って探す](https://shoujikireview.com/excel-jitsumu/p/helper-key/): 区分と曜日の2つの条件で料金表を引くとき、左端に =B2&C2 の作業列 (キー) を作り、VLOOKUP(F2&G2,$A$2:$D$5,4,FALSE) で探す方法。つなぐ順番の違いで #N/A、作業列なしの XLOOKUP との比較。
+- [検索する列より左の値を引く — VLOOKUP では無理なので INDEX+MATCH](https://shoujikireview.com/excel-jitsumu/p/left-lookup/): 内線番号 (右の列) から社員番号 (左の列) を引く式 =INDEX($A$2:$A$5,MATCH(D2,$C$2:$C$5,0))。VLOOKUP が #N/A になる理由、INDEX と MATCH の範囲の開始行がずれる誤り、XLOOKUP との比較。
+- [料金表を縦と横の2方向で引く — INDEX に MATCH を2つ](https://shoujikireview.com/excel-jitsumu/p/two-way/): 地域 (縦) とサイズ (横) の送料表から送料を引く式 =INDEX($B$2:$D$4,MATCH(A7,$A$2:$A$4,0),MATCH(B7,$B$1:$D$1,0))。行番号と列番号を逆にする誤り、見出しの範囲が1列ずれる誤り、XLOOKUP を入れ子にする方法。
+- [購入金額でランクを決める — VLOOKUP の近似一致 (TRUE) と下限の表](https://shoujikireview.com/excel-jitsumu/p/approx-band/): 購入額 0円〜・1万円〜・3万円〜・5万円〜 でランクを付ける式 =VLOOKUP(A2,$D$2:$E$5,2,TRUE)。下限の表を昇順に並べる理由、FALSE だと #N/A になる誤り、XLOOKUP の -1、IFS との比較。
+
+## 集計・比率
+
+- [SUMIFS でクロス集計表を作る — $E2 と F$1 の複合参照で1つの式をコピー](https://shoujikireview.com/excel-jitsumu/p/cross-tab/): 担当×商品のクロス集計表を、1つの式 =SUMIFS($C$2:$C$8,$A$2:$A$8,$E2,$B$2:$B$8,F$1) を縦横にコピーして作る方法。列だけ・行だけを固定する複合参照の考え方、$ を付けない・付けすぎの失敗、SUMPRODUCT との比較。
+- [日付の範囲で月ごとに合計する — SUMIFS に ">="&月初 と "<="&EOMONTH](https://shoujikireview.com/excel-jitsumu/p/period-sum/): 売上の明細から月ごとの合計を出す式 =SUMIFS($B$2:$B$7,$A$2:$A$7,">="&D2,$A$2:$A$7,"<="&EOMONTH(D2,0))。条件を ">=D2" と書くと 0 になる理由、"<" で月末を落とす誤り、EDATE を使う書き方。
+- [前年比と増減率の出し方 — C2/B2 と C2/B2-1、前年 0 は IFERROR で「-」](https://shoujikireview.com/excel-jitsumu/p/yoy/): 今年÷前年 の前年比 (115.0%) と、そこから 1 を引いた増減率 (+15.0%) の式。前年が 0 のときの #DIV/0! を IFERROR で隠す方法、かっこを忘れて (C2-B2)/B2 が C2-B2/B2 になる誤り、IF で分ける書き方。
+- [構成比の出し方 — =B2/$B$6 の $ を忘れると #DIV/0!](https://shoujikireview.com/excel-jitsumu/p/share/): 商品ごとの売上が合計の何%かを出す式 =B2/$B$6。合計のセルに $ を付けないと下の行で #DIV/0! になる理由、SUM の範囲が広がって合計まで足してしまう誤り、SUM($B$2:$B$5) で割る書き方。
+- [累計 (ランニングトータル) の式 — SUM($B$2:B2) で範囲を広げる](https://shoujikireview.com/excel-jitsumu/p/cumulative/): 月ごとの売上の累計を出す式 =SUM($B$2:B2)。始まりだけ固定するとコピーで範囲が広がる仕組み、$ なしで各月の値になる誤り、=C1+B2 が見出しの文字で #VALUE! になる理由、累計構成比。
+- [加重平均 (平均単価) の求め方 — SUMPRODUCT(単価,数量)÷SUM(数量)](https://shoujikireview.com/excel-jitsumu/p/weighted-avg/): 仕入れごとに単価と数量が違うときの平均単価を出す式 =SUMPRODUCT(B2:B4,C2:C4)/SUM(C2:C4)。AVERAGE で単価を平均すると数量の違いが無視される理由、件数で割る誤り。
+- [0 を除いて平均する — AVERAGEIF(範囲,"<>0")](https://shoujikireview.com/excel-jitsumu/p/avg-exclude-zero/): 休業日の 0 を入れたまま売上を平均すると低く出る問題を、=AVERAGEIF(B2:B6,"<>0") で解決する方法。AVERAGE が空白は除くが 0 は数える理由、SUM÷件数で空白まで数える誤り、SUM÷COUNTIF の書き方。
+
+## 順位・抽出
+
+- [点数に順位を付ける — RANK.EQ(B2,$B$2:$B$6) と同点の扱い](https://shoujikireview.com/excel-jitsumu/p/rank-basic/): 点数の高い順に順位を付ける式 =RANK.EQ(B2,$B$2:$B$6)。範囲に $ を付けないと下の行ほど順位がずれる理由、同点は同じ順位で次の順位が飛ぶこと、COUNTIF で同じ順位を出す方法。
+- [条件付きの順位 (支店ごとの順位) — COUNTIFS(支店が同じ, 売上が">"&自分)+1](https://shoujikireview.com/excel-jitsumu/p/rank-group/): 支店ごとに売上の順位を付ける式 =COUNTIFS($A$2:$A$7,A2,$C$2:$C$7,">"&C2)+1。RANK.EQ だと全体の順位になる理由、条件を ">C2" と書くと全員1位になる誤り、SUMPRODUCT での書き方。
+- [同点でも順位を重ねない — RANK.EQ に COUNTIF($B$2:B2,B2)-1 を足す](https://shoujikireview.com/excel-jitsumu/p/rank-tiebreak/): 同点の人に上の行から順に別の順位 (2位・3位・4位) を付ける式 =RANK.EQ(B2,$B$2:$B$6)+COUNTIF($B$2:B2,B2)-1。広がる範囲で「何人目の同点か」を数える仕組み、範囲を全部固定する誤り。
+- [売上の上位3件を取り出す — LARGE と INDEX/MATCH、SORT と FILTER](https://shoujikireview.com/excel-jitsumu/p/top-n/): 売上表から上位3件の金額と商品名を取り出す式 =LARGE($B$2:$B$7,D2) と =INDEX($A$2:$A$7,MATCH(E2,$B$2:$B$7,0))。範囲に $ を付けない誤り、順位の番号を固定する誤り、SORT(FILTER()) で一度に出す方法。
+- [空白行を除いて上に詰める — FILTER(範囲,列<>"") と古い版の連番の作業列](https://shoujikireview.com/excel-jitsumu/p/filter-blank/): 途中に空白行がある名簿から、空白行を除いた一覧を作る式 =FILTER(A2:B7,A2:A7<>"")。0件のときの #CALC!、FILTER のない版で使う連番の作業列 =IF(A2="","",COUNTA($A$2:A2)) と INDEX/MATCH。
+- [複数条件で行を抜き出す — FILTER の条件は「かつ」は *、「または」は +](https://shoujikireview.com/excel-jitsumu/p/filter-multi/): 「営業部で80点以上」の行だけを取り出す式 =FILTER(A2:C6,(B2:B6="営業")*(C2:C6>=80))。AND は掛け算・OR は足し算で書く理由、AND 関数が使えない理由、0件の対策、古い版で使う作業列。
+
+## 日付・期日
+
+- [生年月日から年齢を計算する — DATEDIF(生年月日,基準日,"Y")](https://shoujikireview.com/excel-jitsumu/p/age/): 生年月日と基準日 (例: 2027/4/1 時点) から満年齢を出す式 =DATEDIF(B2,$D$2,"Y")。基準日のセルに $ を付けないと #NUM! になる理由、日数÷365 で1歳ずれる例、YEAR と DATE で同じ年齢を出す方法。
+- [勤続年数を「11年11か月」のように表示する — DATEDIF の "Y" と "YM" を & でつなぐ](https://shoujikireview.com/excel-jitsumu/p/tenure/): 入社日と基準日から勤続年数を「○年○か月」で表示する式 =DATEDIF(B2,$D$2,"Y")&"年"&DATEDIF(B2,$D$2,"YM")&"か月"。"M" を使うと月数が年を含んでしまう誤り、月数から INT と MOD で出す方法、年を小数で出す方法。
+- [月末締め・翌月末払いの支払日を出す — EOMONTH(取引日,1)](https://shoujikireview.com/excel-jitsumu/p/month-end-pay/): 取引日から「月末締め・翌月末払い」の支払日を出す式 =EOMONTH(A2,1) と、「翌月25日払い」の =EOMONTH(A2,0)+25。+30 日や EDATE では月末にならない理由、結果がシリアル値で表示されるときの直し方。
+- [20日締め・翌月10日払いの支払日 — DATE と IF(DAY(取引日)>20,2,1)](https://shoujikireview.com/excel-jitsumu/p/cutoff-20/): 20日締め・翌月10日払いで、21日以降の取引は翌々月10日になる支払日の式 =DATE(YEAR(A2),MONTH(A2)+IF(DAY(A2)>20,2,1),10)。>= にすると20日の取引がずれる誤り、締め日を考えない誤り、EOMONTH(A2-20,1)+10 の書き方。
+- [支払日が土日・休日なら前の営業日にずらす — WORKDAY(予定日+1,-1,休日一覧)](https://shoujikireview.com/excel-jitsumu/p/pay-business-day/): 支払予定日が土日や会社の休業日に当たるとき、直前の営業日にする式 =WORKDAY(A2+1,-1,$D$2:$D$5)。後ろにずらす =WORKDAY(A2-1,1,...)、+1 を忘れて平日まで前日になる誤り、休日一覧の $ 忘れ。
+- [2つの日付の間の営業日数を数える — NETWORKDAYS と休日一覧](https://shoujikireview.com/excel-jitsumu/p/business-days/): 開始日から終了日までの営業日数 (土日と休日を除く、両端を含む) を出す式 =NETWORKDAYS(A2,B2,$D$2:$D$5)。休日を省略すると多く数える誤り、引き算 (B2-A2) では数えられない理由、開始日が後ならマイナスになること。
+- [受注日から○営業日後の納期を出す — WORKDAY(受注日,日数,休日一覧)](https://shoujikireview.com/excel-jitsumu/p/workday-after/): 受注日から3営業日後・5営業日後の納期を出す式 =WORKDAY(A2,B2,$D$2:$D$5)。日付に日数を足すと土日も数える誤り、受注日を1日目と数える場合の WORKDAY(A2-1,...)、休日一覧の有無での違い。
+- [日付から4月始まりの年度と四半期を出す — YEAR(EDATE(日付,-3))](https://shoujikireview.com/excel-jitsumu/p/fiscal-year/): 2026/3/31 は 2025年度、2026/4/1 は 2026年度のように、4月始まりの年度を出す式 =YEAR(EDATE(A2,-3))。四半期は ="Q"&ROUNDUP(MONTH(EDATE(A2,-3))/3,0)。YEAR だけで年度にする誤り、4月の判定の誤り、IF で書く方法。
+- [日付が土日・休日かを判定する — WEEKDAY(日付,2)>=6 と休日一覧の COUNTIF](https://shoujikireview.com/excel-jitsumu/p/weekday-flag/): シフト表などで日付が土日か会社の休日かを判定し「休み」「出勤」と表示する式 =IF(OR(WEEKDAY(A2,2)>=6,COUNTIF($D$2:$D$3,A2)>0),"休み","出勤")。WEEKDAY の種類を省略して金曜が休みになる誤り、NETWORKDAYS で判定する方法。
+
+## 時間・勤務
+
+- [24時間を超える時間の合計を正しく表示する — 表示形式 [h]:mm](https://shoujikireview.com/excel-jitsumu/p/time-sum/): 1週間の作業時間を SUM で合計すると 40:00 ではなく 16:00 と表示される原因と直し方。表示形式 [h]:mm で24時間を超えて表示し、×24 で「40時間」という数値にする方法。TEXT 関数で文字にするときの書き方。
+- [勤務時間と給与の計算 — 退勤−出勤−休憩、×24×時給](https://shoujikireview.com/excel-jitsumu/p/work-hours/): 出勤・退勤・休憩の時刻から勤務時間を出す式 =C2-B2-D2 と、給与 =ROUNDDOWN(E2*24*$G$2,0)。×24 を忘れて給与が 1/24 になる誤り、時給のセルの $ 忘れ、HOUR と MINUTE で計算する方法。
+- [夜勤など日付をまたぐ勤務時間 — MOD(退勤−出勤,1)](https://shoujikireview.com/excel-jitsumu/p/overnight/): 22:00 出勤・翌6:00 退勤のように日付をまたぐ勤務時間を出す式 =MOD(C2-B2,1)。そのまま引くとマイナスになる理由、全部の行に +1 すると日勤が24時間多くなる誤り、IF で翌日分を足す書き方。
+- [勤務時間を15分単位で切り捨てる — FLOOR.MATH(時間*1440,15)/1440](https://shoujikireview.com/excel-jitsumu/p/time-rounding/): 7:52 の勤務時間を 7:45 にするように、15分単位で切り捨てる式 =FLOOR.MATH(B2*1440,15)/1440。分に直してから丸める理由、MROUND で四捨五入になる誤り、INT(B2*96)/96 の書き方、切り上げの CEILING.MATH。
+- [1日8時間を超えた時間 (残業時間) を出す — MAX(勤務時間−TIME(8,0,0),0)](https://shoujikireview.com/excel-jitsumu/p/overtime/): 勤務時間のうち8時間を超えた分を出す式 =MAX(B2-TIME(8,0,0),0)。8時間未満の日がマイナスにならないように MAX で 0 と比べる理由、「8」と書くと8日になる誤り、IF で書く方法。
+
+## 文字列の整形
+
+- [氏名を姓と名に分ける — LEFT(A2,FIND(" ",A2)-1) と MID](https://shoujikireview.com/excel-jitsumu/p/split-name/): 「山田 太郎」のように空白で区切られた氏名を、姓と名の列に分ける式。姓は =LEFT(A2,FIND(" ",A2)-1)、名は =MID(A2,FIND(" ",A2)+1,LEN(A2))。文字数を決め打ちする誤り、全角空白だと #VALUE! になる理由、RIGHT で名を取る方法。
+- [セルの文字を区切りでつなぐ — & と TEXTJOIN("-",TRUE,範囲) で空白を飛ばす](https://shoujikireview.com/excel-jitsumu/p/join-code/): 分類・色・サイズの列をハイフンでつないで品番を作る式 =TEXTJOIN("-",TRUE,A2:C2)。& でつなぐと空白のセルの所に「--」や末尾の「-」が残る理由、TEXTJOIN の2つ目の引数 FALSE との違い、区切りなしの CONCAT。
+- [全角と半角の英数字をそろえる — ASC と UPPER、全角にするなら JIS](https://shoujikireview.com/excel-jitsumu/p/zen-han/): 「ＡＢ－１２３」「ab-123」のように全角・半角や大文字・小文字が混ざったコードを =UPPER(ASC(A2)) で「AB-123」にそろえる方法。見た目が似ていても = で一致しない理由、JIS で全角にそろえる方法。
+- [余分な空白を取り除く — TRIM(SUBSTITUTE(A2,"　"," ")) で全角の空白も](https://shoujikireview.com/excel-jitsumu/p/space-clean/): 氏名の前後や間に入った余分な空白を整える式 =TRIM(SUBSTITUTE(A2,"　"," "))。全角の空白を半角に置きかえてから TRIM で前後の空白と連続した空白を1つにする仕組み、SUBSTITUTE で空白を全部消す誤り。
+- [番号の先頭に 0 を付けて桁をそろえる — TEXT(A2,"00000")](https://shoujikireview.com/excel-jitsumu/p/zero-pad/): 社員番号 7 を「00007」、42 を「E0042」のように、先頭に 0 を付けて桁数をそろえる式 =TEXT(A2,"00000")。& でつなぐと 0 が付かない理由、RIGHT("00000"&A2,5) の書き方、結果が文字列になることの注意。
+- [郵便番号のハイフンを消す・入れる — SUBSTITUTE と TEXT で先頭の 0 も戻す](https://shoujikireview.com/excel-jitsumu/p/postal-code/): 「530-0001」と「1500002」が混ざった郵便番号を、SUBSTITUTE と TEXT でハイフンなしの7桁に、LEFT と RIGHT でハイフン付きにそろえる式。数値として入力されて先頭の 0 が消えた番号の直し方、REPLACE でハイフンを入れる方法。
+
+## 端数・金額
+
+- [消費税額と税込金額を計算する — ROUNDDOWN(税抜*$E$2,0) で円未満を切り捨て](https://shoujikireview.com/excel-jitsumu/p/tax-incl/): 税抜価格から消費税額 =ROUNDDOWN(B2*$E$2,0) と税込金額 =B2+C2 を出す式。税率のセルの $ 忘れで税額が 0 になる誤り、切り捨て・四捨五入・切り上げの違い、ROUNDDOWN(B2*(1+$E$2),0) で一度に出す方法。
+- [税込価格から消費税額と税抜価格を逆算する — 税込×税率/(1+税率)](https://shoujikireview.com/excel-jitsumu/p/tax-from-incl/): 税込価格に含まれる消費税額を =ROUNDDOWN(B2*$E$2/(1+$E$2),0)、税抜価格を =B2-C2 で出す式。税込×10% で計算してしまう誤り、税抜を先に切り捨てると1円ずれる理由。
+- [100円単位で切り上げ・1000円単位で切り捨て — ROUNDUP(A2,-2) と桁数のマイナス](https://shoujikireview.com/excel-jitsumu/p/round-unit/): 見積額を100円単位で切り上げる =ROUNDUP(A2,-2)、1000円単位で切り捨てる =ROUNDDOWN(A2,-3)。桁数をプラスにすると小数の桁になる誤り、ROUND で四捨五入になる違い、CEILING.MATH・FLOOR.MATH の書き方。
+- [金額を人数の比で按分し、端数を最後の行で合わせる — ROUNDDOWN と 総額−SUM](https://shoujikireview.com/excel-jitsumu/p/proration/): 10万円を部署の人数の比で按分する式 =ROUNDDOWN($E$2*B2/SUM($B$2:$B$4),0) と、最後の行を =E2-SUM(C2:C3) にして合計を総額にぴったり合わせる方法。全行を切り捨てると1円足りなくなる理由、$ 忘れ、ROUND を使う場合。
+
+## その他
+
+- [このサイトについて](https://shoujikireview.com/excel-jitsumu/about/): 扱っている範囲と内容の確かめ方
