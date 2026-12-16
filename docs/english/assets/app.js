@@ -30,7 +30,13 @@
 
   function renderQ(q, lessonId, onDone, showSrc) {
     var box = el("div", "q"); box.setAttribute("data-qid", q.id);
-    box.appendChild(el("div", "qt", q.q));
+    var qt = el("div", "qt");
+    String(q.q).split("`").forEach(function (part, k) {   // `英語` の部分は英語の書体で表示
+      if (!part) return;
+      if (k % 2) { var s = el("span", "en", part); s.setAttribute("lang", "en"); qt.appendChild(s); }
+      else qt.appendChild(document.createTextNode(part));
+    });
+    box.appendChild(qt);
     if (showSrc && q.lessonTitle) box.appendChild(el("div", "src", "レッスン: " + q.lessonTitle));
     var fb = el("div", "fb");
     var answered = false;
