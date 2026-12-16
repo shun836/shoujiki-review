@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>疑似要素 ::before・::after — content がないと何も出ない理由 | HTML・CSS入門ドリル</title>
+<meta name="description" content="CSS の疑似要素 ::before・::after・::first-letter の書き方。content を書かないと疑似要素が作られない理由、content: &quot;&quot; で飾りを作る方法、getComputedStyle で疑似要素の content・display を確かめたドリル付き。">
+<link rel="canonical" href="https://shoujikireview.com/html-css-drill/lessons/pseudo-elements/">
+<meta property="og:title" content="疑似要素 ::before・::after — content がないと何も出ない理由 | HTML・CSS入門ドリル">
+<meta property="og:description" content="CSS の疑似要素 ::before・::after・::first-letter の書き方。content を書かないと疑似要素が作られない理由、content: &quot;&quot; で飾りを作る方法、getComputedStyle で疑似要素の content・display を確かめたドリル付き。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/html-css-drill/lessons/pseudo-elements/">
+<link rel="stylesheet" href="/html-css-drill/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "疑似要素 ::before・::after — content がないと何も出ない理由", "description": "CSS の疑似要素 ::before・::after・::first-letter の書き方。content を書かないと疑似要素が作られない理由、content: \"\" で飾りを作る方法、getComputedStyle で疑似要素の content・display を確かめたドリル付き。", "url": "https://shoujikireview.com/html-css-drill/lessons/pseudo-elements/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "疑似要素 ::before・::after", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "HTML と CSS"}, "isPartOf": {"@type": "Course", "name": "HTML・CSS入門ドリル", "url": "https://shoujikireview.com/html-css-drill/", "description": "幅は何px？ 何色になる？ を当てて覚える、採点つきの HTML・CSS 入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "疑似要素 ::before・::after ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "HTML と CSS"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "#p::before の content の計算値 (getComputedStyle) は？\n<span class=\"price\" id=\"p\">100<\/span>\n.price::before { content: \"¥\"; }", "acceptedAnswer": {"@type": "Answer", "text": "\"¥\""}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "#p::before の content の計算値 (getComputedStyle) は？\n<p id=\"p\">x<\/p>\np::before { content: \"A\"; }\np::before { content: \"B\"; }", "acceptedAnswer": {"@type": "Answer", "text": "\"B\""}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "#a::after の display の計算値 (getComputedStyle) は？\n<a id=\"a\" href=\"#\">Next<\/a>\na::after { content: \" >\"; }", "acceptedAnswer": {"@type": "Answer", "text": "inline"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "#h::after の content の計算値 (getComputedStyle) は？\n<h2 id=\"h\">T<\/h2>\nh2::after { color: red; }", "acceptedAnswer": {"@type": "Answer", "text": "none"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "#p の color は何色になる？\n<p id=\"p\">Hello<\/p>\np::first-letter { color: red; }", "acceptedAnswer": {"@type": "Answer", "text": "black"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "#n::before のcontent の計算値が「\"!\"」になるように、空欄 ___ に入るものを選んでください。\n<p class=\"note\" id=\"n\">Check<\/p>\n.note::before { content: ___; }", "acceptedAnswer": {"@type": "Answer", "text": "\"!\""}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/html-css-drill/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/html-css-drill/lessons/"}, {"@type": "ListItem", "position": 3, "name": "疑似要素 ::before・::after", "item": "https://shoujikireview.com/html-css-drill/lessons/pseudo-elements/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/html-css-drill/">HTML・CSS入門ドリル</a>
+    <nav><a href="/html-css-drill/lessons/">単元一覧</a><a href="/html-css-drill/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/html-css-drill/">トップ</a> › <a href="/html-css-drill/lessons/">単元一覧</a> › 疑似要素 ::before・::after</nav>
+<article class="lesson">
+<p class="unit">セレクタとカスケード ・ 単元 14</p>
+<h1>疑似要素 ::before・::after — content がないと何も出ない理由</h1>
+<p class="lead"><strong>結論: </strong><code>::before</code> と <code>::after</code> は、要素の中身の前と後ろに CSS だけで飾りを足す書き方です。必ず <code>content</code> を書きます。文字がいらない飾りでも <code>content: &quot;&quot;</code> (空の文字列) が必要です。<strong></strong></p>
+<p class="problem">::before に背景や大きさを書いたのに何も表示されない、という困りごとを、疑似要素の計算値で確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/html-css-drill/lessons/pseudo-classes/">属性セレクタと疑似クラス</a></p>
+<p>疑似要素は、初期は inline です。大きさを持つ四角などを作るときは <code>display: inline-block</code> や <code>block</code> にします。</p><p><code>::first-letter</code> は最初の1文字、<code>::first-line</code> は最初の1行だけに当てます。要素そのものの値は変わりません。</p><p>古い書き方の <code>:before</code> (コロン1つ) も動きますが、今はコロン2つで書くのが一般的です。</p>
+<h2>よく使う疑似要素</h2>
+<div class="tbl"><table><thead><tr><th>疑似要素</th><th>当たる場所</th><th>メモ</th></tr></thead><tbody><tr><td><code>::before</code></td><td>中身の前</td><td>content が必要</td></tr><tr><td><code>::after</code></td><td>中身の後ろ</td><td>content が必要</td></tr><tr><td><code>::first-letter</code></td><td>最初の1文字</td><td>ブロック要素で使う</td></tr><tr><td><code>::first-line</code></td><td>最初の1行</td><td>幅によって変わる</td></tr><tr><td><code>::placeholder</code></td><td>入力欄の薄い説明文</td><td>input・textarea</td></tr></tbody></table></div>
+<h2>例と表示結果</h2>
+<p class="ver">「表示結果」の値は、このページのコードを Microsoft Edge 158 (ヘッドレス) で描画し、getComputedStyle (計算値) と getBoundingClientRect (画面上の位置と大きさ) で測ったものです。x と y は描画した画面の左上からの位置です。コードは次の形の HTML 文書に入れて描画しています: <code>&lt;!DOCTYPE html&gt;&lt;html lang="ja"&gt;&lt;head&gt;&lt;meta charset="utf-8"&gt;&lt;style&gt;CSS&lt;/style&gt;&lt;/head&gt;&lt;body&gt;HTML&lt;/body&gt;&lt;/html&gt;</code></p>
+<section class="ex"><h3>例1: 必須の印を ::after で足す</h3><div class="codebox"><div class="fname">HTML (body の中)</div><pre class="code"><code><span class="l">&lt;label class=&quot;req&quot; id=&quot;l&quot;&gt;Name&lt;/label&gt;</span></code></pre></div><div class="codebox"><div class="fname">CSS (&lt;style&gt; の中)</div><pre class="code"><code><span class="l">.req::after { content: &quot;*&quot;; color: red; }</span></code></pre></div><div class="outbox res"><div class="fname">表示結果 (Microsoft Edge 158 で描画して測った値・画面 320 × 200px)</div><div class="tbl rt"><table class="rtable"><thead><tr><th>要素</th><th>調べたもの</th><th>値</th></tr></thead><tbody><tr><td><code>#l::after</code></td><td>content の計算値</td><td class="val">&quot;*&quot;</td></tr><tr><td><code>#l::after</code></td><td>color の計算値</td><td class="val">rgb(255, 0, 0)</td></tr><tr><td><code>#l::after</code></td><td>display の計算値</td><td class="val">inline</td></tr></tbody></table></div></div><div class="pvbox"><div class="fname">表示 (お使いのブラウザで描画) — 画面 320 × 200px・要素の外形を点線で表示</div><div class="pvscroll"><iframe class="pv" sandbox="" loading="lazy" title="表示 (お使いのブラウザで描画)" style="width:320px;height:200px" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ja&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;style&gt;body * { outline: 1px dashed rgba(220, 90, 0, 0.7); outline-offset: -1px; }&lt;/style&gt;
+&lt;style&gt;
+.req::after { content: &quot;*&quot;; color: red; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;label class=&quot;req&quot; id=&quot;l&quot;&gt;Name&lt;/label&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe></div></div></section><section class="ex"><h3>例2: content: &quot;&quot; で四角い飾りを作る</h3><div class="codebox"><div class="fname">HTML (body の中)</div><pre class="code"><code><span class="l">&lt;p class=&quot;icon&quot; id=&quot;i&quot;&gt;Done&lt;/p&gt;</span></code></pre></div><div class="codebox"><div class="fname">CSS (&lt;style&gt; の中)</div><pre class="code"><code><span class="l">.icon::before {</span><span class="l">  content: &quot;&quot;;</span><span class="l">  display: inline-block;</span><span class="l">  width: 12px;</span><span class="l">  height: 12px;</span><span class="l">  background: green;</span><span class="l">}</span></code></pre></div><div class="outbox res"><div class="fname">表示結果 (Microsoft Edge 158 で描画して測った値・画面 320 × 200px)</div><div class="tbl rt"><table class="rtable"><thead><tr><th>要素</th><th>調べたもの</th><th>値</th></tr></thead><tbody><tr><td><code>#i::before</code></td><td>width の計算値</td><td class="val">12px</td></tr><tr><td><code>#i::before</code></td><td>display の計算値</td><td class="val">inline-block</td></tr></tbody></table></div></div><div class="pvbox"><div class="fname">表示 (お使いのブラウザで描画) — 画面 320 × 200px・要素の外形を点線で表示</div><div class="pvscroll"><iframe class="pv" sandbox="" loading="lazy" title="表示 (お使いのブラウザで描画)" style="width:320px;height:200px" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ja&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;style&gt;body * { outline: 1px dashed rgba(220, 90, 0, 0.7); outline-offset: -1px; }&lt;/style&gt;
+&lt;style&gt;
+.icon::before {
+  content: &quot;&quot;;
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  background: green;
+}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;p class=&quot;icon&quot; id=&quot;i&quot;&gt;Done&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe></div></div></section><section class="ex"><h3>例3: ::first-letter</h3><div class="codebox"><div class="fname">HTML (body の中)</div><pre class="code"><code><span class="l">&lt;p id=&quot;p&quot;&gt;Hello&lt;/p&gt;</span></code></pre></div><div class="codebox"><div class="fname">CSS (&lt;style&gt; の中)</div><pre class="code"><code><span class="l">p::first-letter { font-size: 32px; }</span></code></pre></div><div class="outbox res"><div class="fname">表示結果 (Microsoft Edge 158 で描画して測った値・画面 320 × 200px)</div><div class="tbl rt"><table class="rtable"><thead><tr><th>要素</th><th>調べたもの</th><th>値</th></tr></thead><tbody><tr><td><code>#p::first-letter</code></td><td>font-size の計算値</td><td class="val">32px</td></tr><tr><td><code>#p</code></td><td>font-size の計算値</td><td class="val">16px</td></tr></tbody></table></div></div><div class="pvbox"><div class="fname">表示 (お使いのブラウザで描画) — 画面 320 × 200px・要素の外形を点線で表示</div><div class="pvscroll"><iframe class="pv" sandbox="" loading="lazy" title="表示 (お使いのブラウザで描画)" style="width:320px;height:200px" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ja&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;style&gt;body * { outline: 1px dashed rgba(220, 90, 0, 0.7); outline-offset: -1px; }&lt;/style&gt;
+&lt;style&gt;
+p::first-letter { font-size: 32px; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;p id=&quot;p&quot;&gt;Hello&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe></div></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>content を書かずに ::before で丸を作ろうとする</h3><div class="bad"><p class="tag ng">よくない例</p><div class="codebox"><div class="fname">HTML (body の中)</div><pre class="code"><code><span class="l">&lt;p class=&quot;new&quot; id=&quot;n&quot;&gt;News&lt;/p&gt;</span></code></pre></div><div class="codebox"><div class="fname">CSS (&lt;style&gt; の中)</div><pre class="code"><code><span class="l">.new::before {</span><span class="l">  display: inline-block;</span><span class="l">  width: 8px;</span><span class="l">  height: 8px;</span><span class="l">  background: red;</span><span class="l">}</span></code></pre></div><div class="outbox res"><div class="fname">表示結果 (Microsoft Edge 158・画面 320 × 200px)</div><div class="tbl rt"><table class="rtable"><thead><tr><th>要素</th><th>調べたもの</th><th>値</th></tr></thead><tbody><tr><td><code>#n::before</code></td><td>content の計算値</td><td class="val">none</td></tr></tbody></table></div></div></div><p class="why"><strong>理由:</strong> ::before と ::after は、content が none (初期値) のままだと作られません。背景や大きさを書いても何も表示されないので、content: &quot;&quot; を足します。</p><div class="good"><p class="tag ok">直した例</p><div class="codebox"><div class="fname">HTML (body の中)</div><pre class="code"><code><span class="l">&lt;p class=&quot;new&quot; id=&quot;n&quot;&gt;News&lt;/p&gt;</span></code></pre></div><div class="codebox"><div class="fname">CSS (&lt;style&gt; の中)</div><pre class="code"><code><span class="l">.new::before {</span><span class="l">  content: &quot;&quot;;</span><span class="l">  display: inline-block;</span><span class="l">  width: 8px;</span><span class="l">  height: 8px;</span><span class="l">  background: red;</span><span class="l">}</span></code></pre></div><div class="outbox res"><div class="fname">表示結果 (Microsoft Edge 158・画面 320 × 200px)</div><div class="tbl rt"><table class="rtable"><thead><tr><th>要素</th><th>調べたもの</th><th>値</th></tr></thead><tbody><tr><td><code>#n::before</code></td><td>content の計算値</td><td class="val">&quot;&quot;</td></tr></tbody></table></div></div><div class="pvbox"><div class="fname">直した例の表示 (お使いのブラウザで描画) — 画面 320 × 200px・要素の外形を点線で表示</div><div class="pvscroll"><iframe class="pv" sandbox="" loading="lazy" title="直した例の表示 (お使いのブラウザで描画)" style="width:320px;height:200px" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ja&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;style&gt;body * { outline: 1px dashed rgba(220, 90, 0, 0.7); outline-offset: -1px; }&lt;/style&gt;
+&lt;style&gt;
+.new::before {
+  content: &quot;&quot;;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: red;
+}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;p class=&quot;new&quot; id=&quot;n&quot;&gt;News&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe></div></div></div></section>
+
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">コードを読んで答えを選ぶと、すぐ採点されます。答えたあとに「表示」を開くと、そのコードの描画を確かめられます。間違えた問題は <a href="/html-css-drill/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "pseudo-elements", "title": "疑似要素 ::before・::after", "drills": [{"id": "pseudo-elements-1", "type": "choice", "explain": "content の計算値は、引用符つきの文字列 \"¥\" として返ります。", "q": "#p::before の content の計算値 (getComputedStyle) は？", "w": 320, "h": 200, "html": "<span class=\"price\" id=\"p\">100<\/span>", "css": ".price::before { content: \"¥\"; }", "choices": ["\"¥\"", "¥", "none", "\"\""], "answer": "\"¥\""}, {"id": "pseudo-elements-2", "type": "choice", "explain": "同じ疑似要素への content は足し算されず、あとに書いた \"B\" で上書きされます。", "q": "#p::before の content の計算値 (getComputedStyle) は？", "w": 320, "h": 200, "html": "<p id=\"p\">x<\/p>", "css": "p::before { content: \"A\"; }\np::before { content: \"B\"; }", "choices": ["\"B\"", "\"A\"", "\"AB\"", "none"], "answer": "\"B\""}, {"id": "pseudo-elements-3", "type": "choice", "explain": "疑似要素の display の初期値は inline。文字と同じ行に並びます。", "q": "#a::after の display の計算値 (getComputedStyle) は？", "w": 320, "h": 200, "html": "<a id=\"a\" href=\"#\">Next<\/a>", "css": "a::after { content: \" >\"; }", "choices": ["inline", "block", "none", "inline-block"], "answer": "inline"}, {"id": "pseudo-elements-4", "type": "choice", "explain": "content を書いていないので、::after の content は none。疑似要素は作られません。", "q": "#h::after の content の計算値 (getComputedStyle) は？", "w": 320, "h": 200, "html": "<h2 id=\"h\">T<\/h2>", "css": "h2::after { color: red; }", "choices": ["none", "\"\"", "normal", "auto"], "answer": "none"}, {"id": "pseudo-elements-5", "type": "choice", "explain": "red になるのは最初の1文字 (疑似要素) だけ。p 要素そのものの color は黒のままです。", "q": "#p の color は何色になる？", "w": 320, "h": 200, "html": "<p id=\"p\">Hello<\/p>", "css": "p::first-letter { color: red; }", "choices": ["black", "red", "blue", "gray"], "answer": "black", "swatch": true}, {"id": "pseudo-elements-6", "type": "choice", "explain": "文字を出すときは引用符で囲みます。! だけでは読めないので無視されます。none と normal では疑似要素が作られません。", "q": "#n::before のcontent の計算値が「\"!\"」になるように、空欄 ___ に入るものを選んでください。", "w": 320, "h": 200, "html": "<p class=\"note\" id=\"n\">Check<\/p>", "css": ".note::before { content: ___; }", "choices": ["\"!\"", "!", "none", "normal"], "answer": "\"!\"", "blank": true, "fill": "\"!\""}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=CSS%20%E8%A8%AD%E8%A8%88%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでCSS の書き方・設計の本を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/html-css-drill/lessons/pseudo-classes/">属性セレクタと疑似クラス — [type=&quot;text&quot;]・:nth-child(2n+1)・:first-of-type・:not()</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/python-basic/">Python 入門ドリル</a> — プログラミングの基本を、出力を当てるドリルで。</li><li><a href="/seiki-hyogen/">正規表現ドリル</a> — 文字のパターンを読んでマッチを当てるドリル。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — インターネットや Web の用語も出るITパスポート向けのドリル。</li><li><a href="/romaji-nyuryoku/">ローマ字入力の練習</a> — コードを書く前に、キーボード入力に慣れる。</li></ul>
+<nav class="pager"><a class="prev" href="/html-css-drill/lessons/pseudo-classes/">← 属性セレクタと疑似クラス</a><a class="next" href="/html-css-drill/lessons/specificity/">詳細度 →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/html-css-drill/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/html-css-drill/assets/app.js" defer></script>
+</body>
+</html>

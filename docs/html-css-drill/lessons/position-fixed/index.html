@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>position: fixed と sticky — 画面に固定する要素と、transform の落とし穴 | HTML・CSS入門ドリル</title>
+<meta name="description" content="CSS の position: fixed (画面に対して固定) と position: sticky (スクロールで貼りつく) の基本。fixed は画面の大きさが基準で bottom: 0 なら画面の下端、ただし祖先に transform があるとその箱が基準になる落とし穴を、描画した座標で解説。">
+<link rel="canonical" href="https://shoujikireview.com/html-css-drill/lessons/position-fixed/">
+<meta property="og:title" content="position: fixed と sticky — 画面に固定する要素と、transform の落とし穴 | HTML・CSS入門ドリル">
+<meta property="og:description" content="CSS の position: fixed (画面に対して固定) と position: sticky (スクロールで貼りつく) の基本。fixed は画面の大きさが基準で bottom: 0 なら画面の下端、ただし祖先に transform があるとその箱が基準になる落とし穴を、描画した座標で解説。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/html-css-drill/lessons/position-fixed/">
+<link rel="stylesheet" href="/html-css-drill/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "position: fixed と sticky — 画面に固定する要素と、transform の落とし穴", "description": "CSS の position: fixed (画面に対して固定) と position: sticky (スクロールで貼りつく) の基本。fixed は画面の大きさが基準で bottom: 0 なら画面の下端、ただし祖先に transform があるとその箱が基準になる落とし穴を、描画した座標で解説。", "url": "https://shoujikireview.com/html-css-drill/lessons/position-fixed/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "fixed と sticky", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "HTML と CSS"}, "isPartOf": {"@type": "Course", "name": "HTML・CSS入門ドリル", "url": "https://shoujikireview.com/html-css-drill/", "description": "幅は何px？ 何色になる？ を当てて覚える、採点つきの HTML・CSS 入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "fixed と sticky ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "HTML と CSS"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "#f の左端は、画面 (iframe) の左端から何pxの位置？\n<div id=\"f\"><\/div>\n#f { position: fixed; right: 10px; bottom: 10px; width: 50px; height: 50px; }", "acceptedAnswer": {"@type": "Answer", "text": "260px"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "#f の上端は、画面 (iframe) の上端から何pxの位置？\n<div id=\"f\"><\/div>\n#f { position: fixed; top: 50%; left: 0; width: 10px; height: 20px; }", "acceptedAnswer": {"@type": "Answer", "text": "100px"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "#f の表示上の幅 (枠線まで含む。getBoundingClientRect().width) は何px？\n<div id=\"f\"><\/div>\n#f { position: fixed; left: 0; right: 0; height: 10px; }", "acceptedAnswer": {"@type": "Answer", "text": "320px"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "#f の左端は、画面 (iframe) の左端から何pxの位置？\n<div id=\"p\">\n  <div id=\"f\"><\/div>\n<\/div>\n#p { transform: scale(1); margin-left: 40px; }\n#f { position: fixed; left: 0; top: 0; width: 10px; height: 10px; }", "acceptedAnswer": {"@type": "Answer", "text": "48px"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "#c の上端は、画面 (iframe) の上端から何pxの位置？\n<div id=\"a\"><\/div>\n<div id=\"s\"><\/div>\n<div id=\"c\"><\/div>\nbody { margin: 0; }\ndiv { height: 20px; }\n#s { position: sticky; top: 0; }", "acceptedAnswer": {"@type": "Answer", "text": "40px"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "#f の上端の y 座標が「180px」になるように、空欄 ___ に入るものを選んでください。\n<div id=\"p\">\n  <div id=\"f\"><\/div>\n<\/div>\n#p { position: relative; height: 50px; }\n#f { position: ___; bottom: 0; left: 0; width: 20px; height: 20px; }", "acceptedAnswer": {"@type": "Answer", "text": "fixed"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/html-css-drill/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/html-css-drill/lessons/"}, {"@type": "ListItem", "position": 3, "name": "fixed と sticky", "item": "https://shoujikireview.com/html-css-drill/lessons/position-fixed/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/html-css-drill/">HTML・CSS入門ドリル</a>
+    <nav><a href="/html-css-drill/lessons/">単元一覧</a><a href="/html-css-drill/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/html-css-drill/">トップ</a> › <a href="/html-css-drill/lessons/">単元一覧</a> › fixed と sticky</nav>
+<article class="lesson">
+<p class="unit">display と position ・ 単元 33</p>
+<h1>position: fixed と sticky — 画面に固定する要素と、transform の落とし穴</h1>
+<p class="lead"><strong>結論: </strong><code>position: fixed</code> の要素は、画面 (ビューポート) を基準に置かれ、スクロールしても動きません。<code>bottom: 0</code> なら画面の下端、<code>top: 0</code> なら上端です。<strong></strong></p>
+<p class="problem">画面の下に固定したはずのバーが固定されない (親の transform のせい)、sticky が効かない、という困りごとを確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/html-css-drill/lessons/position-absolute/">position: absolute</a></p>
+<p>fixed は親が relative でも関係なく画面が基準です。ただし、祖先に <code>transform</code> や <code>filter</code> があると、その祖先が基準になり、画面に固定されなくなります。</p><p><code>position: sticky</code> は、ふだんはふつうの位置にあり、スクロールして <code>top: 0</code> などの位置に来たところで貼りつきます。親の中でしか貼りつかず、祖先に <code>overflow: hidden</code> などがあると効かないことがあります。</p><p>fixed や absolute の要素は場所を取らないので、固定ヘッダーの下に本文が隠れないよう、本文側に余白を取ります。</p>
+<h2>fixed と sticky</h2>
+<div class="tbl"><table><thead><tr><th></th><th>fixed</th><th>sticky</th></tr></thead><tbody><tr><td>基準</td><td>画面 (祖先に transform があればその箱)</td><td>スクロールする箱</td></tr><tr><td>場所</td><td>取らない</td><td>取る (ふつうの位置に残る)</td></tr><tr><td>スクロールすると</td><td>動かない</td><td>指定の位置に来たら貼りつく</td></tr></tbody></table></div>
+<h2>例と表示結果</h2>
+<p class="ver">「表示結果」の値は、このページのコードを Microsoft Edge 158 (ヘッドレス) で描画し、getComputedStyle (計算値) と getBoundingClientRect (画面上の位置と大きさ) で測ったものです。x と y は描画した画面の左上からの位置です。コードは次の形の HTML 文書に入れて描画しています: <code>&lt;!DOCTYPE html&gt;&lt;html lang="ja"&gt;&lt;head&gt;&lt;meta charset="utf-8"&gt;&lt;style&gt;CSS&lt;/style&gt;&lt;/head&gt;&lt;body&gt;HTML&lt;/body&gt;&lt;/html&gt;</code></p>
+<section class="ex"><h3>例1: 画面の下に固定するバー</h3><div class="codebox"><div class="fname">HTML (body の中)</div><pre class="code"><code><span class="l">&lt;div id=&quot;bar&quot;&gt;&lt;/div&gt;</span></code></pre></div><div class="codebox"><div class="fname">CSS (&lt;style&gt; の中)</div><pre class="code"><code><span class="l">#bar { position: fixed; bottom: 0; left: 0; width: 100%; height: 40px; }</span></code></pre></div><div class="outbox res"><div class="fname">表示結果 (Microsoft Edge 158 で描画して測った値・画面 320 × 200px)</div><div class="tbl rt"><table class="rtable"><thead><tr><th>要素</th><th>調べたもの</th><th>値</th></tr></thead><tbody><tr><td><code>#bar</code></td><td>上端の y 座標 (getBoundingClientRect)</td><td class="val">160px</td></tr><tr><td><code>#bar</code></td><td>幅 (getBoundingClientRect)</td><td class="val">320px</td></tr></tbody></table></div></div><div class="pvbox"><div class="fname">表示 (お使いのブラウザで描画) — 画面 320 × 200px・要素の外形を点線で表示</div><div class="pvscroll"><iframe class="pv" sandbox="" loading="lazy" title="表示 (お使いのブラウザで描画)" style="width:320px;height:200px" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ja&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;style&gt;body * { outline: 1px dashed rgba(220, 90, 0, 0.7); outline-offset: -1px; }&lt;/style&gt;
+&lt;style&gt;
+#bar { position: fixed; bottom: 0; left: 0; width: 100%; height: 40px; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div id=&quot;bar&quot;&gt;&lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe></div></div><p class="note">画面の高さ 200px − 40px = 160px。width: 100% も画面の幅が基準です。</p></section><section class="ex"><h3>例2: relative の親の中でも画面が基準</h3><div class="codebox"><div class="fname">HTML (body の中)</div><pre class="code"><code><span class="l">&lt;div id=&quot;p&quot;&gt;</span><span class="l">  &lt;div id=&quot;f&quot;&gt;&lt;/div&gt;</span><span class="l">&lt;/div&gt;</span></code></pre></div><div class="codebox"><div class="fname">CSS (&lt;style&gt; の中)</div><pre class="code"><code><span class="l">#p { position: relative; margin: 50px; }</span><span class="l">#f { position: fixed; top: 0; right: 0; width: 30px; height: 30px; }</span></code></pre></div><div class="outbox res"><div class="fname">表示結果 (Microsoft Edge 158 で描画して測った値・画面 320 × 200px)</div><div class="tbl rt"><table class="rtable"><thead><tr><th>要素</th><th>調べたもの</th><th>値</th></tr></thead><tbody><tr><td><code>#f</code></td><td>左端の x 座標 (getBoundingClientRect)</td><td class="val">290px</td></tr><tr><td><code>#f</code></td><td>上端の y 座標 (getBoundingClientRect)</td><td class="val">0px</td></tr></tbody></table></div></div><div class="pvbox"><div class="fname">表示 (お使いのブラウザで描画) — 画面 320 × 200px・要素の外形を点線で表示</div><div class="pvscroll"><iframe class="pv" sandbox="" loading="lazy" title="表示 (お使いのブラウザで描画)" style="width:320px;height:200px" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ja&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;style&gt;body * { outline: 1px dashed rgba(220, 90, 0, 0.7); outline-offset: -1px; }&lt;/style&gt;
+&lt;style&gt;
+#p { position: relative; margin: 50px; }
+#f { position: fixed; top: 0; right: 0; width: 30px; height: 30px; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div id=&quot;p&quot;&gt;
+  &lt;div id=&quot;f&quot;&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe></div></div></section><section class="ex"><h3>例3: sticky はスクロールするまでふつうの位置</h3><div class="codebox"><div class="fname">HTML (body の中)</div><pre class="code"><code><span class="l">&lt;div id=&quot;a&quot;&gt;&lt;/div&gt;</span><span class="l">&lt;div id=&quot;s&quot;&gt;&lt;/div&gt;</span></code></pre></div><div class="codebox"><div class="fname">CSS (&lt;style&gt; の中)</div><pre class="code"><code><span class="l">body { margin: 0; }</span><span class="l">#a { height: 30px; }</span><span class="l">#s { position: sticky; top: 0; height: 20px; }</span></code></pre></div><div class="outbox res"><div class="fname">表示結果 (Microsoft Edge 158 で描画して測った値・画面 320 × 200px)</div><div class="tbl rt"><table class="rtable"><thead><tr><th>要素</th><th>調べたもの</th><th>値</th></tr></thead><tbody><tr><td><code>#s</code></td><td>上端の y 座標 (getBoundingClientRect)</td><td class="val">30px</td></tr><tr><td><code>#s</code></td><td>position の計算値</td><td class="val">sticky</td></tr></tbody></table></div></div><div class="pvbox"><div class="fname">表示 (お使いのブラウザで描画) — 画面 320 × 200px・要素の外形を点線で表示</div><div class="pvscroll"><iframe class="pv" sandbox="" loading="lazy" title="表示 (お使いのブラウザで描画)" style="width:320px;height:200px" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ja&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;style&gt;body * { outline: 1px dashed rgba(220, 90, 0, 0.7); outline-offset: -1px; }&lt;/style&gt;
+&lt;style&gt;
+body { margin: 0; }
+#a { height: 30px; }
+#s { position: sticky; top: 0; height: 20px; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div id=&quot;a&quot;&gt;&lt;/div&gt;
+&lt;div id=&quot;s&quot;&gt;&lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe></div></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>親に transform があって、fixed が画面に固定されない</h3><div class="bad"><p class="tag ng">よくない例</p><div class="codebox"><div class="fname">HTML (body の中)</div><pre class="code"><code><span class="l">&lt;div id=&quot;wrap&quot;&gt;</span><span class="l">  &lt;div id=&quot;top&quot;&gt;&lt;/div&gt;</span><span class="l">&lt;/div&gt;</span></code></pre></div><div class="codebox"><div class="fname">CSS (&lt;style&gt; の中)</div><pre class="code"><code><span class="l">#wrap { transform: translateX(0); margin-top: 60px; }</span><span class="l">#top { position: fixed; top: 0; left: 0; width: 100px; height: 20px; }</span></code></pre></div><div class="outbox res"><div class="fname">表示結果 (Microsoft Edge 158・画面 320 × 200px)</div><div class="tbl rt"><table class="rtable"><thead><tr><th>要素</th><th>調べたもの</th><th>値</th></tr></thead><tbody><tr><td><code>#top</code></td><td>上端の y 座標 (getBoundingClientRect)</td><td class="val">60px</td></tr><tr><td><code>#top</code></td><td>左端の x 座標 (getBoundingClientRect)</td><td class="val">8px</td></tr></tbody></table></div></div></div><p class="why"><strong>理由:</strong> transform が書かれた祖先は、fixed の子の基準になります。動かさない translateX(0) でも同じです。#wrap の左上 (8, 60) が基準になり、画面の左上に固定されません。</p><div class="good"><p class="tag ok">直した例</p><div class="codebox"><div class="fname">HTML (body の中)</div><pre class="code"><code><span class="l">&lt;div id=&quot;wrap&quot;&gt;</span><span class="l">  &lt;div id=&quot;top&quot;&gt;&lt;/div&gt;</span><span class="l">&lt;/div&gt;</span></code></pre></div><div class="codebox"><div class="fname">CSS (&lt;style&gt; の中)</div><pre class="code"><code><span class="l">#wrap { margin-top: 60px; }</span><span class="l">#top { position: fixed; top: 0; left: 0; width: 100px; height: 20px; }</span></code></pre></div><div class="outbox res"><div class="fname">表示結果 (Microsoft Edge 158・画面 320 × 200px)</div><div class="tbl rt"><table class="rtable"><thead><tr><th>要素</th><th>調べたもの</th><th>値</th></tr></thead><tbody><tr><td><code>#top</code></td><td>上端の y 座標 (getBoundingClientRect)</td><td class="val">0px</td></tr><tr><td><code>#top</code></td><td>左端の x 座標 (getBoundingClientRect)</td><td class="val">0px</td></tr></tbody></table></div></div><div class="pvbox"><div class="fname">直した例の表示 (お使いのブラウザで描画) — 画面 320 × 200px・要素の外形を点線で表示</div><div class="pvscroll"><iframe class="pv" sandbox="" loading="lazy" title="直した例の表示 (お使いのブラウザで描画)" style="width:320px;height:200px" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ja&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;style&gt;body * { outline: 1px dashed rgba(220, 90, 0, 0.7); outline-offset: -1px; }&lt;/style&gt;
+&lt;style&gt;
+#wrap { margin-top: 60px; }
+#top { position: fixed; top: 0; left: 0; width: 100px; height: 20px; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div id=&quot;wrap&quot;&gt;
+  &lt;div id=&quot;top&quot;&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe></div></div></div></section>
+<h2>ブラウザによる違い</h2><ul class="browser"><li>sticky は、祖先に overflow: hidden などがあるときの動きが、ブラウザによって違う場合があります。</li></ul>
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">コードを読んで答えを選ぶと、すぐ採点されます。答えたあとに「表示」を開くと、そのコードの描画を確かめられます。間違えた問題は <a href="/html-css-drill/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "position-fixed", "title": "fixed と sticky", "drills": [{"id": "position-fixed-1", "type": "choice", "explain": "画面の幅 320 − 10 − 50 = 260px。body の余白は関係ありません。", "q": "#f の左端は、画面 (iframe) の左端から何pxの位置？", "w": 320, "h": 200, "html": "<div id=\"f\"><\/div>", "css": "#f { position: fixed; right: 10px; bottom: 10px; width: 50px; height: 50px; }", "choices": ["260px", "270px", "10px", "262px"], "answer": "260px"}, {"id": "position-fixed-2", "type": "choice", "explain": "top の % は画面の高さ (200px) が基準。50% で 100px です (要素の上端の位置)。", "q": "#f の上端は、画面 (iframe) の上端から何pxの位置？", "w": 320, "h": 200, "html": "<div id=\"f\"><\/div>", "css": "#f { position: fixed; top: 50%; left: 0; width: 10px; height: 20px; }", "choices": ["100px", "90px", "50px", "108px"], "answer": "100px"}, {"id": "position-fixed-3", "type": "choice", "explain": "left: 0 と right: 0 で画面の端から端まで。320px です。", "q": "#f の表示上の幅 (枠線まで含む。getBoundingClientRect().width) は何px？", "w": 320, "h": 200, "html": "<div id=\"f\"><\/div>", "css": "#f { position: fixed; left: 0; right: 0; height: 10px; }", "choices": ["320px", "304px", "0px", "336px"], "answer": "320px"}, {"id": "position-fixed-4", "type": "choice", "explain": "祖先の #p に transform があるので、#p が基準になります。#p の左端 8 + 40 = 48px です。", "q": "#f の左端は、画面 (iframe) の左端から何pxの位置？", "w": 320, "h": 200, "html": "<div id=\"p\">\n  <div id=\"f\"><\/div>\n<\/div>", "css": "#p { transform: scale(1); margin-left: 40px; }\n#f { position: fixed; left: 0; top: 0; width: 10px; height: 10px; }", "choices": ["48px", "0px", "40px", "8px"], "answer": "48px"}, {"id": "position-fixed-5", "type": "choice", "explain": "sticky は場所を取るので、後ろの #c は 20 + 20 = 40px の位置です (fixed や absolute なら詰まります)。", "q": "#c の上端は、画面 (iframe) の上端から何pxの位置？", "w": 320, "h": 200, "html": "<div id=\"a\"><\/div>\n<div id=\"s\"><\/div>\n<div id=\"c\"><\/div>", "css": "body { margin: 0; }\ndiv { height: 20px; }\n#s { position: sticky; top: 0; }", "choices": ["40px", "20px", "0px", "60px"], "answer": "40px"}, {"id": "position-fixed-6", "type": "choice", "explain": "fixed は画面の下端が基準で 200 − 20 = 180px。absolute は親 #p の下端 (8 + 50 − 20 = 38px)、relative は bottom: 0 でずれず 8px、static も 8px です。", "q": "#f の上端の y 座標が「180px」になるように、空欄 ___ に入るものを選んでください。", "w": 320, "h": 200, "html": "<div id=\"p\">\n  <div id=\"f\"><\/div>\n<\/div>", "css": "#p { position: relative; height: 50px; }\n#f { position: ___; bottom: 0; left: 0; width: 20px; height: 20px; }", "choices": ["fixed", "absolute", "relative", "static"], "answer": "fixed", "blank": true, "fill": "fixed"}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=CSS%20%E3%83%AC%E3%82%A4%E3%82%A2%E3%82%A6%E3%83%88%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでCSS レイアウトの本を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/html-css-drill/lessons/position-absolute/">position: absolute の基準 — いちばん近い relative の親の左上から測る</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/python-basic/">Python 入門ドリル</a> — プログラミングの基本を、出力を当てるドリルで。</li><li><a href="/seiki-hyogen/">正規表現ドリル</a> — 文字のパターンを読んでマッチを当てるドリル。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — インターネットや Web の用語も出るITパスポート向けのドリル。</li><li><a href="/romaji-nyuryoku/">ローマ字入力の練習</a> — コードを書く前に、キーボード入力に慣れる。</li></ul>
+<nav class="pager"><a class="prev" href="/html-css-drill/lessons/position-absolute/">← position: absolute</a><a class="next" href="/html-css-drill/lessons/z-index/">z-index →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/html-css-drill/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/html-css-drill/assets/app.js" defer></script>
+</body>
+</html>

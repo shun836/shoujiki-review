@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSS の継承 — color や font-size は子に伝わり、border や padding は伝わらない | HTML・CSS入門ドリル</title>
+<meta name="description" content="CSS の継承の仕組み。color・font-size・line-height など文字の性質は子に受け継がれ、border・padding・margin・background は受け継がれない。inherit・initial の使い方と、button や input が親の文字サイズを継承しない理由を計算値で。">
+<link rel="canonical" href="https://shoujikireview.com/html-css-drill/lessons/inheritance/">
+<meta property="og:title" content="CSS の継承 — color や font-size は子に伝わり、border や padding は伝わらない | HTML・CSS入門ドリル">
+<meta property="og:description" content="CSS の継承の仕組み。color・font-size・line-height など文字の性質は子に受け継がれ、border・padding・margin・background は受け継がれない。inherit・initial の使い方と、button や input が親の文字サイズを継承しない理由を計算値で。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/html-css-drill/lessons/inheritance/">
+<link rel="stylesheet" href="/html-css-drill/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "CSS の継承 — color や font-size は子に伝わり、border や padding は伝わらない", "description": "CSS の継承の仕組み。color・font-size・line-height など文字の性質は子に受け継がれ、border・padding・margin・background は受け継がれない。inherit・initial の使い方と、button や input が親の文字サイズを継承しない理由を計算値で。", "url": "https://shoujikireview.com/html-css-drill/lessons/inheritance/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "継承", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "HTML と CSS"}, "isPartOf": {"@type": "Course", "name": "HTML・CSS入門ドリル", "url": "https://shoujikireview.com/html-css-drill/", "description": "幅は何px？ 何色になる？ を当てて覚える、採点つきの HTML・CSS 入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "継承 ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "HTML と CSS"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "#s の color は何色になる？\n<div><span id=\"s\">x<\/span><\/div>\ndiv { color: red; }", "acceptedAnswer": {"@type": "Answer", "text": "red"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "#p の padding-left の計算値 (getComputedStyle) は？\n<div><p id=\"p\">x<\/p><\/div>\ndiv { padding: 20px; }", "acceptedAnswer": {"@type": "Answer", "text": "0px"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "#i の font-size の計算値 (getComputedStyle) は？\n<input id=\"i\">\nbody { font-size: 20px; }", "acceptedAnswer": {"@type": "Answer", "text": "13.3333px"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "#p の margin-left の計算値 (getComputedStyle) は？\n<div class=\"box\"><p id=\"p\">x<\/p><\/div>\n.box { margin: 30px; }", "acceptedAnswer": {"@type": "Answer", "text": "0px"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "#s の color は何色になる？\n<div class=\"a\">\n  <div class=\"b\"><span class=\"c\" id=\"s\">x<\/span><\/div>\n<\/div>\n.a { color: green; }\n.b { color: red; }\n.c { color: inherit; }", "acceptedAnswer": {"@type": "Answer", "text": "red"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "#s のborder-top-width の計算値が「4px」になるように、空欄 ___ に入るものを選んでください。\n<div class=\"box\"><span id=\"s\">x<\/span><\/div>\n.box { border: 4px solid; }\n.box span { border-width: ___; border-style: solid; }", "acceptedAnswer": {"@type": "Answer", "text": "inherit"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/html-css-drill/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/html-css-drill/lessons/"}, {"@type": "ListItem", "position": 3, "name": "継承", "item": "https://shoujikireview.com/html-css-drill/lessons/inheritance/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/html-css-drill/">HTML・CSS入門ドリル</a>
+    <nav><a href="/html-css-drill/lessons/">単元一覧</a><a href="/html-css-drill/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/html-css-drill/">トップ</a> › <a href="/html-css-drill/lessons/">単元一覧</a> › 継承</nav>
+<article class="lesson">
+<p class="unit">セレクタとカスケード ・ 単元 17</p>
+<h1>CSS の継承 — color や font-size は子に伝わり、border や padding は伝わらない</h1>
+<p class="lead"><strong>結論: 文字に関するプロパティ (color・font-size・font-family・line-height など) は、親に書くと子や孫にも伝わります (継承)。箱に関するプロパティ (border・padding・margin・width・background など) は伝わりません。</strong></p>
+<p class="problem">親に書いた色は子にも効くのに、枠線や余白は子に効かない理由と、ボタンの文字が大きくならない理由を確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/html-css-drill/lessons/cascade-order/">優先順位と !important</a></p>
+<p>継承は「その要素に当たるルールが1つもないとき」だけ働きます。初期の CSS で色が決まっている a のリンク色や、button・input の文字サイズは、親の値を継承しません。</p><p>継承させたいときは値に <code>inherit</code> と書きます。<code>initial</code> はそのプロパティの初期値 (仕様で決められた値) に戻します。</p><p>背景色が子にも見えるのは継承ではなく、子の背景が初期値の透明 (transparent) で、親の背景が透けているだけです。</p>
+<h2>継承するかどうか</h2>
+<div class="tbl"><table><thead><tr><th>継承する</th><th>継承しない</th></tr></thead><tbody><tr><td><code>color</code></td><td><code>background-color</code></td></tr><tr><td><code>font-size</code>・<code>font-family</code>・<code>font-weight</code></td><td><code>border</code></td></tr><tr><td><code>line-height</code></td><td><code>padding</code>・<code>margin</code></td></tr><tr><td><code>text-align</code></td><td><code>width</code>・<code>height</code></td></tr><tr><td><code>visibility</code></td><td><code>display</code>・<code>position</code></td></tr></tbody></table></div>
+<h2>例と表示結果</h2>
+<p class="ver">「表示結果」の値は、このページのコードを Microsoft Edge 158 (ヘッドレス) で描画し、getComputedStyle (計算値) と getBoundingClientRect (画面上の位置と大きさ) で測ったものです。x と y は描画した画面の左上からの位置です。コードは次の形の HTML 文書に入れて描画しています: <code>&lt;!DOCTYPE html&gt;&lt;html lang="ja"&gt;&lt;head&gt;&lt;meta charset="utf-8"&gt;&lt;style&gt;CSS&lt;/style&gt;&lt;/head&gt;&lt;body&gt;HTML&lt;/body&gt;&lt;/html&gt;</code></p>
+<section class="ex"><h3>例1: 継承するもの・しないもの</h3><div class="codebox"><div class="fname">HTML (body の中)</div><pre class="code"><code><span class="l">&lt;div class=&quot;box&quot;&gt;</span><span class="l">  &lt;p id=&quot;t&quot;&gt;x&lt;/p&gt;</span><span class="l">&lt;/div&gt;</span></code></pre></div><div class="codebox"><div class="fname">CSS (&lt;style&gt; の中)</div><pre class="code"><code><span class="l">.box { color: navy; font-size: 20px; border: 2px solid; padding: 10px; }</span></code></pre></div><div class="outbox res"><div class="fname">表示結果 (Microsoft Edge 158 で描画して測った値・画面 320 × 200px)</div><div class="tbl rt"><table class="rtable"><thead><tr><th>要素</th><th>調べたもの</th><th>値</th></tr></thead><tbody><tr><td><code>#t</code></td><td>color の計算値</td><td class="val">rgb(0, 0, 128)</td></tr><tr><td><code>#t</code></td><td>font-size の計算値</td><td class="val">20px</td></tr><tr><td><code>#t</code></td><td>border-top-width の計算値</td><td class="val">0px</td></tr><tr><td><code>#t</code></td><td>padding-left の計算値</td><td class="val">0px</td></tr></tbody></table></div></div><div class="pvbox"><div class="fname">表示 (お使いのブラウザで描画) — 画面 320 × 200px・要素の外形を点線で表示</div><div class="pvscroll"><iframe class="pv" sandbox="" loading="lazy" title="表示 (お使いのブラウザで描画)" style="width:320px;height:200px" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ja&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;style&gt;body * { outline: 1px dashed rgba(220, 90, 0, 0.7); outline-offset: -1px; }&lt;/style&gt;
+&lt;style&gt;
+.box { color: navy; font-size: 20px; border: 2px solid; padding: 10px; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div class=&quot;box&quot;&gt;
+  &lt;p id=&quot;t&quot;&gt;x&lt;/p&gt;
+&lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe></div></div></section><section class="ex"><h3>例2: inherit で受け継がせる</h3><div class="codebox"><div class="fname">HTML (body の中)</div><pre class="code"><code><span class="l">&lt;div class=&quot;box&quot;&gt;</span><span class="l">  &lt;p id=&quot;t&quot;&gt;x&lt;/p&gt;</span><span class="l">&lt;/div&gt;</span></code></pre></div><div class="codebox"><div class="fname">CSS (&lt;style&gt; の中)</div><pre class="code"><code><span class="l">.box { border: 3px solid red; }</span><span class="l">.box p { border: inherit; }</span></code></pre></div><div class="outbox res"><div class="fname">表示結果 (Microsoft Edge 158 で描画して測った値・画面 320 × 200px)</div><div class="tbl rt"><table class="rtable"><thead><tr><th>要素</th><th>調べたもの</th><th>値</th></tr></thead><tbody><tr><td><code>#t</code></td><td>border-top-width の計算値</td><td class="val">3px</td></tr><tr><td><code>#t</code></td><td>border-top-color の計算値</td><td class="val">rgb(255, 0, 0)</td></tr></tbody></table></div></div><div class="pvbox"><div class="fname">表示 (お使いのブラウザで描画) — 画面 320 × 200px・要素の外形を点線で表示</div><div class="pvscroll"><iframe class="pv" sandbox="" loading="lazy" title="表示 (お使いのブラウザで描画)" style="width:320px;height:200px" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ja&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;style&gt;body * { outline: 1px dashed rgba(220, 90, 0, 0.7); outline-offset: -1px; }&lt;/style&gt;
+&lt;style&gt;
+.box { border: 3px solid red; }
+.box p { border: inherit; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div class=&quot;box&quot;&gt;
+  &lt;p id=&quot;t&quot;&gt;x&lt;/p&gt;
+&lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe></div></div></section><section class="ex"><h3>例3: initial で初期値に戻す</h3><div class="codebox"><div class="fname">HTML (body の中)</div><pre class="code"><code><span class="l">&lt;div class=&quot;reset&quot; id=&quot;t&quot;&gt;x&lt;/div&gt;</span></code></pre></div><div class="codebox"><div class="fname">CSS (&lt;style&gt; の中)</div><pre class="code"><code><span class="l">body { color: green; }</span><span class="l">.reset { color: initial; }</span></code></pre></div><div class="outbox res"><div class="fname">表示結果 (Microsoft Edge 158 で描画して測った値・画面 320 × 200px)</div><div class="tbl rt"><table class="rtable"><thead><tr><th>要素</th><th>調べたもの</th><th>値</th></tr></thead><tbody><tr><td><code>#t</code></td><td>color の計算値</td><td class="val">rgb(0, 0, 0)</td></tr><tr><td><code>body</code></td><td>color の計算値</td><td class="val">rgb(0, 128, 0)</td></tr></tbody></table></div></div><div class="pvbox"><div class="fname">表示 (お使いのブラウザで描画) — 画面 320 × 200px・要素の外形を点線で表示</div><div class="pvscroll"><iframe class="pv" sandbox="" loading="lazy" title="表示 (お使いのブラウザで描画)" style="width:320px;height:200px" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ja&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;style&gt;body * { outline: 1px dashed rgba(220, 90, 0, 0.7); outline-offset: -1px; }&lt;/style&gt;
+&lt;style&gt;
+body { color: green; }
+.reset { color: initial; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div class=&quot;reset&quot; id=&quot;t&quot;&gt;x&lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe></div></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>body の文字を大きくしたのに、ボタンの文字が小さいまま</h3><div class="bad"><p class="tag ng">よくない例</p><div class="codebox"><div class="fname">HTML (body の中)</div><pre class="code"><code><span class="l">&lt;button id=&quot;b&quot;&gt;OK&lt;/button&gt;</span></code></pre></div><div class="codebox"><div class="fname">CSS (&lt;style&gt; の中)</div><pre class="code"><code><span class="l">body { font-size: 20px; }</span></code></pre></div><div class="outbox res"><div class="fname">表示結果 (Microsoft Edge 158・画面 320 × 200px)</div><div class="tbl rt"><table class="rtable"><thead><tr><th>要素</th><th>調べたもの</th><th>値</th></tr></thead><tbody><tr><td><code>#b</code></td><td>font-size の計算値</td><td class="val">13.3333px</td></tr></tbody></table></div></div></div><p class="why"><strong>理由:</strong> button や input には初期の CSS で文字サイズが決められているので、body の 20px を継承しません。font: inherit を書くと親の文字の設定を受け継ぎます。</p><div class="good"><p class="tag ok">直した例</p><div class="codebox"><div class="fname">HTML (body の中)</div><pre class="code"><code><span class="l">&lt;button id=&quot;b&quot;&gt;OK&lt;/button&gt;</span></code></pre></div><div class="codebox"><div class="fname">CSS (&lt;style&gt; の中)</div><pre class="code"><code><span class="l">body { font-size: 20px; }</span><span class="l">button { font: inherit; }</span></code></pre></div><div class="outbox res"><div class="fname">表示結果 (Microsoft Edge 158・画面 320 × 200px)</div><div class="tbl rt"><table class="rtable"><thead><tr><th>要素</th><th>調べたもの</th><th>値</th></tr></thead><tbody><tr><td><code>#b</code></td><td>font-size の計算値</td><td class="val">20px</td></tr></tbody></table></div></div><div class="pvbox"><div class="fname">直した例の表示 (お使いのブラウザで描画) — 画面 320 × 200px・要素の外形を点線で表示</div><div class="pvscroll"><iframe class="pv" sandbox="" loading="lazy" title="直した例の表示 (お使いのブラウザで描画)" style="width:320px;height:200px" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ja&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;style&gt;body * { outline: 1px dashed rgba(220, 90, 0, 0.7); outline-offset: -1px; }&lt;/style&gt;
+&lt;style&gt;
+body { font-size: 20px; }
+button { font: inherit; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;button id=&quot;b&quot;&gt;OK&lt;/button&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe></div></div></div></section>
+<h2>ブラウザによる違い</h2><ul class="browser"><li>color: initial の色 (文字の標準色) は、OS やブラウザの配色の設定によって黒以外になる場合があります。</li></ul>
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">コードを読んで答えを選ぶと、すぐ採点されます。答えたあとに「表示」を開くと、そのコードの描画を確かめられます。間違えた問題は <a href="/html-css-drill/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "inheritance", "title": "継承", "drills": [{"id": "inheritance-1", "type": "choice", "explain": "color は継承するので、span も red になります。", "q": "#s の color は何色になる？", "w": 320, "h": 200, "html": "<div><span id=\"s\">x<\/span><\/div>", "css": "div { color: red; }", "choices": ["red", "black", "blue", "green"], "answer": "red", "swatch": true}, {"id": "inheritance-2", "type": "choice", "explain": "padding は継承しないので、p の padding は初期値の 0 です。", "q": "#p の padding-left の計算値 (getComputedStyle) は？", "w": 320, "h": 200, "html": "<div><p id=\"p\">x<\/p><\/div>", "css": "div { padding: 20px; }", "choices": ["0px", "20px", "40px", "10px"], "answer": "0px"}, {"id": "inheritance-3", "type": "choice", "explain": "input は初期の CSS で文字サイズが決められていて、body の 20px を継承しません。", "q": "#i の font-size の計算値 (getComputedStyle) は？", "w": 320, "h": 200, "html": "<input id=\"i\">", "css": "body { font-size: 20px; }", "choices": ["13.3333px", "20px", "16px", "10px"], "answer": "13.3333px"}, {"id": "inheritance-4", "type": "choice", "explain": "margin は継承しません。p の左右の margin は初期値の 0 です (上下は 16px)。", "q": "#p の margin-left の計算値 (getComputedStyle) は？", "w": 320, "h": 200, "html": "<div class=\"box\"><p id=\"p\">x<\/p><\/div>", "css": ".box { margin: 30px; }", "choices": ["0px", "30px", "60px", "8px"], "answer": "0px"}, {"id": "inheritance-5", "type": "choice", "explain": "inherit は「すぐ上の親」の値を受け継ぎます。親の .b が red なので red です。", "q": "#s の color は何色になる？", "w": 320, "h": 200, "html": "<div class=\"a\">\n  <div class=\"b\"><span class=\"c\" id=\"s\">x<\/span><\/div>\n<\/div>", "css": ".a { color: green; }\n.b { color: red; }\n.c { color: inherit; }", "choices": ["red", "green", "black", "blue"], "answer": "red", "swatch": true}, {"id": "inheritance-6", "type": "choice", "explain": "inherit なら親の 4px。initial と medium は 3px、thin は 1px です。", "q": "#s のborder-top-width の計算値が「4px」になるように、空欄 ___ に入るものを選んでください。", "w": 320, "h": 200, "html": "<div class=\"box\"><span id=\"s\">x<\/span><\/div>", "css": ".box { border: 4px solid; }\n.box span { border-width: ___; border-style: solid; }", "choices": ["inherit", "initial", "medium", "thin"], "answer": "inherit", "blank": true, "fill": "inherit"}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=CSS%20%E8%A8%AD%E8%A8%88%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでCSS の書き方・設計の本を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/html-css-drill/lessons/cascade-order/">CSS の優先順位 — 後に書いたほうが勝つ・style 属性・!important の順番</a></li><li><a href="/html-css-drill/lessons/em-rem/">em と rem の違い — 親の文字サイズか、ルートの文字サイズか</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/python-basic/">Python 入門ドリル</a> — プログラミングの基本を、出力を当てるドリルで。</li><li><a href="/seiki-hyogen/">正規表現ドリル</a> — 文字のパターンを読んでマッチを当てるドリル。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — インターネットや Web の用語も出るITパスポート向けのドリル。</li><li><a href="/romaji-nyuryoku/">ローマ字入力の練習</a> — コードを書く前に、キーボード入力に慣れる。</li></ul>
+<nav class="pager"><a class="prev" href="/html-css-drill/lessons/cascade-order/">← 優先順位と !important</a><a class="next" href="/html-css-drill/lessons/color-notation/">色の書き方 →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/html-css-drill/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/html-css-drill/assets/app.js" defer></script>
+</body>
+</html>

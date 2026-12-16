@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSS の優先順位 — 後に書いたほうが勝つ・style 属性・!important の順番 | HTML・CSS入門ドリル</title>
+<meta name="description" content="CSS のカスケード (優先順位) の順番。詳細度が同じなら後勝ち、style 属性はセレクタより強い、!important はそれより強い。margin のような一括指定があとの個別指定を上書きする落とし穴も、計算値で解説。">
+<link rel="canonical" href="https://shoujikireview.com/html-css-drill/lessons/cascade-order/">
+<meta property="og:title" content="CSS の優先順位 — 後に書いたほうが勝つ・style 属性・!important の順番 | HTML・CSS入門ドリル">
+<meta property="og:description" content="CSS のカスケード (優先順位) の順番。詳細度が同じなら後勝ち、style 属性はセレクタより強い、!important はそれより強い。margin のような一括指定があとの個別指定を上書きする落とし穴も、計算値で解説。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/html-css-drill/lessons/cascade-order/">
+<link rel="stylesheet" href="/html-css-drill/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "CSS の優先順位 — 後に書いたほうが勝つ・style 属性・!important の順番", "description": "CSS のカスケード (優先順位) の順番。詳細度が同じなら後勝ち、style 属性はセレクタより強い、!important はそれより強い。margin のような一括指定があとの個別指定を上書きする落とし穴も、計算値で解説。", "url": "https://shoujikireview.com/html-css-drill/lessons/cascade-order/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "優先順位と !important", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "HTML と CSS"}, "isPartOf": {"@type": "Course", "name": "HTML・CSS入門ドリル", "url": "https://shoujikireview.com/html-css-drill/", "description": "幅は何px？ 何色になる？ を当てて覚える、採点つきの HTML・CSS 入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "優先順位と !important ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "HTML と CSS"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "#t の color は何色になる？\n<p id=\"t\" style=\"color: purple;\">x<\/p>\n#t { color: blue; }", "acceptedAnswer": {"@type": "Answer", "text": "purple"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "#t の color は何色になる？\n<p id=\"t\">x<\/p>\np { color: red !important; }\n#t { color: blue; }", "acceptedAnswer": {"@type": "Answer", "text": "red"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "#t の color は何色になる？\n<p class=\"b a\" id=\"t\">x<\/p>\n.a { color: red !important; }\n.b { color: blue !important; }", "acceptedAnswer": {"@type": "Answer", "text": "blue"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "#t の文字色 (color) を決めるのはどのルール？ (どのセレクタが勝つ？)\n<p class=\"a b\" id=\"t\">x<\/p>\n.b { color: red; }\n.a { color: blue; }\np { color: green; }", "acceptedAnswer": {"@type": "Answer", "text": ".a"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "#b の margin-left の計算値 (getComputedStyle) は？\n<div id=\"b\">x<\/div>\n#b { margin: 10px; margin-left: 30px; }", "acceptedAnswer": {"@type": "Answer", "text": "30px"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "#t のcolor の計算値が「green」になるように、空欄 ___ に入るものを選んでください。\n<p id=\"t\">x<\/p>\np { color: green___; }\n#t { color: blue; }", "acceptedAnswer": {"@type": "Answer", "text": "!important"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/html-css-drill/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/html-css-drill/lessons/"}, {"@type": "ListItem", "position": 3, "name": "優先順位と !important", "item": "https://shoujikireview.com/html-css-drill/lessons/cascade-order/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/html-css-drill/">HTML・CSS入門ドリル</a>
+    <nav><a href="/html-css-drill/lessons/">単元一覧</a><a href="/html-css-drill/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/html-css-drill/">トップ</a> › <a href="/html-css-drill/lessons/">単元一覧</a> › 優先順位と !important</nav>
+<article class="lesson">
+<p class="unit">セレクタとカスケード ・ 単元 16</p>
+<h1>CSS の優先順位 — 後に書いたほうが勝つ・style 属性・!important の順番</h1>
+<p class="lead"><strong>結論: ぶつかったときの強さは、弱い順に「詳細度が低いルール → 詳細度が高いルール → style 属性 → !important つきの宣言」です。同じ強さなら、あとに書いたほうが勝ちます。</strong></p>
+<p class="problem">同じ詳細度のルール、style 属性、!important がぶつかったとき、最後にどれが効くのかを確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/html-css-drill/lessons/specificity/">詳細度</a></p>
+<p>style 属性 (<code>&lt;p style=&quot;...&quot;&gt;</code>) に書いた宣言は、どんなセレクタよりも強くなります。</p><p><code>!important</code> をつけた宣言は、style 属性よりも強くなります。!important どうしがぶつかると、また詳細度と順番で決まります。上書きしにくくなるので、多用しないのが一般的です。</p><p>1つのルールの中でも「あとに書いた宣言が勝ち」です。<code>margin-top: 20px; margin: 0;</code> と書くと、一括指定の margin が margin-top も 0 に上書きします。</p>
+<h2>ぶつかったときの強さ (下ほど強い)</h2>
+<div class="tbl"><table><thead><tr><th>種類</th><th>例</th></tr></thead><tbody><tr><td>要素名のセレクタ</td><td><code>p { color: red; }</code></td></tr><tr><td>class・id のセレクタ (詳細度順)</td><td><code>.x { }</code> → <code>#y { }</code></td></tr><tr><td>style 属性</td><td><code>&lt;p style=&quot;color: red;&quot;&gt;</code></td></tr><tr><td>!important</td><td><code>p { color: red !important; }</code></td></tr><tr><td>(同じ強さのとき)</td><td>あとに書いたほうが勝つ</td></tr></tbody></table></div>
+<h2>例と表示結果</h2>
+<p class="ver">「表示結果」の値は、このページのコードを Microsoft Edge 158 (ヘッドレス) で描画し、getComputedStyle (計算値) と getBoundingClientRect (画面上の位置と大きさ) で測ったものです。x と y は描画した画面の左上からの位置です。コードは次の形の HTML 文書に入れて描画しています: <code>&lt;!DOCTYPE html&gt;&lt;html lang="ja"&gt;&lt;head&gt;&lt;meta charset="utf-8"&gt;&lt;style&gt;CSS&lt;/style&gt;&lt;/head&gt;&lt;body&gt;HTML&lt;/body&gt;&lt;/html&gt;</code></p>
+<section class="ex"><h3>例1: 同じ詳細度なら後勝ち</h3><div class="codebox"><div class="fname">HTML (body の中)</div><pre class="code"><code><span class="l">&lt;p class=&quot;msg&quot; id=&quot;t&quot;&gt;x&lt;/p&gt;</span></code></pre></div><div class="codebox"><div class="fname">CSS (&lt;style&gt; の中)</div><pre class="code"><code><span class="l">.msg { color: red; }</span><span class="l">.msg { color: green; }</span></code></pre></div><div class="outbox res"><div class="fname">表示結果 (Microsoft Edge 158 で描画して測った値・画面 320 × 200px)</div><div class="tbl rt"><table class="rtable"><thead><tr><th>要素</th><th>調べたもの</th><th>値</th></tr></thead><tbody><tr><td><code>#t</code></td><td>color の計算値</td><td class="val">rgb(0, 128, 0)</td></tr></tbody></table></div></div><div class="pvbox"><div class="fname">表示 (お使いのブラウザで描画) — 画面 320 × 200px・要素の外形を点線で表示</div><div class="pvscroll"><iframe class="pv" sandbox="" loading="lazy" title="表示 (お使いのブラウザで描画)" style="width:320px;height:200px" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ja&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;style&gt;body * { outline: 1px dashed rgba(220, 90, 0, 0.7); outline-offset: -1px; }&lt;/style&gt;
+&lt;style&gt;
+.msg { color: red; }
+.msg { color: green; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;p class=&quot;msg&quot; id=&quot;t&quot;&gt;x&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe></div></div></section><section class="ex"><h3>例2: style 属性は id より強い</h3><div class="codebox"><div class="fname">HTML (body の中)</div><pre class="code"><code><span class="l">&lt;p id=&quot;t&quot; style=&quot;color: orange;&quot;&gt;x&lt;/p&gt;</span></code></pre></div><div class="codebox"><div class="fname">CSS (&lt;style&gt; の中)</div><pre class="code"><code><span class="l">#t { color: blue; }</span></code></pre></div><div class="outbox res"><div class="fname">表示結果 (Microsoft Edge 158 で描画して測った値・画面 320 × 200px)</div><div class="tbl rt"><table class="rtable"><thead><tr><th>要素</th><th>調べたもの</th><th>値</th></tr></thead><tbody><tr><td><code>#t</code></td><td>color の計算値</td><td class="val">rgb(255, 165, 0)</td></tr></tbody></table></div></div><div class="pvbox"><div class="fname">表示 (お使いのブラウザで描画) — 画面 320 × 200px・要素の外形を点線で表示</div><div class="pvscroll"><iframe class="pv" sandbox="" loading="lazy" title="表示 (お使いのブラウザで描画)" style="width:320px;height:200px" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ja&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;style&gt;body * { outline: 1px dashed rgba(220, 90, 0, 0.7); outline-offset: -1px; }&lt;/style&gt;
+&lt;style&gt;
+#t { color: blue; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;p id=&quot;t&quot; style=&quot;color: orange;&quot;&gt;x&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe></div></div></section><section class="ex"><h3>例3: !important は style 属性より強い</h3><div class="codebox"><div class="fname">HTML (body の中)</div><pre class="code"><code><span class="l">&lt;p id=&quot;t&quot; style=&quot;color: orange;&quot;&gt;x&lt;/p&gt;</span></code></pre></div><div class="codebox"><div class="fname">CSS (&lt;style&gt; の中)</div><pre class="code"><code><span class="l">#t { color: blue; }</span><span class="l">p { color: red !important; }</span></code></pre></div><div class="outbox res"><div class="fname">表示結果 (Microsoft Edge 158 で描画して測った値・画面 320 × 200px)</div><div class="tbl rt"><table class="rtable"><thead><tr><th>要素</th><th>調べたもの</th><th>値</th></tr></thead><tbody><tr><td><code>#t</code></td><td>color の計算値</td><td class="val">rgb(255, 0, 0)</td></tr></tbody></table></div></div><div class="pvbox"><div class="fname">表示 (お使いのブラウザで描画) — 画面 320 × 200px・要素の外形を点線で表示</div><div class="pvscroll"><iframe class="pv" sandbox="" loading="lazy" title="表示 (お使いのブラウザで描画)" style="width:320px;height:200px" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ja&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;style&gt;body * { outline: 1px dashed rgba(220, 90, 0, 0.7); outline-offset: -1px; }&lt;/style&gt;
+&lt;style&gt;
+#t { color: blue; }
+p { color: red !important; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;p id=&quot;t&quot; style=&quot;color: orange;&quot;&gt;x&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe></div></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>個別指定のあとに一括指定を書いて消してしまう</h3><div class="bad"><p class="tag ng">よくない例</p><div class="codebox"><div class="fname">HTML (body の中)</div><pre class="code"><code><span class="l">&lt;div id=&quot;b&quot;&gt;x&lt;/div&gt;</span></code></pre></div><div class="codebox"><div class="fname">CSS (&lt;style&gt; の中)</div><pre class="code"><code><span class="l">#b { margin-top: 20px; margin: 0; }</span></code></pre></div><div class="outbox res"><div class="fname">表示結果 (Microsoft Edge 158・画面 320 × 200px)</div><div class="tbl rt"><table class="rtable"><thead><tr><th>要素</th><th>調べたもの</th><th>値</th></tr></thead><tbody><tr><td><code>#b</code></td><td>margin-top の計算値</td><td class="val">0px</td></tr></tbody></table></div></div></div><p class="why"><strong>理由:</strong> margin: 0 は上下左右すべてを 0 にする一括指定です。あとに書いたので、前の margin-top: 20px を上書きします。個別指定は一括指定のあとに書きます。</p><div class="good"><p class="tag ok">直した例</p><div class="codebox"><div class="fname">HTML (body の中)</div><pre class="code"><code><span class="l">&lt;div id=&quot;b&quot;&gt;x&lt;/div&gt;</span></code></pre></div><div class="codebox"><div class="fname">CSS (&lt;style&gt; の中)</div><pre class="code"><code><span class="l">#b { margin: 0; margin-top: 20px; }</span></code></pre></div><div class="outbox res"><div class="fname">表示結果 (Microsoft Edge 158・画面 320 × 200px)</div><div class="tbl rt"><table class="rtable"><thead><tr><th>要素</th><th>調べたもの</th><th>値</th></tr></thead><tbody><tr><td><code>#b</code></td><td>margin-top の計算値</td><td class="val">20px</td></tr></tbody></table></div></div><div class="pvbox"><div class="fname">直した例の表示 (お使いのブラウザで描画) — 画面 320 × 200px・要素の外形を点線で表示</div><div class="pvscroll"><iframe class="pv" sandbox="" loading="lazy" title="直した例の表示 (お使いのブラウザで描画)" style="width:320px;height:200px" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ja&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;style&gt;body * { outline: 1px dashed rgba(220, 90, 0, 0.7); outline-offset: -1px; }&lt;/style&gt;
+&lt;style&gt;
+#b { margin: 0; margin-top: 20px; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div id=&quot;b&quot;&gt;x&lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe></div></div></div></section>
+
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">コードを読んで答えを選ぶと、すぐ採点されます。答えたあとに「表示」を開くと、そのコードの描画を確かめられます。間違えた問題は <a href="/html-css-drill/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "cascade-order", "title": "優先順位と !important", "drills": [{"id": "cascade-order-1", "type": "choice", "explain": "style 属性は id のセレクタより強いので purple です。", "q": "#t の color は何色になる？", "w": 320, "h": 200, "html": "<p id=\"t\" style=\"color: purple;\">x<\/p>", "css": "#t { color: blue; }", "choices": ["purple", "blue", "black", "red"], "answer": "purple", "swatch": true}, {"id": "cascade-order-2", "type": "choice", "explain": "!important つきの宣言は詳細度より優先されます。要素名のセレクタでも id に勝ちます。", "q": "#t の color は何色になる？", "w": 320, "h": 200, "html": "<p id=\"t\">x<\/p>", "css": "p { color: red !important; }\n#t { color: blue; }", "choices": ["red", "blue", "black", "purple"], "answer": "red", "swatch": true}, {"id": "cascade-order-3", "type": "choice", "explain": "!important どうしで詳細度も同じなら、CSS にあとから書いた .b が勝ちます。class 属性の中の順番は関係ありません。", "q": "#t の color は何色になる？", "w": 320, "h": 200, "html": "<p class=\"b a\" id=\"t\">x<\/p>", "css": ".a { color: red !important; }\n.b { color: blue !important; }", "choices": ["blue", "red", "black", "purple"], "answer": "blue", "swatch": true}, {"id": "cascade-order-4", "type": "choice", "explain": ".a と .b は同じ詳細度 (0, 1, 0)。CSS であとに書いた .a が勝ちます。", "q": "#t の文字色 (color) を決めるのはどのルール？ (どのセレクタが勝つ？)", "w": 320, "h": 200, "html": "<p class=\"a b\" id=\"t\">x<\/p>", "css": ".b { color: red; }\n.a { color: blue; }\np { color: green; }", "choices": [".b", ".a", "p"], "answer": ".a"}, {"id": "cascade-order-5", "type": "choice", "explain": "一括指定のあとに書いた margin-left: 30px が上書きします。ほかの3辺は 10px のままです。", "q": "#b の margin-left の計算値 (getComputedStyle) は？", "w": 320, "h": 200, "html": "<div id=\"b\">x<\/div>", "css": "#b { margin: 10px; margin-left: 30px; }", "choices": ["30px", "10px", "40px", "0px"], "answer": "30px"}, {"id": "cascade-order-6", "type": "choice", "explain": "値のあとに !important と書くと id より強くなります (前の空白はなくてもよい)。! のない important や ! だけは読めずに無視、コメントは効力がありません。", "q": "#t のcolor の計算値が「green」になるように、空欄 ___ に入るものを選んでください。", "w": 320, "h": 200, "html": "<p id=\"t\">x<\/p>", "css": "p { color: green___; }\n#t { color: blue; }", "choices": ["!important", "important", "!", "/* !important */"], "answer": "!important", "blank": true, "fill": "!important", "swatch": true}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=CSS%20%E8%A8%AD%E8%A8%88%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでCSS の書き方・設計の本を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/html-css-drill/lessons/specificity/">CSS の詳細度 — id・class・要素名の数で、どのセレクタが勝つかを決める</a></li><li><a href="/html-css-drill/lessons/inheritance/">CSS の継承 — color や font-size は子に伝わり、border や padding は伝わらない</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/python-basic/">Python 入門ドリル</a> — プログラミングの基本を、出力を当てるドリルで。</li><li><a href="/seiki-hyogen/">正規表現ドリル</a> — 文字のパターンを読んでマッチを当てるドリル。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — インターネットや Web の用語も出るITパスポート向けのドリル。</li><li><a href="/romaji-nyuryoku/">ローマ字入力の練習</a> — コードを書く前に、キーボード入力に慣れる。</li></ul>
+<nav class="pager"><a class="prev" href="/html-css-drill/lessons/specificity/">← 詳細度</a><a class="next" href="/html-css-drill/lessons/inheritance/">継承 →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/html-css-drill/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/html-css-drill/assets/app.js" defer></script>
+</body>
+</html>

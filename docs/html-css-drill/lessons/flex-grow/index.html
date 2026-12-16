@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>flex-grow・flex-shrink・flex-basis の計算 — 余った幅を何対何で分けるか | HTML・CSS入門ドリル</title>
+<meta name="description" content="flexbox の flex-grow (余りを分ける比)・flex-shrink (足りない分を縮める比)・flex-basis (元の大きさ) の計算方法。flex: 1 が flex-basis 0 で幅がそろう理由、flex-grow だけでは元の width の差が残る理由を、描画した幅で解説。">
+<link rel="canonical" href="https://shoujikireview.com/html-css-drill/lessons/flex-grow/">
+<meta property="og:title" content="flex-grow・flex-shrink・flex-basis の計算 — 余った幅を何対何で分けるか | HTML・CSS入門ドリル">
+<meta property="og:description" content="flexbox の flex-grow (余りを分ける比)・flex-shrink (足りない分を縮める比)・flex-basis (元の大きさ) の計算方法。flex: 1 が flex-basis 0 で幅がそろう理由、flex-grow だけでは元の width の差が残る理由を、描画した幅で解説。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/html-css-drill/lessons/flex-grow/">
+<link rel="stylesheet" href="/html-css-drill/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "flex-grow・flex-shrink・flex-basis の計算 — 余った幅を何対何で分けるか", "description": "flexbox の flex-grow (余りを分ける比)・flex-shrink (足りない分を縮める比)・flex-basis (元の大きさ) の計算方法。flex: 1 が flex-basis 0 で幅がそろう理由、flex-grow だけでは元の width の差が残る理由を、描画した幅で解説。", "url": "https://shoujikireview.com/html-css-drill/lessons/flex-grow/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "flex-grow と flex: 1", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "HTML と CSS"}, "isPartOf": {"@type": "Course", "name": "HTML・CSS入門ドリル", "url": "https://shoujikireview.com/html-css-drill/", "description": "幅は何px？ 何色になる？ を当てて覚える、採点つきの HTML・CSS 入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "flex-grow と flex: 1 ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "HTML と CSS"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "#b の表示上の幅 (枠線まで含む。getBoundingClientRect().width) は何px？\n<div id=\"r\">\n  <div id=\"a\"><\/div>\n  <div id=\"b\"><\/div>\n<\/div>\n#r { display: flex; width: 400px; }\n#r div { flex-basis: 100px; height: 10px; }\n#a { flex-grow: 1; }\n#b { flex-grow: 3; }", "acceptedAnswer": {"@type": "Answer", "text": "250px"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "#a の表示上の幅 (枠線まで含む。getBoundingClientRect().width) は何px？\n<div id=\"r\">\n  <div id=\"a\"><\/div>\n<\/div>\n#r { display: flex; width: 300px; }\n#a { width: 50px; height: 10px; }", "acceptedAnswer": {"@type": "Answer", "text": "50px"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "#b の表示上の幅 (枠線まで含む。getBoundingClientRect().width) は何px？\n<div id=\"r\">\n  <div id=\"a\"><\/div>\n  <div id=\"b\"><\/div>\n<\/div>\n#r { display: flex; width: 300px; }\n#a { width: 100px; height: 10px; }\n#b { flex: 1; height: 10px; }", "acceptedAnswer": {"@type": "Answer", "text": "200px"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "#a の表示上の幅 (枠線まで含む。getBoundingClientRect().width) は何px？\n<div id=\"r\">\n  <div id=\"a\"><\/div>\n  <div id=\"b\"><\/div>\n<\/div>\n#r { display: flex; width: 200px; }\n#r div { flex-basis: 150px; height: 10px; }\n#b { flex-shrink: 3; }", "acceptedAnswer": {"@type": "Answer", "text": "125px"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "#a の表示上の幅 (枠線まで含む。getBoundingClientRect().width) は何px？\n<div id=\"r\">\n  <div id=\"a\"><\/div>\n<\/div>\n#r { display: flex; }\n#a { width: 200px; flex-basis: 100px; height: 10px; }", "acceptedAnswer": {"@type": "Answer", "text": "100px"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "#b の表示上の幅が「150px」になるように、空欄 ___ に入るものを選んでください。\n<div id=\"r\">\n  <div id=\"a\"><\/div>\n  <div id=\"b\"><\/div>\n<\/div>\n#r { display: flex; width: 300px; }\n#r div { height: 10px; }\n#a { flex: 1 1 100px; }\n#b { flex-basis: 50px; flex-grow: ___; }", "acceptedAnswer": {"@type": "Answer", "text": "2"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/html-css-drill/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/html-css-drill/lessons/"}, {"@type": "ListItem", "position": 3, "name": "flex-grow と flex: 1", "item": "https://shoujikireview.com/html-css-drill/lessons/flex-grow/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/html-css-drill/">HTML・CSS入門ドリル</a>
+    <nav><a href="/html-css-drill/lessons/">単元一覧</a><a href="/html-css-drill/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/html-css-drill/">トップ</a> › <a href="/html-css-drill/lessons/">単元一覧</a> › flex-grow と flex: 1</nav>
+<article class="lesson">
+<p class="unit">flexbox ・ 単元 38</p>
+<h1>flex-grow・flex-shrink・flex-basis の計算 — 余った幅を何対何で分けるか</h1>
+<p class="lead"><strong>結論: 子の幅は「元の大きさ (flex-basis、なければ width) + 余った幅 × その子の flex-grow ÷ flex-grow の合計」です。余った幅だけを分けるので、元の大きさが違えば、grow が同じでも幅はそろいません。</strong></p>
+<p class="problem">flex-grow: 1 を全部に書いたのに幅がそろわない理由と、flex-grow 1 と 2 で何px になるかを計算して確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/html-css-drill/lessons/flex-basics/">flexbox の基本</a></p>
+<p><code>flex: 1</code> は <code>flex-grow: 1; flex-shrink: 1; flex-basis: 0%</code> の省略形です。元の大きさが 0 から分けるので、全部に flex: 1 を書くと幅が等しくなります。</p><p>足りないときは <code>flex-shrink</code> で縮みます。縮む量は「flex-shrink × 元の大きさ」の比で分けます。flex-shrink: 0 の子は縮みません。</p><p>flex-basis と width の両方を書くと、flex-basis が使われます。</p>
+<h2>flex の省略形</h2>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>grow</th><th>shrink</th><th>basis</th></tr></thead><tbody><tr><td><code>flex: 1</code></td><td>1</td><td>1</td><td>0%</td></tr><tr><td><code>flex: auto</code></td><td>1</td><td>1</td><td>auto (width)</td></tr><tr><td><code>flex: none</code></td><td>0</td><td>0</td><td>auto</td></tr><tr><td><code>flex: 0 1 150px</code></td><td>0</td><td>1</td><td>150px</td></tr><tr><td>書かない (初期値)</td><td>0</td><td>1</td><td>auto</td></tr></tbody></table></div>
+<h2>例と表示結果</h2>
+<p class="ver">「表示結果」の値は、このページのコードを Microsoft Edge 158 (ヘッドレス) で描画し、getComputedStyle (計算値) と getBoundingClientRect (画面上の位置と大きさ) で測ったものです。x と y は描画した画面の左上からの位置です。コードは次の形の HTML 文書に入れて描画しています: <code>&lt;!DOCTYPE html&gt;&lt;html lang="ja"&gt;&lt;head&gt;&lt;meta charset="utf-8"&gt;&lt;style&gt;CSS&lt;/style&gt;&lt;/head&gt;&lt;body&gt;HTML&lt;/body&gt;&lt;/html&gt;</code></p>
+<section class="ex"><h3>例1: 余りを 1:2 で分ける</h3><div class="codebox"><div class="fname">HTML (body の中)</div><pre class="code"><code><span class="l">&lt;div id=&quot;r&quot;&gt;</span><span class="l">  &lt;div id=&quot;a&quot;&gt;&lt;/div&gt;</span><span class="l">  &lt;div id=&quot;b&quot;&gt;&lt;/div&gt;</span><span class="l">&lt;/div&gt;</span></code></pre></div><div class="codebox"><div class="fname">CSS (&lt;style&gt; の中)</div><pre class="code"><code><span class="l">#r { display: flex; width: 300px; }</span><span class="l">#r div { flex-basis: 50px; height: 10px; }</span><span class="l">#a { flex-grow: 1; }</span><span class="l">#b { flex-grow: 2; }</span></code></pre></div><div class="outbox res"><div class="fname">表示結果 (Microsoft Edge 158 で描画して測った値・画面 320 × 200px)</div><div class="tbl rt"><table class="rtable"><thead><tr><th>要素</th><th>調べたもの</th><th>値</th></tr></thead><tbody><tr><td><code>#a</code></td><td>幅 (getBoundingClientRect)</td><td class="val">116.67px</td></tr><tr><td><code>#b</code></td><td>幅 (getBoundingClientRect)</td><td class="val">183.33px</td></tr></tbody></table></div></div><div class="pvbox"><div class="fname">表示 (お使いのブラウザで描画) — 画面 320 × 200px・要素の外形を点線で表示</div><div class="pvscroll"><iframe class="pv" sandbox="" loading="lazy" title="表示 (お使いのブラウザで描画)" style="width:320px;height:200px" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ja&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;style&gt;body * { outline: 1px dashed rgba(220, 90, 0, 0.7); outline-offset: -1px; }&lt;/style&gt;
+&lt;style&gt;
+#r { display: flex; width: 300px; }
+#r div { flex-basis: 50px; height: 10px; }
+#a { flex-grow: 1; }
+#b { flex-grow: 2; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div id=&quot;r&quot;&gt;
+  &lt;div id=&quot;a&quot;&gt;&lt;/div&gt;
+  &lt;div id=&quot;b&quot;&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe></div></div><p class="note">余りは 300 − 100 = 200px。#a は 50 + 200 × 1/3、#b は 50 + 200 × 2/3 です (Edge は内部の細かい単位にそろえるので小数の最後がずれます)。</p></section><section class="ex"><h3>例2: flex: 1 は幅がそろう</h3><div class="codebox"><div class="fname">HTML (body の中)</div><pre class="code"><code><span class="l">&lt;div id=&quot;r&quot;&gt;</span><span class="l">  &lt;div id=&quot;a&quot;&gt;&lt;/div&gt;</span><span class="l">  &lt;div id=&quot;b&quot;&gt;&lt;/div&gt;</span><span class="l">&lt;/div&gt;</span></code></pre></div><div class="codebox"><div class="fname">CSS (&lt;style&gt; の中)</div><pre class="code"><code><span class="l">#r { display: flex; width: 300px; }</span><span class="l">#r div { flex: 1; height: 10px; }</span><span class="l">#a { width: 100px; }</span></code></pre></div><div class="outbox res"><div class="fname">表示結果 (Microsoft Edge 158 で描画して測った値・画面 320 × 200px)</div><div class="tbl rt"><table class="rtable"><thead><tr><th>要素</th><th>調べたもの</th><th>値</th></tr></thead><tbody><tr><td><code>#a</code></td><td>幅 (getBoundingClientRect)</td><td class="val">150px</td></tr><tr><td><code>#b</code></td><td>幅 (getBoundingClientRect)</td><td class="val">150px</td></tr></tbody></table></div></div><div class="pvbox"><div class="fname">表示 (お使いのブラウザで描画) — 画面 320 × 200px・要素の外形を点線で表示</div><div class="pvscroll"><iframe class="pv" sandbox="" loading="lazy" title="表示 (お使いのブラウザで描画)" style="width:320px;height:200px" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ja&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;style&gt;body * { outline: 1px dashed rgba(220, 90, 0, 0.7); outline-offset: -1px; }&lt;/style&gt;
+&lt;style&gt;
+#r { display: flex; width: 300px; }
+#r div { flex: 1; height: 10px; }
+#a { width: 100px; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div id=&quot;r&quot;&gt;
+  &lt;div id=&quot;a&quot;&gt;&lt;/div&gt;
+  &lt;div id=&quot;b&quot;&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe></div></div></section><section class="ex"><h3>例3: flex-shrink: 0 は縮まない</h3><div class="codebox"><div class="fname">HTML (body の中)</div><pre class="code"><code><span class="l">&lt;div id=&quot;r&quot;&gt;</span><span class="l">  &lt;div id=&quot;a&quot;&gt;&lt;/div&gt;</span><span class="l">  &lt;div id=&quot;b&quot;&gt;&lt;/div&gt;</span><span class="l">&lt;/div&gt;</span></code></pre></div><div class="codebox"><div class="fname">CSS (&lt;style&gt; の中)</div><pre class="code"><code><span class="l">#r { display: flex; width: 200px; }</span><span class="l">#r div { width: 150px; height: 10px; }</span><span class="l">#a { flex-shrink: 0; }</span></code></pre></div><div class="outbox res"><div class="fname">表示結果 (Microsoft Edge 158 で描画して測った値・画面 320 × 200px)</div><div class="tbl rt"><table class="rtable"><thead><tr><th>要素</th><th>調べたもの</th><th>値</th></tr></thead><tbody><tr><td><code>#a</code></td><td>幅 (getBoundingClientRect)</td><td class="val">150px</td></tr><tr><td><code>#b</code></td><td>幅 (getBoundingClientRect)</td><td class="val">50px</td></tr></tbody></table></div></div><div class="pvbox"><div class="fname">表示 (お使いのブラウザで描画) — 画面 320 × 200px・要素の外形を点線で表示</div><div class="pvscroll"><iframe class="pv" sandbox="" loading="lazy" title="表示 (お使いのブラウザで描画)" style="width:320px;height:200px" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ja&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;style&gt;body * { outline: 1px dashed rgba(220, 90, 0, 0.7); outline-offset: -1px; }&lt;/style&gt;
+&lt;style&gt;
+#r { display: flex; width: 200px; }
+#r div { width: 150px; height: 10px; }
+#a { flex-shrink: 0; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div id=&quot;r&quot;&gt;
+  &lt;div id=&quot;a&quot;&gt;&lt;/div&gt;
+  &lt;div id=&quot;b&quot;&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe></div></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>flex-grow: 1 だけでは幅がそろわない</h3><div class="bad"><p class="tag ng">よくない例</p><div class="codebox"><div class="fname">HTML (body の中)</div><pre class="code"><code><span class="l">&lt;div id=&quot;r&quot;&gt;</span><span class="l">  &lt;div id=&quot;a&quot;&gt;&lt;/div&gt;</span><span class="l">  &lt;div id=&quot;b&quot;&gt;&lt;/div&gt;</span><span class="l">&lt;/div&gt;</span></code></pre></div><div class="codebox"><div class="fname">CSS (&lt;style&gt; の中)</div><pre class="code"><code><span class="l">#r { display: flex; width: 300px; }</span><span class="l">#r div { height: 10px; flex-grow: 1; }</span><span class="l">#a { width: 100px; }</span><span class="l">#b { width: 20px; }</span></code></pre></div><div class="outbox res"><div class="fname">表示結果 (Microsoft Edge 158・画面 320 × 200px)</div><div class="tbl rt"><table class="rtable"><thead><tr><th>要素</th><th>調べたもの</th><th>値</th></tr></thead><tbody><tr><td><code>#a</code></td><td>幅 (getBoundingClientRect)</td><td class="val">190px</td></tr><tr><td><code>#b</code></td><td>幅 (getBoundingClientRect)</td><td class="val">110px</td></tr></tbody></table></div></div></div><p class="why"><strong>理由:</strong> flex-grow は余り (300 − 120 = 180px) だけを半分ずつ足すので、100 + 90 と 20 + 90 で差が残ります。flex: 1 なら flex-basis が 0 になり、300px をそのまま半分ずつ分けます。</p><div class="good"><p class="tag ok">直した例</p><div class="codebox"><div class="fname">HTML (body の中)</div><pre class="code"><code><span class="l">&lt;div id=&quot;r&quot;&gt;</span><span class="l">  &lt;div id=&quot;a&quot;&gt;&lt;/div&gt;</span><span class="l">  &lt;div id=&quot;b&quot;&gt;&lt;/div&gt;</span><span class="l">&lt;/div&gt;</span></code></pre></div><div class="codebox"><div class="fname">CSS (&lt;style&gt; の中)</div><pre class="code"><code><span class="l">#r { display: flex; width: 300px; }</span><span class="l">#r div { height: 10px; flex: 1; }</span><span class="l">#a { width: 100px; }</span><span class="l">#b { width: 20px; }</span></code></pre></div><div class="outbox res"><div class="fname">表示結果 (Microsoft Edge 158・画面 320 × 200px)</div><div class="tbl rt"><table class="rtable"><thead><tr><th>要素</th><th>調べたもの</th><th>値</th></tr></thead><tbody><tr><td><code>#a</code></td><td>幅 (getBoundingClientRect)</td><td class="val">150px</td></tr><tr><td><code>#b</code></td><td>幅 (getBoundingClientRect)</td><td class="val">150px</td></tr></tbody></table></div></div><div class="pvbox"><div class="fname">直した例の表示 (お使いのブラウザで描画) — 画面 320 × 200px・要素の外形を点線で表示</div><div class="pvscroll"><iframe class="pv" sandbox="" loading="lazy" title="直した例の表示 (お使いのブラウザで描画)" style="width:320px;height:200px" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ja&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;style&gt;body * { outline: 1px dashed rgba(220, 90, 0, 0.7); outline-offset: -1px; }&lt;/style&gt;
+&lt;style&gt;
+#r { display: flex; width: 300px; }
+#r div { height: 10px; flex: 1; }
+#a { width: 100px; }
+#b { width: 20px; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div id=&quot;r&quot;&gt;
+  &lt;div id=&quot;a&quot;&gt;&lt;/div&gt;
+  &lt;div id=&quot;b&quot;&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe></div></div></div></section>
+<h2>ブラウザによる違い</h2><ul class="browser"><li>割り切れない幅の小数の最後の桁は、ブラウザによって違う場合があります。</li></ul>
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">コードを読んで答えを選ぶと、すぐ採点されます。答えたあとに「表示」を開くと、そのコードの描画を確かめられます。間違えた問題は <a href="/html-css-drill/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "flex-grow", "title": "flex-grow と flex: 1", "drills": [{"id": "flex-grow-1", "type": "choice", "explain": "余り 200px を 1:3 で分けて、#b は 100 + 150 = 250px です。", "q": "#b の表示上の幅 (枠線まで含む。getBoundingClientRect().width) は何px？", "w": 320, "h": 200, "html": "<div id=\"r\">\n  <div id=\"a\"><\/div>\n  <div id=\"b\"><\/div>\n<\/div>", "css": "#r { display: flex; width: 400px; }\n#r div { flex-basis: 100px; height: 10px; }\n#a { flex-grow: 1; }\n#b { flex-grow: 3; }", "choices": ["250px", "300px", "200px", "175px"], "answer": "250px"}, {"id": "flex-grow-2", "type": "choice", "explain": "flex-grow の初期値は 0 なので伸びません。50px のままです。", "q": "#a の表示上の幅 (枠線まで含む。getBoundingClientRect().width) は何px？", "w": 320, "h": 200, "html": "<div id=\"r\">\n  <div id=\"a\"><\/div>\n<\/div>", "css": "#r { display: flex; width: 300px; }\n#a { width: 50px; height: 10px; }", "choices": ["50px", "300px", "150px", "0px"], "answer": "50px"}, {"id": "flex-grow-3", "type": "choice", "explain": "#a は伸びないので 100px。残りの 200px を flex: 1 の #b が全部使います。", "q": "#b の表示上の幅 (枠線まで含む。getBoundingClientRect().width) は何px？", "w": 320, "h": 200, "html": "<div id=\"r\">\n  <div id=\"a\"><\/div>\n  <div id=\"b\"><\/div>\n<\/div>", "css": "#r { display: flex; width: 300px; }\n#a { width: 100px; height: 10px; }\n#b { flex: 1; height: 10px; }", "choices": ["200px", "150px", "300px", "100px"], "answer": "200px"}, {"id": "flex-grow-4", "type": "choice", "explain": "足りない 100px を 1:3 で縮めます。#a は 25px 縮んで 125px、#b は 75px 縮んで 75px です。", "q": "#a の表示上の幅 (枠線まで含む。getBoundingClientRect().width) は何px？", "w": 320, "h": 200, "html": "<div id=\"r\">\n  <div id=\"a\"><\/div>\n  <div id=\"b\"><\/div>\n<\/div>", "css": "#r { display: flex; width: 200px; }\n#r div { flex-basis: 150px; height: 10px; }\n#b { flex-shrink: 3; }", "choices": ["125px", "100px", "150px", "75px"], "answer": "125px"}, {"id": "flex-grow-5", "type": "choice", "explain": "flex-basis と width の両方があると flex-basis が使われ、100px です。", "q": "#a の表示上の幅 (枠線まで含む。getBoundingClientRect().width) は何px？", "w": 320, "h": 200, "html": "<div id=\"r\">\n  <div id=\"a\"><\/div>\n<\/div>", "css": "#r { display: flex; }\n#a { width: 200px; flex-basis: 100px; height: 10px; }", "choices": ["100px", "200px", "304px", "150px"], "answer": "100px"}, {"id": "flex-grow-6", "type": "choice", "explain": "余り 150px を 1:2 で分けると #b に 100px、50 + 100 = 150px。1 なら 125px、3 なら 162.5px、0 なら 50px です。", "q": "#b の表示上の幅が「150px」になるように、空欄 ___ に入るものを選んでください。", "w": 320, "h": 200, "html": "<div id=\"r\">\n  <div id=\"a\"><\/div>\n  <div id=\"b\"><\/div>\n<\/div>", "css": "#r { display: flex; width: 300px; }\n#r div { height: 10px; }\n#a { flex: 1 1 100px; }\n#b { flex-basis: 50px; flex-grow: ___; }", "choices": ["2", "1", "3", "0"], "answer": "2", "blank": true, "fill": "2"}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=Flexbox%20Grid%20CSS%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでFlexbox・Grid の本を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/html-css-drill/lessons/flex-basics/">flexbox の基本 — 親に display: flex を書くと子が横に並ぶ</a></li><li><a href="/html-css-drill/lessons/flex-wrap/">flex-wrap と gap — 折り返して並べる・すき間をあける</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/python-basic/">Python 入門ドリル</a> — プログラミングの基本を、出力を当てるドリルで。</li><li><a href="/seiki-hyogen/">正規表現ドリル</a> — 文字のパターンを読んでマッチを当てるドリル。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — インターネットや Web の用語も出るITパスポート向けのドリル。</li><li><a href="/romaji-nyuryoku/">ローマ字入力の練習</a> — コードを書く前に、キーボード入力に慣れる。</li></ul>
+<nav class="pager"><a class="prev" href="/html-css-drill/lessons/flex-align/">← justify-content と align-items</a><a class="next" href="/html-css-drill/lessons/flex-wrap/">flex-wrap と gap →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/html-css-drill/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/html-css-drill/assets/app.js" defer></script>
+</body>
+</html>
