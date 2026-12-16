@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python の max・min に key を渡す — 辞書で値が最大のキー、同じ値なら最初のもの、空のときは default | Python 標準ライブラリ実用ドリル</title>
+<meta name="description" content="max と min も sorted と同じく key を受け取る。max(d, key=d.get) で値が最大のキー、max(words, key=len) で最長の要素、同じ値が複数あると最初に出てきたものを返す、空のときに default= で ValueError を防ぐ方法を実行結果で確かめる。">
+<link rel="canonical" href="https://shoujikireview.com/python-stdlib/lessons/min-max-key/">
+<meta property="og:title" content="Python の max・min に key を渡す — 辞書で値が最大のキー、同じ値なら最初のもの、空のときは default | Python 標準ライブラリ実用ドリル">
+<meta property="og:description" content="max と min も sorted と同じく key を受け取る。max(d, key=d.get) で値が最大のキー、max(words, key=len) で最長の要素、同じ値が複数あると最初に出てきたものを返す、空のときに default= で ValueError を防ぐ方法を実行結果で確かめる。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/python-stdlib/lessons/min-max-key/">
+<link rel="stylesheet" href="/python-stdlib/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Python の max・min に key を渡す — 辞書で値が最大のキー、同じ値なら最初のもの、空のときは default", "description": "max と min も sorted と同じく key を受け取る。max(d, key=d.get) で値が最大のキー、max(words, key=len) で最長の要素、同じ値が複数あると最初に出てきたものを返す、空のときに default= で ValueError を防ぐ方法を実行結果で確かめる。", "url": "https://shoujikireview.com/python-stdlib/lessons/min-max-key/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "初級", "teaches": "max・min の key と default", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Python"}, "isPartOf": {"@type": "Course", "name": "Python 標準ライブラリ実用ドリル", "url": "https://shoujikireview.com/python-stdlib/", "description": "出力を当てて覚える、Python 標準ライブラリと実用の書き方の採点つきドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "max・min の key と default ドリル", "inLanguage": "ja", "educationalLevel": "初級", "about": {"@type": "Thing", "name": "Python"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nprint(max([\"aa\", \"b\", \"cc\"], key=len))", "acceptedAnswer": {"@type": "Answer", "text": "aa"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nprint(min({\"x\": 5, \"y\": 2}))", "acceptedAnswer": {"@type": "Answer", "text": "x"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nprint(max([-5, 3, -1], key=abs))", "acceptedAnswer": {"@type": "Answer", "text": "-5"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が下のとおりになるように、空欄 ___ に入るものを選んでください。\nd = {\"a\": 1, \"b\": 9}\nprint(max(d, key=___))\n目標の出力: b", "acceptedAnswer": {"@type": "Answer", "text": "d.get"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が下のとおりになるコードはどれ？\n目標の出力: 0", "acceptedAnswer": {"@type": "Answer", "text": "print(min([], default=0))"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nprint(min(\"banana\"))", "acceptedAnswer": {"@type": "Answer", "text": "a"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/python-stdlib/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/python-stdlib/lessons/"}, {"@type": "ListItem", "position": 3, "name": "max・min の key と default", "item": "https://shoujikireview.com/python-stdlib/lessons/min-max-key/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/python-stdlib/">Python 標準ライブラリ実用ドリル</a>
+    <nav><a href="/python-stdlib/lessons/">単元一覧</a><a href="/python-stdlib/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/python-stdlib/">トップ</a> › <a href="/python-stdlib/lessons/">単元一覧</a> › max・min の key と default</nav>
+<article class="lesson">
+<p class="unit">内包表記・並べ替え・ループ ・ 単元 11</p>
+<h1>Python の max・min に key を渡す — 辞書で値が最大のキー、同じ値なら最初のもの、空のときは default</h1>
+<p class="lead"><strong>結論: </strong><code>max(d, key=d.get)</code> で「値が一番大きいキー」が取れます。key に渡した関数の結果で比べて、元の要素を返します。<strong></strong></p>
+<p class="problem">辞書で値が一番大きいキーを知りたい、一番長い単語を取り出したい、空のリストで max が ValueError になった、という場面を確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/python-stdlib/lessons/sorted-key/">sorted の key</a></p>
+<p>辞書をそのまま <code>max(d)</code> に渡すと、比べられるのはキーです。値が最大のキーにはなりません。</p><p>同じ大きさの要素が複数あるときは、最初に出てきたものが返ります。</p><p>空のリストに max・min を使うと ValueError です。<code>default=</code> を付けると、空のときはその値を返します。</p>
+<h2>max と min の使い方</h2>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>結果</th></tr></thead><tbody><tr><td><code>max([3, 9, 5])</code> / <code>max(3, 9, 5)</code></td><td><code>9</code></td></tr><tr><td><code>max([&quot;kiwi&quot;, &quot;fig&quot;], key=len)</code></td><td><code>&#x27;kiwi&#x27;</code></td></tr><tr><td><code>max(d, key=d.get)</code></td><td>値が最大のキー</td></tr><tr><td><code>max(d.items(), key=lambda kv: kv[1])</code></td><td>(キー, 値) の組</td></tr><tr><td><code>max([], default=0)</code></td><td><code>0</code></td></tr><tr><td><code>max([])</code></td><td>ValueError</td></tr></tbody></table></div>
+<h2>例と実行結果</h2>
+<p class="ver">このページのコード (例・よくない例と直した例・ドリルと全部の選択肢) は、すべて Python 3.12.10 で1つずつ別のプロセスとして2回実行し、画面に出た内容がページの実行結果・ドリルの正解と一致することを確かめています。赤い行は、捕まえられなかった例外でプログラムが止まったことを表します。例外の説明文は Python の版で言い回しが変わることがあるので、種類 (TypeError など) だけを載せています。</p>
+<section class="ex"><h3>例1: key で比べ方を変える</h3><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">words = [&quot;kiwi&quot;, &quot;banana&quot;, &quot;fig&quot;, &quot;cherry&quot;]</span><span class="l">print(max(words, key=len))</span><span class="l">print(min(words, key=len))</span><span class="l">print(max(words))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">banana
+fig
+kiwi</pre></div><p class="note">banana と cherry はどちらも6文字ですが、先に出てくる banana が返ります。key なしの max は文字の順で最後の kiwi です。</p></section><section class="ex"><h3>例2: 辞書で値が最大のキー</h3><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">sales = {&quot;東京&quot;: 120, &quot;大阪&quot;: 95, &quot;名古屋&quot;: 120}</span><span class="l">print(max(sales, key=sales.get))</span><span class="l">print(max(sales.values()))</span><span class="l">print(max(sales.items(), key=lambda kv: kv[1]))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">東京
+120
+(&#x27;東京&#x27;, 120)</pre></div></section><section class="ex"><h3>例3: 空のときの default</h3><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">print(max([], default=0))</span><span class="l">print(min([4, 2, 8], default=None))</span><span class="l">print(max(3, 9, 5))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">0
+2
+9</pre></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>辞書をそのまま max に渡す</h3><div class="bad"><p class="tag ng">よくない例</p><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">votes = {&quot;A&quot;: 3, &quot;B&quot;: 10, &quot;C&quot;: 7}</span><span class="l">print(max(votes))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">C</pre></div></div><p class="why"><strong>理由:</strong> 辞書を回すとキーが出てくるので、キーの文字の順で最後の C が返ります。</p><div class="good"><p class="tag ok">直した例</p><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">votes = {&quot;A&quot;: 3, &quot;B&quot;: 10, &quot;C&quot;: 7}</span><span class="l">print(max(votes, key=votes.get))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">B</pre></div></div></section><section class="mistake"><h3>空かもしれないリストに min を使う</h3><div class="bad"><p class="tag ng">よくない例</p><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">prices = []</span><span class="l">print(min(prices))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out"><span class="err">エラー (ValueError) — ここで止まる</span></pre></div></div><p class="why"><strong>理由:</strong> 空のリストには最小値がないので ValueError になります。</p><div class="good"><p class="tag ok">直した例</p><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">prices = []</span><span class="l">print(min(prices, default=None))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">None</pre></div></div></section>
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。「エラー (TypeError)」はその種類の例外で止まることを表します。間違えた問題は <a href="/python-stdlib/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "min-max-key", "title": "max・min の key と default", "drills": [{"id": "min-max-key-1", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["aa", "cc", "b", "['aa', 'cc']"], "answer": "aa", "explain": "aa と cc は同じ長さなので、先に出てくる aa が返ります。", "code": "print(max([\"aa\", \"b\", \"cc\"], key=len))"}, {"id": "min-max-key-2", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["x", "y", "2", "5"], "answer": "x", "explain": "辞書はキーで比べるので、文字の順で小さい x です。", "code": "print(min({\"x\": 5, \"y\": 2}))"}, {"id": "min-max-key-3", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["-5", "3", "5", "-1"], "answer": "-5", "explain": "絶対値で比べると 5 が最大。返るのは元の値 -5 です。", "code": "print(max([-5, 3, -1], key=abs))"}, {"id": "min-max-key-4", "type": "blank", "q": "出力が下のとおりになるように、空欄 ___ に入るものを選んでください。", "choices": ["d.get", "d.values", "len", "d.keys"], "answer": "d.get", "explain": "キーを値に変える d.get で比べます。len だとどちらも1文字で、最初の a になります。", "code": "d = {\"a\": 1, \"b\": 9}\nprint(max(d, key=___))", "expect": "b"}, {"id": "min-max-key-5", "type": "which", "q": "出力が下のとおりになるコードはどれ？", "choices": ["print(min([], default=0))", "print(min([]))", "print(min([0, None]))", "print(sum([], 1))"], "answer": "print(min([], default=0))", "explain": "空のときは default の 0。default なしは ValueError、0 と None は比べられず TypeError、sum の初めの値 1 は 1 です。", "expect": "0"}, {"id": "min-max-key-6", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["a", "b", "n", "banana"], "answer": "a", "explain": "文字列は1文字ずつ比べられるので、一番小さい文字 a です。", "code": "print(min(\"banana\"))"}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の実践的な入門書を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/python-stdlib/lessons/sorted-key/">Python sorted の key の使い方 — key=len・key=str.lower・key=abs、数字の文字列の並び順と安定ソート</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/python-basic/">Python 入門ドリル</a> — print・変数・リスト・if・for・関数・クラスの基本から。このサイトの前に。</li><li><a href="/javascript-drill/">JavaScript入門ドリル</a> — 同じ「出力を当てる」形式で JavaScript の基本を。</li><li><a href="/seiki-hyogen/">正規表現ドリル</a> — re モジュールで使う正規表現のパターンを、マッチを当てて覚える。</li><li><a href="/linux-command/">Linuxコマンド入門ドリル</a> — Python を動かすターミナルのコマンドの基本。</li></ul>
+<nav class="pager"><a class="prev" href="/python-stdlib/lessons/sort-multi-key/">← 複数キーの並べ替え</a><a class="next" href="/python-stdlib/lessons/enumerate-zip/">enumerate と zip の実用 →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/python-stdlib/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/python-stdlib/assets/app.js" defer></script>
+</body>
+</html>

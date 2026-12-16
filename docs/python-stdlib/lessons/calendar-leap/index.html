@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python calendar でうるう年と月の日数 — isleap・monthrange・leapdays、2100年はうるう年ではない | Python 標準ライブラリ実用ドリル</title>
+<meta name="description" content="calendar.isleap(年) でうるう年か判定する (4で割り切れても100で割り切れる年は平年、400で割り切れれば閏年)。monthrange(年, 月) は (1日の曜日, その月の日数) を返す。leapdays で範囲内のうるう年の数、weekday で曜日番号を出力で確認。">
+<link rel="canonical" href="https://shoujikireview.com/python-stdlib/lessons/calendar-leap/">
+<meta property="og:title" content="Python calendar でうるう年と月の日数 — isleap・monthrange・leapdays、2100年はうるう年ではない | Python 標準ライブラリ実用ドリル">
+<meta property="og:description" content="calendar.isleap(年) でうるう年か判定する (4で割り切れても100で割り切れる年は平年、400で割り切れれば閏年)。monthrange(年, 月) は (1日の曜日, その月の日数) を返す。leapdays で範囲内のうるう年の数、weekday で曜日番号を出力で確認。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/python-stdlib/lessons/calendar-leap/">
+<link rel="stylesheet" href="/python-stdlib/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Python calendar でうるう年と月の日数 — isleap・monthrange・leapdays、2100年はうるう年ではない", "description": "calendar.isleap(年) でうるう年か判定する (4で割り切れても100で割り切れる年は平年、400で割り切れれば閏年)。monthrange(年, 月) は (1日の曜日, その月の日数) を返す。leapdays で範囲内のうるう年の数、weekday で曜日番号を出力で確認。", "url": "https://shoujikireview.com/python-stdlib/lessons/calendar-leap/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "初級", "teaches": "calendar でうるう年と月末", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Python"}, "isPartOf": {"@type": "Course", "name": "Python 標準ライブラリ実用ドリル", "url": "https://shoujikireview.com/python-stdlib/", "description": "出力を当てて覚える、Python 標準ライブラリと実用の書き方の採点つきドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "calendar でうるう年と月末 ドリル", "inLanguage": "ja", "educationalLevel": "初級", "about": {"@type": "Thing", "name": "Python"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nimport calendar\nprint(calendar.isleap(1900))", "acceptedAnswer": {"@type": "Answer", "text": "False"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nimport calendar\nprint(calendar.monthrange(2025, 2)[1])", "acceptedAnswer": {"@type": "Answer", "text": "28"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nimport calendar\nprint(calendar.monthrange(2024, 12)[1])", "acceptedAnswer": {"@type": "Answer", "text": "31"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が下のとおりになるように、空欄 ___ に入るものを選んでください。\nimport calendar\nprint(calendar.___(2028))\n目標の出力: True", "acceptedAnswer": {"@type": "Answer", "text": "isleap"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が下のとおりになるコードはどれ？\n目標の出力: 29", "acceptedAnswer": {"@type": "Answer", "text": "import calendar\nprint(calendar.monthrange(2024, 2)[1])"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nimport calendar\nprint(calendar.leapdays(2024, 2024))", "acceptedAnswer": {"@type": "Answer", "text": "0"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/python-stdlib/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/python-stdlib/lessons/"}, {"@type": "ListItem", "position": 3, "name": "calendar でうるう年と月末", "item": "https://shoujikireview.com/python-stdlib/lessons/calendar-leap/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/python-stdlib/">Python 標準ライブラリ実用ドリル</a>
+    <nav><a href="/python-stdlib/lessons/">単元一覧</a><a href="/python-stdlib/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/python-stdlib/">トップ</a> › <a href="/python-stdlib/lessons/">単元一覧</a> › calendar でうるう年と月末</nav>
+<article class="lesson">
+<p class="unit">日付 (datetime) ・ 単元 27</p>
+<h1>Python calendar でうるう年と月の日数 — isleap・monthrange・leapdays、2100年はうるう年ではない</h1>
+<p class="lead"><strong>結論: うるう年の判定は自分で書かずに </strong><code>calendar.isleap(年)</code> を使います。ある月の日数は <code>calendar.monthrange(年, 月)[1]</code> です。<strong></strong></p>
+<p class="problem">うるう年を「4で割り切れる年」だけで判定していた、その月が何日まであるか知りたい、月の1日が何曜日か知りたい、という場面を確かめます。</p>
+
+<p>うるう年の決まりは「4で割り切れる年。ただし100で割り切れる年は除く。ただし400で割り切れる年はうるう年」です。2000年はうるう年、1900年と2100年はうるう年ではありません。<code>年 % 4 == 0</code> だけでは間違えます。</p><p><code>monthrange(年, 月)</code> は <code>(その月の1日の曜日, その月の日数)</code> のタプルを返します。曜日は <a href="/python-stdlib/lessons/date-basics/">weekday()</a> と同じく月曜が 0 です。</p><p><code>leapdays(y1, y2)</code> は y1 年以上 y2 年未満 (y2 は含まない) のうるう年の数です。</p>
+<h2>うるう年の例</h2>
+<div class="tbl"><table><thead><tr><th>年</th><th>4で割れる</th><th>100で割れる</th><th>400で割れる</th><th>うるう年</th></tr></thead><tbody><tr><td>2024</td><td>○</td><td>×</td><td>×</td><td>○</td></tr><tr><td>2025</td><td>×</td><td>×</td><td>×</td><td>×</td></tr><tr><td>2000</td><td>○</td><td>○</td><td>○</td><td>○</td></tr><tr><td>1900・2100</td><td>○</td><td>○</td><td>×</td><td>×</td></tr></tbody></table></div>
+<h2>例と実行結果</h2>
+<p class="ver">このページのコード (例・よくない例と直した例・ドリルと全部の選択肢) は、すべて Python 3.12.10 で1つずつ別のプロセスとして2回実行し、画面に出た内容がページの実行結果・ドリルの正解と一致することを確かめています。赤い行は、捕まえられなかった例外でプログラムが止まったことを表します。例外の説明文は Python の版で言い回しが変わることがあるので、種類 (TypeError など) だけを載せています。</p>
+<section class="ex"><h3>例1: isleap</h3><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import calendar</span><span class="l">for y in [2024, 2025, 2000, 2100]:</span><span class="l">    print(y, calendar.isleap(y))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">2024 True
+2025 False
+2000 True
+2100 False</pre></div></section><section class="ex"><h3>例2: monthrange で1日の曜日と日数</h3><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import calendar</span><span class="l">wd, days = calendar.monthrange(2024, 2)</span><span class="l">print(wd, days)</span><span class="l">first_wd, days = calendar.monthrange(2025, 4)</span><span class="l">print(first_wd, days)</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">3 29
+1 30</pre></div><p class="note">2024年2月1日は木曜 (3) で29日まで、2025年4月1日は火曜 (1) で30日までです。</p></section><section class="ex"><h3>例3: leapdays と weekday</h3><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import calendar</span><span class="l">print(calendar.leapdays(2000, 2025))</span><span class="l">print(calendar.weekday(2025, 1, 1))</span><span class="l">print(calendar.monthrange(2023, 2)[1])</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">7
+2
+28</pre></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>4で割り切れるかだけでうるう年を判定する</h3><div class="bad"><p class="tag ng">よくない例</p><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">def is_leap(y):</span><span class="l">    return y % 4 == 0</span><span class="l">print(is_leap(1900), is_leap(2000))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">True True</pre></div></div><p class="why"><strong>理由:</strong> 1900年は100で割り切れて400で割り切れないので、うるう年ではありません。</p><div class="good"><p class="tag ok">直した例</p><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">def is_leap(y):</span><span class="l">    return y % 4 == 0 and (y % 100 != 0 or y % 400 == 0)</span><span class="l">print(is_leap(1900), is_leap(2000))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">False True</pre></div></div></section>
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。「エラー (TypeError)」はその種類の例外で止まることを表します。間違えた問題は <a href="/python-stdlib/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "calendar-leap", "title": "calendar でうるう年と月末", "drills": [{"id": "calendar-leap-1", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["False", "True", "1900", "エラー (ValueError)"], "answer": "False", "explain": "1900 は100で割り切れ、400では割り切れないので平年です。", "code": "import calendar\nprint(calendar.isleap(1900))"}, {"id": "calendar-leap-2", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["28", "29", "30", "5"], "answer": "28", "explain": "2025年は平年なので2月は28日まで。[1] は日数です。", "code": "import calendar\nprint(calendar.monthrange(2025, 2)[1])"}, {"id": "calendar-leap-3", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["31", "30", "6", "1"], "answer": "31", "explain": "12月は31日まであります。", "code": "import calendar\nprint(calendar.monthrange(2024, 12)[1])"}, {"id": "calendar-leap-4", "type": "blank", "q": "出力が下のとおりになるように、空欄 ___ に入るものを選んでください。", "choices": ["isleap", "leapdays", "month", "weekday"], "answer": "isleap", "explain": "うるう年かどうかを True/False で返すのは isleap。ほかは引数が足りず TypeError です。", "code": "import calendar\nprint(calendar.___(2028))", "expect": "True"}, {"id": "calendar-leap-5", "type": "which", "q": "出力が下のとおりになるコードはどれ？", "choices": ["import calendar\nprint(calendar.monthrange(2024, 2)[1])", "import calendar\nprint(calendar.monthrange(2023, 2)[1])", "import calendar\nprint(calendar.monthrange(2024, 2)[0])", "import calendar\nprint(calendar.leapdays(2024, 2025))"], "answer": "import calendar\nprint(calendar.monthrange(2024, 2)[1])", "explain": "2024年2月の日数は29。[0] は1日の曜日 (3)、2023年2月は28日、leapdays は 1 です。", "expect": "29"}, {"id": "calendar-leap-6", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["0", "1", "エラー (ValueError)", "2"], "answer": "0", "explain": "終わりの年は含まないので、2024以上2024未満は空の範囲で 0 です。", "code": "import calendar\nprint(calendar.leapdays(2024, 2024))"}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A8%99%E6%BA%96%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 標準ライブラリの本を探す</a></li></ul></aside>
+
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/python-basic/">Python 入門ドリル</a> — print・変数・リスト・if・for・関数・クラスの基本から。このサイトの前に。</li><li><a href="/javascript-drill/">JavaScript入門ドリル</a> — 同じ「出力を当てる」形式で JavaScript の基本を。</li><li><a href="/seiki-hyogen/">正規表現ドリル</a> — re モジュールで使う正規表現のパターンを、マッチを当てて覚える。</li><li><a href="/linux-command/">Linuxコマンド入門ドリル</a> — Python を動かすターミナルのコマンドの基本。</li></ul>
+<nav class="pager"><a class="prev" href="/python-stdlib/lessons/strftime-strptime/">← strftime と strptime</a><a class="next" href="/python-stdlib/lessons/purepath-parts/">パスを分解する (name・stem・suffix) →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/python-stdlib/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/python-stdlib/assets/app.js" defer></script>
+</body>
+</html>

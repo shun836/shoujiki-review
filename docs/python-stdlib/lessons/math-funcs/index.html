@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python math の floor・ceil・trunc の違い — マイナスで結果が変わる、gcd・lcm・isqrt・comb・prod | Python 標準ライブラリ実用ドリル</title>
+<meta name="description" content="math.floor は小さい側、ceil は大きい側、trunc と int() は 0 の側に丸めるので、マイナスの数で結果が分かれる。gcd・lcm (3.9 以降)、isqrt (整数の平方根)、comb と factorial、prod と fsum、inf と nan、ページ数の切り上げの書き方を出力で確認。">
+<link rel="canonical" href="https://shoujikireview.com/python-stdlib/lessons/math-funcs/">
+<meta property="og:title" content="Python math の floor・ceil・trunc の違い — マイナスで結果が変わる、gcd・lcm・isqrt・comb・prod | Python 標準ライブラリ実用ドリル">
+<meta property="og:description" content="math.floor は小さい側、ceil は大きい側、trunc と int() は 0 の側に丸めるので、マイナスの数で結果が分かれる。gcd・lcm (3.9 以降)、isqrt (整数の平方根)、comb と factorial、prod と fsum、inf と nan、ページ数の切り上げの書き方を出力で確認。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/python-stdlib/lessons/math-funcs/">
+<link rel="stylesheet" href="/python-stdlib/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Python math の floor・ceil・trunc の違い — マイナスで結果が変わる、gcd・lcm・isqrt・comb・prod", "description": "math.floor は小さい側、ceil は大きい側、trunc と int() は 0 の側に丸めるので、マイナスの数で結果が分かれる。gcd・lcm (3.9 以降)、isqrt (整数の平方根)、comb と factorial、prod と fsum、inf と nan、ページ数の切り上げの書き方を出力で確認。", "url": "https://shoujikireview.com/python-stdlib/lessons/math-funcs/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "初級", "teaches": "math の切り捨て・切り上げ", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Python"}, "isPartOf": {"@type": "Course", "name": "Python 標準ライブラリ実用ドリル", "url": "https://shoujikireview.com/python-stdlib/", "description": "出力を当てて覚える、Python 標準ライブラリと実用の書き方の採点つきドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "math の切り捨て・切り上げ ドリル", "inLanguage": "ja", "educationalLevel": "初級", "about": {"@type": "Thing", "name": "Python"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nimport math\nprint(math.floor(-0.5))", "acceptedAnswer": {"@type": "Answer", "text": "-1"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nimport math\nprint(math.ceil(4.01))", "acceptedAnswer": {"@type": "Answer", "text": "5"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nimport math\nprint(math.gcd(8, 20))", "acceptedAnswer": {"@type": "Answer", "text": "4"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が下のとおりになるように、空欄 ___ に入るものを選んでください。\nimport math\nprint(math.___(-7.9))\n目標の出力: -7", "acceptedAnswer": {"@type": "Answer", "text": "trunc"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が下のとおりになるコードはどれ？\n目標の出力: 3", "acceptedAnswer": {"@type": "Answer", "text": "import math\nprint(math.ceil(7 / 3))"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nimport math\nprint(math.isqrt(99))", "acceptedAnswer": {"@type": "Answer", "text": "9"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/python-stdlib/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/python-stdlib/lessons/"}, {"@type": "ListItem", "position": 3, "name": "math の切り捨て・切り上げ", "item": "https://shoujikireview.com/python-stdlib/lessons/math-funcs/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/python-stdlib/">Python 標準ライブラリ実用ドリル</a>
+    <nav><a href="/python-stdlib/lessons/">単元一覧</a><a href="/python-stdlib/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/python-stdlib/">トップ</a> › <a href="/python-stdlib/lessons/">単元一覧</a> › math の切り捨て・切り上げ</nav>
+<article class="lesson">
+<p class="unit">数値 (math・decimal・fractions) ・ 単元 40</p>
+<h1>Python math の floor・ceil・trunc の違い — マイナスで結果が変わる、gcd・lcm・isqrt・comb・prod</h1>
+<p class="lead"><strong>結論: </strong><code>math.floor</code> は数直線の左 (小さい側)、<code>math.ceil</code> は右 (大きい側)、<code>math.trunc</code> と <code>int()</code> は 0 の側に丸めます。正の数では floor と int が同じですが、マイナスの数では違います。<strong></strong></p>
+<p class="problem">-2.7 を int() したら -3 ではなく -2 になった、ページ数を切り上げで出したい、大きな数の平方根を int(math.sqrt(n)) にしたら1ずれた、という場面を確かめます。</p>
+
+<p>ページ数のように「割って切り上げ」は <code>math.ceil(a / b)</code> か、整数だけで計算する <code>-(-a // b)</code> です。</p><p>大きな整数の平方根の整数部分は <code>math.isqrt(n)</code> を使います。<code>int(math.sqrt(n))</code> は途中で float になるので、大きな数では1ずれることがあります。</p><p>ほかに、最大公約数 <code>gcd</code>・最小公倍数 <code>lcm</code> (Python 3.9 以降)、組み合わせの数 <code>comb</code>、全部の積 <code>prod</code>、誤差の少ない合計 <code>fsum</code> があります。<code>float(&quot;nan&quot;)</code> は自分自身とも等しくならないので、<code>math.isnan</code> で調べます。</p>
+<h2>丸め方の違い</h2>
+<div class="tbl"><table><thead><tr><th>x</th><th>floor</th><th>ceil</th><th>trunc / int</th><th>round</th></tr></thead><tbody><tr><td>2.7</td><td>2</td><td>3</td><td>2</td><td>3</td></tr><tr><td>-2.7</td><td>-3</td><td>-2</td><td>-2</td><td>-3</td></tr><tr><td>2.5</td><td>2</td><td>3</td><td>2</td><td>2</td></tr><tr><td>-2.5</td><td>-3</td><td>-2</td><td>-2</td><td>-2</td></tr></tbody></table></div>
+<h2>例と実行結果</h2>
+<p class="ver">このページのコード (例・よくない例と直した例・ドリルと全部の選択肢) は、すべて Python 3.12.10 で1つずつ別のプロセスとして2回実行し、画面に出た内容がページの実行結果・ドリルの正解と一致することを確かめています。赤い行は、捕まえられなかった例外でプログラムが止まったことを表します。例外の説明文は Python の版で言い回しが変わることがあるので、種類 (TypeError など) だけを載せています。</p>
+<section class="ex"><h3>例1: 4つの丸め方</h3><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import math</span><span class="l">for x in [2.7, -2.7]:</span><span class="l">    print(x, math.floor(x), math.ceil(x), math.trunc(x), int(x), round(x))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">2.7 2 3 2 2 3
+-2.7 -3 -2 -2 -2 -3</pre></div></section><section class="ex"><h3>例2: 整数の関数</h3><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import math</span><span class="l">print(math.gcd(12, 18), math.lcm(4, 6))</span><span class="l">print(math.isqrt(10), math.sqrt(16))</span><span class="l">print(math.comb(5, 2), math.factorial(5))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">6 12
+3 4.0
+10 120</pre></div></section><section class="ex"><h3>例3: inf と nan</h3><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import math</span><span class="l">print(math.inf &gt; 10 ** 100)</span><span class="l">print(math.isnan(float(&quot;nan&quot;)), float(&quot;nan&quot;) == float(&quot;nan&quot;))</span><span class="l">print(math.pi, round(math.pi, 3))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">True
+True False
+3.141592653589793 3.142</pre></div></section><section class="ex"><h3>例4: ページ数の切り上げ・積と合計</h3><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import math</span><span class="l">items, per_page = 23, 10</span><span class="l">print(math.ceil(items / per_page))</span><span class="l">print(-(-items // per_page))</span><span class="l">print(math.prod([2, 3, 4]), math.fsum([0.1] * 10))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">3
+3
+24 1.0</pre></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>int() でマイナスの数を切り捨てる</h3><div class="bad"><p class="tag ng">よくない例</p><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">x = -3.5</span><span class="l">print(int(x))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">-3</pre></div></div><p class="why"><strong>理由:</strong> int() は 0 の側に丸めるので、-3.5 は -3 になります。数直線で小さい側に切り捨てるなら floor です。</p><div class="good"><p class="tag ok">直した例</p><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import math</span><span class="l">x = -3.5</span><span class="l">print(math.floor(x))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">-4</pre></div></div></section><section class="mistake"><h3>大きな数の平方根を int(math.sqrt()) で求める</h3><div class="bad"><p class="tag ng">よくない例</p><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import math</span><span class="l">n = 10 ** 30 - 1</span><span class="l">r = int(math.sqrt(n))</span><span class="l">print(r * r &lt;= n)</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">False</pre></div></div><p class="why"><strong>理由:</strong> math.sqrt の結果は float なので、大きな数では丸められて 10<strong>15 ちょうどになり、2乗すると n を超えます。</strong></p><div class="good"><p class="tag ok">直した例</p><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import math</span><span class="l">n = 10 ** 30 - 1</span><span class="l">r = math.isqrt(n)</span><span class="l">print(r * r &lt;= n)</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">True</pre></div></div></section>
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。「エラー (TypeError)」はその種類の例外で止まることを表します。間違えた問題は <a href="/python-stdlib/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "math-funcs", "title": "math の切り捨て・切り上げ", "drills": [{"id": "math-funcs-1", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["-1", "0", "-0", "1"], "answer": "-1", "explain": "floor は小さい側なので、-0.5 より小さい整数の -1 です。", "code": "import math\nprint(math.floor(-0.5))"}, {"id": "math-funcs-2", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["5", "4", "4.0", "5.0"], "answer": "5", "explain": "ceil は大きい側の整数です。結果は int です。", "code": "import math\nprint(math.ceil(4.01))"}, {"id": "math-funcs-3", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["4", "2", "40", "160"], "answer": "4", "explain": "8 と 20 の最大公約数は 4 です。", "code": "import math\nprint(math.gcd(8, 20))"}, {"id": "math-funcs-4", "type": "blank", "q": "出力が下のとおりになるように、空欄 ___ に入るものを選んでください。", "choices": ["trunc", "floor", "fabs", "isqrt"], "answer": "trunc", "explain": "0 の側に丸める trunc で -7。floor は -8、fabs は 7.9、isqrt は float を受け取れず TypeError です。", "code": "import math\nprint(math.___(-7.9))", "expect": "-7"}, {"id": "math-funcs-5", "type": "which", "q": "出力が下のとおりになるコードはどれ？", "choices": ["import math\nprint(math.ceil(7 / 3))", "print(7 // 3)", "print(round(7 / 3))", "import math\nprint(math.floor(7 / 3))"], "answer": "import math\nprint(math.ceil(7 / 3))", "explain": "7 / 3 = 2.33… を切り上げると 3。// と floor と round は 2 です。", "expect": "3"}, {"id": "math-funcs-6", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["9", "10", "9.9498743710662", "9.0"], "answer": "9", "explain": "isqrt は平方根の整数部分を int で返します。", "code": "import math\nprint(math.isqrt(99))"}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=Python%20%E6%95%B0%E5%AD%A6%20%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython で数学を学ぶ本を探す</a></li></ul></aside>
+
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/python-basic/">Python 入門ドリル</a> — print・変数・リスト・if・for・関数・クラスの基本から。このサイトの前に。</li><li><a href="/javascript-drill/">JavaScript入門ドリル</a> — 同じ「出力を当てる」形式で JavaScript の基本を。</li><li><a href="/seiki-hyogen/">正規表現ドリル</a> — re モジュールで使う正規表現のパターンを、マッチを当てて覚える。</li><li><a href="/linux-command/">Linuxコマンド入門ドリル</a> — Python を動かすターミナルのコマンドの基本。</li></ul>
+<nav class="pager"><a class="prev" href="/python-stdlib/lessons/fractions/">← Fraction で分数</a><a class="next" href="/python-stdlib/lessons/int-base-divmod/">n進数の変換と divmod →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/python-stdlib/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/python-stdlib/assets/app.js" defer></script>
+</body>
+</html>

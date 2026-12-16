@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python の isdigit・isdecimal・isnumeric の違いと、zfill・rjust・center で桁や幅をそろえる方法 | Python 標準ライブラリ実用ドリル</title>
+<meta name="description" content="isdecimal・isdigit・isnumeric は全角数字や ²・漢数字の扱いが違い、どれもマイナス記号と小数点は False。int() に渡せるかは isdecimal か try で判断する。zfill の0埋め、rjust・ljust・center の幅そろえも実行して確認。">
+<link rel="canonical" href="https://shoujikireview.com/python-stdlib/lessons/str-check-pad/">
+<meta property="og:title" content="Python の isdigit・isdecimal・isnumeric の違いと、zfill・rjust・center で桁や幅をそろえる方法 | Python 標準ライブラリ実用ドリル">
+<meta property="og:description" content="isdecimal・isdigit・isnumeric は全角数字や ²・漢数字の扱いが違い、どれもマイナス記号と小数点は False。int() に渡せるかは isdecimal か try で判断する。zfill の0埋め、rjust・ljust・center の幅そろえも実行して確認。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/python-stdlib/lessons/str-check-pad/">
+<link rel="stylesheet" href="/python-stdlib/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Python の isdigit・isdecimal・isnumeric の違いと、zfill・rjust・center で桁や幅をそろえる方法", "description": "isdecimal・isdigit・isnumeric は全角数字や ²・漢数字の扱いが違い、どれもマイナス記号と小数点は False。int() に渡せるかは isdecimal か try で判断する。zfill の0埋め、rjust・ljust・center の幅そろえも実行して確認。", "url": "https://shoujikireview.com/python-stdlib/lessons/str-check-pad/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "初級", "teaches": "文字の種類の判定と桁そろえ", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Python"}, "isPartOf": {"@type": "Course", "name": "Python 標準ライブラリ実用ドリル", "url": "https://shoujikireview.com/python-stdlib/", "description": "出力を当てて覚える、Python 標準ライブラリと実用の書き方の採点つきドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "文字の種類の判定と桁そろえ ドリル", "inLanguage": "ja", "educationalLevel": "初級", "about": {"@type": "Thing", "name": "Python"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nprint(\"42\".zfill(5))", "acceptedAnswer": {"@type": "Answer", "text": "00042"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nprint(\"１０\".isdecimal(), int(\"１０\") + 1)", "acceptedAnswer": {"@type": "Answer", "text": "True 11"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nprint(\"x\".center(5, \"*\"))", "acceptedAnswer": {"@type": "Answer", "text": "**x**"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が下のとおりになるように、空欄 ___ に入るものを選んでください。\nprint(\"5\".___(3, \"0\"))\n目標の出力: 005", "acceptedAnswer": {"@type": "Answer", "text": "rjust"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が下のとおりになるコードはどれ？\n目標の出力: False", "acceptedAnswer": {"@type": "Answer", "text": "print(\"12.5\".isdigit())"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nprint(\"Tokyo2025\".isalnum(), \"Tokyo 2025\".isalnum())", "acceptedAnswer": {"@type": "Answer", "text": "True False"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/python-stdlib/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/python-stdlib/lessons/"}, {"@type": "ListItem", "position": 3, "name": "文字の種類の判定と桁そろえ", "item": "https://shoujikireview.com/python-stdlib/lessons/str-check-pad/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/python-stdlib/">Python 標準ライブラリ実用ドリル</a>
+    <nav><a href="/python-stdlib/lessons/">単元一覧</a><a href="/python-stdlib/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/python-stdlib/">トップ</a> › <a href="/python-stdlib/lessons/">単元一覧</a> › 文字の種類の判定と桁そろえ</nav>
+<article class="lesson">
+<p class="unit">文字列と書式 ・ 単元 3</p>
+<h1>Python の isdigit・isdecimal・isnumeric の違いと、zfill・rjust・center で桁や幅をそろえる方法</h1>
+<p class="lead"><strong>結論: int() で数にできるかを確かめたいなら、</strong><code>isdigit()</code> ではなく <code>try: int(s)</code> で試すのが確実です。判定メソッドを使うなら <code>isdecimal()</code> を使います。<strong></strong></p>
+<p class="problem">isdigit で数字と判定したのに int() でエラーになった、マイナスの数が数字と判定されない、0 で埋めて桁をそろえたい、という場面を確かめます。</p>
+
+<p>3つの判定は範囲が違います。<code>isdecimal</code> は 0〜9 (全角も含む) だけ、<code>isdigit</code> はそれに ² のような上付き数字を足したもの、<code>isnumeric</code> はさらに 一・Ⅻ のような漢数字・ローマ数字も含みます。</p><p>どれも <code>-</code> や <code>.</code> を含む文字列は False です。&quot;-5&quot; や &quot;3.14&quot; は数字の文字列とは判定されません。</p><p>桁をそろえるには <code>zfill(幅)</code> (0で埋める。マイナス記号は先頭に残る)、<code>rjust</code>・<code>ljust</code>・<code>center</code> (好きな文字で埋める) を使います。f文字列の書式でも同じことができます (<a href="/python-stdlib/lessons/fstring-spec/">f文字列の書式指定</a>)。</p>
+<h2>判定メソッドの違い</h2>
+<div class="tbl"><table><thead><tr><th>文字列</th><th>isdecimal</th><th>isdigit</th><th>isnumeric</th></tr></thead><tbody><tr><td><code>&quot;123&quot;</code></td><td>True</td><td>True</td><td>True</td></tr><tr><td><code>&quot;１２３&quot;</code> (全角)</td><td>True</td><td>True</td><td>True</td></tr><tr><td><code>&quot;²&quot;</code></td><td>False</td><td>True</td><td>True</td></tr><tr><td><code>&quot;一&quot;</code></td><td>False</td><td>False</td><td>True</td></tr><tr><td><code>&quot;-5&quot;</code>・<code>&quot;3.14&quot;</code></td><td>False</td><td>False</td><td>False</td></tr></tbody></table></div>
+<h2>例と実行結果</h2>
+<p class="ver">このページのコード (例・よくない例と直した例・ドリルと全部の選択肢) は、すべて Python 3.12.10 で1つずつ別のプロセスとして2回実行し、画面に出た内容がページの実行結果・ドリルの正解と一致することを確かめています。赤い行は、捕まえられなかった例外でプログラムが止まったことを表します。例外の説明文は Python の版で言い回しが変わることがあるので、種類 (TypeError など) だけを載せています。</p>
+<section class="ex"><h3>例1: 3つの判定を比べる</h3><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">for s in [&quot;123&quot;, &quot;１２３&quot;, &quot;²&quot;, &quot;一&quot;, &quot;-5&quot;, &quot;3.14&quot;]:</span><span class="l">    print(s, s.isdecimal(), s.isdigit(), s.isnumeric())</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">123 True True True
+１２３ True True True
+² False True True
+一 False False True
+-5 False False False
+3.14 False False False</pre></div></section><section class="ex"><h3>例2: 文字・英数字・大文字の判定</h3><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">print(&quot;あいう&quot;.isalpha(), &quot;abc1&quot;.isalpha(), &quot;abc1&quot;.isalnum())</span><span class="l">print(&quot;ABC&quot;.isupper(), &quot;Abc&quot;.istitle(), &quot; &quot;.isspace())</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">True False True
+True True True</pre></div></section><section class="ex"><h3>例3: 0埋めと幅そろえ</h3><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">print(&quot;7&quot;.zfill(3))</span><span class="l">print(&quot;-7&quot;.zfill(4))</span><span class="l">print(&quot;ab&quot;.rjust(5, &quot;*&quot;))</span><span class="l">print(&quot;ab&quot;.ljust(5, &quot;.&quot;))</span><span class="l">print(&quot;ab&quot;.center(6, &quot;-&quot;))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">007
+-007
+***ab
+ab...
+--ab--</pre></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>isdigit でマイナスの数を判定する</h3><div class="bad"><p class="tag ng">よくない例</p><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">text = &quot;-3&quot;</span><span class="l">if text.isdigit():</span><span class="l">    print(int(text) * 2)</span><span class="l">else:</span><span class="l">    print(&quot;数ではない&quot;)</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">数ではない</pre></div></div><p class="why"><strong>理由:</strong> isdigit は - を含むと False です。int(&quot;-3&quot;) 自体は問題なく変換できます。</p><div class="good"><p class="tag ok">直した例</p><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">text = &quot;-3&quot;</span><span class="l">try:</span><span class="l">    print(int(text) * 2)</span><span class="l">except ValueError:</span><span class="l">    print(&quot;数ではない&quot;)</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">-6</pre></div></div></section><section class="mistake"><h3>isdigit が True なら int() できると思う</h3><div class="bad"><p class="tag ng">よくない例</p><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">s = &quot;²&quot;</span><span class="l">if s.isdigit():</span><span class="l">    print(int(s))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out"><span class="err">エラー (ValueError) — ここで止まる</span></pre></div></div><p class="why"><strong>理由:</strong> 上付きの ² は isdigit では True ですが、int() には渡せません。int() に渡せるのは isdecimal が True の文字です。</p><div class="good"><p class="tag ok">直した例</p><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">s = &quot;²&quot;</span><span class="l">if s.isdecimal():</span><span class="l">    print(int(s))</span><span class="l">else:</span><span class="l">    print(&quot;int にできない&quot;)</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">int にできない</pre></div></div></section>
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。「エラー (TypeError)」はその種類の例外で止まることを表します。間違えた問題は <a href="/python-stdlib/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "str-check-pad", "title": "文字の種類の判定と桁そろえ", "drills": [{"id": "str-check-pad-1", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["00042", "42000", "   42", "42"], "answer": "00042", "explain": "zfill は左を 0 で埋めて指定の幅にします。", "code": "print(\"42\".zfill(5))"}, {"id": "str-check-pad-2", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["True 11", "False 11", "エラー (ValueError)", "True 2"], "answer": "True 11", "explain": "全角の数字も isdecimal は True で、int() は全角数字も数に変換します。", "code": "print(\"１０\".isdecimal(), int(\"１０\") + 1)"}, {"id": "str-check-pad-3", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["**x**", "*x***", "***x*", "x****"], "answer": "**x**", "explain": "幅 5 の真ん中に x を置き、左右を * で2つずつ埋めます。", "code": "print(\"x\".center(5, \"*\"))"}, {"id": "str-check-pad-4", "type": "blank", "q": "出力が下のとおりになるように、空欄 ___ に入るものを選んでください。", "choices": ["rjust", "ljust", "center", "zfill"], "answer": "rjust", "explain": "右に寄せて左を 0 で埋めるのは rjust。ljust は 500、center は 050、zfill は引数を1つしか取らないので TypeError です。", "code": "print(\"5\".___(3, \"0\"))", "expect": "005"}, {"id": "str-check-pad-5", "type": "which", "q": "出力が下のとおりになるコードはどれ？", "choices": ["print(\"12.5\".isdigit())", "print(\"125\".isdigit())", "print(\"Ⅻ\".isnumeric())", "print(\"１２５\".isdigit())"], "answer": "print(\"12.5\".isdigit())", "explain": "小数点を含む \"12.5\" は False。ローマ数字の Ⅻ は isnumeric では True、全角の １２５ も isdigit で True です。", "expect": "False"}, {"id": "str-check-pad-6", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["True False", "True True", "False False", "False True"], "answer": "True False", "explain": "isalnum は文字と数字だけなら True。スペースが入ると False です。", "code": "print(\"Tokyo2025\".isalnum(), \"Tokyo 2025\".isalnum())"}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A8%99%E6%BA%96%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 標準ライブラリの本を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/python-stdlib/lessons/fstring-spec/">Python f文字列の書式指定まとめ — 幅と寄せ {:&gt;8}・0埋め {:05d}・カンマ {:,}・% {:.1%}・2進数 {:b}</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/python-basic/">Python 入門ドリル</a> — print・変数・リスト・if・for・関数・クラスの基本から。このサイトの前に。</li><li><a href="/javascript-drill/">JavaScript入門ドリル</a> — 同じ「出力を当てる」形式で JavaScript の基本を。</li><li><a href="/seiki-hyogen/">正規表現ドリル</a> — re モジュールで使う正規表現のパターンを、マッチを当てて覚える。</li><li><a href="/linux-command/">Linuxコマンド入門ドリル</a> — Python を動かすターミナルのコマンドの基本。</li></ul>
+<nav class="pager"><a class="prev" href="/python-stdlib/lessons/str-search/">← find・index・count</a><a class="next" href="/python-stdlib/lessons/fstring-spec/">f文字列の書式指定 →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/python-stdlib/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/python-stdlib/assets/app.js" defer></script>
+</body>
+</html>

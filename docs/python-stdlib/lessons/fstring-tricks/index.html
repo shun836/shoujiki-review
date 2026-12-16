@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python f文字列の便利ワザ — {x=} でデバッグ表示・!r で引用符つき・{{ }} で波括弧そのものを出す | Python 標準ライブラリ実用ドリル</title>
+<meta name="description" content="f&quot;{x=}&quot; で「変数名=値」を出すデバッグ表示 (3.8 以降)、!r で repr の形 (引用符つき) にする、{{ と }} で波括弧そのものを出す、日付の書式を f文字列の中で指定する、f の付け忘れや文字列と数の + で起きることを出力で確認する。">
+<link rel="canonical" href="https://shoujikireview.com/python-stdlib/lessons/fstring-tricks/">
+<meta property="og:title" content="Python f文字列の便利ワザ — {x=} でデバッグ表示・!r で引用符つき・{{ }} で波括弧そのものを出す | Python 標準ライブラリ実用ドリル">
+<meta property="og:description" content="f&quot;{x=}&quot; で「変数名=値」を出すデバッグ表示 (3.8 以降)、!r で repr の形 (引用符つき) にする、{{ と }} で波括弧そのものを出す、日付の書式を f文字列の中で指定する、f の付け忘れや文字列と数の + で起きることを出力で確認する。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/python-stdlib/lessons/fstring-tricks/">
+<link rel="stylesheet" href="/python-stdlib/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Python f文字列の便利ワザ — {x=} でデバッグ表示・!r で引用符つき・{{ }} で波括弧そのものを出す", "description": "f\"{x=}\" で「変数名=値」を出すデバッグ表示 (3.8 以降)、!r で repr の形 (引用符つき) にする、{{ と }} で波括弧そのものを出す、日付の書式を f文字列の中で指定する、f の付け忘れや文字列と数の + で起きることを出力で確認する。", "url": "https://shoujikireview.com/python-stdlib/lessons/fstring-tricks/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "初級", "teaches": "f文字列の = と !r と {{ }}", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Python"}, "isPartOf": {"@type": "Course", "name": "Python 標準ライブラリ実用ドリル", "url": "https://shoujikireview.com/python-stdlib/", "description": "出力を当てて覚える、Python 標準ライブラリと実用の書き方の採点つきドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "f文字列の = と !r と {{ }} ドリル", "inLanguage": "ja", "educationalLevel": "初級", "about": {"@type": "Thing", "name": "Python"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\na = 3\nprint(f\"{a + 1 = }\")", "acceptedAnswer": {"@type": "Answer", "text": "a + 1 = 4"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nprint(f\"{{}}{1}\")", "acceptedAnswer": {"@type": "Answer", "text": "{}1"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\ns = \"猫\"\nprint(f\"{s!r}\")", "acceptedAnswer": {"@type": "Answer", "text": "'猫'"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が下のとおりになるように、空欄 ___ に入るものを選んでください。\nv = 7\nprint(f\"{___}\")\n目標の出力: v=7", "acceptedAnswer": {"@type": "Answer", "text": "v="}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が下のとおりになるコードはどれ？\n目標の出力: {x}", "acceptedAnswer": {"@type": "Answer", "text": "print(f\"{{x}}\")"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nfrom datetime import date\nprint(f\"{date(2025, 1, 5):%m/%d}\")", "acceptedAnswer": {"@type": "Answer", "text": "01/05"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/python-stdlib/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/python-stdlib/lessons/"}, {"@type": "ListItem", "position": 3, "name": "f文字列の = と !r と {{ }}", "item": "https://shoujikireview.com/python-stdlib/lessons/fstring-tricks/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/python-stdlib/">Python 標準ライブラリ実用ドリル</a>
+    <nav><a href="/python-stdlib/lessons/">単元一覧</a><a href="/python-stdlib/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/python-stdlib/">トップ</a> › <a href="/python-stdlib/lessons/">単元一覧</a> › f文字列の = と !r と {{ }}</nav>
+<article class="lesson">
+<p class="unit">文字列と書式 ・ 単元 5</p>
+<h1>Python f文字列の便利ワザ — {x=} でデバッグ表示・!r で引用符つき・{{ }} で波括弧そのものを出す</h1>
+<p class="lead"><strong>結論: デバッグで値を見るときは </strong><code>print(f&quot;{x=}&quot;)</code> と書くと <code>x=10</code> のように変数名つきで出ます。文字列は <code>name=&#x27;Bob&#x27;</code> のように引用符つき (repr の形) になります。<strong></strong></p>
+<p class="problem">変数名と値をまとめて表示したい、文字列に引用符を付けて中身を確かめたい、f文字列の中で { を文字として出したい、という場面を確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/python-stdlib/lessons/fstring-spec/">f文字列の書式指定</a></p>
+<p><code>{x!r}</code> は repr()、<code>{x!s}</code> は str() を通した形です。文字列に余計な空白が入っていないかを確かめるときに !r が便利です。</p><p>f文字列の中で { や } を文字として出したいときは、<code>{{</code> と <code>}}</code> のように2つ重ねます。</p><p>日付や時刻は <code>{d:%Y/%m/%d}</code> のように、: の後ろに strftime と同じ書式を書けます (<a href="/python-stdlib/lessons/strftime-strptime/">strftime と strptime</a>)。</p>
+<h2>f文字列の記号</h2>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>結果 (x = 10, s = &quot;Bob&quot;)</th></tr></thead><tbody><tr><td><code>f&quot;{x=}&quot;</code></td><td><code>x=10</code></td></tr><tr><td><code>f&quot;{s=}&quot;</code></td><td><code>s=&#x27;Bob&#x27;</code></td></tr><tr><td><code>f&quot;{x * 2 = }&quot;</code></td><td><code>x * 2 = 20</code></td></tr><tr><td><code>f&quot;{s!r}&quot;</code></td><td><code>&#x27;Bob&#x27;</code></td></tr><tr><td><code>f&quot;{{x}}&quot;</code></td><td><code>{x}</code></td></tr><tr><td><code>f&quot;{{{x}}}&quot;</code></td><td><code>{10}</code></td></tr></tbody></table></div>
+<h2>例と実行結果</h2>
+<p class="ver">このページのコード (例・よくない例と直した例・ドリルと全部の選択肢) は、すべて Python 3.12.10 で1つずつ別のプロセスとして2回実行し、画面に出た内容がページの実行結果・ドリルの正解と一致することを確かめています。赤い行は、捕まえられなかった例外でプログラムが止まったことを表します。例外の説明文は Python の版で言い回しが変わることがあるので、種類 (TypeError など) だけを載せています。</p>
+<section class="ex"><h3>例1: = でデバッグ表示</h3><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">x = 10</span><span class="l">name = &quot;Bob&quot;</span><span class="l">print(f&quot;{x=}&quot;)</span><span class="l">print(f&quot;{name=}&quot;)</span><span class="l">print(f&quot;{x * 2 = }&quot;)</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">x=10
+name=&#x27;Bob&#x27;
+x * 2 = 20</pre></div></section><section class="ex"><h3>例2: !r と式の埋め込み</h3><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">items = [&quot;a&quot;, &quot;b&quot;]</span><span class="l">word = &quot;OK &quot;</span><span class="l">print(f&quot;{word!r}&quot;)</span><span class="l">print(f&quot;{items}&quot;)</span><span class="l">print(f&quot;{len(items)}個&quot;)</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">&#x27;OK &#x27;
+[&#x27;a&#x27;, &#x27;b&#x27;]
+2個</pre></div><p class="note"><code>!r</code> だと末尾の空白も引用符の中に見えます。</p></section><section class="ex"><h3>例3: 波括弧そのものを出す</h3><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">n = 5</span><span class="l">print(f&quot;{{n}} は {n}&quot;)</span><span class="l">print(f&quot;{{{n}}}&quot;)</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">{n} は 5
+{5}</pre></div></section><section class="ex"><h3>例4: 日付の書式</h3><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">from datetime import date</span><span class="l">d = date(2024, 3, 9)</span><span class="l">print(f&quot;{d:%Y/%m/%d}&quot;)</span><span class="l">print(f&quot;{d.month}月{d.day}日&quot;)</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">2024/03/09
+3月9日</pre></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>文字列と数を + でつなぐ</h3><div class="bad"><p class="tag ng">よくない例</p><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">count = 3</span><span class="l">msg = &quot;残り&quot; + count + &quot;個&quot;</span><span class="l">print(msg)</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out"><span class="err">エラー (TypeError) — ここで止まる</span></pre></div></div><p class="why"><strong>理由:</strong> str と int は + でつなげません。f文字列なら型を気にせず埋め込めます。</p><div class="good"><p class="tag ok">直した例</p><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">count = 3</span><span class="l">msg = f&quot;残り{count}個&quot;</span><span class="l">print(msg)</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">残り3個</pre></div></div></section><section class="mistake"><h3>先頭の f を付け忘れる</h3><div class="bad"><p class="tag ng">よくない例</p><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">user = &quot;Ken&quot;</span><span class="l">print(&quot;こんにちは {user} さん&quot;)</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">こんにちは {user} さん</pre></div></div><p class="why"><strong>理由:</strong> f が無いとただの文字列なので、{user} がそのまま表示されます。エラーにならないので気づきにくいです。</p><div class="good"><p class="tag ok">直した例</p><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">user = &quot;Ken&quot;</span><span class="l">print(f&quot;こんにちは {user} さん&quot;)</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">こんにちは Ken さん</pre></div></div></section>
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。「エラー (TypeError)」はその種類の例外で止まることを表します。間違えた問題は <a href="/python-stdlib/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "fstring-tricks", "title": "f文字列の = と !r と {{ }}", "drills": [{"id": "fstring-tricks-1", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["a + 1 = 4", "4", "a+1=4", "a + 1 = 3"], "answer": "a + 1 = 4", "explain": "= の前の式の書き方 (空白も) がそのまま出て、その後ろに値が付きます。", "code": "a = 3\nprint(f\"{a + 1 = }\")"}, {"id": "fstring-tricks-2", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["{}1", "{1}", "{{}}1", "エラー (ValueError)"], "answer": "{}1", "explain": "{{ と }} はそれぞれ { と } になり、{1} は値 1 になります。", "code": "print(f\"{{}}{1}\")"}, {"id": "fstring-tricks-3", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["'猫'", "猫", "\"猫\"", "s"], "answer": "'猫'", "explain": "!r は repr() の形なので、シングルクォートで囲まれます。", "code": "s = \"猫\"\nprint(f\"{s!r}\")"}, {"id": "fstring-tricks-4", "type": "blank", "q": "出力が下のとおりになるように、空欄 ___ に入るものを選んでください。", "choices": ["v=", "v", "'v='", "v!r"], "answer": "v=", "explain": "{v=} で「v=7」。{v} と {v!r} は 7、{'v='} は文字列 v= がそのまま出ます。", "code": "v = 7\nprint(f\"{___}\")", "expect": "v=7"}, {"id": "fstring-tricks-5", "type": "which", "q": "出力が下のとおりになるコードはどれ？", "choices": ["print(f\"{{x}}\")", "print(f\"{x}\")", "print(\"{{x}}\")", "print(f\"{'x'}\")"], "answer": "print(f\"{{x}}\")", "explain": "f文字列で {{x}} と書くと {x} が出ます。f の無い \"{{x}}\" は {{x}} のまま、f\"{x}\" は x が未定義で NameError です。", "expect": "{x}"}, {"id": "fstring-tricks-6", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["01/05", "1/5", "2025/01/05", "01-05"], "answer": "01/05", "explain": "%m と %d は2桁の0埋めです。", "code": "from datetime import date\nprint(f\"{date(2025, 1, 5):%m/%d}\")"}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A8%99%E6%BA%96%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 標準ライブラリの本を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/python-stdlib/lessons/fstring-spec/">Python f文字列の書式指定まとめ — 幅と寄せ {:&gt;8}・0埋め {:05d}・カンマ {:,}・% {:.1%}・2進数 {:b}</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/python-basic/">Python 入門ドリル</a> — print・変数・リスト・if・for・関数・クラスの基本から。このサイトの前に。</li><li><a href="/javascript-drill/">JavaScript入門ドリル</a> — 同じ「出力を当てる」形式で JavaScript の基本を。</li><li><a href="/seiki-hyogen/">正規表現ドリル</a> — re モジュールで使う正規表現のパターンを、マッチを当てて覚える。</li><li><a href="/linux-command/">Linuxコマンド入門ドリル</a> — Python を動かすターミナルのコマンドの基本。</li></ul>
+<nav class="pager"><a class="prev" href="/python-stdlib/lessons/fstring-spec/">← f文字列の書式指定</a><a class="next" href="/python-stdlib/lessons/comp-nested/">二重の内包表記と [[0]*3]*2 の罠 →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/python-stdlib/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/python-stdlib/assets/app.js" defer></script>
+</body>
+</html>

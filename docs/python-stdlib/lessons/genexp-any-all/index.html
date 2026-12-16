@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python の any と all の使い方 — ジェネレーター式で途中で止まる、空のリストでは all が True | Python 標準ライブラリ実用ドリル</title>
+<meta name="description" content="any(条件 for x in a) と all(条件 for x in a) で「1つでも」「全部」を判定する。結果が決まった時点で止まるので後ろの要素は評価されない、空のときは any が False で all が True、sum・max にジェネレーター式を渡す、ジェネレーターは1回しか使えない点を出力で確認。">
+<link rel="canonical" href="https://shoujikireview.com/python-stdlib/lessons/genexp-any-all/">
+<meta property="og:title" content="Python の any と all の使い方 — ジェネレーター式で途中で止まる、空のリストでは all が True | Python 標準ライブラリ実用ドリル">
+<meta property="og:description" content="any(条件 for x in a) と all(条件 for x in a) で「1つでも」「全部」を判定する。結果が決まった時点で止まるので後ろの要素は評価されない、空のときは any が False で all が True、sum・max にジェネレーター式を渡す、ジェネレーターは1回しか使えない点を出力で確認。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/python-stdlib/lessons/genexp-any-all/">
+<link rel="stylesheet" href="/python-stdlib/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Python の any と all の使い方 — ジェネレーター式で途中で止まる、空のリストでは all が True", "description": "any(条件 for x in a) と all(条件 for x in a) で「1つでも」「全部」を判定する。結果が決まった時点で止まるので後ろの要素は評価されない、空のときは any が False で all が True、sum・max にジェネレーター式を渡す、ジェネレーターは1回しか使えない点を出力で確認。", "url": "https://shoujikireview.com/python-stdlib/lessons/genexp-any-all/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "初級", "teaches": "any・all とジェネレーター式", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Python"}, "isPartOf": {"@type": "Course", "name": "Python 標準ライブラリ実用ドリル", "url": "https://shoujikireview.com/python-stdlib/", "description": "出力を当てて覚える、Python 標準ライブラリと実用の書き方の採点つきドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "any・all とジェネレーター式 ドリル", "inLanguage": "ja", "educationalLevel": "初級", "about": {"@type": "Thing", "name": "Python"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nprint(all(x > 0 for x in [1, 2, -3, 4]))", "acceptedAnswer": {"@type": "Answer", "text": "False"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nprint(any([]), all([]))", "acceptedAnswer": {"@type": "Answer", "text": "False True"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\ng = (c.upper() for c in \"ab\")\nprint(next(g), list(g))", "acceptedAnswer": {"@type": "Answer", "text": "A ['B']"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が下のとおりになるように、空欄 ___ に入るものを選んでください。\nprint(___(n % 2 == 0 for n in [1, 3, 4]))\n目標の出力: True", "acceptedAnswer": {"@type": "Answer", "text": "any"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が下のとおりになるコードはどれ？\n目標の出力: 6", "acceptedAnswer": {"@type": "Answer", "text": "print(sum(len(w) for w in [\"ab\", \"cd\", \"ef\"]))"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nprint(any(n > 2 for n in [0, 5, \"x\"]))", "acceptedAnswer": {"@type": "Answer", "text": "True"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/python-stdlib/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/python-stdlib/lessons/"}, {"@type": "ListItem", "position": 3, "name": "any・all とジェネレーター式", "item": "https://shoujikireview.com/python-stdlib/lessons/genexp-any-all/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/python-stdlib/">Python 標準ライブラリ実用ドリル</a>
+    <nav><a href="/python-stdlib/lessons/">単元一覧</a><a href="/python-stdlib/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/python-stdlib/">トップ</a> › <a href="/python-stdlib/lessons/">単元一覧</a> › any・all とジェネレーター式</nav>
+<article class="lesson">
+<p class="unit">内包表記・並べ替え・ループ ・ 単元 8</p>
+<h1>Python の any と all の使い方 — ジェネレーター式で途中で止まる、空のリストでは all が True</h1>
+<p class="lead"><strong>結論: 「1つでも当てはまるか」は </strong><code>any(条件 for x in a)</code>、「全部当てはまるか」は <code>all(条件 for x in a)</code> です。空のときは any が False、all が True になります。<strong></strong></p>
+<p class="problem">全員が合格か、1人でも不合格がいるかを短く書きたい、ジェネレーターを2回使ったら2回目が空だった、という場面を確かめます。</p>
+
+<p><code>(式 for x in a)</code> はジェネレーター式です。リストを作らずに1つずつ値を出すので、<code>sum(n * n for n in nums)</code> のように関数にそのまま渡せます (関数の括弧と兼用できます)。</p><p>any は True が1つ見つかった時点で、all は False が1つ見つかった時点で止まります。後ろの要素は調べません。</p><p>ジェネレーターは最後まで取り出すと空になり、もう一度は使えません。何度も使うならリストにします。</p>
+<h2>any と all</h2>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>意味</th><th>空のとき</th></tr></thead><tbody><tr><td><code>any(x &gt; 0 for x in a)</code></td><td>1つでも正の数があるか</td><td><code>False</code></td></tr><tr><td><code>all(x &gt; 0 for x in a)</code></td><td>全部が正の数か</td><td><code>True</code></td></tr><tr><td><code>not any(...)</code></td><td>1つもないか</td><td><code>True</code></td></tr><tr><td><code>sum(x &gt; 0 for x in a)</code></td><td>条件に合う個数 (True は 1)</td><td><code>0</code></td></tr></tbody></table></div>
+<h2>例と実行結果</h2>
+<p class="ver">このページのコード (例・よくない例と直した例・ドリルと全部の選択肢) は、すべて Python 3.12.10 で1つずつ別のプロセスとして2回実行し、画面に出た内容がページの実行結果・ドリルの正解と一致することを確かめています。赤い行は、捕まえられなかった例外でプログラムが止まったことを表します。例外の説明文は Python の版で言い回しが変わることがあるので、種類 (TypeError など) だけを載せています。</p>
+<section class="ex"><h3>例1: 全員か、1人でも</h3><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">scores = [72, 85, 90]</span><span class="l">print(all(s &gt;= 60 for s in scores))</span><span class="l">print(any(s &gt;= 90 for s in scores))</span><span class="l">print(any(s &lt; 60 for s in scores))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">True
+True
+False</pre></div></section><section class="ex"><h3>例2: 空のときと、値そのものの真偽</h3><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">print(all([]), any([]))</span><span class="l">print(all([1, &quot;a&quot;, [0]]), any([0, &quot;&quot;, None]))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">True False
+True False</pre></div></section><section class="ex"><h3>例3: 関数にそのまま渡す</h3><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">nums = [3, 8, 1]</span><span class="l">print(sum(n * n for n in nums))</span><span class="l">print(max(len(w) for w in [&quot;ab&quot;, &quot;abcd&quot;, &quot;a&quot;]))</span><span class="l">print(sum(n &gt; 2 for n in nums))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">74
+4
+2</pre></div></section><section class="ex"><h3>例4: ジェネレーターは1回きり</h3><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">gen = (n * 2 for n in range(3))</span><span class="l">print(list(gen))</span><span class="l">print(list(gen))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">[0, 2, 4]
+[]</pre></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>ジェネレーターを2回使う</h3><div class="bad"><p class="tag ng">よくない例</p><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">evens = (n for n in range(10) if n % 2 == 0)</span><span class="l">print(sum(evens))</span><span class="l">print(len(list(evens)))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">20
+0</pre></div></div><p class="why"><strong>理由:</strong> sum で最後まで取り出したので、2回目は空です。エラーにならないので気づきにくいです。</p><div class="good"><p class="tag ok">直した例</p><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">evens = [n for n in range(10) if n % 2 == 0]</span><span class="l">print(sum(evens))</span><span class="l">print(len(evens))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">20
+5</pre></div></div></section><section class="mistake"><h3>any に条件を1つだけ渡す</h3><div class="bad"><p class="tag ng">よくない例</p><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">words = [&quot;cat&quot;, &quot;dog&quot;]</span><span class="l">print(any(&quot;o&quot; in words))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out"><span class="err">エラー (TypeError) — ここで止まる</span></pre></div></div><p class="why"><strong>理由:</strong> &quot;o&quot; in words は「リストの要素に &quot;o&quot; があるか」で、False という1つの値です。any にはくり返せるもの (並び) を渡します。</p><div class="good"><p class="tag ok">直した例</p><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">words = [&quot;cat&quot;, &quot;dog&quot;]</span><span class="l">print(any(&quot;o&quot; in w for w in words))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">True</pre></div></div></section>
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。「エラー (TypeError)」はその種類の例外で止まることを表します。間違えた問題は <a href="/python-stdlib/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "genexp-any-all", "title": "any・all とジェネレーター式", "drills": [{"id": "genexp-any-all-1", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["False", "True", "-3", "[True, True, False, True]"], "answer": "False", "explain": "-3 が 0 より大きくないので False。all は True か False を返します。", "code": "print(all(x > 0 for x in [1, 2, -3, 4]))"}, {"id": "genexp-any-all-2", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["False True", "True False", "False False", "True True"], "answer": "False True", "explain": "空のとき、any は「1つも無い」ので False、all は「反する例が無い」ので True です。", "code": "print(any([]), all([]))"}, {"id": "genexp-any-all-3", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["A ['B']", "A ['A', 'B']", "a ['b']", "['A', 'B'] []"], "answer": "A ['B']", "explain": "next で A を取り出した後なので、残りは B だけです。", "code": "g = (c.upper() for c in \"ab\")\nprint(next(g), list(g))"}, {"id": "genexp-any-all-4", "type": "blank", "q": "出力が下のとおりになるように、空欄 ___ に入るものを選んでください。", "choices": ["any", "all", "sum", "list"], "answer": "any", "explain": "偶数が1つ (4) あるので any が True。all は False、sum は 1、list は [False, False, True] です。", "code": "print(___(n % 2 == 0 for n in [1, 3, 4]))", "expect": "True"}, {"id": "genexp-any-all-5", "type": "which", "q": "出力が下のとおりになるコードはどれ？", "choices": ["print(sum(len(w) for w in [\"ab\", \"cd\", \"ef\"]))", "print(len([\"ab\", \"cd\", \"ef\"]))", "print(sum(w for w in [\"ab\", \"cd\", \"ef\"]))", "print(max(len(w) for w in [\"ab\", \"cd\", \"ef\"]))"], "answer": "print(sum(len(w) for w in [\"ab\", \"cd\", \"ef\"]))", "explain": "文字数の合計は 2+2+2=6。文字列そのものを sum すると TypeError です。", "expect": "6"}, {"id": "genexp-any-all-6", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["True", "エラー (TypeError)", "False", "5"], "answer": "True", "explain": "5 > 2 で True が見つかった時点で止まるので、\"x\" > 2 (TypeError になる比較) は実行されません。", "code": "print(any(n > 2 for n in [0, 5, \"x\"]))"}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の実践的な入門書を探す</a></li></ul></aside>
+
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/python-basic/">Python 入門ドリル</a> — print・変数・リスト・if・for・関数・クラスの基本から。このサイトの前に。</li><li><a href="/javascript-drill/">JavaScript入門ドリル</a> — 同じ「出力を当てる」形式で JavaScript の基本を。</li><li><a href="/seiki-hyogen/">正規表現ドリル</a> — re モジュールで使う正規表現のパターンを、マッチを当てて覚える。</li><li><a href="/linux-command/">Linuxコマンド入門ドリル</a> — Python を動かすターミナルのコマンドの基本。</li></ul>
+<nav class="pager"><a class="prev" href="/python-stdlib/lessons/comp-dict-set/">← 辞書・集合の内包表記</a><a class="next" href="/python-stdlib/lessons/sorted-key/">sorted の key →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/python-stdlib/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/python-stdlib/assets/app.js" defer></script>
+</body>
+</html>
