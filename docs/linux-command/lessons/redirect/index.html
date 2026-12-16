@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>リダイレクトの使い方 — &gt; でファイルに書く (上書き)・&gt;&gt; で追記・&lt; でファイルから読む | Linuxコマンド入門ドリル</title>
+<meta name="description" content="Linux のシェルのリダイレクト。コマンド &gt; ファイル で出力をファイルに書く (上書き)、&gt;&gt; で末尾に追記、&lt; ファイル でファイルを入力にする、tee で画面とファイルの両方に出す。&gt; で中身が消える事故と、set -o noclobber。採点つきドリル付き。">
+<link rel="canonical" href="https://shoujikireview.com/linux-command/lessons/redirect/">
+<meta property="og:title" content="リダイレクトの使い方 — &gt; でファイルに書く (上書き)・&gt;&gt; で追記・&lt; でファイルから読む | Linuxコマンド入門ドリル">
+<meta property="og:description" content="Linux のシェルのリダイレクト。コマンド &gt; ファイル で出力をファイルに書く (上書き)、&gt;&gt; で末尾に追記、&lt; ファイル でファイルを入力にする、tee で画面とファイルの両方に出す。&gt; で中身が消える事故と、set -o noclobber。採点つきドリル付き。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/linux-command/lessons/redirect/">
+<link rel="stylesheet" href="/linux-command/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "リダイレクトの使い方 — > でファイルに書く (上書き)・>> で追記・< でファイルから読む", "description": "Linux のシェルのリダイレクト。コマンド > ファイル で出力をファイルに書く (上書き)、>> で末尾に追記、< ファイル でファイルを入力にする、tee で画面とファイルの両方に出す。> で中身が消える事故と、set -o noclobber。採点つきドリル付き。", "url": "https://shoujikireview.com/linux-command/lessons/redirect/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "リダイレクト (> と >>)", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Linux コマンド"}, "isPartOf": {"@type": "Course", "name": "Linuxコマンド入門ドリル", "url": "https://shoujikireview.com/linux-command/", "description": "出力を当てて覚える、採点つきの Linux コマンド入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "リダイレクト (> と >>) ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "Linux コマンド"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ echo a > x.txt\n$ echo b > x.txt\n$ cat x.txt", "acceptedAnswer": {"@type": "Answer", "text": "b"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ echo a > x.txt\n$ echo b >> x.txt\n$ echo c >> x.txt\n$ wc -l < x.txt", "acceptedAnswer": {"@type": "Answer", "text": "3"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ ls notes > list.txt\n$ cat list.txt", "acceptedAnswer": {"@type": "Answer", "text": "idea.txt\ntodo.txt"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ echo 123 | tee t.txt\n$ cat t.txt", "acceptedAnswer": {"@type": "Answer", "text": "123\n123"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ head -n 1 fruits.txt > fruits.txt\n$ cat fruits.txt", "acceptedAnswer": {"@type": "Answer", "text": "(何も表示されない)"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。\n$ echo 洗濯物をたたむ ___ notes/todo.txt\n$ tail -n 2 notes/todo.txt", "acceptedAnswer": {"@type": "Answer", "text": ">>"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "fruits.txt を並べて重複を除いた結果を uniq.txt に保存し、その行数を表示したい。目標の出力になるのは？", "acceptedAnswer": {"@type": "Answer", "text": "sort -u fruits.txt > uniq.txt\nwc -l uniq.txt"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/linux-command/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/linux-command/lessons/"}, {"@type": "ListItem", "position": 3, "name": "リダイレクト (> と >>)", "item": "https://shoujikireview.com/linux-command/lessons/redirect/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/linux-command/">Linuxコマンド入門ドリル</a>
+    <nav><a href="/linux-command/lessons/">単元一覧</a><a href="/linux-command/files/">練習用のファイル</a><a href="/linux-command/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/linux-command/">トップ</a> › <a href="/linux-command/lessons/">単元一覧</a> › リダイレクト (&gt; と &gt;&gt;)</nav>
+<article class="lesson">
+<p class="unit">パイプとリダイレクト ・ 単元 35</p>
+<h1>リダイレクトの使い方 — &gt; でファイルに書く (上書き)・&gt;&gt; で追記・&lt; でファイルから読む</h1>
+<p class="lead"><strong>結論: </strong><code>コマンド &gt; ファイル</code> で出力をファイルに書きます (前の中身は消えて上書き)。<code>&gt;&gt;</code> なら末尾に追記します。<code>&lt; ファイル</code> はファイルの中身をコマンドの入力にします。<strong></strong></p>
+<p class="problem">&gt; と &gt;&gt; の違い (上書きか追記か)、&gt; で同じファイルを指定すると中身が消える理由、&lt; の使いどころを確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/linux-command/lessons/pipe/">パイプ (|)</a>、<a href="/linux-command/lessons/echo/">echo (文字を表示)</a></p>
+<p><code>&gt;</code> はコマンドが動く前にファイルを空にします。そのため <code>sort a.txt &gt; a.txt</code> のように同じファイルを読み書きすると、中身が消えてしまいます。</p><p>画面にも出しながらファイルにも保存したいときは <code>| tee ファイル</code> を使います (<code>tee -a</code> で追記)。</p>
+<h2>リダイレクトの早見表</h2>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>意味</th></tr></thead><tbody><tr><td><code>echo hi &gt; a.txt</code></td><td>a.txt に書く (なければ作る・あれば上書き)</td></tr><tr><td><code>echo hi &gt;&gt; a.txt</code></td><td>a.txt の末尾に追記</td></tr><tr><td><code>wc -l &lt; a.txt</code></td><td>a.txt の中身を入力にする</td></tr><tr><td><code>sort a.txt &gt; b.txt</code></td><td>並べた結果を別のファイルに保存</td></tr><tr><td><code>コマンド | tee a.txt</code></td><td>画面に出しながら a.txt にも書く</td></tr><tr><td><code>コマンド | tee -a a.txt</code></td><td>画面に出しながら a.txt に追記</td></tr></tbody></table></div>
+
+<h2>この単元で使うファイル</h2><p class="hint">練習用の架空のファイルです。どの例も、ホームディレクトリ <code>/home/user</code> に <a href="/linux-command/files/">練習用のファイル</a> を置いた状態から始めています。</p><details class="sample"><summary><code>access.log</code> (8行)</summary><pre class="file">2025-03-01 09:00:01 GET /index.html 200
+2025-03-01 09:00:05 GET /about.html 200
+2025-03-01 09:01:12 GET /missing.html 404
+2025-03-01 09:02:30 POST /login 200
+2025-03-01 09:03:45 GET /index.html 200
+2025-03-01 09:04:10 GET /admin 403
+2025-03-01 09:05:00 GET /old.html 404
+2025-03-01 09:06:20 GET /api/data 500</pre></details><details class="sample"><summary><code>fruits.txt</code> (7行)</summary><pre class="file">apple
+banana
+apple
+cherry
+banana
+apple
+grape</pre></details><details class="sample"><summary><code>notes/todo.txt</code> (3行)</summary><pre class="file">掃除
+洗濯
+買い物</pre></details><details class="sample"><summary><code>numbers.txt</code> (5行)</summary><pre class="file">10
+9
+100
+25
+3</pre></details>
+<h2>コマンドの例と出力</h2>
+<p class="ver">このページのコマンド (例・よくない例・直した例・ドリルの全選択肢) は、GNU bash 5.3.15・GNU coreutils 8.32・GNU grep 3.0・GNU sed 4.9・GNU Awk 5.4.1・GNU findutils 4.11.0 で、練習用のファイルを毎回作り直したディレクトリの中で実際に実行し、表示している出力と一致することを確かめています。 <code>$</code> の行が入力したコマンド、その下が出力です。</p>
+
+<section class="ex"><h3>例1: &gt; で書いて、&gt;&gt; で追記</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>echo 1行目 &gt; log.txt</span><span class="cl"><span class="ps">$ </span>echo 2行目 &gt;&gt; log.txt</span><span class="cl"><span class="ps">$ </span>cat log.txt</span><span class="ol">1行目
+2行目</span></pre></div></section><section class="ex"><h3>例2: &gt; は上書き</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>echo 新しい内容 &gt; log.txt</span><span class="cl"><span class="ps">$ </span>echo 上書き &gt; log.txt</span><span class="cl"><span class="ps">$ </span>cat log.txt</span><span class="ol">上書き</span></pre></div></section><section class="ex"><h3>例3: 結果をファイルに保存</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>sort -n numbers.txt &gt; sorted.txt</span><span class="cl"><span class="ps">$ </span>head -n 2 sorted.txt</span><span class="ol">3
+9</span></pre></div></section><section class="ex"><h3>例4: tee で画面とファイルの両方</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>grep 404 access.log | tee errors.txt</span><span class="ol">2025-03-01 09:01:12 GET /missing.html 404
+2025-03-01 09:05:00 GET /old.html 404</span><span class="cl"><span class="ps">$ </span>wc -l errors.txt</span><span class="ol">2 errors.txt</span></pre></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>同じファイルを読みながら &gt; で書く</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>sort fruits.txt &gt; fruits.txt</span><span class="cl"><span class="ps">$ </span>wc -l fruits.txt</span><span class="ol">0 fruits.txt</span></pre></div></div><p class="why"><strong>理由:</strong> &gt; はコマンドが動く前にファイルを空にするので、sort は空のファイルを読んでしまい、中身が消えます。別のファイルに書いてから mv するか、sort なら -o を使います。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>sort fruits.txt &gt; fruits_sorted.txt</span><span class="cl"><span class="ps">$ </span>mv fruits_sorted.txt fruits.txt</span><span class="cl"><span class="ps">$ </span>wc -l fruits.txt</span><span class="ol">7 fruits.txt</span></pre></div></div></section><section class="mistake"><h3>追記のつもりで &gt; を使う</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>echo 牛乳を買う &gt; notes/todo.txt</span><span class="cl"><span class="ps">$ </span>cat notes/todo.txt</span><span class="ol">牛乳を買う</span></pre></div></div><p class="why"><strong>理由:</strong> &gt; は上書きなので、もとの3行が消えてしまいます。追記は &gt;&gt; です。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>echo 牛乳を買う &gt;&gt; notes/todo.txt</span><span class="cl"><span class="ps">$ </span>cat notes/todo.txt</span><span class="ol">掃除
+洗濯
+買い物
+牛乳を買う</span></pre></div></div></section>
+<h2>macOS (BSD 系) との違い</h2><ul class="bsd"><li>macOS の標準のシェル (zsh) でも &gt; と &gt;&gt; は同じ意味ですが、設定によってはすでにあるファイルへの &gt; を拒否する場合があります。</li></ul>
+<h2 id="drill">ドリル (7問)</h2>
+<p class="hint">選ぶとすぐ採点されます。どの問題も、ホームディレクトリ <code>/home/user</code> に練習用のファイルを置いた状態から実行します。間違えた問題は <a href="/linux-command/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "redirect", "title": "リダイレクト (> と >>)", "drills": [{"id": "redirect-1", "explain": "2回目の > で上書きされ、b だけが残ります。", "type": "choice", "choices": ["b", "a\nb", "a", "b\na"], "answer": "b", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ echo a > x.txt\n$ echo b > x.txt\n$ cat x.txt"}, {"id": "redirect-2", "explain": "1行書いて2行追記したので3行です。< で読ませたので数だけが出ます。", "type": "choice", "choices": ["3", "1", "2", "3 x.txt"], "answer": "3", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ echo a > x.txt\n$ echo b >> x.txt\n$ echo c >> x.txt\n$ wc -l < x.txt"}, {"id": "redirect-3", "explain": "ファイルに書くとき ls は1行に1つ出します。list.txt はホームに作ったので notes の一覧には入りません。", "type": "choice", "choices": ["idea.txt\ntodo.txt", "idea.txt  todo.txt", "list.txt", "(何も表示されない)"], "answer": "idea.txt\ntodo.txt", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ ls notes > list.txt\n$ cat list.txt"}, {"id": "redirect-4", "explain": "tee は画面にも出し、ファイルにも書くので、123 が2回表示されます。", "type": "choice", "choices": ["123\n123", "123", "(何も表示されない)", "t.txt\n123"], "answer": "123\n123", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ echo 123 | tee t.txt\n$ cat t.txt"}, {"id": "redirect-5", "explain": "> が先にファイルを空にするので、head は空のファイルを読み、何も残りません。", "type": "choice", "choices": ["(何も表示されない)", "apple", "apple\nbanana\napple\ncherry\nbanana\napple\ngrape", "fruits.txt"], "answer": "(何も表示されない)", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ head -n 1 fruits.txt > fruits.txt\n$ cat fruits.txt"}, {"id": "redirect-6", "explain": "末尾に追記するのは >>。> だと上書きで1行だけになります。", "type": "choice", "choices": [">>", ">", "|", "<"], "answer": ">>", "q": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。", "cmd": "$ echo 洗濯物をたたむ ___ notes/todo.txt\n$ tail -n 2 notes/todo.txt", "expect": "買い物\n洗濯物をたたむ"}, {"id": "redirect-7", "explain": "> uniq.txt で結果を保存します。< は読む向きです。", "type": "choice", "choices": ["sort -u fruits.txt > uniq.txt\nwc -l uniq.txt", "sort -u fruits.txt >> fruits.txt\nwc -l uniq.txt", "sort -u fruits.txt < uniq.txt\nwc -l uniq.txt", "sort -u > uniq.txt fruits\nwc -l uniq.txt"], "answer": "sort -u fruits.txt > uniq.txt\nwc -l uniq.txt", "q": "fruits.txt を並べて重複を除いた結果を uniq.txt に保存し、その行数を表示したい。目標の出力になるのは？", "expect": "4 uniq.txt", "code_choices": true}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=%E3%82%B7%E3%82%A7%E3%83%AB%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%97%E3%83%88%20%E5%85%A5%E9%96%80&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでシェルスクリプトの入門書を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/linux-command/lessons/pipe/">パイプ (|) の使い方 — コマンドの出力を次のコマンドに渡す・grep | wc -l などの定番</a></li><li><a href="/linux-command/lessons/echo/">echo コマンドの使い方 — 文字を表示する・-n で改行なし・-e で \n を改行に</a></li><li><a href="/linux-command/lessons/stderr/">標準エラー出力のリダイレクト — 2&gt; でエラーだけ分ける・2&gt;&amp;1 でまとめる・/dev/null で捨てる</a></li><li><a href="/linux-command/lessons/cmd-subst/">コマンド置換と計算 — $(コマンド) で出力を埋めこむ・$(( )) で整数の計算</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/seiki-hyogen/">正規表現ドリル</a> — grep・sed で使うパターンの読み方を、マッチを当てるドリルで。</li><li><a href="/python-basic/">Python 入門ドリル</a> — Python の基本文法を、出力を当てるドリルで。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — OS やネットワークの用語も出る ITパスポート向けのドリル。</li></ul>
+<nav class="pager"><a class="prev" href="/linux-command/lessons/pipe/">← パイプ (|)</a><a class="next" href="/linux-command/lessons/stderr/">標準エラー (2&gt;) →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/linux-command/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/linux-command/assets/app.js" defer></script>
+</body>
+</html>

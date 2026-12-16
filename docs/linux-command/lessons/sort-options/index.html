@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sort の応用 — -t と -k で列を指定して並べる・-u で重複を除く | Linuxコマンド入門ドリル</title>
+<meta name="description" content="Linux の sort コマンドで列を指定して並べ替える方法。-t で区切り文字、-k 3 で3列目から、-k 3,3n で3列目だけを数として、-u で重複を除く、2つの列で並べる -k 2,2 -k 3,3nr。CSV やログの並べ替え。採点つきドリル付き。">
+<link rel="canonical" href="https://shoujikireview.com/linux-command/lessons/sort-options/">
+<meta property="og:title" content="sort の応用 — -t と -k で列を指定して並べる・-u で重複を除く | Linuxコマンド入門ドリル">
+<meta property="og:description" content="Linux の sort コマンドで列を指定して並べ替える方法。-t で区切り文字、-k 3 で3列目から、-k 3,3n で3列目だけを数として、-u で重複を除く、2つの列で並べる -k 2,2 -k 3,3nr。CSV やログの並べ替え。採点つきドリル付き。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/linux-command/lessons/sort-options/">
+<link rel="stylesheet" href="/linux-command/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "sort の応用 — -t と -k で列を指定して並べる・-u で重複を除く", "description": "Linux の sort コマンドで列を指定して並べ替える方法。-t で区切り文字、-k 3 で3列目から、-k 3,3n で3列目だけを数として、-u で重複を除く、2つの列で並べる -k 2,2 -k 3,3nr。CSV やログの並べ替え。採点つきドリル付き。", "url": "https://shoujikireview.com/linux-command/lessons/sort-options/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "sort の列指定", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Linux コマンド"}, "isPartOf": {"@type": "Course", "name": "Linuxコマンド入門ドリル", "url": "https://shoujikireview.com/linux-command/", "description": "出力を当てて覚える、採点つきの Linux コマンド入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "sort の列指定 ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "Linux コマンド"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ sort -t : -k 2,2nr users.txt | head -n 1", "acceptedAnswer": {"@type": "Answer", "text": "tanaka:1004:hr:nagoya"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ sort -t : -k 4 users.txt", "acceptedAnswer": {"@type": "Answer", "text": "tanaka:1004:hr:nagoya\nsuzuki:1002:dev:osaka\nsato:1001:sales:tokyo\ntakahashi:1003:dev:tokyo"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ sort -u fruits.txt | wc -l", "acceptedAnswer": {"@type": "Answer", "text": "4"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ tail -n +2 scores.csv | sort -t , -k 3n | head -n 1", "acceptedAnswer": {"@type": "Answer", "text": "suzuki,math,65"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。\n$ tail -n +2 scores.csv | sort -t , ___", "acceptedAnswer": {"@type": "Answer", "text": "-k 3nr"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "users.txt を3列目 (部署) の順に並べ、同じ部署なら2列目 (番号) の大きい順にしたい。目標の出力になるのは？", "acceptedAnswer": {"@type": "Answer", "text": "sort -t : -k 3,3 -k 2,2nr users.txt"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/linux-command/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/linux-command/lessons/"}, {"@type": "ListItem", "position": 3, "name": "sort の列指定", "item": "https://shoujikireview.com/linux-command/lessons/sort-options/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/linux-command/">Linuxコマンド入門ドリル</a>
+    <nav><a href="/linux-command/lessons/">単元一覧</a><a href="/linux-command/files/">練習用のファイル</a><a href="/linux-command/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/linux-command/">トップ</a> › <a href="/linux-command/lessons/">単元一覧</a> › sort の列指定</nav>
+<article class="lesson">
+<p class="unit">並べ替える・加工する ・ 単元 26</p>
+<h1>sort の応用 — -t と -k で列を指定して並べる・-u で重複を除く</h1>
+<p class="lead"><strong>結論: </strong><code>sort -t , -k 3n</code> で「カンマで区切った3列目を数として」並べます。<strong> -t は区切り文字、-k は何列目で比べるかです。</strong></p>
+<p class="problem">CSV を3列目 (点数) で並べたいときの -t , -k 3 の書き方と、-k 3n のように数の順を指定する方法を確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/linux-command/lessons/sort/">sort (並べ替え)</a>、<a href="/linux-command/lessons/tail/">tail (最後を見る)</a></p>
+<p><code>-k 3</code> は「3列目から行の最後まで」、<code>-k 3,3</code> は「3列目だけ」の意味です。列が1つしか比べられないなら同じですが、2つの列で並べるときは <code>-k 2,2 -k 3,3nr</code> のように終わりも書きます。</p><p>-t を書かないと、空白で区切った列として数えます。<code>-u</code> は並べたあと、同じ行を1つにします (sort | uniq と同じ結果)。</p>
+<h2>sort の列指定の早見表</h2>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>意味</th></tr></thead><tbody><tr><td><code>sort -t , -k 3n</code></td><td>カンマ区切りの3列目を数の順で</td></tr><tr><td><code>sort -t : -k 2,2n</code></td><td>コロン区切りの2列目だけを数の順で</td></tr><tr><td><code>sort -k 2</code></td><td>空白区切りの2列目から</td></tr><tr><td><code>sort -t , -k 2,2 -k 3,3nr</code></td><td>2列目の順、同じなら3列目の大きい順</td></tr><tr><td><code>sort -u</code></td><td>並べたうえで重複を1つにする</td></tr></tbody></table></div>
+
+<h2>この単元で使うファイル</h2><p class="hint">練習用の架空のファイルです。どの例も、ホームディレクトリ <code>/home/user</code> に <a href="/linux-command/files/">練習用のファイル</a> を置いた状態から始めています。</p><details class="sample"><summary><code>fruits.txt</code> (7行)</summary><pre class="file">apple
+banana
+apple
+cherry
+banana
+apple
+grape</pre></details><details class="sample"><summary><code>scores.csv</code> (6行)</summary><pre class="file">name,subject,score
+sato,math,80
+suzuki,math,65
+sato,english,72
+tanaka,math,90
+suzuki,english,88</pre></details><details class="sample"><summary><code>users.txt</code> (4行)</summary><pre class="file">sato:1001:sales:tokyo
+suzuki:1002:dev:osaka
+takahashi:1003:dev:tokyo
+tanaka:1004:hr:nagoya</pre></details>
+<h2>コマンドの例と出力</h2>
+<p class="ver">このページのコマンド (例・よくない例・直した例・ドリルの全選択肢) は、GNU bash 5.3.15・GNU coreutils 8.32・GNU grep 3.0・GNU sed 4.9・GNU Awk 5.4.1・GNU findutils 4.11.0 で、練習用のファイルを毎回作り直したディレクトリの中で実際に実行し、表示している出力と一致することを確かめています。 <code>$</code> の行が入力したコマンド、その下が出力です。</p>
+
+<section class="ex"><h3>例1: 点数の高い順</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>tail -n +2 scores.csv | sort -t , -k 3nr</span><span class="ol">tanaka,math,90
+suzuki,english,88
+sato,math,80
+sato,english,72
+suzuki,math,65</span></pre></div></section><section class="ex"><h3>例2: 教科ごとに、点数の高い順</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>tail -n +2 scores.csv | sort -t , -k 2,2 -k 3,3nr</span><span class="ol">suzuki,english,88
+sato,english,72
+tanaka,math,90
+sato,math,80
+suzuki,math,65</span></pre></div></section><section class="ex"><h3>例3: -u で重複を除く</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>sort -u fruits.txt</span><span class="ol">apple
+banana
+cherry
+grape</span></pre></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>-t を忘れて列がずれる</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>sort -k 3n scores.csv</span><span class="ol">name,subject,score
+sato,english,72
+sato,math,80
+suzuki,english,88
+suzuki,math,65
+tanaka,math,90</span></pre></div></div><p class="why"><strong>理由:</strong> -t がないと空白で区切った列を数えます。scores.csv には空白がないので3列目が見つからず、行全体の文字の順になってしまいます。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>tail -n +2 scores.csv | sort -t , -k 3n</span><span class="ol">suzuki,math,65
+sato,english,72
+sato,math,80
+suzuki,english,88
+tanaka,math,90</span></pre></div></div></section>
+<h2>macOS (BSD 系) との違い</h2><ul class="bsd"><li>macOS の sort でも -t・-k・-u は使えますが、細かいオプション (-h や -V など) の有無が違う場合があります。</li></ul>
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。どの問題も、ホームディレクトリ <code>/home/user</code> に練習用のファイルを置いた状態から実行します。間違えた問題は <a href="/linux-command/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "sort-options", "title": "sort の列指定", "drills": [{"id": "sort-options-1", "explain": "2列目 (番号) の大きい順なので 1004 の tanaka が先頭です。", "type": "choice", "choices": ["tanaka:1004:hr:nagoya", "sato:1001:sales:tokyo", "tanaka", "takahashi:1003:dev:tokyo"], "answer": "tanaka:1004:hr:nagoya", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ sort -t : -k 2,2nr users.txt | head -n 1"}, {"id": "sort-options-2", "explain": "4列目 (地名) の順。nagoya → osaka → tokyo。tokyo が同じ2行は、行全体の順で sato が先です。", "type": "choice", "choices": ["tanaka:1004:hr:nagoya\nsuzuki:1002:dev:osaka\nsato:1001:sales:tokyo\ntakahashi:1003:dev:tokyo", "sato:1001:sales:tokyo\nsuzuki:1002:dev:osaka\ntakahashi:1003:dev:tokyo\ntanaka:1004:hr:nagoya", "nagoya\nosaka\ntokyo\ntokyo", "tanaka:1004:hr:nagoya\nsuzuki:1002:dev:osaka"], "answer": "tanaka:1004:hr:nagoya\nsuzuki:1002:dev:osaka\nsato:1001:sales:tokyo\ntakahashi:1003:dev:tokyo", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ sort -t : -k 4 users.txt"}, {"id": "sort-options-3", "explain": "重複を除くと apple・banana・cherry・grape の4行です。", "type": "choice", "choices": ["4", "7", "3", "1"], "answer": "4", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ sort -u fruits.txt | wc -l"}, {"id": "sort-options-4", "explain": "点数の小さい順の最初は 65 の suzuki,math です。", "type": "choice", "choices": ["suzuki,math,65", "sato,math,80", "tanaka,math,90", "name,subject,score"], "answer": "suzuki,math,65", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ tail -n +2 scores.csv | sort -t , -k 3n | head -n 1"}, {"id": "sort-options-5", "explain": "3列目を数の大きい順に。-r だけだと行全体の文字の逆順になります。", "type": "choice", "choices": ["-k 3nr", "-k 3n", "-k 1", "-r"], "answer": "-k 3nr", "q": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。", "cmd": "$ tail -n +2 scores.csv | sort -t , ___", "expect": "tanaka,math,90\nsuzuki,english,88\nsato,math,80\nsato,english,72\nsuzuki,math,65"}, {"id": "sort-options-6", "explain": "-k 3 だけでは dev の2行が 1002 → 1003 の順になります。-t がないと列が分かれません。", "type": "choice", "choices": ["sort -t : -k 3,3 -k 2,2nr users.txt", "sort -t : -k 3 users.txt", "sort -t : -k 2,2nr users.txt", "sort -k 3,3 -k 2,2nr users.txt"], "answer": "sort -t : -k 3,3 -k 2,2nr users.txt", "q": "users.txt を3列目 (部署) の順に並べ、同じ部署なら2列目 (番号) の大きい順にしたい。目標の出力になるのは？", "expect": "takahashi:1003:dev:tokyo\nsuzuki:1002:dev:osaka\ntanaka:1004:hr:nagoya\nsato:1001:sales:tokyo", "code_choices": true}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=Linux%20%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでLinux コマンドの入門書を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/linux-command/lessons/sort/">sort コマンドの使い方 — 行を並べ替える・-n で数の順・-r で逆順</a></li><li><a href="/linux-command/lessons/tail/">tail コマンドの使い方 — ファイルの最後の行を表示する・-n +2 で2行目から・-f で追いかける</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/seiki-hyogen/">正規表現ドリル</a> — grep・sed で使うパターンの読み方を、マッチを当てるドリルで。</li><li><a href="/python-basic/">Python 入門ドリル</a> — Python の基本文法を、出力を当てるドリルで。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — OS やネットワークの用語も出る ITパスポート向けのドリル。</li></ul>
+<nav class="pager"><a class="prev" href="/linux-command/lessons/sort/">← sort (並べ替え)</a><a class="next" href="/linux-command/lessons/uniq/">uniq (重複をまとめる) →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/linux-command/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/linux-command/assets/app.js" defer></script>
+</body>
+</html>

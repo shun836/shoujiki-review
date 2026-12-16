@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sed の行の操作 — -n と p で行を取り出す・d で消す・-i でファイルを書きかえる | Linuxコマンド入門ドリル</title>
+<meta name="description" content="Linux の sed コマンドで行を扱う方法。-n と p で指定した行だけ表示 (sed -n &#x27;3p&#x27;、&#x27;2,4p&#x27;、&#x27;/TODO/p&#x27;)、d で行を消す (1d、$d、/^#/d)、-i でファイルを直接書きかえる (-i.bak でバックアップ)。採点つきドリル付き。">
+<link rel="canonical" href="https://shoujikireview.com/linux-command/lessons/sed-more/">
+<meta property="og:title" content="sed の行の操作 — -n と p で行を取り出す・d で消す・-i でファイルを書きかえる | Linuxコマンド入門ドリル">
+<meta property="og:description" content="Linux の sed コマンドで行を扱う方法。-n と p で指定した行だけ表示 (sed -n &#x27;3p&#x27;、&#x27;2,4p&#x27;、&#x27;/TODO/p&#x27;)、d で行を消す (1d、$d、/^#/d)、-i でファイルを直接書きかえる (-i.bak でバックアップ)。採点つきドリル付き。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/linux-command/lessons/sed-more/">
+<link rel="stylesheet" href="/linux-command/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "sed の行の操作 — -n と p で行を取り出す・d で消す・-i でファイルを書きかえる", "description": "Linux の sed コマンドで行を扱う方法。-n と p で指定した行だけ表示 (sed -n '3p'、'2,4p'、'/TODO/p')、d で行を消す (1d、$d、/^#/d)、-i でファイルを直接書きかえる (-i.bak でバックアップ)。採点つきドリル付き。", "url": "https://shoujikireview.com/linux-command/lessons/sed-more/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "sed の行の操作", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Linux コマンド"}, "isPartOf": {"@type": "Course", "name": "Linuxコマンド入門ドリル", "url": "https://shoujikireview.com/linux-command/", "description": "出力を当てて覚える、採点つきの Linux コマンド入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "sed の行の操作 ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "Linux コマンド"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ sed -n '3p' fruits.txt", "acceptedAnswer": {"@type": "Answer", "text": "apple"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ sed -n '$p' numbers.txt", "acceptedAnswer": {"@type": "Answer", "text": "3"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ sed '2,6d' long.txt | head -n 3", "acceptedAnswer": {"@type": "Answer", "text": "line 1\nline 7\nline 8"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ sed '/^#/d' docs/report.md", "acceptedAnswer": {"@type": "Answer", "text": "売上は前月より増えた。\nTODO: 図を入れる"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ sed -i 's/apple/APPLE/g' fruits.txt\n$ grep -c APPLE fruits.txt", "acceptedAnswer": {"@type": "Answer", "text": "3"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。\n$ sed ___ access.log", "acceptedAnswer": {"@type": "Answer", "text": "-n '$p'"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "scores.csv の見出しの行を除いて、データの行だけを表示したい。目標の出力になるのは？", "acceptedAnswer": {"@type": "Answer", "text": "sed '1d' scores.csv"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/linux-command/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/linux-command/lessons/"}, {"@type": "ListItem", "position": 3, "name": "sed の行の操作", "item": "https://shoujikireview.com/linux-command/lessons/sed-more/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/linux-command/">Linuxコマンド入門ドリル</a>
+    <nav><a href="/linux-command/lessons/">単元一覧</a><a href="/linux-command/files/">練習用のファイル</a><a href="/linux-command/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/linux-command/">トップ</a> › <a href="/linux-command/lessons/">単元一覧</a> › sed の行の操作</nav>
+<article class="lesson">
+<p class="unit">並べ替える・加工する ・ 単元 31</p>
+<h1>sed の行の操作 — -n と p で行を取り出す・d で消す・-i でファイルを書きかえる</h1>
+<p class="lead"><strong>結論: </strong><code>sed -n &#x27;2,4p&#x27;</code> で2〜4行目だけを表示、<code>sed &#x27;1d&#x27;</code> で1行目を消して表示します。<strong> 行の番号の代わりに </strong><code>/文字/</code> で「その文字を含む行」を指定できます。</p>
+<p class="problem">sed -n &#x27;2,4p&#x27; で2〜4行目を取り出す方法、&#x27;1d&#x27; で見出しを消す方法、-i でファイルそのものを書きかえるときの注意を確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/linux-command/lessons/sed/">sed (置換の基本)</a></p>
+<p><code>p</code> は「表示する」、<code>d</code> は「消す」命令です。-n をつけないと、sed はすべての行をもともと表示するので、p した行が2回出てしまいます。<code>$</code> は最後の行です。</p><p><code>-i</code> をつけると、結果を表示する代わりにファイルそのものを書きかえます。元に戻せないので、<code>-i.bak</code> のように書いて元のファイルを .bak として残すと安全です。</p>
+<h2>sed の行の操作の早見表</h2>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>意味</th></tr></thead><tbody><tr><td><code>sed -n &#x27;3p&#x27;</code></td><td>3行目だけ</td></tr><tr><td><code>sed -n &#x27;2,4p&#x27;</code></td><td>2〜4行目</td></tr><tr><td><code>sed -n &#x27;/TODO/p&#x27;</code></td><td>TODO を含む行 (grep と同じ)</td></tr><tr><td><code>sed &#x27;1d&#x27;</code></td><td>1行目を消して表示</td></tr><tr><td><code>sed &#x27;$d&#x27;</code></td><td>最後の行を消して表示</td></tr><tr><td><code>sed &#x27;/^#/d&#x27;</code></td><td># で始まる行を消して表示</td></tr><tr><td><code>sed -i &#x27;s/a/b/g&#x27; f</code></td><td>ファイル f を直接書きかえる</td></tr><tr><td><code>sed -i.bak &#x27;s/a/b/g&#x27; f</code></td><td>f.bak に元を残して書きかえる</td></tr></tbody></table></div>
+
+<h2>この単元で使うファイル</h2><p class="hint">練習用の架空のファイルです。どの例も、ホームディレクトリ <code>/home/user</code> に <a href="/linux-command/files/">練習用のファイル</a> を置いた状態から始めています。</p><details class="sample"><summary><code>access.log</code> (8行)</summary><pre class="file">2025-03-01 09:00:01 GET /index.html 200
+2025-03-01 09:00:05 GET /about.html 200
+2025-03-01 09:01:12 GET /missing.html 404
+2025-03-01 09:02:30 POST /login 200
+2025-03-01 09:03:45 GET /index.html 200
+2025-03-01 09:04:10 GET /admin 403
+2025-03-01 09:05:00 GET /old.html 404
+2025-03-01 09:06:20 GET /api/data 500</pre></details><details class="sample"><summary><code>docs/report.md</code> (3行)</summary><pre class="file"># 月次報告
+売上は前月より増えた。
+TODO: 図を入れる</pre></details><details class="sample"><summary><code>fruits.txt</code> (7行)</summary><pre class="file">apple
+banana
+apple
+cherry
+banana
+apple
+grape</pre></details><details class="sample"><summary><code>long.txt</code> (15行)</summary><pre class="file">line 1
+line 2
+line 3
+line 4
+line 5
+line 6
+line 7
+line 8
+line 9
+line 10
+line 11
+line 12
+line 13
+line 14
+line 15</pre></details><details class="sample"><summary><code>numbers.txt</code> (5行)</summary><pre class="file">10
+9
+100
+25
+3</pre></details><details class="sample"><summary><code>scores.csv</code> (6行)</summary><pre class="file">name,subject,score
+sato,math,80
+suzuki,math,65
+sato,english,72
+tanaka,math,90
+suzuki,english,88</pre></details>
+<h2>コマンドの例と出力</h2>
+<p class="ver">このページのコマンド (例・よくない例・直した例・ドリルの全選択肢) は、GNU bash 5.3.15・GNU coreutils 8.32・GNU grep 3.0・GNU sed 4.9・GNU Awk 5.4.1・GNU findutils 4.11.0 で、練習用のファイルを毎回作り直したディレクトリの中で実際に実行し、表示している出力と一致することを確かめています。 <code>$</code> の行が入力したコマンド、その下が出力です。</p>
+
+<section class="ex"><h3>例1: 行を取り出す</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>sed -n &#x27;2,4p&#x27; long.txt</span><span class="ol">line 2
+line 3
+line 4</span><span class="cl"><span class="ps">$ </span>sed -n &#x27;/TODO/p&#x27; docs/report.md</span><span class="ol">TODO: 図を入れる</span></pre></div></section><section class="ex"><h3>例2: 行を消して表示</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>sed &#x27;1d&#x27; scores.csv</span><span class="ol">sato,math,80
+suzuki,math,65
+sato,english,72
+tanaka,math,90
+suzuki,english,88</span></pre></div></section><section class="ex"><h3>例3: -i でファイルを書きかえる</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>sed -i.bak &#x27;s/tokyo/TOKYO/&#x27; users.txt</span><span class="cl"><span class="ps">$ </span>cat users.txt</span><span class="ol">sato:1001:sales:TOKYO
+suzuki:1002:dev:osaka
+takahashi:1003:dev:TOKYO
+tanaka:1004:hr:nagoya</span><span class="cl"><span class="ps">$ </span>head -n 1 users.txt.bak</span><span class="ol">sato:1001:sales:tokyo</span></pre></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>-n を忘れて行が2回出る</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>sed &#x27;2p&#x27; numbers.txt</span><span class="ol">10
+9
+9
+100
+25
+3</span></pre></div></div><p class="why"><strong>理由:</strong> sed はもともとすべての行を表示し、p はさらにもう1回表示します。指定した行だけを出すときは -n をつけます。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>sed -n &#x27;2p&#x27; numbers.txt</span><span class="ol">9</span></pre></div></div></section><section class="mistake"><h3>&gt; で同じファイルに書いて中身を消す</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>sed &#x27;s/math/数学/&#x27; scores.csv &gt; scores.csv</span><span class="cl"><span class="ps">$ </span>cat scores.csv</span></pre></div></div><p class="why"><strong>理由:</strong> &gt; は sed が読む前にファイルを空にするので、中身が消えてしまいます。ファイルを書きかえるときは -i を使います。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>sed -i &#x27;s/math/数学/&#x27; scores.csv</span><span class="cl"><span class="ps">$ </span>cat scores.csv</span><span class="ol">name,subject,score
+sato,数学,80
+suzuki,数学,65
+sato,english,72
+tanaka,数学,90
+suzuki,english,88</span></pre></div></div></section>
+<h2>macOS (BSD 系) との違い</h2><ul class="bsd"><li>macOS の sed では -i のあとにバックアップの拡張子が必要で、残さないときは sed -i &#x27;&#x27; のように書く場合があります。</li></ul>
+<h2 id="drill">ドリル (7問)</h2>
+<p class="hint">選ぶとすぐ採点されます。どの問題も、ホームディレクトリ <code>/home/user</code> に練習用のファイルを置いた状態から実行します。間違えた問題は <a href="/linux-command/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "sed-more", "title": "sed の行の操作", "drills": [{"id": "sed-more-1", "explain": "3行目は apple です。", "type": "choice", "choices": ["apple", "cherry", "banana", "apple\nbanana\napple"], "answer": "apple", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ sed -n '3p' fruits.txt"}, {"id": "sed-more-2", "explain": "$ は最後の行。最後の行は 3 です。", "type": "choice", "choices": ["3", "10", "$p", "100"], "answer": "3", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ sed -n '$p' numbers.txt"}, {"id": "sed-more-3", "explain": "2〜6行目を消すので、line 1 の次は line 7 です。", "type": "choice", "choices": ["line 1\nline 7\nline 8", "line 1\nline 2\nline 3", "line 7\nline 8\nline 9", "line 2\nline 3\nline 4"], "answer": "line 1\nline 7\nline 8", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ sed '2,6d' long.txt | head -n 3"}, {"id": "sed-more-4", "explain": "# で始まる見出しの行が消え、残りの2行が表示されます。", "type": "choice", "choices": ["売上は前月より増えた。\nTODO: 図を入れる", "# 月次報告", "売上は前月より増えた。", "(何も表示されない)"], "answer": "売上は前月より増えた。\nTODO: 図を入れる", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ sed '/^#/d' docs/report.md"}, {"id": "sed-more-5", "explain": "-i でファイルが書きかわり、APPLE を含む行は3行になります。", "type": "choice", "choices": ["3", "1", "0", "apple"], "answer": "3", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ sed -i 's/apple/APPLE/g' fruits.txt\n$ grep -c APPLE fruits.txt"}, {"id": "sed-more-6", "explain": "最後の行だけを出すのは -n '$p'。-n がないと全部の行と最後の行がもう1回出ます。", "type": "choice", "choices": ["-n '$p'", "'$d'", "-n '1p'", "'$p'"], "answer": "-n '$p'", "q": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。", "cmd": "$ sed ___ access.log", "expect": "2025-03-01 09:06:20 GET /api/data 500"}, {"id": "sed-more-7", "explain": "1d で1行目を消します。-n をつけると何も表示されません。", "type": "choice", "choices": ["sed '1d' scores.csv", "sed -n '1d' scores.csv", "sed '1p' scores.csv", "sed '$d' scores.csv"], "answer": "sed '1d' scores.csv", "q": "scores.csv の見出しの行を除いて、データの行だけを表示したい。目標の出力になるのは？", "expect": "sato,math,80\nsuzuki,math,65\nsato,english,72\ntanaka,math,90\nsuzuki,english,88", "code_choices": true}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=sed%20awk%20%E5%85%A5%E9%96%80&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでsed と awk の入門書を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/linux-command/lessons/sed/">sed で置換する基本 — s/前/後/ と g (全部)・区切り文字を変える・特別な文字のエスケープ</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/seiki-hyogen/">正規表現ドリル</a> — grep・sed で使うパターンの読み方を、マッチを当てるドリルで。</li><li><a href="/python-basic/">Python 入門ドリル</a> — Python の基本文法を、出力を当てるドリルで。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — OS やネットワークの用語も出る ITパスポート向けのドリル。</li></ul>
+<nav class="pager"><a class="prev" href="/linux-command/lessons/sed/">← sed (置換の基本)</a><a class="next" href="/linux-command/lessons/awk/">awk (列の取り出し) →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/linux-command/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/linux-command/assets/app.js" defer></script>
+</body>
+</html>

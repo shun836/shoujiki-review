@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>awk で集計する — 条件で行を選ぶ ($3 &gt;= 80)・合計と平均 (END)・列ごとの合計 | Linuxコマンド入門ドリル</title>
+<meta name="description" content="Linux の awk コマンドで集計する方法。awk &#x27;$3 &gt;= 80&#x27; で条件に合う行、文字の一致 ($2 == &quot;math&quot;)、sum += $3 で合計、END { print sum/NR } で平均、配列で項目ごとの合計。採点つきドリル付き。">
+<link rel="canonical" href="https://shoujikireview.com/linux-command/lessons/awk-calc/">
+<meta property="og:title" content="awk で集計する — 条件で行を選ぶ ($3 &gt;= 80)・合計と平均 (END)・列ごとの合計 | Linuxコマンド入門ドリル">
+<meta property="og:description" content="Linux の awk コマンドで集計する方法。awk &#x27;$3 &gt;= 80&#x27; で条件に合う行、文字の一致 ($2 == &quot;math&quot;)、sum += $3 で合計、END { print sum/NR } で平均、配列で項目ごとの合計。採点つきドリル付き。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/linux-command/lessons/awk-calc/">
+<link rel="stylesheet" href="/linux-command/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "awk で集計する — 条件で行を選ぶ ($3 >= 80)・合計と平均 (END)・列ごとの合計", "description": "Linux の awk コマンドで集計する方法。awk '$3 >= 80' で条件に合う行、文字の一致 ($2 == \"math\")、sum += $3 で合計、END { print sum/NR } で平均、配列で項目ごとの合計。採点つきドリル付き。", "url": "https://shoujikireview.com/linux-command/lessons/awk-calc/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "awk で集計", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Linux コマンド"}, "isPartOf": {"@type": "Course", "name": "Linuxコマンド入門ドリル", "url": "https://shoujikireview.com/linux-command/", "description": "出力を当てて覚える、採点つきの Linux コマンド入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "awk で集計 ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "Linux コマンド"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ awk -F , '$3 < 70' scores.csv", "acceptedAnswer": {"@type": "Answer", "text": "suzuki,math,65"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ awk -F , '$1 == \"sato\" {print $3}' scores.csv", "acceptedAnswer": {"@type": "Answer", "text": "80\n72"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ awk '{s += $1} END {print s}' numbers.txt", "acceptedAnswer": {"@type": "Answer", "text": "147"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ awk 'END {print NR}' long.txt", "acceptedAnswer": {"@type": "Answer", "text": "15"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ awk -F : '$3 == \"dev\" {n++} END {print n}' users.txt", "acceptedAnswer": {"@type": "Answer", "text": "2"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。\n$ awk -F , 'NR > 1 && $3 ___ 88' scores.csv", "acceptedAnswer": {"@type": "Answer", "text": ">="}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "scores.csv の点数の平均 (見出しを除く) を出したい。目標の出力になるのは？", "acceptedAnswer": {"@type": "Answer", "text": "awk -F , 'NR > 1 {s += $3} END {print s / (NR - 1)}' scores.csv"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/linux-command/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/linux-command/lessons/"}, {"@type": "ListItem", "position": 3, "name": "awk で集計", "item": "https://shoujikireview.com/linux-command/lessons/awk-calc/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/linux-command/">Linuxコマンド入門ドリル</a>
+    <nav><a href="/linux-command/lessons/">単元一覧</a><a href="/linux-command/files/">練習用のファイル</a><a href="/linux-command/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/linux-command/">トップ</a> › <a href="/linux-command/lessons/">単元一覧</a> › awk で集計</nav>
+<article class="lesson">
+<p class="unit">並べ替える・加工する ・ 単元 33</p>
+<h1>awk で集計する — 条件で行を選ぶ ($3 &gt;= 80)・合計と平均 (END)・列ごとの合計</h1>
+<p class="lead"><strong>結論: </strong><code>awk &#x27;条件 {処理}&#x27;</code> で、条件に合う行だけに処理をします。<code>{sum += $3} END {print sum}</code> で列の合計が出せます。<strong></strong></p>
+<p class="problem">awk で「点数が80以上の行」を選ぶ方法、列の合計と平均を END で出す方法、教科ごとの合計を配列で出す方法を確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/linux-command/lessons/awk/">awk (列の取り出し)</a></p>
+<p><code>$3 &gt;= 80</code> は数の比較、<code>$2 == &quot;math&quot;</code> は文字の比較です。処理を省くと、条件に合う行をそのまま表示します。</p><p><code>END { … }</code> はすべての行を読み終わったあとに1回だけ行います。合計を行数 (NR) で割れば平均です。<code>sum[$2] += $3</code> のように配列を使うと、項目ごとの合計が出せます (配列の出力順は決まらないので、このサイトでは sort で並べています)。</p>
+<h2>awk の集計の早見表</h2>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>意味</th></tr></thead><tbody><tr><td><code>awk &#x27;$3 &gt;= 80&#x27;</code></td><td>3列目が80以上の行</td></tr><tr><td><code>awk &#x27;$2 == &quot;math&quot;&#x27;</code></td><td>2列目が math の行</td></tr><tr><td><code>awk &#x27;NR &gt; 1&#x27;</code></td><td>2行目以降 (見出しを飛ばす)</td></tr><tr><td><code>awk &#x27;{s += $1} END {print s}&#x27;</code></td><td>1列目の合計</td></tr><tr><td><code>awk &#x27;{s += $1} END {print s / NR}&#x27;</code></td><td>1列目の平均</td></tr><tr><td><code>awk &#x27;{s[$1] += $2} END {for (k in s) print k, s[k]}&#x27;</code></td><td>1列目ごとの2列目の合計</td></tr></tbody></table></div>
+
+<h2>この単元で使うファイル</h2><p class="hint">練習用の架空のファイルです。どの例も、ホームディレクトリ <code>/home/user</code> に <a href="/linux-command/files/">練習用のファイル</a> を置いた状態から始めています。</p><details class="sample"><summary><code>long.txt</code> (15行)</summary><pre class="file">line 1
+line 2
+line 3
+line 4
+line 5
+line 6
+line 7
+line 8
+line 9
+line 10
+line 11
+line 12
+line 13
+line 14
+line 15</pre></details><details class="sample"><summary><code>numbers.txt</code> (5行)</summary><pre class="file">10
+9
+100
+25
+3</pre></details><details class="sample"><summary><code>scores.csv</code> (6行)</summary><pre class="file">name,subject,score
+sato,math,80
+suzuki,math,65
+sato,english,72
+tanaka,math,90
+suzuki,english,88</pre></details><details class="sample"><summary><code>users.txt</code> (4行)</summary><pre class="file">sato:1001:sales:tokyo
+suzuki:1002:dev:osaka
+takahashi:1003:dev:tokyo
+tanaka:1004:hr:nagoya</pre></details>
+<h2>コマンドの例と出力</h2>
+<p class="ver">このページのコマンド (例・よくない例・直した例・ドリルの全選択肢) は、GNU bash 5.3.15・GNU coreutils 8.32・GNU grep 3.0・GNU sed 4.9・GNU Awk 5.4.1・GNU findutils 4.11.0 で、練習用のファイルを毎回作り直したディレクトリの中で実際に実行し、表示している出力と一致することを確かめています。 <code>$</code> の行が入力したコマンド、その下が出力です。</p>
+
+<section class="ex"><h3>例1: 条件に合う行</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>awk -F , &#x27;$3 &gt;= 80&#x27; scores.csv</span><span class="ol">name,subject,score
+sato,math,80
+tanaka,math,90
+suzuki,english,88</span></pre></div><p class="note">見出しの行も出てしまいました。score は数ではないので「文字の順」で 80 と比べられ、s は 8 より後ろの文字なので当てはまったのです。見出しを除くには NR &gt; 1 を条件に足します (下のよくある間違い)。</p></section><section class="ex"><h3>例2: 合計と平均</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>awk &#x27;{s += $1} END {print s, s / NR}&#x27; numbers.txt</span><span class="ol">147 29.4</span></pre></div></section><section class="ex"><h3>例3: 教科ごとの合計</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>awk -F , &#x27;NR &gt; 1 {s[$2] += $3} END {for (k in s) print k, s[k]}&#x27; scores.csv | sort</span><span class="ol">english 160
+math 235</span></pre></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>見出しの行も計算に入れてしまう</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>awk -F , &#x27;{s += $3; n++} END {print s / n}&#x27; scores.csv</span><span class="ol">65.8333</span></pre></div></div><p class="why"><strong>理由:</strong> 見出しの score は数としては 0 なので、合計は変わりませんが、行数 n が1つ多くなり平均が小さくなります。NR &gt; 1 で見出しを飛ばします。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>awk -F , &#x27;NR &gt; 1 {s += $3; n++} END {print s / n}&#x27; scores.csv</span><span class="ol">79</span></pre></div></div></section>
+<h2>macOS (BSD 系) との違い</h2><ul class="bsd"><li>macOS の awk でも条件・END・配列は使えますが、数の表示の桁 (小数の丸め方) が違う場合があります。</li></ul>
+<h2 id="drill">ドリル (7問)</h2>
+<p class="hint">選ぶとすぐ採点されます。どの問題も、ホームディレクトリ <code>/home/user</code> に練習用のファイルを置いた状態から実行します。間違えた問題は <a href="/linux-command/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "awk-calc", "title": "awk で集計", "drills": [{"id": "awk-calc-1", "explain": "点数が70未満の行は suzuki,math,65 だけです。", "type": "choice", "choices": ["suzuki,math,65", "sato,english,72", "(何も表示されない)", "suzuki"], "answer": "suzuki,math,65", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ awk -F , '$3 < 70' scores.csv"}, {"id": "awk-calc-2", "explain": "1列目が sato の2行の点数です。", "type": "choice", "choices": ["80\n72", "80", "sato\nsato", "152"], "answer": "80\n72", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ awk -F , '$1 == \"sato\" {print $3}' scores.csv"}, {"id": "awk-calc-3", "explain": "10 + 9 + 100 + 25 + 3 = 147 です。", "type": "choice", "choices": ["147", "5", "10910025 3", "100"], "answer": "147", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ awk '{s += $1} END {print s}' numbers.txt"}, {"id": "awk-calc-4", "explain": "END の時点の NR は、読んだ行の数 (15) です。", "type": "choice", "choices": ["15", "line 15", "1", "(何も表示されない)"], "answer": "15", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ awk 'END {print NR}' long.txt"}, {"id": "awk-calc-5", "explain": "3列目が dev の行は2つです。", "type": "choice", "choices": ["2", "1", "dev", "4"], "answer": "2", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ awk -F : '$3 == \"dev\" {n++} END {print n}' users.txt"}, {"id": "awk-calc-6", "explain": "88 以上なので >=。> だと 88 が入りません。", "type": "choice", "choices": [">=", ">", "==", "<"], "answer": ">=", "q": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。", "cmd": "$ awk -F , 'NR > 1 && $3 ___ 88' scores.csv", "expect": "tanaka,math,90\nsuzuki,english,88"}, {"id": "awk-calc-7", "explain": "合計 395 をデータの行数 5 で割ると 79。見出しを入れて NR (6) で割ると小さくなります。", "type": "choice", "choices": ["awk -F , 'NR > 1 {s += $3} END {print s / (NR - 1)}' scores.csv", "awk -F , '{s += $3} END {print s / NR}' scores.csv", "awk -F , 'NR > 1 {s += $3} END {print s}' scores.csv", "awk -F , 'NR > 1 {print $3 / 5}' scores.csv"], "answer": "awk -F , 'NR > 1 {s += $3} END {print s / (NR - 1)}' scores.csv", "q": "scores.csv の点数の平均 (見出しを除く) を出したい。目標の出力になるのは？", "expect": "79", "code_choices": true}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=sed%20awk%20%E5%85%A5%E9%96%80&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでsed と awk の入門書を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/linux-command/lessons/awk/">awk で列を取り出す — {print $1}・-F で区切り文字・NR で行番号・$NF で最後の列</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/seiki-hyogen/">正規表現ドリル</a> — grep・sed で使うパターンの読み方を、マッチを当てるドリルで。</li><li><a href="/python-basic/">Python 入門ドリル</a> — Python の基本文法を、出力を当てるドリルで。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — OS やネットワークの用語も出る ITパスポート向けのドリル。</li></ul>
+<nav class="pager"><a class="prev" href="/linux-command/lessons/awk/">← awk (列の取り出し)</a><a class="next" href="/linux-command/lessons/pipe/">パイプ (|) →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/linux-command/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/linux-command/assets/app.js" defer></script>
+</body>
+</html>

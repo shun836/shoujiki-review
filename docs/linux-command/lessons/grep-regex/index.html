@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>grep と正規表現 — ^ で行頭・$ で行末・. で任意の1文字・-E で | や + を使う | Linuxコマンド入門ドリル</title>
+<meta name="description" content="Linux の grep で正規表現を使う方法。^ で行の先頭、$ で行の末尾、. は任意の1文字、* は直前の0回以上の繰り返し、[0-9] は数字1文字。-E で | (または) や + を使う。. を文字として探すときの \. や -F。採点つきドリル付き。">
+<link rel="canonical" href="https://shoujikireview.com/linux-command/lessons/grep-regex/">
+<meta property="og:title" content="grep と正規表現 — ^ で行頭・$ で行末・. で任意の1文字・-E で | や + を使う | Linuxコマンド入門ドリル">
+<meta property="og:description" content="Linux の grep で正規表現を使う方法。^ で行の先頭、$ で行の末尾、. は任意の1文字、* は直前の0回以上の繰り返し、[0-9] は数字1文字。-E で | (または) や + を使う。. を文字として探すときの \. や -F。採点つきドリル付き。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/linux-command/lessons/grep-regex/">
+<link rel="stylesheet" href="/linux-command/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "grep と正規表現 — ^ で行頭・$ で行末・. で任意の1文字・-E で | や + を使う", "description": "Linux の grep で正規表現を使う方法。^ で行の先頭、$ で行の末尾、. は任意の1文字、* は直前の0回以上の繰り返し、[0-9] は数字1文字。-E で | (または) や + を使う。. を文字として探すときの \\. や -F。採点つきドリル付き。", "url": "https://shoujikireview.com/linux-command/lessons/grep-regex/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "grep と正規表現", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Linux コマンド"}, "isPartOf": {"@type": "Course", "name": "Linuxコマンド入門ドリル", "url": "https://shoujikireview.com/linux-command/", "description": "出力を当てて覚える、採点つきの Linux コマンド入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "grep と正規表現 ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "Linux コマンド"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ grep '^t' users.txt", "acceptedAnswer": {"@type": "Answer", "text": "takahashi:1003:dev:tokyo\ntanaka:1004:hr:nagoya"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ grep 'e$' fruits.txt", "acceptedAnswer": {"@type": "Answer", "text": "apple\napple\napple\ngrape"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ grep '^[0-9][0-9]$' numbers.txt", "acceptedAnswer": {"@type": "Answer", "text": "10\n25"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ grep -E '^(sato|tanaka):' users.txt", "acceptedAnswer": {"@type": "Answer", "text": "sato:1001:sales:tokyo\ntanaka:1004:hr:nagoya"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ grep -c 'p*' fruits.txt", "acceptedAnswer": {"@type": "Answer", "text": "7"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。\n$ grep -E '___' numbers.txt", "acceptedAnswer": {"@type": "Answer", "text": "^1"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "access.log から、4 で始まる3けたのステータス (403 や 404) で終わる行を探したい。目標の出力になるのは？", "acceptedAnswer": {"@type": "Answer", "text": "grep ' 4[0-9][0-9]$' access.log"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/linux-command/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/linux-command/lessons/"}, {"@type": "ListItem", "position": 3, "name": "grep と正規表現", "item": "https://shoujikireview.com/linux-command/lessons/grep-regex/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/linux-command/">Linuxコマンド入門ドリル</a>
+    <nav><a href="/linux-command/lessons/">単元一覧</a><a href="/linux-command/files/">練習用のファイル</a><a href="/linux-command/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/linux-command/">トップ</a> › <a href="/linux-command/lessons/">単元一覧</a> › grep と正規表現</nav>
+<article class="lesson">
+<p class="unit">探す・絞り込む ・ 単元 22</p>
+<h1>grep と正規表現 — ^ で行頭・$ で行末・. で任意の1文字・-E で | や + を使う</h1>
+<p class="lead"><strong>結論: </strong><code>^abc</code> は abc で始まる行、<code>abc$</code> は abc で終わる行、<code>.</code> は何か1文字です。<code>a|b</code> (a または b) や <code>+</code> を使うときは <code>grep -E</code> にします。<strong></strong></p>
+<p class="problem">grep のパターンの ^・$・.・*・[ ] の意味と、-E (拡張正規表現) をつけないと | や + が使えない理由を確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/linux-command/lessons/grep-options/">grep のオプション</a></p>
+<p>パターンは <code>&#x27;...&#x27;</code> で囲むのが安全です (囲まないと * や $ をシェルが先に解釈することがあります)。</p><p><code>.</code> を「ピリオドという文字」として探すときは <code>\.</code> と書くか、<code>grep -F</code> (正規表現を使わず文字どおりに探す) を使います。正規表現そのものは <a href="/linux-command/lessons/sed/">sed</a> や awk でも使います。</p>
+<h2>grep でよく使う正規表現</h2>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>意味</th><th>例</th></tr></thead><tbody><tr><td><code>^</code></td><td>行の先頭</td><td><code>^s</code> → s で始まる行</td></tr><tr><td><code>$</code></td><td>行の末尾</td><td><code>404$</code> → 404 で終わる行</td></tr><tr><td><code>.</code></td><td>何か1文字</td><td><code>a.e</code> → ape, axe など</td></tr><tr><td><code>*</code></td><td>直前の文字の0回以上の繰り返し</td><td><code>ab*c</code> → ac, abc, abbc</td></tr><tr><td><code>[0-9]</code></td><td>数字1文字</td><td><code>[0-9][0-9]</code> → 2けた以上の数を含む行</td></tr><tr><td><code>-E &#x27;a|b&#x27;</code></td><td>a または b (拡張正規表現)</td><td><code>-E &#x27;404|500&#x27;</code></td></tr><tr><td><code>-E &#x27;a+&#x27;</code></td><td>直前の1回以上の繰り返し (拡張正規表現)</td><td><code>-E &#x27;[0-9]+&#x27;</code></td></tr><tr><td><code>-F</code></td><td>正規表現を使わず文字どおり</td><td><code>-F &#x27;.&#x27;</code></td></tr></tbody></table></div>
+
+<h2>この単元で使うファイル</h2><p class="hint">練習用の架空のファイルです。どの例も、ホームディレクトリ <code>/home/user</code> に <a href="/linux-command/files/">練習用のファイル</a> を置いた状態から始めています。</p><details class="sample"><summary><code>access.log</code> (8行)</summary><pre class="file">2025-03-01 09:00:01 GET /index.html 200
+2025-03-01 09:00:05 GET /about.html 200
+2025-03-01 09:01:12 GET /missing.html 404
+2025-03-01 09:02:30 POST /login 200
+2025-03-01 09:03:45 GET /index.html 200
+2025-03-01 09:04:10 GET /admin 403
+2025-03-01 09:05:00 GET /old.html 404
+2025-03-01 09:06:20 GET /api/data 500</pre></details><details class="sample"><summary><code>fruits.txt</code> (7行)</summary><pre class="file">apple
+banana
+apple
+cherry
+banana
+apple
+grape</pre></details><details class="sample"><summary><code>numbers.txt</code> (5行)</summary><pre class="file">10
+9
+100
+25
+3</pre></details><details class="sample"><summary><code>users.txt</code> (4行)</summary><pre class="file">sato:1001:sales:tokyo
+suzuki:1002:dev:osaka
+takahashi:1003:dev:tokyo
+tanaka:1004:hr:nagoya</pre></details>
+<h2>コマンドの例と出力</h2>
+<p class="ver">このページのコマンド (例・よくない例・直した例・ドリルの全選択肢) は、GNU bash 5.3.15・GNU coreutils 8.32・GNU grep 3.0・GNU sed 4.9・GNU Awk 5.4.1・GNU findutils 4.11.0 で、練習用のファイルを毎回作り直したディレクトリの中で実際に実行し、表示している出力と一致することを確かめています。 <code>$</code> の行が入力したコマンド、その下が出力です。</p>
+
+<section class="ex"><h3>例1: ^ と $</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>grep &#x27;^s&#x27; users.txt</span><span class="ol">sato:1001:sales:tokyo
+suzuki:1002:dev:osaka</span><span class="cl"><span class="ps">$ </span>grep &#x27;404$&#x27; access.log</span><span class="ol">2025-03-01 09:01:12 GET /missing.html 404
+2025-03-01 09:05:00 GET /old.html 404</span></pre></div></section><section class="ex"><h3>例2: -E で「または」</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>grep -E &#x27;404|500&#x27; access.log</span><span class="ol">2025-03-01 09:01:12 GET /missing.html 404
+2025-03-01 09:05:00 GET /old.html 404
+2025-03-01 09:06:20 GET /api/data 500</span></pre></div></section><section class="ex"><h3>例3: . は何か1文字</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>grep &#x27;b.n&#x27; fruits.txt</span><span class="ol">banana
+banana</span></pre></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>-E なしで | を使う</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>grep &#x27;apple|grape&#x27; fruits.txt</span></pre></div></div><p class="why"><strong>理由:</strong> -E のない grep (基本正規表現) では | はただの文字なので、「apple|grape」という文字を探して何も見つかりません。-E をつけます。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>grep -E &#x27;apple|grape&#x27; fruits.txt</span><span class="ol">apple
+apple
+apple
+grape</span></pre></div></div></section><section class="mistake"><h3>. を文字として探すつもりで、何にでも当てはまる</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>grep -c . access.log</span><span class="ol">8</span></pre></div></div><p class="why"><strong>理由:</strong> . は「何か1文字」なので、空でないすべての行に当てはまります。ピリオドそのものを探すときは \. と書くか -F を使います。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>grep -c &#x27;\.&#x27; access.log</span><span class="ol">5</span></pre></div></div></section>
+<h2>macOS (BSD 系) との違い</h2><ul class="bsd"><li>macOS の grep (BSD 版) では、-P (Perl 互換の正規表現) が使えない場合があります。</li></ul>
+<h2 id="drill">ドリル (7問)</h2>
+<p class="hint">選ぶとすぐ採点されます。どの問題も、ホームディレクトリ <code>/home/user</code> に練習用のファイルを置いた状態から実行します。間違えた問題は <a href="/linux-command/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "grep-regex", "title": "grep と正規表現", "drills": [{"id": "grep-regex-1", "explain": "^t は t で始まる行。takahashi と tanaka です。", "type": "choice", "choices": ["takahashi:1003:dev:tokyo\ntanaka:1004:hr:nagoya", "sato:1001:sales:tokyo\ntakahashi:1003:dev:tokyo", "tanaka:1004:hr:nagoya", "(何も表示されない)"], "answer": "takahashi:1003:dev:tokyo\ntanaka:1004:hr:nagoya", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ grep '^t' users.txt"}, {"id": "grep-regex-2", "explain": "e で終わる行は apple (3回) と grape です。", "type": "choice", "choices": ["apple\napple\napple\ngrape", "apple\ncherry\ngrape", "grape", "apple\nbanana\ncherry"], "answer": "apple\napple\napple\ngrape", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ grep 'e$' fruits.txt"}, {"id": "grep-regex-3", "explain": "先頭から最後までちょうど数字2文字の行。100 は3文字なので入りません。", "type": "choice", "choices": ["10\n25", "10\n100\n25", "9\n3", "100"], "answer": "10\n25", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ grep '^[0-9][0-9]$' numbers.txt"}, {"id": "grep-regex-4", "explain": "-E の ( | ) で「sato か tanaka」で始まり、すぐ : が続く行です。", "type": "choice", "choices": ["sato:1001:sales:tokyo\ntanaka:1004:hr:nagoya", "sato:1001:sales:tokyo", "tanaka:1004:hr:nagoya", "(何も表示されない)"], "answer": "sato:1001:sales:tokyo\ntanaka:1004:hr:nagoya", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ grep -E '^(sato|tanaka):' users.txt"}, {"id": "grep-regex-5", "explain": "p* は「p が0回以上」なので、p がない行にも (0回として) 当てはまり、全部の行が数えられます。", "type": "choice", "choices": ["7", "4", "0", "3"], "answer": "7", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ grep -c 'p*' fruits.txt"}, {"id": "grep-regex-6", "explain": "1 で始まる行は 10 と 100。1$ は1で終わる行 (なし)、^9 は 9 の行、[0-9]+ は全部の行です。", "type": "choice", "choices": ["^1", "1$", "^9", "[0-9]+"], "answer": "^1", "q": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。", "cmd": "$ grep -E '___' numbers.txt", "expect": "10\n100"}, {"id": "grep-regex-7", "explain": "空白・4・数字・数字で行が終わるもの。4.. だけだと時刻の中の 4 にも当てはまり、^4 は行頭なので何も当てはまりません。", "type": "choice", "choices": ["grep ' 4[0-9][0-9]$' access.log", "grep '4..' access.log", "grep '^4' access.log", "grep ' 4[0-9]$' access.log"], "answer": "grep ' 4[0-9][0-9]$' access.log", "q": "access.log から、4 で始まる3けたのステータス (403 や 404) で終わる行を探したい。目標の出力になるのは？", "expect": "2025-03-01 09:01:12 GET /missing.html 404\n2025-03-01 09:04:10 GET /admin 403\n2025-03-01 09:05:00 GET /old.html 404", "code_choices": true}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=%E6%AD%A3%E8%A6%8F%E8%A1%A8%E7%8F%BE%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正規表現の入門書を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/linux-command/lessons/grep-options/">grep のオプション — -i 大文字小文字を無視・-v 含まない行・-n 行番号・-c 件数・-r 中まで・-l ファイル名</a></li><li><a href="/linux-command/lessons/sed/">sed で置換する基本 — s/前/後/ と g (全部)・区切り文字を変える・特別な文字のエスケープ</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/seiki-hyogen/">正規表現ドリル</a> — grep・sed で使うパターンの読み方を、マッチを当てるドリルで。</li><li><a href="/python-basic/">Python 入門ドリル</a> — Python の基本文法を、出力を当てるドリルで。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — OS やネットワークの用語も出る ITパスポート向けのドリル。</li></ul>
+<nav class="pager"><a class="prev" href="/linux-command/lessons/grep-options/">← grep のオプション</a><a class="next" href="/linux-command/lessons/find/">find (ファイルを探す) →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/linux-command/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/linux-command/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>標準エラー出力のリダイレクト — 2&gt; でエラーだけ分ける・2&gt;&amp;1 でまとめる・/dev/null で捨てる | Linuxコマンド入門ドリル</title>
+<meta name="description" content="Linux の標準出力と標準エラー出力の違い。2&gt; でエラーだけをファイルへ、2&gt;/dev/null でエラーを捨てる、&gt; file 2&gt;&amp;1 で両方を同じファイルへ (書く順番に注意)、&amp;&gt; の書き方。パイプにはエラーが流れない理由。採点つきドリル付き。">
+<link rel="canonical" href="https://shoujikireview.com/linux-command/lessons/stderr/">
+<meta property="og:title" content="標準エラー出力のリダイレクト — 2&gt; でエラーだけ分ける・2&gt;&amp;1 でまとめる・/dev/null で捨てる | Linuxコマンド入門ドリル">
+<meta property="og:description" content="Linux の標準出力と標準エラー出力の違い。2&gt; でエラーだけをファイルへ、2&gt;/dev/null でエラーを捨てる、&gt; file 2&gt;&amp;1 で両方を同じファイルへ (書く順番に注意)、&amp;&gt; の書き方。パイプにはエラーが流れない理由。採点つきドリル付き。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/linux-command/lessons/stderr/">
+<link rel="stylesheet" href="/linux-command/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "標準エラー出力のリダイレクト — 2> でエラーだけ分ける・2>&1 でまとめる・/dev/null で捨てる", "description": "Linux の標準出力と標準エラー出力の違い。2> でエラーだけをファイルへ、2>/dev/null でエラーを捨てる、> file 2>&1 で両方を同じファイルへ (書く順番に注意)、&> の書き方。パイプにはエラーが流れない理由。採点つきドリル付き。", "url": "https://shoujikireview.com/linux-command/lessons/stderr/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "標準エラー (2>)", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Linux コマンド"}, "isPartOf": {"@type": "Course", "name": "Linuxコマンド入門ドリル", "url": "https://shoujikireview.com/linux-command/", "description": "出力を当てて覚える、採点つきの Linux コマンド入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "標準エラー (2>) ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "Linux コマンド"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ cat nofile 2>/dev/null", "acceptedAnswer": {"@type": "Answer", "text": "(何も表示されない)"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ ls nofile notes/todo.txt 2> e.txt\n$ wc -l < e.txt", "acceptedAnswer": {"@type": "Answer", "text": "notes/todo.txt\n1"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ cat memo.txt nofile > out.txt 2>&1\n$ tail -n 1 out.txt", "acceptedAnswer": {"@type": "Answer", "text": "cat: nofile: No such file or directory"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ grep x nofile 2>&1 | wc -l", "acceptedAnswer": {"@type": "Answer", "text": "1"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。\n$ ls memo.txt nofile ___", "acceptedAnswer": {"@type": "Answer", "text": "2>/dev/null"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "find でファイルを探し、出てくるエラーは表示しないようにしたい (ここでは存在しない nodir も探す)。目標の出力になるのは？", "acceptedAnswer": {"@type": "Answer", "text": "find notes nodir -type f 2>/dev/null | sort"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/linux-command/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/linux-command/lessons/"}, {"@type": "ListItem", "position": 3, "name": "標準エラー (2>)", "item": "https://shoujikireview.com/linux-command/lessons/stderr/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/linux-command/">Linuxコマンド入門ドリル</a>
+    <nav><a href="/linux-command/lessons/">単元一覧</a><a href="/linux-command/files/">練習用のファイル</a><a href="/linux-command/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/linux-command/">トップ</a> › <a href="/linux-command/lessons/">単元一覧</a> › 標準エラー (2&gt;)</nav>
+<article class="lesson">
+<p class="unit">パイプとリダイレクト ・ 単元 36</p>
+<h1>標準エラー出力のリダイレクト — 2&gt; でエラーだけ分ける・2&gt;&amp;1 でまとめる・/dev/null で捨てる</h1>
+<p class="lead"><strong>結論: コマンドの出力には「標準出力 (1番)」と「標準エラー出力 (2番)」の2つがあります。</strong><code>&gt;</code> は1番だけをファイルに送るので、エラーは画面に残ります。エラーは <code>2&gt;</code> で送ります。<strong></strong></p>
+<p class="problem">&gt; でファイルに書いたのにエラーだけ画面に出る理由と、2&gt;・2&gt;&amp;1・/dev/null の使い方を確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/linux-command/lessons/redirect/">リダイレクト (&gt; と &gt;&gt;)</a></p>
+<p><code>2&gt;/dev/null</code> でエラーを捨てられます (/dev/null は書いたものが消える特別なファイル)。両方を同じファイルに書くときは <code>&gt; file 2&gt;&amp;1</code> と、この順番で書きます (bash では <code>&amp;&gt; file</code> とも書けます)。</p><p>パイプ <code>|</code> も1番だけを渡します。エラーも渡したいときは <code>2&gt;&amp;1 |</code> と書きます。</p>
+<h2>標準エラーのリダイレクトの早見表</h2>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>意味</th></tr></thead><tbody><tr><td><code>cmd &gt; out.txt</code></td><td>標準出力だけをファイルへ (エラーは画面)</td></tr><tr><td><code>cmd 2&gt; err.txt</code></td><td>エラーだけをファイルへ</td></tr><tr><td><code>cmd 2&gt;/dev/null</code></td><td>エラーを捨てる</td></tr><tr><td><code>cmd &gt; all.txt 2&gt;&amp;1</code></td><td>両方を all.txt へ</td></tr><tr><td><code>cmd &amp;&gt; all.txt</code></td><td>両方を all.txt へ (bash の書き方)</td></tr><tr><td><code>cmd 2&gt;&amp;1 | grep x</code></td><td>エラーもパイプに流す</td></tr></tbody></table></div>
+
+<h2>この単元で使うファイル</h2><p class="hint">練習用の架空のファイルです。どの例も、ホームディレクトリ <code>/home/user</code> に <a href="/linux-command/files/">練習用のファイル</a> を置いた状態から始めています。</p><details class="sample" open><summary><code>memo.txt</code> (4行)</summary><pre class="file">買い物リスト
+牛乳
+卵
+パン</pre></details><details class="sample" open><summary><code>notes/todo.txt</code> (3行)</summary><pre class="file">掃除
+洗濯
+買い物</pre></details>
+<h2>コマンドの例と出力</h2>
+<p class="ver">このページのコマンド (例・よくない例・直した例・ドリルの全選択肢) は、GNU bash 5.3.15・GNU coreutils 8.32・GNU grep 3.0・GNU sed 4.9・GNU Awk 5.4.1・GNU findutils 4.11.0 で、練習用のファイルを毎回作り直したディレクトリの中で実際に実行し、表示している出力と一致することを確かめています。 <code>$</code> の行が入力したコマンド、その下が出力です。</p>
+
+<section class="ex"><h3>例1: &gt; だけではエラーが画面に出る</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>ls memo.txt nofile &gt; out.txt</span><span class="ol">ls: cannot access &#x27;nofile&#x27;: No such file or directory</span><span class="cl"><span class="ps">$ </span>cat out.txt</span><span class="ol">memo.txt</span></pre></div></section><section class="ex"><h3>例2: 2&gt; でエラーだけファイルへ</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>ls memo.txt nofile 2&gt; err.txt</span><span class="ol">memo.txt</span><span class="cl"><span class="ps">$ </span>cat err.txt</span><span class="ol">ls: cannot access &#x27;nofile&#x27;: No such file or directory</span></pre></div></section><section class="ex"><h3>例3: 2&gt;/dev/null で捨てる</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>cat memo.txt nofile 2&gt;/dev/null</span><span class="ol">買い物リスト
+牛乳
+卵
+パン</span></pre></div></section><section class="ex"><h3>例4: 両方を同じファイルへ</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>ls memo.txt nofile &gt; all.txt 2&gt;&amp;1</span><span class="cl"><span class="ps">$ </span>cat all.txt</span><span class="ol">ls: cannot access &#x27;nofile&#x27;: No such file or directory
+memo.txt</span></pre></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>2&gt;&amp;1 を先に書く</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>ls memo.txt nofile 2&gt;&amp;1 &gt; all.txt</span><span class="ol">ls: cannot access &#x27;nofile&#x27;: No such file or directory</span></pre></div></div><p class="why"><strong>理由:</strong> 2&gt;&amp;1 は「この時点の1番と同じところ (画面) に2番を向ける」という意味です。そのあとで &gt; all.txt としても、エラーは画面のままです。&gt; file 2&gt;&amp;1 の順に書きます。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>ls memo.txt nofile &gt; all.txt 2&gt;&amp;1</span><span class="cl"><span class="ps">$ </span>wc -l all.txt</span><span class="ol">2 all.txt</span></pre></div></div></section><section class="mistake"><h3>エラーがパイプに流れると思う</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>ls nofile | wc -l</span><span class="ol">ls: cannot access &#x27;nofile&#x27;: No such file or directory
+0</span></pre></div></div><p class="why"><strong>理由:</strong> エラーは2番に出るのでパイプに流れず画面に出て、wc は何も受け取らずに 0 を数えます。エラーも数えるなら 2&gt;&amp;1 | とします。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>ls nofile 2&gt;&amp;1 | wc -l</span><span class="ol">1</span></pre></div></div></section>
+<h2>macOS (BSD 系) との違い</h2><ul class="bsd"><li>sh (dash など) では &amp;&gt; が使えず、別の意味に解釈される場合があります。どのシェルでも使えるのは &gt; file 2&gt;&amp;1 です。</li></ul>
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。どの問題も、ホームディレクトリ <code>/home/user</code> に練習用のファイルを置いた状態から実行します。間違えた問題は <a href="/linux-command/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "stderr", "title": "標準エラー (2>)", "drills": [{"id": "stderr-1", "explain": "エラーは捨てられ、標準出力には何もないので何も表示されません。", "type": "choice", "choices": ["(何も表示されない)", "cat: nofile: No such file or directory", "/dev/null", "nofile"], "answer": "(何も表示されない)", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ cat nofile 2>/dev/null"}, {"id": "stderr-2", "explain": "見つかった notes/todo.txt は画面に出て、エラーの1行だけが e.txt に入ります。", "type": "choice", "choices": ["notes/todo.txt\n1", "0", "notes/todo.txt\n0", "2"], "answer": "notes/todo.txt\n1", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ ls nofile notes/todo.txt 2> e.txt\n$ wc -l < e.txt"}, {"id": "stderr-3", "explain": "両方が out.txt に入り、最後の行はエラーのメッセージです。", "type": "choice", "choices": ["cat: nofile: No such file or directory", "パン", "(何も表示されない)", "memo.txt"], "answer": "cat: nofile: No such file or directory", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ cat memo.txt nofile > out.txt 2>&1\n$ tail -n 1 out.txt"}, {"id": "stderr-4", "explain": "2>&1 でエラーもパイプに流れるので、エラーの1行が数えられます。", "type": "choice", "choices": ["1", "0", "nofile", "(何も表示されない)"], "answer": "1", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ grep x nofile 2>&1 | wc -l"}, {"id": "stderr-5", "explain": "エラーだけを捨てるのは 2>/dev/null。>/dev/null は一覧のほうを捨てます。", "type": "choice", "choices": ["2>/dev/null", ">/dev/null", "2>&1", "| cat"], "answer": "2>/dev/null", "q": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。", "cmd": "$ ls memo.txt nofile ___", "expect": "memo.txt"}, {"id": "stderr-6", "explain": "2>/dev/null でエラーだけを捨てます。2>&1 だとエラーもパイプに入ってしまいます。", "type": "choice", "choices": ["find notes nodir -type f 2>/dev/null | sort", "find notes nodir -type f | sort", "find notes nodir -type f 2>&1 | sort", "find notes nodir -type f >/dev/null | sort"], "answer": "find notes nodir -type f 2>/dev/null | sort", "q": "find でファイルを探し、出てくるエラーは表示しないようにしたい (ここでは存在しない nodir も探す)。目標の出力になるのは？", "expect": "notes/idea.txt\nnotes/todo.txt", "code_choices": true}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=%E3%82%B7%E3%82%A7%E3%83%AB%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%97%E3%83%88%20%E5%85%A5%E9%96%80&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでシェルスクリプトの入門書を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/linux-command/lessons/redirect/">リダイレクトの使い方 — &gt; でファイルに書く (上書き)・&gt;&gt; で追記・&lt; でファイルから読む</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/seiki-hyogen/">正規表現ドリル</a> — grep・sed で使うパターンの読み方を、マッチを当てるドリルで。</li><li><a href="/python-basic/">Python 入門ドリル</a> — Python の基本文法を、出力を当てるドリルで。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — OS やネットワークの用語も出る ITパスポート向けのドリル。</li></ul>
+<nav class="pager"><a class="prev" href="/linux-command/lessons/redirect/">← リダイレクト (&gt; と &gt;&gt;)</a><a class="next" href="/linux-command/lessons/variables/">シェルの変数 →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/linux-command/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/linux-command/assets/app.js" defer></script>
+</body>
+</html>

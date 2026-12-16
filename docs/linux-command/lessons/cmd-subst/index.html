@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>コマンド置換と計算 — $(コマンド) で出力を埋めこむ・$(( )) で整数の計算 | Linuxコマンド入門ドリル</title>
+<meta name="description" content="bash のコマンド置換 $(コマンド) で、コマンドの出力を引数や変数に入れる方法。count=$(wc -l &lt; f)、echo &quot;件数: $(grep -c x f)&quot;、古い書き方のバッククォート、$(( 1 + 2 )) で整数の計算 (割り算は切り捨て)。採点つきドリル付き。">
+<link rel="canonical" href="https://shoujikireview.com/linux-command/lessons/cmd-subst/">
+<meta property="og:title" content="コマンド置換と計算 — $(コマンド) で出力を埋めこむ・$(( )) で整数の計算 | Linuxコマンド入門ドリル">
+<meta property="og:description" content="bash のコマンド置換 $(コマンド) で、コマンドの出力を引数や変数に入れる方法。count=$(wc -l &lt; f)、echo &quot;件数: $(grep -c x f)&quot;、古い書き方のバッククォート、$(( 1 + 2 )) で整数の計算 (割り算は切り捨て)。採点つきドリル付き。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/linux-command/lessons/cmd-subst/">
+<link rel="stylesheet" href="/linux-command/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "コマンド置換と計算 — $(コマンド) で出力を埋めこむ・$(( )) で整数の計算", "description": "bash のコマンド置換 $(コマンド) で、コマンドの出力を引数や変数に入れる方法。count=$(wc -l < f)、echo \"件数: $(grep -c x f)\"、古い書き方のバッククォート、$(( 1 + 2 )) で整数の計算 (割り算は切り捨て)。採点つきドリル付き。", "url": "https://shoujikireview.com/linux-command/lessons/cmd-subst/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "コマンド置換 $( )", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Linux コマンド"}, "isPartOf": {"@type": "Course", "name": "Linuxコマンド入門ドリル", "url": "https://shoujikireview.com/linux-command/", "description": "出力を当てて覚える、採点つきの Linux コマンド入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "コマンド置換 $( ) ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "Linux コマンド"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ echo \"$(head -n 1 fruits.txt) pie\"", "acceptedAnswer": {"@type": "Answer", "text": "apple pie"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ echo $(( 2 + 3 * 4 ))", "acceptedAnswer": {"@type": "Answer", "text": "14"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ echo $(( 9 / 4 )) $(( 9 % 4 ))", "acceptedAnswer": {"@type": "Answer", "text": "2 1"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ echo $(ls notes)", "acceptedAnswer": {"@type": "Answer", "text": "idea.txt todo.txt"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ n=$(grep -c dev users.txt)\n$ echo $(( n + 1 ))", "acceptedAnswer": {"@type": "Answer", "text": "3"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。\n$ echo \"行数: ___\"", "acceptedAnswer": {"@type": "Answer", "text": "$(wc -l < long.txt)"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "numbers.txt の行数を変数 n に入れ、その2倍を表示したい。目標の出力になるのは？", "acceptedAnswer": {"@type": "Answer", "text": "n=$(wc -l < numbers.txt)\necho $(( n * 2 ))"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/linux-command/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/linux-command/lessons/"}, {"@type": "ListItem", "position": 3, "name": "コマンド置換 $( )", "item": "https://shoujikireview.com/linux-command/lessons/cmd-subst/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/linux-command/">Linuxコマンド入門ドリル</a>
+    <nav><a href="/linux-command/lessons/">単元一覧</a><a href="/linux-command/files/">練習用のファイル</a><a href="/linux-command/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/linux-command/">トップ</a> › <a href="/linux-command/lessons/">単元一覧</a> › コマンド置換 $( )</nav>
+<article class="lesson">
+<p class="unit">シェルの機能 ・ 単元 40</p>
+<h1>コマンド置換と計算 — $(コマンド) で出力を埋めこむ・$(( )) で整数の計算</h1>
+<p class="lead"><strong>結論: </strong><code>$(コマンド)</code> と書くと、その部分がコマンドの出力に置きかわります。<code>n=$(wc -l &lt; fruits.txt)</code> で、行数を変数に入れられます。<strong></strong></p>
+<p class="problem">$(コマンド) でコマンドの出力を文字列に埋めこむ方法と、$(( )) で計算する方法、出力の最後の改行がどうなるかを確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/linux-command/lessons/variables/">シェルの変数</a>、<a href="/linux-command/lessons/redirect/">リダイレクト (&gt; と &gt;&gt;)</a></p>
+<p>出力の最後の改行は取り除かれます。古い書き方の <code></code> <code>コマンド</code> <code></code> (バッククォート) も同じ意味ですが、読みやすい <code>$( )</code> を使うのがおすすめです。</p><p><code>$(( 式 ))</code> は整数の計算です。<code>$(( 7 / 2 ))</code> は 3 (小数は切り捨て)、<code>$(( 7 % 2 ))</code> は余りの 1 です。変数は $ なしでも使えます (<code>$(( n * 2 ))</code>)。</p>
+<h2>コマンド置換と計算の早見表</h2>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>意味</th></tr></thead><tbody><tr><td><code>n=$(wc -l &lt; f.txt)</code></td><td>行数を変数に入れる</td></tr><tr><td><code>echo &quot;件数: $(grep -c x f)&quot;</code></td><td>文の中に出力を埋めこむ</td></tr><tr><td><code></code> <code>コマンド</code> <code></code></td><td>$( ) の古い書き方</td></tr><tr><td><code>echo $(( 3 + 4 ))</code></td><td>整数の計算 → 7</td></tr><tr><td><code>echo $(( 7 / 2 ))</code></td><td>割り算は切り捨て → 3</td></tr><tr><td><code>echo $(( n * 2 ))</code></td><td>変数を使った計算</td></tr></tbody></table></div>
+
+<h2>この単元で使うファイル</h2><p class="hint">練習用の架空のファイルです。どの例も、ホームディレクトリ <code>/home/user</code> に <a href="/linux-command/files/">練習用のファイル</a> を置いた状態から始めています。</p><details class="sample"><summary><code>access.log</code> (8行)</summary><pre class="file">2025-03-01 09:00:01 GET /index.html 200
+2025-03-01 09:00:05 GET /about.html 200
+2025-03-01 09:01:12 GET /missing.html 404
+2025-03-01 09:02:30 POST /login 200
+2025-03-01 09:03:45 GET /index.html 200
+2025-03-01 09:04:10 GET /admin 403
+2025-03-01 09:05:00 GET /old.html 404
+2025-03-01 09:06:20 GET /api/data 500</pre></details><details class="sample"><summary><code>fruits.txt</code> (7行)</summary><pre class="file">apple
+banana
+apple
+cherry
+banana
+apple
+grape</pre></details><details class="sample"><summary><code>numbers.txt</code> (5行)</summary><pre class="file">10
+9
+100
+25
+3</pre></details><details class="sample"><summary><code>users.txt</code> (4行)</summary><pre class="file">sato:1001:sales:tokyo
+suzuki:1002:dev:osaka
+takahashi:1003:dev:tokyo
+tanaka:1004:hr:nagoya</pre></details>
+<h2>コマンドの例と出力</h2>
+<p class="ver">このページのコマンド (例・よくない例・直した例・ドリルの全選択肢) は、GNU bash 5.3.15・GNU coreutils 8.32・GNU grep 3.0・GNU sed 4.9・GNU Awk 5.4.1・GNU findutils 4.11.0 で、練習用のファイルを毎回作り直したディレクトリの中で実際に実行し、表示している出力と一致することを確かめています。 <code>$</code> の行が入力したコマンド、その下が出力です。</p>
+
+<section class="ex"><h3>例1: 出力を変数に入れる</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>n=$(wc -l &lt; fruits.txt)</span><span class="cl"><span class="ps">$ </span>echo &quot;果物は $n 行&quot;</span><span class="ol">果物は 7 行</span></pre></div></section><section class="ex"><h3>例2: 文の中に埋めこむ</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>echo &quot;404 は $(grep -c 404 access.log) 件&quot;</span><span class="ol">404 は 2 件</span></pre></div></section><section class="ex"><h3>例3: 整数の計算</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>echo $(( 3 + 4 * 2 ))</span><span class="ol">11</span><span class="cl"><span class="ps">$ </span>echo $(( 7 / 2 )) $(( 7 % 2 ))</span><span class="ol">3 1</span><span class="cl"><span class="ps">$ </span>n=10; echo $(( n * 3 ))</span><span class="ol">30</span></pre></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>$ なしで ( ) だけ書く</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>echo &quot;件数: (wc -l &lt; fruits.txt)&quot;</span><span class="ol">件数: (wc -l &lt; fruits.txt)</span></pre></div></div><p class="why"><strong>理由:</strong> $ がないと、ただの文字としてそのまま表示されます。コマンドの出力を埋めこむには $( ) と書きます。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>echo &quot;件数: $(wc -l &lt; fruits.txt)&quot;</span><span class="ol">件数: 7</span></pre></div></div></section><section class="mistake"><h3>$(( )) で小数を期待する</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>echo $(( 10 / 4 ))</span><span class="ol">2</span></pre></div></div><p class="why"><strong>理由:</strong> bash の $(( )) は整数だけなので、2.5 ではなく 2 になります。小数が要るときは awk を使います。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>awk &#x27;BEGIN {print 10 / 4}&#x27;</span><span class="ol">2.5</span></pre></div></div></section>
+<h2>macOS (BSD 系) との違い</h2><ul class="bsd"><li>sh や zsh でも $( ) と $(( )) は使えますが、小数の計算は bash でも zsh でも扱いが違う場合があり、小数が要るときは awk や bc を使います。</li></ul>
+<h2 id="drill">ドリル (7問)</h2>
+<p class="hint">選ぶとすぐ採点されます。どの問題も、ホームディレクトリ <code>/home/user</code> に練習用のファイルを置いた状態から実行します。間違えた問題は <a href="/linux-command/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "cmd-subst", "title": "コマンド置換 $( )", "drills": [{"id": "cmd-subst-1", "explain": "$( ) の部分が apple に置きかわります。最後の改行は取り除かれるので1行になります。", "type": "choice", "choices": ["apple pie", "$(head -n 1 fruits.txt) pie", "apple\npie", "head pie"], "answer": "apple pie", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ echo \"$(head -n 1 fruits.txt) pie\""}, {"id": "cmd-subst-2", "explain": "かけ算が先なので 2 + 12 = 14 です。", "type": "choice", "choices": ["14", "20", "2 + 3 * 4", "234"], "answer": "14", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ echo $(( 2 + 3 * 4 ))"}, {"id": "cmd-subst-3", "explain": "割り算は切り捨てで 2、余りは 1 です。", "type": "choice", "choices": ["2 1", "2.25 1", "2", "3 1"], "answer": "2 1", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ echo $(( 9 / 4 )) $(( 9 % 4 ))"}, {"id": "cmd-subst-4", "explain": "ls の出力 (改行区切り) が置きかわり、クォートしていないので空白1つで並びます。", "type": "choice", "choices": ["idea.txt todo.txt", "idea.txt  todo.txt", "idea.txt\ntodo.txt", "notes"], "answer": "idea.txt todo.txt", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ echo $(ls notes)"}, {"id": "cmd-subst-5", "explain": "dev の行は2つなので n=2、2 + 1 = 3 です。", "type": "choice", "choices": ["3", "dev1", "2", "1"], "answer": "3", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ n=$(grep -c dev users.txt)\n$ echo $(( n + 1 ))"}, {"id": "cmd-subst-6", "explain": "< で読ませると数だけが出ます。ファイル名を渡すと「15 long.txt」になります。", "type": "choice", "choices": ["$(wc -l < long.txt)", "$(wc -l long.txt)", "(wc -l < long.txt)", "$((wc -l < long.txt))"], "answer": "$(wc -l < long.txt)", "q": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。", "cmd": "$ echo \"行数: ___\"", "expect": "行数: 15"}, {"id": "cmd-subst-7", "explain": "出力を入れるのは $( )、計算は $(( ))。echo $n * 2 は * がワイルドカードとしてファイル名に広がってしまいます。", "type": "choice", "choices": ["n=$(wc -l < numbers.txt)\necho $(( n * 2 ))", "n=wc -l < numbers.txt\necho $(( n * 2 ))", "n=$(wc -l < numbers.txt)\necho n*2", "n=$(wc -l < numbers.txt)\necho $n * 2"], "answer": "n=$(wc -l < numbers.txt)\necho $(( n * 2 ))", "q": "numbers.txt の行数を変数 n に入れ、その2倍を表示したい。目標の出力になるのは？", "expect": "10", "code_choices": true}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=%E3%82%B7%E3%82%A7%E3%83%AB%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%97%E3%83%88%20%E5%85%A5%E9%96%80&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでシェルスクリプトの入門書を探す</a></li><li><a href="https://www.amazon.co.jp/s?k=bash%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでbash の入門書を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/linux-command/lessons/variables/">シェルの変数の使い方 — 名前=値 で代入 (= の前後に空白なし)・$名前 で使う・&quot; &quot; と &#x27; &#x27; の違い</a></li><li><a href="/linux-command/lessons/redirect/">リダイレクトの使い方 — &gt; でファイルに書く (上書き)・&gt;&gt; で追記・&lt; でファイルから読む</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/seiki-hyogen/">正規表現ドリル</a> — grep・sed で使うパターンの読み方を、マッチを当てるドリルで。</li><li><a href="/python-basic/">Python 入門ドリル</a> — Python の基本文法を、出力を当てるドリルで。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — OS やネットワークの用語も出る ITパスポート向けのドリル。</li></ul>
+<nav class="pager"><a class="prev" href="/linux-command/lessons/exit-status/">← 終了ステータスと &amp;&amp;</a><a class="next" href="/linux-command/lessons/chmod/">chmod (権限) →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/linux-command/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/linux-command/assets/app.js" defer></script>
+</body>
+</html>

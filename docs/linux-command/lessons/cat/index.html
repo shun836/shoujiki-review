@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cat コマンドの使い方 — ファイルの中身を表示する・-n で行番号・複数ファイルをつなげる | Linuxコマンド入門ドリル</title>
+<meta name="description" content="Linux の cat コマンドでファイルの中身を表示する方法。cat ファイル、複数ファイルをつなげて表示 (concatenate)、-n で行番号、-b で空行以外に番号、-A で見えない文字を表示。長いファイルは less で。採点つきドリル付き。">
+<link rel="canonical" href="https://shoujikireview.com/linux-command/lessons/cat/">
+<meta property="og:title" content="cat コマンドの使い方 — ファイルの中身を表示する・-n で行番号・複数ファイルをつなげる | Linuxコマンド入門ドリル">
+<meta property="og:description" content="Linux の cat コマンドでファイルの中身を表示する方法。cat ファイル、複数ファイルをつなげて表示 (concatenate)、-n で行番号、-b で空行以外に番号、-A で見えない文字を表示。長いファイルは less で。採点つきドリル付き。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/linux-command/lessons/cat/">
+<link rel="stylesheet" href="/linux-command/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "cat コマンドの使い方 — ファイルの中身を表示する・-n で行番号・複数ファイルをつなげる", "description": "Linux の cat コマンドでファイルの中身を表示する方法。cat ファイル、複数ファイルをつなげて表示 (concatenate)、-n で行番号、-b で空行以外に番号、-A で見えない文字を表示。長いファイルは less で。採点つきドリル付き。", "url": "https://shoujikireview.com/linux-command/lessons/cat/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "cat (中身を表示)", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Linux コマンド"}, "isPartOf": {"@type": "Course", "name": "Linuxコマンド入門ドリル", "url": "https://shoujikireview.com/linux-command/", "description": "出力を当てて覚える、採点つきの Linux コマンド入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "cat (中身を表示) ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "Linux コマンド"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ cat docs/old/plan.txt notes/idea.txt", "acceptedAnswer": {"@type": "Answer", "text": "古い計画\n新しいアプリ\n週末の旅行"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ cat -n notes/idea.txt", "acceptedAnswer": {"@type": "Answer", "text": "     1\t新しいアプリ\n     2\t週末の旅行"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ cat src", "acceptedAnswer": {"@type": "Answer", "text": "cat: src: Is a directory"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ cat -b src/main.py | tail -n 1", "acceptedAnswer": {"@type": "Answer", "text": "     2\tprint(util.add(2, 3))"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。\n$ cat ___ src/util.py", "acceptedAnswer": {"@type": "Answer", "text": "-A"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "todo.txt と idea.txt を、idea.txt が先になるようにつなげて表示したい。目標の出力になるのは？", "acceptedAnswer": {"@type": "Answer", "text": "cat notes/idea.txt notes/todo.txt"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/linux-command/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/linux-command/lessons/"}, {"@type": "ListItem", "position": 3, "name": "cat (中身を表示)", "item": "https://shoujikireview.com/linux-command/lessons/cat/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/linux-command/">Linuxコマンド入門ドリル</a>
+    <nav><a href="/linux-command/lessons/">単元一覧</a><a href="/linux-command/files/">練習用のファイル</a><a href="/linux-command/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/linux-command/">トップ</a> › <a href="/linux-command/lessons/">単元一覧</a> › cat (中身を表示)</nav>
+<article class="lesson">
+<p class="unit">中身を見る ・ 単元 14</p>
+<h1>cat コマンドの使い方 — ファイルの中身を表示する・-n で行番号・複数ファイルをつなげる</h1>
+<p class="lead"><strong>結論: </strong><code>cat ファイル名</code> でファイルの中身をそのまま表示します。<code>cat a b</code> のように複数書くと、順番につなげて表示します。<strong> cat は concatenate (つなげる) の略です。</strong></p>
+<p class="problem">cat でファイルの中身を表示する方法、2つのファイルをつなげて表示する方法、-n で行番号をつける方法を確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/linux-command/lessons/ls/">ls (一覧を見る)</a></p>
+<p><code>-n</code> で全部の行に行番号をつけ、<code>-b</code> で空行以外に番号をつけます。<code>-A</code> は行末を <code>$</code> で表示するなど、見えない文字を見えるようにします。</p><p>長いファイルを cat すると画面から流れてしまいます。そのときは <a href="/linux-command/lessons/less/">less</a> や <a href="/linux-command/lessons/head/">head</a> を使います。</p>
+<h2>cat の早見表</h2>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>意味</th></tr></thead><tbody><tr><td><code>cat a.txt</code></td><td>a.txt の中身を表示</td></tr><tr><td><code>cat a.txt b.txt</code></td><td>a.txt に続けて b.txt を表示</td></tr><tr><td><code>cat -n a.txt</code></td><td>すべての行に行番号をつける</td></tr><tr><td><code>cat -b a.txt</code></td><td>空行以外に行番号をつける</td></tr><tr><td><code>cat -A a.txt</code></td><td>行末を $ で示すなど、見えない文字を表示</td></tr></tbody></table></div>
+
+<h2>この単元で使うファイル</h2><p class="hint">練習用の架空のファイルです。どの例も、ホームディレクトリ <code>/home/user</code> に <a href="/linux-command/files/">練習用のファイル</a> を置いた状態から始めています。</p><details class="sample"><summary><code>docs/old/plan.txt</code> (1行)</summary><pre class="file">古い計画</pre></details><details class="sample"><summary><code>hello.sh</code> (2行)</summary><pre class="file">#!/bin/bash
+echo &quot;Hello&quot;</pre></details><details class="sample"><summary><code>notes/idea.txt</code> (2行)</summary><pre class="file">新しいアプリ
+週末の旅行</pre></details><details class="sample"><summary><code>notes/todo.txt</code> (3行)</summary><pre class="file">掃除
+洗濯
+買い物</pre></details><details class="sample"><summary><code>src/main.py</code> (3行)</summary><pre class="file">import util
+
+print(util.add(2, 3))</pre></details><details class="sample"><summary><code>src/util.py</code> (2行)</summary><pre class="file">def add(a, b):
+    return a + b</pre></details>
+<h2>コマンドの例と出力</h2>
+<p class="ver">このページのコマンド (例・よくない例・直した例・ドリルの全選択肢) は、GNU bash 5.3.15・GNU coreutils 8.32・GNU grep 3.0・GNU sed 4.9・GNU Awk 5.4.1・GNU findutils 4.11.0 で、練習用のファイルを毎回作り直したディレクトリの中で実際に実行し、表示している出力と一致することを確かめています。 <code>$</code> の行が入力したコマンド、その下が出力です。</p>
+
+<section class="ex"><h3>例1: 中身を表示する</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>cat notes/todo.txt</span><span class="ol">掃除
+洗濯
+買い物</span></pre></div></section><section class="ex"><h3>例2: 2つのファイルをつなげる</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>cat notes/todo.txt notes/idea.txt</span><span class="ol">掃除
+洗濯
+買い物
+新しいアプリ
+週末の旅行</span></pre></div></section><section class="ex"><h3>例3: -n で行番号</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>cat -n src/main.py</span><span class="ol">     1	import util
+     2
+     3	print(util.add(2, 3))</span><span class="cl"><span class="ps">$ </span>cat -b src/main.py</span><span class="ol">     1	import util
+
+     2	print(util.add(2, 3))</span></pre></div><p class="note">main.py の2行目は空行です。-b は空行に番号をつけません。</p></section><section class="ex"><h3>例4: -A で行末を確かめる</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>cat -A hello.sh</span><span class="ol">#!/bin/bash$
+echo &quot;Hello&quot;$</span></pre></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>ディレクトリを cat する</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>cat notes</span><span class="ol">cat: notes: Is a directory</span></pre></div></div><p class="why"><strong>理由:</strong> cat が読めるのはファイルだけです。ディレクトリの中身 (名前の一覧) を見るのは ls です。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>ls notes</span><span class="ol">idea.txt  todo.txt</span><span class="cl"><span class="ps">$ </span>cat notes/todo.txt</span><span class="ol">掃除
+洗濯
+買い物</span></pre></div></div></section>
+<h2>macOS (BSD 系) との違い</h2><ul class="bsd"><li>macOS の cat でも -n・-b は使えますが、-A はない場合があります (代わりに -e や -v を使います)。</li></ul>
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。どの問題も、ホームディレクトリ <code>/home/user</code> に練習用のファイルを置いた状態から実行します。間違えた問題は <a href="/linux-command/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "cat", "title": "cat (中身を表示)", "drills": [{"id": "cat-1", "explain": "書いた順につなげて表示します。", "type": "choice", "choices": ["古い計画\n新しいアプリ\n週末の旅行", "古い計画", "新しいアプリ\n週末の旅行\n古い計画", "plan.txt idea.txt"], "answer": "古い計画\n新しいアプリ\n週末の旅行", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ cat docs/old/plan.txt notes/idea.txt"}, {"id": "cat-2", "explain": "-n は各行の前に右寄せの行番号をつけます (番号の後ろはタブ)。", "type": "choice", "choices": ["     1\t新しいアプリ\n     2\t週末の旅行", "新しいアプリ\n週末の旅行", "1 新しいアプリ\n1 週末の旅行", "2"], "answer": "     1\t新しいアプリ\n     2\t週末の旅行", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ cat -n notes/idea.txt"}, {"id": "cat-3", "explain": "src はディレクトリなので cat では読めません。", "type": "choice", "choices": ["cat: src: Is a directory", "main.py  readme.md  util.py", "(何も表示されない)", "cat: src: No such file or directory"], "answer": "cat: src: Is a directory", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ cat src"}, {"id": "cat-4", "explain": "-b は空行を数えないので、3行目の print の行は 2 番になります。", "type": "choice", "choices": ["     2\tprint(util.add(2, 3))", "     3\tprint(util.add(2, 3))", "print(util.add(2, 3))", "5"], "answer": "     2\tprint(util.add(2, 3))", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ cat -b src/main.py | tail -n 1"}, {"id": "cat-5", "explain": "-A は行末に $ を表示します。", "type": "choice", "choices": ["-A", "-n", "-b", "-v"], "answer": "-A", "q": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。", "cmd": "$ cat ___ src/util.py", "expect": "def add(a, b):$\n    return a + b$"}, {"id": "cat-6", "explain": "cat は書いた順につなげます。", "type": "choice", "choices": ["cat notes/idea.txt notes/todo.txt", "cat notes/todo.txt notes/idea.txt", "cat notes", "cat -n notes/idea.txt notes/todo.txt"], "answer": "cat notes/idea.txt notes/todo.txt", "q": "todo.txt と idea.txt を、idea.txt が先になるようにつなげて表示したい。目標の出力になるのは？", "expect": "新しいアプリ\n週末の旅行\n掃除\n洗濯\n買い物", "code_choices": true}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=Linux%20%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでLinux コマンドの入門書を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/linux-command/lessons/ls/">ls コマンドの使い方 — ファイルとディレクトリの一覧を表示する基本</a></li><li><a href="/linux-command/lessons/less/">less コマンドの使い方 — 長いファイルを1画面ずつ読む・q で終了・/ で検索</a></li><li><a href="/linux-command/lessons/head/">head コマンドの使い方 — ファイルの先頭の行だけを表示する・-n で行数を指定</a></li><li><a href="/linux-command/lessons/wc/">wc コマンドの使い方 — 行数・単語数・バイト数を数える・-l で行数だけ</a></li><li><a href="/linux-command/lessons/grep/">grep コマンドの使い方 — ファイルから文字を含む行を探す基本</a></li><li><a href="/linux-command/lessons/sort/">sort コマンドの使い方 — 行を並べ替える・-n で数の順・-r で逆順</a></li><li><a href="/linux-command/lessons/tr/">tr コマンドの使い方 — 文字を置きかえる・小文字を大文字に・-d で消す・-s で詰める</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/seiki-hyogen/">正規表現ドリル</a> — grep・sed で使うパターンの読み方を、マッチを当てるドリルで。</li><li><a href="/python-basic/">Python 入門ドリル</a> — Python の基本文法を、出力を当てるドリルで。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — OS やネットワークの用語も出る ITパスポート向けのドリル。</li></ul>
+<nav class="pager"><a class="prev" href="/linux-command/lessons/quote/">← 空白を含む名前</a><a class="next" href="/linux-command/lessons/less/">less (1画面ずつ読む) →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/linux-command/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/linux-command/assets/app.js" defer></script>
+</body>
+</html>

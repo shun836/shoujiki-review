@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ps と kill の基本 — 動いているプロセスを確かめる・シグナルを送って止める (説明が中心) | Linuxコマンド入門ドリル</title>
+<meta name="description" content="Linux の ps コマンドで動いているプロセスを確かめ、kill コマンドでシグナルを送って止める方法の基本。ps aux・ps -ef の PID、kill PID は TERM (15)、kill -9 は KILL、kill -l でシグナルの一覧、Ctrl+C は INT。強制終了の前にふつうの kill を試す理由。採点つきドリル付き。">
+<link rel="canonical" href="https://shoujikireview.com/linux-command/lessons/ps-kill/">
+<meta property="og:title" content="ps と kill の基本 — 動いているプロセスを確かめる・シグナルを送って止める (説明が中心) | Linuxコマンド入門ドリル">
+<meta property="og:description" content="Linux の ps コマンドで動いているプロセスを確かめ、kill コマンドでシグナルを送って止める方法の基本。ps aux・ps -ef の PID、kill PID は TERM (15)、kill -9 は KILL、kill -l でシグナルの一覧、Ctrl+C は INT。強制終了の前にふつうの kill を試す理由。採点つきドリル付き。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/linux-command/lessons/ps-kill/">
+<link rel="stylesheet" href="/linux-command/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "ps と kill の基本 — 動いているプロセスを確かめる・シグナルを送って止める (説明が中心)", "description": "Linux の ps コマンドで動いているプロセスを確かめ、kill コマンドでシグナルを送って止める方法の基本。ps aux・ps -ef の PID、kill PID は TERM (15)、kill -9 は KILL、kill -l でシグナルの一覧、Ctrl+C は INT。強制終了の前にふつうの kill を試す理由。採点つきドリル付き。", "url": "https://shoujikireview.com/linux-command/lessons/ps-kill/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "ps と kill", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Linux コマンド"}, "isPartOf": {"@type": "Course", "name": "Linuxコマンド入門ドリル", "url": "https://shoujikireview.com/linux-command/", "description": "出力を当てて覚える、採点つきの Linux コマンド入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "ps と kill ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "Linux コマンド"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ kill -l 9", "acceptedAnswer": {"@type": "Answer", "text": "KILL"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ kill -l 15", "acceptedAnswer": {"@type": "Answer", "text": "TERM"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ kill -l INT", "acceptedAnswer": {"@type": "Answer", "text": "2"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ kill -l HUP", "acceptedAnswer": {"@type": "Answer", "text": "1"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "kill PID のようにシグナルを指定しないとき、送られるシグナルは？", "acceptedAnswer": {"@type": "Answer", "text": "TERM"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。\n$ kill -l ___", "acceptedAnswer": {"@type": "Answer", "text": "9"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/linux-command/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/linux-command/lessons/"}, {"@type": "ListItem", "position": 3, "name": "ps と kill", "item": "https://shoujikireview.com/linux-command/lessons/ps-kill/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/linux-command/">Linuxコマンド入門ドリル</a>
+    <nav><a href="/linux-command/lessons/">単元一覧</a><a href="/linux-command/files/">練習用のファイル</a><a href="/linux-command/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/linux-command/">トップ</a> › <a href="/linux-command/lessons/">単元一覧</a> › ps と kill</nav>
+<article class="lesson">
+<p class="unit">権限とプロセス ・ 単元 43</p>
+<h1>ps と kill の基本 — 動いているプロセスを確かめる・シグナルを送って止める (説明が中心)</h1>
+<p class="lead"><strong>結論: </strong><code>ps aux</code> (または <code>ps -ef</code>) で動いているプロセスの一覧と、それぞれの番号 (PID) を確かめ、<code>kill PID</code> でそのプロセスに「終わってください」というシグナル (TERM) を送ります。<strong></strong></p>
+<p class="problem">ps aux や ps -ef で見える PID の意味と、kill PID と kill -9 PID の違い、シグナルの名前と番号を確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/linux-command/lessons/exit-status/">終了ステータスと &amp;&amp;</a></p>
+<p>kill は名前のとおり「殺す」コマンドではなく、シグナルを送るコマンドです。何も指定しないと TERM (15番) を送り、プロセスは後片付けをしてから終わります。それでも終わらないときに限って <code>kill -9 PID</code> (KILL、9番) で強制的に止めます。</p><p>端末で Ctrl+C を押すと INT (2番) が送られます。シグナルの名前と番号は <code>kill -l</code> で確かめられます。</p><p>ほかの人のプロセスや、システムのプロセスには、ふつうのユーザーはシグナルを送れません。この単元の ps と kill PID の例は説明だけで、ドリルでは bash の kill -l を実行して、シグナルの名前と番号を確かめています。</p>
+<h2>ps と kill の早見表</h2>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>意味</th></tr></thead><tbody><tr><td><code>ps</code></td><td>この端末で動いている自分のプロセス</td></tr><tr><td><code>ps aux</code></td><td>すべてのプロセス (BSD 形式の書き方)</td></tr><tr><td><code>ps -ef</code></td><td>すべてのプロセス (System V 形式の書き方)</td></tr><tr><td><code>kill 1234</code></td><td>PID 1234 に TERM (15) を送る</td></tr><tr><td><code>kill -9 1234</code></td><td>KILL (9) を送って強制終了</td></tr><tr><td><code>kill -l</code></td><td>シグナルの名前の一覧</td></tr><tr><td><code>kill -l 15</code></td><td>15番のシグナルの名前 (TERM)</td></tr></tbody></table></div>
+
+
+<h2>コマンドの例と出力</h2>
+<p class="ver">このページのコマンド (例・よくない例・直した例・ドリルの全選択肢) は、GNU bash 5.3.15・GNU coreutils 8.32・GNU grep 3.0・GNU sed 4.9・GNU Awk 5.4.1・GNU findutils 4.11.0 で、練習用のファイルを毎回作り直したディレクトリの中で実際に実行し、表示している出力と一致することを確かめています。 <code>$</code> の行が入力したコマンド、その下が出力です。</p>
+<p class="hint">ps の表示と kill を送る相手 (PID) は環境ごとに違うため、例は「コマンドの形」だけを示しています。ドリルは kill -l の実行結果と、kill の説明 (help kill) の内容で確かめています。</p>
+<section class="ex"><h3>例1: プロセスを探して止める</h3><div class="termbox"><div class="fname">コマンドの形 (実行例なし)</div><pre class="term"><span class="cl"><span class="ps">$ </span>ps aux | grep sleep</span><span class="cl"><span class="ps">$ </span>kill 1234</span></pre></div><p class="note">1234 は ps で確かめた PID の例です。実際の番号は毎回違います。</p></section><section class="ex"><h3>例2: どうしても止まらないとき</h3><div class="termbox"><div class="fname">コマンドの形 (実行例なし)</div><pre class="term"><span class="cl"><span class="ps">$ </span>kill -9 1234</span></pre></div><p class="note">-9 は後片付けをさせずに止めるので、ふつうの kill で止まらないときだけ使います。</p></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>いきなり kill -9 を使う</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">コマンドの形</div><pre class="term"><span class="cl"><span class="ps">$ </span>kill -9 1234</span></pre></div></div><p class="why"><strong>理由:</strong> -9 (KILL) はプロセスが後片付け (一時ファイルの削除や保存など) をする間もなく止めるので、データが壊れることがあります。まずはふつうの kill (TERM) を送り、止まらないときだけ -9 を使います。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">コマンドの形</div><pre class="term"><span class="cl"><span class="ps">$ </span>kill 1234</span></pre></div></div></section>
+<h2>macOS (BSD 系) との違い</h2><ul class="bsd"><li>macOS の ps は BSD 系で、ps aux は使えますが ps -ef の出力の列が違う場合があります。</li></ul>
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。どの問題も、ホームディレクトリ <code>/home/user</code> に練習用のファイルを置いた状態から実行します。間違えた問題は <a href="/linux-command/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "ps-kill", "title": "ps と kill", "drills": [{"id": "ps-kill-1", "explain": "9番のシグナルは KILL (強制終了) です。", "type": "choice", "choices": ["KILL", "TERM", "INT", "9"], "answer": "KILL", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ kill -l 9"}, {"id": "ps-kill-2", "explain": "15番は TERM。kill で何も指定しないときに送られるシグナルです。", "type": "choice", "choices": ["TERM", "KILL", "HUP", "15"], "answer": "TERM", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ kill -l 15"}, {"id": "ps-kill-3", "explain": "名前を渡すと番号が出ます。INT (Ctrl+C) は2番です。", "type": "choice", "choices": ["2", "9", "15", "INT"], "answer": "2", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ kill -l INT"}, {"id": "ps-kill-4", "explain": "HUP (ハングアップ) は1番です。", "type": "choice", "choices": ["1", "HUP", "9", "15"], "answer": "1", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ kill -l HUP"}, {"id": "ps-kill-5", "explain": "何も指定しないと TERM (15番) です。", "type": "choice", "choices": ["TERM", "KILL", "INT", "HUP"], "answer": "TERM", "q": "kill PID のようにシグナルを指定しないとき、送られるシグナルは？"}, {"id": "ps-kill-6", "explain": "強制終了の KILL は9番。15 は TERM、2 は INT、1 は HUP です。", "type": "choice", "choices": ["9", "15", "2", "1"], "answer": "9", "q": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。", "cmd": "$ kill -l ___", "expect": "KILL"}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=LinuC%20LPIC%20%E3%83%AC%E3%83%99%E3%83%AB1%20%E6%95%99%E7%A7%91%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでLinuC・LPIC レベル1 の教科書を探す</a></li><li><a href="https://www.amazon.co.jp/s?k=Linux%20%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでLinux コマンドの入門書を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/linux-command/lessons/exit-status/">終了ステータスと &amp;&amp; ・ || — $? で成功 (0) か失敗かを確かめる・成功したら次を実行</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/seiki-hyogen/">正規表現ドリル</a> — grep・sed で使うパターンの読み方を、マッチを当てるドリルで。</li><li><a href="/python-basic/">Python 入門ドリル</a> — Python の基本文法を、出力を当てるドリルで。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — OS やネットワークの用語も出る ITパスポート向けのドリル。</li></ul>
+<nav class="pager"><a class="prev" href="/linux-command/lessons/chown/">← chown (所有者の変更)</a><span></span></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/linux-command/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/linux-command/assets/app.js" defer></script>
+</body>
+</html>

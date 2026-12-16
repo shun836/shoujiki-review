@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>uniq コマンドの使い方 — 重複した行をまとめる・sort | uniq -c で数える | Linuxコマンド入門ドリル</title>
+<meta name="description" content="Linux の uniq コマンドで重複した行をまとめる方法。uniq はとなり合った同じ行だけをまとめるので先に sort する、-c で回数を数える、-d で重複した行だけ、-u で1回だけの行。sort | uniq -c | sort -nr の定番の組み合わせ。採点つきドリル付き。">
+<link rel="canonical" href="https://shoujikireview.com/linux-command/lessons/uniq/">
+<meta property="og:title" content="uniq コマンドの使い方 — 重複した行をまとめる・sort | uniq -c で数える | Linuxコマンド入門ドリル">
+<meta property="og:description" content="Linux の uniq コマンドで重複した行をまとめる方法。uniq はとなり合った同じ行だけをまとめるので先に sort する、-c で回数を数える、-d で重複した行だけ、-u で1回だけの行。sort | uniq -c | sort -nr の定番の組み合わせ。採点つきドリル付き。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/linux-command/lessons/uniq/">
+<link rel="stylesheet" href="/linux-command/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "uniq コマンドの使い方 — 重複した行をまとめる・sort | uniq -c で数える", "description": "Linux の uniq コマンドで重複した行をまとめる方法。uniq はとなり合った同じ行だけをまとめるので先に sort する、-c で回数を数える、-d で重複した行だけ、-u で1回だけの行。sort | uniq -c | sort -nr の定番の組み合わせ。採点つきドリル付き。", "url": "https://shoujikireview.com/linux-command/lessons/uniq/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "uniq (重複をまとめる)", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Linux コマンド"}, "isPartOf": {"@type": "Course", "name": "Linuxコマンド入門ドリル", "url": "https://shoujikireview.com/linux-command/", "description": "出力を当てて覚える、採点つきの Linux コマンド入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "uniq (重複をまとめる) ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "Linux コマンド"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ sort fruits.txt | uniq -d", "acceptedAnswer": {"@type": "Answer", "text": "apple\nbanana"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ sort fruits.txt | uniq -u", "acceptedAnswer": {"@type": "Answer", "text": "cherry\ngrape"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ uniq fruits.txt | wc -l", "acceptedAnswer": {"@type": "Answer", "text": "7"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ cut -d : -f 3 users.txt | sort | uniq -c", "acceptedAnswer": {"@type": "Answer", "text": "      2 dev\n      1 hr\n      1 sales"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。\n$ sort fruits.txt | uniq ___ | head -n 1", "acceptedAnswer": {"@type": "Answer", "text": "-c"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "access.log のステータス (最後の列) ごとの回数を、多い順に表示したい。目標の出力になるのは？", "acceptedAnswer": {"@type": "Answer", "text": "awk '{print $NF}' access.log | sort | uniq -c | sort -nr"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/linux-command/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/linux-command/lessons/"}, {"@type": "ListItem", "position": 3, "name": "uniq (重複をまとめる)", "item": "https://shoujikireview.com/linux-command/lessons/uniq/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/linux-command/">Linuxコマンド入門ドリル</a>
+    <nav><a href="/linux-command/lessons/">単元一覧</a><a href="/linux-command/files/">練習用のファイル</a><a href="/linux-command/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/linux-command/">トップ</a> › <a href="/linux-command/lessons/">単元一覧</a> › uniq (重複をまとめる)</nav>
+<article class="lesson">
+<p class="unit">並べ替える・加工する ・ 単元 27</p>
+<h1>uniq コマンドの使い方 — 重複した行をまとめる・sort | uniq -c で数える</h1>
+<p class="lead"><strong>結論: uniq は「となり合った同じ行」を1つにまとめます。ファイル全体の重複をまとめるには、先に sort してから </strong><code>sort ファイル | uniq</code> とします。<strong></strong></p>
+<p class="problem">uniq だけでは重複が消えない (となりの行だけをまとめる) 理由と、sort | uniq -c | sort -nr で回数のランキングを作る方法を確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/linux-command/lessons/sort/">sort (並べ替え)</a></p>
+<p><code>-c</code> をつけると、まとめた行の前に回数がつきます。<code>sort | uniq -c | sort -nr</code> で「多い順のランキング」が作れます。</p><p><code>-d</code> は2回以上出てきた行だけ、<code>-u</code> は1回だけの行だけを表示します。</p>
+<h2>uniq の早見表</h2>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>意味</th></tr></thead><tbody><tr><td><code>sort a.txt | uniq</code></td><td>重複をまとめる (sort -u と同じ)</td></tr><tr><td><code>sort a.txt | uniq -c</code></td><td>回数をつける</td></tr><tr><td><code>sort a.txt | uniq -c | sort -nr</code></td><td>回数の多い順</td></tr><tr><td><code>sort a.txt | uniq -d</code></td><td>重複している行だけ</td></tr><tr><td><code>sort a.txt | uniq -u</code></td><td>1回だけの行だけ</td></tr></tbody></table></div>
+
+<h2>この単元で使うファイル</h2><p class="hint">練習用の架空のファイルです。どの例も、ホームディレクトリ <code>/home/user</code> に <a href="/linux-command/files/">練習用のファイル</a> を置いた状態から始めています。</p><details class="sample"><summary><code>access.log</code> (8行)</summary><pre class="file">2025-03-01 09:00:01 GET /index.html 200
+2025-03-01 09:00:05 GET /about.html 200
+2025-03-01 09:01:12 GET /missing.html 404
+2025-03-01 09:02:30 POST /login 200
+2025-03-01 09:03:45 GET /index.html 200
+2025-03-01 09:04:10 GET /admin 403
+2025-03-01 09:05:00 GET /old.html 404
+2025-03-01 09:06:20 GET /api/data 500</pre></details><details class="sample"><summary><code>fruits.txt</code> (7行)</summary><pre class="file">apple
+banana
+apple
+cherry
+banana
+apple
+grape</pre></details><details class="sample"><summary><code>users.txt</code> (4行)</summary><pre class="file">sato:1001:sales:tokyo
+suzuki:1002:dev:osaka
+takahashi:1003:dev:tokyo
+tanaka:1004:hr:nagoya</pre></details>
+<h2>コマンドの例と出力</h2>
+<p class="ver">このページのコマンド (例・よくない例・直した例・ドリルの全選択肢) は、GNU bash 5.3.15・GNU coreutils 8.32・GNU grep 3.0・GNU sed 4.9・GNU Awk 5.4.1・GNU findutils 4.11.0 で、練習用のファイルを毎回作り直したディレクトリの中で実際に実行し、表示している出力と一致することを確かめています。 <code>$</code> の行が入力したコマンド、その下が出力です。</p>
+
+<section class="ex"><h3>例1: sort してから uniq</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>sort fruits.txt | uniq</span><span class="ol">apple
+banana
+cherry
+grape</span></pre></div></section><section class="ex"><h3>例2: 回数を数える</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>sort fruits.txt | uniq -c</span><span class="ol">      3 apple
+      2 banana
+      1 cherry
+      1 grape</span></pre></div></section><section class="ex"><h3>例3: 多い順のランキング</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>sort fruits.txt | uniq -c | sort -nr</span><span class="ol">      3 apple
+      2 banana
+      1 grape
+      1 cherry</span></pre></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>sort しないで uniq する</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>uniq fruits.txt</span><span class="ol">apple
+banana
+apple
+cherry
+banana
+apple
+grape</span></pre></div></div><p class="why"><strong>理由:</strong> uniq はとなり合った同じ行しかまとめません。fruits.txt では apple がとなり合っていないので、1つも減りません。先に sort します。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>sort fruits.txt | uniq</span><span class="ol">apple
+banana
+cherry
+grape</span></pre></div></div></section>
+<h2>macOS (BSD 系) との違い</h2><ul class="bsd"><li>macOS の uniq でも -c・-d・-u は使えますが、-c の数字の前の空白の幅が違う場合があります。</li></ul>
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。どの問題も、ホームディレクトリ <code>/home/user</code> に練習用のファイルを置いた状態から実行します。間違えた問題は <a href="/linux-command/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "uniq", "title": "uniq (重複をまとめる)", "drills": [{"id": "uniq-1", "explain": "2回以上出てくるのは apple と banana です。", "type": "choice", "choices": ["apple\nbanana", "apple", "cherry\ngrape", "apple\napple\napple\nbanana\nbanana"], "answer": "apple\nbanana", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ sort fruits.txt | uniq -d"}, {"id": "uniq-2", "explain": "1回だけ出てくるのは cherry と grape です。", "type": "choice", "choices": ["cherry\ngrape", "apple\nbanana", "grape", "(何も表示されない)"], "answer": "cherry\ngrape", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ sort fruits.txt | uniq -u"}, {"id": "uniq-3", "explain": "となり合った同じ行がないので、7行のままです。", "type": "choice", "choices": ["7", "4", "5", "1"], "answer": "7", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ uniq fruits.txt | wc -l"}, {"id": "uniq-4", "explain": "部署の列を取り出して数えると、dev が2、hr と sales が1です。", "type": "choice", "choices": ["      2 dev\n      1 hr\n      1 sales", "dev\nhr\nsales", "      1 dev\n      1 hr\n      1 sales", "2 dev"], "answer": "      2 dev\n      1 hr\n      1 sales", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ cut -d : -f 3 users.txt | sort | uniq -c"}, {"id": "uniq-5", "explain": "回数をつけるのは -c です。", "type": "choice", "choices": ["-c", "-d", "-u", "-i"], "answer": "-c", "q": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。", "cmd": "$ sort fruits.txt | uniq ___ | head -n 1", "expect": "      3 apple"}, {"id": "uniq-6", "explain": "sort → uniq -c → sort -nr の順。sort しないと 200 が別々に数えられます。awk は {{lesson:awk|awk の単元}} で扱います。", "type": "choice", "choices": ["awk '{print $NF}' access.log | sort | uniq -c | sort -nr", "awk '{print $NF}' access.log | uniq -c | sort -nr", "awk '{print $NF}' access.log | sort | uniq -c", "awk '{print $NF}' access.log | sort -nr | uniq"], "answer": "awk '{print $NF}' access.log | sort | uniq -c | sort -nr", "q": "access.log のステータス (最後の列) ごとの回数を、多い順に表示したい。目標の出力になるのは？", "expect": "      4 200\n      2 404\n      1 500\n      1 403", "code_choices": true}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=Linux%20%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでLinux コマンドの入門書を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/linux-command/lessons/sort/">sort コマンドの使い方 — 行を並べ替える・-n で数の順・-r で逆順</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/seiki-hyogen/">正規表現ドリル</a> — grep・sed で使うパターンの読み方を、マッチを当てるドリルで。</li><li><a href="/python-basic/">Python 入門ドリル</a> — Python の基本文法を、出力を当てるドリルで。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — OS やネットワークの用語も出る ITパスポート向けのドリル。</li></ul>
+<nav class="pager"><a class="prev" href="/linux-command/lessons/sort-options/">← sort の列指定</a><a class="next" href="/linux-command/lessons/cut/">cut (列を取り出す) →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/linux-command/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/linux-command/assets/app.js" defer></script>
+</body>
+</html>

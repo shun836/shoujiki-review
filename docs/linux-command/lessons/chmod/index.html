@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chmod の使い方と権限の読み方 — rwx と 755・644 の数字の計算・u+x の記号での指定 | Linuxコマンド入門ドリル</title>
+<meta name="description" content="Linux のファイルの権限 (パーミッション) と chmod コマンド。rwx の意味、所有者・グループ・その他の3組、r=4 w=2 x=1 で 755・644・600 を計算する方法、chmod u+x・go-w・a=r の記号での指定、-R でディレクトリの中まで。数字と記号を計算で当てる採点つきドリル付き。">
+<link rel="canonical" href="https://shoujikireview.com/linux-command/lessons/chmod/">
+<meta property="og:title" content="chmod の使い方と権限の読み方 — rwx と 755・644 の数字の計算・u+x の記号での指定 | Linuxコマンド入門ドリル">
+<meta property="og:description" content="Linux のファイルの権限 (パーミッション) と chmod コマンド。rwx の意味、所有者・グループ・その他の3組、r=4 w=2 x=1 で 755・644・600 を計算する方法、chmod u+x・go-w・a=r の記号での指定、-R でディレクトリの中まで。数字と記号を計算で当てる採点つきドリル付き。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/linux-command/lessons/chmod/">
+<link rel="stylesheet" href="/linux-command/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "chmod の使い方と権限の読み方 — rwx と 755・644 の数字の計算・u+x の記号での指定", "description": "Linux のファイルの権限 (パーミッション) と chmod コマンド。rwx の意味、所有者・グループ・その他の3組、r=4 w=2 x=1 で 755・644・600 を計算する方法、chmod u+x・go-w・a=r の記号での指定、-R でディレクトリの中まで。数字と記号を計算で当てる採点つきドリル付き。", "url": "https://shoujikireview.com/linux-command/lessons/chmod/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "chmod (権限)", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Linux コマンド"}, "isPartOf": {"@type": "Course", "name": "Linuxコマンド入門ドリル", "url": "https://shoujikireview.com/linux-command/", "description": "出力を当てて覚える、採点つきの Linux コマンド入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "chmod (権限) ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "Linux コマンド"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "chmod 755 にしたファイルを ls -l で見ると、権限の9文字はどれ？", "acceptedAnswer": {"@type": "Answer", "text": "rwxr-xr-x"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "rw-r----- を数字で表すと？", "acceptedAnswer": {"@type": "Answer", "text": "640"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "chmod 600 の権限の9文字はどれ？", "acceptedAnswer": {"@type": "Answer", "text": "rw-------"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "644 のファイルに chmod u+x をすると、数字ではいくつ？", "acceptedAnswer": {"@type": "Answer", "text": "744"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "777 のファイルに chmod go-w をすると、数字ではいくつ？", "acceptedAnswer": {"@type": "Answer", "text": "755"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "755 のファイルに chmod a=r をすると、権限の9文字はどれ？", "acceptedAnswer": {"@type": "Answer", "text": "r--r--r--"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "-rwxr-x--- のファイルの数字は？", "acceptedAnswer": {"@type": "Answer", "text": "750"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/linux-command/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/linux-command/lessons/"}, {"@type": "ListItem", "position": 3, "name": "chmod (権限)", "item": "https://shoujikireview.com/linux-command/lessons/chmod/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/linux-command/">Linuxコマンド入門ドリル</a>
+    <nav><a href="/linux-command/lessons/">単元一覧</a><a href="/linux-command/files/">練習用のファイル</a><a href="/linux-command/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/linux-command/">トップ</a> › <a href="/linux-command/lessons/">単元一覧</a> › chmod (権限)</nav>
+<article class="lesson">
+<p class="unit">権限とプロセス ・ 単元 41</p>
+<h1>chmod の使い方と権限の読み方 — rwx と 755・644 の数字の計算・u+x の記号での指定</h1>
+<p class="lead"><strong>結論: 権限は「所有者 (u)・グループ (g)・その他 (o)」の3組の rwx で表し、r=4・w=2・x=1 を足した数を3つ並べて </strong><code>chmod 755 ファイル</code> のように指定します。<strong></strong></p>
+<p class="problem">ls -l の -rwxr-xr-- の読み方と、755 や 644 の数字の計算方法、chmod u+x や go-w の記号での指定を、計算して覚えます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/linux-command/lessons/ls-options/">ls のオプション</a></p>
+<p><code>ls -l</code> の先頭の <code>-rwxr-xr--</code> は、1文字目がファイルの種類 (- はふつうのファイル、d はディレクトリ)、続く9文字が3文字ずつ「所有者」「グループ」「その他」の権限です。r は読む、w は書く、x は実行する (ディレクトリなら中に入る) ことができるという意味で、- はできないことを表します。</p><p>数字では rwx = 4+2+1 = 7、r-x = 4+1 = 5、r-- = 4 です。つまり <code>-rwxr-xr--</code> は 754。よく使うのは、スクリプトの 755 (所有者だけ書ける・全員が実行できる)、ふつうのファイルの 644、自分だけが読み書きできる 600 です。</p><p>記号では <code>chmod u+x f</code> (所有者に実行を足す)、<code>chmod go-w f</code> (グループとその他から書きこみを取る)、<code>chmod a=r f</code> (全員を読むだけにする) のように書きます。実行権限をつけたスクリプトは <code>./hello.sh</code> で実行できます。</p>
+<h2>権限の数字と記号の早見表</h2>
+<div class="tbl"><table><thead><tr><th>数字</th><th>記号 (9文字)</th><th>よく使う場面</th></tr></thead><tbody><tr><td><code>755</code></td><td>rwxr-xr-x</td><td>スクリプト・ディレクトリ</td></tr><tr><td><code>644</code></td><td>rw-r--r--</td><td>ふつうのファイル</td></tr><tr><td><code>600</code></td><td>rw-------</td><td>自分だけが読み書き (鍵・設定ファイル)</td></tr><tr><td><code>700</code></td><td>rwx------</td><td>自分だけが使うディレクトリ</td></tr><tr><td><code>chmod u+x f</code></td><td>所有者に x を足す</td><td>スクリプトを実行できるようにする</td></tr><tr><td><code>chmod go-w f</code></td><td>グループとその他から w を取る</td><td>ほかの人に書きかえさせない</td></tr><tr><td><code>chmod -R 755 dir</code></td><td>dir の中まで全部</td><td>-R はディレクトリの中も</td></tr></tbody></table></div>
+
+<h2>この単元で使うファイル</h2><p class="hint">練習用の架空のファイルです。どの例も、ホームディレクトリ <code>/home/user</code> に <a href="/linux-command/files/">練習用のファイル</a> を置いた状態から始めています。</p><details class="sample"><summary><code>.secret</code> (1行)</summary><pre class="file">password=dummy</pre></details><details class="sample"><summary><code>hello.sh</code> (2行)</summary><pre class="file">#!/bin/bash
+echo &quot;Hello&quot;</pre></details><details class="sample"><summary><code>memo.txt</code> (4行)</summary><pre class="file">買い物リスト
+牛乳
+卵
+パン</pre></details>
+<h2>コマンドの例と出力</h2>
+<p class="ver">このページのコマンド (例・よくない例・直した例・ドリルの全選択肢) は、GNU bash 5.3.15・GNU coreutils 8.32・GNU grep 3.0・GNU sed 4.9・GNU Awk 5.4.1・GNU findutils 4.11.0 で、練習用のファイルを毎回作り直したディレクトリの中で実際に実行し、表示している出力と一致することを確かめています。 <code>$</code> の行が入力したコマンド、その下が出力です。</p>
+<p class="hint">このサイトのコマンドを実行している環境では、chmod の結果が ls -l の表示に反映されないため、この単元は「コマンドの形」だけを示しています。ドリルの答え (数字と記号の対応) は計算で確かめています。</p>
+<section class="ex"><h3>例1: スクリプトを実行できるようにする</h3><div class="termbox"><div class="fname">コマンドの形 (実行例なし)</div><pre class="term"><span class="cl"><span class="ps">$ </span>chmod u+x hello.sh</span><span class="cl"><span class="ps">$ </span>./hello.sh</span></pre></div><p class="note">u+x で所有者に実行の権限がつくと、./hello.sh で実行できます (Hello と表示されます)。</p></section><section class="ex"><h3>例2: 数字で指定する</h3><div class="termbox"><div class="fname">コマンドの形 (実行例なし)</div><pre class="term"><span class="cl"><span class="ps">$ </span>chmod 644 memo.txt</span><span class="cl"><span class="ps">$ </span>chmod 600 .secret</span><span class="cl"><span class="ps">$ </span>ls -l memo.txt .secret</span></pre></div><p class="note">ls -l では memo.txt が -rw-r--r--、.secret が -rw------- と表示されます。</p></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>とりあえず 777 にする</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">コマンドの形</div><pre class="term"><span class="cl"><span class="ps">$ </span>chmod 777 memo.txt</span></pre></div></div><p class="why"><strong>理由:</strong> 777 は rwxrwxrwx で、誰でも書きかえ・実行ができてしまいます。必要な人に必要な権限だけをつけるのが基本で、ふつうのファイルは 644、スクリプトは 755 で足ります。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">コマンドの形</div><pre class="term"><span class="cl"><span class="ps">$ </span>chmod 644 memo.txt</span></pre></div></div></section><section class="mistake"><h3>実行権限のないスクリプトを ./ で実行しようとする</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">コマンドの形</div><pre class="term"><span class="cl"><span class="ps">$ </span>./hello.sh</span><span class="ol">(Permission denied と表示される)</span></pre></div></div><p class="why"><strong>理由:</strong> 新しく作ったファイルには、ふつう実行の権限 (x) がついていません。chmod u+x をつけるか、bash hello.sh のように bash に読ませて実行します。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">コマンドの形</div><pre class="term"><span class="cl"><span class="ps">$ </span>chmod u+x hello.sh</span><span class="cl"><span class="ps">$ </span>./hello.sh</span></pre></div></div></section>
+<h2>macOS (BSD 系) との違い</h2><ul class="bsd"><li>macOS の chmod でも数字と u+x の形は同じですが、ACL (細かいアクセス権) に関するオプションなど、追加の機能が違う場合があります。</li></ul>
+<h2 id="drill">ドリル (7問)</h2>
+<p class="hint">選ぶとすぐ採点されます。どの問題も、ホームディレクトリ <code>/home/user</code> に練習用のファイルを置いた状態から実行します。間違えた問題は <a href="/linux-command/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "chmod", "title": "chmod (権限)", "drills": [{"id": "chmod-1", "explain": "7 = rwx、5 = r-x (4+1)、5 = r-x です。", "type": "choice", "choices": ["rwxr-xr-x", "rwxrwxr-x", "rw-r--r--", "rwxr--r--"], "answer": "rwxr-xr-x", "q": "chmod 755 にしたファイルを ls -l で見ると、権限の9文字はどれ？"}, {"id": "chmod-2", "explain": "rw- = 4+2 = 6、r-- = 4、--- = 0 で 640 です。", "type": "choice", "choices": ["640", "644", "620", "740"], "answer": "640", "q": "rw-r----- を数字で表すと？"}, {"id": "chmod-3", "explain": "所有者だけが読み書きでき、グループとその他は何もできません。", "type": "choice", "choices": ["rw-------", "rwx------", "------rw-", "r--r--r--"], "answer": "rw-------", "q": "chmod 600 の権限の9文字はどれ？"}, {"id": "chmod-4", "explain": "所有者 (u) の 6 に x (1) が足されて 7。グループとその他は変わりません。", "type": "choice", "choices": ["744", "755", "645", "654"], "answer": "744", "q": "644 のファイルに chmod u+x をすると、数字ではいくつ？"}, {"id": "chmod-5", "explain": "グループ (g) とその他 (o) から w (2) を取るので 7-2 = 5。所有者は 7 のままです。", "type": "choice", "choices": ["755", "777", "577", "744"], "answer": "755", "q": "777 のファイルに chmod go-w をすると、数字ではいくつ？"}, {"id": "chmod-6", "explain": "= は「その権限だけにする」。a (全員) を r だけにします。", "type": "choice", "choices": ["r--r--r--", "rwxr-xr-x", "r-xr-xr-x", "rw-r--r--"], "answer": "r--r--r--", "q": "755 のファイルに chmod a=r をすると、権限の9文字はどれ？"}, {"id": "chmod-7", "explain": "rwx = 7、r-x = 5、--- = 0 で 750 です。", "type": "choice", "choices": ["750", "755", "570", "751"], "answer": "750", "q": "-rwxr-x--- のファイルの数字は？"}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=LinuC%20LPIC%20%E3%83%AC%E3%83%99%E3%83%AB1%20%E6%95%99%E7%A7%91%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでLinuC・LPIC レベル1 の教科書を探す</a></li><li><a href="https://www.amazon.co.jp/s?k=Linux%20%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでLinux コマンドの入門書を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/linux-command/lessons/ls-options/">ls のオプション — -a で隠しファイル・-l で詳しく・-t で新しい順・-r で逆順・-R で中まで</a></li><li><a href="/linux-command/lessons/chown/">chown コマンドの使い方 — ファイルの所有者とグループを変える (sudo が必要なことが多い)</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/seiki-hyogen/">正規表現ドリル</a> — grep・sed で使うパターンの読み方を、マッチを当てるドリルで。</li><li><a href="/python-basic/">Python 入門ドリル</a> — Python の基本文法を、出力を当てるドリルで。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — OS やネットワークの用語も出る ITパスポート向けのドリル。</li></ul>
+<nav class="pager"><a class="prev" href="/linux-command/lessons/cmd-subst/">← コマンド置換 $( )</a><a class="next" href="/linux-command/lessons/chown/">chown (所有者の変更) →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/linux-command/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/linux-command/assets/app.js" defer></script>
+</body>
+</html>

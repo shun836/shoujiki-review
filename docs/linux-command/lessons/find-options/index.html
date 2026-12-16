@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>find の応用 — -size で大きさ・-newer で更新日時・-exec で見つけたファイルにコマンドを実行 | Linuxコマンド入門ドリル</title>
+<meta name="description" content="Linux の find コマンドの応用。条件を並べると「かつ」、-o で「または」、! で否定。-size +100c でサイズ、-newer ファイル でそれより新しいもの、-mtime の考え方、-empty で空のファイル、-exec コマンド {} \; で見つけたものに実行。採点つきドリル付き。">
+<link rel="canonical" href="https://shoujikireview.com/linux-command/lessons/find-options/">
+<meta property="og:title" content="find の応用 — -size で大きさ・-newer で更新日時・-exec で見つけたファイルにコマンドを実行 | Linuxコマンド入門ドリル">
+<meta property="og:description" content="Linux の find コマンドの応用。条件を並べると「かつ」、-o で「または」、! で否定。-size +100c でサイズ、-newer ファイル でそれより新しいもの、-mtime の考え方、-empty で空のファイル、-exec コマンド {} \; で見つけたものに実行。採点つきドリル付き。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/linux-command/lessons/find-options/">
+<link rel="stylesheet" href="/linux-command/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "find の応用 — -size で大きさ・-newer で更新日時・-exec で見つけたファイルにコマンドを実行", "description": "Linux の find コマンドの応用。条件を並べると「かつ」、-o で「または」、! で否定。-size +100c でサイズ、-newer ファイル でそれより新しいもの、-mtime の考え方、-empty で空のファイル、-exec コマンド {} \\; で見つけたものに実行。採点つきドリル付き。", "url": "https://shoujikireview.com/linux-command/lessons/find-options/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "find の応用", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Linux コマンド"}, "isPartOf": {"@type": "Course", "name": "Linuxコマンド入門ドリル", "url": "https://shoujikireview.com/linux-command/", "description": "出力を当てて覚える、採点つきの Linux コマンド入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "find の応用 ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "Linux コマンド"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ find photos -type f -empty | sort", "acceptedAnswer": {"@type": "Answer", "text": "photos/img1.jpg\nphotos/img2.jpg\nphotos/img3.png"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ find . -maxdepth 1 -type f ! -name '*.txt' | sort", "acceptedAnswer": {"@type": "Answer", "text": "./.secret\n./access.log\n./hello.sh\n./scores.csv"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ find notes docs -name '*.txt' -newer memo.txt | sort", "acceptedAnswer": {"@type": "Answer", "text": "(何も表示されない)"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ find . -name '*.csv' -o -name '*.log' | sort", "acceptedAnswer": {"@type": "Answer", "text": "./access.log\n./scores.csv"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ find docs -name '*.md' -exec head -n 1 {} \\;", "acceptedAnswer": {"@type": "Answer", "text": "# 月次報告"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。\n$ find . -type f ___ +100c | sort", "acceptedAnswer": {"@type": "Answer", "text": "-size"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "photos の中の空のファイルを消してから、photos の中を表示したい。目標の出力になるのは？", "acceptedAnswer": {"@type": "Answer", "text": "find photos -type f -empty -delete\nls photos"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/linux-command/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/linux-command/lessons/"}, {"@type": "ListItem", "position": 3, "name": "find の応用", "item": "https://shoujikireview.com/linux-command/lessons/find-options/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/linux-command/">Linuxコマンド入門ドリル</a>
+    <nav><a href="/linux-command/lessons/">単元一覧</a><a href="/linux-command/files/">練習用のファイル</a><a href="/linux-command/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/linux-command/">トップ</a> › <a href="/linux-command/lessons/">単元一覧</a> › find の応用</nav>
+<article class="lesson">
+<p class="unit">探す・絞り込む ・ 単元 24</p>
+<h1>find の応用 — -size で大きさ・-newer で更新日時・-exec で見つけたファイルにコマンドを実行</h1>
+<p class="lead"><strong>結論: find の条件は並べると「かつ (AND)」、</strong><code>-o</code> で「または (OR)」、<code>!</code> で「でない」になります。<code>-exec コマンド {} \;</code> で、見つけた1つずつに対してコマンドを実行できます。<strong></strong></p>
+<p class="problem">find の条件を2つ並べると AND になること、-o で OR、! で否定、-exec … {} \; の書き方を確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/linux-command/lessons/find/">find (ファイルを探す)</a></p>
+<p><code>-size +100c</code> は100バイトより大きいもの (c はバイト)、<code>-empty</code> は空のファイルやディレクトリです。<code>-newer a.txt</code> は a.txt より後に更新されたもの、<code>-mtime -7</code> は7日以内に更新されたものです。</p><p><code>-exec</code> の <code>{}</code> は見つけたファイル名に置きかわり、<code>\;</code> でコマンドの終わりを示します。<code>-delete</code> や <code>-exec rm</code> で消すこともできますが、先に -exec なしで何が見つかるかを確かめましょう。</p>
+<h2>find の条件と動作</h2>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>意味</th></tr></thead><tbody><tr><td><code>-size +100c</code></td><td>100バイトより大きい (-100c は小さい)</td></tr><tr><td><code>-empty</code></td><td>空のファイル・ディレクトリ</td></tr><tr><td><code>-newer a.txt</code></td><td>a.txt より新しい</td></tr><tr><td><code>-mtime -7</code></td><td>7日以内に更新された</td></tr><tr><td><code>条件1 条件2</code></td><td>どちらにも当てはまる (AND)</td></tr><tr><td><code>条件1 -o 条件2</code></td><td>どちらかに当てはまる (OR)</td></tr><tr><td><code>! 条件</code></td><td>当てはまらない</td></tr><tr><td><code>-exec wc -l {} \;</code></td><td>見つけた1つずつにコマンドを実行</td></tr><tr><td><code>-delete</code></td><td>見つけたものを消す (注意)</td></tr></tbody></table></div>
+
+<h2>この単元で使うファイル</h2><p class="hint">練習用の架空のファイルです。どの例も、ホームディレクトリ <code>/home/user</code> に <a href="/linux-command/files/">練習用のファイル</a> を置いた状態から始めています。</p><details class="sample" open><summary><code>fruits.txt</code> (7行)</summary><pre class="file">apple
+banana
+apple
+cherry
+banana
+apple
+grape</pre></details><details class="sample" open><summary><code>memo.txt</code> (4行)</summary><pre class="file">買い物リスト
+牛乳
+卵
+パン</pre></details>
+<h2>コマンドの例と出力</h2>
+<p class="ver">このページのコマンド (例・よくない例・直した例・ドリルの全選択肢) は、GNU bash 5.3.15・GNU coreutils 8.32・GNU grep 3.0・GNU sed 4.9・GNU Awk 5.4.1・GNU findutils 4.11.0 で、練習用のファイルを毎回作り直したディレクトリの中で実際に実行し、表示している出力と一致することを確かめています。 <code>$</code> の行が入力したコマンド、その下が出力です。</p>
+
+<section class="ex"><h3>例1: 空のファイル</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>find . -type f -empty | sort</span><span class="ol">./photos/img1.jpg
+./photos/img2.jpg
+./photos/img3.png</span></pre></div></section><section class="ex"><h3>例2: サイズで探す</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>find . -type f -size +100c | sort</span><span class="ol">./access.log
+./long.txt</span></pre></div></section><section class="ex"><h3>例3: ある日時より新しいもの</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>find . -maxdepth 1 -type f -newer fruits.txt | sort</span><span class="ol">./memo.txt
+./scores.csv</span></pre></div><p class="note">fruits.txt (3月5日) より後に更新されたファイルです。</p></section><section class="ex"><h3>例4: -exec で1つずつ実行</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>find src -name &#x27;*.py&#x27; -exec wc -l {} \; | sort</span><span class="ol">2 src/util.py
+3 src/main.py</span></pre></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>-o のつもりで並べて AND になる</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>find . -name &#x27;*.jpg&#x27; -name &#x27;*.png&#x27; | sort</span></pre></div></div><p class="why"><strong>理由:</strong> 条件を並べると「どちらにも当てはまる」なので、.jpg で終わりかつ .png で終わる名前はなく、何も出ません。「または」は -o です。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>find . -name &#x27;*.jpg&#x27; -o -name &#x27;*.png&#x27; | sort</span><span class="ol">./photos/img1.jpg
+./photos/img2.jpg
+./photos/img3.png</span></pre></div></div></section><section class="mistake"><h3>-exec の終わりの \; を忘れる</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>find src -name &#x27;*.md&#x27; -exec cat {}</span><span class="ol">find: missing argument to `-exec&#x27;</span></pre></div></div><p class="why"><strong>理由:</strong> -exec はどこまでがコマンドかを \; で示す必要があります。ないと「missing argument to <code>-exec&#x27;」になります。</code></p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>find src -name &#x27;*.md&#x27; -exec cat {} \;</span><span class="ol"># sample</span></pre></div></div></section>
+<h2>macOS (BSD 系) との違い</h2><ul class="bsd"><li>macOS の find でも -size・-newer・-exec は使えますが、-size の単位の書き方 (c・k・M) の扱いが違う場合があります。</li></ul>
+<h2 id="drill">ドリル (7問)</h2>
+<p class="hint">選ぶとすぐ採点されます。どの問題も、ホームディレクトリ <code>/home/user</code> に練習用のファイルを置いた状態から実行します。間違えた問題は <a href="/linux-command/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "find-options", "title": "find の応用", "drills": [{"id": "find-options-1", "explain": "photos の中のファイルは3つとも空 (0バイト) です。", "type": "choice", "choices": ["photos/img1.jpg\nphotos/img2.jpg\nphotos/img3.png", "(何も表示されない)", "photos", "img1.jpg\nimg2.jpg\nimg3.png"], "answer": "photos/img1.jpg\nphotos/img2.jpg\nphotos/img3.png", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ find photos -type f -empty | sort"}, {"id": "find-options-2", "explain": "! で「.txt で終わらない」。. で始まる .secret もファイルなので入ります。", "type": "choice", "choices": ["./.secret\n./access.log\n./hello.sh\n./scores.csv", "./fruits.txt\n./long.txt\n./memo.txt\n./numbers.txt\n./users.txt", "./access.log\n./scores.csv", "(何も表示されない)"], "answer": "./.secret\n./access.log\n./hello.sh\n./scores.csv", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ find . -maxdepth 1 -type f ! -name '*.txt' | sort"}, {"id": "find-options-3", "explain": "memo.txt (2025年3月10日) より新しいものを探しますが、notes と docs の中のファイルは2025年2月の日時なので、当てはまるものはありません。", "type": "choice", "choices": ["(何も表示されない)", "notes/idea.txt\nnotes/todo.txt", "docs/draft.txt", "memo.txt"], "answer": "(何も表示されない)", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ find notes docs -name '*.txt' -newer memo.txt | sort"}, {"id": "find-options-4", "explain": "-o は「または」。sort すると access.log が先です。", "type": "choice", "choices": ["./access.log\n./scores.csv", "./scores.csv", "(何も表示されない)", "scores.csv\naccess.log"], "answer": "./access.log\n./scores.csv", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ find . -name '*.csv' -o -name '*.log' | sort"}, {"id": "find-options-5", "explain": "見つけた report.md に head -n 1 を実行し、1行目を表示します。", "type": "choice", "choices": ["# 月次報告", "docs/report.md", "# sample", "(何も表示されない)"], "answer": "# 月次報告", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ find docs -name '*.md' -exec head -n 1 {} \\;"}, {"id": "find-options-6", "explain": "+100c は「100バイトより大きい」。サイズで探すのは -size です。", "type": "choice", "choices": ["-size", "-newer", "-name", "-mtime"], "answer": "-size", "q": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。", "cmd": "$ find . -type f ___ +100c | sort", "expect": "./access.log\n./long.txt"}, {"id": "find-options-7", "explain": "-delete がないと消えません。+0c は空でないもの、*.jpg だけでは img3.png が残ります。", "type": "choice", "choices": ["find photos -type f -empty -delete\nls photos", "find photos -type f -empty\nls photos", "find photos -type f -size +0c -delete\nls photos", "find photos -name '*.jpg' -delete\nls photos"], "answer": "find photos -type f -empty -delete\nls photos", "q": "photos の中の空のファイルを消してから、photos の中を表示したい。目標の出力になるのは？", "expect": "(何も表示されない)", "code_choices": true}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=Linux%20%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでLinux コマンドの入門書を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/linux-command/lessons/find/">find コマンドの使い方 — 名前でファイルを探す (-name)・種類で絞る (-type f / d)</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/seiki-hyogen/">正規表現ドリル</a> — grep・sed で使うパターンの読み方を、マッチを当てるドリルで。</li><li><a href="/python-basic/">Python 入門ドリル</a> — Python の基本文法を、出力を当てるドリルで。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — OS やネットワークの用語も出る ITパスポート向けのドリル。</li></ul>
+<nav class="pager"><a class="prev" href="/linux-command/lessons/find/">← find (ファイルを探す)</a><a class="next" href="/linux-command/lessons/sort/">sort (並べ替え) →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/linux-command/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/linux-command/assets/app.js" defer></script>
+</body>
+</html>

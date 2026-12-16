@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cut コマンドの使い方 — 区切り文字で列を取り出す (-d と -f)・文字の位置で取り出す (-c) | Linuxコマンド入門ドリル</title>
+<meta name="description" content="Linux の cut コマンドで列を取り出す方法。-d で区切り文字、-f で何列目か (-f 1,3 や -f 2-)、-c で何文字目か。CSV やコロン区切りのファイルから列を取り出す例と、空白がいくつも続くときは awk を使う理由。採点つきドリル付き。">
+<link rel="canonical" href="https://shoujikireview.com/linux-command/lessons/cut/">
+<meta property="og:title" content="cut コマンドの使い方 — 区切り文字で列を取り出す (-d と -f)・文字の位置で取り出す (-c) | Linuxコマンド入門ドリル">
+<meta property="og:description" content="Linux の cut コマンドで列を取り出す方法。-d で区切り文字、-f で何列目か (-f 1,3 や -f 2-)、-c で何文字目か。CSV やコロン区切りのファイルから列を取り出す例と、空白がいくつも続くときは awk を使う理由。採点つきドリル付き。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/linux-command/lessons/cut/">
+<link rel="stylesheet" href="/linux-command/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "cut コマンドの使い方 — 区切り文字で列を取り出す (-d と -f)・文字の位置で取り出す (-c)", "description": "Linux の cut コマンドで列を取り出す方法。-d で区切り文字、-f で何列目か (-f 1,3 や -f 2-)、-c で何文字目か。CSV やコロン区切りのファイルから列を取り出す例と、空白がいくつも続くときは awk を使う理由。採点つきドリル付き。", "url": "https://shoujikireview.com/linux-command/lessons/cut/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "入門", "teaches": "cut (列を取り出す)", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "Linux コマンド"}, "isPartOf": {"@type": "Course", "name": "Linuxコマンド入門ドリル", "url": "https://shoujikireview.com/linux-command/", "description": "出力を当てて覚える、採点つきの Linux コマンド入門ドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "cut (列を取り出す) ドリル", "inLanguage": "ja", "educationalLevel": "入門", "about": {"@type": "Thing", "name": "Linux コマンド"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ cut -d , -f 2 scores.csv | head -n 3", "acceptedAnswer": {"@type": "Answer", "text": "subject\nmath\nmath"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ cut -d : -f 2- users.txt | head -n 1", "acceptedAnswer": {"@type": "Answer", "text": "1001:sales:tokyo"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ cut -c 12-19 access.log | head -n 2", "acceptedAnswer": {"@type": "Answer", "text": "09:00:01\n09:00:05"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコマンドを実行したときの出力はどれ？\n$ cut -d , -f 4 scores.csv | head -n 2", "acceptedAnswer": {"@type": "Answer", "text": "(何も表示されない)"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。\n$ cut -d : -f ___ users.txt", "acceptedAnswer": {"@type": "Answer", "text": "1,4"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "scores.csv の見出しを除いて、名前と点数 (1列目と3列目) だけを取り出したい。目標の出力になるのは？", "acceptedAnswer": {"@type": "Answer", "text": "tail -n +2 scores.csv | cut -d , -f 1,3"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/linux-command/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/linux-command/lessons/"}, {"@type": "ListItem", "position": 3, "name": "cut (列を取り出す)", "item": "https://shoujikireview.com/linux-command/lessons/cut/"}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/linux-command/">Linuxコマンド入門ドリル</a>
+    <nav><a href="/linux-command/lessons/">単元一覧</a><a href="/linux-command/files/">練習用のファイル</a><a href="/linux-command/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/linux-command/">トップ</a> › <a href="/linux-command/lessons/">単元一覧</a> › cut (列を取り出す)</nav>
+<article class="lesson">
+<p class="unit">並べ替える・加工する ・ 単元 28</p>
+<h1>cut コマンドの使い方 — 区切り文字で列を取り出す (-d と -f)・文字の位置で取り出す (-c)</h1>
+<p class="lead"><strong>結論: </strong><code>cut -d , -f 2 ファイル</code> で、カンマで区切った2列目を取り出します。<strong> -d は区切り文字 (1文字)、-f は列の番号です。</strong></p>
+<p class="problem">CSV から2列目だけを取り出す cut -d , -f 2 の書き方と、-f 1,3 や -f 2- の意味、空白区切りでうまくいかない理由を確かめます。</p>
+<p class="prereq">先に読むと分かりやすい: <a href="/linux-command/lessons/head/">head (先頭を見る)</a></p>
+<p><code>-f 1,3</code> は1列目と3列目、<code>-f 2-</code> は2列目から最後まで。<code>-c 1-3</code> は1〜3文字目 (バイトではなく文字の位置。ただし GNU の cut は日本語でもバイトで数える場合があるので、日本語には使わないのが安全です)。</p><p>-d を書かないと、区切りはタブです。空白がいくつも続く出力から列を取り出すときは、cut ではなく awk が向いています (<a href="/linux-command/lessons/awk/">awk の単元</a>)。</p>
+<h2>cut の早見表</h2>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>意味</th></tr></thead><tbody><tr><td><code>cut -d , -f 2</code></td><td>カンマ区切りの2列目</td></tr><tr><td><code>cut -d : -f 1,3</code></td><td>コロン区切りの1列目と3列目</td></tr><tr><td><code>cut -d , -f 2-</code></td><td>2列目から最後まで</td></tr><tr><td><code>cut -c 1-3</code></td><td>1〜3文字目</td></tr><tr><td><code>cut -f 2</code></td><td>タブ区切りの2列目 (-d がないとタブ)</td></tr></tbody></table></div>
+
+<h2>この単元で使うファイル</h2><p class="hint">練習用の架空のファイルです。どの例も、ホームディレクトリ <code>/home/user</code> に <a href="/linux-command/files/">練習用のファイル</a> を置いた状態から始めています。</p><details class="sample"><summary><code>access.log</code> (8行)</summary><pre class="file">2025-03-01 09:00:01 GET /index.html 200
+2025-03-01 09:00:05 GET /about.html 200
+2025-03-01 09:01:12 GET /missing.html 404
+2025-03-01 09:02:30 POST /login 200
+2025-03-01 09:03:45 GET /index.html 200
+2025-03-01 09:04:10 GET /admin 403
+2025-03-01 09:05:00 GET /old.html 404
+2025-03-01 09:06:20 GET /api/data 500</pre></details><details class="sample"><summary><code>fruits.txt</code> (7行)</summary><pre class="file">apple
+banana
+apple
+cherry
+banana
+apple
+grape</pre></details><details class="sample"><summary><code>scores.csv</code> (6行)</summary><pre class="file">name,subject,score
+sato,math,80
+suzuki,math,65
+sato,english,72
+tanaka,math,90
+suzuki,english,88</pre></details><details class="sample"><summary><code>users.txt</code> (4行)</summary><pre class="file">sato:1001:sales:tokyo
+suzuki:1002:dev:osaka
+takahashi:1003:dev:tokyo
+tanaka:1004:hr:nagoya</pre></details>
+<h2>コマンドの例と出力</h2>
+<p class="ver">このページのコマンド (例・よくない例・直した例・ドリルの全選択肢) は、GNU bash 5.3.15・GNU coreutils 8.32・GNU grep 3.0・GNU sed 4.9・GNU Awk 5.4.1・GNU findutils 4.11.0 で、練習用のファイルを毎回作り直したディレクトリの中で実際に実行し、表示している出力と一致することを確かめています。 <code>$</code> の行が入力したコマンド、その下が出力です。</p>
+
+<section class="ex"><h3>例1: CSV の1列目</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>cut -d , -f 1 scores.csv</span><span class="ol">name
+sato
+suzuki
+sato
+tanaka
+suzuki</span></pre></div></section><section class="ex"><h3>例2: 1列目と3列目</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>cut -d : -f 1,4 users.txt</span><span class="ol">sato:tokyo
+suzuki:osaka
+takahashi:tokyo
+tanaka:nagoya</span></pre></div></section><section class="ex"><h3>例3: 文字の位置で</h3><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>cut -c 1-10 access.log | uniq</span><span class="ol">2025-03-01</span></pre></div></section>
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>空白がいくつも続く出力を cut で区切る</h3><div class="bad"><p class="tag ng">よくない例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>sort fruits.txt | uniq -c | cut -d &#x27; &#x27; -f 2</span></pre></div></div><p class="why"><strong>理由:</strong> uniq -c の出力は先頭に空白がいくつも続くので、空白1つで区切ると2列目は空になります。こういうときは awk &#x27;{print $2}&#x27; を使います。</p><div class="good"><p class="tag ok">直した例</p><div class="termbox"><div class="fname">端末</div><pre class="term"><span class="cl"><span class="ps">$ </span>sort fruits.txt | uniq -c | awk &#x27;{print $2}&#x27;</span><span class="ol">apple
+banana
+cherry
+grape</span></pre></div></div></section>
+<h2>macOS (BSD 系) との違い</h2><ul class="bsd"><li>macOS の cut でも -d・-f・-c は使えますが、-c が日本語などの文字を数える方法が違う場合があります。</li></ul>
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。どの問題も、ホームディレクトリ <code>/home/user</code> に練習用のファイルを置いた状態から実行します。間違えた問題は <a href="/linux-command/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "cut", "title": "cut (列を取り出す)", "drills": [{"id": "cut-1", "explain": "2列目は教科。1行目は見出しの subject です。", "type": "choice", "choices": ["subject\nmath\nmath", "sato\nsuzuki\nsato", "subject,score\nmath,80\nmath,65", "math\nmath\nenglish"], "answer": "subject\nmath\nmath", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ cut -d , -f 2 scores.csv | head -n 3"}, {"id": "cut-2", "explain": "2列目から最後までなので、名前の後ろ全部です。区切りの : はそのまま残ります。", "type": "choice", "choices": ["1001:sales:tokyo", "1001", "sato:1001", "sales:tokyo"], "answer": "1001:sales:tokyo", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ cut -d : -f 2- users.txt | head -n 1"}, {"id": "cut-3", "explain": "12〜19文字目は時刻の部分です (1〜10文字目が日付、11文字目が空白)。", "type": "choice", "choices": ["09:00:01\n09:00:05", "2025-03-01\n2025-03-01", "09:00\n09:00", "GET /ind\nGET /abo"], "answer": "09:00:01\n09:00:05", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ cut -c 12-19 access.log | head -n 2"}, {"id": "cut-4", "explain": "4列目はないので、各行は空になります (エラーにはなりません)。", "type": "choice", "choices": ["(何も表示されない)", "score\n80", "cut: invalid field value", "name,subject,score\nsato,math,80"], "answer": "(何も表示されない)", "q": "このコマンドを実行したときの出力はどれ？", "cmd": "$ cut -d , -f 4 scores.csv | head -n 2"}, {"id": "cut-5", "explain": "1列目と4列目は 1,4。1-4 は1〜4列目すべて、1,3 は名前と部署、1 4 は「4」をファイル名とみなしてしまいます。", "type": "choice", "choices": ["1,4", "1-4", "1,3", "1 4"], "answer": "1,4", "q": "出力が「目標の出力」になるように、空欄 ___ に入るものを選んでください。", "cmd": "$ cut -d : -f ___ users.txt", "expect": "sato:tokyo\nsuzuki:osaka\ntakahashi:tokyo\ntanaka:nagoya"}, {"id": "cut-6", "explain": "見出しは tail -n +2 で除きます。-d がないとタブ区切りになり、行がそのまま出ます。", "type": "choice", "choices": ["tail -n +2 scores.csv | cut -d , -f 1,3", "cut -d , -f 1,3 scores.csv", "tail -n +2 scores.csv | cut -f 1,3", "tail -n +2 scores.csv | cut -d , -f 1-3"], "answer": "tail -n +2 scores.csv | cut -d , -f 1,3", "q": "scores.csv の見出しを除いて、名前と点数 (1列目と3列目) だけを取り出したい。目標の出力になるのは？", "expect": "sato,80\nsuzuki,65\nsato,72\ntanaka,90\nsuzuki,88", "code_choices": true}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=Linux%20%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでLinux コマンドの入門書を探す</a></li><li><a href="https://www.amazon.co.jp/s?k=sed%20awk%20%E5%85%A5%E9%96%80&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでsed と awk の入門書を探す</a></li></ul></aside>
+<h2>関連する単元</h2><ul class="related"><li><a href="/linux-command/lessons/head/">head コマンドの使い方 — ファイルの先頭の行だけを表示する・-n で行数を指定</a></li><li><a href="/linux-command/lessons/awk/">awk で列を取り出す — {print $1}・-F で区切り文字・NR で行番号・$NF で最後の列</a></li></ul>
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/seiki-hyogen/">正規表現ドリル</a> — grep・sed で使うパターンの読み方を、マッチを当てるドリルで。</li><li><a href="/python-basic/">Python 入門ドリル</a> — Python の基本文法を、出力を当てるドリルで。</li><li><a href="/it-passport/">ITパスポート 用語と計算ドリル</a> — OS やネットワークの用語も出る ITパスポート向けのドリル。</li></ul>
+<nav class="pager"><a class="prev" href="/linux-command/lessons/uniq/">← uniq (重複をまとめる)</a><a class="next" href="/linux-command/lessons/tr/">tr (文字の置きかえ) →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/linux-command/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/linux-command/assets/app.js" defer></script>
+</body>
+</html>
