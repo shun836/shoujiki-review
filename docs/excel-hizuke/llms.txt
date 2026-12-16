@@ -1,0 +1,79 @@
+# Excel 日付と時刻の計算ドリル
+
+> シリアル値のしくみから、月末・Nか月後・曜日・週番号・期間・営業日・時刻と勤務時間・表示形式まで、Excel の日付と時刻の計算を表と採点つきドリルで身につける。全45ページ。式の結果は関数の動きを再現したプログラムで、コピー先のセルまで計算して照合。
+
+## シリアル値と日付の計算
+
+- [Excel の日付が「46373」のような数字になるのはなぜ? シリアル値のしくみ](https://shoujikireview.com/excel-hizuke/p/serial-number/): Excel の日付の正体は 1900/1/1 を 1 とした通し番号 (シリアル値)。2026/12/17 は 46373。日付が数字で表示される原因、1 足すと翌日になる理由、表示形式で数字と日付を切り替える考え方を表とドリルで。
+- [2つの日付の間は何日? 引き算で日数を出す・当日を含めるなら +1](https://shoujikireview.com/excel-hizuke/p/days-between/): 2つの日付の日数は「後の日付 − 前の日付」の引き算で出ます。結果が日付で表示されてしまう原因、期間の初日と最終日を両方数えるときの +1、逆に引くとマイナスになる例を表で確かめます。
+- [○日後・○日前・○週間後の日付を出す — 日付に日数を足す・引く](https://shoujikireview.com/excel-hizuke/p/days-later/): 締め切りの30日後、2週間後、10日前などの日付は、日付のセルに日数を足し引きするだけで出ます。週は ×7、月をまたいでも年をまたいでも自動で繰り上がる理由と、「1か月後」を +30 で代用してはいけない理由。
+- [日付から年・月・日を取り出す — YEAR・MONTH・DAY と「年月」の集計キー](https://shoujikireview.com/excel-hizuke/p/ymd-split/): 日付のセルから年 (YEAR)、月 (MONTH)、日 (DAY) をそれぞれ数で取り出す方法。年と月をつないで「2026-12」のような集計用の文字にする式、月だけで比べると年が違うものまで同じになる失敗例。
+- [年・月・日の数から日付を作る DATE — 13月や0日を入れると何日になる?](https://shoujikireview.com/excel-hizuke/p/date-build/): 別々のセルの年・月・日から日付を作る =DATE(A2,B2,C2)。月に 13 を入れると翌年1月、日に 0 を入れると前月の末日、32 日なら翌月へ繰り上がる DATE の決まりを、表と計算で確かめます。
+- [Excel に 1900年2月29日がある? 1900年うるう年問題とシリアル値 60](https://shoujikireview.com/excel-hizuke/p/leap-1900/): 実際には存在しない 1900年2月29日が、Excel ではシリアル値 60 として数えられる理由 (Lotus 1-2-3 との互換)。1900/3/1 より前の日付の差が1日ずれること、WEEKDAY の曜日が合わないこと、ふだんの計算には影響しないこと。
+- [Excel でうるう年かどうか判定する — 2月の末日が29日かで見る式](https://shoujikireview.com/excel-hizuke/p/leap-year/): その年がうるう年かどうかを、2月の末日 =DAY(DATE(A2,3,0)) が 29 かどうかで判定する式。4で割り切れるかだけで判定すると 2100 年を間違える理由と、年の日数 (365/366) を出す式。
+- [「20261217」のような8桁の数を日付に変換する — DATE と INT・MOD で年月日に分ける](https://shoujikireview.com/excel-hizuke/p/yyyymmdd/): 20261217 のような8桁の数は、そのままでは日付として計算できません。=DATE(INT(A2/10000),MOD(INT(A2/100),100),MOD(A2,100)) で日付にする方法、LEFT・MID・RIGHT で切り出す方法、月と日の取り違え、8桁に戻す TEXT。
+
+## 月末・月初・Nか月後
+
+- [その月の末日・前月の末日を出す — EOMONTH(日付,0) と (日付,-1)](https://shoujikireview.com/excel-hizuke/p/month-last/): 日付からその月の最後の日を出す =EOMONTH(A2,0)、前の月の末日 =EOMONTH(A2,-1)。2月が28日か29日かも自動で決まります。月末を「30日」と決め打ちすると2月が3月にずれる失敗と、DATE の0日で同じ日付を作る方法。
+- [月初 (その月の1日) を求める式 — 前の月の末日に 1 を足す考え方](https://shoujikireview.com/excel-hizuke/p/month-first/): 日付からその月の1日を出す =EOMONTH(A2,-1)+1 (前月末の翌日) と =DATE(YEAR(A2),MONTH(A2),1)。翌月1日は =EOMONTH(A2,0)+1。日付から DAY を引くだけだと前月末になってしまう1日ずれの理由。
+- [○か月後・○か月前の同じ日を出す EDATE — 1/31 の1か月後が 2/28 になる理由](https://shoujikireview.com/excel-hizuke/p/edate-months/): 契約日の3か月後、1年後などの日付は =EDATE(開始日,月数)。31日から始めると、その日がない月では月の末日になります。日数で足すとずれる理由、DATE で月を足すと3月に繰り上がる違いを比べます。
+- [その月が何日まであるか (28〜31) と月末までの残り日数を出す式](https://shoujikireview.com/excel-hizuke/p/days-in-month/): 日付の月が何日まであるかは =DAY(EOMONTH(A2,0)) で 28〜31 の数として出ます。月末までの残り日数 =EOMONTH(A2,0)-A2 と、当日を含めるときの +1。月数を 1 にして翌月の日数を出してしまう間違い。
+- [日付から四半期 (第1〜第4四半期) を出す — 1月始まりと4月始まりの年度](https://shoujikireview.com/excel-hizuke/p/quarter/): 1〜3月を第1四半期とする =ROUNDUP(MONTH(A2)/3,0) と、4月始まりの年度で4〜6月を第1四半期にする =ROUNDUP(MONTH(EDATE(A2,-3))/3,0)。INT にすると1つずれる間違い、年度の年を出す式も。
+- [その月の第1月曜日・第2月曜日の日付を出す — 月初 + MOD(8−WEEKDAY(月初,2),7)](https://shoujikireview.com/excel-hizuke/p/nth-weekday/): 月の1日から、最初の月曜日を =A2+MOD(8-WEEKDAY(A2,2),7) で出し、第2月曜日は +7、第3は +14。WEEKDAY の種類を省くと日曜日になってしまう間違いと、ほかの曜日に変えるときの数の選び方。
+- [その月の最後の金曜日 (最終○曜日) の日付を出す — 月末から MOD でさかのぼる](https://shoujikireview.com/excel-hizuke/p/last-weekday/): 月末の日付から最後の金曜日を =B2-MOD(WEEKDAY(B2,2)-5,7) で出す方法。月末が金曜ならその日、土曜なら1日前。週の数え方で月末を越えて翌月になってしまう間違いと、WORKDAY.INTL で金曜だけを数える別解。
+
+## 曜日
+
+- [WEEKDAY の種類 1・2・3 の違い — 日曜=1 と 月曜=1 と 月曜=0 の早見表](https://shoujikireview.com/excel-hizuke/p/weekday-types/): WEEKDAY は種類 (2つ目の引数) で曜日の番号が変わります。省略・1 は日曜=1〜土曜=7、2 は月曜=1〜日曜=7、3 は月曜=0〜日曜=6。土日の判定を種類1のまま >=6 で書くと金曜日が入ってしまう間違いも。
+- [WEEKDAY の種類 11〜17 とは? 週の始まりを好きな曜日にする番号](https://shoujikireview.com/excel-hizuke/p/weekday-11-17/): WEEKDAY の種類 11〜17 は「週の始まりの曜日を 1 にする」指定です (11=月曜始まり … 13=水曜始まり … 17=日曜始まり)。水曜始まりの週の初日を =A2-WEEKDAY(A2,13)+1 で出す例と、+1 を忘れて前日になる間違い。
+- [日付から曜日を「月・火・水…」の文字で出す — CHOOSE と WEEKDAY の組み合わせ](https://shoujikireview.com/excel-hizuke/p/weekday-name/): =CHOOSE(WEEKDAY(A2),"日","月","火","水","木","金","土") で日付から曜日の漢字1文字を出す方法。種類2にしたのに並びを日曜始まりのままにして1つずれる間違い、MID で短く書く方法、「12/17(木)」のようにつなぐ式。
+- [その週の月曜日と日曜日の日付を出す — 日付 − WEEKDAY(日付,3)](https://shoujikireview.com/excel-hizuke/p/week-start/): 日付が入った週の月曜日 =A2-WEEKDAY(A2,3) と、その週の日曜日 =A2-WEEKDAY(A2,3)+6。週ごとに集計するときの「週の初日」のキーになります。種類1で書くと日曜始まりの週になって1日ずれる例。
+- [期間の中に土曜日・月曜日が何回あるか数える — NETWORKDAYS.INTL の7文字の指定](https://shoujikireview.com/excel-hizuke/p/weekday-count/): 期間の中の特定の曜日の回数を =NETWORKDAYS.INTL(開始,終了,"1111101") で数える方法。7文字は月曜から日曜の順で、0 の曜日だけが数えられます。日曜から始まると思い込んで1つずれる間違いと、週末番号17を使う別解。
+
+## 週番号
+
+- [WEEKNUM で年の何週目かを出す — 日曜始まり (種類1) と月曜始まり (種類2) の違い](https://shoujikireview.com/excel-hizuke/p/weeknum-basic/): =WEEKNUM(A2) は 1/1 を含む週を第1週として、日曜日ごとに週番号が1つ増えます。=WEEKNUM(A2,2) は月曜日ごとに増えます。1/3 (日) が種類1では第2週、種類2では第1週になる例と、日数÷7 で数える間違い。
+- [ISOWEEKNUM と WEEKNUM の違い — 2027/1/1 が「第53週」になるのはなぜ?](https://shoujikireview.com/excel-hizuke/p/isoweeknum/): ISOWEEKNUM は ISO 8601 の週番号 (月曜始まり、その年の最初の木曜日を含む週が第1週)。2027/1/1 (金) は前の年の第53週になります。WEEKNUM との違い、週の木曜日から ISO の「年」を出す式、WEEKNUM(…,21) との関係。
+- [日付がその月の第何週かを出す — 月の1日の週番号との差 +1](https://shoujikireview.com/excel-hizuke/p/week-of-month/): 日付がその月の第何週か (日曜始まり) を =WEEKNUM(A2)-WEEKNUM(EOMONTH(A2,-1)+1)+1 で出す方法。月曜始まりなら両方に種類2。「1〜7日が第1週」と日の数だけで割る間違いと、1日の曜日から計算する別解。
+
+## 期間と年齢
+
+- [DATEDIF の "Y" は記念日の当日に1つ増える — 満年数の数え方と YEAR の引き算の違い](https://shoujikireview.com/excel-hizuke/p/datedif-y/): =DATEDIF(開始日,終了日,"Y") は「満何年たったか」で、開始日と同じ月日 (記念日) の当日に1つ増えます。前日ではまだ増えない例、YEAR の引き算では誕生日前でも1つ多くなる誤り、開始日が後だと #NUM! になる例。
+- [満何か月たったかを数える DATEDIF の "M" — 30日で割ると合わない理由](https://shoujikireview.com/excel-hizuke/p/datedif-m/): =DATEDIF(開始日,終了日,"M") は「満何か月」かで、開始日と同じ「日」になった当日に1つ増えます。日数を30で割ると月によってずれる例、年と月の差から数える式、終了日のセルを取り違えるとどうなるか。
+- [開始日から数えて「何日目」か・経過日数は何日か — +1 の要る場合と要らない場合](https://shoujikireview.com/excel-hizuke/p/inclusive-days/): 開始日を1日目として何日目かは =B2-$A$2+1、経過日数は =B2-$A$2 (DATEDIF の "D" と同じ)。開始日のセルに $ を付けずにコピーして大きな数になる間違い、開始日より前の日付で #NUM! になる例。
+- [日付がその年の何日目かと、年末まで残り何日かを出す式](https://shoujikireview.com/excel-hizuke/p/day-of-year/): その年の何日目かは =A2-DATE(YEAR(A2),1,0) (前年12月31日との差)、年末まで残り何日かは =DATE(YEAR(A2),12,31)-A2。1月1日から引いて1日少なくなる間違い、うるう年で 3/1 が 61 日目になる例。
+- [2つの期間が何日重なっているか — MIN(終わり) − MAX(始まり) + 1 と、重ならないときの 0](https://shoujikireview.com/excel-hizuke/p/overlap-days/): 予約期間とキャンペーン期間のように、2つの期間が重なる日数を =MAX(0,MIN(B2,$E$2)-MAX(A2,$D$2)+1) で出す方法。重ならないときにマイナスになるのを MAX(0,…) で 0 にする理由、両端を数える +1。
+
+## 営業日
+
+- [NETWORKDAYS の数え方 — 開始日と終了日も1日に数える・休業日リストは $ で固定](https://shoujikireview.com/excel-hizuke/p/networkdays-basic/): =NETWORKDAYS(開始日,終了日,休業日の範囲) は、土日と休業日を除いた日数を、開始日と終了日の両方を含めて数えます。休業日の範囲に $ を付けずにコピーしてずれる間違い、開始日が後ならマイナスになる例。
+- [○営業日後・○営業日前の日付を出す WORKDAY — 開始日は数えない](https://shoujikireview.com/excel-hizuke/p/workday-n/): =WORKDAY(開始日,日数,休業日) は、開始日の翌日から土日と休業日を飛ばして数えた日付です。日数を0にすると開始日そのもの、マイナスで○営業日前。暦の日数を足してしまう間違いと、年末年始をまたぐ例。
+- [土日休みでない職場の勤務日数 — NETWORKDAYS.INTL の週末番号 (1・2・7・11〜17)](https://shoujikireview.com/excel-hizuke/p/networkdays-intl/): 日曜だけ休み・金土休みなど、休みの曜日が土日でない場合の日数は =NETWORKDAYS.INTL(開始,終了,週末番号)。番号の一覧 (1=土日、2=日月、7=金土、11=日曜のみ … 17=土曜のみ) と、1 を「日曜だけ」と取り違える間違い。
+- [水曜定休のお店で○営業日後を出す — WORKDAY.INTL の7文字 "0010000"](https://shoujikireview.com/excel-hizuke/p/workday-intl/): 水曜定休なら =WORKDAY.INTL(A2,B2,"0010000")。7文字は月曜から日曜の順で、1 が休み・0 が営業日。0 と 1 を逆に書く間違い、週末番号 11 (日曜のみ) の例、週末に 0 を指定すると #NUM! になること。
+- [期日が休みの日に当たったときのずらし方 — 前の営業日・次の営業日を WORKDAY で](https://shoujikireview.com/excel-hizuke/p/prev-business-day/): 期日が休みの日に当たったら前の営業日へ =WORKDAY(A2+1,-1,休業日)、次の営業日へ =WORKDAY(A2-1,1,休業日)。営業日ならそのままになる理由と、WORKDAY(A2,-1) では営業日でも前日に動いてしまう間違い。
+
+## 時刻と時間
+
+- [Excel の時刻の中身は? 12:00 = 0.5、1時間 = 1/24、1分 = 1/1440](https://shoujikireview.com/excel-hizuke/p/time-serial/): Excel の時刻は「1日 = 1」とした小数で、6:00 は 0.25、12:00 は 0.5、18:00 は 0.75。時刻を時間の数にするには ×24、分の数にするには ×1440。×60 で分にしてしまう間違いと、HOUR と MINUTE で計算する方法。
+- [時と分の数から時刻を作る TIME — 90分や25時を入れるとどうなる?](https://shoujikireview.com/excel-hizuke/p/time-func/): =TIME(時,分,秒) で、別々のセルの時と分から時刻を作れます。分に 90 を入れると1時間30分に繰り上がり、25時は 1:00 (24時間で0に戻る)。時間の数のまま h:mm で表示して変な時刻になる間違いと、24で割る方法。
+- [2つの時刻の差を「分」や「時間」の数で出す — ×1440 と ×24、ROUND で端数をそろえる](https://shoujikireview.com/excel-hizuke/p/time-diff/): 開始と終了の時刻の差は =B2-A2 (表示は h:mm)。分の数は =ROUND((B2-A2)*1440,0)、時間の数は =(B2-A2)*24。MINUTE だけで分を出すと1時間以上の部分が消える間違い、HOUR と MINUTE を組み合わせる方法。
+- [「2026/12/17 9:30」のような日時を日付と時刻に分ける — INT と MOD(日時,1)](https://shoujikireview.com/excel-hizuke/p/datetime-split/): 日時が1つのセルに入っているとき、日付だけは =INT(A2)、時刻だけは =MOD(A2,1) で取り出せます。日時の中身は「日付のシリアル値 + 時刻の小数」だからです。ROUND で日付にすると昼以降が翌日になる間違いと、分けたものを足して戻す方法。
+
+## 勤務時間と時給
+
+- [夜勤・当直の勤務時間 — 出勤と退勤を「日付つき」で記録すれば引き算だけで済む](https://shoujikireview.com/excel-hizuke/p/overnight-shift/): 22:00〜翌6:00 のような勤務は、出勤・退勤を日付と時刻の両方で記録すれば =B2-A2 で正しく出ます (表示は [h]:mm)。時刻だけで引いてマイナスになる例、MOD(…,1) では24時間を超える勤務が短くなる例。
+- [1か月の勤務時間の合計が「12:30」になる原因 — [h]:mm と「156時間30分」の文字にする式](https://shoujikireview.com/excel-hizuke/p/over-24h/): 週ごとの勤務時間を SUM で足すと 156:30 のはずが 12:30 と表示されることがあります。表示形式 h:mm は24時間ごとに0に戻るためで、[h]:mm にすると直ります。「156時間30分」の文字にする式、[m] で分の数を表示する方法。
+- [時給の計算で 7:45 を「7.45時間」にしてはいけない — ×24 で時間の数にしてから掛ける](https://shoujikireview.com/excel-hizuke/p/hourly-wage/): 勤務時間 7:45 と時給から給与を出す =ROUNDDOWN(B2*24*C2,0)。時と分を「7.45」とつないで計算すると少なくなる間違い、時間を小数第2位で丸めてから掛けるとずれる例、分の数で計算する方法。
+- [出勤時刻は15分単位で切り上げ、退勤時刻は切り捨てる — CEILING.MATH と FLOOR.MATH](https://shoujikireview.com/excel-hizuke/p/minute-rounding/): 8:52 出勤を 9:00、17:38 退勤を 17:30 にするには、分の数にしてから =CEILING.MATH(…,15) と =FLOOR.MATH(…,15) で丸めます。MROUND では四捨五入になる違い、ROUND で分の整数にしておく理由、TIME で組み立てる別解。
+- [勤務のうち 22:00〜翌5:00 に入る時間だけを出す — MIN と MAX で時間帯を切り取る](https://shoujikireview.com/excel-hizuke/p/night-hours/): 出勤・退勤の時刻から、22:00〜翌5:00 の時間帯に入る時間を =MAX(0,MIN(B2+(B2<A2),29/24)-MAX(A2,22/24)) で出す方法。29/24 は「翌日の5:00」。日をまたぐ分を足し忘れて 0 になる間違い、TIME で書く別解。
+
+## 表示形式
+
+- [日付を 2027/01/05・2027年1月5日・1/5 と表示し分ける — yyyy・mm・m・dd・d の意味](https://shoujikireview.com/excel-hizuke/p/date-format/): 同じ日付でも表示形式で 2027/01/05、2027年1月5日、1/5 と見え方が変わります。yyyy は4桁の年、mm・dd は0を補った2桁、m・d は0を補わない月日。& でつなぐと0が付かない間違いと、TEXT で文字にする方法。
+- [「締切は46373です」になってしまう — 文字と日付を & でつなぐときは TEXT を使う](https://shoujikireview.com/excel-hizuke/p/date-in-text/): ="締切は"&A2&"です" と書くと、日付がシリアル値の数 (46373) になって表示されます。="締切は"&TEXT(A2,"m月d日")&"です" と TEXT で文字にしてからつなぐ方法、残り日数を文章に入れる式。
+- [作業時間の合計を「315分」のように分で表示する — 表示形式 [m] と ×1440](https://shoujikireview.com/excel-hizuke/p/elapsed-minutes/): 作業時間の合計 5:15 を「315」分で見たいときは、表示形式を [m] にするか =ROUND(合計*1440,0) で分の数にします。MINUTE では時間の部分が消える間違い、HOUR と MINUTE を組み合わせる方法、見え方と中身の違い。
+
+## その他
+
+- [このサイトについて](https://shoujikireview.com/excel-hizuke/about/): 扱っている範囲と内容の確かめ方
