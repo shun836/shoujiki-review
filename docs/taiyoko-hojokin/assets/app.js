@@ -31,6 +31,7 @@
     if (!selected(equip, inp)) return 0;
     if (c.requires && !c.requires.every(function (e) { return selected(e, inp); })) return 0;
     if (c.requires_any && !c.requires_any.some(function (e) { return selected(e, inp); })) return 0;
+    if (c.excludes && c.excludes.some(function (e) { return selected(e, inp); })) return 0;
     var kw = Number(inp.solar_kw) || 0, kwh = Number(inp.battery_kwh) || 0;
     if (c.min_kw != null && kw < c.min_kw) return 0;
     if (c.max_kw_excl != null && kw >= c.max_kw_excl) return 0;
