@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>置換文字列の \g&lt;1&gt; と \ の罠 — グループの直後に数字を書く、バックスラッシュやタブを入れる | 正規表現 実践ドリル (Python re)</title>
+<meta name="description" content="置換文字列では \1 のあとに数字を続けると別のグループ番号と読まれるので \g&lt;1&gt;0 と書く。\g&lt;0&gt; は一致全体、\g&lt;name&gt; は名前付きグループ。バックスラッシュそのものは r&quot;\\&quot; か関数で入れる。r を忘れると \1 が制御文字になる。">
+<link rel="canonical" href="https://shoujikireview.com/seiki-hyogen-jissen/lessons/repl-escape/">
+<meta property="og:title" content="置換文字列の \g&lt;1&gt; と \ の罠 — グループの直後に数字を書く、バックスラッシュやタブを入れる | 正規表現 実践ドリル (Python re)">
+<meta property="og:description" content="置換文字列では \1 のあとに数字を続けると別のグループ番号と読まれるので \g&lt;1&gt;0 と書く。\g&lt;0&gt; は一致全体、\g&lt;name&gt; は名前付きグループ。バックスラッシュそのものは r&quot;\\&quot; か関数で入れる。r を忘れると \1 が制御文字になる。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/seiki-hyogen-jissen/lessons/repl-escape/">
+<link rel="stylesheet" href="/seiki-hyogen-jissen/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "置換文字列の \\g<1> と \\ の罠 — グループの直後に数字を書く、バックスラッシュやタブを入れる", "description": "置換文字列では \\1 のあとに数字を続けると別のグループ番号と読まれるので \\g<1>0 と書く。\\g<0> は一致全体、\\g<name> は名前付きグループ。バックスラッシュそのものは r\"\\\\\" か関数で入れる。r を忘れると \\1 が制御文字になる。", "url": "https://shoujikireview.com/seiki-hyogen-jissen/lessons/repl-escape/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "中級", "teaches": "置換文字列の \\g<1>", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "正規表現"}, "isPartOf": {"@type": "Course", "name": "正規表現 実践ドリル (Python re)", "url": "https://shoujikireview.com/seiki-hyogen-jissen/", "description": "郵便番号・日付・金額・ログ・CSV・HTML を Python の re で取り出して整える、出力を当てる採点つきドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "置換文字列の \\g<1> ドリル", "inLanguage": "ja", "educationalLevel": "中級", "about": {"@type": "Thing", "name": "正規表現"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nimport re\nprint(re.sub(r\"(a)\", r\"\\g<1>1\", \"banana\"))", "acceptedAnswer": {"@type": "Answer", "text": "ba1na1na1"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nimport re\nprint(re.sub(r\"(\\w+)-(\\w+)\", r\"\\2-\\1\", \"left-right\"))", "acceptedAnswer": {"@type": "Answer", "text": "right-left"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が下のとおりになるように、空欄 ___ に入るものを選んでください。\nimport re\nprint(re.sub(r\"(\\d)\", ___, \"1 2\"))\n目標の出力: 10 20", "acceptedAnswer": {"@type": "Answer", "text": "r\"\\g<1>0\""}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nimport re\nprint(re.sub(r\"\\d+\", r\"[\\g<0>]\", \"a1b23\"))", "acceptedAnswer": {"@type": "Answer", "text": "a[1]b[23]"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が下のとおりになるコードはどれ？\n目標の出力: a\\b", "acceptedAnswer": {"@type": "Answer", "text": "import re\nprint(re.sub(r\"/\", r\"\\\\\", \"a/b\"))"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nimport re\nprint(repr(re.sub(r\"x\", \"\\t\", \"axb\")))", "acceptedAnswer": {"@type": "Answer", "text": "'a\\tb'"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/seiki-hyogen-jissen/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/seiki-hyogen-jissen/lessons/"}, {"@type": "ListItem", "position": 3, "name": "置換文字列の \\g<1>", "item": "https://shoujikireview.com/seiki-hyogen-jissen/lessons/repl-escape/"}]}</script>
+<link rel="stylesheet" href="/skin/v1.css"></head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/seiki-hyogen-jissen/">正規表現 実践ドリル (Python re)</a>
+    <nav><a href="/seiki-hyogen-jissen/lessons/">単元一覧</a><a href="/seiki-hyogen-jissen/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/seiki-hyogen-jissen/">トップ</a> › <a href="/seiki-hyogen-jissen/lessons/">単元一覧</a> › 置換文字列の \g&lt;1&gt;</nav>
+<article class="lesson">
+<p class="unit">re モジュールの使いこなし ・ 単元 6</p>
+<h1>置換文字列の \g&lt;1&gt; と \ の罠 — グループの直後に数字を書く、バックスラッシュやタブを入れる</h1>
+<p class="lead"><strong>結論: 置換文字列でグループの直後に数字を続けるときは </strong><code>\g&lt;1&gt;</code> と書きます。<strong> </strong><code>\10</code> は「10番目のグループ」と読まれてしまいます。<code>\g&lt;0&gt;</code> は一致した全体です。</p>
+<p class="problem">グループの直後に 0 を付けたいのに \10 と書けない、置き換え先にバックスラッシュを入れたい、r を付け忘れて変な文字が入った、という場面を確かめます。</p>
+
+<p>置換文字列の中では <code>\</code> が特別な意味を持ちます。<code>\n</code> <code>\t</code> は改行・タブに、<code>\1</code> はグループになります。バックスラッシュそのものを入れたいときは <code>r&quot;\\&quot;</code> と2つ重ねるか、関数 <code>lambda m: &quot;\\&quot;</code> を渡します (関数の戻り値はそのまま使われます)。</p><p>置換文字列にも r を付けます。<code>&quot;\1&quot;</code> (r なし) は Python の文字列の段階で「コード 1 の制御文字」になり、グループの意味を失います。</p>
+<h2>置換文字列の書き方</h2>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>意味</th></tr></thead><tbody><tr><td><code>\1</code> <code>\2</code></td><td>1番目・2番目のグループ</td></tr><tr><td><code>\g&lt;1&gt;0</code></td><td>1番目のグループのあとに文字 0</td></tr><tr><td><code>\g&lt;0&gt;</code></td><td>一致した全体</td></tr><tr><td><code>\g&lt;name&gt;</code></td><td>名前付きグループ</td></tr><tr><td><code>\\</code></td><td>バックスラッシュ1文字</td></tr></tbody></table></div>
+<h2>例と実行結果</h2>
+<p class="ver">このページのコード (例・よくない例と直した例・ドリルと全部の選択肢) は、すべて Python 3.12.10 で1つずつ別のプロセスとして2回実行し、画面に出た内容がページの実行結果・ドリルの正解と一致することを確かめています。赤い行は、捕まえられなかった例外でプログラムが止まったことを表します。例外の説明文は Python の版で言い回しが変わることがあるので、種類 (TypeError など) だけを載せています。</p>
+<section class="ex"><h3>例1: グループの直後に 0</h3><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import re</span><span class="l">print(re.sub(r&quot;(\d+)&quot;, r&quot;\g&lt;1&gt;0&quot;, &quot;価格 5 と 7&quot;))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">価格 50 と 70</pre></div></section><section class="ex"><h3>例2: 名前付きグループで並べる</h3><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import re</span><span class="l">print(re.sub(r&quot;(?P&lt;y&gt;\d{4})(?P&lt;m&gt;\d\d)&quot;, r&quot;\g&lt;y&gt;年\g&lt;m&gt;月&quot;, &quot;202401&quot;))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">2024年01月</pre></div></section><section class="ex"><h3>例3: バックスラッシュを入れる</h3><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import re</span><span class="l">print(re.sub(r&quot;/&quot;, r&quot;\\&quot;, &quot;a/b/c&quot;))</span><span class="l">print(re.sub(r&quot;/&quot;, lambda m: &quot;\\&quot;, &quot;a/b/c&quot;))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">a\b\c
+a\b\c</pre></div><p class="note">関数の戻り値は置換文字列として解釈されないので、<code>&quot;\\&quot;</code> (1文字) のままで入ります。</p></section>
+<!--cta-mid--><aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=%E6%AD%A3%E8%A6%8F%E8%A1%A8%E7%8F%BE%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正規表現の本を探す</a></li></ul></aside><!--/cta-mid-->
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>置換文字列に r を付け忘れる</h3><div class="bad"><p class="tag ng">よくない例</p><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import re</span><span class="l">print(repr(re.sub(r&quot;(\w+)@&quot;, &quot;\1 at &quot;, &quot;taro@&quot;)))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">&#x27;\x01 at &#x27;</pre></div></div><p class="why"><strong>理由:</strong> r の無い <code>&quot;\1&quot;</code> は、Python の文字列として「コード 1 の制御文字」になります。グループの意味になりません。</p><div class="good"><p class="tag ok">直した例</p><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import re</span><span class="l">print(repr(re.sub(r&quot;(\w+)@&quot;, r&quot;\1 at &quot;, &quot;taro@&quot;)))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">&#x27;taro at &#x27;</pre></div></div></section>
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。「エラー (TypeError)」はその種類の例外で止まることを表します。間違えた問題は <a href="/seiki-hyogen-jissen/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "repl-escape", "title": "置換文字列の \\g<1>", "drills": [{"id": "repl-escape-1", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["ba1na1na1", "b1n1n1", "banana", "ba1nana"], "answer": "ba1na1na1", "explain": "a のあとに 1 が付きます。a 自体は残ります。", "code": "import re\nprint(re.sub(r\"(a)\", r\"\\g<1>1\", \"banana\"))"}, {"id": "repl-escape-2", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["right-left", "left-right", "\\2-\\1", "rightleft"], "answer": "right-left", "explain": "2番目と1番目のグループを入れ替えます。", "code": "import re\nprint(re.sub(r\"(\\w+)-(\\w+)\", r\"\\2-\\1\", \"left-right\"))"}, {"id": "repl-escape-3", "type": "blank", "q": "出力が下のとおりになるように、空欄 ___ に入るものを選んでください。", "choices": ["r\"\\g<1>0\"", "r\"\\10\"", "r\"\\1 0\"", "r\"\\g<0>\""], "answer": "r\"\\g<1>0\"", "explain": "`\\10` は10番目のグループと読まれてエラーになります。", "code": "import re\nprint(re.sub(r\"(\\d)\", ___, \"1 2\"))", "expect": "10 20"}, {"id": "repl-escape-4", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["a[1]b[23]", "a[\\g<0>]b[\\g<0>]", "a[1]b[2][3]", "a1b23"], "answer": "a[1]b[23]", "explain": "`\\g<0>` は一致した全体です。`\\d+` なので 23 はまとめて1つです。", "code": "import re\nprint(re.sub(r\"\\d+\", r\"[\\g<0>]\", \"a1b23\"))"}, {"id": "repl-escape-5", "type": "which", "q": "出力が下のとおりになるコードはどれ？", "choices": ["import re\nprint(re.sub(r\"/\", r\"\\\\\", \"a/b\"))", "import re\nprint(re.sub(r\"/\", \"\\\\\", \"a/b\"))", "import re\nprint(re.sub(r\"/\", r\"\\\\\\\\\", \"a/b\"))", "import re\nprint(re.sub(r\"/\", \"/\", \"a/b\"))"], "answer": "import re\nprint(re.sub(r\"/\", r\"\\\\\", \"a/b\"))", "explain": "置換文字列で `\\` 1文字を出すには、置換文字列の中身が `\\\\` (2文字) である必要があります。", "expect": "a\\b"}, {"id": "repl-escape-6", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["'a\\tb'", "'axb'", "'a b'", "'a\\\\tb'"], "answer": "'a\\tb'", "explain": "タブ文字に置き換わり、repr では `\\t` と表示されます。", "code": "import re\nprint(repr(re.sub(r\"x\", \"\\t\", \"axb\")))"}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=%E6%AD%A3%E8%A6%8F%E8%A1%A8%E7%8F%BE%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正規表現の本を探す</a></li></ul></aside>
+
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/seiki-hyogen/">正規表現ドリル</a> — 文字クラス・量指定子・アンカー・グループなどパターンの書き方の基本。このサイトの前に。</li><li><a href="/python-stdlib/">Python 標準ライブラリ実用ドリル</a> — collections・itertools・datetime・json・csv など、re と組み合わせて使う標準ライブラリ。</li><li><a href="/python-basic/">Python 入門ドリル</a> — print・リスト・辞書・関数の基本から。</li></ul>
+<nav class="pager"><a class="prev" href="/seiki-hyogen-jissen/lessons/sub-dict/">← 辞書で一括置換</a><a class="next" href="/seiki-hyogen-jissen/lessons/verbose/">re.VERBOSE →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/seiki-hyogen-jissen/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/seiki-hyogen-jissen/assets/app.js" defer></script>
+</body>
+</html>

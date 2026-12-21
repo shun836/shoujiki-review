@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>重複した行を消す — 続く同じ行は後方参照と re.M、離れた重複は dict.fromkeys で順番を保って | 正規表現 実践ドリル (Python re)</title>
+<meta name="description" content="^(.*)(?:\n\1)+$ を re.M で使うと、続く同じ行を1行にまとめられる。最後の $ が無いと次の行の先頭が同じだけで消える。離れた重複は dict.fromkeys で最初の順番のまま除く。比べる前に空白と大文字小文字をそろえたキーを作る方法も。">
+<link rel="canonical" href="https://shoujikireview.com/seiki-hyogen-jissen/lessons/dup-lines/">
+<meta property="og:title" content="重複した行を消す — 続く同じ行は後方参照と re.M、離れた重複は dict.fromkeys で順番を保って | 正規表現 実践ドリル (Python re)">
+<meta property="og:description" content="^(.*)(?:\n\1)+$ を re.M で使うと、続く同じ行を1行にまとめられる。最後の $ が無いと次の行の先頭が同じだけで消える。離れた重複は dict.fromkeys で最初の順番のまま除く。比べる前に空白と大文字小文字をそろえたキーを作る方法も。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/seiki-hyogen-jissen/lessons/dup-lines/">
+<link rel="stylesheet" href="/seiki-hyogen-jissen/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "重複した行を消す — 続く同じ行は後方参照と re.M、離れた重複は dict.fromkeys で順番を保って", "description": "^(.*)(?:\\n\\1)+$ を re.M で使うと、続く同じ行を1行にまとめられる。最後の $ が無いと次の行の先頭が同じだけで消える。離れた重複は dict.fromkeys で最初の順番のまま除く。比べる前に空白と大文字小文字をそろえたキーを作る方法も。", "url": "https://shoujikireview.com/seiki-hyogen-jissen/lessons/dup-lines/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "中級", "teaches": "重複行を消す", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "正規表現"}, "isPartOf": {"@type": "Course", "name": "正規表現 実践ドリル (Python re)", "url": "https://shoujikireview.com/seiki-hyogen-jissen/", "description": "郵便番号・日付・金額・ログ・CSV・HTML を Python の re で取り出して整える、出力を当てる採点つきドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "重複行を消す ドリル", "inLanguage": "ja", "educationalLevel": "中級", "about": {"@type": "Thing", "name": "正規表現"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nimport re\nprint(repr(re.sub(r\"^(.*)(?:\\n\\1)+$\", r\"\\1\", \"x\\nx\\ny\", flags=re.M)))", "acceptedAnswer": {"@type": "Answer", "text": "'x\\ny'"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nprint(list(dict.fromkeys([\"b\", \"a\", \"b\"])))", "acceptedAnswer": {"@type": "Answer", "text": "['b', 'a']"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が下のとおりになるように、空欄 ___ に入るものを選んでください。\nimport re\nprint(repr(re.sub(r\"^(.*)(?:\\n\\1)+$\", r\"\\1\", \"1\\n1\\n2\", flags=___)))\n目標の出力: '1\\n2'", "acceptedAnswer": {"@type": "Answer", "text": "re.M"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nimport re\nprint(re.findall(r\"^(.+)\\n\\1$\", \"ok\\nok\\nng\", flags=re.M))", "acceptedAnswer": {"@type": "Answer", "text": "['ok']"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が下のとおりになるコードはどれ？\n目標の出力: ['a', 'b']", "acceptedAnswer": {"@type": "Answer", "text": "print(list(dict.fromkeys([\"a\", \"b\", \"a\"])))"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nimport re\nprint(repr(re.sub(r\"(\\b\\w+\\b)(?:, \\1\\b)+\", r\"\\1\", \"a, a, b, b, c\")))", "acceptedAnswer": {"@type": "Answer", "text": "'a, b, c'"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/seiki-hyogen-jissen/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/seiki-hyogen-jissen/lessons/"}, {"@type": "ListItem", "position": 3, "name": "重複行を消す", "item": "https://shoujikireview.com/seiki-hyogen-jissen/lessons/dup-lines/"}]}</script>
+<link rel="stylesheet" href="/skin/v1.css"></head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/seiki-hyogen-jissen/">正規表現 実践ドリル (Python re)</a>
+    <nav><a href="/seiki-hyogen-jissen/lessons/">単元一覧</a><a href="/seiki-hyogen-jissen/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/seiki-hyogen-jissen/">トップ</a> › <a href="/seiki-hyogen-jissen/lessons/">単元一覧</a> › 重複行を消す</nav>
+<article class="lesson">
+<p class="unit">表記ゆれをそろえる ・ 単元 28</p>
+<h1>重複した行を消す — 続く同じ行は後方参照と re.M、離れた重複は dict.fromkeys で順番を保って</h1>
+<p class="lead"><strong>結論: 続けて並ぶ同じ行は </strong><code>re.sub(r&quot;^(.*)(?:\n\1)+$&quot;, r&quot;\1&quot;, s, flags=re.M)</code> で1行にまとめます。<strong> </strong><code>(?:\n\1)+</code> が「改行して同じ内容」のくり返しです。</p>
+<p class="problem">ログやリストに同じ行が続けて入っている、離れた所にも同じ行がある、大文字小文字や空白の違いを無視して重複を消したい、という場面を確かめます。</p>
+
+<p>最後の <code>$</code> を忘れると、<code>ab</code> の次の行が <code>abc</code> のとき、先頭の <code>ab</code> が合ってしまい、行の一部が消えます。行全体が同じことを <code>^</code> と <code>$</code> で確かめます。</p><p>離れた位置の重複まで消すなら、正規表現より <code>list(dict.fromkeys(行のリスト))</code> が簡単です。最初に出た順番が保たれます。大文字小文字や空白の違いを無視するなら、<code>re.sub(r&quot;\s+&quot;, &quot;&quot;, 行).lower()</code> のような比較用のキーを作ります。</p>
+<h2>重複の消し方</h2>
+<div class="tbl"><table><thead><tr><th>重複の種類</th><th>方法</th></tr></thead><tbody><tr><td>続けて並ぶ同じ行</td><td><code>re.sub(r&quot;^(.*)(?:\n\1)+$&quot;, r&quot;\1&quot;, s, flags=re.M)</code></td></tr><tr><td>離れた同じ行</td><td><code>list(dict.fromkeys(lines))</code></td></tr><tr><td>表記ゆれを無視</td><td>比較用のキー + set</td></tr></tbody></table></div>
+<h2>例と実行結果</h2>
+<p class="ver">このページのコード (例・よくない例と直した例・ドリルと全部の選択肢) は、すべて Python 3.12.10 で1つずつ別のプロセスとして2回実行し、画面に出た内容がページの実行結果・ドリルの正解と一致することを確かめています。赤い行は、捕まえられなかった例外でプログラムが止まったことを表します。例外の説明文は Python の版で言い回しが変わることがあるので、種類 (TypeError など) だけを載せています。</p>
+<section class="ex"><h3>例1: 続く同じ行を1行に</h3><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import re</span><span class="l">s = &quot;a\na\nb\nb\nb\na&quot;</span><span class="l">print(repr(re.sub(r&quot;^(.*)(?:\n\1)+$&quot;, r&quot;\1&quot;, s, flags=re.M)))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">&#x27;a\nb\na&#x27;</pre></div><p class="note">最後の a は離れているので残ります。</p></section><section class="ex"><h3>例2: 離れた重複も消す</h3><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">s = &quot;b\na\nb\nc\na&quot;</span><span class="l">print(&quot;\n&quot;.join(dict.fromkeys(s.split(&quot;\n&quot;))))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">b
+a
+c</pre></div></section><section class="ex"><h3>例3: 空白と大文字小文字を無視して</h3><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import re</span><span class="l">lines = [&quot;Apple&quot;, &quot;apple &quot;, &quot; APPLE&quot;, &quot;Banana&quot;]</span><span class="l">seen, out = set(), []</span><span class="l">for line in lines:</span><span class="l">    k = re.sub(r&quot;\s+&quot;, &quot;&quot;, line).lower()</span><span class="l">    if k not in seen:</span><span class="l">        seen.add(k)</span><span class="l">        out.append(line)</span><span class="l">print(out)</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">[&#x27;Apple&#x27;, &#x27;Banana&#x27;]</pre></div></section>
+<!--cta-mid--><aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%87%E3%83%BC%E3%82%BF%E5%89%8D%E5%87%A6%E7%90%86%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython のデータ前処理の本を探す</a></li></ul></aside><!--/cta-mid-->
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>行末の $ を忘れる</h3><div class="bad"><p class="tag ng">よくない例</p><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import re</span><span class="l">print(repr(re.sub(r&quot;^(.*)(?:\n\1)+&quot;, r&quot;\1&quot;, &quot;ab\nabc&quot;, flags=re.M)))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">&#x27;abc&#x27;</pre></div></div><p class="why"><strong>理由:</strong> 次の行 abc の先頭 ab が \1 に合い、ab\nab の部分が ab になってしまいます。</p><div class="good"><p class="tag ok">直した例</p><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import re</span><span class="l">print(repr(re.sub(r&quot;^(.*)(?:\n\1)+$&quot;, r&quot;\1&quot;, &quot;ab\nabc&quot;, flags=re.M)))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">&#x27;ab\nabc&#x27;</pre></div></div></section>
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。「エラー (TypeError)」はその種類の例外で止まることを表します。間違えた問題は <a href="/seiki-hyogen-jissen/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "dup-lines", "title": "重複行を消す", "drills": [{"id": "dup-lines-1", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["'x\\ny'", "'x\\nx\\ny'", "'xy'", "'x'"], "answer": "'x\\ny'", "explain": "続く x の2行が1行になります。", "code": "import re\nprint(repr(re.sub(r\"^(.*)(?:\\n\\1)+$\", r\"\\1\", \"x\\nx\\ny\", flags=re.M)))"}, {"id": "dup-lines-2", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["['b', 'a']", "['a', 'b']", "['b', 'a', 'b']", "{'b': None, 'a': None}"], "answer": "['b', 'a']", "explain": "最初に出た順番のまま、2回目以降を除きます。", "code": "print(list(dict.fromkeys([\"b\", \"a\", \"b\"])))"}, {"id": "dup-lines-3", "type": "blank", "q": "出力が下のとおりになるように、空欄 ___ に入るものを選んでください。", "choices": ["re.M", "re.S", "0", "re.I"], "answer": "re.M", "explain": "re.M が無いと $ が文字列の最後だけになり、1行目と2行目のまとまりに合いません。", "code": "import re\nprint(repr(re.sub(r\"^(.*)(?:\\n\\1)+$\", r\"\\1\", \"1\\n1\\n2\", flags=___)))", "expect": "'1\\n2'"}, {"id": "dup-lines-4", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["['ok']", "['ok', 'ng']", "[]", "['ok\\nok']"], "answer": "['ok']", "explain": "グループの中身 (重複した行の内容) が返ります。", "code": "import re\nprint(re.findall(r\"^(.+)\\n\\1$\", \"ok\\nok\\nng\", flags=re.M))"}, {"id": "dup-lines-5", "type": "which", "q": "出力が下のとおりになるコードはどれ？", "choices": ["print(list(dict.fromkeys([\"a\", \"b\", \"a\"])))", "print(sorted([\"a\", \"b\", \"a\"]))", "print(list(dict.fromkeys([\"a\", \"b\", \"a\"]).values()))", "print([\"a\", \"b\", \"a\"][::2])"], "answer": "print(list(dict.fromkeys([\"a\", \"b\", \"a\"])))", "explain": "dict.fromkeys のキーが、重複を除いた行になります。", "expect": "['a', 'b']"}, {"id": "dup-lines-6", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["'a, b, c'", "'a, a, b, b, c'", "'a, b, b, c'", "'abc'"], "answer": "'a, b, c'", "explain": "カンマ区切りの同じ語のくり返しが1つになります。", "code": "import re\nprint(repr(re.sub(r\"(\\b\\w+\\b)(?:, \\1\\b)+\", r\"\\1\", \"a, a, b, b, c\")))"}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%87%E3%83%BC%E3%82%BF%E5%89%8D%E5%87%A6%E7%90%86%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython のデータ前処理の本を探す</a></li></ul></aside>
+
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/seiki-hyogen/">正規表現ドリル</a> — 文字クラス・量指定子・アンカー・グループなどパターンの書き方の基本。このサイトの前に。</li><li><a href="/python-stdlib/">Python 標準ライブラリ実用ドリル</a> — collections・itertools・datetime・json・csv など、re と組み合わせて使う標準ライブラリ。</li><li><a href="/python-basic/">Python 入門ドリル</a> — print・リスト・辞書・関数の基本から。</li></ul>
+<nav class="pager"><a class="prev" href="/seiki-hyogen-jissen/lessons/blank-lines/">← 改行コードと空行</a><a class="next" href="/seiki-hyogen-jissen/lessons/punctuation/">句読点をそろえる →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/seiki-hyogen-jissen/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/seiki-hyogen-jissen/assets/app.js" defer></script>
+</body>
+</html>

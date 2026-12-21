@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>電話番号を文から抜き出して形をそろえる — 括弧・全角・空白のゆれと、日付を拾わない書き方 | 正規表現 実践ドリル (Python re)</title>
+<meta name="description" content="NFKC で半角にしてから \(?(0\d{1,4})\)?[ -]?(\d{1,4})[ -](\d{4}) で3つに分け、- でつなぐ。数字だけにするなら [()\s-] を消す。\d+-\d+-\d+ では日付も拾うので、先頭を 0 に限り \b で区切る。市外局番の長さは地域で違うので、桁で区切る規則は例。">
+<link rel="canonical" href="https://shoujikireview.com/seiki-hyogen-jissen/lessons/phone-normalize/">
+<meta property="og:title" content="電話番号を文から抜き出して形をそろえる — 括弧・全角・空白のゆれと、日付を拾わない書き方 | 正規表現 実践ドリル (Python re)">
+<meta property="og:description" content="NFKC で半角にしてから \(?(0\d{1,4})\)?[ -]?(\d{1,4})[ -](\d{4}) で3つに分け、- でつなぐ。数字だけにするなら [()\s-] を消す。\d+-\d+-\d+ では日付も拾うので、先頭を 0 に限り \b で区切る。市外局番の長さは地域で違うので、桁で区切る規則は例。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/seiki-hyogen-jissen/lessons/phone-normalize/">
+<link rel="stylesheet" href="/seiki-hyogen-jissen/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "電話番号を文から抜き出して形をそろえる — 括弧・全角・空白のゆれと、日付を拾わない書き方", "description": "NFKC で半角にしてから \\(?(0\\d{1,4})\\)?[ -]?(\\d{1,4})[ -](\\d{4}) で3つに分け、- でつなぐ。数字だけにするなら [()\\s-] を消す。\\d+-\\d+-\\d+ では日付も拾うので、先頭を 0 に限り \\b で区切る。市外局番の長さは地域で違うので、桁で区切る規則は例。", "url": "https://shoujikireview.com/seiki-hyogen-jissen/lessons/phone-normalize/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "中級", "teaches": "電話番号をそろえる", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "正規表現"}, "isPartOf": {"@type": "Course", "name": "正規表現 実践ドリル (Python re)", "url": "https://shoujikireview.com/seiki-hyogen-jissen/", "description": "郵便番号・日付・金額・ログ・CSV・HTML を Python の re で取り出して整える、出力を当てる採点つきドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "電話番号をそろえる ドリル", "inLanguage": "ja", "educationalLevel": "中級", "about": {"@type": "Thing", "name": "正規表現"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nimport re\nprint(re.sub(r\"[()\\s-]\", \"\", \"(000) 0000-0000\"))", "acceptedAnswer": {"@type": "Answer", "text": "00000000000"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nimport re\nprint(len(re.findall(r\"\\d\", \"000-0000-0000\")))", "acceptedAnswer": {"@type": "Answer", "text": "11"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が下のとおりになるように、空欄 ___ に入るものを選んでください。\nimport re\nprint(re.sub(r\"(\\d{3})(\\d{4})(\\d{4})\", ___, \"00000000000\"))\n目標の出力: (000) 0000-0000", "acceptedAnswer": {"@type": "Answer", "text": "r\"(\\1) \\2-\\3\""}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nimport re\nprint(bool(re.fullmatch(r\"0\\d{1,4}-\\d{1,4}-\\d{4}\", \"000-00000-0000\")))", "acceptedAnswer": {"@type": "Answer", "text": "False"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が下のとおりになるコードはどれ？\n目標の出力: ['000-0000-0000']", "acceptedAnswer": {"@type": "Answer", "text": "import re\nprint(re.findall(r\"0\\d{1,4}-\\d{1,4}-\\d{4}\", \"TEL:000-0000-0000 / 日付:2024-12-01\"))"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が下のとおりになるように、空欄 ___ に入るものを選んでください。\nimport unicodedata\ns = unicodedata.normalize(___, \"０００－００００－００００\")\nprint(s)\n目標の出力: 000-0000-0000", "acceptedAnswer": {"@type": "Answer", "text": "\"NFKC\""}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/seiki-hyogen-jissen/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/seiki-hyogen-jissen/lessons/"}, {"@type": "ListItem", "position": 3, "name": "電話番号をそろえる", "item": "https://shoujikireview.com/seiki-hyogen-jissen/lessons/phone-normalize/"}]}</script>
+<link rel="stylesheet" href="/skin/v1.css"></head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/seiki-hyogen-jissen/">正規表現 実践ドリル (Python re)</a>
+    <nav><a href="/seiki-hyogen-jissen/lessons/">単元一覧</a><a href="/seiki-hyogen-jissen/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/seiki-hyogen-jissen/">トップ</a> › <a href="/seiki-hyogen-jissen/lessons/">単元一覧</a> › 電話番号をそろえる</nav>
+<article class="lesson">
+<p class="unit">数字・日付・時刻 ・ 単元 16</p>
+<h1>電話番号を文から抜き出して形をそろえる — 括弧・全角・空白のゆれと、日付を拾わない書き方</h1>
+<p class="lead"><strong>結論: 電話番号は「NFKC で半角に → 括弧・空白・ハイフンのゆれを許すパターンで3つに分ける → </strong><code>-</code> でつなぐ」でそろえます。<strong> 数字だけで保存するなら </strong><code>re.sub(r&quot;\D&quot;, &quot;&quot;, s)</code> が簡単です。</p>
+<p class="problem">問い合わせ文の電話番号が (000)0000-0000・全角・空白区切りとばらばら、数字だけにそろえたい、日付の 2024-01-05 まで電話番号として拾ってしまう、という場面を確かめます (例はすべて 0 だけの架空の番号)。</p>
+
+<p><code>\d+-\d+-\d+</code> のような緩いパターンは、<code>2024-01-05</code> のような日付にも合います。日本の電話番号は 0 から始まるので、<code>\b0\d{1,4}-\d{1,4}-\d{4}\b</code> のように先頭を 0 に限ると誤りが減ります。</p><p>市外局番の桁数は地域で違うため、数字だけの番号に「どこでハイフンを入れるか」を正規表現だけで正しく決めることはできません。このページの「11桁なら 3-4-4」は形の例です。このページの番号はすべて 0 だけの架空の番号です。</p>
+<h2>ゆれの吸収</h2>
+<div class="tbl"><table><thead><tr><th>ゆれ</th><th>パターンの部品</th></tr></thead><tbody><tr><td>(000) の括弧</td><td><code>\(?</code> <code>\)?</code></td></tr><tr><td>ハイフン・空白・なし</td><td><code>[ -]?</code></td></tr><tr><td>全角</td><td>先に NFKC</td></tr><tr><td>日付を拾わない</td><td>先頭を <code>\b0</code> に</td></tr></tbody></table></div>
+<h2>例と実行結果</h2>
+<p class="ver">このページのコード (例・よくない例と直した例・ドリルと全部の選択肢) は、すべて Python 3.12.10 で1つずつ別のプロセスとして2回実行し、画面に出た内容がページの実行結果・ドリルの正解と一致することを確かめています。赤い行は、捕まえられなかった例外でプログラムが止まったことを表します。例外の説明文は Python の版で言い回しが変わることがあるので、種類 (TypeError など) だけを載せています。</p>
+<section class="ex"><h3>例1: 3種類の書き方を同じ形に</h3><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import re</span><span class="l">import unicodedata</span><span class="l">text = &quot;代表 (000)0000-0000、携帯 ０００－００００－００００、FAX 000 0000 0000&quot;</span><span class="l">t = unicodedata.normalize(&quot;NFKC&quot;, text)</span><span class="l">for m in re.finditer(r&quot;\(?(0\d{1,4})\)?[ -]?(\d{1,4})[ -](\d{4})&quot;, t):</span><span class="l">    print(&quot;-&quot;.join(m.groups()))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">000-0000-0000
+000-0000-0000
+000-0000-0000</pre></div></section><section class="ex"><h3>例2: 数字だけにする</h3><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import re</span><span class="l">for s in [&quot;000-0000-0000&quot;, &quot;(000) 0000-0000&quot;, &quot;00000000000&quot;]:</span><span class="l">    d = re.sub(r&quot;\D&quot;, &quot;&quot;, s)</span><span class="l">    print(d, len(d))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">00000000000 11
+00000000000 11
+00000000000 11</pre></div></section><section class="ex"><h3>例3: 桁数でハイフンを入れる (形の例)</h3><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import re</span><span class="l">def fmt(d):</span><span class="l">    if len(d) == 11:</span><span class="l">        return re.sub(r&quot;(\d{3})(\d{4})(\d{4})&quot;, r&quot;\1-\2-\3&quot;, d)</span><span class="l">    return re.sub(r&quot;(\d{2})(\d{4})(\d{4})&quot;, r&quot;\1-\2-\3&quot;, d)</span><span class="l">print(fmt(&quot;00000000000&quot;), fmt(&quot;0000000000&quot;))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">000-0000-0000 00-0000-0000</pre></div></section>
+<!--cta-mid--><aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%87%E3%83%BC%E3%82%BF%E5%89%8D%E5%87%A6%E7%90%86%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython のデータ前処理の本を探す</a></li></ul></aside><!--/cta-mid-->
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>緩いパターンで日付まで拾う</h3><div class="bad"><p class="tag ng">よくない例</p><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import re</span><span class="l">text = &quot;受付 2024-01-05、連絡先 000-0000-0000&quot;</span><span class="l">print(re.findall(r&quot;\d+-\d+-\d+&quot;, text))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">[&#x27;2024-01-05&#x27;, &#x27;000-0000-0000&#x27;]</pre></div></div><p class="why"><strong>理由:</strong> 数字とハイフンの並びなら何でも合うので、日付も電話番号として拾います。</p><div class="good"><p class="tag ok">直した例</p><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import re</span><span class="l">text = &quot;受付 2024-01-05、連絡先 000-0000-0000&quot;</span><span class="l">print(re.findall(r&quot;\b0\d{1,4}-\d{1,4}-\d{4}\b&quot;, text))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">[&#x27;000-0000-0000&#x27;]</pre></div></div></section>
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。「エラー (TypeError)」はその種類の例外で止まることを表します。間違えた問題は <a href="/seiki-hyogen-jissen/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "phone-normalize", "title": "電話番号をそろえる", "drills": [{"id": "phone-normalize-1", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["00000000000", "(000)00000000", "000 0000 0000", "0000000-0000"], "answer": "00000000000", "explain": "括弧・空白・ハイフンをすべて消します。", "code": "import re\nprint(re.sub(r\"[()\\s-]\", \"\", \"(000) 0000-0000\"))"}, {"id": "phone-normalize-2", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["11", "13", "3", "10"], "answer": "11", "explain": "数字は 3+4+4 で11個です。", "code": "import re\nprint(len(re.findall(r\"\\d\", \"000-0000-0000\")))"}, {"id": "phone-normalize-3", "type": "blank", "q": "出力が下のとおりになるように、空欄 ___ に入るものを選んでください。", "choices": ["r\"(\\1) \\2-\\3\"", "r\"(\\1)\\2-\\3\"", "r\"\\1-\\2-\\3\"", "r\"(\\1) \\2\\3\""], "answer": "r\"(\\1) \\2-\\3\"", "explain": "括弧のあとの空白と、後半のハイフンの位置に注意します。", "code": "import re\nprint(re.sub(r\"(\\d{3})(\\d{4})(\\d{4})\", ___, \"00000000000\"))", "expect": "(000) 0000-0000"}, {"id": "phone-normalize-4", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["False", "True", "None"], "answer": "False", "explain": "真ん中が5桁あり、`\\d{1,4}` (4桁まで) に収まりません。", "code": "import re\nprint(bool(re.fullmatch(r\"0\\d{1,4}-\\d{1,4}-\\d{4}\", \"000-00000-0000\")))"}, {"id": "phone-normalize-5", "type": "which", "q": "出力が下のとおりになるコードはどれ？", "choices": ["import re\nprint(re.findall(r\"0\\d{1,4}-\\d{1,4}-\\d{4}\", \"TEL:000-0000-0000 / 日付:2024-12-01\"))", "import re\nprint(re.findall(r\"\\d+-\\d+-\\d+\", \"TEL:000-0000-0000 / 日付:2024-12-01\"))", "import re\nprint(re.findall(r\"\\d{4}-\\d{2}-\\d{2}\", \"TEL:000-0000-0000 / 日付:2024-12-01\"))", "import re\nprint(re.findall(r\"0\\d+\", \"TEL:000-0000-0000 / 日付:2024-12-01\"))"], "answer": "import re\nprint(re.findall(r\"0\\d{1,4}-\\d{1,4}-\\d{4}\", \"TEL:000-0000-0000 / 日付:2024-12-01\"))", "explain": "最後を4桁にしたので、日付の末尾 01 (2桁) では合いません。", "expect": "['000-0000-0000']"}, {"id": "phone-normalize-6", "type": "blank", "q": "出力が下のとおりになるように、空欄 ___ に入るものを選んでください。", "choices": ["\"NFKC\"", "\"NFC\"", "\"NFD\""], "answer": "\"NFKC\"", "explain": "全角を半角にするのは互換分解を含む NFKC です。NFC・NFD は全角のままです。", "code": "import unicodedata\ns = unicodedata.normalize(___, \"０００－００００－００００\")\nprint(s)", "expect": "000-0000-0000"}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%87%E3%83%BC%E3%82%BF%E5%89%8D%E5%87%A6%E7%90%86%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython のデータ前処理の本を探す</a></li></ul></aside>
+
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/seiki-hyogen/">正規表現ドリル</a> — 文字クラス・量指定子・アンカー・グループなどパターンの書き方の基本。このサイトの前に。</li><li><a href="/python-stdlib/">Python 標準ライブラリ実用ドリル</a> — collections・itertools・datetime・json・csv など、re と組み合わせて使う標準ライブラリ。</li><li><a href="/python-basic/">Python 入門ドリル</a> — print・リスト・辞書・関数の基本から。</li></ul>
+<nav class="pager"><a class="prev" href="/seiki-hyogen-jissen/lessons/postal-normalize/">← 郵便番号をそろえる</a><a class="next" href="/seiki-hyogen-jissen/lessons/date-normalize/">日付を YYYY-MM-DD に →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/seiki-hyogen-jissen/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/seiki-hyogen-jissen/assets/app.js" defer></script>
+</body>
+</html>

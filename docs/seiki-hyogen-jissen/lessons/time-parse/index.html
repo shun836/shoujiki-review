@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>時刻を取り出して範囲を確かめる — 9:05・09:05:30・9時5分、24:00 や 12:60 を弾く | 正規表現 実践ドリル (Python re)</title>
+<meta name="description" content="時は ([01]?\d|2[0-3])、分と秒は [0-5]\d で書くと 0〜23 時・0〜59 分に限れる。秒は (?::([0-5]\d))? で省略可に。\d\d:\d\d だけだと 25:99 も通る。9時5分 → 09:05 は関数でゼロ埋めし、所要時間は分に直して引き算。">
+<link rel="canonical" href="https://shoujikireview.com/seiki-hyogen-jissen/lessons/time-parse/">
+<meta property="og:title" content="時刻を取り出して範囲を確かめる — 9:05・09:05:30・9時5分、24:00 や 12:60 を弾く | 正規表現 実践ドリル (Python re)">
+<meta property="og:description" content="時は ([01]?\d|2[0-3])、分と秒は [0-5]\d で書くと 0〜23 時・0〜59 分に限れる。秒は (?::([0-5]\d))? で省略可に。\d\d:\d\d だけだと 25:99 も通る。9時5分 → 09:05 は関数でゼロ埋めし、所要時間は分に直して引き算。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/seiki-hyogen-jissen/lessons/time-parse/">
+<link rel="stylesheet" href="/seiki-hyogen-jissen/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "時刻を取り出して範囲を確かめる — 9:05・09:05:30・9時5分、24:00 や 12:60 を弾く", "description": "時は ([01]?\\d|2[0-3])、分と秒は [0-5]\\d で書くと 0〜23 時・0〜59 分に限れる。秒は (?::([0-5]\\d))? で省略可に。\\d\\d:\\d\\d だけだと 25:99 も通る。9時5分 → 09:05 は関数でゼロ埋めし、所要時間は分に直して引き算。", "url": "https://shoujikireview.com/seiki-hyogen-jissen/lessons/time-parse/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "中級", "teaches": "時刻 HH:MM", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "正規表現"}, "isPartOf": {"@type": "Course", "name": "正規表現 実践ドリル (Python re)", "url": "https://shoujikireview.com/seiki-hyogen-jissen/", "description": "郵便番号・日付・金額・ログ・CSV・HTML を Python の re で取り出して整える、出力を当てる採点つきドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "時刻 HH:MM ドリル", "inLanguage": "ja", "educationalLevel": "中級", "about": {"@type": "Thing", "name": "正規表現"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nimport re\nprint(bool(re.fullmatch(r\"([01]?\\d|2[0-3]):[0-5]\\d\", \"7:30\")))", "acceptedAnswer": {"@type": "Answer", "text": "True"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nimport re\nprint(re.findall(r\"\\b\\d{1,2}:\\d{2}\\b\", \"朝 6:30、昼 12:00、比 3:2\"))", "acceptedAnswer": {"@type": "Answer", "text": "['6:30', '12:00']"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が下のとおりになるように、空欄 ___ に入るものを選んでください。\nimport re\npat = r\"(___):[0-5]\\d\"\nprint([bool(re.fullmatch(pat, t)) for t in [\"23:59\", \"24:00\", \"08:15\"]])\n目標の出力: [True, False, True]", "acceptedAnswer": {"@type": "Answer", "text": "[01]\\d|2[0-3]"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nimport re\nm = re.fullmatch(r\"(\\d+):(\\d+)(?::(\\d+))?\", \"8:05\")\nprint(m.groups())", "acceptedAnswer": {"@type": "Answer", "text": "('8', '05', None)"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が下のとおりになるコードはどれ？\n目標の出力: 08:05", "acceptedAnswer": {"@type": "Answer", "text": "import re\nprint(re.sub(r\"(\\d+)時(\\d+)分\", lambda m: f\"{int(m[1]):02}:{int(m[2]):02}\", \"8時5分\"))"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nimport re\nt = re.findall(r\"\\d+\", \"1:30:15\")\nprint(int(t[0]) * 3600 + int(t[1]) * 60 + int(t[2]))", "acceptedAnswer": {"@type": "Answer", "text": "5415"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/seiki-hyogen-jissen/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/seiki-hyogen-jissen/lessons/"}, {"@type": "ListItem", "position": 3, "name": "時刻 HH:MM", "item": "https://shoujikireview.com/seiki-hyogen-jissen/lessons/time-parse/"}]}</script>
+<link rel="stylesheet" href="/skin/v1.css"></head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/seiki-hyogen-jissen/">正規表現 実践ドリル (Python re)</a>
+    <nav><a href="/seiki-hyogen-jissen/lessons/">単元一覧</a><a href="/seiki-hyogen-jissen/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/seiki-hyogen-jissen/">トップ</a> › <a href="/seiki-hyogen-jissen/lessons/">単元一覧</a> › 時刻 HH:MM</nav>
+<article class="lesson">
+<p class="unit">数字・日付・時刻 ・ 単元 18</p>
+<h1>時刻を取り出して範囲を確かめる — 9:05・09:05:30・9時5分、24:00 や 12:60 を弾く</h1>
+<p class="lead"><strong>結論: 時刻の範囲まで確かめるなら、時を </strong><code>([01]?\d|2[0-3])</code>、分・秒を <code>[0-5]\d</code> と書きます。<strong> </strong><code>\d\d:\d\d</code> だけだと 25:99 も通ります。</p>
+<p class="problem">9:05 と 09:05:30 のように秒があったりなかったりする時刻をまとめて扱いたい、25:99 のような値を弾きたい、9時5分 を 09:05 にしたい、という場面を確かめます。</p>
+
+<p>秒を省略できるようにするには <code>(?::([0-5]\d))?</code> です。合わなかったときグループは None になります (<a href="/seiki-hyogen-jissen/lessons/named-groupdict/">groupdict と None</a>)。</p><p>所要時間は、両方の時刻を「0時からの分」に直して引き算します。日付をまたぐ計算やタイムゾーンは、正規表現ではなく datetime の領分です。</p>
+<h2>時刻の部品</h2>
+<div class="tbl"><table><thead><tr><th>部品</th><th>受け付ける値</th></tr></thead><tbody><tr><td><code>([01]?\d|2[0-3])</code></td><td>0〜23 (1桁も可)</td></tr><tr><td><code>([01]\d|2[0-3])</code></td><td>00〜23 (2桁だけ)</td></tr><tr><td><code>[0-5]\d</code></td><td>00〜59</td></tr><tr><td><code>(?::([0-5]\d))?</code></td><td>秒 (省略可)</td></tr></tbody></table></div>
+<h2>例と実行結果</h2>
+<p class="ver">このページのコード (例・よくない例と直した例・ドリルと全部の選択肢) は、すべて Python 3.12.10 で1つずつ別のプロセスとして2回実行し、画面に出た内容がページの実行結果・ドリルの正解と一致することを確かめています。赤い行は、捕まえられなかった例外でプログラムが止まったことを表します。例外の説明文は Python の版で言い回しが変わることがあるので、種類 (TypeError など) だけを載せています。</p>
+<section class="ex"><h3>例1: 形と範囲をまとめて確かめる</h3><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import re</span><span class="l">pat = r&quot;([01]?\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?&quot;</span><span class="l">for s in [&quot;9:05&quot;, &quot;09:05:30&quot;, &quot;24:00&quot;, &quot;12:60&quot;]:</span><span class="l">    m = re.fullmatch(pat, s)</span><span class="l">    print(s, m.groups() if m else &quot;不正&quot;)</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">9:05 (&#x27;9&#x27;, &#x27;05&#x27;, None)
+09:05:30 (&#x27;09&#x27;, &#x27;05&#x27;, &#x27;30&#x27;)
+24:00 不正
+12:60 不正</pre></div></section><section class="ex"><h3>例2: 9時5分 を 09:05 に</h3><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import re</span><span class="l">print(re.sub(r&quot;(\d{1,2})時(\d{1,2})分&quot;, lambda m: f&quot;{int(m[1]):02}:{int(m[2]):02}&quot;, &quot;開始 9時5分、終了 17時30分&quot;))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">開始 09:05、終了 17:30</pre></div></section><section class="ex"><h3>例3: 所要時間を分で</h3><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import re</span><span class="l">a, b = re.findall(r&quot;(\d+):(\d+)&quot;, &quot;10:45-12:10&quot;)</span><span class="l">mins = lambda t: int(t[0]) * 60 + int(t[1])</span><span class="l">print(mins(b) - mins(a), &quot;分&quot;)</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">85 分</pre></div></section>
+<!--cta-mid--><aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=%E6%AD%A3%E8%A6%8F%E8%A1%A8%E7%8F%BE%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正規表現の本を探す</a></li></ul></aside><!--/cta-mid-->
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>桁数だけを見る</h3><div class="bad"><p class="tag ng">よくない例</p><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import re</span><span class="l">print(bool(re.fullmatch(r&quot;\d\d:\d\d&quot;, &quot;25:99&quot;)))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">True</pre></div></div><p class="why"><strong>理由:</strong> <code>\d\d</code> は 00〜99 のすべてに合います。</p><div class="good"><p class="tag ok">直した例</p><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import re</span><span class="l">print(bool(re.fullmatch(r&quot;([01]\d|2[0-3]):[0-5]\d&quot;, &quot;25:99&quot;)))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">False</pre></div></div></section>
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。「エラー (TypeError)」はその種類の例外で止まることを表します。間違えた問題は <a href="/seiki-hyogen-jissen/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "time-parse", "title": "時刻 HH:MM", "drills": [{"id": "time-parse-1", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["True", "False", "None"], "answer": "True", "explain": "`[01]?` が省略され、`\\d` が 7 に合います。", "code": "import re\nprint(bool(re.fullmatch(r\"([01]?\\d|2[0-3]):[0-5]\\d\", \"7:30\")))"}, {"id": "time-parse-2", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["['6:30', '12:00']", "['6:30', '12:00', '3:2']", "['12:00']", "[]"], "answer": "['6:30', '12:00']", "explain": "3:2 は分が1桁なので合いません。", "code": "import re\nprint(re.findall(r\"\\b\\d{1,2}:\\d{2}\\b\", \"朝 6:30、昼 12:00、比 3:2\"))"}, {"id": "time-parse-3", "type": "blank", "q": "出力が下のとおりになるように、空欄 ___ に入るものを選んでください。", "choices": ["[01]\\d|2[0-3]", "[0-2]\\d", "\\d\\d", "2[0-3]"], "answer": "[01]\\d|2[0-3]", "explain": "`[0-2]\\d` と `\\d\\d` は 24 も通し、`2[0-3]` だけでは 08 が通りません。", "code": "import re\npat = r\"(___):[0-5]\\d\"\nprint([bool(re.fullmatch(pat, t)) for t in [\"23:59\", \"24:00\", \"08:15\"]])", "expect": "[True, False, True]"}, {"id": "time-parse-4", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["('8', '05', None)", "('8', '05')", "('8', '05', '')", "('8', '5', None)"], "answer": "('8', '05', None)", "explain": "秒のグループは合っていないので None です。", "code": "import re\nm = re.fullmatch(r\"(\\d+):(\\d+)(?::(\\d+))?\", \"8:05\")\nprint(m.groups())"}, {"id": "time-parse-5", "type": "which", "q": "出力が下のとおりになるコードはどれ？", "choices": ["import re\nprint(re.sub(r\"(\\d+)時(\\d+)分\", lambda m: f\"{int(m[1]):02}:{int(m[2]):02}\", \"8時5分\"))", "import re\nprint(re.sub(r\"(\\d+)時(\\d+)分\", r\"\\1:\\2\", \"8時5分\"))", "import re\nprint(re.sub(r\"(\\d+)時(\\d+)分\", lambda m: m[1].zfill(2) + m[2], \"8時5分\"))", "import re\nprint(re.sub(r\"時|分\", \":\", \"8時5分\"))"], "answer": "import re\nprint(re.sub(r\"(\\d+)時(\\d+)分\", lambda m: f\"{int(m[1]):02}:{int(m[2]):02}\", \"8時5分\"))", "explain": "時と分の両方を2桁にし、: でつなぐのは1つ目だけです。", "expect": "08:05"}, {"id": "time-parse-6", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["5415", "13015", "4515", "5400"], "answer": "5415", "explain": "3600 + 1800 + 15 = 5415 秒です。", "code": "import re\nt = re.findall(r\"\\d+\", \"1:30:15\")\nprint(int(t[0]) * 3600 + int(t[1]) * 60 + int(t[2]))"}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=%E6%AD%A3%E8%A6%8F%E8%A1%A8%E7%8F%BE%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正規表現の本を探す</a></li></ul></aside>
+
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/seiki-hyogen/">正規表現ドリル</a> — 文字クラス・量指定子・アンカー・グループなどパターンの書き方の基本。このサイトの前に。</li><li><a href="/python-stdlib/">Python 標準ライブラリ実用ドリル</a> — collections・itertools・datetime・json・csv など、re と組み合わせて使う標準ライブラリ。</li><li><a href="/python-basic/">Python 入門ドリル</a> — print・リスト・辞書・関数の基本から。</li></ul>
+<nav class="pager"><a class="prev" href="/seiki-hyogen-jissen/lessons/date-normalize/">← 日付を YYYY-MM-DD に</a><a class="next" href="/seiki-hyogen-jissen/lessons/money-comma/">金額の桁区切りを外す →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/seiki-hyogen-jissen/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/seiki-hyogen-jissen/assets/app.js" defer></script>
+</body>
+</html>

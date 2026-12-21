@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>「1-3,5,8-9」のような番号の範囲を数のリストに展開する — 省略できるグループと finditer | 正規表現 実践ドリル (Python re)</title>
+<meta name="description" content="(\d+)(?:-(\d+))? で「1つの数」と「範囲」を同じパターンで取り、終わりが無ければ始まりと同じにして range で展開する。finditer では省略されたグループが None、findall では &#x27;&#x27; になる違い。形のチェックは fullmatch で。">
+<link rel="canonical" href="https://shoujikireview.com/seiki-hyogen-jissen/lessons/range-expand/">
+<meta property="og:title" content="「1-3,5,8-9」のような番号の範囲を数のリストに展開する — 省略できるグループと finditer | 正規表現 実践ドリル (Python re)">
+<meta property="og:description" content="(\d+)(?:-(\d+))? で「1つの数」と「範囲」を同じパターンで取り、終わりが無ければ始まりと同じにして range で展開する。finditer では省略されたグループが None、findall では &#x27;&#x27; になる違い。形のチェックは fullmatch で。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/seiki-hyogen-jissen/lessons/range-expand/">
+<link rel="stylesheet" href="/seiki-hyogen-jissen/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "「1-3,5,8-9」のような番号の範囲を数のリストに展開する — 省略できるグループと finditer", "description": "(\\d+)(?:-(\\d+))? で「1つの数」と「範囲」を同じパターンで取り、終わりが無ければ始まりと同じにして range で展開する。finditer では省略されたグループが None、findall では '' になる違い。形のチェックは fullmatch で。", "url": "https://shoujikireview.com/seiki-hyogen-jissen/lessons/range-expand/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "中級", "teaches": "番号の範囲を展開", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "正規表現"}, "isPartOf": {"@type": "Course", "name": "正規表現 実践ドリル (Python re)", "url": "https://shoujikireview.com/seiki-hyogen-jissen/", "description": "郵便番号・日付・金額・ログ・CSV・HTML を Python の re で取り出して整える、出力を当てる採点つきドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "番号の範囲を展開 ドリル", "inLanguage": "ja", "educationalLevel": "中級", "about": {"@type": "Thing", "name": "正規表現"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nimport re\nprint(re.findall(r\"(\\d+)(?:-(\\d+))?\", \"3,5-7\"))", "acceptedAnswer": {"@type": "Answer", "text": "[('3', ''), ('5', '7')]"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nimport re\nm = re.fullmatch(r\"(\\d+)(?:-(\\d+))?\", \"9\")\nprint(m.groups())", "acceptedAnswer": {"@type": "Answer", "text": "('9', None)"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が下のとおりになるように、空欄 ___ に入るものを選んでください。\nimport re\nout = []\nfor a, b in re.findall(r\"(\\d+)(?:-(\\d+))?\", \"1-2,4\"):\n    out += range(int(a), int(___) + 1)\nprint(out)\n目標の出力: [1, 2, 4]", "acceptedAnswer": {"@type": "Answer", "text": "b or a"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nimport re\nprint(bool(re.fullmatch(r\"\\d+(-\\d+)?(,\\d+(-\\d+)?)*\", \"1-2-3\")))", "acceptedAnswer": {"@type": "Answer", "text": "False"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が下のとおりになるコードはどれ？\n目標の出力: [5, 6, 7]", "acceptedAnswer": {"@type": "Answer", "text": "import re\na, b = map(int, re.findall(r\"\\d+\", \"5-7\"))\nprint(list(range(a, b + 1)))"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nimport re\nprint(re.split(r\"\\s*[,、]\\s*\", \"1, 2、3 ,4\"))", "acceptedAnswer": {"@type": "Answer", "text": "['1', '2', '3', '4']"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/seiki-hyogen-jissen/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/seiki-hyogen-jissen/lessons/"}, {"@type": "ListItem", "position": 3, "name": "番号の範囲を展開", "item": "https://shoujikireview.com/seiki-hyogen-jissen/lessons/range-expand/"}]}</script>
+<link rel="stylesheet" href="/skin/v1.css"></head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/seiki-hyogen-jissen/">正規表現 実践ドリル (Python re)</a>
+    <nav><a href="/seiki-hyogen-jissen/lessons/">単元一覧</a><a href="/seiki-hyogen-jissen/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/seiki-hyogen-jissen/">トップ</a> › <a href="/seiki-hyogen-jissen/lessons/">単元一覧</a> › 番号の範囲を展開</nav>
+<article class="lesson">
+<p class="unit">数字・日付・時刻 ・ 単元 22</p>
+<h1>「1-3,5,8-9」のような番号の範囲を数のリストに展開する — 省略できるグループと finditer</h1>
+<p class="lead"><strong>結論: 範囲の指定は </strong><code>(\d+)(?:-(\d+))?</code> で1つずつ取り出し、終わりが無ければ <code>m[2] or m[1]</code> で始まりと同じにして <code>range(a, b + 1)</code> で展開します。<strong></strong></p>
+<p class="problem">印刷するページ「1-3,5」や対象の番号「8-9」をリストにしたい、全角のカンマや 〜 がまざっている、入力の形が正しいか確かめたい、という場面を確かめます。</p>
+
+<p>finditer の Match では、合わなかったグループは <code>None</code> です。findall のタプルでは <code>&#x27;&#x27;</code> (空文字列) になります。どちらも <code>or</code> で補えますが、そのまま <code>int()</code> に渡すとエラーです。</p><p>入力全体の形は <code>\d+(-\d+)?(,\d+(-\d+)?)*</code> を fullmatch で確かめます。全角の <code>、</code> や <code>〜</code> がまざるなら、先に置き換えておきます (<a href="/seiki-hyogen-jissen/lessons/hyphen-variants/">ハイフンに似た文字</a>)。</p>
+<h2>1つの指定の取り出し</h2>
+<div class="tbl"><table><thead><tr><th>指定</th><th>m[1]</th><th>m[2] (finditer)</th><th>展開</th></tr></thead><tbody><tr><td><code>5</code></td><td><code>&#x27;5&#x27;</code></td><td><code>None</code></td><td><code>[5]</code></td></tr><tr><td><code>1-3</code></td><td><code>&#x27;1&#x27;</code></td><td><code>&#x27;3&#x27;</code></td><td><code>[1, 2, 3]</code></td></tr><tr><td><code>8-9</code></td><td><code>&#x27;8&#x27;</code></td><td><code>&#x27;9&#x27;</code></td><td><code>[8, 9]</code></td></tr></tbody></table></div>
+<h2>例と実行結果</h2>
+<p class="ver">このページのコード (例・よくない例と直した例・ドリルと全部の選択肢) は、すべて Python 3.12.10 で1つずつ別のプロセスとして2回実行し、画面に出た内容がページの実行結果・ドリルの正解と一致することを確かめています。赤い行は、捕まえられなかった例外でプログラムが止まったことを表します。例外の説明文は Python の版で言い回しが変わることがあるので、種類 (TypeError など) だけを載せています。</p>
+<section class="ex"><h3>例1: 展開する</h3><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import re</span><span class="l">s = &quot;1-3,5,8-9&quot;</span><span class="l">nums = []</span><span class="l">for m in re.finditer(r&quot;(\d+)(?:-(\d+))?&quot;, s):</span><span class="l">    a, b = int(m[1]), int(m[2] or m[1])</span><span class="l">    nums += range(a, b + 1)</span><span class="l">print(nums)</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">[1, 2, 3, 5, 8, 9]</pre></div></section><section class="ex"><h3>例2: 形のチェック</h3><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import re</span><span class="l">pat = r&quot;\d+(-\d+)?(,\d+(-\d+)?)*&quot;</span><span class="l">for s in [&quot;1-3,5&quot;, &quot;1--3&quot;, &quot;2,&quot;, &quot;7&quot;]:</span><span class="l">    print(s, bool(re.fullmatch(pat, s)))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">1-3,5 True
+1--3 False
+2, False
+7 True</pre></div></section><section class="ex"><h3>例3: 全角の区切りを先にそろえる</h3><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import re</span><span class="l">s = &quot;1〜3、 6 ～ 7&quot;</span><span class="l">print(re.sub(r&quot;\s*[〜～]\s*&quot;, &quot;-&quot;, re.sub(r&quot;\s*、\s*&quot;, &quot;,&quot;, s)))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">1-3,6-7</pre></div><p class="note">〜 (波ダッシュ) と ～ (全角チルダ) は別の文字なので、両方を書いておきます。</p></section>
+<!--cta-mid--><aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88%E5%87%A6%E7%90%86%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython のテキスト処理の本を探す</a></li></ul></aside><!--/cta-mid-->
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>省略されたグループをそのまま int にする</h3><div class="bad"><p class="tag ng">よくない例</p><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import re</span><span class="l">for m in re.finditer(r&quot;(\d+)(?:-(\d+))?&quot;, &quot;2,4-6&quot;):</span><span class="l">    print(list(range(int(m[1]), int(m[2]) + 1)))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out"><span class="err">エラー (TypeError) — ここで止まる</span></pre></div></div><p class="why"><strong>理由:</strong> 最初の <code>2</code> には終わりが無いので <code>m[2]</code> は None です。</p><div class="good"><p class="tag ok">直した例</p><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import re</span><span class="l">for m in re.finditer(r&quot;(\d+)(?:-(\d+))?&quot;, &quot;2,4-6&quot;):</span><span class="l">    print(list(range(int(m[1]), int(m[2] or m[1]) + 1)))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">[2]
+[4, 5, 6]</pre></div></div></section>
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。「エラー (TypeError)」はその種類の例外で止まることを表します。間違えた問題は <a href="/seiki-hyogen-jissen/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "range-expand", "title": "番号の範囲を展開", "drills": [{"id": "range-expand-1", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["[('3', ''), ('5', '7')]", "[('3', None), ('5', '7')]", "['3', '5-7']", "[('3',), ('5', '7')]"], "answer": "[('3', ''), ('5', '7')]", "explain": "findall では合わなかったグループが空文字列 '' になります。", "code": "import re\nprint(re.findall(r\"(\\d+)(?:-(\\d+))?\", \"3,5-7\"))"}, {"id": "range-expand-2", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["('9', None)", "('9', '')", "('9',)", "('9', '9')"], "answer": "('9', None)", "explain": "Match の groups では、合わなかったグループは None です。", "code": "import re\nm = re.fullmatch(r\"(\\d+)(?:-(\\d+))?\", \"9\")\nprint(m.groups())"}, {"id": "range-expand-3", "type": "blank", "q": "出力が下のとおりになるように、空欄 ___ に入るものを選んでください。", "choices": ["b or a", "b", "a", "a or b"], "answer": "b or a", "explain": "b が '' のときだけ a を使います。int('') はエラーです。", "code": "import re\nout = []\nfor a, b in re.findall(r\"(\\d+)(?:-(\\d+))?\", \"1-2,4\"):\n    out += range(int(a), int(___) + 1)\nprint(out)", "expect": "[1, 2, 4]"}, {"id": "range-expand-4", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["False", "True", "None"], "answer": "False", "explain": "範囲は1組の - だけです。-3 の部分がどこにも合いません。", "code": "import re\nprint(bool(re.fullmatch(r\"\\d+(-\\d+)?(,\\d+(-\\d+)?)*\", \"1-2-3\")))"}, {"id": "range-expand-5", "type": "which", "q": "出力が下のとおりになるコードはどれ？", "choices": ["import re\na, b = map(int, re.findall(r\"\\d+\", \"5-7\"))\nprint(list(range(a, b + 1)))", "import re\na, b = map(int, re.findall(r\"\\d+\", \"5-7\"))\nprint(list(range(a, b)))", "import re\nprint(re.findall(r\"\\d\", \"5-7\"))", "import re\na, b = re.findall(r\"\\d+\", \"5-7\")\nprint(list(range(a, b + 1)))"], "answer": "import re\na, b = map(int, re.findall(r\"\\d+\", \"5-7\"))\nprint(list(range(a, b + 1)))", "explain": "range の終わりは含まれないので +1 します。文字列のままでは計算できません。", "expect": "[5, 6, 7]"}, {"id": "range-expand-6", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["['1', '2', '3', '4']", "['1', ' 2', '3 ', '4']", "['1, 2', '3 ,4']", "['1', '2、3', '4']"], "answer": "['1', '2', '3', '4']", "explain": "区切りの前後の空白も一緒に区切りとして消えます。", "code": "import re\nprint(re.split(r\"\\s*[,、]\\s*\", \"1, 2、3 ,4\"))"}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88%E5%87%A6%E7%90%86%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython のテキスト処理の本を探す</a></li></ul></aside>
+
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/seiki-hyogen/">正規表現ドリル</a> — 文字クラス・量指定子・アンカー・グループなどパターンの書き方の基本。このサイトの前に。</li><li><a href="/python-stdlib/">Python 標準ライブラリ実用ドリル</a> — collections・itertools・datetime・json・csv など、re と組み合わせて使う標準ライブラリ。</li><li><a href="/python-basic/">Python 入門ドリル</a> — print・リスト・辞書・関数の基本から。</li></ul>
+<nav class="pager"><a class="prev" href="/seiki-hyogen-jissen/lessons/version-sort/">← バージョン番号と自然順</a><a class="next" href="/seiki-hyogen-jissen/lessons/zenkaku-hankaku/">全角半角をそろえる →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/seiki-hyogen-jissen/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/seiki-hyogen-jissen/assets/app.js" defer></script>
+</body>
+</html>

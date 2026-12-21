@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>引用符・かっこの中身を取り出す — .*? と [^&quot;]* の使い分け、改行と入れ子の限界 | 正規表現 実践ドリル (Python re)</title>
+<meta name="description" content="&quot;(.*)&quot; は最後の引用符まで取りすぎる。&quot;(.*?)&quot; か &quot;([^&quot;]*)&quot; で最初の閉じ引用符で止める。[^&quot;]* は改行もまたぐが .*? はまたがない、という違いがある。f(a(b)c) のような入れ子は正規表現では対応づけられず、いちばん内側だけなら [^()]* で取れる。">
+<link rel="canonical" href="https://shoujikireview.com/seiki-hyogen-jissen/lessons/lazy-quotes/">
+<meta property="og:title" content="引用符・かっこの中身を取り出す — .*? と [^&quot;]* の使い分け、改行と入れ子の限界 | 正規表現 実践ドリル (Python re)">
+<meta property="og:description" content="&quot;(.*)&quot; は最後の引用符まで取りすぎる。&quot;(.*?)&quot; か &quot;([^&quot;]*)&quot; で最初の閉じ引用符で止める。[^&quot;]* は改行もまたぐが .*? はまたがない、という違いがある。f(a(b)c) のような入れ子は正規表現では対応づけられず、いちばん内側だけなら [^()]* で取れる。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/seiki-hyogen-jissen/lessons/lazy-quotes/">
+<link rel="stylesheet" href="/seiki-hyogen-jissen/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "引用符・かっこの中身を取り出す — .*? と [^\"]* の使い分け、改行と入れ子の限界", "description": "\"(.*)\" は最後の引用符まで取りすぎる。\"(.*?)\" か \"([^\"]*)\" で最初の閉じ引用符で止める。[^\"]* は改行もまたぐが .*? はまたがない、という違いがある。f(a(b)c) のような入れ子は正規表現では対応づけられず、いちばん内側だけなら [^()]* で取れる。", "url": "https://shoujikireview.com/seiki-hyogen-jissen/lessons/lazy-quotes/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "中級", "teaches": ".*? と [^\"]*", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "正規表現"}, "isPartOf": {"@type": "Course", "name": "正規表現 実践ドリル (Python re)", "url": "https://shoujikireview.com/seiki-hyogen-jissen/", "description": "郵便番号・日付・金額・ログ・CSV・HTML を Python の re で取り出して整える、出力を当てる採点つきドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": ".*? と [^\"]* ドリル", "inLanguage": "ja", "educationalLevel": "中級", "about": {"@type": "Thing", "name": "正規表現"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nimport re\nprint(re.findall(r\"<(.+?)>\", \"<a><bb>\"))", "acceptedAnswer": {"@type": "Answer", "text": "['a', 'bb']"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nimport re\nprint(re.findall(r\"<(.+)>\", \"<a><bb>\"))", "acceptedAnswer": {"@type": "Answer", "text": "['a><bb']"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が下のとおりになるように、空欄 ___ に入るものを選んでください。\nimport re\nprint(re.findall(r\"'(___)'\", \"'x' and 'yz'\"))\n目標の出力: ['x', 'yz']", "acceptedAnswer": {"@type": "Answer", "text": "[^']*"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nimport re\nprint(re.search(r\"\\[(.*?)\\]\", \"[1][2]\").group(1))", "acceptedAnswer": {"@type": "Answer", "text": "1"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が下のとおりになるコードはどれ？\n目標の出力: ['a', '']", "acceptedAnswer": {"@type": "Answer", "text": "import re\nprint(re.findall(r\"<(.*?)>\", \"<a><>\"))"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nimport re\nprint(re.findall(r'\"[^\"]*\"', 'say \"hi\" and \"\"'))", "acceptedAnswer": {"@type": "Answer", "text": "['\"hi\"', '\"\"']"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/seiki-hyogen-jissen/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/seiki-hyogen-jissen/lessons/"}, {"@type": "ListItem", "position": 3, "name": ".*? と [^\"]*", "item": "https://shoujikireview.com/seiki-hyogen-jissen/lessons/lazy-quotes/"}]}</script>
+<link rel="stylesheet" href="/skin/v1.css"></head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/seiki-hyogen-jissen/">正規表現 実践ドリル (Python re)</a>
+    <nav><a href="/seiki-hyogen-jissen/lessons/">単元一覧</a><a href="/seiki-hyogen-jissen/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/seiki-hyogen-jissen/">トップ</a> › <a href="/seiki-hyogen-jissen/lessons/">単元一覧</a> › .*? と [^&quot;]*</nav>
+<article class="lesson">
+<p class="unit">取り出しのテクニック ・ 単元 12</p>
+<h1>引用符・かっこの中身を取り出す — .*? と [^&quot;]* の使い分け、改行と入れ子の限界</h1>
+<p class="lead"><strong>結論: 区切り文字の中身は </strong><code>&quot;([^&quot;]*)&quot;</code> (閉じ文字以外のくり返し) で取るのがいちばん確実です。<strong> </strong><code>&quot;(.*?)&quot;</code> (最短一致) でも多くの場合は同じ結果になります。</p>
+<p class="problem">name=&quot;taro&quot; city=&quot;kyoto&quot; から値だけ取りたいのに全部つながった、「」の中のせりふを抜き出したい、かっこが入れ子になっている、という場面を確かめます。</p>
+
+<p>違いは改行です。<code>.</code> は改行に合わないので、<code>.*?</code> は改行をまたいだ中身を取れません。<code>[^&quot;]*</code> は改行も「&quot; 以外の文字」なので、そのまままたぎます。</p><p>かっこの入れ子 (<code>f(a(b)c)</code>) の対応は正規表現では数えられません。<code>[^()]*</code> で「いちばん内側」だけを取るか、入れ子があるデータは別の方法 (1文字ずつ数える処理など) を使います。貪欲と最短一致の基本は <a href="/seiki-hyogen/">正規表現ドリル</a> にあります。</p>
+<h2>中身の取り方</h2>
+<div class="tbl"><table><thead><tr><th>パターン</th><th>止まる位置</th><th>改行</th></tr></thead><tbody><tr><td><code>&quot;(.*)&quot;</code></td><td>最後の &quot;</td><td>またがない</td></tr><tr><td><code>&quot;(.*?)&quot;</code></td><td>最初の &quot;</td><td>またがない</td></tr><tr><td><code>&quot;([^&quot;]*)&quot;</code></td><td>最初の &quot;</td><td>またぐ</td></tr><tr><td><code>「([^」]*)」</code></td><td>最初の 」</td><td>またぐ</td></tr></tbody></table></div>
+<h2>例と実行結果</h2>
+<p class="ver">このページのコード (例・よくない例と直した例・ドリルと全部の選択肢) は、すべて Python 3.12.10 で1つずつ別のプロセスとして2回実行し、画面に出た内容がページの実行結果・ドリルの正解と一致することを確かめています。赤い行は、捕まえられなかった例外でプログラムが止まったことを表します。例外の説明文は Python の版で言い回しが変わることがあるので、種類 (TypeError など) だけを載せています。</p>
+<section class="ex"><h3>例1: 3つの書き方の違い</h3><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import re</span><span class="l">text = &#x27;name=&quot;taro&quot; city=&quot;kyoto&quot;&#x27;</span><span class="l">print(re.findall(r&#x27;&quot;(.*)&quot;&#x27;, text))</span><span class="l">print(re.findall(r&#x27;&quot;(.*?)&quot;&#x27;, text))</span><span class="l">print(re.findall(r&#x27;&quot;([^&quot;]*)&quot;&#x27;, text))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">[&#x27;taro&quot; city=&quot;kyoto&#x27;]
+[&#x27;taro&#x27;, &#x27;kyoto&#x27;]
+[&#x27;taro&#x27;, &#x27;kyoto&#x27;]</pre></div></section><section class="ex"><h3>例2: 「」の中のせりふ</h3><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import re</span><span class="l">print(re.findall(r&quot;「([^」]*)」&quot;, &quot;彼は「はい」と言い、「また明日」と続けた&quot;))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">[&#x27;はい&#x27;, &#x27;また明日&#x27;]</pre></div></section><section class="ex"><h3>例3: 改行をまたぐかどうか</h3><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import re</span><span class="l">text = &quot;(a\nb) (c)&quot;</span><span class="l">print(re.findall(r&quot;\((.*?)\)&quot;, text))</span><span class="l">print(re.findall(r&quot;\(([^)]*)\)&quot;, text))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">[&#x27;c&#x27;]
+[&#x27;a\nb&#x27;, &#x27;c&#x27;]</pre></div></section>
+<!--cta-mid--><aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=%E6%AD%A3%E8%A6%8F%E8%A1%A8%E7%8F%BE%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正規表現の本を探す</a></li></ul></aside><!--/cta-mid-->
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>入れ子のかっこを最短一致で取る</h3><div class="bad"><p class="tag ng">よくない例</p><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import re</span><span class="l">print(re.findall(r&quot;\((.*?)\)&quot;, &quot;f(a(b)c)&quot;))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">[&#x27;a(b&#x27;]</pre></div></div><p class="why"><strong>理由:</strong> 最短一致は最初の ) で止まるので、外側の ( と内側の ) が組になってしまいます。</p><div class="good"><p class="tag ok">直した例</p><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import re</span><span class="l">print(re.findall(r&quot;\(([^()]*)\)&quot;, &quot;f(a(b)c)&quot;))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">[&#x27;b&#x27;]</pre></div></div></section>
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。「エラー (TypeError)」はその種類の例外で止まることを表します。間違えた問題は <a href="/seiki-hyogen-jissen/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "lazy-quotes", "title": ".*? と [^\"]*", "drills": [{"id": "lazy-quotes-1", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["['a', 'bb']", "['a><bb']", "['<a>', '<bb>']", "['a']"], "answer": "['a', 'bb']", "explain": "最短一致なので、それぞれ最初の > で止まります。", "code": "import re\nprint(re.findall(r\"<(.+?)>\", \"<a><bb>\"))"}, {"id": "lazy-quotes-2", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["['a><bb']", "['a', 'bb']", "['a>']", "[]"], "answer": "['a><bb']", "explain": "貪欲なので最後の > まで取ります。", "code": "import re\nprint(re.findall(r\"<(.+)>\", \"<a><bb>\"))"}, {"id": "lazy-quotes-3", "type": "blank", "q": "出力が下のとおりになるように、空欄 ___ に入るものを選んでください。", "choices": ["[^']*", ".*", ".+", "\\w"], "answer": "[^']*", "explain": "`.*` と `.+` は最後の ' まで取りすぎ、`\\w` は1文字だけです。", "code": "import re\nprint(re.findall(r\"'(___)'\", \"'x' and 'yz'\"))", "expect": "['x', 'yz']"}, {"id": "lazy-quotes-4", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["1", "1][2", "[1]", "2"], "answer": "1", "explain": "search は最初の一致だけで、最短一致なので 1 です。", "code": "import re\nprint(re.search(r\"\\[(.*?)\\]\", \"[1][2]\").group(1))"}, {"id": "lazy-quotes-5", "type": "which", "q": "出力が下のとおりになるコードはどれ？", "choices": ["import re\nprint(re.findall(r\"<(.*?)>\", \"<a><>\"))", "import re\nprint(re.findall(r\"<(.+?)>\", \"<a><>\"))", "import re\nprint(re.findall(r\"<([^>]+)>\", \"<a><>\"))", "import re\nprint(re.findall(r\"<(.*)>\", \"<a><>\"))"], "answer": "import re\nprint(re.findall(r\"<(.*?)>\", \"<a><>\"))", "explain": "空の <> にも合うのは「0回以上」の `*` です。", "expect": "['a', '']"}, {"id": "lazy-quotes-6", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["['\"hi\"', '\"\"']", "['\"hi\"']", "['hi', '']", "['\"hi\" and \"\"']"], "answer": "['\"hi\"', '\"\"']", "explain": "グループが無いので引用符ごと返ります。中身が空の \"\" にも合います。", "code": "import re\nprint(re.findall(r'\"[^\"]*\"', 'say \"hi\" and \"\"'))"}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=%E6%AD%A3%E8%A6%8F%E8%A1%A8%E7%8F%BE%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正規表現の本を探す</a></li></ul></aside>
+
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/seiki-hyogen/">正規表現ドリル</a> — 文字クラス・量指定子・アンカー・グループなどパターンの書き方の基本。このサイトの前に。</li><li><a href="/python-stdlib/">Python 標準ライブラリ実用ドリル</a> — collections・itertools・datetime・json・csv など、re と組み合わせて使う標準ライブラリ。</li><li><a href="/python-basic/">Python 入門ドリル</a> — print・リスト・辞書・関数の基本から。</li></ul>
+<nav class="pager"><a class="prev" href="/seiki-hyogen-jissen/lessons/lookaround-units/">← 先読み・後読みの実用</a><a class="next" href="/seiki-hyogen-jissen/lessons/named-groupdict/">groupdict で辞書に →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/seiki-hyogen-jissen/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/seiki-hyogen-jissen/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>re.split の罠 — 前後にできる空文字列、グループで区切りが残る、maxsplit はキーワードで | 正規表現 実践ドリル (Python re)</title>
+<meta name="description" content="re.split は区切りが先頭・末尾・連続にあると空文字列 &#x27;&#x27; を返す。[\s,]+ でまとめて区切り、残った空は内包表記で除く。グループ ( ) で囲むと区切り自体も結果に入るので [ ] か (?: ) にする。先読みで区切ると文字を残したまま分けられる。">
+<link rel="canonical" href="https://shoujikireview.com/seiki-hyogen-jissen/lessons/split-traps/">
+<meta property="og:title" content="re.split の罠 — 前後にできる空文字列、グループで区切りが残る、maxsplit はキーワードで | 正規表現 実践ドリル (Python re)">
+<meta property="og:description" content="re.split は区切りが先頭・末尾・連続にあると空文字列 &#x27;&#x27; を返す。[\s,]+ でまとめて区切り、残った空は内包表記で除く。グループ ( ) で囲むと区切り自体も結果に入るので [ ] か (?: ) にする。先読みで区切ると文字を残したまま分けられる。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoujikireview.com/seiki-hyogen-jissen/lessons/split-traps/">
+<link rel="stylesheet" href="/seiki-hyogen-jissen/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "re.split の罠 — 前後にできる空文字列、グループで区切りが残る、maxsplit はキーワードで", "description": "re.split は区切りが先頭・末尾・連続にあると空文字列 '' を返す。[\\s,]+ でまとめて区切り、残った空は内包表記で除く。グループ ( ) で囲むと区切り自体も結果に入るので [ ] か (?: ) にする。先読みで区切ると文字を残したまま分けられる。", "url": "https://shoujikireview.com/seiki-hyogen-jissen/lessons/split-traps/", "inLanguage": "ja", "learningResourceType": "Lesson", "educationalLevel": "中級", "teaches": "re.split の罠", "isAccessibleForFree": true, "about": {"@type": "Thing", "name": "正規表現"}, "isPartOf": {"@type": "Course", "name": "正規表現 実践ドリル (Python re)", "url": "https://shoujikireview.com/seiki-hyogen-jissen/", "description": "郵便番号・日付・金額・ログ・CSV・HTML を Python の re で取り出して整える、出力を当てる採点つきドリル", "provider": {"@type": "Organization", "name": "正直レビュー", "url": "https://shoujikireview.com/"}}, "hasPart": {"@type": "Quiz", "name": "re.split の罠 ドリル", "inLanguage": "ja", "educationalLevel": "中級", "about": {"@type": "Thing", "name": "正規表現"}, "hasPart": [{"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nimport re\nprint(re.split(r\",\", \",a,,b,\"))", "acceptedAnswer": {"@type": "Answer", "text": "['', 'a', '', 'b', '']"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nimport re\nprint(re.split(r\"\\d\", \"x7y8z\"))", "acceptedAnswer": {"@type": "Answer", "text": "['x', 'y', 'z']"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nimport re\nprint(re.split(r\"(\\d)\", \"x7y8z\"))", "acceptedAnswer": {"@type": "Answer", "text": "['x', '7', 'y', '8', 'z']"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が下のとおりになるように、空欄 ___ に入るものを選んでください。\nimport re\nprint(re.split(r\"\\s+\", \"a b  c d\", ___))\n目標の出力: ['a', 'b', 'c d']", "acceptedAnswer": {"@type": "Answer", "text": "maxsplit=2"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "出力が下のとおりになるコードはどれ？\n目標の出力: ['2024', '01', '05']", "acceptedAnswer": {"@type": "Answer", "text": "import re\nprint(re.split(r\"[./-]\", \"2024.01.05\"))"}}, {"@type": "Question", "eduQuestionType": "Multiple choice", "text": "このコードを実行すると、何と表示される？\nimport re\nprint(re.split(r\"(?=\\d)\", \"ab1c2\"))", "acceptedAnswer": {"@type": "Answer", "text": "['ab', '1c', '2']"}}]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "トップ", "item": "https://shoujikireview.com/seiki-hyogen-jissen/"}, {"@type": "ListItem", "position": 2, "name": "単元一覧", "item": "https://shoujikireview.com/seiki-hyogen-jissen/lessons/"}, {"@type": "ListItem", "position": 3, "name": "re.split の罠", "item": "https://shoujikireview.com/seiki-hyogen-jissen/lessons/split-traps/"}]}</script>
+<link rel="stylesheet" href="/skin/v1.css"></head>
+<body>
+<header class="site">
+  <div class="wrap hd">
+    <a class="logo" href="/seiki-hyogen-jissen/">正規表現 実践ドリル (Python re)</a>
+    <nav><a href="/seiki-hyogen-jissen/lessons/">単元一覧</a><a href="/seiki-hyogen-jissen/review/">復習</a><a class="parent" href="https://shoujikireview.com/">正直レビュー</a></nav>
+  </div>
+  <div class="wrap pr">PR・広告を含みます</div>
+</header>
+<main class="wrap">
+<nav class="crumbs"><a href="/seiki-hyogen-jissen/">トップ</a> › <a href="/seiki-hyogen-jissen/lessons/">単元一覧</a> › re.split の罠</nav>
+<article class="lesson">
+<p class="unit">re モジュールの使いこなし ・ 単元 10</p>
+<h1>re.split の罠 — 前後にできる空文字列、グループで区切りが残る、maxsplit はキーワードで</h1>
+<p class="lead"><strong>結論: re.split は「区切りの左右」を必ず返すので、区切りが端や連続にあると空文字列 </strong><code>&#x27;&#x27;</code> が入ります。<strong> </strong><code>[\s,]+</code> のように区切りをまとめ、残った空は <code>[x for x in ... if x]</code> で除きます。</p>
+<p class="problem">区切りで分けたら先頭や末尾に空の要素が入った、日付を分けたら / や - まで結果に入った、最初の1回だけ分けたい、という場面を確かめます。</p>
+
+<p>パターンにグループ <code>( )</code> があると、区切った文字も結果のリストに入ります。区切りを捨てたいなら <code>[/-]</code> のような文字クラスか <code>(?:...)</code> にします。</p><p>先読み <code>(?=[A-Z])</code> のように幅のないパターンで区切ると、文字を消さずに「その手前」で分けられます (3.7 以降)。回数を絞るときは <code>maxsplit=1</code> とキーワードで書きます。</p>
+<h2>re.split の結果</h2>
+<div class="tbl"><table><thead><tr><th>書き方</th><th>結果</th></tr></thead><tbody><tr><td><code>re.split(r&quot;,&quot;, &quot;,a,&quot;)</code></td><td><code>[&#x27;&#x27;, &#x27;a&#x27;, &#x27;&#x27;]</code></td></tr><tr><td><code>re.split(r&quot;(-)&quot;, &quot;a-b&quot;)</code></td><td><code>[&#x27;a&#x27;, &#x27;-&#x27;, &#x27;b&#x27;]</code></td></tr><tr><td><code>re.split(r&quot;[/-]&quot;, &quot;a/b-c&quot;)</code></td><td><code>[&#x27;a&#x27;, &#x27;b&#x27;, &#x27;c&#x27;]</code></td></tr><tr><td><code>re.split(r&quot;(?=B)&quot;, &quot;aBc&quot;)</code></td><td><code>[&#x27;a&#x27;, &#x27;Bc&#x27;]</code></td></tr><tr><td><code>re.split(r&quot;:&quot;, &quot;a:b:c&quot;, maxsplit=1)</code></td><td><code>[&#x27;a&#x27;, &#x27;b:c&#x27;]</code></td></tr></tbody></table></div>
+<h2>例と実行結果</h2>
+<p class="ver">このページのコード (例・よくない例と直した例・ドリルと全部の選択肢) は、すべて Python 3.12.10 で1つずつ別のプロセスとして2回実行し、画面に出た内容がページの実行結果・ドリルの正解と一致することを確かめています。赤い行は、捕まえられなかった例外でプログラムが止まったことを表します。例外の説明文は Python の版で言い回しが変わることがあるので、種類 (TypeError など) だけを載せています。</p>
+<section class="ex"><h3>例1: 空の要素ができる</h3><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import re</span><span class="l">s = &quot; a, b ,,c &quot;</span><span class="l">print(re.split(r&quot;\s*,\s*&quot;, s))</span><span class="l">print([x for x in re.split(r&quot;[\s,]+&quot;, s) if x])</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">[&#x27; a&#x27;, &#x27;b&#x27;, &#x27;&#x27;, &#x27;c &#x27;]
+[&#x27;a&#x27;, &#x27;b&#x27;, &#x27;c&#x27;]</pre></div></section><section class="ex"><h3>例2: 大文字の手前で分ける</h3><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import re</span><span class="l">print(re.split(r&quot;(?=[A-Z])&quot;, &quot;getUserName&quot;))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">[&#x27;get&#x27;, &#x27;User&#x27;, &#x27;Name&#x27;]</pre></div></section><section class="ex"><h3>例3: 最初の1回だけ</h3><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import re</span><span class="l">print(re.split(r&quot;:&quot;, &quot;time:12:30:45&quot;, maxsplit=1))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">[&#x27;time&#x27;, &#x27;12:30:45&#x27;]</pre></div></section>
+<!--cta-mid--><aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88%E5%87%A6%E7%90%86%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython のテキスト処理の本を探す</a></li></ul></aside><!--/cta-mid-->
+<h2>よくある間違い</h2>
+<section class="mistake"><h3>区切りをグループで書く</h3><div class="bad"><p class="tag ng">よくない例</p><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import re</span><span class="l">print(re.split(r&quot;(/|-)&quot;, &quot;2024/01-05&quot;))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">[&#x27;2024&#x27;, &#x27;/&#x27;, &#x27;01&#x27;, &#x27;-&#x27;, &#x27;05&#x27;]</pre></div></div><p class="why"><strong>理由:</strong> グループで囲んだ区切りは結果にも入ります。</p><div class="good"><p class="tag ok">直した例</p><div class="codebox"><div class="fname">Python</div><pre class="code"><code><span class="l">import re</span><span class="l">print(re.split(r&quot;[/-]&quot;, &quot;2024/01-05&quot;))</span></code></pre></div><div class="outbox"><div class="fname">実行結果 (Python 3.12.10)</div><pre class="out">[&#x27;2024&#x27;, &#x27;01&#x27;, &#x27;05&#x27;]</pre></div></div></section>
+<h2 id="drill">ドリル (6問)</h2>
+<p class="hint">選ぶとすぐ採点されます。「エラー (TypeError)」はその種類の例外で止まることを表します。間違えた問題は <a href="/seiki-hyogen-jissen/review/">復習ページ</a> に自動で入ります (この端末のブラウザにだけ保存)。</p>
+<div id="drills" class="drills"><noscript>ドリルは JavaScript を有効にすると使えます。</noscript></div>
+<script type="application/json" id="drill-data">{"lesson": "split-traps", "title": "re.split の罠", "drills": [{"id": "split-traps-1", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["['', 'a', '', 'b', '']", "['a', 'b']", "['a', '', 'b']", "['', 'a', 'b', '']"], "answer": "['', 'a', '', 'b', '']", "explain": "先頭・連続・末尾のカンマの左右に、それぞれ空文字列ができます。", "code": "import re\nprint(re.split(r\",\", \",a,,b,\"))"}, {"id": "split-traps-2", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["['x', 'y', 'z']", "['x', '7', 'y', '8', 'z']", "['x7y8z']", "['x', 'y', 'z', '']"], "answer": "['x', 'y', 'z']", "explain": "数字で区切り、数字は捨てられます。", "code": "import re\nprint(re.split(r\"\\d\", \"x7y8z\"))"}, {"id": "split-traps-3", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["['x', '7', 'y', '8', 'z']", "['x', 'y', 'z']", "['7', '8']", "['x7', 'y8', 'z']"], "answer": "['x', '7', 'y', '8', 'z']", "explain": "グループがあるので区切りの数字も入ります。", "code": "import re\nprint(re.split(r\"(\\d)\", \"x7y8z\"))"}, {"id": "split-traps-4", "type": "blank", "q": "出力が下のとおりになるように、空欄 ___ に入るものを選んでください。", "choices": ["maxsplit=2", "maxsplit=3", "maxsplit=1", "flags=2"], "answer": "maxsplit=2", "explain": "maxsplit=2 で2回だけ区切ります。", "code": "import re\nprint(re.split(r\"\\s+\", \"a b  c d\", ___))", "expect": "['a', 'b', 'c d']"}, {"id": "split-traps-5", "type": "which", "q": "出力が下のとおりになるコードはどれ？", "choices": ["import re\nprint(re.split(r\"[./-]\", \"2024.01.05\"))", "import re\nprint(re.split(r\".\", \"2024.01.05\"))", "print(\"2024.01.05\".split(\"[.]\"))", "import re\nprint(re.split(r\"([./-])\", \"2024.01.05\"))"], "answer": "import re\nprint(re.split(r\"[./-]\", \"2024.01.05\"))", "explain": "`.` は任意の1文字なので全部の文字で区切られます。str.split は正規表現を使えません。", "expect": "['2024', '01', '05']"}, {"id": "split-traps-6", "type": "output", "q": "このコードを実行すると、何と表示される？", "choices": ["['ab', '1c', '2']", "['ab', 'c', '']", "['ab1c2']", "['a', 'b', '1c', '2']"], "answer": "['ab', '1c', '2']", "explain": "数字の手前の位置で区切るので、数字は消えずに次の要素の先頭に残ります。", "code": "import re\nprint(re.split(r\"(?=\\d)\", \"ab1c2\"))"}]}</script>
+<aside class="shop"><p class="shop-h">関連する本を探す <span class="pr-s">PR</span></p><ul><li><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88%E5%87%A6%E7%90%86%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython のテキスト処理の本を探す</a></li></ul></aside>
+
+<h2>あわせて使える練習サイト</h2>
+<ul class="related"><li><a href="/seiki-hyogen/">正規表現ドリル</a> — 文字クラス・量指定子・アンカー・グループなどパターンの書き方の基本。このサイトの前に。</li><li><a href="/python-stdlib/">Python 標準ライブラリ実用ドリル</a> — collections・itertools・datetime・json・csv など、re と組み合わせて使う標準ライブラリ。</li><li><a href="/python-basic/">Python 入門ドリル</a> — print・リスト・辞書・関数の基本から。</li></ul>
+<nav class="pager"><a class="prev" href="/seiki-hyogen-jissen/lessons/ascii-digit/">← \d と re.ASCII</a><a class="next" href="/seiki-hyogen-jissen/lessons/lookaround-units/">先読み・後読みの実用 →</a></nav>
+</article>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</p>
+    <p><a href="/seiki-hyogen-jissen/about/">このサイトについて</a> ・ <a href="https://shoujikireview.com/">正直レビュー</a></p>
+  </div>
+</footer>
+<script src="/seiki-hyogen-jissen/assets/app.js" defer></script>
+</body>
+</html>
