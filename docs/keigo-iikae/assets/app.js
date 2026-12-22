@@ -146,3 +146,34 @@
     markDone();
   });
 })();
+
+(function () {
+  "use strict";
+  document.addEventListener("DOMContentLoaded", function () {
+    var q = document.getElementById("q"), sc = document.getElementById("scene"), hit = document.getElementById("hit");
+    if (!q) return;
+    var row = "", btns = document.querySelectorAll(".kana button");
+    function kata(s) { return s.toLowerCase().replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); }); }
+    function run() {
+      var w = kata(q.value.trim()), n = 0;
+      Array.prototype.forEach.call(document.querySelectorAll("section.level"), function (sec) {
+        var m = 0;
+        Array.prototype.forEach.call(sec.querySelectorAll("li[data-lesson]"), function (li) {
+          var ok = (!w || kata(li.getAttribute("data-s")).indexOf(w) >= 0) && (!row || li.getAttribute("data-r") === row) &&
+            (!sc.value || sec.getAttribute("data-unit") === sc.value);
+          li.hidden = !ok; if (ok) m++;
+        });
+        sec.hidden = !m; n += m;
+      });
+      hit.textContent = n ? n + "ページ" : "見つかりませんでした。別の言い方で試してください。";
+    }
+    q.addEventListener("input", run); sc.addEventListener("change", run);
+    Array.prototype.forEach.call(btns, function (b) {
+      b.addEventListener("click", function () {
+        row = b.getAttribute("data-row");
+        Array.prototype.forEach.call(btns, function (x) { x.className = x === b ? "on" : ""; });
+        run();
+      });
+    });
+  });
+})();
