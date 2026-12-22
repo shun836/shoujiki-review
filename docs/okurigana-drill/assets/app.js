@@ -12,7 +12,7 @@
   function record(q, lessonId, correct) {
     var st = load(KEY), now = Date.now(), e = st[q.id];
     if (!correct) {
-      st[q.id] = { l: lessonId, box: 0, due: now, miss: (e ? e.miss : 0) + 1 };
+      st[q.id] = { l: lessonId, box: 0, due: now, miss: (e ? e.miss : 0) + 1, q: q };
     } else if (e) {
       if (e.due > now) { save(KEY, st); return; }      // まだ期日前なら変えない
       if (e.box >= INTERVALS.length - 1) { delete st[q.id]; }
@@ -83,6 +83,7 @@
     var root = document.getElementById("drills"), status = document.getElementById("review-status");
     var st = load(KEY), now = Date.now(), due = [], later = 0;
     Object.keys(st).forEach(function (id) {
+      if (!all[id] && st[id].q) all[id] = Object.assign({ lesson: st[id].l, lessonTitle: "" }, st[id].q);
       if (!all[id]) { delete st[id]; return; }    // データから消えた問題
       if (st[id].due <= now) due.push(id); else later++;
     });
@@ -128,6 +129,43 @@
     document.getElementById("pr-start").addEventListener("click", start);
   }
 
+  function kana(s) { return s.replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 96); }).replace(/[\s「」]/g, ""); }
+
+  function findWords(query) {
+    var v = kana(query), hit = [];
+    if (!v) return hit;
+    (window.OKI || []).forEach(function (w) {
+      var keys = w[2].split("|"), score = 9;
+      keys.forEach(function (k) {
+        var s = k === v ? 0 : k.indexOf(v) === 0 ? 2 : k.indexOf(v) > 0 ? 3 : k.length > 2 && v.indexOf(k) === 0 ? 5 : 9;
+        if (s < score) score = s;
+      });
+      if (w[0] === v) score = -1;
+      if (score < 9) hit.push([score, w[0].length, w]);
+    });
+    hit.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+    return hit.slice(0, 30).map(function (h) { return h[2]; });
+  }
+
+  function searchBox() {
+    var input = document.getElementById("sq"), list = document.getElementById("sr");
+    if (!input) return;
+    function show() {
+      list.innerHTML = "";
+      var res = findWords(input.value);
+      res.forEach(function (w) {
+        var li = el("li"), a = el("a", null, w[0]);
+        a.href = window.OKI_BASE + w[1];
+        li.appendChild(a);
+        if (w[3]) li.appendChild(el("span", "y", w[3]));
+        list.appendChild(li);
+      });
+      if (input.value && !res.length) list.appendChild(el("li", null, "見つかりませんでした。短い形やひらがなで試してください。"));
+    }
+    input.addEventListener("input", show);
+    if (input.value) show();
+  }
+
   function markDone() {
     var d = load(DONE);
     Array.prototype.forEach.call(document.querySelectorAll("[data-lesson]"), function (li) {
@@ -148,5 +186,6 @@
       if (window.confirm("復習リストを空にしますか？")) { localStorage.removeItem(KEY); location.reload(); }
     });
     markDone();
+    searchBox();
   });
 })();
