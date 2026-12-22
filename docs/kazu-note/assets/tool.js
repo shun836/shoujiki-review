@@ -120,11 +120,11 @@ if (typeof document !== "undefined") {
     }
     var pages = null;
     function link(n) {
-      if (n < 1 || n > 1000) return null;
-      if (pages === null) { pages = {}; var ps = document.getElementById("page-set"); if (ps) { var a = JSON.parse(ps.textContent); for (var i = 0; i < a.length; i++) pages[a[i]] = true; } }
-      if (pages[n]) return { u: "/kazu-note/n/" + n + "/", t: n + " の性質のページを見る" };
-      var lo = Math.floor((n - 1) / 100) * 100 + 1;
-      return { u: "/kazu-note/list/" + lo + "-" + (lo + 99) + "/#n" + n, t: n + " を一覧の表で見る" };
+      var ps = document.getElementById("page-set");
+      if (pages === null && ps) pages = JSON.parse(ps.textContent);
+      if (!pages || n < 1) return null;
+      if (n <= pages.max || pages.extra.indexOf(n) >= 0) return { u: "/kazu-note/n/" + n + "/", t: n + " の性質のページを見る" };
+      return null;
     }
     document.addEventListener("DOMContentLoaded", function () {
       var f1 = document.getElementById("tool-factor");

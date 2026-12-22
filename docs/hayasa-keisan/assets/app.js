@@ -140,7 +140,31 @@
     out.appendChild(el("p", "hint", "割り切れない値は小数第3位を四捨五入して「約」を付けています。時間は秒の単位までで、1秒未満は四捨五入しています。"));
   }
 
+  function slugOf(kind, x) {
+    var d = x.replace(".", "-");
+    if (kind === "jisoku") return "jisoku-" + d + "km";
+    if (kind === "byosoku") return "byosoku-" + d + "m";
+    if (kind === "funsoku") return "funsoku-" + x + "m";
+    if (kind === "jikan") return x.indexOf("/") >= 0 ? "jikan-bun-" + x.replace("/", "-") + "h" : "jikan-" + d + "h";
+    if (kind === "kyori") return "kyori-" + x + "km";
+    return kind + "-" + x;
+  }
+
+  function goForm(form) {
+    var set = JSON.parse(document.getElementById("go-set").textContent);
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var kind = document.getElementById("go-kind").value;
+      var raw = document.getElementById("go-in").value.replace(/[０-９．／]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/[,\s]/g, "");
+      var msg = document.getElementById("go-msg");
+      if (set[kind].indexOf(raw) >= 0) { location.href = "/hayasa-keisan/" + slugOf(kind, raw) + "/"; return; }
+      msg.textContent = "その数のページはありません。一覧にある数を入れてください (速さは上の種類を選んでから)。";
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
+    var go = document.getElementById("go");
+    if (go) goForm(go);
     var dd = document.getElementById("drill-data");
     if (dd) lessonPage(JSON.parse(dd.textContent));
     var rd = document.getElementById("review-status");

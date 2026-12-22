@@ -12,7 +12,7 @@
   function record(q, lessonId, correct) {
     var st = load(KEY), now = Date.now(), e = st[q.id];
     if (!correct) {
-      st[q.id] = { l: lessonId, box: 0, due: now, miss: (e ? e.miss : 0) + 1 };
+      st[q.id] = { q: q, l: lessonId, box: 0, due: now, miss: (e ? e.miss : 0) + 1 };
     } else if (e) {
       if (e.due > now) { save(KEY, st); return; }      // まだ期日前なら変えない
       if (e.box >= INTERVALS.length - 1) { delete st[q.id]; }
@@ -100,11 +100,11 @@
     upd(); root.appendChild(score);
   }
 
-  function reviewPage(all) {
+  function reviewPage() {
     var root = document.getElementById("drills"), status = document.getElementById("review-status");
     var st = load(KEY), now = Date.now(), due = [], later = 0;
     Object.keys(st).forEach(function (id) {
-      if (!all[id]) { delete st[id]; return; }    // データから消えた問題
+      if (!st[id].q) { delete st[id]; return; }    // 問題の本文がない古い記録
       if (st[id].due <= now) due.push(id); else later++;
     });
     save(KEY, st);
@@ -117,11 +117,24 @@
     var c = 0, n = 0;
     status.textContent = "今日の復習: " + due.length + " 問 (予約中 " + later + " 問)";
     due.forEach(function (id) {
-      var q = all[id];
+      var q = st[id].q;
       root.appendChild(renderQ(q, q.lesson, function (ok) {
         n++; if (ok) c++;
         status.textContent = "今日の復習: " + c + " / " + n + " 問正解 (全 " + due.length + " 問)";
       }, true));
+    });
+  }
+
+  function goForm(form) {
+    var set = JSON.parse(document.getElementById("num-set").textContent);
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var raw = document.getElementById("go-in").value.replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/[,\s]/g, "");
+      var n = /^[0-9]+$/.test(raw) ? parseInt(raw, 10) : 0;
+      if (n >= 1 && (n <= set.max || set.extra.indexOf(n) >= 0)) { location.href = "/kazu-note/n/" + n + "/"; return; }
+      var msg = document.getElementById("go-msg");
+      msg.textContent = n ? n + " のページはありません。素因数分解は計算ツールで確かめられます。" : "1〜10000の整数を入れてください。";
+      if (n) { var l = document.createElement("a"); l.href = "/kazu-note/tool/"; l.textContent = " 計算ツールを開く"; msg.appendChild(l); }
     });
   }
 
@@ -139,8 +152,9 @@
   document.addEventListener("DOMContentLoaded", function () {
     var dd = document.getElementById("drill-data");
     if (dd) lessonPage(JSON.parse(dd.textContent));
-    var rd = document.getElementById("review-data");
-    if (rd) reviewPage(JSON.parse(rd.textContent));
+    if (document.querySelector("[data-review]")) reviewPage();
+    var go = document.getElementById("go");
+    if (go) goForm(go);
     var reset = document.getElementById("review-reset");
     if (reset) reset.addEventListener("click", function () {
       if (window.confirm("復習リストを空にしますか？")) { localStorage.removeItem(KEY); location.reload(); }
