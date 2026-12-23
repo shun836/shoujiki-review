@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>rebase が止まった。最初に戻したい｜--abort | Gitで困ったときノート</title>
+<meta name="description" content="git rebase --abort で rebase を中止し、始める前のブランチの状態に戻れます。">
+<link rel="canonical" href="https://shoujikireview.com/git-komatta/rebase-abort/">
+<meta property="og:title" content="rebase が止まった。最初に戻したい｜--abort | Gitで困ったときノート"><meta property="og:description" content="git rebase --abort で rebase を中止し、始める前のブランチの状態に戻れます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/git-komatta/rebase-abort/">
+<link rel="icon" href="/git-komatta/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/git-komatta/_kit/kit.css">
+<link rel="stylesheet" href="/git-komatta/assets/site.css">
+<link rel="stylesheet" href="/git-komatta/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"rebase が止まった。最初に戻したい｜--abort","description":"git rebase --abort で rebase を中止し、始める前のブランチの状態に戻れます。","url":"https://shoujikireview.com/git-komatta/rebase-abort/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Gitで困ったときノート","url":"https://shoujikireview.com/git-komatta/","description":"「コミット文を間違えた」「消したブランチを戻したい」など、Gitで手が止まる場面を1ページに1つずつまとめました。どのページの操作も練習用のリポジトリで実行し、前後の状態を確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"rebase を中止する 確認クイズ","url":"https://shoujikireview.com/git-komatta/rebase-abort/#drill","hasPart":[{"@type":"Question","name":"rebase を中止して開始前に戻すコマンドは？","acceptedAnswer":{"@type":"Answer","text":"git rebase --abort"}},{"@type":"Question","name":"rebase 中の --skip は何をする？","acceptedAnswer":{"@type":"Answer","text":"そのコミットを飛ばす"}},{"@type":"Question","name":"git rebase --abort の後、ブランチの先端は？","acceptedAnswer":{"@type":"Answer","text":"開始前と同じ"}},{"@type":"Question","name":"feature にいて git rebase main をすると、積み直されるのは？","acceptedAnswer":{"@type":"Answer","text":"feature のコミット"}},{"@type":"Question","name":"rebase の途中で解いた競合の内容は、git rebase --abort すると？","acceptedAnswer":{"@type":"Answer","text":"失われる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/git-komatta/"},{"@type":"ListItem","position":2,"name":"ブランチと競合","item":"https://shoujikireview.com/git-komatta/branch/"},{"@type":"ListItem","position":3,"name":"rebase を中止する","item":"https://shoujikireview.com/git-komatta/rebase-abort/"}]}</script>
+</head>
+<body data-base="/git-komatta/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/git-komatta/"><img src="/git-komatta/_kit/chars/owl.svg" alt="">Gitで困ったときノート</a>
+  <nav class="k-nav"><a href="/git-komatta/commit/">コミットをやり直す</a><a href="/git-komatta/work/">変更と退避</a><a href="/git-komatta/branch/">ブランチと競合</a><a href="/git-komatta/remote/">push と pull</a><a href="/git-komatta/file/">ファイルと名前</a><a href="/git-komatta/ichiran/">索引</a><a href="/git-komatta/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/git-komatta/">トップ</a> › <a href="/git-komatta/branch/">ブランチと競合</a> › rebase を中止する</div>
+<span class="k-tag">ブランチと競合</span>
+<h1>rebase が止まった。最初に戻したい｜--abort</h1>
+<div class="k-meta"><span>git 2.56.1 (Windows版) で動作を確認</span><span>出典つき</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/git-komatta/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">rebase の途中で競合して、今どこにいるのか分からないの。</div></div><div class="k-say"><div class="k-who"><img src="/git-komatta/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">落ち着くのじゃ。--abort で始める前の位置に帰れるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>git rebase --abort</b> で rebase を中止し、始める前のブランチの状態に戻れます。</div>
+<div class="k-table"><table><tr><th>コマンド</th><th>すること</th></tr><tr><td>git rebase main</td><td>(参考) main の上に積み直す。競合で止まる</td></tr><tr><td>git rebase --abort</td><td>中止して元に戻る</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/git-komatta/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">--skip でも抜けられるって表示に出てたよ？</div></div><div class="k-say"><div class="k-who"><img src="/git-komatta/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">skip は、そのコミットの変更を飛ばして進む操作じゃ。中止とは違う。</div></div></div>
+<div class="k-warn"><b>skip に注意</b>飛ばしたコミットの変更は、積み直した後のブランチに入りません。</div>
+<h2>実行した記録 (練習用リポジトリ)</h2>
+<pre class="run"><code>$ git rebase main
+Rebasing (1/1)
+Auto-merging memo.txt
+CONFLICT (content): Merge conflict in memo.txt
+error: could not apply 1d03ba0... feature で変更
+hint: Resolve all conflicts manually, mark them as resolved with
+hint: &quot;git add/rm &lt;conflicted_files&gt;&quot;, then run &quot;git rebase --continue&quot;.
+hint: You can instead skip this commit: run &quot;git rebase --skip&quot;.
+hint: To abort and get back to the state before &quot;git rebase&quot;, run &quot;git rebase --abort&quot;.
+Could not apply 1d03ba0... # feature で変更
+$ git rebase --abort</code></pre>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>コマンドを順に学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Git%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGit の入門書を探す</a></li><li><small>端末の操作にまだ慣れていない人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%83%A9%E3%82%A4%E3%83%B3%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでコマンドラインの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/git-komatta/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="rebase-abort-1"><div class="k-q">問1　rebase を中止して開始前に戻すコマンドは？</div><button type="button">git rebase --skip</button><button type="button" data-ok>git rebase --abort</button><button type="button">git rebase --continue</button><div class="k-exp" hidden>skip と continue は先へ進みます。</div></div>
+<div class="k-quiz" data-id="rebase-abort-2"><div class="k-q">問2　rebase 中の --skip は何をする？</div><button type="button">競合を自動で直す</button><button type="button">中止する</button><button type="button" data-ok>そのコミットを飛ばす</button><div class="k-exp" hidden>変更が落ちるので注意します。</div></div>
+<div class="k-quiz" data-id="rebase-abort-3"><div class="k-q">問3　git rebase --abort の後、ブランチの先端は？</div><button type="button" data-ok>開始前と同じ</button><button type="button">main と同じ</button><button type="button">最初のコミット</button><div class="k-exp" hidden>積み直しは取り消されます。</div></div>
+<div class="k-quiz" data-id="rebase-abort-4"><div class="k-q">問4　feature にいて git rebase main をすると、積み直されるのは？</div><button type="button" data-ok>feature のコミット</button><button type="button">タグ</button><button type="button">main のコミット</button><div class="k-exp" hidden>今の枝を main の先に移します。</div></div>
+<div class="k-quiz" data-id="rebase-abort-5"><div class="k-q">問5　rebase の途中で解いた競合の内容は、git rebase --abort すると？</div><button type="button">stash に入る</button><button type="button">main に入る</button><button type="button" data-ok>失われる</button><div class="k-exp" hidden>開始前の状態に戻るためです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>直した手順を手元に残したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>差分とエディタを並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/git-komatta/rebase-conflict/"><b>rebase の競合を直して続ける</b></a><a class="k-card" href="/git-komatta/merge-abort/"><b>マージを中止する</b></a><a class="k-card" href="/git-komatta/undo-reset-hard/"><b>reset --hard を元に戻す</b></a><a class="k-card" href="/git-nyumon/lessons/rebase-conflict/"><b>rebase の競合の基礎 (Git入門ドリル)</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/git-komatta/ours-theirs/">← 前: 片方の内容を丸ごと選ぶ</a><a href="/git-komatta/rebase-conflict/">次: rebase の競合を直して続ける →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://git-scm.com/docs/git-rebase" rel="noopener">Git 公式ドキュメント「git-rebase」</a> (2026年12月23日に確認)</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/git-komatta/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/git-komatta/about/">このサイトについて</a></div></div></footer>
+<script src="/git-komatta/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FileNotFoundError: No such file or directory の直し方 | Pythonのエラー文ノート</title>
+<meta name="description" content="指定した場所にファイルが無いときの FileNotFoundError です。引用符の中の名前と、実行時の作業フォルダ (os.getcwd()) を確かめます。">
+<link rel="canonical" href="https://shoujikireview.com/python-error/file-not-found/">
+<meta property="og:title" content="FileNotFoundError: No such file or directory の直し方 | Pythonのエラー文ノート"><meta property="og:description" content="指定した場所にファイルが無いときの FileNotFoundError です。引用符の中の名前と、実行時の作業フォルダ (os.getcwd()) を確かめます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-error/file-not-found/">
+<link rel="icon" href="/python-error/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-error/_kit/kit.css">
+<link rel="stylesheet" href="/python-error/assets/site.css">
+<link rel="stylesheet" href="/python-error/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"FileNotFoundError: No such file or directory の直し方","description":"指定した場所にファイルが無いときの FileNotFoundError です。引用符の中の名前と、実行時の作業フォルダ (os.getcwd()) を確かめます。","url":"https://shoujikireview.com/python-error/file-not-found/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Pythonのエラー文ノート","url":"https://shoujikireview.com/python-error/","description":"Python のエラー文を1ページに1つずつ取り上げ、意味・エラーになる最小の例・直した例・原因の探し方をまとめたサイトです。例はすべて Python 3.12 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"No such file or directory 確認クイズ","url":"https://shoujikireview.com/python-error/file-not-found/#drill","hasPart":[{"@type":"Question","name":"名前だけでファイルを開くとき、探す場所は？","acceptedAnswer":{"@type":"Answer","text":"作業フォルダ"}},{"@type":"Question","name":"作業フォルダを表示できるのは？","acceptedAnswer":{"@type":"Answer","text":"os.getcwd()"}},{"@type":"Question","name":"open で \"w\" を指定し、ファイルが無いと？","acceptedAnswer":{"@type":"Answer","text":"新しく作られる"}},{"@type":"Question","name":"ファイルがあるか調べる Path のメソッドは？","acceptedAnswer":{"@type":"Answer","text":"exists()"}},{"@type":"Question","name":"プログラムのあるフォルダを基準にする書き方は？","acceptedAnswer":{"@type":"Answer","text":"Path(__file__).parent を使う"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-error/"},{"@type":"ListItem","position":2,"name":"ファイルと実行","item":"https://shoujikireview.com/python-error/run/"},{"@type":"ListItem","position":3,"name":"No such file or directory","item":"https://shoujikireview.com/python-error/file-not-found/"}]}</script>
+</head>
+<body data-base="/python-error/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-error/"><img src="/python-error/_kit/chars/owl.svg" alt="">Pythonのエラー文ノート</a>
+  <nav class="k-nav"><a href="/python-error/type/">型のエラー</a><a href="/python-error/value/">値と中身</a><a href="/python-error/syntax/">書き方と名前</a><a href="/python-error/run/">ファイルと実行</a><a href="/python-error/ichiran/">索引</a><a href="/python-error/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-error/">トップ</a> › <a href="/python-error/run/">ファイルと実行</a> › No such file or directory</div>
+<span class="k-tag">ファイルと実行</span>
+<h1>FileNotFoundError: No such file or directory の直し方</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-error/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">ファイルはプログラムと同じ所にあるのに、無いって言われることがあるの。</div></div><div class="k-say"><div class="k-who"><img src="/python-error/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">名前だけを書くと、今いる作業フォルダから探すのじゃ。プログラムの置き場所とは違うことがあるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>指定した場所にファイルが無い</b>ときの FileNotFoundError です。引用符の中の名前と、実行時の作業フォルダ (os.getcwd()) を確かめます。</div>
+<h2>エラーになる例</h2>
+<p class="pl">main.py</p><pre class="code">with open("score.txt", encoding="utf-8") as f:&#10;    print(f.read())</pre><p class="pl">エラーの最後の行</p><pre class="err">FileNotFoundError: [Errno 2&#93; No such file or directory: 'score.txt'</pre>
+<h2>直した例</h2>
+<p class="pl">main.py</p><pre class="code">from pathlib import Path&#10;&#10;path = Path("score.txt")&#10;if path.exists():&#10;    print(path.read_text(encoding="utf-8"))&#10;else:&#10;    print("score.txt がありません")</pre><p class="pl">実行結果</p><pre class="out">score.txt がありません</pre>
+<h2>似たエラーとの違い</h2>
+<div class="k-table"><table><tr><th>例外</th><th>状況</th></tr><tr><td>FileNotFoundError</td><td>場所に何も無い</td></tr><tr><td>PermissionError</td><td>あるが権限が無い (Windows ではフォルダを開いた場合も)</td></tr></table></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ファイル整理を自動化したい人に</small><a href="https://www.amazon.co.jp/s?k=%E9%80%80%E5%B1%88%E3%81%AA%E3%81%93%E3%81%A8%E3%81%AFPython%E3%81%AB%E3%82%84%E3%82%89%E3%81%9B%E3%82%88%E3%81%86&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の自動化の本を探す</a></li><li><small>作業フォルダの考え方を知りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%83%A9%E3%82%A4%E3%83%B3%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでコマンドラインの入門書を探す</a></li></ul></aside>
+<h2>原因の探し方</h2>
+<ol class=steps><li>os.getcwd() を表示して、どこから探しているかを知る</li><li>拡張子が二重 (score.txt.txt) になっていないか、拡張子を表示して見る</li><li>プログラムと同じ所を指すには Path(__file__).parent とつなぐ</li></ol>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-error/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">書き込みの &quot;w&quot; でも同じエラーになる？</div></div><div class="k-say"><div class="k-who"><img src="/python-error/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">ファイルが無ければ作られるのじゃ。ただし途中のフォルダが無いと、同じエラーになるぞ。</div></div></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-error/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="file-not-found-1"><div class="k-q">問1　名前だけでファイルを開くとき、探す場所は？</div><button type="button" data-ok>作業フォルダ</button><button type="button">デスクトップ固定</button><button type="button">常にプログラムのある場所</button><div class="k-exp" hidden>実行した場所が基準です。</div></div>
+<div class="k-quiz" data-id="file-not-found-2"><div class="k-q">問2　作業フォルダを表示できるのは？</div><button type="button" data-ok>os.getcwd()</button><button type="button">os.getpid()</button><button type="button">sys.version</button><div class="k-exp" hidden>現在のディレクトリを返します。</div></div>
+<div class="k-quiz" data-id="file-not-found-3"><div class="k-q">問3　open で &quot;w&quot; を指定し、ファイルが無いと？</div><button type="button" data-ok>新しく作られる</button><button type="button">何も起きない</button><button type="button">必ず例外になる</button><div class="k-exp" hidden>ただしフォルダは必要です。</div></div>
+<div class="k-quiz" data-id="file-not-found-4"><div class="k-q">問4　ファイルがあるか調べる Path のメソッドは？</div><button type="button">found()</button><button type="button" data-ok>exists()</button><button type="button">open2()</button><div class="k-exp" hidden>真偽値が返ります。</div></div>
+<div class="k-quiz" data-id="file-not-found-5"><div class="k-q">問5　プログラムのあるフォルダを基準にする書き方は？</div><button type="button">input() に任せる</button><button type="button" data-ok>Path(__file__).parent を使う</button><button type="button">Path(&quot;C:&quot;) だけ</button><div class="k-exp" hidden>実行場所が変わっても同じ所を指します。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>データを保存しておきたい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91SSD%20500GB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けSSDを探す</a></li><li><small>基本から確かめる人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D%20open&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 入門書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-error/unicode-decode/"><b>UnicodeDecodeError (cp932)</b></a><a class="k-card" href="/python-error/module-not-found/"><b>No module named</b></a><a class="k-card" href="/python-error/key-error/"><b>KeyError</b></a><a class="k-card" href="/python-stdlib/lessons/purepath-parts/"><b>パスの分解</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-error/unicode-decode/">← 前: UnicodeDecodeError (cp932)</a><a href="/python-error/dict-changed-size/">次: dictionary changed size during iteration →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例とエラーの行は Windows の Python 3.12.10 で実行して確かめました。</li><li>エラー文は Python の版で変わることがあります。このサイトは 3.12 の文言です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-error/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-error/about/">このサイトについて</a></div></div></footer>
+<script src="/python-error/assets/app.js" defer></script>
+</body>
+</html>

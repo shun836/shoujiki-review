@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>逆引き in-addr.arpa の書き方と区切り｜/24 と /25以下の委任 | サブネットとCIDRの計算 1つ1ページ</title>
+<meta name="description" content="オクテットを逆順に並べて in-addr.arpa を付けます。区切れるのはオクテットの境目、つまり /8・/16・/24 です。">
+<link rel="canonical" href="https://shoujikireview.com/subnet-keisan/reverse-dns/">
+<meta property="og:title" content="逆引き in-addr.arpa の書き方と区切り｜/24 と /25以下の委任 | サブネットとCIDRの計算 1つ1ページ"><meta property="og:description" content="オクテットを逆順に並べて in-addr.arpa を付けます。区切れるのはオクテットの境目、つまり /8・/16・/24 です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/subnet-keisan/reverse-dns/">
+<link rel="icon" href="/subnet-keisan/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/subnet-keisan/_kit/kit.css">
+<link rel="stylesheet" href="/subnet-keisan/assets/site.css">
+<link rel="stylesheet" href="/subnet-keisan/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"逆引き in-addr.arpa の書き方と区切り｜/24 と /25以下の委任","description":"オクテットを逆順に並べて in-addr.arpa を付けます。区切れるのはオクテットの境目、つまり /8・/16・/24 です。","url":"https://shoujikireview.com/subnet-keisan/reverse-dns/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"サブネットとCIDRの計算 1つ1ページ","url":"https://shoujikireview.com/subnet-keisan/","description":"よく使う /8・/12 と /16〜/32 の接頭辞を1つ1ページにまとめ、サブネットマスク・ワイルドカード・アドレス数・区切りの位置を例つきで確かめられます。ネットワークアドレスの求め方、サブネット分割、VLSM、経路集約は採点つきの問…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"逆引きの区切り 確認クイズ","url":"https://shoujikireview.com/subnet-keisan/reverse-dns/#drill","hasPart":[{"@type":"Question","name":"198.51.100.0/24 の逆引きゾーン名は？","acceptedAnswer":{"@type":"Answer","text":"100.51.198.in-addr.arpa"}},{"@type":"Question","name":"逆引きで使うレコードは？","acceptedAnswer":{"@type":"Answer","text":"PTR"}},{"@type":"Question","name":"/24 より小さい範囲の逆引き委任を扱う文書は？","acceptedAnswer":{"@type":"Answer","text":"RFC 2317"}},{"@type":"Question","name":"/22 の逆引きには /24 のゾーンがいくつ要る？","acceptedAnswer":{"@type":"Answer","text":"4個"}},{"@type":"Question","name":"172.16.0.0/16 の逆引きゾーンは？","acceptedAnswer":{"@type":"Answer","text":"16.172.in-addr.arpa"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/subnet-keisan/"},{"@type":"ListItem","position":2,"name":"計算の考え方","item":"https://shoujikireview.com/subnet-keisan/kangae/"},{"@type":"ListItem","position":3,"name":"逆引きの区切り","item":"https://shoujikireview.com/subnet-keisan/reverse-dns/"}]}</script>
+</head>
+<body data-base="/subnet-keisan/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/subnet-keisan/"><img src="/subnet-keisan/_kit/chars/owl.svg" alt="">サブネットとCIDRの計算 1つ1ページ</a>
+  <nav class="k-nav"><a href="/subnet-keisan/ookii/">/8〜/23</a><a href="/subnet-keisan/chiisai/">/24〜/32</a><a href="/subnet-keisan/kangae/">考え方</a><a href="/subnet-keisan/ichiran/">索引</a><a href="/subnet-keisan/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/subnet-keisan/">トップ</a> › <a href="/subnet-keisan/kangae/">計算の考え方</a> › 逆引きの区切り</div>
+<span class="k-tag">計算の考え方</span>
+<h1>逆引き in-addr.arpa の書き方と区切り｜/24 と /25以下の委任</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/subnet-keisan/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">逆引きのゾーン名は、どうして数字が逆順なの？</div></div><div class="k-say"><div class="k-who"><img src="/subnet-keisan/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">DNS の名前は右ほど大きい区分じゃから、IPアドレスの左側を右に置くために逆順にする。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>オクテットを逆順に並べて <b>in-addr.arpa</b> を付けます。区切れるのはオクテットの境目、つまり /8・/16・/24 です。</div>
+<h2>ゾーン名の対応</h2>
+<div class="k-table"><table><tr><th>範囲</th><th>逆引きゾーン</th></tr><tr><td>10.0.0.0/8</td><td>10.in-addr.arpa</td></tr><tr><td>192.168.0.0/16</td><td>168.192.in-addr.arpa</td></tr><tr><td>192.0.2.0/24</td><td>2.0.192.in-addr.arpa</td></tr></table></div>
+<p>192.0.2.77 の逆引きの名前は 77.2.0.192.in-addr.arpa で、PTR レコードにホスト名を書きます。</p>
+<h2>オクテットの途中で切れる場合</h2>
+<ul><li>/17〜/23: 複数の /24 ゾーンに分けて扱います。192.168.2.0/23 なら 2.168.192 と 3.168.192 の2つです</li><li>/25〜/31: 1つの /24 を分けるので、親のゾーンから CNAME で子の名前に向ける方法が RFC 2317 にあります</li></ul>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ゾーンの対応を書き出して確かめる人に</small><a href="https://www.amazon.co.jp/s?k=2%E5%88%97%20%E3%83%8E%E3%83%BC%E3%83%88%20%E3%83%A1%E3%83%A2&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで2列のメモ帳を探す</a></li><li><small>レコードを打ち込む作業が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E9%9D%99%E9%9F%B3%20%E6%9C%89%E7%B7%9A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで静かなキーボードを探す</a></li></ul></aside>
+<h2>正引きとは別に用意する</h2>
+<p>正引き (名前から番号) を登録しても、逆引きは自動ではできません。アドレスを管理している側のゾーンに PTR を書く必要があります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/subnet-keisan/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">/26 を借りたら、自分で 2.0.192.in-addr.arpa を丸ごと管理できる？</div></div><div class="k-say"><div class="k-who"><img src="/subnet-keisan/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">そのゾーンは /24 全体の持ち物じゃ。自分の範囲は委任してもらう。</div></div></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/subnet-keisan/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="reverse-dns-1"><div class="k-q">問1　198.51.100.0/24 の逆引きゾーン名は？</div><button type="button">0.100.51.198.in-addr.arpa</button><button type="button" data-ok>100.51.198.in-addr.arpa</button><button type="button">198.51.100.in-addr.arpa</button><div class="k-exp" hidden>最初の3オクテットを逆順にします。</div></div>
+<div class="k-quiz" data-id="reverse-dns-2"><div class="k-q">問2　逆引きで使うレコードは？</div><button type="button" data-ok>PTR</button><button type="button">A</button><button type="button">MX</button><div class="k-exp" hidden>A は名前から番号、MX はメールの配送先です。</div></div>
+<div class="k-quiz" data-id="reverse-dns-3"><div class="k-q">問3　/24 より小さい範囲の逆引き委任を扱う文書は？</div><button type="button">RFC 3021</button><button type="button">RFC 1918</button><button type="button" data-ok>RFC 2317</button><div class="k-exp" hidden>Classless IN-ADDR.ARPA delegation です。</div></div>
+<div class="k-quiz" data-id="reverse-dns-4"><div class="k-q">問4　/22 の逆引きには /24 のゾーンがいくつ要る？</div><button type="button">22個</button><button type="button" data-ok>4個</button><button type="button">2個</button><div class="k-exp" hidden>/22 は /24 の4つ分です。</div></div>
+<div class="k-quiz" data-id="reverse-dns-5"><div class="k-q">問5　172.16.0.0/16 の逆引きゾーンは？</div><button type="button">172.16.in-addr.arpa</button><button type="button">0.16.172.in-addr.arpa</button><button type="button" data-ok>16.172.in-addr.arpa</button><div class="k-exp" hidden>2オクテットを逆順にします。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>DNSサーバーを手元で動かしたい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%B0%8F%E5%9E%8BPC%20%E3%82%B5%E3%83%BC%E3%83%90%E3%83%BC%20%E5%AD%A6%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで小型の学習用サーバーを探す</a></li><li><small>DNSを詳しく知りたい人に</small><a href="https://www.amazon.co.jp/s?k=DNS%20%E8%A7%A3%E8%AA%AC%E6%9B%B8%20%E5%85%A5%E9%96%80&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでDNSの解説書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/subnet-keisan/binary/"><b>2進数への直し方</b></a><a class="k-card" href="/subnet-keisan/mask-table/"><b>マスク早見表</b></a><a class="k-card" href="/subnet-keisan/wildcard/"><b>ワイルドカード</b></a></div>
+<div class="k-pager"><a href="/subnet-keisan/private-range/">← 前: プライベートアドレス</a><span></span></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.rfc-editor.org/rfc/rfc2317.txt" rel="noopener">RFC 2317 Classless IN-ADDR.ARPA delegation</a> (2026年12月23日に確認)</li><li>接頭辞ごとの値と計算問題の答えは、アドレスを扱う標準ライブラリと2進数のビット演算の2通りで一致することを確かめています。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/subnet-keisan/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/subnet-keisan/about/">このサイトについて</a></div></div></footer>
+<script src="/subnet-keisan/assets/app.js" defer></script>
+</body>
+</html>

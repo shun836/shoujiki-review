@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonの辞書の比較 == は順番が違っても同じになる | Python辞書と集合の逆引き帳</title>
+<meta name="description" content="辞書の == は、キーと値の組がすべて同じなら True です。順番は比べません。順番まで比べるには list(d.items()) どうしを比べます。">
+<link rel="canonical" href="https://shoujikireview.com/python-jisho/dict-equal/">
+<meta property="og:title" content="Pythonの辞書の比較 == は順番が違っても同じになる | Python辞書と集合の逆引き帳"><meta property="og:description" content="辞書の == は、キーと値の組がすべて同じなら True です。順番は比べません。順番まで比べるには list(d.items()) どうしを比べます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-jisho/dict-equal/">
+<link rel="icon" href="/python-jisho/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-jisho/_kit/kit.css">
+<link rel="stylesheet" href="/python-jisho/assets/site.css">
+<link rel="stylesheet" href="/python-jisho/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonの辞書の比較 == は順番が違っても同じになる","description":"辞書の == は、キーと値の組がすべて同じなら True です。順番は比べません。順番まで比べるには list(d.items()) どうしを比べます。","url":"https://shoujikireview.com/python-jisho/dict-equal/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Python辞書と集合の逆引き帳","url":"https://shoujikireview.com/python-jisho/","description":"Python の辞書と集合の操作を、「無いキーを扱いたい」「2つの名簿の差を出したい」など場面ごとに1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"辞書どうしを比べる 確認クイズ","url":"https://shoujikireview.com/python-jisho/dict-equal/#drill","hasPart":[{"@type":"Question","name":"print({\"a\": 1, \"b\": 2} == {\"b\": 2, \"a\": 1}) の表示は？","acceptedAnswer":{"@type":"Answer","text":"True"}},{"@type":"Question","name":"print({\"a\": 1} == {\"a\": \"1\"}) の表示は？","acceptedAnswer":{"@type":"Answer","text":"False"}},{"@type":"Question","name":"print({\"a\": 1} == {\"a\": 1.0}) の表示は？","acceptedAnswer":{"@type":"Answer","text":"True"}},{"@type":"Question","name":"print([(\"a\", 1), (\"b\", 2)] == [(\"b\", 2), (\"a\", 1)]) の表示は？","acceptedAnswer":{"@type":"Answer","text":"False"}},{"@type":"Question","name":"print({\"a\": 1} < {\"a\": 2}) を実行するとどうなる？","acceptedAnswer":{"@type":"Answer","text":"TypeError になる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-jisho/"},{"@type":"ListItem","position":2,"name":"順番と並べかえ・変換","item":"https://shoujikireview.com/python-jisho/junban/"},{"@type":"ListItem","position":3,"name":"辞書どうしを比べる","item":"https://shoujikireview.com/python-jisho/dict-equal/"}]}</script>
+</head>
+<body data-base="/python-jisho/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-jisho/"><img src="/python-jisho/_kit/chars/owl.svg" alt="">Python辞書と集合の逆引き帳</a>
+  <nav class="k-nav"><a href="/python-jisho/toridashi/">無いキーと取り出し</a><a href="/python-jisho/junban/">順番と並べかえ・変換</a><a href="/python-jisho/ireko/">入れ子と2つの辞書</a><a href="/python-jisho/shugo/">集合の操作</a><a href="/python-jisho/ichiran/">索引</a><a href="/python-jisho/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-jisho/">トップ</a> › <a href="/python-jisho/junban/">順番と並べかえ・変換</a> › 辞書どうしを比べる</div>
+<span class="k-tag">順番と並べかえ・変換</span>
+<h1>Pythonの辞書の比較 == は順番が違っても同じになる</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-jisho/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">中身は同じで並びが違う2つの辞書は、== でどうなるの？</div></div><div class="k-say"><div class="k-who"><img src="/python-jisho/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">同じと判定されるのじゃ。順番は比べぬ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>辞書の <b>==</b> は、キーと値の組がすべて同じなら True です。<b>順番は比べません</b>。順番まで比べるには list(d.items()) どうしを比べます。</div>
+<h2>順番が違っても等しい</h2>
+<p class="pl">順番が違っても等しい</p><pre class="code">a = &#123;"x": 1, "y": 2&#125;&#10;b = &#123;"y": 2, "x": 1&#125;&#10;print(a == b)&#10;print(a is b)</pre><p class="pl">実行結果</p><pre class="out">True&#10;False</pre>
+<h2>順番まで比べる</h2>
+<p class="pl">順番まで比べる</p><pre class="code">a = &#123;"x": 1, "y": 2&#125;&#10;b = &#123;"y": 2, "x": 1&#125;&#10;print(list(a.items()) == list(b.items()))&#10;print(list(a) == list(b))</pre><p class="pl">実行結果</p><pre class="out">False&#10;False</pre>
+<h2>比べ方と結果 (中身が同じで順番が違う2つ)</h2>
+<div class="k-table"><table><tr><th>比べ方</th><th>結果</th></tr><tr><td>a == b</td><td>True</td></tr><tr><td>list(a) == list(b)</td><td>False</td></tr><tr><td>a is b</td><td>False</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-jisho/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">大きい小さいも比べられる？</div></div><div class="k-say"><div class="k-who"><img src="/python-jisho/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">辞書に &lt; は使えぬ。TypeError になるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>集計した表を分析したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%87%E3%83%BC%E3%82%BF%E5%88%86%E6%9E%90%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython データ分析の本を探す</a></li><li><small>名簿や在庫の処理を自動化したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 業務自動化の本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-jisho/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="dict-equal-1"><div class="k-q">問1　print({&quot;a&quot;: 1, &quot;b&quot;: 2} == {&quot;b&quot;: 2, &quot;a&quot;: 1}) の表示は？</div><button type="button">None</button><button type="button" data-ok>True</button><button type="button">False</button><div class="k-exp" hidden>組が同じなら等しいです。</div></div>
+<div class="k-quiz" data-id="dict-equal-2"><div class="k-q">問2　print({&quot;a&quot;: 1} == {&quot;a&quot;: &quot;1&quot;}) の表示は？</div><button type="button">True</button><button type="button">TypeError</button><button type="button" data-ok>False</button><div class="k-exp" hidden>数の 1 と文字列の &quot;1&quot; は違う値です。</div></div>
+<div class="k-quiz" data-id="dict-equal-3"><div class="k-q">問3　print({&quot;a&quot;: 1} == {&quot;a&quot;: 1.0}) の表示は？</div><button type="button" data-ok>True</button><button type="button">False</button><button type="button">TypeError</button><div class="k-exp" hidden>1 と 1.0 は等しい値です。</div></div>
+<div class="k-quiz" data-id="dict-equal-4"><div class="k-q">問4　print([(&quot;a&quot;, 1), (&quot;b&quot;, 2)] == [(&quot;b&quot;, 2), (&quot;a&quot;, 1)]) の表示は？</div><button type="button">None</button><button type="button">True</button><button type="button" data-ok>False</button><div class="k-exp" hidden>リストは順番も比べます。</div></div>
+<div class="k-quiz" data-id="dict-equal-5"><div class="k-q">問5　print({&quot;a&quot;: 1} &lt; {&quot;a&quot;: 2}) を実行するとどうなる？</div><button type="button">True が出る</button><button type="button" data-ok>TypeError になる</button><button type="button">False が出る</button><div class="k-exp" hidden>辞書は大小を比べられません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>仕事で書き方を何度も引く人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引きレシピ本を探す</a></li><li><small>長時間ノートPCで書く人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E9%AB%98%E3%81%95%E8%AA%BF%E6%95%B4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでノートパソコンスタンドを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-jisho/insert-order/"><b>辞書の順番のきまり</b></a><a class="k-card" href="/python-jisho/same-key/"><b>1 と True は同じキー</b></a><a class="k-card" href="/python-basic/lessons/dict/"><b>Python の辞書の基本ドリル</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-jisho/move-item/">← 前: 項目の位置を動かす</a><a href="/python-jisho/rename-key/">次: キーの名前を変える →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/stdtypes.html" rel="noopener">Python 公式ドキュメント「Built-in Types」</a> (2026年12月23日に確認)</li><li>動作は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-jisho/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-jisho/about/">このサイトについて</a></div></div></footer>
+<script src="/python-jisho/assets/app.js" defer></script>
+</body>
+</html>

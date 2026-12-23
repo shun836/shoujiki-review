@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonでファイルの空行を飛ばして読む | PythonのファイルとCSVの操作 逆引き</title>
+<meta name="description" content="if not line.strip(): continue を for の先頭に置きます。空白だけの行も飛ばせます。">
+<link rel="canonical" href="https://shoujikireview.com/python-csv/skip-blank/">
+<meta property="og:title" content="Pythonでファイルの空行を飛ばして読む | PythonのファイルとCSVの操作 逆引き"><meta property="og:description" content="if not line.strip(): continue を for の先頭に置きます。空白だけの行も飛ばせます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-csv/skip-blank/">
+<link rel="icon" href="/python-csv/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-csv/_kit/kit.css">
+<link rel="stylesheet" href="/python-csv/assets/site.css">
+<link rel="stylesheet" href="/python-csv/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonでファイルの空行を飛ばして読む","description":"if not line.strip(): continue を for の先頭に置きます。空白だけの行も飛ばせます。","url":"https://shoujikireview.com/python-csv/skip-blank/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"PythonのファイルとCSVの操作 逆引き","url":"https://shoujikireview.com/python-csv/","description":"Python でファイルを読み書きする操作と CSV の扱いを、「1行ずつ読みたい」「列だけ取り出したい」など場面ごとに1ページずつまとめたサイトです。コードと出力は、小さなファイルを作って Windows の Python 3.12 で…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"空行を飛ばす 確認クイズ","url":"https://shoujikireview.com/python-csv/skip-blank/#drill","hasPart":[{"@type":"Question","name":"a.txt の中身が「a」、空行、「b」の3行のとき、print(sum(1 for s in f if s.strip())) の表示は？","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"b.txt の中身が「c」、空行、「d」の3行のとき、print(sum(1 for s in f if s)) の表示は？","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"c.txt の中身が「e」、空行、「f」の3行のとき、print(len([s for s in f.read().splitlines() if s])) の表示は？","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"半角空白だけの行を strip() すると？","acceptedAnswer":{"@type":"Answer","text":"空の文字列になる"}},{"@type":"Question","name":"for の中で、その回の残りを飛ばして次の行へ進む命令は？","acceptedAnswer":{"@type":"Answer","text":"continue"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-csv/"},{"@type":"ListItem","position":2,"name":"ファイルを読む","item":"https://shoujikireview.com/python-csv/yomu/"},{"@type":"ListItem","position":3,"name":"空行を飛ばす","item":"https://shoujikireview.com/python-csv/skip-blank/"}]}</script>
+</head>
+<body data-base="/python-csv/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-csv/"><img src="/python-csv/_kit/chars/owl.svg" alt="">PythonのファイルとCSVの操作 逆引き</a>
+  <nav class="k-nav"><a href="/python-csv/yomu/">ファイルを読む</a><a href="/python-csv/kaku/">ファイルに書く</a><a href="/python-csv/moji/">文字コードと改行</a><a href="/python-csv/csvr/">CSVを読む</a><a href="/python-csv/csvw/">CSVを書く</a><a href="/python-csv/ichiran/">索引</a><a href="/python-csv/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-csv/">トップ</a> › <a href="/python-csv/yomu/">ファイルを読む</a> › 空行を飛ばす</div>
+<span class="k-tag">ファイルを読む</span>
+<h1>Pythonでファイルの空行を飛ばして読む</h1>
+<div class="k-meta"><span>Python 3.12 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-csv/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">空の行が混ざった名簿から、中身のある行だけ拾いたい。</div></div><div class="k-say"><div class="k-who"><img src="/python-csv/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">strip() した結果が空の文字列なら偽になる。それを if で調べて飛ばすのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>if not line.strip(): continue</b> を for の先頭に置きます。空白だけの行も飛ばせます。</div>
+<h2>continue で飛ばす</h2>
+<p class="pl">ファイル list.txt の中身 (UTF-8)</p><pre class="out">青木&#10;&#10;   &#10;井上</pre><p class="pl">空行と空白だけの行を飛ばすコード</p><pre class="code">with open("list.txt", encoding="utf-8") as f:&#10;    for line in f:&#10;        if not line.strip():&#10;            continue&#10;        print(line.rstrip("\n"))</pre><p class="pl">画面の出力</p><pre class="out">青木&#10;井上</pre>
+<h2>if line: では飛ばせない</h2>
+<p class="pl">ファイル list.txt の中身 (UTF-8)</p><pre class="out">青木&#10;&#10;井上</pre><p class="pl">if line だけで調べた場合のコード</p><pre class="code">with open("list.txt", encoding="utf-8") as f:&#10;    print([line for line in f if line&#93;)</pre><p class="pl">画面の出力</p><pre class="out">['青木\n', '\n', '井上\n'&#93;</pre>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-csv/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">改行だけの行は、空の文字列じゃないの？</div></div><div class="k-say"><div class="k-who"><img src="/python-csv/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">読んだ時点では改行1文字が入っているのじゃ。だから strip してから調べるのじゃよ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>手を動かして覚えたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E6%BC%94%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li><li><small>open や with から学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-csv/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="skip-blank-1"><div class="k-q">問1　a.txt の中身が「a」、空行、「b」の3行のとき、print(sum(1 for s in f if s.strip())) の表示は？</div><button type="button">1</button><button type="button" data-ok>2</button><button type="button">3</button><div class="k-exp" hidden>空行は数に入りません。</div></div>
+<div class="k-quiz" data-id="skip-blank-2"><div class="k-q">問2　b.txt の中身が「c」、空行、「d」の3行のとき、print(sum(1 for s in f if s)) の表示は？</div><button type="button" data-ok>3</button><button type="button">1</button><button type="button">2</button><div class="k-exp" hidden>改行だけの行も空ではありません。</div></div>
+<div class="k-quiz" data-id="skip-blank-3"><div class="k-q">問3　c.txt の中身が「e」、空行、「f」の3行のとき、print(len([s for s in f.read().splitlines() if s])) の表示は？</div><button type="button">3</button><button type="button">1</button><button type="button" data-ok>2</button><div class="k-exp" hidden>splitlines 後の空行は空の文字列なので外れます。</div></div>
+<div class="k-quiz" data-id="skip-blank-4"><div class="k-q">問4　半角空白だけの行を strip() すると？</div><button type="button">空白が残る</button><button type="button">None になる</button><button type="button" data-ok>空の文字列になる</button><div class="k-exp" hidden>空白はすべて削られます。</div></div>
+<div class="k-quiz" data-id="skip-blank-5"><div class="k-q">問5　for の中で、その回の残りを飛ばして次の行へ進む命令は？</div><button type="button">break</button><button type="button">return</button><button type="button" data-ok>continue</button><div class="k-exp" hidden>break はループ全体を終えます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>事務のファイル作業を自動にしたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E6%93%8D%E4%BD%9C%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 自動化の本を探す</a></li><li><small>試した結果を手元に控えたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-csv/strip-newline/"><b>行末の改行を取る</b></a><a class="k-card" href="/python-csv/csv-empty-rows/"><b>CSV の空行を飛ばす</b></a></div>
+<div class="k-pager"><a href="/python-csv/read-tail/">← 前: 最後の数行を読む</a><a href="/python-csv/line-search/">次: 語を含む行を探す →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例を実行して確かめました。</li><li>出力は日本語版 Windows の Python 3.12 で実行した結果です。Mac や Linux、ほかの版では違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-csv/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-csv/about/">このサイトについて</a></div></div></footer>
+<script src="/python-csv/assets/app.js" defer></script>
+</body>
+</html>

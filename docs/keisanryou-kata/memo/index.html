@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>メモ化すると計算量はどう変わる？｜フィボナッチがO(n)に | 計算量の数え方 1型1ページ</title>
+<meta name="description" content="計算済みの引数を記録して再利用すると、実質の計算は各引数1回ずつになり、O(n) になります。">
+<link rel="canonical" href="https://shoujikireview.com/keisanryou-kata/memo/">
+<meta property="og:title" content="メモ化すると計算量はどう変わる？｜フィボナッチがO(n)に | 計算量の数え方 1型1ページ"><meta property="og:description" content="計算済みの引数を記録して再利用すると、実質の計算は各引数1回ずつになり、O(n) になります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/keisanryou-kata/memo/">
+<link rel="icon" href="/keisanryou-kata/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/keisanryou-kata/_kit/kit.css">
+<link rel="stylesheet" href="/keisanryou-kata/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"メモ化すると計算量はどう変わる？｜フィボナッチがO(n)に","description":"計算済みの引数を記録して再利用すると、実質の計算は各引数1回ずつになり、O(n) になります。","url":"https://shoujikireview.com/keisanryou-kata/memo/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"計算量の数え方 1型1ページ","url":"https://shoujikireview.com/keisanryou-kata/","description":"二重ループ、半分ずつ、再帰、リストと辞書などの形ごとに、Python のプログラムを実際に動かして回数を数え、O 記法を確かめる練習サイトです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"メモ化すると計算量はどう変わる？ 確認クイズ","url":"https://shoujikireview.com/keisanryou-kata/memo/#drill","hasPart":[{"@type":"Question","name":"k を引数に f(k−1) と f(k−2) を呼び、計算済みなら何もしない。f(8) で中身を計算する引数は何種類？","acceptedAnswer":{"@type":"Answer","text":"9"}},{"@type":"Question","name":"フィボナッチの再帰をメモ化したときの計算量は？ (足し算1回は一定の手間とする)","acceptedAnswer":{"@type":"Answer","text":"O(n)"}},{"@type":"Question","name":"メモ化したフィボナッチの再帰で f(100) を計算するとき、中身を計算する回数は？","acceptedAnswer":{"@type":"Answer","text":"101"}},{"@type":"Question","name":"メモ化で主に増えるものは？","acceptedAnswer":{"@type":"Answer","text":"記録用のメモリ"}},{"@type":"Question","name":"f(5) を記録なしで呼ぶと15回。記録ありで中身を計算するのは何回？","acceptedAnswer":{"@type":"Answer","text":"6"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/keisanryou-kata/"},{"@type":"ListItem","position":2,"name":"再帰","item":"https://shoujikireview.com/keisanryou-kata/saiki/"},{"@type":"ListItem","position":3,"name":"メモ化すると計算量はどう変わる？","item":"https://shoujikireview.com/keisanryou-kata/memo/"}]}</script>
+</head>
+<body data-base="/keisanryou-kata/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/keisanryou-kata/"><img src="/keisanryou-kata/_kit/chars/owl.svg" alt="">計算量の数え方 1型1ページ</a>
+  <nav class="k-nav"><a href="/keisanryou-kata/kihon/">数え方の基本</a><a href="/keisanryou-kata/loop/">ループの形</a><a href="/keisanryou-kata/saiki/">再帰</a><a href="/keisanryou-kata/data/">リストと辞書の操作</a><a href="/keisanryou-kata/ichiran/">索引</a><a href="/keisanryou-kata/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/keisanryou-kata/">トップ</a> › <a href="/keisanryou-kata/saiki/">再帰</a> › メモ化すると計算量はどう変わる？</div>
+<span class="k-tag">再帰</span>
+<h1>メモ化すると計算量はどう変わる？｜フィボナッチがO(n)に</h1>
+<div class="k-meta"><span>問題は自作</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/keisanryou-kata/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">一度計算した答えを覚えるだけで、そんなに違う？</div></div><div class="k-say"><div class="k-who"><img src="/keisanryou-kata/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">同じ引数の中身を2度やらなくなるので、仕事の数が引数の種類の数まで減るのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>計算済みの引数を記録して再利用すると、実質の計算は各引数1回ずつになり、<b>O(n)</b> になります。</div>
+<h2>計算した引数を記録する</h2>
+<p>次のプログラムは、初めて計算した引数だけを数えます。</p>
+<pre style="overflow-x:auto;background:#f4f6f8;color:#222;border-radius:8px;padding:12px;font-size:14px;line-height:1.6"><code>done = {}
+def f(k):
+    if k in done:
+        return 0
+    done[k] = True
+    if k &lt;= 1:
+        return 1
+    return 1 + f(k - 1) + f(k - 2)
+c = f(n)</code></pre>
+<div class="k-table"><table><tr><th>n</th><th>数えた回数</th><th>n+1 (n≧2)</th><th>増え方</th></tr><tr><td>5</td><td>6</td><td>6</td><td><span style="display:inline-block;height:10px;width:12px;background:var(--main,#2f7d6d)"></span></td></tr><tr><td>10</td><td>11</td><td>11</td><td><span style="display:inline-block;height:10px;width:21px;background:var(--main,#2f7d6d)"></span></td></tr><tr><td>20</td><td>21</td><td>21</td><td><span style="display:inline-block;height:10px;width:41px;background:var(--main,#2f7d6d)"></span></td></tr><tr><td>30</td><td>31</td><td>31</td><td><span style="display:inline-block;height:10px;width:60px;background:var(--main,#2f7d6d)"></span></td></tr></table></div>
+<div class="k-table"><table><tr><th>n</th><th>記録なしの呼び出し</th><th>記録ありで中身を計算した回数</th></tr><tr><td>10</td><td>177</td><td>11</td></tr><tr><td>20</td><td>21891</td><td>21</td></tr></table></div>
+<p>記録を置くためのメモリが引数の種類の数だけ必要です。時間を減らす代わりにメモリを使います。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/keisanryou-kata/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">どんな再帰でもメモ化で速くなる？</div></div><div class="k-say"><div class="k-who"><img src="/keisanryou-kata/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">同じ引数が何度も現れるときだけじゃ。重なりがなければ記録しても減らんのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>記録の表を埋めて確かめる人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>表を何度も書き直す人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで卓上ホワイトボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/keisanryou-kata/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="memo-1"><div class="k-q">問1　k を引数に f(k−1) と f(k−2) を呼び、計算済みなら何もしない。f(8) で中身を計算する引数は何種類？</div><button type="button" data-ok>9</button><button type="button">8</button><button type="button">67</button><div class="k-exp" hidden>0〜8 の9種類です。</div></div>
+<div class="k-quiz" data-id="memo-2"><div class="k-q">問2　フィボナッチの再帰をメモ化したときの計算量は？ (足し算1回は一定の手間とする)</div><button type="button">O(log n)</button><button type="button">O(2ⁿ)</button><button type="button" data-ok>O(n)</button><div class="k-exp" hidden>引数は n+1 種類です。</div></div>
+<div class="k-quiz" data-id="memo-3"><div class="k-q">問3　メモ化したフィボナッチの再帰で f(100) を計算するとき、中身を計算する回数は？</div><button type="button">100</button><button type="button" data-ok>101</button><button type="button">10000</button><div class="k-exp" hidden>0〜100 の101種類です。</div></div>
+<div class="k-quiz" data-id="memo-4"><div class="k-q">問4　メモ化で主に増えるものは？</div><button type="button">呼び出し回数</button><button type="button" data-ok>記録用のメモリ</button><button type="button">引数の大きさ</button><div class="k-exp" hidden>答えを引数ごとに残します。</div></div>
+<div class="k-quiz" data-id="memo-5"><div class="k-q">問5　f(5) を記録なしで呼ぶと15回。記録ありで中身を計算するのは何回？</div><button type="button">15</button><button type="button" data-ok>6</button><button type="button">5</button><div class="k-exp" hidden>0〜5 の6種類です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>表を作る解き方を学ぶ人に</small><a href="https://www.amazon.co.jp/s?k=%E5%8B%95%E7%9A%84%E8%A8%88%E7%94%BB%E6%B3%95%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで動的計画法の入門書を探す</a></li><li><small>辞書の使い方を確かめる人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/keisanryou-kata/fib/"><b>フィボナッチの再帰はなぜ遅い？</b></a><a class="k-card" href="/keisanryou-kata/dict/"><b>辞書のキー検索はなぜO(1)？</b></a></div>
+<div class="k-pager"><a href="/keisanryou-kata/fib/">← 前: フィボナッチの再帰はなぜ遅い？</a><a href="/keisanryou-kata/hanoi/">次: 1つ小さくして2回呼ぶ再帰の計算量は？ →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>プログラムと問題は当サイトで作ったものです。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/keisanryou-kata/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/keisanryou-kata/about/">このサイトについて</a></div></div></footer>
+<script src="/keisanryou-kata/assets/app.js" defer></script>
+</body>
+</html>

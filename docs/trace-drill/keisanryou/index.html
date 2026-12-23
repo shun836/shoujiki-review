@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>計算量の見積もり方｜ループの形から O(n)・O(n²)・O(log n) | 擬似コードの追いかけ方 1型1ページ</title>
+<meta name="description" content="1重のループは O(n)、n回×n回の二重は O(n²)、毎回半分にする形は O(log n) です。定数倍と小さい項は省きます。">
+<link rel="canonical" href="https://shoujikireview.com/trace-drill/keisanryou/">
+<meta property="og:title" content="計算量の見積もり方｜ループの形から O(n)・O(n²)・O(log n) | 擬似コードの追いかけ方 1型1ページ"><meta property="og:description" content="1重のループは O(n)、n回×n回の二重は O(n²)、毎回半分にする形は O(log n) です。定数倍と小さい項は省きます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/trace-drill/keisanryou/">
+<link rel="icon" href="/trace-drill/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/trace-drill/_kit/kit.css">
+<link rel="stylesheet" href="/trace-drill/assets/site.css">
+<link rel="stylesheet" href="/trace-drill/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"計算量の見積もり方｜ループの形から O(n)・O(n²)・O(log n)","description":"1重のループは O(n)、n回×n回の二重は O(n²)、毎回半分にする形は O(log n) です。定数倍と小さい項は省きます。","url":"https://shoujikireview.com/trace-drill/keisanryou/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"擬似コードの追いかけ方 1型1ページ","url":"https://shoujikireview.com/trace-drill/","description":"基本情報技術者試験の範囲で出てくる考え方を、1ページに1つずつ、自作の擬似コードと追跡表 (トレース表) で追いかける練習サイトです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"計算量の見積もり方 確認クイズ","url":"https://shoujikireview.com/trace-drill/keisanryou/#drill","hasPart":[{"@type":"Question","name":"n 回まわるループが2つ、入れ子ではなく順番に並んでいるときの計算量は？","acceptedAnswer":{"@type":"Answer","text":"O(n)"}},{"@type":"Question","name":"O(n²) の処理で n を10倍にすると、実行時間はおよそ何倍？","acceptedAnswer":{"@type":"Answer","text":"100"}},{"@type":"Question","name":"n = 1024 から「n を半分にする」を n が 1 になるまで行うと何回？","acceptedAnswer":{"@type":"Answer","text":"10"}},{"@type":"Question","name":"外側が n回、内側が 5回で固定の二重ループの計算量は？","acceptedAnswer":{"@type":"Answer","text":"O(n)"}},{"@type":"Question","name":"整列されていない n 個の配列を前から順に探すとき、最も多い比較回数の計算量は？","acceptedAnswer":{"@type":"Answer","text":"O(n)"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/trace-drill/"},{"@type":"ListItem","position":2,"name":"解き方の型","item":"https://shoujikireview.com/trace-drill/tokikata/"},{"@type":"ListItem","position":3,"name":"計算量の見積もり方","item":"https://shoujikireview.com/trace-drill/keisanryou/"}]}</script>
+</head>
+<body data-base="/trace-drill/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/trace-drill/"><img src="/trace-drill/_kit/chars/owl.svg" alt="">擬似コードの追いかけ方 1型1ページ</a>
+  <nav class="k-nav"><a href="/trace-drill/kihon/">追跡の基本</a><a href="/trace-drill/hairetsu/">配列と文字列</a><a href="/trace-drill/seiretsu/">探索と整列</a><a href="/trace-drill/kouzou/">データ構造と再帰</a><a href="/trace-drill/tokikata/">解き方の型</a><a href="/trace-drill/ichiran/">索引</a><a href="/trace-drill/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/trace-drill/">トップ</a> › <a href="/trace-drill/tokikata/">解き方の型</a> › 計算量の見積もり方</div>
+<span class="k-tag">解き方の型</span>
+<h1>計算量の見積もり方｜ループの形から O(n)・O(n²)・O(log n)</h1>
+<div class="k-meta"><span>問題は自作</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/trace-drill/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">正確な実行回数まで数えないと、答えられないの？</div></div><div class="k-say"><div class="k-who"><img src="/trace-drill/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">大まかな増え方でよいのじゃ。n が10倍になると仕事が何倍になるかを見るのじゃよ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>1重のループは <b>O(n)</b>、n回×n回の二重は <b>O(n²)</b>、毎回半分にする形は <b>O(log n)</b> です。定数倍と小さい項は省きます。</div>
+<h2>3つの形を n = 8 で比べる</h2>
+<pre class="pc"><code><span class="ln"> 1</span> n ← 8
+<span class="ln"> 2</span> a ← 0
+<span class="ln"> 3</span> i を 1 から n まで 1 ずつ増やしながらくりかえす
+<span class="ln"> 4</span>   a ← a + 1
+<span class="ln"> 5</span> ここまで
+<span class="ln"> 6</span> b ← 0
+<span class="ln"> 7</span> i を 1 から n まで 1 ずつ増やしながらくりかえす
+<span class="ln"> 8</span>   j を 1 から n まで 1 ずつ増やしながらくりかえす
+<span class="ln"> 9</span>     b ← b + 1
+<span class="ln">10</span>   ここまで
+<span class="ln">11</span> ここまで
+<span class="ln">12</span> c ← 0
+<span class="ln">13</span> m ← n
+<span class="ln">14</span> m &gt; 1 の間くりかえす
+<span class="ln">15</span>   m ← 商(m, 2)
+<span class="ln">16</span>   c ← c + 1
+<span class="ln">17</span> ここまで
+<span class="ln">18</span> 表示する(a, b, c)</code></pre>
+<p class="pc-out">このプログラムの表示: <b>8 64 3</b></p>
+<div class="k-table"><table><tr><th>ループの形</th><th>n=8 の回数</th><th>n=16 の回数</th><th>表し方</th></tr><tr><td>1つずつ</td><td>8</td><td>16</td><td>O(n)</td></tr><tr><td>二重 (どちらも n回)</td><td>64</td><td>256</td><td>O(n²)</td></tr><tr><td>半分にしていく</td><td>3</td><td>4</td><td>O(log n)</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/trace-drill/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">ループが2つ並んでいたら O(n²)？</div></div><div class="k-say"><div class="k-who"><img src="/trace-drill/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">並びは足し算じゃ。n + n = 2n で O(n)。入れ子のときに掛け算になるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>増え方をグラフに描いて比べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%B0%E3%83%A9%E3%83%95%E7%94%A8%E7%B4%99%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでグラフ用紙を探す</a></li><li><small>計算量の考え方を学びたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%A2%E3%83%AB%E3%82%B4%E3%83%AA%E3%82%BA%E3%83%A0%20%E8%A8%88%E7%AE%97%E9%87%8F%20%E3%82%AA%E3%83%BC%E3%83%80%E3%83%BC%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで計算量の解説書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/trace-drill/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="keisanryou-1"><div class="k-q">問1　n 回まわるループが2つ、入れ子ではなく順番に並んでいるときの計算量は？</div><button type="button">O(log n)</button><button type="button">O(n²)</button><button type="button" data-ok>O(n)</button><div class="k-exp" hidden>回数は 2n で、定数倍は省きます。</div></div>
+<div class="k-quiz" data-id="keisanryou-2"><div class="k-q">問2　O(n²) の処理で n を10倍にすると、実行時間はおよそ何倍？</div><button type="button">20</button><button type="button">10</button><button type="button" data-ok>100</button><div class="k-exp" hidden>10の2乗で約100倍です。</div></div>
+<div class="k-quiz" data-id="keisanryou-3"><div class="k-q">問3　n = 1024 から「n を半分にする」を n が 1 になるまで行うと何回？</div><button type="button" data-ok>10</button><button type="button">32</button><button type="button">512</button><div class="k-exp" hidden>1024 は 2 の 10乗です。</div></div>
+<div class="k-quiz" data-id="keisanryou-4"><div class="k-q">問4　外側が n回、内側が 5回で固定の二重ループの計算量は？</div><button type="button">O(n²)</button><button type="button" data-ok>O(n)</button><button type="button">O(5ⁿ)</button><div class="k-exp" hidden>回数は 5n なので、定数の 5 は省いて O(n) です。</div></div>
+<div class="k-quiz" data-id="keisanryou-5"><div class="k-q">問5　整列されていない n 個の配列を前から順に探すとき、最も多い比較回数の計算量は？</div><button type="button">O(log n)</button><button type="button" data-ok>O(n)</button><button type="button">O(1)</button><div class="k-exp" hidden>最後まで調べるので、n に比例します。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>累乗の値を確かめる人に</small><a href="https://www.amazon.co.jp/s?k=%E9%96%A2%E6%95%B0%E9%9B%BB%E5%8D%93&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで関数電卓を探す</a></li><li><small>科目Aの知識問題も固める人に</small><a href="https://www.amazon.co.jp/s?k=%E5%9F%BA%E6%9C%AC%E6%83%85%E5%A0%B1%20%E7%A7%91%E7%9B%AEA%20%E5%AF%BE%E7%AD%96&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで基本情報の問題集を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/trace-drill/kuuran/"><b>空欄の埋め方</b></a></div>
+<div class="k-pager"><a href="/trace-drill/bit/">← 前: ビット演算の追い方</a><a href="/trace-drill/kuuran/">次: 空欄の埋め方 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題は当サイトで作ったものです。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/trace-drill/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/trace-drill/about/">このサイトについて</a></div></div></footer>
+<script src="/trace-drill/assets/app.js" defer></script>
+</body>
+</html>

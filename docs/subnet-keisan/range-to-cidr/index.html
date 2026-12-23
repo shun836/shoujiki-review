@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IPアドレスの範囲をCIDR表記に直す方法 | サブネットとCIDRの計算 1つ1ページ</title>
+<meta name="description" content="個数が2の累乗で、開始の番号がその個数の倍数なら、1つの CIDR で書けます。そうでなければ複数に分けます。">
+<link rel="canonical" href="https://shoujikireview.com/subnet-keisan/range-to-cidr/">
+<meta property="og:title" content="IPアドレスの範囲をCIDR表記に直す方法 | サブネットとCIDRの計算 1つ1ページ"><meta property="og:description" content="個数が2の累乗で、開始の番号がその個数の倍数なら、1つの CIDR で書けます。そうでなければ複数に分けます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/subnet-keisan/range-to-cidr/">
+<link rel="icon" href="/subnet-keisan/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/subnet-keisan/_kit/kit.css">
+<link rel="stylesheet" href="/subnet-keisan/assets/site.css">
+<link rel="stylesheet" href="/subnet-keisan/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"IPアドレスの範囲をCIDR表記に直す方法","description":"個数が2の累乗で、開始の番号がその個数の倍数なら、1つの CIDR で書けます。そうでなければ複数に分けます。","url":"https://shoujikireview.com/subnet-keisan/range-to-cidr/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"サブネットとCIDRの計算 1つ1ページ","url":"https://shoujikireview.com/subnet-keisan/","description":"よく使う /8・/12 と /16〜/32 の接頭辞を1つ1ページにまとめ、サブネットマスク・ワイルドカード・アドレス数・区切りの位置を例つきで確かめられます。ネットワークアドレスの求め方、サブネット分割、VLSM、経路集約は採点つきの問…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"範囲からCIDRへ 確認クイズ","url":"https://shoujikireview.com/subnet-keisan/range-to-cidr/#drill","hasPart":[{"@type":"Question","name":"192.0.2.0〜192.0.2.127 を CIDR で書くと？","acceptedAnswer":{"@type":"Answer","text":"192.0.2.0/25"}},{"@type":"Question","name":"1つの CIDR で表せない範囲は？","acceptedAnswer":{"@type":"Answer","text":"10.0.0.8〜10.0.0.23"}},{"@type":"Question","name":"10.0.0.16/27 のネットワークアドレスは？","acceptedAnswer":{"@type":"Answer","text":"10.0.0.0"}},{"@type":"Question","name":"192.168.4.0/22 のブロードキャストアドレスは？","acceptedAnswer":{"@type":"Answer","text":"192.168.7.255"}},{"@type":"Question","name":"/26 の1ブロックに含まれるアドレスは全部で何個？","acceptedAnswer":{"@type":"Answer","text":"64個"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/subnet-keisan/"},{"@type":"ListItem","position":2,"name":"計算の考え方","item":"https://shoujikireview.com/subnet-keisan/kangae/"},{"@type":"ListItem","position":3,"name":"範囲からCIDRへ","item":"https://shoujikireview.com/subnet-keisan/range-to-cidr/"}]}</script>
+</head>
+<body data-base="/subnet-keisan/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/subnet-keisan/"><img src="/subnet-keisan/_kit/chars/owl.svg" alt="">サブネットとCIDRの計算 1つ1ページ</a>
+  <nav class="k-nav"><a href="/subnet-keisan/ookii/">/8〜/23</a><a href="/subnet-keisan/chiisai/">/24〜/32</a><a href="/subnet-keisan/kangae/">考え方</a><a href="/subnet-keisan/ichiran/">索引</a><a href="/subnet-keisan/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/subnet-keisan/">トップ</a> › <a href="/subnet-keisan/kangae/">計算の考え方</a> › 範囲からCIDRへ</div>
+<span class="k-tag">計算の考え方</span>
+<h1>IPアドレスの範囲をCIDR表記に直す方法</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/subnet-keisan/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">「10.0.0.64 から 10.0.0.127 まで」を1行で書ける？</div></div><div class="k-say"><div class="k-who"><img src="/subnet-keisan/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">個数は64個で、64 は64の倍数じゃから /26 と書ける。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>個数が2の累乗で、開始の番号がその個数の倍数</b>なら、1つの CIDR で書けます。そうでなければ複数に分けます。</div>
+<h2>2つの条件を調べる</h2>
+<div class="k-table"><table><tr><th>範囲</th><th>個数</th><th>書き方</th></tr><tr><td>10.0.0.64〜10.0.0.127</td><td>64</td><td>10.0.0.64/26</td></tr><tr><td>192.168.4.0〜192.168.7.255</td><td>1,024</td><td>192.168.4.0/22</td></tr><tr><td>10.0.0.16〜10.0.0.47</td><td>32</td><td>10.0.0.16/28 と 10.0.0.32/28</td></tr><tr><td>192.0.2.10〜192.0.2.11</td><td>2</td><td>192.0.2.10/31</td></tr></table></div>
+<h2>分けるときの手順</h2>
+<p>開始の番号から、倍数の条件を満たしていて終わりを越えない最大の塊を取り、残りに同じことを繰り返します。3行目は16から32個の塊を始められないので、16個ずつの2つになります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/subnet-keisan/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">32個なんだから 10.0.0.16/27 でいいよね？</div></div><div class="k-say"><div class="k-who"><img src="/subnet-keisan/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">/27 は 0 か 32 の倍数から始まる。16 から書いても区画は 10.0.0.0〜10.0.0.31 になるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>許可リストを整理して印刷する人に</small><a href="https://www.amazon.co.jp/s?k=%E8%A6%8B%E5%87%BA%E3%81%97%20%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで見出し付きファイルを探す</a></li><li><small>範囲を線で描いて確かめる人に</small><a href="https://www.amazon.co.jp/s?k=%E5%AE%9A%E8%A6%8F%2050cm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで長い定規を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/subnet-keisan/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="range-to-cidr-1"><div class="k-q">問1　192.0.2.0〜192.0.2.127 を CIDR で書くと？</div><button type="button">192.0.2.127/25</button><button type="button">192.0.2.0/24</button><button type="button" data-ok>192.0.2.0/25</button><div class="k-exp" hidden>128個で0から始まるので /25 です。</div></div>
+<div class="k-quiz" data-id="range-to-cidr-2"><div class="k-q">問2　1つの CIDR で表せない範囲は？</div><button type="button">10.0.0.16〜10.0.0.31</button><button type="button" data-ok>10.0.0.8〜10.0.0.23</button><button type="button">10.0.0.8〜10.0.0.15</button><div class="k-exp" hidden>16個ですが開始の8が16の倍数ではありません。</div></div>
+<div class="k-quiz" data-id="range-to-cidr-3"><div class="k-q">問3　10.0.0.16/27 のネットワークアドレスは？</div><button type="button" data-ok>10.0.0.0</button><button type="button">10.0.0.31</button><button type="button">10.0.0.16</button><button type="button">10.0.0.1</button><div class="k-exp" hidden>/27 のマスク 255.255.255.224 と 10.0.0.16 の AND をとると 10.0.0.0 です。このブロックは 10.0.0.0〜10.0.0.31 です。</div></div>
+<div class="k-quiz" data-id="range-to-cidr-4"><div class="k-q">問4　192.168.4.0/22 のブロードキャストアドレスは？</div><button type="button">192.168.8.0</button><button type="button" data-ok>192.168.7.255</button><button type="button">192.168.7.254</button><button type="button">192.168.5.255</button><div class="k-exp" hidden>ホスト部の 10 ビットをすべて1にします。192.168.4.0/22 では 192.168.7.255 が末尾です。</div></div>
+<div class="k-quiz" data-id="range-to-cidr-5"><div class="k-q">問5　/26 の1ブロックに含まれるアドレスは全部で何個？</div><button type="button">128個</button><button type="button">62個</button><button type="button" data-ok>64個</button><button type="button">32個</button><div class="k-exp" hidden>ホスト部は 32−26=6 ビットなので、2の6乗で 64個です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>整理した設定を保管したい人に</small><a href="https://www.amazon.co.jp/s?k=USB%E3%83%A1%E3%83%A2%E3%83%AA%20%E5%B0%8F%E5%AE%B9%E9%87%8F%20%E3%83%A9%E3%82%A4%E3%83%88%E3%83%97%E3%83%AD%E3%83%86%E3%82%AF%E3%83%88&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでUSBメモリーを探す</a></li><li><small>アドレス管理の考え方を読む人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%B5%E3%83%BC%E3%83%90%E3%83%BC%E7%AE%A1%E7%90%86%20%E3%83%8D%E3%83%83%E3%83%88%E3%83%AF%E3%83%BC%E3%82%AF%20%E8%A7%A3%E8%AA%AC%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでサーバー管理の本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/subnet-keisan/private-range/"><b>プライベートアドレス</b></a><a class="k-card" href="/subnet-keisan/reverse-dns/"><b>逆引きの区切り</b></a><a class="k-card" href="/subnet-keisan/binary/"><b>2進数への直し方</b></a></div>
+<div class="k-pager"><a href="/subnet-keisan/summarize/">← 前: 経路集約</a><a href="/subnet-keisan/private-range/">次: プライベートアドレス →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.rfc-editor.org/rfc/rfc4632.txt" rel="noopener">RFC 4632 Classless Inter-domain Routing (CIDR)</a> (2026年12月23日に確認)</li><li>接頭辞ごとの値と計算問題の答えは、アドレスを扱う標準ライブラリと2進数のビット演算の2通りで一致することを確かめています。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/subnet-keisan/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/subnet-keisan/about/">このサイトについて</a></div></div></footer>
+<script src="/subnet-keisan/assets/app.js" defer></script>
+</body>
+</html>

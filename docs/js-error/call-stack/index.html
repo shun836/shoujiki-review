@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maximum call stack size exceeded の意味と直し方 | JavaScriptのエラー文ノート</title>
+<meta name="description" content="関数の呼び出しが深くなりすぎたときの RangeError です。多くは、自分を呼ぶ関数に止まる条件が無いか、条件に届かないことが原因です。">
+<link rel="canonical" href="https://shoujikireview.com/js-error/call-stack/">
+<meta property="og:title" content="Maximum call stack size exceeded の意味と直し方 | JavaScriptのエラー文ノート"><meta property="og:description" content="関数の呼び出しが深くなりすぎたときの RangeError です。多くは、自分を呼ぶ関数に止まる条件が無いか、条件に届かないことが原因です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-error/call-stack/">
+<link rel="icon" href="/js-error/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-error/_kit/kit.css">
+<link rel="stylesheet" href="/js-error/assets/site.css">
+<link rel="stylesheet" href="/js-error/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Maximum call stack size exceeded の意味と直し方","description":"関数の呼び出しが深くなりすぎたときの RangeError です。多くは、自分を呼ぶ関数に止まる条件が無いか、条件に届かないことが原因です。","url":"https://shoujikireview.com/js-error/call-stack/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"JavaScriptのエラー文ノート","url":"https://shoujikireview.com/js-error/","description":"JavaScript のエラー文を1ページに1つずつ取り上げ、意味・エラーになる最小の例・直した例・原因の探し方をまとめたサイトです。例はすべて Microsoft Edge 158 (V8) で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"Maximum call stack size exceeded 確認クイズ","url":"https://shoujikireview.com/js-error/call-stack/#drill","hasPart":[{"@type":"Question","name":"自分自身を呼び出す関数の作り方を何という？","acceptedAnswer":{"@type":"Answer","text":"再帰"}},{"@type":"Question","name":"n を 1 ずつ減らす再帰で、n が 2.5 から始まるとき止まる条件はどれ？","acceptedAnswer":{"@type":"Answer","text":"n < 1"}},{"@type":"Question","name":"Maximum call stack size exceeded は、どの種類のエラー？","acceptedAnswer":{"@type":"Answer","text":"RangeError"}},{"@type":"Question","name":"while の無限ループだけで、このエラーは出る？ (中で関数を深く呼ばない)","acceptedAnswer":{"@type":"Answer","text":"出ずに固まる"}},{"@type":"Question","name":"f(n) が n + f(n - 1) を返し、n < 1 で 0 を返すとき、f(3) は？","acceptedAnswer":{"@type":"Answer","text":"6"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-error/"},{"@type":"ListItem","position":2,"name":"データと数・非同期","item":"https://shoujikireview.com/js-error/data/"},{"@type":"ListItem","position":3,"name":"Maximum call stack size exceeded","item":"https://shoujikireview.com/js-error/call-stack/"}]}</script>
+</head>
+<body data-base="/js-error/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-error/"><img src="/js-error/_kit/chars/owl.svg" alt="">JavaScriptのエラー文ノート</a>
+  <nav class="k-nav"><a href="/js-error/value/">値が無い・取り出せない</a><a href="/js-error/call/">呼び出しと型</a><a href="/js-error/data/">データと数・非同期</a><a href="/js-error/name/">変数名と宣言</a><a href="/js-error/syntax/">書き方 (SyntaxError)</a><a href="/js-error/ichiran/">索引</a><a href="/js-error/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-error/">トップ</a> › <a href="/js-error/data/">データと数・非同期</a> › Maximum call stack size exceeded</div>
+<span class="k-tag">データと数・非同期</span>
+<h1>Maximum call stack size exceeded の意味と直し方</h1>
+<div class="k-meta"><span>Microsoft Edge 158 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-error/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">3からのカウントダウンを作ったら、stack がいっぱいだと言われた。3回で終わるはずなのに。</div></div><div class="k-say"><div class="k-who"><img src="/js-error/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">止まる条件が書かれておらんから、0 も -1 も超えて呼び続けたのじゃ。最初に終了の if を置くのじゃよ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>関数の呼び出しが深くなりすぎた</b>ときの RangeError です。多くは、自分を呼ぶ関数に<b>止まる条件が無い</b>か、条件に届かないことが原因です。</div>
+<h2>エラーになる例</h2>
+<p class="pl">コード</p><pre class="code">function countDown(n) &#123;&#10;  console.log;&#10;  return countDown(n - 1);&#10;&#125;&#10;countDown(3);</pre><p class="pl">コンソールに出るエラー (Edge 158)</p><pre class="err">Uncaught RangeError: Maximum call stack size exceeded</pre>
+<h2>直した例</h2>
+<p class="pl">コード</p><pre class="code">function countDown(n) &#123;&#10;  if (n &lt; 1) return;&#10;  console.log(n);&#10;  countDown(n - 1);&#10;&#125;&#10;countDown(3);</pre><p class="pl">コンソールの出力</p><pre class="out">3&#10;2&#10;1</pre>
+<h2>起こりやすい形</h2>
+<div class="k-table"><table><tr><th>形</th><th>直し方</th></tr><tr><td>終了条件の無い再帰</td><td>関数の先頭で return する条件を置く</td></tr><tr><td>引数が条件に近づかない</td><td>毎回 n - 1 のように小さくする</td></tr><tr><td>2つの関数が呼び合う</td><td>どちらかに止まる分岐を入れる</td></tr><tr><td>setter が自分に代入する</td><td>別の名前の場所に保存する</td></tr></table></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>再帰の考え方を学びたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%A2%E3%83%AB%E3%82%B4%E3%83%AA%E3%82%BA%E3%83%A0%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D%20%E5%86%8D%E5%B8%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでアルゴリズムの入門書を探す</a></li><li><small>手を動かして慣れたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%A2%E3%83%AB%E3%82%B4%E3%83%AA%E3%82%BA%E3%83%A0%20%E5%95%8F%E9%A1%8C%E9%9B%86%20JavaScript&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでプログラミングの演習問題集を探す</a></li></ul></aside>
+<h2>原因の探し方</h2>
+<ol class=steps><li>エラーの下の呼び出し元の一覧で、くり返し出る関数名を見る</li><li>その関数で、必ず return に届く条件があるかを確かめる</li><li>呼ぶたびに引数を表示して、条件に近づいているかを見る</li></ol>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-error/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">条件を n === 0 にしたから大丈夫！</div></div><div class="k-say"><div class="k-who"><img src="/js-error/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">n が -1 や 1.5 から始まると 0 を素通りするぞ。n &lt; 1 のように幅で判定すると安全じゃ。</div></div></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-error/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="call-stack-1"><div class="k-q">問1　自分自身を呼び出す関数の作り方を何という？</div><button type="button">継承</button><button type="button">非同期</button><button type="button" data-ok>再帰</button><div class="k-exp" hidden>再帰には止まる条件が必要です。</div></div>
+<div class="k-quiz" data-id="call-stack-2"><div class="k-q">問2　n を 1 ずつ減らす再帰で、n が 2.5 から始まるとき止まる条件はどれ？</div><button type="button" data-ok>n &lt; 1</button><button type="button">n === 1</button><button type="button">n === 0</button><div class="k-exp" hidden>2.5, 1.5, 0.5 と進むので 0 や 1 にはなりません。</div></div>
+<div class="k-quiz" data-id="call-stack-3"><div class="k-q">問3　Maximum call stack size exceeded は、どの種類のエラー？</div><button type="button">ReferenceError</button><button type="button">SyntaxError</button><button type="button" data-ok>RangeError</button><div class="k-exp" hidden>範囲を超えたことを表します。</div></div>
+<div class="k-quiz" data-id="call-stack-4"><div class="k-q">問4　while の無限ループだけで、このエラーは出る？ (中で関数を深く呼ばない)</div><button type="button">SyntaxError になる</button><button type="button">すぐ出る</button><button type="button" data-ok>出ずに固まる</button><div class="k-exp" hidden>呼び出しが積み重ならないので、止まらず固まります。</div></div>
+<div class="k-quiz" data-id="call-stack-5"><div class="k-q">問5　f(n) が n + f(n - 1) を返し、n &lt; 1 で 0 を返すとき、f(3) は？</div><button type="button">RangeError</button><button type="button">3</button><button type="button" data-ok>6</button><div class="k-exp" hidden>3 + 2 + 1 + 0 です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>呼び出しの順番を図にしたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>段ごとに紙を重ねて考えたい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%2075mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで付せんを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-error/array-length/"><b>Invalid array length</b></a><a class="k-card" href="/js-error/circular-json/"><b>Converting circular structure to JSON</b></a><a class="k-card" href="/js-error/illegal-return/"><b>Illegal return statement</b></a><a class="k-card" href="/javascript-drill/lessons/function-basics/"><b>関数の基本</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-error/array-length/">← 前: Invalid array length</a><a href="/js-error/to-fixed/">次: toFixed() digits argument →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例とエラー文は Microsoft Edge 158 で実行して確かめました。</li><li>エラー文はブラウザや版で変わることがあります。このサイトの文は Windows の Microsoft Edge 158 (エンジンは V8) で出したものです。Firefox や Safari では同じ原因でも違う文になります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-error/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-error/about/">このサイトについて</a></div></div></footer>
+<script src="/js-error/assets/app.js" defer></script>
+</body>
+</html>

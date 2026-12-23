@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>迷路の最短手数を幅優先探索で数える｜マスに距離を書く方法 | アルゴリズムの動きノート</title>
+<meta name="description" content="出発のマスに0、隣に1と順に書くと最短手数が分かります。下の5×5の迷路は、左上から右下まで8回の移動です。">
+<link rel="canonical" href="https://shoujikireview.com/algorithm-ugoki/meiro-bfs/">
+<meta property="og:title" content="迷路の最短手数を幅優先探索で数える｜マスに距離を書く方法 | アルゴリズムの動きノート"><meta property="og:description" content="出発のマスに0、隣に1と順に書くと最短手数が分かります。下の5×5の迷路は、左上から右下まで8回の移動です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/algorithm-ugoki/meiro-bfs/">
+<link rel="icon" href="/algorithm-ugoki/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/algorithm-ugoki/_kit/kit.css">
+<link rel="stylesheet" href="/algorithm-ugoki/assets/site.css">
+<link rel="stylesheet" href="/algorithm-ugoki/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"迷路の最短手数を幅優先探索で数える｜マスに距離を書く方法","description":"出発のマスに0、隣に1と順に書くと最短手数が分かります。下の5×5の迷路は、左上から右下まで8回の移動です。","url":"https://shoujikireview.com/algorithm-ugoki/meiro-bfs/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"アルゴリズムの動きノート","url":"https://shoujikireview.com/algorithm-ugoki/","description":"並べ替え、探索、グラフ、動的計画法の動きを、途中の状態を1段ずつ図と表にして追う学習サイトです。比較回数や手順の数は、実際にプログラムを動かして出しています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"迷路の最短手数を幅優先探索で数える 確認クイズ","url":"https://shoujikireview.com/algorithm-ugoki/meiro-bfs/#drill","hasPart":[{"@type":"Question","name":"上下左右へ1マスずつ進み、壁 (#) には入れない迷路で、各行が上から ... / .#. / ... のとき (.は通路)、左上から右下までの最短は何回の移動？","acceptedAnswer":{"@type":"Answer","text":"4回"}},{"@type":"Question","name":"上下左右へ1マスずつ進み、壁 (#) には入れない迷路で、各行が上から ..# / #.. / ... のとき (.は通路)、左上から右下までの最短は何回の移動？","acceptedAnswer":{"@type":"Answer","text":"4回"}},{"@type":"Question","name":"上下左右へ1マスずつ進み、壁 (#) には入れない迷路で、各行が上から .... / ###. / .... / .### / .... のとき (.は通路)、左上から右下までの最短は何回の移動？","acceptedAnswer":{"@type":"Answer","text":"13回"}},{"@type":"Question","name":"上下左右へ1マスずつ進み、壁 (#) には入れない迷路で、各行が上から .#.. / .#.# / .... のとき (.は通路)、左上から右下までの最短は何回の移動？","acceptedAnswer":{"@type":"Answer","text":"5回"}},{"@type":"Question","name":"上下左右へ1マスずつ進み、壁 (#) には入れない迷路で幅優先探索を使うと、ゴールに最初に書き込んだ数字は何を表す？","acceptedAnswer":{"@type":"Answer","text":"出発点からの最短の移動回数"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/algorithm-ugoki/"},{"@type":"ListItem","position":2,"name":"グラフ","item":"https://shoujikireview.com/algorithm-ugoki/gurafu/"},{"@type":"ListItem","position":3,"name":"迷路の最短手数を幅優先探索で数える","item":"https://shoujikireview.com/algorithm-ugoki/meiro-bfs/"}]}</script>
+</head>
+<body data-base="/algorithm-ugoki/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/algorithm-ugoki/"><img src="/algorithm-ugoki/_kit/chars/owl.svg" alt="">アルゴリズムの動きノート</a>
+  <nav class="k-nav"><a href="/algorithm-ugoki/seiretsu/">並べ替え</a><a href="/algorithm-ugoki/sagasu/">探索</a><a href="/algorithm-ugoki/gurafu/">グラフ</a><a href="/algorithm-ugoki/kouzou/">データ構造</a><a href="/algorithm-ugoki/dp/">動的計画法ほか</a><a href="/algorithm-ugoki/ichiran/">索引</a><a href="/algorithm-ugoki/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/algorithm-ugoki/">トップ</a> › <a href="/algorithm-ugoki/gurafu/">グラフ</a> › 迷路の最短手数を幅優先探索で数える</div>
+<span class="k-tag">グラフ</span>
+<h1>迷路の最短手数を幅優先探索で数える｜マスに距離を書く方法</h1>
+<div class="k-meta"><span>図と回数はプログラムの実行結果</span><span>採点つきクイズ</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/algorithm-ugoki/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">迷路は行き止まりが多いけど、どうやって最短と分かるの？</div></div><div class="k-say"><div class="k-who"><img src="/algorithm-ugoki/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">出発点から1歩、2歩と順に数字を書いていくのじゃ。ゴールに最初に書いた数が最短の手数じゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>出発のマスに0、隣に1と順に書くと最短手数が分かります。下の5×5の迷路は、左上から右下まで<b>8回</b>の移動です。</div>
+<figure class="af"><div class="k-table hk"><table><tr><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td></tr><tr><td>1</td><td class=d></td><td class=d></td><td>4</td><td class=d></td></tr><tr><td>2</td><td>3</td><td>4</td><td class=d></td><td>8</td></tr><tr><td class=d></td><td>4</td><td>5</td><td>6</td><td>7</td></tr><tr><td>6</td><td>5</td><td class=d></td><td>7</td><td class=a>8</td></tr></table></div><figcaption>各マスの数字は左上からの最短の移動回数。灰色は壁</figcaption></figure>
+<h2>同じ手数で届くマスの数</h2>
+<div class="k-table"><table><tr><th>移動回数</th><th>届くマスの数</th></tr><tr><td>0</td><td>1</td></tr><tr><td>1</td><td>2</td></tr><tr><td>2</td><td>2</td></tr><tr><td>3</td><td>2</td></tr><tr><td>4</td><td>4</td></tr><tr><td>5</td><td>2</td></tr><tr><td>6</td><td>2</td></tr><tr><td>7</td><td>2</td></tr><tr><td>8</td><td>2</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/algorithm-ugoki/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">右と下だけ見れば早いんじゃない？</div></div><div class="k-say"><div class="k-who"><img src="/algorithm-ugoki/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">遠回りが必要な迷路もあるのじゃ。上と左も調べるのを忘れるでないぞ。</div></div></div>
+<div class="k-point"><b>このページの手順</b>上下左右へ1マスずつ進み、壁 (#) には入れない迷路で、出発点から幅優先探索で数えます。</div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>方眼に迷路を書いて試す人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4%2010mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノート大きめを探す</a></li><li><small>壁や数字を置き換えて試したい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%AD%A6%E7%BF%92%E7%94%A8%20%E3%82%BF%E3%82%A4%E3%83%AB%20%E6%AD%A3%E6%96%B9%E5%BD%A2&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正方形のタイルを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/algorithm-ugoki/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="meiro-bfs-1"><div class="k-q">問1　上下左右へ1マスずつ進み、壁 (#) には入れない迷路で、各行が上から ... / .#. / ... のとき (.は通路)、左上から右下までの最短は何回の移動？</div><button type="button">3回</button><button type="button" data-ok>4回</button><button type="button">5回</button><button type="button">8回</button><div class="k-exp" hidden>壁をよけて外側を回っても移動は増えません。</div></div>
+<div class="k-quiz" data-id="meiro-bfs-2"><div class="k-q">問2　上下左右へ1マスずつ進み、壁 (#) には入れない迷路で、各行が上から ..# / #.. / ... のとき (.は通路)、左上から右下までの最短は何回の移動？</div><button type="button">5回</button><button type="button" data-ok>4回</button><button type="button">3回</button><button type="button">8回</button><div class="k-exp" hidden>右へ1、下へ1、そのあと右下へ向かいます。</div></div>
+<div class="k-quiz" data-id="meiro-bfs-3"><div class="k-q">問3　上下左右へ1マスずつ進み、壁 (#) には入れない迷路で、各行が上から .... / ###. / .... / .### / .... のとき (.は通路)、左上から右下までの最短は何回の移動？</div><button type="button">14回</button><button type="button">19回</button><button type="button">7回</button><button type="button" data-ok>13回</button><div class="k-exp" hidden>右へ行って下り、左へ戻ってから下り、また右へ進みます。</div></div>
+<div class="k-quiz" data-id="meiro-bfs-4"><div class="k-q">問4　上下左右へ1マスずつ進み、壁 (#) には入れない迷路で、各行が上から .#.. / .#.# / .... のとき (.は通路)、左上から右下までの最短は何回の移動？</div><button type="button">4回</button><button type="button">6回</button><button type="button">11回</button><button type="button" data-ok>5回</button><div class="k-exp" hidden>左の列を下りて下の行を進みます。</div></div>
+<div class="k-quiz" data-id="meiro-bfs-5"><div class="k-q">問5　上下左右へ1マスずつ進み、壁 (#) には入れない迷路で幅優先探索を使うと、ゴールに最初に書き込んだ数字は何を表す？</div><button type="button">壁の数</button><button type="button" data-ok>出発点からの最短の移動回数</button><button type="button">最長の道の長さ</button><button type="button">調べたマスの総数</button><div class="k-exp" hidden>数字の小さいマスから順に広げるためです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>軸や確定した所を色分けする人に</small><a href="https://www.amazon.co.jp/s?k=3%E8%89%B2%E3%83%9C%E3%83%BC%E3%83%AB%E3%83%9A%E3%83%B3&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで3色ボールペンを探す</a></li><li><small>試験の擬似コードに慣れたい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%9F%BA%E6%9C%AC%E6%83%85%E5%A0%B1%E6%8A%80%E8%A1%93%E8%80%85%20%E7%A7%91%E7%9B%AEB%20%E5%8F%82%E8%80%83%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで基本情報の参考書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/algorithm-ugoki/bfs/"><b>幅優先探索 (BFS) の訪問順とキューの中身</b></a><a class="k-card" href="/algorithm-ugoki/dijkstra/"><b>ダイクストラ法の表の埋め方</b></a></div>
+<div class="k-pager"><a href="/algorithm-ugoki/dfs/">← 前: 深さ優先探索 (DFS) の訪問順</a><a href="/algorithm-ugoki/dijkstra/">次: ダイクストラ法の表の埋め方 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>図と回数は、当サイトで書いたプログラムを実際に実行して出したものです。</li><li>同じ名前の手順でも、教科書や試験問題によって決まりが違うことがあります。解くときは問題文の指定に従ってください。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/algorithm-ugoki/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/algorithm-ugoki/about/">このサイトについて</a></div></div></footer>
+<script src="/algorithm-ugoki/assets/app.js" defer></script>
+</body>
+</html>

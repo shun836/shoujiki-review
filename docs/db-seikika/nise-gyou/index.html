@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>分解で偽の行が増える例｜結合すると元にない組が出る理由 | データベースの正規化ノート</title>
+<meta name="description" content="共通の列がどちらのキーでもないと、結合で元にない行が生まれます。どの組が本当だったか区別できなくなります。">
+<link rel="canonical" href="https://shoujikireview.com/db-seikika/nise-gyou/">
+<meta property="og:title" content="分解で偽の行が増える例｜結合すると元にない組が出る理由 | データベースの正規化ノート"><meta property="og:description" content="共通の列がどちらのキーでもないと、結合で元にない行が生まれます。どの組が本当だったか区別できなくなります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/db-seikika/nise-gyou/">
+<link rel="icon" href="/db-seikika/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/db-seikika/_kit/kit.css">
+<link rel="stylesheet" href="/db-seikika/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"分解で偽の行が増える例｜結合すると元にない組が出る理由","description":"共通の列がどちらのキーでもないと、結合で元にない行が生まれます。どの組が本当だったか区別できなくなります。","url":"https://shoujikireview.com/db-seikika/nise-gyou/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"データベースの正規化ノート","url":"https://shoujikireview.com/db-seikika/","description":"関数従属、候補キー、第1〜第3正規形、分解、関係代数を、1ページ1つの考え方で小さな表と採点ドリルで練習できます。基本情報などの学習向けの非公式サイトで、問題はすべて自作です。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"偽の行が増える分解 確認クイズ","url":"https://shoujikireview.com/db-seikika/nise-gyou/#drill","hasPart":[{"@type":"Question","name":"R(人,組)=｛(a,x),(b,x)｝、S(組,色)=｛(x,赤),(x,青)｝。式 R⋈S の行数はどれ？","acceptedAnswer":{"@type":"Answer","text":"4行"}},{"@type":"Question","name":"R(人,組)=｛(a,x),(b,y)｝、S(組,色)=｛(x,赤),(y,青)｝。式 R⋈S の行数はどれ？","acceptedAnswer":{"@type":"Answer","text":"2行"}},{"@type":"Question","name":"偽の行が出る分解の説明として正しいのはどれ？","acceptedAnswer":{"@type":"Answer","text":"結合すると元の表にない行が含まれる"}},{"@type":"Question","name":"表R(社員,部署,製品)。決まりは 社員→部署。必ず元に戻る分け方はどれ？","acceptedAnswer":{"@type":"Answer","text":"R1(社員,部署)とR2(社員,製品)"}},{"@type":"Question","name":"表R(社員,部署,製品)。決まりは 社員→部署。R1(社員,部署)とR2(部署,製品)に分けると、自然結合で元に戻る？","acceptedAnswer":{"@type":"Answer","text":"戻らないことがある"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/db-seikika/"},{"@type":"ListItem","position":2,"name":"表の分解","item":"https://shoujikireview.com/db-seikika/bunkai/"},{"@type":"ListItem","position":3,"name":"偽の行が増える分解","item":"https://shoujikireview.com/db-seikika/nise-gyou/"}]}</script>
+</head>
+<body data-base="/db-seikika/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/db-seikika/"><img src="/db-seikika/_kit/chars/owl.svg" alt="">データベースの正規化ノート</a>
+  <nav class="k-nav"><a href="/db-seikika/kiso/">関数従属とキー</a><a href="/db-seikika/seiki/">正規形</a><a href="/db-seikika/bunkai/">表の分解</a><a href="/db-seikika/daisu/">関係代数</a><a href="/db-seikika/ichiran/">索引</a><a href="/db-seikika/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/db-seikika/">トップ</a> › <a href="/db-seikika/bunkai/">表の分解</a> › 偽の行が増える分解</div>
+<span class="k-tag">表の分解</span>
+<h1>分解で偽の行が増える例｜結合すると元にない組が出る理由</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/db-seikika/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">分けた表を結合したら、行が減るんじゃなくて増えることがあるの？</div></div><div class="k-say"><div class="k-who"><img src="/db-seikika/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">増えるのじゃ。元になかった組まで作られる。行が増えても情報は失われているのじゃよ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>共通の列がどちらのキーでもないと、結合で<b>元にない行</b>が生まれます。どの組が本当だったか区別できなくなります。</div>
+<p>業務の決まり: 社員は部署に1つ所属し、部署は複数の製品を持つ。社員は自分の部署の製品の一部だけを担当する。</p>
+<div class="k-table"><table><tr><th>社員</th><th>部署</th><th>担当製品</th></tr><tr><td>田中</td><td>開発</td><td>時計</td></tr><tr><td>佐野</td><td>開発</td><td>電卓</td></tr></table></div>
+<h2>(社員,部署) と (部署,担当製品) に分けて戻す</h2>
+<p>自然結合すると、田中と電卓、佐野と時計の組が増え、2行の表が4行になります。</p>
+<div class="k-table"><table><tr><th>社員</th><th>部署</th><th>担当製品</th><th>元に</th></tr><tr><td>田中</td><td>開発</td><td>時計</td><td>ある</td></tr><tr><td>田中</td><td>開発</td><td>電卓</td><td>ない</td></tr><tr><td>佐野</td><td>開発</td><td>時計</td><td>ない</td></tr><tr><td>佐野</td><td>開発</td><td>電卓</td><td>ある</td></tr></table></div>
+<p>共通の列は部署だけで、部署から社員も担当製品も決まりません。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/db-seikika/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">行が増えるなら、情報は足されたってこと？</div></div><div class="k-say"><div class="k-who"><img src="/db-seikika/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">逆じゃ。誰が何を担当するかという情報が消えたのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>結合を SQL で試したい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%E6%9B%B8%20%E5%88%9D%E5%BF%83%E8%80%85&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQLの入門書を探す</a></li><li><small>基本情報のデータベース問題を解く人に</small><a href="https://www.amazon.co.jp/s?k=%E5%9F%BA%E6%9C%AC%E6%83%85%E5%A0%B1%E6%8A%80%E8%A1%93%E8%80%85%20%E7%A7%91%E7%9B%AEA%20%E5%95%8F%E9%A1%8C%E9%9B%86&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで基本情報の問題集を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/db-seikika/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="nise-gyou-1"><div class="k-q">問1　R(人,組)=｛(a,x),(b,x)｝、S(組,色)=｛(x,赤),(x,青)｝。式 R⋈S の行数はどれ？</div><button type="button" data-ok>4行</button><button type="button">3行</button><button type="button">2行</button><div class="k-exp" hidden>組が x どうしの 2×2 の組み合わせになります。</div></div>
+<div class="k-quiz" data-id="nise-gyou-2"><div class="k-q">問2　R(人,組)=｛(a,x),(b,y)｝、S(組,色)=｛(x,赤),(y,青)｝。式 R⋈S の行数はどれ？</div><button type="button" data-ok>2行</button><button type="button">1行</button><button type="button">4行</button><div class="k-exp" hidden>組の値ごとに相手が1行だけです。</div></div>
+<div class="k-quiz" data-id="nise-gyou-3"><div class="k-q">問3　偽の行が出る分解の説明として正しいのはどれ？</div><button type="button">分けた表の行数が0になる</button><button type="button" data-ok>結合すると元の表にない行が含まれる</button><button type="button">結合すると必ず行が減る</button><div class="k-exp" hidden>無損失でない分解では余分な行が現れます。</div></div>
+<div class="k-quiz" data-id="nise-gyou-4"><div class="k-q">問4　表R(社員,部署,製品)。決まりは 社員→部署。必ず元に戻る分け方はどれ？</div><button type="button">R1(社員,部署)とR2(部署,製品)</button><button type="button" data-ok>R1(社員,部署)とR2(社員,製品)</button><div class="k-exp" hidden>社員を共通にすれば部署が決まります。</div></div>
+<div class="k-quiz" data-id="nise-gyou-5"><div class="k-q">問5　表R(社員,部署,製品)。決まりは 社員→部署。R1(社員,部署)とR2(部署,製品)に分けると、自然結合で元に戻る？</div><button type="button">必ず戻る</button><button type="button" data-ok>戻らないことがある</button><div class="k-exp" hidden>部署からはどちらの表の列も全部は決まりません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>行の組み合わせを書き出して確かめる人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4%205mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでA4の方眼ノートを探す</a></li><li><small>小さな表を紙の札で組み合わせて試す人に</small><a href="https://www.amazon.co.jp/s?k=%E6%83%85%E5%A0%B1%E3%82%AB%E3%83%BC%E3%83%89%20%E7%84%A1%E5%9C%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで無地の情報カードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/db-seikika/bunkai-modoru/"><b>無損失分解の条件</b></a><a class="k-card" href="/db-seikika/shizen-ketsugou/"><b>自然結合 (⋈)</b></a></div>
+<div class="k-pager"><a href="/db-seikika/bunkai-modoru/">← 前: 無損失分解の条件</a><a href="/db-seikika/juuzoku-hozon/">次: 従属性の保存 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>表と問題は当サイトで作ったものです。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/db-seikika/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/db-seikika/about/">このサイトについて</a></div></div></footer>
+<script src="/db-seikika/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KeyError の意味と直し方、get で防ぐ方法 | Pythonのエラー文ノート</title>
+<meta name="description" content="KeyError は辞書に無いキーを [ ] で取り出そうとしたときに出て、後ろの引用符の中が見つからなかったキーです。get(キー, 代わりの値) や in での確認で防げます。">
+<link rel="canonical" href="https://shoujikireview.com/python-error/key-error/">
+<meta property="og:title" content="KeyError の意味と直し方、get で防ぐ方法 | Pythonのエラー文ノート"><meta property="og:description" content="KeyError は辞書に無いキーを [ ] で取り出そうとしたときに出て、後ろの引用符の中が見つからなかったキーです。get(キー, 代わりの値) や in での確認で防げます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-error/key-error/">
+<link rel="icon" href="/python-error/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-error/_kit/kit.css">
+<link rel="stylesheet" href="/python-error/assets/site.css">
+<link rel="stylesheet" href="/python-error/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"KeyError の意味と直し方、get で防ぐ方法","description":"KeyError は辞書に無いキーを [ ] で取り出そうとしたときに出て、後ろの引用符の中が見つからなかったキーです。get(キー, 代わりの値) や in での確認で防げます。","url":"https://shoujikireview.com/python-error/key-error/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Pythonのエラー文ノート","url":"https://shoujikireview.com/python-error/","description":"Python のエラー文を1ページに1つずつ取り上げ、意味・エラーになる最小の例・直した例・原因の探し方をまとめたサイトです。例はすべて Python 3.12 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"KeyError 確認クイズ","url":"https://shoujikireview.com/python-error/key-error/#drill","hasPart":[{"@type":"Question","name":"stock = {\"apple\": 3} で stock.get(\"banana\") は？","acceptedAnswer":{"@type":"Answer","text":"None"}},{"@type":"Question","name":"d = {1: \"a\"} で d[\"1\"] を実行すると？","acceptedAnswer":{"@type":"Answer","text":"KeyError になる"}},{"@type":"Question","name":"キー \"apple\" があるか調べる式は？","acceptedAnswer":{"@type":"Answer","text":"\"apple\" in stock の形"}},{"@type":"Question","name":"KeyError: 'name ' と出た。疑うのは？","acceptedAnswer":{"@type":"Answer","text":"末尾の余分な空白"}},{"@type":"Question","name":"stock.get(\"apple\", 0) で、apple の値が 3 のときは？","acceptedAnswer":{"@type":"Answer","text":"3"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-error/"},{"@type":"ListItem","position":2,"name":"値と中身","item":"https://shoujikireview.com/python-error/value/"},{"@type":"ListItem","position":3,"name":"KeyError","item":"https://shoujikireview.com/python-error/key-error/"}]}</script>
+</head>
+<body data-base="/python-error/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-error/"><img src="/python-error/_kit/chars/owl.svg" alt="">Pythonのエラー文ノート</a>
+  <nav class="k-nav"><a href="/python-error/type/">型のエラー</a><a href="/python-error/value/">値と中身</a><a href="/python-error/syntax/">書き方と名前</a><a href="/python-error/run/">ファイルと実行</a><a href="/python-error/ichiran/">索引</a><a href="/python-error/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-error/">トップ</a> › <a href="/python-error/value/">値と中身</a> › KeyError</div>
+<span class="k-tag">値と中身</span>
+<h1>KeyError の意味と直し方、get で防ぐ方法</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-error/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">エラーに &#x27;banana&#x27; としか書いてないけど、これは何を言ってるの？</div></div><div class="k-say"><div class="k-who"><img src="/python-error/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">その名前のキーが辞書に無い、と言っておるのじゃ。無くてもよい場面なら get を使うのじゃよ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>KeyError は<b>辞書に無いキーを [ ] で取り出そうとした</b>ときに出て、後ろの引用符の中が見つからなかったキーです。get(キー, 代わりの値) や in での確認で防げます。</div>
+<h2>エラーになる例</h2>
+<p class="pl">main.py</p><pre class="code">stock = &#123;"apple": 3&#125;&#10;print(stock["banana"&#93;)</pre><p class="pl">エラーの最後の行</p><pre class="err">KeyError: 'banana'</pre>
+<h2>直した例</h2>
+<p class="pl">main.py</p><pre class="code">stock = &#123;"apple": 3&#125;&#10;print(stock.get("banana", 0))</pre><p class="pl">実行結果</p><pre class="out">0</pre>
+<h2>似たエラーとの違い</h2>
+<div class="k-table"><table><tr><th>方法</th><th>キーが無いとき</th></tr><tr><td>d[キー]</td><td>KeyError</td></tr><tr><td>d.get(キー)</td><td>None</td></tr><tr><td>d.get(キー, 0)</td><td>0</td></tr><tr><td>キー in d</td><td>False</td></tr></table></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>辞書を使う処理を学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E4%B8%AD%E7%B4%9A%E8%80%85%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 中級の本を探す</a></li><li><small>表形式のデータを扱う人に</small><a href="https://www.amazon.co.jp/s?k=pandas%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでpandas の入門書を探す</a></li></ul></aside>
+<h2>原因の探し方</h2>
+<ol class=steps><li>表示されたキーと、list(d) で出した実際のキーを並べて比べる</li><li>大文字小文字、前後の空白、数の 1 と文字の &quot;1&quot; の違いを見る</li><li>無いのが誤りなら get で隠さず、データを入れた側を直す</li></ol>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-error/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">とりあえず全部 get にすれば安心だね！</div></div><div class="k-say"><div class="k-who"><img src="/python-error/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">それでは打ち間違いまで黙って通るのじゃ。必ずあるはずのキーは [ ] のままにして、気づけるようにせよ。</div></div></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-error/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="key-error-1"><div class="k-q">問1　stock = {&quot;apple&quot;: 3} で stock.get(&quot;banana&quot;) は？</div><button type="button">KeyError</button><button type="button">0</button><button type="button" data-ok>None</button><div class="k-exp" hidden>代わりの値を省くと None です。</div></div>
+<div class="k-quiz" data-id="key-error-2"><div class="k-q">問2　d = {1: &quot;a&quot;} で d[&quot;1&quot;] を実行すると？</div><button type="button">a が返る</button><button type="button" data-ok>KeyError になる</button><button type="button">1 が返る</button><div class="k-exp" hidden>数の 1 と文字列の &quot;1&quot; は別のキーです。</div></div>
+<div class="k-quiz" data-id="key-error-3"><div class="k-q">問3　キー &quot;apple&quot; があるか調べる式は？</div><button type="button">stock.has(&quot;apple&quot;) の形</button><button type="button" data-ok>&quot;apple&quot; in stock の形</button><button type="button">stock == &quot;apple&quot; の形</button><div class="k-exp" hidden>in はキーを調べます。</div></div>
+<div class="k-quiz" data-id="key-error-4"><div class="k-q">問4　KeyError: &#x27;name &#x27; と出た。疑うのは？</div><button type="button">ファイルの保存忘れ</button><button type="button" data-ok>末尾の余分な空白</button><button type="button">版の違い</button><div class="k-exp" hidden>引用符の中に空白が見えています。</div></div>
+<div class="k-quiz" data-id="key-error-5"><div class="k-q">問5　stock.get(&quot;apple&quot;, 0) で、apple の値が 3 のときは？</div><button type="button" data-ok>3</button><button type="button">0</button><button type="button">None</button><div class="k-exp" hidden>キーがあればその値です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>キー名を控えておきたい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E3%81%9B%E3%82%93%20%E8%A6%8B%E5%87%BA%E3%81%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで付せんを探す</a></li><li><small>辞書の基本を確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D%20dict&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 入門書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-error/list-indices/"><b>list indices must be integers or slices</b></a><a class="k-card" href="/python-error/unhashable/"><b>unhashable type: &#x27;list&#x27;</b></a><a class="k-card" href="/python-error/index-out-of-range/"><b>list index out of range</b></a><a class="k-card" href="/python-stdlib/lessons/defaultdict/"><b>defaultdict の使い方</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-error/index-out-of-range/">← 前: list index out of range</a><a href="/python-error/invalid-literal/">次: invalid literal for int() →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例とエラーの行は Windows の Python 3.12.10 で実行して確かめました。</li><li>エラー文は Python の版で変わることがあります。このサイトは 3.12 の文言です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-error/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-error/about/">このサイトについて</a></div></div></footer>
+<script src="/python-error/assets/app.js" defer></script>
+</body>
+</html>

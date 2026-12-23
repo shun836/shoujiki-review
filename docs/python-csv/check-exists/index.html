@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonでファイルがあるか確かめてから開く | PythonのファイルとCSVの操作 逆引き</title>
+<meta name="description" content="Path(名前).exists() で調べるか、except FileNotFoundError: で受け取ります。">
+<link rel="canonical" href="https://shoujikireview.com/python-csv/check-exists/">
+<meta property="og:title" content="Pythonでファイルがあるか確かめてから開く | PythonのファイルとCSVの操作 逆引き"><meta property="og:description" content="Path(名前).exists() で調べるか、except FileNotFoundError: で受け取ります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-csv/check-exists/">
+<link rel="icon" href="/python-csv/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-csv/_kit/kit.css">
+<link rel="stylesheet" href="/python-csv/assets/site.css">
+<link rel="stylesheet" href="/python-csv/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonでファイルがあるか確かめてから開く","description":"Path(名前).exists() で調べるか、except FileNotFoundError: で受け取ります。","url":"https://shoujikireview.com/python-csv/check-exists/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"PythonのファイルとCSVの操作 逆引き","url":"https://shoujikireview.com/python-csv/","description":"Python でファイルを読み書きする操作と CSV の扱いを、「1行ずつ読みたい」「列だけ取り出したい」など場面ごとに1ページずつまとめたサイトです。コードと出力は、小さなファイルを作って Windows の Python 3.12 で…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"存在を確かめて開く 確認クイズ","url":"https://shoujikireview.com/python-csv/check-exists/#drill","hasPart":[{"@type":"Question","name":"a.txt だけがあり、中身は「z」の1行です。print(Path(\"a.txt\").exists(), Path(\"b.txt\").exists()) の表示は？","acceptedAnswer":{"@type":"Answer","text":"True False"}},{"@type":"Question","name":"c.txt の中身が「w」の1行です。print(Path(\"c.txt\").is_file(), Path(\".\").is_file()) の表示は？","acceptedAnswer":{"@type":"Answer","text":"True False"}},{"@type":"Question","name":"存在しない名前を \"r\" で開くと出る例外は？","acceptedAnswer":{"@type":"Answer","text":"FileNotFoundError"}},{"@type":"Question","name":"Path を使うための1行は？","acceptedAnswer":{"@type":"Answer","text":"from pathlib import Path"}},{"@type":"Question","name":"ファイル名の相対パスの基準になるのは？","acceptedAnswer":{"@type":"Answer","text":"実行したときの作業フォルダ"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-csv/"},{"@type":"ListItem","position":2,"name":"ファイルに書く","item":"https://shoujikireview.com/python-csv/kaku/"},{"@type":"ListItem","position":3,"name":"存在を確かめて開く","item":"https://shoujikireview.com/python-csv/check-exists/"}]}</script>
+</head>
+<body data-base="/python-csv/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-csv/"><img src="/python-csv/_kit/chars/owl.svg" alt="">PythonのファイルとCSVの操作 逆引き</a>
+  <nav class="k-nav"><a href="/python-csv/yomu/">ファイルを読む</a><a href="/python-csv/kaku/">ファイルに書く</a><a href="/python-csv/moji/">文字コードと改行</a><a href="/python-csv/csvr/">CSVを読む</a><a href="/python-csv/csvw/">CSVを書く</a><a href="/python-csv/ichiran/">索引</a><a href="/python-csv/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-csv/">トップ</a> › <a href="/python-csv/kaku/">ファイルに書く</a> › 存在を確かめて開く</div>
+<span class="k-tag">ファイルに書く</span>
+<h1>Pythonでファイルがあるか確かめてから開く</h1>
+<div class="k-meta"><span>Python 3.12 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-csv/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">ファイルがない日は、エラーで止まらず案内を出したいな。</div></div><div class="k-say"><div class="k-who"><img src="/python-csv/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">pathlib の Path で exists を調べる方法と、例外を受け取る方法があるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>Path(名前).exists()</b> で調べるか、<b>except FileNotFoundError:</b> で受け取ります。</div>
+<h2>exists で調べる</h2>
+<p class="pl">ファイル today.txt の中身 (UTF-8)</p><pre class="out">在庫 5</pre><p class="pl">exists で調べるコード</p><pre class="code">from pathlib import Path&#10;&#10;for name in ["today.txt", "yesterday.txt"&#93;:&#10;    p = Path(name)&#10;    if p.exists():&#10;        print(name, p.read_text(encoding="utf-8").strip())&#10;    else:&#10;        print(name, "はありません")</pre><p class="pl">画面の出力</p><pre class="out">today.txt 在庫 5&#10;yesterday.txt はありません</pre>
+<h2>例外を受け取る</h2>
+<p class="pl">例外で受け取るコード</p><pre class="code">try:&#10;    with open("config.txt", encoding="utf-8") as f:&#10;        print(f.read())&#10;except FileNotFoundError:&#10;    print("設定ファイルがないので初期値を使います")</pre><p class="pl">画面の出力</p><pre class="out">設定ファイルがないので初期値を使います</pre>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-csv/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">フォルダでも exists は True になる？</div></div><div class="k-say"><div class="k-who"><img src="/python-csv/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">なるのじゃ。ファイルだけを相手にしたいときは is_file を使うとよいぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>事務のファイル作業を自動にしたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E6%93%8D%E4%BD%9C%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 自動化の本を探す</a></li><li><small>引用符やかっこの打ち間違いが多い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-csv/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="check-exists-1"><div class="k-q">問1　a.txt だけがあり、中身は「z」の1行です。print(Path(&quot;a.txt&quot;).exists(), Path(&quot;b.txt&quot;).exists()) の表示は？</div><button type="button" data-ok>True False</button><button type="button">False False</button><button type="button">True True</button><div class="k-exp" hidden>ある方だけが True です。</div></div>
+<div class="k-quiz" data-id="check-exists-2"><div class="k-q">問2　c.txt の中身が「w」の1行です。print(Path(&quot;c.txt&quot;).is_file(), Path(&quot;.&quot;).is_file()) の表示は？</div><button type="button">False True</button><button type="button" data-ok>True False</button><button type="button">True True</button><div class="k-exp" hidden>&quot;.&quot; はフォルダなのでファイルではありません。</div></div>
+<div class="k-quiz" data-id="check-exists-3"><div class="k-q">問3　存在しない名前を &quot;r&quot; で開くと出る例外は？</div><button type="button">KeyError</button><button type="button">FileExistsError</button><button type="button" data-ok>FileNotFoundError</button><div class="k-exp" hidden>読み取りはファイルが必要です。</div></div>
+<div class="k-quiz" data-id="check-exists-4"><div class="k-q">問4　Path を使うための1行は？</div><button type="button">from os import Path</button><button type="button" data-ok>from pathlib import Path</button><button type="button">import path from os</button><div class="k-exp" hidden>pathlib は標準ライブラリです。</div></div>
+<div class="k-quiz" data-id="check-exists-5"><div class="k-q">問5　ファイル名の相対パスの基準になるのは？</div><button type="button">常にスクリプトのあるフォルダ</button><button type="button">常にデスクトップ</button><button type="button" data-ok>実行したときの作業フォルダ</button><div class="k-exp" hidden>スクリプトの場所とは一致しないことがあります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>open や with から学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 入門書を探す</a></li><li><small>書きかえる前に元ファイルの控えを残す人に</small><a href="https://www.amazon.co.jp/s?k=USB%E3%83%A1%E3%83%A2%E3%83%AA%2064GB%20USB3.0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでUSBメモリを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-csv/no-overwrite/"><b>上書きを防いで書く</b></a><a class="k-card" href="/python-csv/read-lines/"><b>1行ずつ読む</b></a><a class="k-card" href="/python-stdlib/lessons/purepath-parts/"><b>パスを部品に分ける</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-csv/replace-in-file/">← 前: ファイル内の語を置換</a><a href="/python-csv/encoding-utf8/">次: encoding を指定する →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例を実行して確かめました。</li><li>出力は日本語版 Windows の Python 3.12 で実行した結果です。Mac や Linux、ほかの版では違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-csv/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-csv/about/">このサイトについて</a></div></div></footer>
+<script src="/python-csv/assets/app.js" defer></script>
+</body>
+</html>

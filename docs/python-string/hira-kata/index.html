@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonでひらがなとカタカナを変換する (文字番号をずらす) | Python文字列の逆引き帳</title>
+<meta name="description" content="ひらがなの番号に 0x60 を足すと対応するカタカナになります。ぁ から ゖ の範囲の対応表を作り、translate で変換します。">
+<link rel="canonical" href="https://shoujikireview.com/python-string/hira-kata/">
+<meta property="og:title" content="Pythonでひらがなとカタカナを変換する (文字番号をずらす) | Python文字列の逆引き帳"><meta property="og:description" content="ひらがなの番号に 0x60 を足すと対応するカタカナになります。ぁ から ゖ の範囲の対応表を作り、translate で変換します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-string/hira-kata/">
+<link rel="icon" href="/python-string/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-string/_kit/kit.css">
+<link rel="stylesheet" href="/python-string/assets/site.css">
+<link rel="stylesheet" href="/python-string/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonでひらがなとカタカナを変換する (文字番号をずらす)","description":"ひらがなの番号に 0x60 を足すと対応するカタカナになります。ぁ から ゖ の範囲の対応表を作り、translate で変換します。","url":"https://shoujikireview.com/python-string/hira-kata/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Python文字列の逆引き帳","url":"https://shoujikireview.com/python-string/","description":"Python の文字列の操作を、「分けたい」「置きかえたい」「桁をそろえたい」など場面ごとに1ページずつまとめたサイトです。コードと実行結果は Python 3.12 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"ひらがなとカタカナの変換 確認クイズ","url":"https://shoujikireview.com/python-string/hira-kata/#drill","hasPart":[{"@type":"Question","name":"print(chr(ord(\"あ\")+0x60)) の表示は？","acceptedAnswer":{"@type":"Answer","text":"ア"}},{"@type":"Question","name":"print(chr(ord(\"ネ\")-0x60)) の表示は？","acceptedAnswer":{"@type":"Answer","text":"ね"}},{"@type":"Question","name":"print(ord(\"ア\")-ord(\"あ\")) の表示は？","acceptedAnswer":{"@type":"Answer","text":"96"}},{"@type":"Question","name":"半角カナを先に全角にする方法は？","acceptedAnswer":{"@type":"Answer","text":"NFKC で正規化"}},{"@type":"Question","name":"対応表の範囲外の漢字はどうなる？","acceptedAnswer":{"@type":"Answer","text":"そのまま残る"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-string/"},{"@type":"ListItem","position":2,"name":"取り出しと文字の変換","item":"https://shoujikireview.com/python-string/henkan/"},{"@type":"ListItem","position":3,"name":"ひらがなとカタカナの変換","item":"https://shoujikireview.com/python-string/hira-kata/"}]}</script>
+</head>
+<body data-base="/python-string/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-string/"><img src="/python-string/_kit/chars/owl.svg" alt="">Python文字列の逆引き帳</a>
+  <nav class="k-nav"><a href="/python-string/bunkatsu/">分割と連結</a><a href="/python-string/okikae/">置換と空白の削除</a><a href="/python-string/seikei/">桁ぞろえと f 文字列</a><a href="/python-string/hantei/">判定と検索</a><a href="/python-string/henkan/">取り出しと文字の変換</a><a href="/python-string/ichiran/">索引</a><a href="/python-string/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-string/">トップ</a> › <a href="/python-string/henkan/">取り出しと文字の変換</a> › ひらがなとカタカナの変換</div>
+<span class="k-tag">取り出しと文字の変換</span>
+<h1>Pythonでひらがなとカタカナを変換する (文字番号をずらす)</h1>
+<div class="k-meta"><span>Python 3.12 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-string/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">読みがなの欄を、ひらがなで入っていてもカタカナにそろえたいの。</div></div><div class="k-say"><div class="k-who"><img src="/python-string/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">ひらがなとカタカナは文字の番号が一定の差で並んでおる。対応表を作って translate に渡すのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>ひらがなの番号に <b>0x60</b> を足すと対応するカタカナになります。ぁ から ゖ の範囲の対応表を作り、translate で変換します。</div>
+<h2>カタカナにする</h2>
+<p class="pl">ひらがなをカタカナにする</p><pre class="code">table = &#123;c: c + 0x60 for c in range(ord("ぁ"), ord("ゖ") + 1)&#125;&#10;print("ぱいそん abc".translate(table))</pre><p class="pl">実行結果</p><pre class="out">パイソン abc</pre>
+<h2>ひらがなにする</h2>
+<p class="pl">カタカナをひらがなにする</p><pre class="code">table = &#123;c: c - 0x60 for c in range(ord("ァ"), ord("ヶ") + 1)&#125;&#10;print("コーヒー牛乳".translate(table))</pre><p class="pl">実行結果</p><pre class="out">こーひー牛乳</pre>
+<div class="k-table"><table><tr><th>変換</th><th>範囲</th><th>番号の操作</th></tr><tr><td>ひら→カタ</td><td>ぁ〜ゖ</td><td>0x60 を足す</td></tr><tr><td>カタ→ひら</td><td>ァ〜ヶ</td><td>0x60 を引く</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-string/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">長音の「ー」もひらがなに変わるの？</div></div><div class="k-say"><div class="k-who"><img src="/python-string/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">変わらぬ。指定した範囲の外だから、そのまま残るのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>全角と半角や文字コードでつまずく人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%87%E5%AD%97%E3%82%B3%E3%83%BC%E3%83%89%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで文字コードの本を探す</a></li><li><small>表の列を加工する仕事がある人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%87%E3%83%BC%E3%82%BF%E5%88%86%E6%9E%90%20%E5%89%8D%E5%87%A6%E7%90%86%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython データ分析の本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-string/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="hira-kata-1"><div class="k-q">問1　print(chr(ord(&quot;あ&quot;)+0x60)) の表示は？</div><button type="button" data-ok>ア</button><button type="button">a</button><button type="button">ぃ</button><div class="k-exp" hidden>対応するカタカナになります。</div></div>
+<div class="k-quiz" data-id="hira-kata-2"><div class="k-q">問2　print(chr(ord(&quot;ネ&quot;)-0x60)) の表示は？</div><button type="button">ネ</button><button type="button">ぬ</button><button type="button" data-ok>ね</button><div class="k-exp" hidden>引くとひらがなです。</div></div>
+<div class="k-quiz" data-id="hira-kata-3"><div class="k-q">問3　print(ord(&quot;ア&quot;)-ord(&quot;あ&quot;)) の表示は？</div><button type="button" data-ok>96</button><button type="button">60</button><button type="button">1</button><div class="k-exp" hidden>0x60 は10進で96です。</div></div>
+<div class="k-quiz" data-id="hira-kata-4"><div class="k-q">問4　半角カナを先に全角にする方法は？</div><button type="button">upper</button><button type="button">encode</button><button type="button" data-ok>NFKC で正規化</button><div class="k-exp" hidden>その後で番号の操作ができます。</div></div>
+<div class="k-quiz" data-id="hira-kata-5"><div class="k-q">問5　対応表の範囲外の漢字はどうなる？</div><button type="button" data-ok>そのまま残る</button><button type="button">削除される</button><button type="button">エラーになる</button><div class="k-exp" hidden>translate は表にない文字を変えません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>CSVやファイル名の整理を自動にしたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 自動化の本を探す</a></li><li><small>番号と位置を書き出して確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4%205mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-string/zen-han/"><b>全角と半角を変換する</b></a><a class="k-card" href="/python-string/replace-multi/"><b>複数の文字をまとめて置換</b></a></div>
+<div class="k-pager"><a href="/python-string/zen-han/">← 前: 全角と半角を変換する</a><span></span></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12 で実行して確かめました。</li><li>動作は Python の版で変わることがあります。このサイトは 3.12 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-string/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-string/about/">このサイトについて</a></div></div></footer>
+<script src="/python-string/assets/app.js" defer></script>
+</body>
+</html>

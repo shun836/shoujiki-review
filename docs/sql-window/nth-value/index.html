@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NTH_VALUE で2番目の値を横に出す｜最初の行が NULL になる理由 | SQLのウィンドウ関数ノート</title>
+<meta name="description" content="NTH_VALUE(pt, 2) は範囲の中の2番目の値です。既定の範囲では、1行目に NULL が出ることがあります。">
+<link rel="canonical" href="https://shoujikireview.com/sql-window/nth-value/">
+<meta property="og:title" content="NTH_VALUE で2番目の値を横に出す｜最初の行が NULL になる理由 | SQLのウィンドウ関数ノート"><meta property="og:description" content="NTH_VALUE(pt, 2) は範囲の中の2番目の値です。既定の範囲では、1行目に NULL が出ることがあります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-window/nth-value/">
+<link rel="icon" href="/sql-window/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-window/_kit/kit.css">
+<link rel="stylesheet" href="/sql-window/assets/site.css">
+<link rel="stylesheet" href="/sql-window/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"NTH_VALUE で2番目の値を横に出す｜最初の行が NULL になる理由","description":"NTH_VALUE(pt, 2) は範囲の中の2番目の値です。既定の範囲では、1行目に NULL が出ることがあります。","url":"https://shoujikireview.com/sql-window/nth-value/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"SQLのウィンドウ関数ノート","url":"https://shoujikireview.com/sql-window/","description":"SQL の OVER を使う書き方を、1ページに1つの問いで整理しました。順位、前後の行との差、集計する範囲 (フレーム)、連続した日のまとめまで、SQLite 3.49.1 で実行した結果の表つきです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"NTH_VALUE 確認クイズ","url":"https://shoujikireview.com/sql-window/nth-value/#drill","hasPart":[{"@type":"Question","name":"並び順の値が 9,7,5 の3行で、既定の範囲の NTH_VALUE(v, 2) は1行目で何になる？","acceptedAnswer":{"@type":"Answer","text":"NULL"}},{"@type":"Question","name":"並び順の値が 9,7,5 の3行で、範囲を区画全体にした NTH_VALUE(v, 2) は1行目で何になる？","acceptedAnswer":{"@type":"Answer","text":"7"}},{"@type":"Question","name":"並び順の値が 9,7,5 の3行で、既定の範囲の NTH_VALUE(v, 2) は3行目で何になる？","acceptedAnswer":{"@type":"Answer","text":"7"}},{"@type":"Question","name":"範囲の指定の影響を受ける関数はどれ？","acceptedAnswer":{"@type":"Answer","text":"NTH_VALUE"}},{"@type":"Question","name":"降順で点が 90,90,80 のとき、区画全体の NTH_VALUE(pt, 2) は？","acceptedAnswer":{"@type":"Answer","text":"90"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-window/"},{"@type":"ListItem","position":2,"name":"範囲 (フレーム)","item":"https://shoujikireview.com/sql-window/frame/"},{"@type":"ListItem","position":3,"name":"NTH_VALUE","item":"https://shoujikireview.com/sql-window/nth-value/"}]}</script>
+</head>
+<body data-base="/sql-window/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-window/"><img src="/sql-window/_kit/chars/owl.svg" alt="">SQLのウィンドウ関数ノート</a>
+  <nav class="k-nav"><a href="/sql-window/juni/">順位と区分</a><a href="/sql-window/zengo/">前後の行</a><a href="/sql-window/frame/">範囲 (フレーム)</a><a href="/sql-window/shukei/">集計との組み合わせ</a><a href="/sql-window/ouyou/">応用</a><a href="/sql-window/ichiran/">索引</a><a href="/sql-window/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-window/">トップ</a> › <a href="/sql-window/frame/">範囲 (フレーム)</a> › NTH_VALUE</div>
+<span class="k-tag">範囲 (フレーム)</span>
+<h1>NTH_VALUE で2番目の値を横に出す｜最初の行が NULL になる理由</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-window/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">各行に「クラスの2番目の点」を出したら、1行目だけ NULL になった。</div></div><div class="k-say"><div class="k-who"><img src="/sql-window/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">既定の範囲は現在の行までだから、1行目の時点では2番目の行が入っていないのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>NTH_VALUE(pt, 2)</b> は範囲の中の2番目の値です。既定の範囲では、1行目に NULL が出ることがあります。</div>
+<h2>使う表: テストの点 score</h2>
+<div class="k-table"><table><tr><th>name</th><th>cls</th><th>pt</th></tr><tr><td>青木</td><td>A</td><td>90</td></tr><tr><td>井上</td><td>A</td><td>85</td></tr><tr><td>上野</td><td>A</td><td>85</td></tr><tr><td>江口</td><td>A</td><td>70</td></tr><tr><td>大西</td><td>B</td><td>95</td></tr><tr><td>加藤</td><td>B</td><td>80</td></tr><tr><td>木村</td><td>B</td><td>80</td></tr><tr><td>久保</td><td>B</td><td>60</td></tr></table></div>
+<h2>SQL と実行結果</h2>
+<pre class="sql"><code>SELECT cls, name, pt,
+  NTH_VALUE(pt, 2) OVER (PARTITION BY cls ORDER BY pt DESC, name) AS second
+FROM score ORDER BY cls, pt DESC, name;</code></pre>
+<div class="k-table"><table><tr><th>cls</th><th>name</th><th>pt</th><th>second</th></tr><tr><td>A</td><td>青木</td><td>90</td><td>NULL</td></tr><tr><td>A</td><td>上野</td><td>85</td><td>85</td></tr><tr><td>A</td><td>井上</td><td>85</td><td>85</td></tr><tr><td>A</td><td>江口</td><td>70</td><td>85</td></tr><tr><td>B</td><td>大西</td><td>95</td><td>NULL</td></tr><tr><td>B</td><td>加藤</td><td>80</td><td>80</td></tr><tr><td>B</td><td>木村</td><td>80</td><td>80</td></tr><tr><td>B</td><td>久保</td><td>60</td><td>80</td></tr></table></div>
+<p>上の結果は SQLite 3.49.1 で実行したものです。</p>
+<p>全行に出したいときは、範囲を UNBOUNDED PRECEDING から UNBOUNDED FOLLOWING に広げます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-window/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">2番目に高い点という意味になる？</div></div><div class="k-say"><div class="k-who"><img src="/sql-window/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">並びの2行目の値じゃ。1位が同点なら最高点と同じになるぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>読みやすいクエリに直したい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%AE%9F%E8%B7%B5%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL 実践テクニックの本を探す</a></li><li><small>手元の SQLite で試したい人に</small><a href="https://www.amazon.co.jp/s?k=SQLite%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQLite の解説書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-window/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="nth-value-1"><div class="k-q">問1　並び順の値が 9,7,5 の3行で、既定の範囲の NTH_VALUE(v, 2) は1行目で何になる？</div><button type="button" data-ok>NULL</button><button type="button">9</button><button type="button">7</button><div class="k-exp" hidden>1行目の範囲には1行しかありません。</div></div>
+<div class="k-quiz" data-id="nth-value-2"><div class="k-q">問2　並び順の値が 9,7,5 の3行で、範囲を区画全体にした NTH_VALUE(v, 2) は1行目で何になる？</div><button type="button" data-ok>7</button><button type="button">NULL</button><button type="button">5</button><div class="k-exp" hidden>全行が入るので2番目の7です。</div></div>
+<div class="k-quiz" data-id="nth-value-3"><div class="k-q">問3　並び順の値が 9,7,5 の3行で、既定の範囲の NTH_VALUE(v, 2) は3行目で何になる？</div><button type="button">NULL</button><button type="button" data-ok>7</button><button type="button">5</button><div class="k-exp" hidden>3行目の範囲の2番目は7です。</div></div>
+<div class="k-quiz" data-id="nth-value-4"><div class="k-q">問4　範囲の指定の影響を受ける関数はどれ？</div><button type="button">ROW_NUMBER</button><button type="button" data-ok>NTH_VALUE</button><button type="button">LAG</button><div class="k-exp" hidden>first_value、last_value、nth_value は範囲に従います。</div></div>
+<div class="k-quiz" data-id="nth-value-5"><div class="k-q">問5　降順で点が 90,90,80 のとき、区画全体の NTH_VALUE(pt, 2) は？</div><button type="button" data-ok>90</button><button type="button">80</button><button type="button">NULL</button><div class="k-exp" hidden>値の順位ではなく2行目の値です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>結果の表と SQL を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2024%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けモニターを探す</a></li><li><small>印刷した表で範囲に色を付けて追う人に</small><a href="https://www.amazon.co.jp/s?k=%E8%9B%8D%E5%85%89%E3%83%9A%E3%83%B3%20%E3%82%BB%E3%83%83%E3%83%88&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで蛍光ペンを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-window/second-highest/"><b>2番目の値</b></a><a class="k-card" href="/sql-window/diff-from-top/"><b>1位との差</b></a><a class="k-card" href="/sql-shukei/lessons/first-last-value/"><b>FIRST_VALUE と LAST_VALUE</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-window/partial-window/">← 前: 件数がそろわない行</a><a href="/sql-window/diff-from-avg/">次: 平均との差 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/windowfunctions.html" rel="noopener">SQLite公式「Window Functions」</a> (2026年12月23日に確認)</li><li>例の結果は SQLite 3.49.1 で実行し、Python で別に計算した結果と照合しています。ほかのデータベース製品での動きは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-window/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-window/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-window/assets/app.js" defer></script>
+</body>
+</html>

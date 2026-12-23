@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>導出項目は表に持つ？正規化と非正規化の考え方 | データベースの正規化ノート</title>
+<meta name="description" content="他の列から計算できる導出項目は、ふつう表から除きます。速さなどのために重複を残すのが非正規化です。">
+<link rel="canonical" href="https://shoujikireview.com/db-seikika/doushutsu/">
+<meta property="og:title" content="導出項目は表に持つ？正規化と非正規化の考え方 | データベースの正規化ノート"><meta property="og:description" content="他の列から計算できる導出項目は、ふつう表から除きます。速さなどのために重複を残すのが非正規化です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/db-seikika/doushutsu/">
+<link rel="icon" href="/db-seikika/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/db-seikika/_kit/kit.css">
+<link rel="stylesheet" href="/db-seikika/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"導出項目は表に持つ？正規化と非正規化の考え方","description":"他の列から計算できる導出項目は、ふつう表から除きます。速さなどのために重複を残すのが非正規化です。","url":"https://shoujikireview.com/db-seikika/doushutsu/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"データベースの正規化ノート","url":"https://shoujikireview.com/db-seikika/","description":"関数従属、候補キー、第1〜第3正規形、分解、関係代数を、1ページ1つの考え方で小さな表と採点ドリルで練習できます。基本情報などの学習向けの非公式サイトで、問題はすべて自作です。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"導出項目と非正規化 確認クイズ","url":"https://shoujikireview.com/db-seikika/doushutsu/#drill","hasPart":[{"@type":"Question","name":"導出項目の例はどれ？","acceptedAnswer":{"@type":"Answer","text":"単価と数量から出る金額"}},{"@type":"Question","name":"非正規化の説明として正しいのはどれ？","acceptedAnswer":{"@type":"Answer","text":"性能などのために重複をあえて残す"}},{"@type":"Question","name":"表R(注文番号,単価,数量,金額)。決まりは 注文番号→単価,数量、単価,数量→金額。決定項がスーパーキーでなく第3正規形に反する従属はどれ？","acceptedAnswer":{"@type":"Answer","text":"単価,数量→金額"}},{"@type":"Question","name":"値上げの可能性がある商品の「売った時の単価」はどうする？","acceptedAnswer":{"@type":"Answer","text":"注文の行に記録する"}},{"@type":"Question","name":"非正規化をするときに決めておくべきことはどれ？","acceptedAnswer":{"@type":"Answer","text":"重複した値をいつ更新するか"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/db-seikika/"},{"@type":"ListItem","position":2,"name":"正規形","item":"https://shoujikireview.com/db-seikika/seiki/"},{"@type":"ListItem","position":3,"name":"導出項目と非正規化","item":"https://shoujikireview.com/db-seikika/doushutsu/"}]}</script>
+</head>
+<body data-base="/db-seikika/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/db-seikika/"><img src="/db-seikika/_kit/chars/owl.svg" alt="">データベースの正規化ノート</a>
+  <nav class="k-nav"><a href="/db-seikika/kiso/">関数従属とキー</a><a href="/db-seikika/seiki/">正規形</a><a href="/db-seikika/bunkai/">表の分解</a><a href="/db-seikika/daisu/">関係代数</a><a href="/db-seikika/ichiran/">索引</a><a href="/db-seikika/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/db-seikika/">トップ</a> › <a href="/db-seikika/seiki/">正規形</a> › 導出項目と非正規化</div>
+<span class="k-tag">正規形</span>
+<h1>導出項目は表に持つ？正規化と非正規化の考え方</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/db-seikika/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">金額は単価×数量でわかるのに、列に入れておいてもいいの？</div></div><div class="k-say"><div class="k-who"><img src="/db-seikika/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">計算で出る列は導出項目といって、設計では省くのが基本じゃ。わざと持つなら理由が要るぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>他の列から計算できる<b>導出項目</b>は、ふつう表から除きます。速さなどのために重複を残すのが<b>非正規化</b>です。</div>
+<div class="k-table"><table><tr><th>注文番号</th><th>単価</th><th>数量</th><th>金額</th></tr><tr><td>1</td><td>100</td><td>3</td><td>300</td></tr><tr><td>2</td><td>250</td><td>2</td><td>500</td></tr></table></div>
+<p>数量を直したのに金額を直し忘れると、行の中で食い違います。</p>
+<h2>例外の考え方</h2>
+<ul><li>売った時点の単価は、今の商品の単価とは別の事実です。注文の行に記録します</li><li>集計表を別に持つときは、いつ・何で更新するかを決めます</li></ul>
+<div class="k-point"><b>消してよいかの確かめ方</b>「後からいつでも同じ値を作り直せるか」を問います。作り直せない値は導出項目ではありません。</div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/db-seikika/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">注文の単価も商品の表にあるから消していい？</div></div><div class="k-say"><div class="k-who"><img src="/db-seikika/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">値上げをすると過去の金額が変わってしまう。当時の値は残すのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>表計算で金額の列を作っている人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%A8%E3%82%AF%E3%82%BB%E3%83%AB%20%E3%83%87%E3%83%BC%E3%82%BF%E6%95%B4%E7%90%86%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで表計算の整理術の本を探す</a></li><li><small>注文の表を設計する人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%87%E3%83%BC%E3%82%BF%E3%83%99%E3%83%BC%E3%82%B9%E8%A8%AD%E8%A8%88%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでデータベース設計の本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/db-seikika/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="doushutsu-1"><div class="k-q">問1　導出項目の例はどれ？</div><button type="button">注文番号</button><button type="button" data-ok>単価と数量から出る金額</button><button type="button">注文した日</button><div class="k-exp" hidden>ほかの列から計算で作れます。</div></div>
+<div class="k-quiz" data-id="doushutsu-2"><div class="k-q">問2　非正規化の説明として正しいのはどれ？</div><button type="button">正規形の段階を上げる</button><button type="button" data-ok>性能などのために重複をあえて残す</button><button type="button">主キーをなくす</button><div class="k-exp" hidden>重複を残す代わりに、更新の手間を引き受けます。</div></div>
+<div class="k-quiz" data-id="doushutsu-3"><div class="k-q">問3　表R(注文番号,単価,数量,金額)。決まりは 注文番号→単価,数量、単価,数量→金額。決定項がスーパーキーでなく第3正規形に反する従属はどれ？</div><button type="button">注文番号→数量</button><button type="button" data-ok>単価,数量→金額</button><button type="button">注文番号→単価</button><div class="k-exp" hidden>非キー属性の組から金額が決まります。</div></div>
+<div class="k-quiz" data-id="doushutsu-4"><div class="k-q">問4　値上げの可能性がある商品の「売った時の単価」はどうする？</div><button type="button" data-ok>注文の行に記録する</button><button type="button">商品の表の値だけを使う</button><button type="button">毎回計算で作り直す</button><div class="k-exp" hidden>当時の事実は、今の単価からは作れません。</div></div>
+<div class="k-quiz" data-id="doushutsu-5"><div class="k-q">問5　非正規化をするときに決めておくべきことはどれ？</div><button type="button" data-ok>重複した値をいつ更新するか</button><button type="button">列名の色</button><button type="button">行の並び順</button><div class="k-exp" hidden>食い違いを防ぐ手順が必要です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>集計を SQL で出したい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%E6%9B%B8%20%E5%88%9D%E5%BF%83%E8%80%85&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQLの入門書を探す</a></li><li><small>手で表を検算して確かめる人に</small><a href="https://www.amazon.co.jp/s?k=%E9%9B%BB%E5%8D%93%2012%E6%A1%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで電卓を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/db-seikika/koushin-ijou/"><b>更新時異状</b></a><a class="k-card" href="/db-seikika/dai1/"><b>第1正規形</b></a><a class="k-card" href="/db-seikika/bubun-juuzoku/"><b>部分関数従属</b></a><a class="k-card" href="/sql-nyumon/lessons/select-calc/"><b>SELECT で金額を計算して出す</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/db-seikika/dai3-bcnf/">← 前: 3NFとBCNFの違い</a><a href="/db-seikika/bunkai-modoru/">次: 無損失分解の条件 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>表と問題は当サイトで作ったものです。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/db-seikika/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/db-seikika/about/">このサイトについて</a></div></div></footer>
+<script src="/db-seikika/assets/app.js" defer></script>
+</body>
+</html>

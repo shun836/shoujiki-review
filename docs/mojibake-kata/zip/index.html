@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZIP のファイル名が文字化けする｜展開前に確かめること | 文字化けの型と直し方 1型1ページ</title>
+<meta name="description" content="ZIP のファイル名が化けるのは、作成側と展開側で名前の文字コードが違うためです。文字コードを指定できる展開ソフトを使うか、Python で指定して読みます。">
+<link rel="canonical" href="https://shoujikireview.com/mojibake-kata/zip/">
+<meta property="og:title" content="ZIP のファイル名が文字化けする｜展開前に確かめること | 文字化けの型と直し方 1型1ページ"><meta property="og:description" content="ZIP のファイル名が化けるのは、作成側と展開側で名前の文字コードが違うためです。文字コードを指定できる展開ソフトを使うか、Python で指定して読みます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/mojibake-kata/zip/">
+<link rel="icon" href="/mojibake-kata/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/mojibake-kata/_kit/kit.css">
+<link rel="stylesheet" href="/mojibake-kata/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"ZIP のファイル名が文字化けする｜展開前に確かめること","description":"ZIP のファイル名が化けるのは、作成側と展開側で名前の文字コードが違うためです。文字コードを指定できる展開ソフトを使うか、Python で指定して読みます。","url":"https://shoujikireview.com/mojibake-kata/zip/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"文字化けの型と直し方 1型1ページ","url":"https://shoujikireview.com/mojibake-kata/","description":"画面に出た化け方の見た目から、何が起きたのか、元に戻せるのか、どう直すのかを1型1ページで調べられます。実例はすべて Python で作って確かめました。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"ZIP のファイル名 確認クイズ","url":"https://shoujikireview.com/mojibake-kata/zip/#drill","hasPart":[{"@type":"Question","name":"ZIP の名前が化ける原因は？","acceptedAnswer":{"@type":"Answer","text":"名前を読む文字コードが作成側と違う"}},{"@type":"Question","name":"UTF-8 の目印がない名前を Python の zipfile が既定で読む文字コードは？","acceptedAnswer":{"@type":"Answer","text":"cp437"}},{"@type":"Question","name":"cp437 で化けた名前を戻す順は？","acceptedAnswer":{"@type":"Answer","text":"cp437 で encode して cp932 で decode"}},{"@type":"Question","name":"展開し直すときに大事なのは？","acceptedAnswer":{"@type":"Answer","text":"元の ZIP を残す"}},{"@type":"Question","name":"名前が化けたとき、中身の文章は？","acceptedAnswer":{"@type":"Answer","text":"名前とは別に確かめる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/mojibake-kata/"},{"@type":"ListItem","position":2,"name":"場面ごと","item":"https://shoujikireview.com/mojibake-kata/bamen/"},{"@type":"ListItem","position":3,"name":"ZIP のファイル名","item":"https://shoujikireview.com/mojibake-kata/zip/"}]}</script>
+</head>
+<body data-base="/mojibake-kata/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/mojibake-kata/"><img src="/mojibake-kata/_kit/chars/owl.svg" alt="">文字化けの型と直し方 1型1ページ</a>
+  <nav class="k-nav"><a href="/mojibake-kata/kata/">見た目で調べる</a><a href="/mojibake-kata/kigou/">記号の並び</a><a href="/mojibake-kata/moji/">特定の文字だけ</a><a href="/mojibake-kata/bamen/">場面ごと</a><a href="/mojibake-kata/ichiran/">索引</a><a href="/mojibake-kata/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/mojibake-kata/">トップ</a> › <a href="/mojibake-kata/bamen/">場面ごと</a> › ZIP のファイル名</div>
+<span class="k-tag">場面ごと</span>
+<h1>ZIP のファイル名が文字化けする｜展開前に確かめること</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/mojibake-kata/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">もらった ZIP を展開したら、ファイル名だけが読めないの。</div></div><div class="k-say"><div class="k-who"><img src="/mojibake-kata/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">ZIP の名前は、作った側の文字コードのまま入っていることがあるのじゃ。展開する側が別の表で読むと崩れるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>ZIP の<b>ファイル名が化けるのは、作成側と展開側で名前の文字コードが違う</b>ためです。文字コードを指定できる展開ソフトを使うか、Python で指定して読みます。</div>
+<div class="k-table"><table><tr><th>作成側の名前 (CP932)</th><th>cp437 で読んだ見た目</th></tr><tr><td>日本.txt</td><td>ô·û{.txt</td></tr></table></div>
+<h2>Python で指定して読む</h2>
+<p>Python 3.11 以降の zipfile には、UTF-8 の目印がない名前の文字コードを指定する metadata_encoding があります。指定がないと cp437 として読みます。</p>
+<div class="ex"><div class="ex-h"><b>1. 化け方を作って戻す</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">bad = &quot;日本.txt&quot;.encode(&quot;cp932&quot;).decode(&quot;cp437&quot;)
+print(bad)
+print(bad.encode(&quot;cp437&quot;).decode(&quot;cp932&quot;))</div><p class="ex-note">出力: ô·û{.txt / 日本.txt</p></div>
+<div class="ex"><div class="ex-h"><b>2. Python が作る ZIP は日本語名に UTF-8 の目印を付ける</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">import zipfile
+z = zipfile.ZipFile(&quot;a.zip&quot;, &quot;w&quot;)
+z.writestr(&quot;日本.txt&quot;, &quot;x&quot;)
+z.close()
+print(bool(zipfile.ZipFile(&quot;a.zip&quot;).infolist()[0].flag_bits &amp; 0x800))</div><p class="ex-note">出力: True</p></div>
+<aside class="k-shop"><p class="k-shop-h">文字コードを調べながら使う本と道具<span class="k-pr-s">PR</span></p><ul><li><small>直す前に元のファイルの控えを取りたい人に</small><a href="https://www.amazon.co.jp/s?k=USB%E3%83%A1%E3%83%A2%E3%83%AA%2064GB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで控え用のUSBメモリを探す</a></li><li><small>黒い画面で作業する人に</small><a href="https://www.amazon.co.jp/s?k=Windows%20%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%83%97%E3%83%AD%E3%83%B3%E3%83%97%E3%83%88%20PowerShell%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでコマンドプロンプトの本を探す</a></li></ul></aside>
+<h2>直し方と防ぎ方</h2>
+<ol class=steps><li>元の ZIP は残したまま、別のフォルダに展開し直す</li><li>文字コードを選べる展開ソフトなら CP932 や UTF-8 を順に試す</li><li>作る側では、UTF-8 の名前にできる方法を選ぶ</li></ol>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/mojibake-kata/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">ZIP の中身の文章も化けるの？</div></div><div class="k-say"><div class="k-who"><img src="/mojibake-kata/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">中身はバイトのまま取り出される。名前と中身は別々に考えるのじゃ。</div></div></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/mojibake-kata/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="zip-1"><div class="k-q">問1　ZIP の名前が化ける原因は？</div><button type="button" data-ok>名前を読む文字コードが作成側と違う</button><button type="button">ファイルが多い</button><button type="button">圧縮率が高い</button><div class="k-exp" hidden>名前のバイトの解釈が違います。</div></div>
+<div class="k-quiz" data-id="zip-2"><div class="k-q">問2　UTF-8 の目印がない名前を Python の zipfile が既定で読む文字コードは？</div><button type="button">utf-16</button><button type="button">cp932</button><button type="button" data-ok>cp437</button><div class="k-exp" hidden>指定がなければ cp437 です。</div></div>
+<div class="k-quiz" data-id="zip-3"><div class="k-q">問3　cp437 で化けた名前を戻す順は？</div><button type="button">utf-8 で encode して ascii で decode</button><button type="button" data-ok>cp437 で encode して cp932 で decode</button><button type="button">cp932 で encode して cp437 で decode</button><div class="k-exp" hidden>作成側が CP932 のときの逆算です。</div></div>
+<div class="k-quiz" data-id="zip-4"><div class="k-q">問4　展開し直すときに大事なのは？</div><button type="button" data-ok>元の ZIP を残す</button><button type="button">元の ZIP をすぐ消す</button><button type="button">名前を手で全部打ち直す</button><div class="k-exp" hidden>条件を変えてやり直せます。</div></div>
+<div class="k-quiz" data-id="zip-5"><div class="k-q">問5　名前が化けたとき、中身の文章は？</div><button type="button" data-ok>名前とは別に確かめる</button><button type="button">必ず UTF-8 になる</button><button type="button">必ず壊れている</button><div class="k-exp" hidden>中身はバイトのまま取り出されます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">文字コードを調べながら使う本と道具<span class="k-pr-s">PR</span></p><ul><li><small>大量のファイルをまとめて直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E6%93%8D%E4%BD%9C%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで業務自動化の Python 本を探す</a></li><li><small>文字コードの仕組みを基礎から知りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%87%E5%AD%97%E3%82%B3%E3%83%BC%E3%83%89%20%E8%A7%A3%E8%AA%AC%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで文字コードの本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/mojibake-kata/csv-excel/"><b>CSV を Excel で開くと化ける</b></a><a class="k-card" href="/mojibake-kata/nfd/"><b>濁点が分かれる (NFD)</b></a><a class="k-card" href="/mojibake-kata/editor/"><b>エディタの保存と開き直し</b></a></div>
+<div class="k-pager"><a href="/mojibake-kata/csv-excel/">← 前: CSV を Excel で開くと化ける</a><a href="/mojibake-kata/html-charset/">次: Web ページ (meta charset) →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>Python の zipfile で確かめました。metadata_encoding は Python の版で扱いが変わります</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/mojibake-kata/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/mojibake-kata/about/">このサイトについて</a></div></div></footer>
+<script src="/mojibake-kata/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ハッシュ表と衝突｜空いた次の場所へ入れる方法 | 擬似コードの追いかけ方 1型1ページ</title>
+<meta name="description" content="場所は余り(x, 7) + 1 で決めます。埋まっていれば次の番号 (7 の次は 1) を調べ、空いた所に入れます。">
+<link rel="canonical" href="https://shoujikireview.com/trace-drill/hash/">
+<meta property="og:title" content="ハッシュ表と衝突｜空いた次の場所へ入れる方法 | 擬似コードの追いかけ方 1型1ページ"><meta property="og:description" content="場所は余り(x, 7) + 1 で決めます。埋まっていれば次の番号 (7 の次は 1) を調べ、空いた所に入れます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/trace-drill/hash/">
+<link rel="icon" href="/trace-drill/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/trace-drill/_kit/kit.css">
+<link rel="stylesheet" href="/trace-drill/assets/site.css">
+<link rel="stylesheet" href="/trace-drill/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"ハッシュ表と衝突｜空いた次の場所へ入れる方法","description":"場所は余り(x, 7) + 1 で決めます。埋まっていれば次の番号 (7 の次は 1) を調べ、空いた所に入れます。","url":"https://shoujikireview.com/trace-drill/hash/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"擬似コードの追いかけ方 1型1ページ","url":"https://shoujikireview.com/trace-drill/","description":"基本情報技術者試験の範囲で出てくる考え方を、1ページに1つずつ、自作の擬似コードと追跡表 (トレース表) で追いかける練習サイトです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"ハッシュ表と衝突 確認クイズ","url":"https://shoujikireview.com/trace-drill/hash/#drill","hasPart":[{"@type":"Question","name":"余り(x, 7) + 1 で場所を決めるとき、x = 30 の最初の場所は？","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"空の表 (大きさ 7) に 3、10 の順で入れると、10 が入る場所は？ (余り(x,7)+1、埋まっていれば次)","acceptedAnswer":{"@type":"Answer","text":"5"}},{"@type":"Question","name":"空の表 (大きさ 7) に 6、13 の順で入れると、13 が入る場所は？ (余り(x,7)+1、7 の次は 1)","acceptedAnswer":{"@type":"Answer","text":"1"}},{"@type":"Question","name":"余り(x, 7) + 1 で場所を決めるとき、22 と同じ場所になる値はどれ？","acceptedAnswer":{"@type":"Answer","text":"29"}},{"@type":"Question","name":"大きさ 7 の表に [15, 8, 22, 4] を順に入れた後、4 が入っている場所は？ (余り(x,7)+1、埋まっていれば次)","acceptedAnswer":{"@type":"Answer","text":"5"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/trace-drill/"},{"@type":"ListItem","position":2,"name":"データ構造と再帰","item":"https://shoujikireview.com/trace-drill/kouzou/"},{"@type":"ListItem","position":3,"name":"ハッシュ表と衝突","item":"https://shoujikireview.com/trace-drill/hash/"}]}</script>
+</head>
+<body data-base="/trace-drill/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/trace-drill/"><img src="/trace-drill/_kit/chars/owl.svg" alt="">擬似コードの追いかけ方 1型1ページ</a>
+  <nav class="k-nav"><a href="/trace-drill/kihon/">追跡の基本</a><a href="/trace-drill/hairetsu/">配列と文字列</a><a href="/trace-drill/seiretsu/">探索と整列</a><a href="/trace-drill/kouzou/">データ構造と再帰</a><a href="/trace-drill/tokikata/">解き方の型</a><a href="/trace-drill/ichiran/">索引</a><a href="/trace-drill/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/trace-drill/">トップ</a> › <a href="/trace-drill/kouzou/">データ構造と再帰</a> › ハッシュ表と衝突</div>
+<span class="k-tag">データ構造と再帰</span>
+<h1>ハッシュ表と衝突｜空いた次の場所へ入れる方法</h1>
+<div class="k-meta"><span>問題は自作</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/trace-drill/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">15 と 22 の置き場所が同じになったら、上書きするの？</div></div><div class="k-say"><div class="k-who"><img src="/trace-drill/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">上書きはせぬ。このページの方法では、隣の空いた場所を順に探すのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>場所は<b>余り(x, 7) + 1</b> で決めます。埋まっていれば次の番号 (7 の次は 1) を調べ、空いた所に入れます。</div>
+<h2>4つの値を入れる</h2>
+<pre class="pc"><code><span class="ln"> 1</span> hyou ← 配列を作る(7, 0)
+<span class="ln"> 2</span> data ← [15, 8, 22, 4]
+<span class="ln"> 3</span> i を 1 から 要素数(data) まで 1 ずつ増やしながらくりかえす
+<span class="ln"> 4</span>   x ← data[i]
+<span class="ln"> 5</span>   k ← 余り(x, 7) + 1
+<span class="ln"> 6</span>   hyou[k] ≠ 0 の間くりかえす
+<span class="ln"> 7</span>     k ← 余り(k, 7) + 1
+<span class="ln"> 8</span>   ここまで
+<span class="ln"> 9</span>   hyou[k] ← x
+<span class="ln">10</span> ここまで
+<span class="ln">11</span> 表示する(hyou)</code></pre>
+<div class="k-table trace"><table><tr><th>順</th><th>行</th><th>値 x</th><th>入れた場所 k</th><th>hyou</th></tr><tr><td>1</td><td>9行目</td><td>15</td><td>2</td><td>[0, 15, 0, 0, 0, 0, 0]</td></tr><tr><td>2</td><td>9行目</td><td>8</td><td>3</td><td>[0, 15, 8, 0, 0, 0, 0]</td></tr><tr><td>3</td><td>9行目</td><td>22</td><td>4</td><td>[0, 15, 8, 22, 0, 0, 0]</td></tr><tr><td>4</td><td>9行目</td><td>4</td><td>5</td><td>[0, 15, 8, 22, 4, 0, 0]</td></tr></table></div>
+<p>15、8、22 はどれも余りが 1 で場所 2 を狙うため、2、3、4 の順に入ります。0 は空きの印です。</p>
+<p class="pc-out">このプログラムの表示: <b>[0, 15, 8, 22, 4, 0, 0]</b></p>
+<div class="k-warn"><b>探すときも同じ道</b>探すときは同じ式の場所から始め、値が見つかるか空きに当たるまで順に調べます。</div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>表のマスを埋めながら試す人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%A1%E3%83%A2%E5%B8%B3&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼の小さなノートを探す</a></li><li><small>検索の仕組みを広く学ぶ人に</small><a href="https://www.amazon.co.jp/s?k=%E5%9F%BA%E6%9C%AC%E6%83%85%E5%A0%B1%20%E3%83%8F%E3%83%83%E3%82%B7%E3%83%A5%20%E5%8F%82%E8%80%83%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで基本情報の参考書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/trace-drill/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="hash-1"><div class="k-q">問1　余り(x, 7) + 1 で場所を決めるとき、x = 30 の最初の場所は？</div><button type="button" data-ok>3</button><button type="button">4</button><button type="button">2</button><div class="k-exp" hidden>30 を 7 で割った余りは 2 なので、場所は 3 です。</div></div>
+<div class="k-quiz" data-id="hash-2"><div class="k-q">問2　空の表 (大きさ 7) に 3、10 の順で入れると、10 が入る場所は？ (余り(x,7)+1、埋まっていれば次)</div><button type="button" data-ok>5</button><button type="button">4</button><button type="button">3</button><div class="k-exp" hidden>どちらも場所 4 を狙うので、10 は次の 5 に入ります。</div></div>
+<div class="k-quiz" data-id="hash-3"><div class="k-q">問3　空の表 (大きさ 7) に 6、13 の順で入れると、13 が入る場所は？ (余り(x,7)+1、7 の次は 1)</div><button type="button" data-ok>1</button><button type="button">2</button><button type="button">7</button><div class="k-exp" hidden>6 が場所 7 に入り、13 は先頭に回ります。</div></div>
+<div class="k-quiz" data-id="hash-4"><div class="k-q">問4　余り(x, 7) + 1 で場所を決めるとき、22 と同じ場所になる値はどれ？</div><button type="button" data-ok>29</button><button type="button">23</button><button type="button">28</button><div class="k-exp" hidden>29 と 22 は 7 で割った余りがどちらも 1 です。</div></div>
+<div class="k-quiz" data-id="hash-5"><div class="k-q">問5　大きさ 7 の表に [15, 8, 22, 4] を順に入れた後、4 が入っている場所は？ (余り(x,7)+1、埋まっていれば次)</div><button type="button">4</button><button type="button">2</button><button type="button" data-ok>5</button><div class="k-exp" hidden>4 は場所 5 を狙い、そこは空いています。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>余りの計算を確かめる人に</small><a href="https://www.amazon.co.jp/s?k=%E9%9B%BB%E5%8D%93%20%E5%AD%A6%E7%94%9F%E7%94%A8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで電卓を探す</a></li><li><small>衝突の例を書き留める人に</small><a href="https://www.amazon.co.jp/s?k=%E5%8D%98%E8%AA%9E%E5%B8%B3%20A7&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで単語帳を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/trace-drill/saiki/"><b>再帰の追い方</b></a><a class="k-card" href="/trace-drill/bit/"><b>ビット演算の追い方</b></a><a class="k-card" href="/trace-drill/stack/"><b>スタックの追い方</b></a></div>
+<div class="k-pager"><a href="/trace-drill/tree/">← 前: 二分木の走査の順番</a><a href="/trace-drill/saiki/">次: 再帰の追い方 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題は当サイトで作ったものです。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/trace-drill/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/trace-drill/about/">このサイトについて</a></div></div></footer>
+<script src="/trace-drill/assets/app.js" defer></script>
+</body>
+</html>

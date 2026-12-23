@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>can&#x27;t compare offset-naive and offset-aware datetimes の直し方 | Pythonの日付と時刻の操作 逆引き</title>
+<meta name="description" content="タイムゾーンなし (naive) と、あり (aware) は大小の比較 (&lt; や &gt;) も引き算もできません。元の時刻がどこの時刻かを決めて、tzinfo を付けてそろえます。">
+<link rel="canonical" href="https://shoujikireview.com/python-hizuke/aware-naive/">
+<meta property="og:title" content="can&#x27;t compare offset-naive and offset-aware datetimes の直し方 | Pythonの日付と時刻の操作 逆引き"><meta property="og:description" content="タイムゾーンなし (naive) と、あり (aware) は大小の比較 (&lt; や &gt;) も引き算もできません。元の時刻がどこの時刻かを決めて、tzinfo を付けてそろえます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-hizuke/aware-naive/">
+<link rel="icon" href="/python-hizuke/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-hizuke/_kit/kit.css">
+<link rel="stylesheet" href="/python-hizuke/assets/site.css">
+<link rel="stylesheet" href="/python-hizuke/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"can't compare offset-naive and offset-aware datetimes の直し方","description":"タイムゾーンなし (naive) と、あり (aware) は大小の比較 (< や >) も引き算もできません。元の時刻がどこの時刻かを決めて、tzinfo を付けてそろえます。","url":"https://shoujikireview.com/python-hizuke/aware-naive/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Pythonの日付と時刻の操作 逆引き","url":"https://shoujikireview.com/python-hizuke/","description":"Python で「何日後」「月末」「曜日」「文字列との変換」「時差」などを扱う方法を、場面ごとに1ページずつまとめたサイトです。コードと実行結果は Python 3.12 (Windows) で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"naiveとawareの混在 確認クイズ","url":"https://shoujikireview.com/python-hizuke/aware-naive/#drill","hasPart":[{"@type":"Question","name":"from datetime import datetime; print(datetime(2027, 1, 5).tzinfo) を実行すると表示されるのは？","acceptedAnswer":{"@type":"Answer","text":"None"}},{"@type":"Question","name":"from datetime import datetime, timezone, timedelta; J = timezone(timedelta(hours=9)); print(datetime(2027, 1, 5, 9, tzinfo=J) == datetime(2027, 1, 5, 0, tzinfo=timezone.utc)) を実行すると表示されるのは？","acceptedAnswer":{"@type":"Answer","text":"True"}},{"@type":"Question","name":"from datetime import datetime, timezone; print(datetime(2027, 1, 5, tzinfo=timezone.utc).replace(tzinfo=None)) を実行すると表示されるのは？","acceptedAnswer":{"@type":"Answer","text":"2027-01-05 00:00:00"}},{"@type":"Question","name":"タイムゾーンの情報を持たない datetime の呼び名は？","acceptedAnswer":{"@type":"Answer","text":"naive"}},{"@type":"Question","name":"混在で引き算をすると？","acceptedAnswer":{"@type":"Answer","text":"TypeError になる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-hizuke/"},{"@type":"ListItem","position":2,"name":"時差と準備","item":"https://shoujikireview.com/python-hizuke/jisa/"},{"@type":"ListItem","position":3,"name":"naiveとawareの混在","item":"https://shoujikireview.com/python-hizuke/aware-naive/"}]}</script>
+</head>
+<body data-base="/python-hizuke/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-hizuke/"><img src="/python-hizuke/_kit/chars/owl.svg" alt="">Pythonの日付と時刻の操作 逆引き</a>
+  <nav class="k-nav"><a href="/python-hizuke/keisan/">日付の計算</a><a href="/python-hizuke/youbi/">曜日と暦</a><a href="/python-hizuke/moji/">文字列との変換</a><a href="/python-hizuke/jisa/">時差と準備</a><a href="/python-hizuke/ready/">準備する物</a><a href="/python-hizuke/ichiran/">索引</a><a href="/python-hizuke/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-hizuke/">トップ</a> › <a href="/python-hizuke/jisa/">時差と準備</a> › naiveとawareの混在</div>
+<span class="k-tag">時差と準備</span>
+<h1>can&#x27;t compare offset-naive and offset-aware datetimes の直し方</h1>
+<div class="k-meta"><span>Python 3.12 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-hizuke/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">比べようとしたら offset-naive と aware というエラーが出たの。</div></div><div class="k-say"><div class="k-who"><img src="/python-hizuke/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">時差の情報がある日時と、ない日時が混ざっておる。どちらかにそろえるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>タイムゾーンなし (naive) と、あり (aware) は大小の比較 (&lt; や &gt;) も引き算もできません</b>。元の時刻がどこの時刻かを決めて、tzinfo を付けてそろえます。</div>
+<h2>混ぜて比べると例外</h2>
+<p class="pl">エラーの再現</p><pre class="code">from datetime import datetime, timezone&#10;a = datetime(2027, 1, 5, 9, 0)&#10;b = datetime(2027, 1, 5, 9, 0, tzinfo=timezone.utc)&#10;try:&#10;    a &lt; b&#10;except TypeError as e:&#10;    print(e)</pre><p class="pl">実行結果</p><pre class="out">can't compare offset-naive and offset-aware datetimes</pre>
+<h2>日本時間だと分かっている場合</h2>
+<p class="pl">そろえて比べる</p><pre class="code">from datetime import datetime, timezone, timedelta&#10;JST = timezone(timedelta(hours=9))&#10;a = datetime(2027, 1, 5, 9, 0).replace(tzinfo=JST)&#10;b = datetime(2027, 1, 5, 9, 0, tzinfo=timezone.utc)&#10;print(a &lt; b)&#10;print(b - a)</pre><p class="pl">実行結果</p><pre class="out">True&#10;9:00:00</pre>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-hizuke/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">どちらも tzinfo を消してしまえば簡単よね？</div></div><div class="k-say"><div class="k-who"><img src="/python-hizuke/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">時差がある値の札を消すと、時刻がずれた比較になる。先に同じ帯へ変換するのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>日付の書き方をすぐ引きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li><li><small>サーバーの記録を扱う仕組みから知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Web%E6%8A%80%E8%A1%93%20%E5%9F%BA%E6%9C%AC%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWeb 技術の入門書を探す</a></li></ul></aside>
+<p class="prep"><a href="/python-hizuke/ready/">準備する物の一覧 (いつまでに・何のために)</a></p>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-hizuke/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="aware-naive-1"><div class="k-q">問1　from datetime import datetime; print(datetime(2027, 1, 5).tzinfo) を実行すると表示されるのは？</div><button type="button">Asia/Tokyo</button><button type="button">UTC</button><button type="button" data-ok>None</button><div class="k-exp" hidden>指定しなければ時差の情報はありません。</div></div>
+<div class="k-quiz" data-id="aware-naive-2"><div class="k-q">問2　from datetime import datetime, timezone, timedelta; J = timezone(timedelta(hours=9)); print(datetime(2027, 1, 5, 9, tzinfo=J) == datetime(2027, 1, 5, 0, tzinfo=timezone.utc)) を実行すると表示されるのは？</div><button type="button">None</button><button type="button" data-ok>True</button><button type="button">False</button><div class="k-exp" hidden>aware どうしは同じ瞬間なら等しくなります。</div></div>
+<div class="k-quiz" data-id="aware-naive-3"><div class="k-q">問3　from datetime import datetime, timezone; print(datetime(2027, 1, 5, tzinfo=timezone.utc).replace(tzinfo=None)) を実行すると表示されるのは？</div><button type="button" data-ok>2027-01-05 00:00:00</button><button type="button">2027-01-05 00:00:00+00:00</button><button type="button">2027-01-05</button><div class="k-exp" hidden>tzinfo を消すと時差の表示がなくなります。</div></div>
+<div class="k-quiz" data-id="aware-naive-4"><div class="k-q">問4　タイムゾーンの情報を持たない datetime の呼び名は？</div><button type="button">local class</button><button type="button">aware</button><button type="button" data-ok>naive</button><div class="k-exp" hidden>情報があるものが aware です。</div></div>
+<div class="k-quiz" data-id="aware-naive-5"><div class="k-q">問5　混在で引き算をすると？</div><button type="button">UTC とみなして計算する</button><button type="button">0になる</button><button type="button" data-ok>TypeError になる</button><div class="k-exp" hidden>比較と同じく例外です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>日付入りの帳票作りを自動にしたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 自動化の本を探す</a></li><li><small>手を動かして覚えたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E6%BC%94%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li></ul></aside>
+<p class="prep"><a href="/python-hizuke/ready/">準備する物の一覧 (いつまでに・何のために)</a></p>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-hizuke/timezone-fixed/"><b>日本時間とUTCの変換</b></a><a class="k-card" href="/python-hizuke/zoneinfo/"><b>地域名で時差を変換する</b></a></div>
+<div class="k-pager"><a href="/python-hizuke/zoneinfo/">← 前: 地域名で時差を変換する</a><a href="/python-hizuke/timestamp/">次: UNIX時間との変換 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12 で実行して確かめました。</li><li>動作は Python の版や OS で変わることがあります。このサイトは Windows の Python 3.12 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-hizuke/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-hizuke/about/">このサイトについて</a></div></div></footer>
+<script src="/python-hizuke/assets/app.js" defer></script>
+</body>
+</html>

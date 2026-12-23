@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonの二重ループを一度に抜ける書き方 | Pythonのくり返しと条件分岐 場面別帳</title>
+<meta name="description" content="いちばん読みやすいのは 関数にして return する形です。フラグ変数や itertools.product でも書けます。">
+<link rel="canonical" href="https://shoujikireview.com/python-kurikaeshi/nested-break/">
+<meta property="og:title" content="Pythonの二重ループを一度に抜ける書き方 | Pythonのくり返しと条件分岐 場面別帳"><meta property="og:description" content="いちばん読みやすいのは 関数にして return する形です。フラグ変数や itertools.product でも書けます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-kurikaeshi/nested-break/">
+<link rel="icon" href="/python-kurikaeshi/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-kurikaeshi/_kit/kit.css">
+<link rel="stylesheet" href="/python-kurikaeshi/assets/site.css">
+<link rel="stylesheet" href="/python-kurikaeshi/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonの二重ループを一度に抜ける書き方","description":"いちばん読みやすいのは 関数にして return する形です。フラグ変数や itertools.product でも書けます。","url":"https://shoujikireview.com/python-kurikaeshi/nested-break/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Pythonのくり返しと条件分岐 場面別帳","url":"https://shoujikireview.com/python-kurikaeshi/","description":"Python の for・while・if でつまずく場面を、「何回まわるか分からない」「リストが書き換わらない」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"二重ループを抜ける 確認クイズ","url":"https://shoujikireview.com/python-kurikaeshi/nested-break/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？ (行の区切りは / で表示)\nfor i in range(2):\n    for j in range(2):\n        print(i, j)\n        break","acceptedAnswer":{"@type":"Answer","text":"0 0 / 1 0"}},{"@type":"Question","name":"次のコードの表示は？ (行の区切りは / で表示)\nfor i in range(2):\n    for j in range(2):\n        print(i, j)\n        if j == 1:\n            break\n    else:\n        continue\n    break","acceptedAnswer":{"@type":"Answer","text":"0 0 / 0 1"}},{"@type":"Question","name":"次のコードの表示は？\ndef find(g, t):\n    for r, row in enumerate(g):\n        for c, v in enumerate(row):\n            if v == t:\n                return (r, c)\nprint(find([[5, 6], [7, 8]], 7))","acceptedAnswer":{"@type":"Answer","text":"(1, 0)"}},{"@type":"Question","name":"次のコードの表示は？\nn = 0\nfor i in range(2):\n    for j in range(2):\n        n += 1\n        break\nprint(n)","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"次のコードの表示は？ (行の区切りは / で表示)\nfrom itertools import product\nfor a, b in product(\"01\", \"01\"):\n    if b == \"1\":\n        print(a + b)\n        break","acceptedAnswer":{"@type":"Answer","text":"01"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-kurikaeshi/"},{"@type":"ListItem","position":2,"name":"途中で抜ける・while","item":"https://shoujikireview.com/python-kurikaeshi/nukeru/"},{"@type":"ListItem","position":3,"name":"二重ループを抜ける","item":"https://shoujikireview.com/python-kurikaeshi/nested-break/"}]}</script>
+</head>
+<body data-base="/python-kurikaeshi/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-kurikaeshi/"><img src="/python-kurikaeshi/_kit/chars/owl.svg" alt="">Pythonのくり返しと条件分岐 場面別帳</a>
+  <nav class="k-nav"><a href="/python-kurikaeshi/kaisuu/">回数と位置</a><a href="/python-kurikaeshi/retsu/">リストを回す</a><a href="/python-kurikaeshi/nukeru/">途中で抜ける・while</a><a href="/python-kurikaeshi/jouken/">条件分岐</a><a href="/python-kurikaeshi/ichiran/">索引</a><a href="/python-kurikaeshi/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-kurikaeshi/">トップ</a> › <a href="/python-kurikaeshi/nukeru/">途中で抜ける・while</a> › 二重ループを抜ける</div>
+<span class="k-tag">途中で抜ける・while</span>
+<h1>Pythonの二重ループを一度に抜ける書き方</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-kurikaeshi/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">表の中から値を見つけたら、外側のループもやめたいの。</div></div><div class="k-say"><div class="k-who"><img src="/python-kurikaeshi/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">break は内側だけじゃ。関数にして return する、フラグを立てる、product にする方法があるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>いちばん読みやすいのは <b>関数にして return</b> する形です。フラグ変数や <b>itertools.product</b> でも書けます。</div>
+<h2>関数にして return で抜ける</h2>
+<p class="pl">関数にして return で抜ける</p><pre class="code">def find(grid, target):&#10;    for r, row in enumerate(grid):&#10;        for c, v in enumerate(row):&#10;            if v == target:&#10;                return r, c&#10;    return None&#10;&#10;print(find([[1, 2&#93;, [3, 4&#93;&#93;, 3))&#10;print(find([[1, 2&#93;, [3, 4&#93;&#93;, 9))</pre><p class="pl">実行結果</p><pre class="out">(1, 0)&#10;None</pre>
+<h2>フラグで抜ける</h2>
+<p class="pl">フラグで抜ける</p><pre class="code">grid = [[1, 2&#93;, [3, 4&#93;&#93;&#10;done = False&#10;for row in grid:&#10;    for v in row:&#10;        print(v)&#10;        if v == 2:&#10;            done = True&#10;            break&#10;    if done:&#10;        break</pre><p class="pl">実行結果</p><pre class="out">1&#10;2</pre>
+<h2>product で1つのループにする</h2>
+<p class="pl">product で1つのループにする</p><pre class="code">from itertools import product&#10;for i, j in product(range(3), range(3)):&#10;    if i &#42; j == 2:&#10;        print(i, j)&#10;        break</pre><p class="pl">実行結果</p><pre class="out">1 2</pre>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>Python の資格試験を受ける予定の人に</small><a href="https://www.amazon.co.jp/s?k=Python3%E3%82%A8%E3%83%B3%E3%82%B8%E3%83%8B%E3%82%A2%E8%AA%8D%E5%AE%9A%E5%9F%BA%E7%A4%8E%E8%A9%A6%E9%A8%93%20%E5%8F%82%E8%80%83%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 認定試験の参考書を探す</a></li><li><small>ループの組み立て方を練習したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%A2%E3%83%AB%E3%82%B4%E3%83%AA%E3%82%BA%E3%83%A0%20%E5%85%A5%E9%96%80%20Python%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでアルゴリズムの入門書を探す</a></li></ul></aside>
+<h2>抜け方の比較</h2>
+<div class="k-table"><table><tr><th>方法</th><th>特徴</th></tr><tr><td>return</td><td>関数にまとめると短い</td></tr><tr><td>フラグ</td><td>外側にも if と break が要る</td></tr><tr><td>itertools.product</td><td>ループが1つになり break で抜けられる</td></tr><tr><td>else: continue の後に break</td><td>for-else を使う形</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-kurikaeshi/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">break を2回続けて書けばいい？</div></div><div class="k-say"><div class="k-who"><img src="/python-kurikaeshi/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">2つ目は実行されん。外側のループに break を置く必要があるのじゃ。</div></div></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-kurikaeshi/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="nested-break-1"><div class="k-q">問1　次のコードの表示は？ (行の区切りは / で表示)
+for i in range(2):
+    for j in range(2):
+        print(i, j)
+        break</div><button type="button">0 0 / 0 1 / 1 0 / 1 1</button><button type="button">0 0</button><button type="button" data-ok>0 0 / 1 0</button><div class="k-exp" hidden>内側だけ抜けるので、外側は次に進みます。</div></div>
+<div class="k-quiz" data-id="nested-break-2"><div class="k-q">問2　次のコードの表示は？ (行の区切りは / で表示)
+for i in range(2):
+    for j in range(2):
+        print(i, j)
+        if j == 1:
+            break
+    else:
+        continue
+    break</div><button type="button">0 0</button><button type="button" data-ok>0 0 / 0 1</button><button type="button">0 0 / 0 1 / 1 0 / 1 1</button><div class="k-exp" hidden>内側を抜けた後、else が飛ばされ外側の break に届きます。</div></div>
+<div class="k-quiz" data-id="nested-break-3"><div class="k-q">問3　次のコードの表示は？
+def find(g, t):
+    for r, row in enumerate(g):
+        for c, v in enumerate(row):
+            if v == t:
+                return (r, c)
+print(find([[5, 6], [7, 8]], 7))</div><button type="button">None</button><button type="button" data-ok>(1, 0)</button><button type="button">(0, 1)</button><div class="k-exp" hidden>値が見つかった時点で関数ごと終わります。</div></div>
+<div class="k-quiz" data-id="nested-break-4"><div class="k-q">問4　次のコードの表示は？
+n = 0
+for i in range(2):
+    for j in range(2):
+        n += 1
+        break
+print(n)</div><button type="button">4</button><button type="button">1</button><button type="button" data-ok>2</button><div class="k-exp" hidden>内側の break は1回ずつ効くだけで、外側は2回まわります。</div></div>
+<div class="k-quiz" data-id="nested-break-5"><div class="k-q">問5　次のコードの表示は？ (行の区切りは / で表示)
+from itertools import product
+for a, b in product(&quot;01&quot;, &quot;01&quot;):
+    if b == &quot;1&quot;:
+        print(a + b)
+        break</div><button type="button" data-ok>01</button><button type="button">00 / 01</button><button type="button">01 / 11</button><div class="k-exp" hidden>product は1つのループなので break で全部終わります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>for文とif文を基礎から学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8%20for%E6%96%87%20if%E6%96%87&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li><li><small>長時間ノートPCで書く人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E9%AB%98%E3%81%95%E8%AA%BF%E6%95%B4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでノートパソコンスタンドを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-kurikaeshi/return-in-loop/"><b>1回で終わる関数</b></a><a class="k-card" href="/python-kurikaeshi/product-loop/"><b>全組み合わせ</b></a><a class="k-card" href="/python-kurikaeshi/for-else-search/"><b>for-elseで素数判定</b></a><a class="k-card" href="/python-basic/lessons/while-loop/"><b>while と break・continue の基本ドリル</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-kurikaeshi/return-in-loop/">← 前: 1回で終わる関数</a><a href="/python-kurikaeshi/kuku-table/">次: 九九の表を作る →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題は Python 3.12.10 で実行して確かめました。</li><li>動作は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-kurikaeshi/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-kurikaeshi/about/">このサイトについて</a></div></div></footer>
+<script src="/python-kurikaeshi/assets/app.js" defer></script>
+</body>
+</html>

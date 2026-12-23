@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>umask 002はファイル664・フォルダ775｜グループで書き合う設定 | Linuxの権限の数字ノート</title>
+<meta name="description" content="umask 002は、その他の書き込みだけを外す設定です。新しいファイルは664、フォルダは775になり、グループの人が書けます。">
+<link rel="canonical" href="https://shoujikireview.com/chmod-kengen/umask-002/">
+<meta property="og:title" content="umask 002はファイル664・フォルダ775｜グループで書き合う設定 | Linuxの権限の数字ノート"><meta property="og:description" content="umask 002は、その他の書き込みだけを外す設定です。新しいファイルは664、フォルダは775になり、グループの人が書けます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/chmod-kengen/umask-002/">
+<link rel="icon" href="/chmod-kengen/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/chmod-kengen/_kit/kit.css">
+<link rel="stylesheet" href="/chmod-kengen/assets/site.css">
+<link rel="stylesheet" href="/chmod-kengen/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"umask 002はファイル664・フォルダ775｜グループで書き合う設定","description":"umask 002は、その他の書き込みだけを外す設定です。新しいファイルは664、フォルダは775になり、グループの人が書けます。","url":"https://shoujikireview.com/chmod-kengen/umask-002/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Linuxの権限の数字ノート","url":"https://shoujikireview.com/chmod-kengen/","description":"chmod の 755・644・600、umask、rwxr-xr-x の読み方を、1ページに1つずつ。使う場面、似た数字との違い、起きやすい失敗と確認クイズ付きです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"umask 002 確認クイズ","url":"https://shoujikireview.com/chmod-kengen/umask-002/#drill","hasPart":[{"@type":"Question","name":"umask 002 で作った新しいファイルの数字はふつうどれ？","acceptedAnswer":{"@type":"Answer","text":"664"}},{"@type":"Question","name":"umask 002 で作った新しいフォルダの数字はふつうどれ？","acceptedAnswer":{"@type":"Answer","text":"775"}},{"@type":"Question","name":"umask 002 が落とすのはどれ？","acceptedAnswer":{"@type":"Answer","text":"その他の書き込み"}},{"@type":"Question","name":"umask 022 のままの人が共有フォルダに作ったファイルを、グループの仲間は上書き保存の形で直接書ける？","acceptedAnswer":{"@type":"Answer","text":"書けない"}},{"@type":"Question","name":"中の新しい物の持ち主グループをそろえるために、umask のほかに使うのは？","acceptedAnswer":{"@type":"Answer","text":"フォルダの setgid"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/chmod-kengen/"},{"@type":"ListItem","position":2,"name":"umask","item":"https://shoujikireview.com/chmod-kengen/umask/"},{"@type":"ListItem","position":3,"name":"umask 002","item":"https://shoujikireview.com/chmod-kengen/umask-002/"}]}</script>
+</head>
+<body data-base="/chmod-kengen/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/chmod-kengen/"><img src="/chmod-kengen/_kit/chars/owl.svg" alt="">Linuxの権限の数字ノート</a>
+  <nav class="k-nav"><a href="/chmod-kengen/suuji/">よく使う数字</a><a href="/chmod-kengen/special/">特別な権限 (4桁)</a><a href="/chmod-kengen/umask/">umask</a><a href="/chmod-kengen/kigou/">記号の指定と読み方</a><a href="/chmod-kengen/ichiran/">索引</a><a href="/chmod-kengen/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/chmod-kengen/">トップ</a> › <a href="/chmod-kengen/umask/">umask</a> › umask 002</div>
+<span class="k-tag">umask</span>
+<h1>umask 002はファイル664・フォルダ775｜グループで書き合う設定</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/chmod-kengen/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">共有フォルダに置いたファイルを、仲間がそのまま直せるようにしたい。</div></div><div class="k-say"><div class="k-who"><img src="/chmod-kengen/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">umask 002 にすると、新しい物にグループの書きが残るのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>umask 002は、その他の書き込みだけを外す設定です。新しいファイルは664、フォルダは775になり、グループの人が書けます。</div>
+<h2>共同作業で要る3つ</h2>
+<div class="k-table"><table><tr><th>要るもの</th><th>役割</th></tr><tr><td>フォルダの持ち主グループ</td><td>だれと共有するかを決める</td></tr><tr><td>setgid (2775)</td><td>中の新しい物が同じグループになる</td></tr><tr><td>umask 002</td><td>中の新しい物にグループの書きが残る</td></tr></table></div>
+<h2>022 との違い</h2>
+<p><a href="/chmod-kengen/umask-022/">022</a> ではグループは読むだけになり、仲間が上書きできません。</p>
+<div class="ex"><div class="ex-h"><b>1. 共有の作業を始める前に</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">umask 002
+cd /srv/team</div></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/chmod-kengen/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">フォルダを 2775 にすれば umask は要らないよね？</div></div><div class="k-say"><div class="k-who"><img src="/chmod-kengen/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">グループはそろうが、022 のままだと 644 ができるのじゃ。</div></div></div>
+<div class="k-warn"><b>主グループが大勢のグループなら</b>002 はその全員に書きを許します。利用者ごとに専用の主グループがある構成かを確かめます。</div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>共有の置き場を用意する人に</small><a href="https://www.amazon.co.jp/s?k=NAS%204%E3%83%99%E3%82%A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで家庭用NASを探す</a></li><li><small>NASを停電から守りたい人に</small><a href="https://www.amazon.co.jp/s?k=UPS%20NAS%20%E5%AF%BE%E5%BF%9C&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでNAS向けの無停電電源を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/chmod-kengen/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="umask-002-1"><div class="k-q">問1　umask 002 で作った新しいファイルの数字はふつうどれ？</div><button type="button">775</button><button type="button">662</button><button type="button" data-ok>664</button><div class="k-exp" hidden>666 からその他の書きを落とします。</div></div>
+<div class="k-quiz" data-id="umask-002-2"><div class="k-q">問2　umask 002 で作った新しいフォルダの数字はふつうどれ？</div><button type="button">773</button><button type="button">664</button><button type="button" data-ok>775</button><div class="k-exp" hidden>777 からその他の書きを落とします。</div></div>
+<div class="k-quiz" data-id="umask-002-3"><div class="k-q">問3　umask 002 が落とすのはどれ？</div><button type="button">グループの書き込み</button><button type="button">その他の読み取り</button><button type="button" data-ok>その他の書き込み</button><div class="k-exp" hidden>右の桁の2だけです。</div></div>
+<div class="k-quiz" data-id="umask-002-4"><div class="k-q">問4　umask 022 のままの人が共有フォルダに作ったファイルを、グループの仲間は上書き保存の形で直接書ける？</div><button type="button">読むこともできない</button><button type="button" data-ok>書けない</button><button type="button">書ける</button><div class="k-exp" hidden>644 はグループに w がありません。</div></div>
+<div class="k-quiz" data-id="umask-002-5"><div class="k-q">問5　中の新しい物の持ち主グループをそろえるために、umask のほかに使うのは？</div><button type="button" data-ok>フォルダの setgid</button><button type="button">sticky ビット</button><button type="button">ファイルの setuid</button><div class="k-exp" hidden>setgid はグループを引き継ぎます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>チーム開発の進め方を学ぶ人に</small><a href="https://www.amazon.co.jp/s?k=Git%20%E3%83%81%E3%83%BC%E3%83%A0%E9%96%8B%E7%99%BA%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGitの共同作業の本を探す</a></li><li><small>グループ管理を学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Linux%20%E7%AE%A1%E7%90%86%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでLinux管理の入門書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/chmod-kengen/2775/"><b>2775</b></a><a class="k-card" href="/chmod-kengen/664/"><b>664</b></a><a class="k-card" href="/chmod-kengen/775/"><b>775</b></a></div>
+<div class="k-pager"><a href="/chmod-kengen/umask-077/">← 前: umask 077</a><a href="/chmod-kengen/yomikata/">次: rwxr-xr-x の読み方 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://man7.org/linux/man-pages/man2/umask.2.html" rel="noopener">Linux man-pages「umask(2)」</a> (2026年12月23日に確認)</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/chmod-kengen/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/chmod-kengen/about/">このサイトについて</a></div></div></footer>
+<script src="/chmod-kengen/assets/app.js" defer></script>
+</body>
+</html>

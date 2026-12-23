@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>chmod 1777の意味は？/tmpに付くdrwxrwxrwtとstickyビット | Linuxの権限の数字ノート</title>
+<meta name="description" content="1777は、全員が読み書き実行できるうえに、sticky ビットで他人のファイルの削除と名前変更を止める数字です。/tmp のような共用の置き場で使われます。">
+<link rel="canonical" href="https://shoujikireview.com/chmod-kengen/1777/">
+<meta property="og:title" content="chmod 1777の意味は？/tmpに付くdrwxrwxrwtとstickyビット | Linuxの権限の数字ノート"><meta property="og:description" content="1777は、全員が読み書き実行できるうえに、sticky ビットで他人のファイルの削除と名前変更を止める数字です。/tmp のような共用の置き場で使われます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/chmod-kengen/1777/">
+<link rel="icon" href="/chmod-kengen/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/chmod-kengen/_kit/kit.css">
+<link rel="stylesheet" href="/chmod-kengen/assets/site.css">
+<link rel="stylesheet" href="/chmod-kengen/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"chmod 1777の意味は？/tmpに付くdrwxrwxrwtとstickyビット","description":"1777は、全員が読み書き実行できるうえに、sticky ビットで他人のファイルの削除と名前変更を止める数字です。/tmp のような共用の置き場で使われます。","url":"https://shoujikireview.com/chmod-kengen/1777/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Linuxの権限の数字ノート","url":"https://shoujikireview.com/chmod-kengen/","description":"chmod の 755・644・600、umask、rwxr-xr-x の読み方を、1ページに1つずつ。使う場面、似た数字との違い、起きやすい失敗と確認クイズ付きです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"1777 確認クイズ","url":"https://shoujikireview.com/chmod-kengen/1777/#drill","hasPart":[{"@type":"Question","name":"drwxrwxrwt を数字で表すと？","acceptedAnswer":{"@type":"Answer","text":"1777"}},{"@type":"Question","name":"1777 のフォルダで、他人が持ち主のファイルを一般の利用者は消せる？ (フォルダの持ち主ではないとする)","acceptedAnswer":{"@type":"Answer","text":"消せない"}},{"@type":"Question","name":"sticky ビットを表す、4桁の先頭の数字は？","acceptedAnswer":{"@type":"Answer","text":"1"}},{"@type":"Question","name":"ls -l の末尾が大文字の T のとき、分かることは？","acceptedAnswer":{"@type":"Answer","text":"sticky があり、その他の実行がない"}},{"@type":"Question","name":"1777 のフォルダに他人が作った 644 のファイルは、別の利用者が読める？","acceptedAnswer":{"@type":"Answer","text":"読める"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/chmod-kengen/"},{"@type":"ListItem","position":2,"name":"特別な権限 (4桁)","item":"https://shoujikireview.com/chmod-kengen/special/"},{"@type":"ListItem","position":3,"name":"1777","item":"https://shoujikireview.com/chmod-kengen/1777/"}]}</script>
+</head>
+<body data-base="/chmod-kengen/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/chmod-kengen/"><img src="/chmod-kengen/_kit/chars/owl.svg" alt="">Linuxの権限の数字ノート</a>
+  <nav class="k-nav"><a href="/chmod-kengen/suuji/">よく使う数字</a><a href="/chmod-kengen/special/">特別な権限 (4桁)</a><a href="/chmod-kengen/umask/">umask</a><a href="/chmod-kengen/kigou/">記号の指定と読み方</a><a href="/chmod-kengen/ichiran/">索引</a><a href="/chmod-kengen/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/chmod-kengen/">トップ</a> › <a href="/chmod-kengen/special/">特別な権限 (4桁)</a> › 1777</div>
+<span class="k-tag">特別な権限 (4桁)</span>
+<h1>chmod 1777の意味は？/tmpに付くdrwxrwxrwtとstickyビット</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/chmod-kengen/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">/tmp は誰でも書けるのに、どうして他人のファイルは消せないの？</div></div><div class="k-say"><div class="k-who"><img src="/chmod-kengen/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">先頭の1、sticky ビットのおかげじゃ。消したり名前を変えたりできる人がしぼられるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>1777は、全員が読み書き実行できるうえに、sticky ビットで他人のファイルの削除と名前変更を止める数字です。/tmp のような共用の置き場で使われます。</div>
+<h2>読み(r)・書き(w)・実行(x)の表</h2>
+<div class="k-table"><table><tr><th>区分</th><th>数字</th><th>r</th><th>w</th><th>x</th></tr><tr><td>持ち主 (u)</td><td>7</td><td>○</td><td>○</td><td>○</td></tr><tr><td>グループ (g)</td><td>7</td><td>○</td><td>○</td><td>○</td></tr><tr><td>その他 (o)</td><td>7</td><td>○</td><td>○</td><td>○</td></tr></table></div>
+<p>ls -l では、ファイルが <b>-rwxrwxrwt</b>、フォルダが <b>drwxrwxrwt</b> です。</p>
+<h2>sticky ビットの働き</h2>
+<p>このフォルダの中のファイルを消したり名前を変えたりできるのは、ファイルの持ち主、フォルダの持ち主、特権を持つ利用者に限られます。</p>
+<h2>見え方</h2>
+<p>末尾が t なら x もあり、T なら「その他」に x がありません。</p>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>共用機で一時ファイルの置き場を分けたい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91SSD%20%E4%BD%9C%E6%A5%AD%E7%94%A8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けSSDを探す</a></li><li><small>複数人で触れる練習機を用意する人に</small><a href="https://www.amazon.co.jp/s?k=Raspberry%20Pi%205%20%E3%82%B1%E3%83%BC%E3%82%B9%20%E9%9B%BB%E6%BA%90%20%E3%82%BB%E3%83%83%E3%83%88&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでRaspberry Pi スターターキットを探す</a></li></ul></aside>
+<h2>777 との違い</h2>
+<p><a href="/chmod-kengen/777/">777</a> のフォルダは、書ける人ならだれの物でも消せます。共用の置き場を作るなら 1777 です。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/chmod-kengen/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">t が付けば、中身も他人に読まれないの？</div></div><div class="k-say"><div class="k-who"><img src="/chmod-kengen/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">読めるかどうかは各ファイルの権限しだいじゃ。秘密の一時ファイルは 600 で作るのじゃぞ。</div></div></div>
+<div class="ex"><div class="ex-h"><b>1. 共用の受け渡し場所を作る</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">sudo mkdir /srv/drop
+sudo chmod 1777 /srv/drop</div></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/chmod-kengen/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="1777-1"><div class="k-q">問1　drwxrwxrwt を数字で表すと？</div><button type="button">0777</button><button type="button" data-ok>1777</button><button type="button">2777</button><div class="k-exp" hidden>末尾の t は sticky と実行の両方を表します。</div></div>
+<div class="k-quiz" data-id="1777-2"><div class="k-q">問2　1777 のフォルダで、他人が持ち主のファイルを一般の利用者は消せる？ (フォルダの持ち主ではないとする)</div><button type="button">中身が空なら消せる</button><button type="button">消せる</button><button type="button" data-ok>消せない</button><div class="k-exp" hidden>sticky が削除と名前変更を制限します。</div></div>
+<div class="k-quiz" data-id="1777-3"><div class="k-q">問3　sticky ビットを表す、4桁の先頭の数字は？</div><button type="button">4</button><button type="button">2</button><button type="button" data-ok>1</button><div class="k-exp" hidden>4が setuid、2が setgid、1が sticky です。</div></div>
+<div class="k-quiz" data-id="1777-4"><div class="k-q">問4　ls -l の末尾が大文字の T のとき、分かることは？</div><button type="button">全員が実行できる</button><button type="button" data-ok>sticky があり、その他の実行がない</button><button type="button">sticky がない</button><div class="k-exp" hidden>x がないと大文字になります。</div></div>
+<div class="k-quiz" data-id="1777-5"><div class="k-q">問5　1777 のフォルダに他人が作った 644 のファイルは、別の利用者が読める？</div><button type="button">削除はできるが読めない</button><button type="button" data-ok>読める</button><button type="button">読めない</button><div class="k-exp" hidden>sticky は読み取りを制限しません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>一時ファイルの扱いまで学ぶ人に</small><a href="https://www.amazon.co.jp/s?k=Linux%20%E3%82%B7%E3%82%B9%E3%83%86%E3%83%A0%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでLinuxシステムプログラミングの本を探す</a></li><li><small>管理の基本を整理したい人に</small><a href="https://www.amazon.co.jp/s?k=Linux%20%E3%82%B7%E3%82%B9%E3%83%86%E3%83%A0%E7%AE%A1%E7%90%86%E8%80%85%20%E6%95%99%E7%A7%91%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでLinuxの管理者向けの本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/chmod-kengen/777/"><b>777</b></a><a class="k-card" href="/chmod-kengen/2775/"><b>2775</b></a><a class="k-card" href="/chmod-kengen/s-t/"><b>s・S・t・T</b></a></div>
+<div class="k-pager"><a href="/chmod-kengen/000/">← 前: 000</a><a href="/chmod-kengen/2775/">次: 2775 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://man7.org/linux/man-pages/man7/inode.7.html" rel="noopener">Linux man-pages「inode(7)」</a> (2026年12月23日に確認)</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/chmod-kengen/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/chmod-kengen/about/">このサイトについて</a></div></div></footer>
+<script src="/chmod-kengen/assets/app.js" defer></script>
+</body>
+</html>

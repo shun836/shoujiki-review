@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>配列の順番をランダムに入れ替えるには (シャッフル) | JavaScriptの配列の操作 逆引き</title>
+<meta name="description" content="後ろから1つずつ、残りの中の1つと交換します (フィッシャー・イェーツ法)。">
+<link rel="canonical" href="https://shoujikireview.com/js-hairetsu/shuffle/">
+<meta property="og:title" content="配列の順番をランダムに入れ替えるには (シャッフル) | JavaScriptの配列の操作 逆引き"><meta property="og:description" content="後ろから1つずつ、残りの中の1つと交換します (フィッシャー・イェーツ法)。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-hairetsu/shuffle/">
+<link rel="icon" href="/js-hairetsu/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-hairetsu/_kit/kit.css">
+<link rel="stylesheet" href="/js-hairetsu/assets/site.css">
+<link rel="stylesheet" href="/js-hairetsu/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"配列の順番をランダムに入れ替えるには (シャッフル)","description":"後ろから1つずつ、残りの中の1つと交換します (フィッシャー・イェーツ法)。","url":"https://shoujikireview.com/js-hairetsu/shuffle/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"JavaScriptの配列の操作 逆引き","url":"https://shoujikireview.com/js-hairetsu/","description":"「配列で、こうしたい」という場面ごとに、JavaScript の書き方と実行結果、元の配列が変わるかどうかを1ページずつまとめました。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"シャッフルする 確認クイズ","url":"https://shoujikireview.com/js-hairetsu/shuffle/#drill","hasPart":[{"@type":"Question","name":"次の JavaScript を実行すると表示されるのはどれ？ console.log(Math.floor(0 * 4));","acceptedAnswer":{"@type":"Answer","text":"0"}},{"@type":"Question","name":"次の JavaScript を実行すると表示されるのはどれ？ console.log(Math.floor(0.99 * 4));","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"次の JavaScript を実行すると表示されるのはどれ？ const a = [1, 2]; [a[0], a[1]] = [a[1], a[0]]; console.log(a);","acceptedAnswer":{"@type":"Answer","text":"[2, 1]"}},{"@type":"Question","name":"次の JavaScript を実行すると表示されるのはどれ？ const a = [1, 2, 3]; const b = [...a]; b[0] = 9; console.log(a);","acceptedAnswer":{"@type":"Answer","text":"[1, 2, 3]"}},{"@type":"Question","name":"次の JavaScript を実行すると表示されるのはどれ？ console.log([3, 1, 2].toSorted((x, y) => x - y));","acceptedAnswer":{"@type":"Answer","text":"[1, 2, 3]"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-hairetsu/"},{"@type":"ListItem","position":2,"name":"並べ替える","item":"https://shoujikireview.com/js-hairetsu/narabe/"},{"@type":"ListItem","position":3,"name":"シャッフルする","item":"https://shoujikireview.com/js-hairetsu/shuffle/"}]}</script>
+</head>
+<body data-base="/js-hairetsu/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-hairetsu/"><img src="/js-hairetsu/_kit/chars/owl.svg" alt="">JavaScriptの配列の操作 逆引き</a>
+  <nav class="k-nav"><a href="/js-hairetsu/sagasu/">探す・数える</a><a href="/js-hairetsu/kakikae/">抜き出す・書き換える</a><a href="/js-hairetsu/narabe/">並べ替える</a><a href="/js-hairetsu/matomeru/">分ける・まとめる・作る</a><a href="/js-hairetsu/ichiran/">索引</a><a href="/js-hairetsu/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-hairetsu/">トップ</a> › <a href="/js-hairetsu/narabe/">並べ替える</a> › シャッフルする</div>
+<span class="k-tag">並べ替える</span>
+<h1>配列の順番をランダムに入れ替えるには (シャッフル)</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-hairetsu/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">クイズの出題順を毎回変えたいの。sort に Math.random を入れる方法を見たよ。</div></div><div class="k-say"><div class="k-who"><img src="/js-hairetsu/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">その方法は並び方に偏りが出やすいのじゃ。後ろから順に相手を選んで交換するとよい。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>後ろから1つずつ、残りの中の1つと交換します (<b>フィッシャー・イェーツ法</b>)。</div>
+<h2>実行して確かめた例</h2>
+<p class="pl">コード</p><pre class="code">const cards = [1, 2, 3, 4&#93;;&#10;function shuffle(list, random = Math.random) &#123;&#10;  const a = [...list&#93;;&#10;  for (let i = a.length - 1; i &gt; 0; i--) &#123;&#10;    const j = Math.floor(random() &#42; (i + 1));&#10;    [a[i&#93;, a[j&#93;&#93; = [a[j&#93;, a[i&#93;&#93;;&#10;  &#125;&#10;  return a;&#10;&#125;&#10;console.log(shuffle(cards, () =&gt; 0));&#10;console.log(cards);&#10;console.log(shuffle(cards).toSorted((x, y) =&gt; x - y));</pre><p class="pl">コンソールの表示</p><pre class="out">[2, 3, 4, 1&#93;&#10;[1, 2, 3, 4&#93;&#10;[1, 2, 3, 4&#93;</pre>
+<div class="k-point"><b>元の配列は変わる？</b>関数の最初に [...list] で写しを作るので、cards は変わりません。例の () =&gt; 0 は、結果を毎回同じにして確かめるための代わりの乱数です。</div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>配列の書き方を手元で引きたい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScript の逆引き本を探す</a></li><li><small>並び順の入れ替わりを手で確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%83%85%E5%A0%B1%E3%82%AB%E3%83%BC%E3%83%89%20%E7%84%A1%E5%9C%B0%20%E5%90%8D%E5%88%BA%E3%82%B5%E3%82%A4%E3%82%BA&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで無地の情報カードを探す</a></li></ul></aside>
+<h2>使い分けと動き方</h2>
+<div class="k-table"><table><tr><th>i</th><th>選ぶ範囲 (j)</th><th>() =&gt; 0 の時の並び</th></tr><tr><td>3</td><td>0〜3</td><td>[4, 2, 3, 1]</td></tr><tr><td>2</td><td>0〜2</td><td>[3, 2, 4, 1]</td></tr><tr><td>1</td><td>0〜1</td><td>[2, 3, 4, 1]</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-hairetsu/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">sort(() =&gt; Math.random() - 0.5) は短くて便利じゃない？</div></div><div class="k-say"><div class="k-who"><img src="/js-hairetsu/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">短いが、どの並びも同じ割合で出る保証が無いのじゃ。上の交換を使うのじゃよ。</div></div></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-hairetsu/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="shuffle-1"><div class="k-q">問1　次の JavaScript を実行すると表示されるのはどれ？ console.log(Math.floor(0 * 4));</div><button type="button">4</button><button type="button" data-ok>0</button><button type="button">1</button><div class="k-exp" hidden>0に何をかけても0です。</div></div>
+<div class="k-quiz" data-id="shuffle-2"><div class="k-q">問2　次の JavaScript を実行すると表示されるのはどれ？ console.log(Math.floor(0.99 * 4));</div><button type="button">0</button><button type="button">4</button><button type="button" data-ok>3</button><div class="k-exp" hidden>切り捨てるので範囲は0〜3になります。</div></div>
+<div class="k-quiz" data-id="shuffle-3"><div class="k-q">問3　次の JavaScript を実行すると表示されるのはどれ？ const a = [1, 2]; [a[0], a[1]] = [a[1], a[0]]; console.log(a);</div><button type="button">[1, 2]</button><button type="button">[2, 2]</button><button type="button" data-ok>[2, 1]</button><div class="k-exp" hidden>分割代入で2つを交換します。</div></div>
+<div class="k-quiz" data-id="shuffle-4"><div class="k-q">問4　次の JavaScript を実行すると表示されるのはどれ？ const a = [1, 2, 3]; const b = [...a]; b[0] = 9; console.log(a);</div><button type="button">[9, 2, 3]</button><button type="button" data-ok>[1, 2, 3]</button><button type="button">[9]</button><div class="k-exp" hidden>写しを書き換えても元は変わりません。</div></div>
+<div class="k-quiz" data-id="shuffle-5"><div class="k-q">問5　次の JavaScript を実行すると表示されるのはどれ？ console.log([3, 1, 2].toSorted((x, y) =&gt; x - y));</div><button type="button">[3, 1, 2]</button><button type="button">[3, 2, 1]</button><button type="button" data-ok>[1, 2, 3]</button><div class="k-exp" hidden>中身が同じかは並べ直すと確かめられます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>JavaScript の配列を基礎から学び直す人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D%20%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScript の入門書を探す</a></li><li><small>角かっこや矢印の記号を打ち間違える人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列のキーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-hairetsu/sort-keep-original/"><b>元を残して並べ替え</b></a><a class="k-card" href="/js-hairetsu/make-range/"><b>連番の配列を作る</b></a><a class="k-card" href="/js-hairetsu/chunk/"><b>n個ずつに分ける</b></a><a class="k-card" href="/javascript-drill/lessons/destructuring/"><b>分割代入 (ドリル)</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-hairetsu/reverse-order/">← 前: 逆順にする</a><a href="/js-hairetsu/unique-by-key/">次: id の重複を消す →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例とクイズのコードは Microsoft Edge 158 で実行し、表示内容を照合しました。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-hairetsu/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-hairetsu/about/">このサイトについて</a></div></div></footer>
+<script src="/js-hairetsu/assets/app.js" defer></script>
+</body>
+</html>

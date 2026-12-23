@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UNION の ORDER BY term does not match any column in the result set｜結果にない列 | SQLのエラー文ノート</title>
+<meta name="description" content="UNION などの後ろの ORDER BY は、結果に出る列の名前か番号で指定します。出力していない列を書くとエラーになります。">
+<link rel="canonical" href="https://shoujikireview.com/sql-error/union-order-by/">
+<meta property="og:title" content="UNION の ORDER BY term does not match any column in the result set｜結果にない列 | SQLのエラー文ノート"><meta property="og:description" content="UNION などの後ろの ORDER BY は、結果に出る列の名前か番号で指定します。出力していない列を書くとエラーになります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-error/union-order-by/">
+<link rel="icon" href="/sql-error/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-error/_kit/kit.css">
+<link rel="stylesheet" href="/sql-error/assets/site.css">
+<link rel="stylesheet" href="/sql-error/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"UNION の ORDER BY term does not match any column in the result set｜結果にない列","description":"UNION などの後ろの ORDER BY は、結果に出る列の名前か番号で指定します。出力していない列を書くとエラーになります。","url":"https://shoujikireview.com/sql-error/union-order-by/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"SQLのエラー文ノート","url":"https://shoujikireview.com/sql-error/","description":"SQL のエラー文と、エラーは出ないのに結果が空・おかしいときを、1ページに1つずつ取り上げます。例はすべて SQLite 3.49.1 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"ORDER BY term does not match any column in the result set 確認クイズ","url":"https://shoujikireview.com/sql-error/union-order-by/#drill","hasPart":[{"@type":"Question","name":"name だけを出す UNION の後ろに ORDER BY id と書くと？","acceptedAnswer":{"@type":"Answer","text":"エラーになる"}},{"@type":"Question","name":"2つの SELECT を UNION した文で、ORDER BY を書くのはどこ？","acceptedAnswer":{"@type":"Answer","text":"文の最後に1回"}},{"@type":"Question","name":"1st ORDER BY term の 1st は何を指す？","acceptedAnswer":{"@type":"Answer","text":"ORDER BY の1番目の項目"}},{"@type":"Question","name":"結果の列が name だけのとき、使える指定は？","acceptedAnswer":{"@type":"Answer","text":"ORDER BY 1"}},{"@type":"Question","name":"id で並べた UNION にしたい場合に要ることは？","acceptedAnswer":{"@type":"Answer","text":"両方の SELECT で id を出力する"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-error/"},{"@type":"ListItem","position":2,"name":"書き方のエラー","item":"https://shoujikireview.com/sql-error/syntax/"},{"@type":"ListItem","position":3,"name":"ORDER BY term does not match any column in the result set","item":"https://shoujikireview.com/sql-error/union-order-by/"}]}</script>
+</head>
+<body data-base="/sql-error/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-error/"><img src="/sql-error/_kit/chars/owl.svg" alt="">SQLのエラー文ノート</a>
+  <nav class="k-nav"><a href="/sql-error/name/">名前が見つからない</a><a href="/sql-error/syntax/">書き方のエラー</a><a href="/sql-error/agg/">集計のエラーと抜け</a><a href="/sql-error/data/">書き込みと制約</a><a href="/sql-error/empty/">0件・結果がおかしい</a><a href="/sql-error/ichiran/">索引</a><a href="/sql-error/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-error/">トップ</a> › <a href="/sql-error/syntax/">書き方のエラー</a> › ORDER BY term does not match any column in the result set</div>
+<span class="k-tag">書き方のエラー</span>
+<h1>UNION の ORDER BY term does not match any column in the result set｜結果にない列</h1>
+<div class="k-meta"><span>SQLite 3.49.1 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-error/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">UNION の最後に ORDER BY id を付けたら怒られた。id は表にあるのに。</div></div><div class="k-say"><div class="k-who"><img src="/sql-error/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">積み上げた後の結果には name の列しかないのじゃ。並べ替えは、出力にある列で指定するのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>UNION などの後ろの ORDER BY は、<b>結果に出る列の名前か番号</b>で指定します。出力していない列を書くとエラーになります。</div>
+<p class="pl">準備の表</p><pre class="code">CREATE TABLE students(id INTEGER PRIMARY KEY, name TEXT, class_id INTEGER, score INTEGER);&#10;INSERT INTO students VALUES (1,'Aoki',1,80),(2,'Baba',1,65),(3,'Chiba',2,90),(4,'Doi',NULL,NULL);&#10;CREATE TABLE classes(id INTEGER PRIMARY KEY, name TEXT);&#10;INSERT INTO classes VALUES (1,'1組'),(2,'2組'),(3,'3組');</pre><p class="pl">うまくいかない SQL</p><pre class="code">SELECT name FROM students&#10;UNION&#10;SELECT name FROM classes&#10;ORDER BY id;</pre><p class="pl">出るエラー文</p><pre class="err">1st ORDER BY term does not match any column in the result set</pre>
+<h2>直した SQL</h2>
+<p class="pl">実行した SQL</p><pre class="code">SELECT name FROM students WHERE id = 1&#10;UNION&#10;SELECT name FROM classes WHERE id = 1&#10;ORDER BY name;</pre><p class="pl">最後の文の結果</p><pre class="out">1組&#10;Aoki</pre>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>手を動かして慣れたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>構文を手元で引いて確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AA%E3%83%95%E3%82%A1%E3%83%AC%E3%83%B3%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の逆引き本を探す</a></li></ul></aside>
+<h2>ORDER BY の置き場所</h2>
+<ul><li>UNION 全体で1回だけ、最後に書く</li><li>途中の SELECT ごとには書けない</li><li>id で並べたいなら、両方の SELECT に id (またはそれに当たる列) を出す</li></ul>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-error/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">ORDER BY の term って何？</div></div><div class="k-say"><div class="k-who"><img src="/sql-error/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">並べ替えに指定した項目のことじゃ。1st は1番目の項目という意味じゃよ。</div></div></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-error/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="union-order-by-1"><div class="k-q">問1　name だけを出す UNION の後ろに ORDER BY id と書くと？</div><button type="button" data-ok>エラーになる</button><button type="button">無視される</button><button type="button">id 順に並ぶ</button><div class="k-exp" hidden>結果にない列は使えません。</div></div>
+<div class="k-quiz" data-id="union-order-by-2"><div class="k-q">問2　2つの SELECT を UNION した文で、ORDER BY を書くのはどこ？</div><button type="button">最初の SELECT の前</button><button type="button" data-ok>文の最後に1回</button><button type="button">各 SELECT の後ろ</button><div class="k-exp" hidden>全体を並べます。</div></div>
+<div class="k-quiz" data-id="union-order-by-3"><div class="k-q">問3　1st ORDER BY term の 1st は何を指す？</div><button type="button" data-ok>ORDER BY の1番目の項目</button><button type="button">1行目の値</button><button type="button">1つ目の表</button><div class="k-exp" hidden>指定した項目の順番です。</div></div>
+<div class="k-quiz" data-id="union-order-by-4"><div class="k-q">問4　結果の列が name だけのとき、使える指定は？</div><button type="button" data-ok>ORDER BY 1</button><button type="button">ORDER BY 2</button><button type="button">ORDER BY score</button><div class="k-exp" hidden>1列目を番号で指せます。</div></div>
+<div class="k-quiz" data-id="union-order-by-5"><div class="k-q">問5　id で並べた UNION にしたい場合に要ることは？</div><button type="button">片方だけ id を出す</button><button type="button" data-ok>両方の SELECT で id を出力する</button><button type="button">表を作り直す</button><div class="k-exp" hidden>列の数もそろえます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>引用符やかっこを打ち間違えやすい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで打ちやすいキーボードを探す</a></li><li><small>本を開いたまま入力したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%9B%B8%E8%A6%8B%E5%8F%B0%20%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで書見台を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-error/union-columns/"><b>do not have the same number of result columns</b></a><a class="k-card" href="/sql-error/order-range/"><b>ORDER BY term out of range</b></a><a class="k-card" href="/sql-nyumon/lessons/union/"><b>2つの結果を重ねる</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-error/union-columns/">← 前: do not have the same number of result columns</a><a href="/sql-error/subquery-columns/">次: sub-select returns 2 columns - expected 1 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は SQLite 3.49.1 で実行して確かめました。</li><li>エラー文は SQLite の版や、ほかのデータベース製品では変わります。このサイトは SQLite 3.49.1 の文言です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-error/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-error/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-error/assets/app.js" defer></script>
+</body>
+</html>

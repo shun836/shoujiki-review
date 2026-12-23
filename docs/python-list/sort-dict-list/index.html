@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonで辞書のリストを値で並べ替える方法 (keyとlambda) | Pythonリストと辞書の逆引き帳</title>
+<meta name="description" content="sorted(items, key=lambda x: x[&quot;price&quot;]) と書きます。key には、1件を受け取って比べる値を返す関数を渡します。">
+<link rel="canonical" href="https://shoujikireview.com/python-list/sort-dict-list/">
+<meta property="og:title" content="Pythonで辞書のリストを値で並べ替える方法 (keyとlambda) | Pythonリストと辞書の逆引き帳"><meta property="og:description" content="sorted(items, key=lambda x: x[&quot;price&quot;]) と書きます。key には、1件を受け取って比べる値を返す関数を渡します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-list/sort-dict-list/">
+<link rel="icon" href="/python-list/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-list/_kit/kit.css">
+<link rel="stylesheet" href="/python-list/assets/site.css">
+<link rel="stylesheet" href="/python-list/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonで辞書のリストを値で並べ替える方法 (keyとlambda)","description":"sorted(items, key=lambda x: x[\"price\"]) と書きます。key には、1件を受け取って比べる値を返す関数を渡します。","url":"https://shoujikireview.com/python-list/sort-dict-list/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Pythonリストと辞書の逆引き帳","url":"https://shoujikireview.com/python-list/","description":"Python のリストと辞書の操作を、「並べ替えたい」「重複を消したい」など場面ごとに1ページずつまとめたサイトです。コードと実行結果は Python 3.12 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"辞書のリストを並べ替える 確認クイズ","url":"https://shoujikireview.com/python-list/sort-dict-list/#drill","hasPart":[{"@type":"Question","name":"rows = [{\"n\": \"b\", \"p\": 2}, {\"n\": \"a\", \"p\": 1}] を p の小さい順にする key はどれ？","acceptedAnswer":{"@type":"Answer","text":"lambda x: x[\"p\"]"}},{"@type":"Question","name":"print(sorted([\"ccc\", \"a\", \"bb\"], key=len)) の表示は？","acceptedAnswer":{"@type":"Answer","text":"['a', 'bb', 'ccc']"}},{"@type":"Question","name":"辞書のリストを key なしで sorted すると起きることは？","acceptedAnswer":{"@type":"Answer","text":"TypeError になる"}},{"@type":"Question","name":"print(max([{\"p\": 3}, {\"p\": 9}], key=lambda x: x[\"p\"])[\"p\"]) の表示は？","acceptedAnswer":{"@type":"Answer","text":"9"}},{"@type":"Question","name":"sorted(rows, key=lambda x: x[\"p\"], reverse=True) は何順？","acceptedAnswer":{"@type":"Answer","text":"p の大きい順"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-list/"},{"@type":"ListItem","position":2,"name":"並べ替えと探し方","item":"https://shoujikireview.com/python-list/narabe/"},{"@type":"ListItem","position":3,"name":"辞書のリストを並べ替える","item":"https://shoujikireview.com/python-list/sort-dict-list/"}]}</script>
+</head>
+<body data-base="/python-list/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-list/"><img src="/python-list/_kit/chars/owl.svg" alt="">Pythonリストと辞書の逆引き帳</a>
+  <nav class="k-nav"><a href="/python-list/narabe/">並べ替えと探し方</a><a href="/python-list/kezuru/">重複と追加・削除</a><a href="/python-list/niji/">二次元と内包表記</a><a href="/python-list/copy/">コピーと代入</a><a href="/python-list/dict/">辞書の集計と検索</a><a href="/python-list/ichiran/">索引</a><a href="/python-list/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-list/">トップ</a> › <a href="/python-list/narabe/">並べ替えと探し方</a> › 辞書のリストを並べ替える</div>
+<span class="k-tag">並べ替えと探し方</span>
+<h1>Pythonで辞書のリストを値で並べ替える方法 (keyとlambda)</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-list/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">商品の辞書が並んだリストを sorted したら TypeError になったの。安い順にするには？</div></div><div class="k-say"><div class="k-who"><img src="/python-list/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">辞書どうしは大小を比べられないからじゃ。key で「比べる値はこれ」と教えるのじゃよ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>sorted(items, key=lambda x: x[&quot;price&quot;])</b> と書きます。key には、1件を受け取って比べる値を返す関数を渡します。</div>
+<h2>値段の安い順にする</h2>
+<p class="pl">値段の安い順</p><pre class="code">items = [&#123;"name": "ペン", "price": 120&#125;, &#123;"name": "ノート", "price": 200&#125;, &#123;"name": "消しゴム", "price": 80&#125;&#93;&#10;for x in sorted(items, key=lambda x: x["price"&#93;):&#10;    print(x["name"&#93;, x["price"&#93;)</pre><p class="pl">実行結果</p><pre class="out">消しゴム 80&#10;ペン 120&#10;ノート 200</pre>
+<h2>itemgetter で書く</h2>
+<p class="pl">itemgetter を使う</p><pre class="code">from operator import itemgetter&#10;items = [&#123;"id": 3&#125;, &#123;"id": 1&#125;, &#123;"id": 2&#125;&#93;&#10;print(sorted(items, key=itemgetter("id")))</pre><p class="pl">実行結果</p><pre class="out">[&#123;'id': 1&#125;, &#123;'id': 2&#125;, &#123;'id': 3&#125;&#93;</pre>
+<h2>key の書き方の早見表</h2>
+<div class="k-table"><table><tr><th>やりたいこと</th><th>key に渡すもの</th></tr><tr><td>値段の安い順</td><td>lambda x: x[&quot;price&quot;]</td></tr><tr><td>名前の文字数順</td><td>lambda x: len(x[&quot;name&quot;])</td></tr><tr><td>値段の高い順</td><td>上の1行目に reverse=True を足す</td></tr><tr><td>値がない件を先頭に</td><td>lambda x: x.get(&quot;price&quot;, 0)</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-list/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">lambda の x って、最初に作っておかないとだめ？</div></div><div class="k-say"><div class="k-who"><img src="/python-list/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">要らないぞ。x は関数の引数の名前で、sorted が1件ずつ渡してくれるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>辞書を使う処理を仕事で書く人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 業務自動化の本を探す</a></li><li><small>かっこや記号の打ち間違いが多い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-list/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="sort-dict-list-1"><div class="k-q">問1　rows = [{&quot;n&quot;: &quot;b&quot;, &quot;p&quot;: 2}, {&quot;n&quot;: &quot;a&quot;, &quot;p&quot;: 1}] を p の小さい順にする key はどれ？</div><button type="button" data-ok>lambda x: x[&quot;p&quot;]</button><button type="button">lambda x: x[&quot;n&quot;] == &quot;p&quot;</button><button type="button">lambda x: -x[&quot;p&quot;]</button><div class="k-exp" hidden>比べたい値をそのまま返します。</div></div>
+<div class="k-quiz" data-id="sort-dict-list-2"><div class="k-q">問2　print(sorted([&quot;ccc&quot;, &quot;a&quot;, &quot;bb&quot;], key=len)) の表示は？</div><button type="button" data-ok>[&#x27;a&#x27;, &#x27;bb&#x27;, &#x27;ccc&#x27;]</button><button type="button">[&#x27;a&#x27;, &#x27;ccc&#x27;, &#x27;bb&#x27;]</button><button type="button">[&#x27;ccc&#x27;, &#x27;bb&#x27;, &#x27;a&#x27;]</button><div class="k-exp" hidden>文字数が小さい順です。</div></div>
+<div class="k-quiz" data-id="sort-dict-list-3"><div class="k-q">問3　辞書のリストを key なしで sorted すると起きることは？</div><button type="button">キー順に並ぶ</button><button type="button">値の順に並ぶ</button><button type="button" data-ok>TypeError になる</button><div class="k-exp" hidden>辞書どうしの大小比較はできません。</div></div>
+<div class="k-quiz" data-id="sort-dict-list-4"><div class="k-q">問4　print(max([{&quot;p&quot;: 3}, {&quot;p&quot;: 9}], key=lambda x: x[&quot;p&quot;])[&quot;p&quot;]) の表示は？</div><button type="button" data-ok>9</button><button type="button">{&#x27;p&#x27;: 9}</button><button type="button">3</button><div class="k-exp" hidden>max も key を受け取り、要素そのものを返します。</div></div>
+<div class="k-quiz" data-id="sort-dict-list-5"><div class="k-q">問5　sorted(rows, key=lambda x: x[&quot;p&quot;], reverse=True) は何順？</div><button type="button" data-ok>p の大きい順</button><button type="button">p の小さい順</button><button type="button">元の逆順</button><div class="k-exp" hidden>reverse=True で大きい順になります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>lambda の書き方を練習したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E6%BC%94%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li><li><small>本のよく引くページに印を付ける人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E3%82%A4%E3%83%B3%E3%83%87%E3%83%83%E3%82%AF%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでインデックス付せんを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-list/sort-two-keys/"><b>2条件で並べ替える</b></a><a class="k-card" href="/python-list/dict-sort-value/"><b>辞書を値で並べ替える</b></a><a class="k-card" href="/python-stdlib/lessons/sorted-key/"><b>sorted と key の詳しいドリル</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-list/sort-sorted/">← 前: sort と sorted の違い</a><a href="/python-list/sort-two-keys/">次: 2条件で並べ替える →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12 で実行して確かめました。</li><li>動作は Python の版で変わることがあります。このサイトは 3.12 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-list/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-list/about/">このサイトについて</a></div></div></footer>
+<script src="/python-list/assets/app.js" defer></script>
+</body>
+</html>

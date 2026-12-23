@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonのmatchでcaseに定数名を書くと何でも一致する | Pythonのくり返しと条件分岐 場面別帳</title>
+<meta name="description" content="case の点の無い名前は何でも受け取ります。定数は Status.OK のように点を付けて書きます。">
+<link rel="canonical" href="https://shoujikireview.com/python-kurikaeshi/match-name/">
+<meta property="og:title" content="Pythonのmatchでcaseに定数名を書くと何でも一致する | Pythonのくり返しと条件分岐 場面別帳"><meta property="og:description" content="case の点の無い名前は何でも受け取ります。定数は Status.OK のように点を付けて書きます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-kurikaeshi/match-name/">
+<link rel="icon" href="/python-kurikaeshi/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-kurikaeshi/_kit/kit.css">
+<link rel="stylesheet" href="/python-kurikaeshi/assets/site.css">
+<link rel="stylesheet" href="/python-kurikaeshi/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonのmatchでcaseに定数名を書くと何でも一致する","description":"case の点の無い名前は何でも受け取ります。定数は Status.OK のように点を付けて書きます。","url":"https://shoujikireview.com/python-kurikaeshi/match-name/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Pythonのくり返しと条件分岐 場面別帳","url":"https://shoujikireview.com/python-kurikaeshi/","description":"Python の for・while・if でつまずく場面を、「何回まわるか分からない」「リストが書き換わらない」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"caseの変数名の罠 確認クイズ","url":"https://shoujikireview.com/python-kurikaeshi/match-name/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nA = 1\nmatch 7:\n    case A:\n        print(A)","acceptedAnswer":{"@type":"Answer","text":"7"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\nmatch 1:\n    case x:\n        print(\"a\")\n    case 2:\n        print(\"b\")","acceptedAnswer":{"@type":"Answer","text":"SyntaxError になる"}},{"@type":"Question","name":"次のコードの表示は？\nclass C:\n    RED = \"r\"\n    BLUE = \"b\"\nmatch \"b\":\n    case C.RED:\n        print(\"red\")\n    case C.BLUE:\n        print(\"blue\")","acceptedAnswer":{"@type":"Answer","text":"blue"}},{"@type":"Question","name":"次のコードの表示は？\ny = 0\nmatch 9:\n    case y:\n        pass\nprint(y)","acceptedAnswer":{"@type":"Answer","text":"9"}},{"@type":"Question","name":"次のコードの表示は？\nmatch 404:\n    case 200:\n        print(\"yes\")\n    case _:\n        print(\"no\")","acceptedAnswer":{"@type":"Answer","text":"no"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-kurikaeshi/"},{"@type":"ListItem","position":2,"name":"条件分岐","item":"https://shoujikireview.com/python-kurikaeshi/jouken/"},{"@type":"ListItem","position":3,"name":"caseの変数名の罠","item":"https://shoujikireview.com/python-kurikaeshi/match-name/"}]}</script>
+</head>
+<body data-base="/python-kurikaeshi/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-kurikaeshi/"><img src="/python-kurikaeshi/_kit/chars/owl.svg" alt="">Pythonのくり返しと条件分岐 場面別帳</a>
+  <nav class="k-nav"><a href="/python-kurikaeshi/kaisuu/">回数と位置</a><a href="/python-kurikaeshi/retsu/">リストを回す</a><a href="/python-kurikaeshi/nukeru/">途中で抜ける・while</a><a href="/python-kurikaeshi/jouken/">条件分岐</a><a href="/python-kurikaeshi/ichiran/">索引</a><a href="/python-kurikaeshi/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-kurikaeshi/">トップ</a> › <a href="/python-kurikaeshi/jouken/">条件分岐</a> › caseの変数名の罠</div>
+<span class="k-tag">条件分岐</span>
+<h1>Pythonのmatchでcaseに定数名を書くと何でも一致する</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-kurikaeshi/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">case OK: と定数を書いたら、どんな値でも当たってしまうの。</div></div><div class="k-say"><div class="k-who"><img src="/python-kurikaeshi/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">点の無い名前は「値を受け取る変数」と解釈される。クラス名.名前 の形なら値として比べるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>case の<b>点の無い名前は何でも受け取ります</b>。定数は <b>Status.OK</b> のように点を付けて書きます。</div>
+<h2>名前は何でも受け取る</h2>
+<p class="pl">名前は何でも受け取る</p><pre class="code">OK = 200&#10;code = 404&#10;match code:&#10;    case OK:&#10;        print("matched", OK)</pre><p class="pl">実行結果</p><pre class="out">matched 404</pre>
+<h2>点を付けると値の比較</h2>
+<p class="pl">点を付けると値の比較</p><pre class="code">class Status:&#10;    OK = 200&#10;&#10;for code in [200, 404&#93;:&#10;    match code:&#10;        case Status.OK:&#10;            print("ok")&#10;        case _:&#10;            print("ng")</pre><p class="pl">実行結果</p><pre class="out">ok&#10;ng</pre>
+<h2>case の名前の意味</h2>
+<div class="k-table"><table><tr><th>書き方</th><th>意味</th></tr><tr><td>case 200:</td><td>200 と比べる</td></tr><tr><td>case Status.OK:</td><td>Status.OK の値と比べる</td></tr><tr><td>case OK:</td><td>何でも受けて OK に入れる</td></tr><tr><td>case _:</td><td>何でも受ける (入れない)</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-kurikaeshi/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">名前を受け取る case は途中に置いてもいい？</div></div><div class="k-say"><div class="k-who"><img src="/python-kurikaeshi/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">後の case に届かなくなるので SyntaxError じゃ。最後に置くのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>仕事で書き方を何度も引く人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引きレシピ本を探す</a></li><li><small>Python の資格試験を受ける予定の人に</small><a href="https://www.amazon.co.jp/s?k=Python3%E3%82%A8%E3%83%B3%E3%82%B8%E3%83%8B%E3%82%A2%E8%AA%8D%E5%AE%9A%E5%9F%BA%E7%A4%8E%E8%A9%A6%E9%A8%93%20%E5%8F%82%E8%80%83%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 認定試験の参考書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-kurikaeshi/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="match-name-1"><div class="k-q">問1　次のコードの表示は？
+A = 1
+match 7:
+    case A:
+        print(A)</div><button type="button">何も表示されない</button><button type="button" data-ok>7</button><button type="button">1</button><div class="k-exp" hidden>A は値を受け取り直され、7 になります。</div></div>
+<div class="k-quiz" data-id="match-name-2"><div class="k-q">問2　次のコードを実行するとどうなる？
+match 1:
+    case x:
+        print(&quot;a&quot;)
+    case 2:
+        print(&quot;b&quot;)</div><button type="button">b が表示される</button><button type="button" data-ok>SyntaxError になる</button><button type="button">a が表示される</button><div class="k-exp" hidden>何でも受ける case の後には置けません。</div></div>
+<div class="k-quiz" data-id="match-name-3"><div class="k-q">問3　次のコードの表示は？
+class C:
+    RED = &quot;r&quot;
+    BLUE = &quot;b&quot;
+match &quot;b&quot;:
+    case C.RED:
+        print(&quot;red&quot;)
+    case C.BLUE:
+        print(&quot;blue&quot;)</div><button type="button" data-ok>blue</button><button type="button">何も表示されない</button><button type="button">red</button><div class="k-exp" hidden>点のある名前は値として比べます。</div></div>
+<div class="k-quiz" data-id="match-name-4"><div class="k-q">問4　次のコードの表示は？
+y = 0
+match 9:
+    case y:
+        pass
+print(y)</div><button type="button" data-ok>9</button><button type="button">0</button><button type="button">None</button><div class="k-exp" hidden>受け取り用の名前は、match の後も残ります。</div></div>
+<div class="k-quiz" data-id="match-name-5"><div class="k-q">問5　次のコードの表示は？
+match 404:
+    case 200:
+        print(&quot;yes&quot;)
+    case _:
+        print(&quot;no&quot;)</div><button type="button" data-ok>no</button><button type="button">何も表示されない</button><button type="button">yes</button><div class="k-exp" hidden>数を直接書けば値として比べます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>変数の値の変化を紙で追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>かっこや記号の入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-kurikaeshi/match-value/"><b>matchで分ける</b></a><a class="k-card" href="/python-kurikaeshi/dispatch-dict/"><b>辞書で分ける</b></a><a class="k-card" href="/python-kurikaeshi/is-equal/"><b>==とis</b></a><a class="k-card" href="/python-basic/lessons/if-elif-else/"><b>if / elif / else の基本ドリル</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-kurikaeshi/match-value/">← 前: matchで分ける</a><a href="/python-kurikaeshi/dispatch-dict/">次: 辞書で分ける →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/reference/compound_stmts.html" rel="noopener">Python 言語リファレンス「Compound statements」</a> (2026年12月23日に確認)</li><li>動作は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-kurikaeshi/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-kurikaeshi/about/">このサイトについて</a></div></div></footer>
+<script src="/python-kurikaeshi/assets/app.js" defer></script>
+</body>
+</html>

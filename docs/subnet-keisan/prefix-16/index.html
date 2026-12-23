@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>/16 は何台まで？255.255.0.0 のアドレス数と範囲 | サブネットとCIDRの計算 1つ1ページ</title>
+<meta name="description" content="/16 のマスクは 255.255.0.0。アドレスは 65,536個、ホストに使えるのは 65,534個です。">
+<link rel="canonical" href="https://shoujikireview.com/subnet-keisan/prefix-16/">
+<meta property="og:title" content="/16 は何台まで？255.255.0.0 のアドレス数と範囲 | サブネットとCIDRの計算 1つ1ページ"><meta property="og:description" content="/16 のマスクは 255.255.0.0。アドレスは 65,536個、ホストに使えるのは 65,534個です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/subnet-keisan/prefix-16/">
+<link rel="icon" href="/subnet-keisan/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/subnet-keisan/_kit/kit.css">
+<link rel="stylesheet" href="/subnet-keisan/assets/site.css">
+<link rel="stylesheet" href="/subnet-keisan/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"/16 は何台まで？255.255.0.0 のアドレス数と範囲","description":"/16 のマスクは 255.255.0.0。アドレスは 65,536個、ホストに使えるのは 65,534個です。","url":"https://shoujikireview.com/subnet-keisan/prefix-16/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"サブネットとCIDRの計算 1つ1ページ","url":"https://shoujikireview.com/subnet-keisan/","description":"よく使う /8・/12 と /16〜/32 の接頭辞を1つ1ページにまとめ、サブネットマスク・ワイルドカード・アドレス数・区切りの位置を例つきで確かめられます。ネットワークアドレスの求め方、サブネット分割、VLSM、経路集約は採点つきの問…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"/16 確認クイズ","url":"https://shoujikireview.com/subnet-keisan/prefix-16/#drill","hasPart":[{"@type":"Question","name":"192.168.0.0/16 のブロックで、ホストに割り当てられるアドレスはどれ？","acceptedAnswer":{"@type":"Answer","text":"192.168.5.0"}},{"@type":"Question","name":"/16 のネットワーク部は何オクテット？","acceptedAnswer":{"@type":"Answer","text":"2オクテット"}},{"@type":"Question","name":"192.168.33.200/16 を含むサブネットで、ホストに使える最初のアドレスは？","acceptedAnswer":{"@type":"Answer","text":"192.168.0.1"}},{"@type":"Question","name":"192.168.77.1/16 のブロードキャストアドレスは？","acceptedAnswer":{"@type":"Answer","text":"192.168.255.255"}},{"@type":"Question","name":"/16 のブロックを /24 に等分すると、サブネットはいくつできる？","acceptedAnswer":{"@type":"Answer","text":"256個"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/subnet-keisan/"},{"@type":"ListItem","position":2,"name":"/8〜/23の接頭辞","item":"https://shoujikireview.com/subnet-keisan/ookii/"},{"@type":"ListItem","position":3,"name":"/16","item":"https://shoujikireview.com/subnet-keisan/prefix-16/"}]}</script>
+</head>
+<body data-base="/subnet-keisan/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/subnet-keisan/"><img src="/subnet-keisan/_kit/chars/owl.svg" alt="">サブネットとCIDRの計算 1つ1ページ</a>
+  <nav class="k-nav"><a href="/subnet-keisan/ookii/">/8〜/23</a><a href="/subnet-keisan/chiisai/">/24〜/32</a><a href="/subnet-keisan/kangae/">考え方</a><a href="/subnet-keisan/ichiran/">索引</a><a href="/subnet-keisan/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/subnet-keisan/">トップ</a> › <a href="/subnet-keisan/ookii/">/8〜/23の接頭辞</a> › /16</div>
+<span class="k-tag">/8〜/23の接頭辞</span>
+<h1>/16 は何台まで？255.255.0.0 のアドレス数と範囲</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/subnet-keisan/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">192.168.1.1 と 192.168.2.1 は、/16 ならつながる？</div></div><div class="k-say"><div class="k-who"><img src="/subnet-keisan/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">/16 では前の2つの数 192.168 が同じなら同じネットワークじゃから、ルーターを通さず届く扱いになる。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>/16 のマスクは <b>255.255.0.0</b>。アドレスは 65,536個、ホストに使えるのは 65,534個です。</div>
+<h2>/16 の値</h2>
+<div class="k-table"><table><tr><th>項目</th><th>/16 の値</th></tr><tr><td>サブネットマスク</td><td>255.255.0.0</td></tr><tr><td>ワイルドカード</td><td>0.0.255.255</td></tr><tr><td>アドレス数</td><td>65,536</td></tr><tr><td>ホストに使える数</td><td>65,534</td></tr><tr><td>区切りの間隔</td><td>第2オクテットが 1 ずつ</td></tr></table></div>
+<figure class="bits"><div aria-hidden="true"><i class="nb">1</i><i class="nb">1</i><i class="nb">1</i><i class="nb">1</i><i class="nb">1</i><i class="nb">1</i><i class="nb">1</i><i class="nb">1</i><em>.</em><i class="nb">1</i><i class="nb">1</i><i class="nb">1</i><i class="nb">1</i><i class="nb">1</i><i class="nb">1</i><i class="nb">1</i><i class="nb">1</i><em>.</em><i class="hb">0</i><i class="hb">0</i><i class="hb">0</i><i class="hb">0</i><i class="hb">0</i><i class="hb">0</i><i class="hb">0</i><i class="hb">0</i><em>.</em><i class="hb">0</i><i class="hb">0</i><i class="hb">0</i><i class="hb">0</i><i class="hb">0</i><i class="hb">0</i><i class="hb">0</i><i class="hb">0</i></div><figcaption>/16 のマスクを2進数にした形: 色の濃い 16 ビットがネットワーク部、残り 16 ビットがホスト部</figcaption></figure>
+<h2>/24 の256個分</h2>
+<p>/16 の中には /24 がちょうど256個入ります。第3オクテットを「部署番号」にして /24 を切り出すのが定番の使い方です。</p>
+<ul><li>192.168.0.0/24: 第3オクテットが0の区画</li><li>192.168.10.0/24: 第3オクテットが10の区画</li><li>192.168.255.0/24: 最後の区画</li></ul>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/subnet-keisan/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">192.168.0.255 はブロードキャストだから使えないでしょ？</div></div><div class="k-say"><div class="k-who"><img src="/subnet-keisan/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">/16 の中では普通のホストに使えるアドレスじゃ。ブロードキャストは全体の末尾 192.168.255.255 だけになる。</div></div></div>
+<h2>「末尾が0や255は使えない」は /24 の話</h2>
+<p>ネットワークアドレスとブロードキャストは、ホスト部が全部0か全部1の2個だけです。/16 ではホスト部が16ビットあるので、途中の .0 や .255 はどちらにも当たりません。ただし古い機器や独自の制限で避ける運用もあります。</p>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>台数の多い部屋の配線をまとめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%B9%E3%82%A4%E3%83%83%E3%83%81%E3%83%B3%E3%82%B0%E3%83%8F%E3%83%96%2016%E3%83%9D%E3%83%BC%E3%83%88&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで16ポートのハブを探す</a></li><li><small>どのポートが何番か書いておきたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A9%E3%83%99%E3%83%AB%E3%83%A9%E3%82%A4%E3%82%BF%E3%83%BC%20%E6%9C%AC%E4%BD%93&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでラベルライターを探す</a></li></ul></aside>
+<h2>192.168.0.0/16 を区切ると</h2>
+<div class="k-table"><table><tr><th>例のブロック</th><th>アドレス</th></tr><tr><td>ネットワークアドレス</td><td>192.168.0.0</td></tr><tr><td>最初のホスト</td><td>192.168.0.1</td></tr><tr><td>最後のホスト</td><td>192.168.255.254</td></tr><tr><td>ブロードキャスト</td><td>192.168.255.255</td></tr></table></div>
+<h2>前後の接頭辞と比べる</h2>
+<div class="k-table"><table><tr><th>接頭辞</th><th>サブネットマスク</th><th>アドレス数</th><th>使えるホスト数</th></tr><tr><td>/15</td><td>255.254.0.0</td><td>131,072</td><td>131,070</td></tr><tr><td>/16</td><td>255.255.0.0</td><td>65,536</td><td>65,534</td></tr><tr><td>/17</td><td>255.255.128.0</td><td>32,768</td><td>32,766</td></tr></table></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/subnet-keisan/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="prefix-16-1"><div class="k-q">問1　192.168.0.0/16 のブロックで、ホストに割り当てられるアドレスはどれ？</div><button type="button" data-ok>192.168.5.0</button><button type="button">192.168.255.255</button><button type="button">192.168.0.0</button><div class="k-exp" hidden>途中の .0 はホスト部が全部0ではないので使えます。</div></div>
+<div class="k-quiz" data-id="prefix-16-2"><div class="k-q">問2　/16 のネットワーク部は何オクテット？</div><button type="button">1オクテット</button><button type="button">3オクテット</button><button type="button" data-ok>2オクテット</button><div class="k-exp" hidden>16ビットは8ビットの区切り2つ分です。</div></div>
+<div class="k-quiz" data-id="prefix-16-3"><div class="k-q">問3　192.168.33.200/16 を含むサブネットで、ホストに使える最初のアドレスは？</div><button type="button">192.168.0.2</button><button type="button" data-ok>192.168.0.1</button><button type="button">192.168.0.0</button><div class="k-exp" hidden>ネットワークアドレス 192.168.0.0 の次が最初のホスト 192.168.0.1 です。</div></div>
+<div class="k-quiz" data-id="prefix-16-4"><div class="k-q">問4　192.168.77.1/16 のブロードキャストアドレスは？</div><button type="button">192.168.0.0</button><button type="button">192.168.127.255</button><button type="button" data-ok>192.168.255.255</button><button type="button">192.168.255.254</button><div class="k-exp" hidden>ホスト部の 16 ビットをすべて1にします。192.168.0.0/16 では 192.168.255.255 が末尾です。</div></div>
+<div class="k-quiz" data-id="prefix-16-5"><div class="k-q">問5　/16 のブロックを /24 に等分すると、サブネットはいくつできる？</div><button type="button">8個</button><button type="button" data-ok>256個</button><button type="button">128個</button><button type="button">512個</button><div class="k-exp" hidden>接頭辞が 8 ビット延びるので、2の8乗で 256個です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>長い距離を配線する予定の人に</small><a href="https://www.amazon.co.jp/s?k=LAN%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB%2010m%20%E3%82%AB%E3%83%86%E3%82%B4%E3%83%AA6&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで長めのLANケーブルを探す</a></li><li><small>配線の不良を切り分けたい人に</small><a href="https://www.amazon.co.jp/s?k=LAN%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB%20%E3%83%86%E3%82%B9%E3%82%BF%E3%83%BC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでLANテスターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/subnet-keisan/prefix-17/"><b>/17</b></a><a class="k-card" href="/subnet-keisan/prefix-18/"><b>/18</b></a><a class="k-card" href="/subnet-keisan/prefix-19/"><b>/19</b></a></div>
+<div class="k-pager"><a href="/subnet-keisan/prefix-12/">← 前: /12</a><a href="/subnet-keisan/prefix-17/">次: /17 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.rfc-editor.org/rfc/rfc1918.txt" rel="noopener">RFC 1918 Address Allocation for Private Internets</a> (2026年12月23日に確認)</li><li>接頭辞ごとの値と計算問題の答えは、アドレスを扱う標準ライブラリと2進数のビット演算の2通りで一致することを確かめています。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/subnet-keisan/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/subnet-keisan/about/">このサイトについて</a></div></div></footer>
+<script src="/subnet-keisan/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COUNT(DISTINCT) OVER はエラー｜DENSE_RANK で種類数を数える | SQLのウィンドウ関数ノート</title>
+<meta name="description" content="内側で DENSE_RANK を付け、外側で区画ごとの MAX を取ると種類数になります。">
+<link rel="canonical" href="https://shoujikireview.com/sql-window/count-distinct-over/">
+<meta property="og:title" content="COUNT(DISTINCT) OVER はエラー｜DENSE_RANK で種類数を数える | SQLのウィンドウ関数ノート"><meta property="og:description" content="内側で DENSE_RANK を付け、外側で区画ごとの MAX を取ると種類数になります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-window/count-distinct-over/">
+<link rel="icon" href="/sql-window/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-window/_kit/kit.css">
+<link rel="stylesheet" href="/sql-window/assets/site.css">
+<link rel="stylesheet" href="/sql-window/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"COUNT(DISTINCT) OVER はエラー｜DENSE_RANK で種類数を数える","description":"内側で DENSE_RANK を付け、外側で区画ごとの MAX を取ると種類数になります。","url":"https://shoujikireview.com/sql-window/count-distinct-over/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"SQLのウィンドウ関数ノート","url":"https://shoujikireview.com/sql-window/","description":"SQL の OVER を使う書き方を、1ページに1つの問いで整理しました。順位、前後の行との差、集計する範囲 (フレーム)、連続した日のまとめまで、SQLite 3.49.1 で実行した結果の表つきです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"種類数を数える 確認クイズ","url":"https://shoujikireview.com/sql-window/count-distinct-over/#drill","hasPart":[{"@type":"Question","name":"区画の値が 4,4,6,9,9 のとき、DENSE_RANK の最大値は？","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"SQLite で COUNT(DISTINCT x) OVER () を実行すると？","acceptedAnswer":{"@type":"Answer","text":"エラーになる"}},{"@type":"Question","name":"種類数を数えるのに RANK の最大値を使うとどうなる？","acceptedAnswer":{"@type":"Answer","text":"同じ値があると多くなることがある"}},{"@type":"Question","name":"値が 1,2,NULL の区画で DENSE_RANK の最大値は？","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"行を残さず区画ごとの種類数だけでよいなら？","acceptedAnswer":{"@type":"Answer","text":"GROUP BY と COUNT(DISTINCT x)"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-window/"},{"@type":"ListItem","position":2,"name":"集計との組み合わせ","item":"https://shoujikireview.com/sql-window/shukei/"},{"@type":"ListItem","position":3,"name":"種類数を数える","item":"https://shoujikireview.com/sql-window/count-distinct-over/"}]}</script>
+</head>
+<body data-base="/sql-window/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-window/"><img src="/sql-window/_kit/chars/owl.svg" alt="">SQLのウィンドウ関数ノート</a>
+  <nav class="k-nav"><a href="/sql-window/juni/">順位と区分</a><a href="/sql-window/zengo/">前後の行</a><a href="/sql-window/frame/">範囲 (フレーム)</a><a href="/sql-window/shukei/">集計との組み合わせ</a><a href="/sql-window/ouyou/">応用</a><a href="/sql-window/ichiran/">索引</a><a href="/sql-window/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-window/">トップ</a> › <a href="/sql-window/shukei/">集計との組み合わせ</a> › 種類数を数える</div>
+<span class="k-tag">集計との組み合わせ</span>
+<h1>COUNT(DISTINCT) OVER はエラー｜DENSE_RANK で種類数を数える</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-window/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">クラスの点が何種類あるかを各行に出したら、エラーになった。</div></div><div class="k-say"><div class="k-who"><img src="/sql-window/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">SQLite のウィンドウ関数は DISTINCT を使えないのじゃ。順位の最大値で代わりができるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>内側で <b>DENSE_RANK</b> を付け、外側で区画ごとの <b>MAX</b> を取ると種類数になります。</div>
+<h2>使う表: テストの点 score</h2>
+<div class="k-table"><table><tr><th>name</th><th>cls</th><th>pt</th></tr><tr><td>青木</td><td>A</td><td>90</td></tr><tr><td>井上</td><td>A</td><td>85</td></tr><tr><td>上野</td><td>A</td><td>85</td></tr><tr><td>江口</td><td>A</td><td>70</td></tr><tr><td>大西</td><td>B</td><td>95</td></tr><tr><td>加藤</td><td>B</td><td>80</td></tr><tr><td>木村</td><td>B</td><td>80</td></tr><tr><td>久保</td><td>B</td><td>60</td></tr></table></div>
+<h2>SQL と実行結果</h2>
+<pre class="sql"><code>SELECT cls, name, pt,
+  MAX(r) OVER (PARTITION BY cls) AS kinds
+FROM (
+  SELECT *, DENSE_RANK() OVER (PARTITION BY cls ORDER BY pt) AS r
+  FROM score
+) ORDER BY cls, pt DESC, name;</code></pre>
+<div class="k-table"><table><tr><th>cls</th><th>name</th><th>pt</th><th>kinds</th></tr><tr><td>A</td><td>青木</td><td>90</td><td>3</td></tr><tr><td>A</td><td>上野</td><td>85</td><td>3</td></tr><tr><td>A</td><td>井上</td><td>85</td><td>3</td></tr><tr><td>A</td><td>江口</td><td>70</td><td>3</td></tr><tr><td>B</td><td>大西</td><td>95</td><td>3</td></tr><tr><td>B</td><td>加藤</td><td>80</td><td>3</td></tr><tr><td>B</td><td>木村</td><td>80</td><td>3</td></tr><tr><td>B</td><td>久保</td><td>60</td><td>3</td></tr></table></div>
+<p>上の結果は SQLite 3.49.1 で実行したものです。</p>
+<p>A組は 90、85、70 の3種類です。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-window/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">値に NULL があっても同じ？</div></div><div class="k-say"><div class="k-who"><img src="/sql-window/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">NULL にも順位が付くから1種類多くなるのじゃ。先に除くなど決めておくとよいぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>手を動かして書く数を増やしたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>売上やログの集計を仕事で書く人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E3%83%87%E3%83%BC%E3%82%BF%E5%88%86%E6%9E%90%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL データ分析の本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-window/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="count-distinct-over-1"><div class="k-q">問1　区画の値が 4,4,6,9,9 のとき、DENSE_RANK の最大値は？</div><button type="button" data-ok>3</button><button type="button">5</button><button type="button">4</button><div class="k-exp" hidden>値の種類は4、6、9の3つです。</div></div>
+<div class="k-quiz" data-id="count-distinct-over-2"><div class="k-q">問2　SQLite で COUNT(DISTINCT x) OVER () を実行すると？</div><button type="button" data-ok>エラーになる</button><button type="button">種類数が出る</button><button type="button">行数が出る</button><div class="k-exp" hidden>ウィンドウ関数は DISTINCT を使えません。</div></div>
+<div class="k-quiz" data-id="count-distinct-over-3"><div class="k-q">問3　種類数を数えるのに RANK の最大値を使うとどうなる？</div><button type="button">いつも少なくなる</button><button type="button">同じ結果になる</button><button type="button" data-ok>同じ値があると多くなることがある</button><div class="k-exp" hidden>RANK は番号が飛ぶためです。</div></div>
+<div class="k-quiz" data-id="count-distinct-over-4"><div class="k-q">問4　値が 1,2,NULL の区画で DENSE_RANK の最大値は？</div><button type="button">2</button><button type="button" data-ok>3</button><button type="button">NULL</button><div class="k-exp" hidden>NULL にも順位が付きます。</div></div>
+<div class="k-quiz" data-id="count-distinct-over-5"><div class="k-q">問5　行を残さず区画ごとの種類数だけでよいなら？</div><button type="button" data-ok>GROUP BY と COUNT(DISTINCT x)</button><button type="button">LIMIT と OFFSET</button><button type="button">NTILE(1)</button><div class="k-exp" hidden>通常の集計では DISTINCT を使えます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>行がどう集計されるかを手で追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>長いクエリをノートPCで打つ人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97%20%E6%9C%89%E7%B7%9A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-window/second-highest/"><b>2番目の値</b></a><a class="k-card" href="/sql-window/rank-null/"><b>NULL と順位</b></a><a class="k-card" href="/sql-shukei/lessons/count-distinct-group/"><b>GROUP BY で種類数を数える</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-window/total-with-limit/">← 前: 全件数と LIMIT</a><a href="/sql-window/cumulative-share/">次: 累積構成比 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/windowfunctions.html" rel="noopener">SQLite公式「Window Functions」</a> (2026年12月23日に確認)</li><li>例の結果は SQLite 3.49.1 で実行し、Python で別に計算した結果と照合しています。ほかのデータベース製品での動きは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-window/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-window/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-window/assets/app.js" defer></script>
+</body>
+</html>

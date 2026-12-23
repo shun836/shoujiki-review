@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonのmapとfilterに関数を渡すと&lt;map object&gt;になる理由 | Python関数と引数の場面帳</title>
+<meta name="description" content="map と filter が返すのは順に取り出す入れ物です。中身を見るには list() などで取り出します。一度取り出すと空になります。">
+<link rel="canonical" href="https://shoujikireview.com/python-kansuu/map-filter/">
+<meta property="og:title" content="Pythonのmapとfilterに関数を渡すと&lt;map object&gt;になる理由 | Python関数と引数の場面帳"><meta property="og:description" content="map と filter が返すのは順に取り出す入れ物です。中身を見るには list() などで取り出します。一度取り出すと空になります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-kansuu/map-filter/">
+<link rel="icon" href="/python-kansuu/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-kansuu/_kit/kit.css">
+<link rel="stylesheet" href="/python-kansuu/assets/site.css">
+<link rel="stylesheet" href="/python-kansuu/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonのmapとfilterに関数を渡すと<map object>になる理由","description":"map と filter が返すのは順に取り出す入れ物です。中身を見るには list() などで取り出します。一度取り出すと空になります。","url":"https://shoujikireview.com/python-kansuu/map-filter/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Python関数と引数の場面帳","url":"https://shoujikireview.com/python-kansuu/","description":"Python の関数と引数でつまずく場面を、「戻り値が None になる」「渡したリストが変わる」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"mapとfilter 確認クイズ","url":"https://shoujikireview.com/python-kansuu/map-filter/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nprint(list(map(str, [1, 2])))","acceptedAnswer":{"@type":"Answer","text":"['1', '2']"}},{"@type":"Question","name":"次のコードの表示は？\nprint(list(filter(None, [0, 1, \"\", \"a\"])))","acceptedAnswer":{"@type":"Answer","text":"[1, 'a']"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\nm = map(int, [\"1\"])\nm[0]","acceptedAnswer":{"@type":"Answer","text":"TypeError"}},{"@type":"Question","name":"次のコードの表示は？\nm = map(int, [\"3\", \"4\"])\nprint(sum(m), sum(m))","acceptedAnswer":{"@type":"Answer","text":"7 0"}},{"@type":"Question","name":"次のコードの表示は？\nprint(list(map(lambda a, b: a + b, [1, 2], [10, 20])))","acceptedAnswer":{"@type":"Answer","text":"[11, 22]"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-kansuu/"},{"@type":"ListItem","position":2,"name":"関数を値として使う","item":"https://shoujikireview.com/python-kansuu/atai/"},{"@type":"ListItem","position":3,"name":"mapとfilter","item":"https://shoujikireview.com/python-kansuu/map-filter/"}]}</script>
+</head>
+<body data-base="/python-kansuu/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-kansuu/"><img src="/python-kansuu/_kit/chars/owl.svg" alt="">Python関数と引数の場面帳</a>
+  <nav class="k-nav"><a href="/python-kansuu/modori/">戻り値</a><a href="/python-kansuu/watashi/">引数の渡し方</a><a href="/python-kansuu/kahen/">可変長の引数</a><a href="/python-kansuu/hani/">変数の範囲</a><a href="/python-kansuu/atai/">関数を値として使う</a><a href="/python-kansuu/ichiran/">索引</a><a href="/python-kansuu/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-kansuu/">トップ</a> › <a href="/python-kansuu/atai/">関数を値として使う</a> › mapとfilter</div>
+<span class="k-tag">関数を値として使う</span>
+<h1>Pythonのmapとfilterに関数を渡すと&lt;map object&gt;になる理由</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-kansuu/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">map の結果を表示したら &lt;map object ...&gt; と出たの。</div></div><div class="k-say"><div class="k-who"><img src="/python-kansuu/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">map は取り出されるまで計算を始めないのじゃ。list( ) で包めば中身が出る。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>map と filter が返すのは<b>順に取り出す入れ物</b>です。中身を見るには list() などで取り出します。一度取り出すと空になります。</div>
+<h2>listで取り出す</h2>
+<p class="pl">listで取り出す</p><pre class="code">nums = [1, -2, 3&#93;&#10;m = map(abs, nums)&#10;print(type(m).__name__)&#10;print(list(m))&#10;print(list(m))</pre><p class="pl">実行結果</p><pre class="out">map&#10;[1, 2, 3&#93;&#10;[&#93;</pre>
+<h2>filterは条件に合う値を残す</h2>
+<p class="pl">filterは条件に合う値を残す</p><pre class="code">def positive(n):&#10;    return n &gt; 0&#10;&#10;print(list(filter(positive, [1, -2, 3&#93;)))</pre><p class="pl">実行結果</p><pre class="out">[1, 3&#93;</pre>
+<h2>map と filter</h2>
+<div class="k-table"><table><tr><th>関数</th><th>渡した関数の役目</th><th>結果の個数</th></tr><tr><td>map(f, 並び)</td><td>値を変換する</td><td>元と同じ</td></tr><tr><td>filter(f, 並び)</td><td>残すかを判定する</td><td>元以下</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-kansuu/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">map の戻り値は m[0] で読める？</div></div><div class="k-say"><div class="k-who"><img src="/python-kansuu/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">番号では読めぬ。先にリストにするのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>長い処理を関数に分ける考え方を知りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%AA%E3%83%BC%E3%83%80%E3%83%96%E3%83%AB%E3%82%B3%E3%83%BC%E3%83%89%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで読みやすいコードの本を探す</a></li><li><small>自分で関数を書いて練習したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%20%E7%B7%B4%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-kansuu/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="map-filter-1"><div class="k-q">問1　次のコードの表示は？
+print(list(map(str, [1, 2])))</div><button type="button">エラーになる</button><button type="button" data-ok>[&#x27;1&#x27;, &#x27;2&#x27;]</button><button type="button">3</button><div class="k-exp" hidden>各要素を文字列にします。</div></div>
+<div class="k-quiz" data-id="map-filter-2"><div class="k-q">問2　次のコードの表示は？
+print(list(filter(None, [0, 1, &quot;&quot;, &quot;a&quot;])))</div><button type="button">[]</button><button type="button" data-ok>[1, &#x27;a&#x27;]</button><button type="button">[0, &#x27;&#x27;]</button><div class="k-exp" hidden>関数に None を渡すと真の値だけ残ります。</div></div>
+<div class="k-quiz" data-id="map-filter-3"><div class="k-q">問3　次のコードを実行するとどうなる？
+m = map(int, [&quot;1&quot;])
+m[0]</div><button type="button">KeyError</button><button type="button">IndexError</button><button type="button" data-ok>TypeError</button><div class="k-exp" hidden>map は番号で取り出せません。</div></div>
+<div class="k-quiz" data-id="map-filter-4"><div class="k-q">問4　次のコードの表示は？
+m = map(int, [&quot;3&quot;, &quot;4&quot;])
+print(sum(m), sum(m))</div><button type="button" data-ok>7 0</button><button type="button">0 0</button><button type="button">7 7</button><div class="k-exp" hidden>2回目は取り出す物がありません。</div></div>
+<div class="k-quiz" data-id="map-filter-5"><div class="k-q">問5　次のコードの表示は？
+print(list(map(lambda a, b: a + b, [1, 2], [10, 20])))</div><button type="button">[1, 2, 10, 20]</button><button type="button">[33]</button><button type="button" data-ok>[11, 22]</button><div class="k-exp" hidden>2つの並びから1つずつ渡します。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>長時間ノートPCで書く人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E9%AB%98%E3%81%95%E8%AA%BF%E6%95%B4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでノートパソコンスタンドを探す</a></li><li><small>同じ作業を関数にまとめて自動化したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 業務自動化の本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-kansuu/pass-function/"><b>関数を引数に渡す</b></a><a class="k-card" href="/python-kansuu/lambda-basic/"><b>lambdaとdef</b></a><a class="k-card" href="/python-basic/lessons/comprehension/"><b>内包表記で同じことを書く</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-kansuu/lambda-condition/">← 前: lambdaでif</a><a href="/python-kansuu/decorator-basic/">次: デコレータの意味 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12.10 で実行して確かめました。</li><li>エラー文や表示は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-kansuu/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-kansuu/about/">このサイトについて</a></div></div></footer>
+<script src="/python-kansuu/assets/app.js" defer></script>
+</body>
+</html>

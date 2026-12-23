@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonで2つの辞書の同じキーの値を足し合わせる方法 | Python辞書と集合の逆引き帳</title>
+<meta name="description" content="片方をコピーして c[k] = c.get(k, 0) + v を回すと、同じキーの値が足されます。">
+<link rel="canonical" href="https://shoujikireview.com/python-jisho/add-values/">
+<meta property="og:title" content="Pythonで2つの辞書の同じキーの値を足し合わせる方法 | Python辞書と集合の逆引き帳"><meta property="og:description" content="片方をコピーして c[k] = c.get(k, 0) + v を回すと、同じキーの値が足されます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-jisho/add-values/">
+<link rel="icon" href="/python-jisho/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-jisho/_kit/kit.css">
+<link rel="stylesheet" href="/python-jisho/assets/site.css">
+<link rel="stylesheet" href="/python-jisho/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonで2つの辞書の同じキーの値を足し合わせる方法","description":"片方をコピーして c[k] = c.get(k, 0) + v を回すと、同じキーの値が足されます。","url":"https://shoujikireview.com/python-jisho/add-values/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Python辞書と集合の逆引き帳","url":"https://shoujikireview.com/python-jisho/","description":"Python の辞書と集合の操作を、「無いキーを扱いたい」「2つの名簿の差を出したい」など場面ごとに1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"同じキーの値を足す 確認クイズ","url":"https://shoujikireview.com/python-jisho/add-values/#drill","hasPart":[{"@type":"Question","name":"a = {\"x\": 1}; a.update({\"x\": 5}); print(a) の表示は？","acceptedAnswer":{"@type":"Answer","text":"{'x': 5}"}},{"@type":"Question","name":"from collections import Counter; c = Counter({\"x\": 1}); c.update({\"x\": 5}); print(c[\"x\"]) の表示は？","acceptedAnswer":{"@type":"Answer","text":"6"}},{"@type":"Question","name":"from collections import Counter; print(dict(Counter({\"x\": 0}) + Counter({\"y\": 1}))) の表示は？","acceptedAnswer":{"@type":"Answer","text":"{'y': 1}"}},{"@type":"Question","name":"a = {\"x\": 1}; b = {\"x\": 2, \"y\": 3}; print({k: a.get(k, 0) + b.get(k, 0) for k in [\"x\", \"y\"]}) の表示は？","acceptedAnswer":{"@type":"Answer","text":"{'x': 3, 'y': 3}"}},{"@type":"Question","name":"print({\"x\": 1} + {\"x\": 2}) を実行するとどうなる？","acceptedAnswer":{"@type":"Answer","text":"TypeError になる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-jisho/"},{"@type":"ListItem","position":2,"name":"入れ子と2つの辞書","item":"https://shoujikireview.com/python-jisho/ireko/"},{"@type":"ListItem","position":3,"name":"同じキーの値を足す","item":"https://shoujikireview.com/python-jisho/add-values/"}]}</script>
+</head>
+<body data-base="/python-jisho/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-jisho/"><img src="/python-jisho/_kit/chars/owl.svg" alt="">Python辞書と集合の逆引き帳</a>
+  <nav class="k-nav"><a href="/python-jisho/toridashi/">無いキーと取り出し</a><a href="/python-jisho/junban/">順番と並べかえ・変換</a><a href="/python-jisho/ireko/">入れ子と2つの辞書</a><a href="/python-jisho/shugo/">集合の操作</a><a href="/python-jisho/ichiran/">索引</a><a href="/python-jisho/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-jisho/">トップ</a> › <a href="/python-jisho/ireko/">入れ子と2つの辞書</a> › 同じキーの値を足す</div>
+<span class="k-tag">入れ子と2つの辞書</span>
+<h1>Pythonで2つの辞書の同じキーの値を足し合わせる方法</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-jisho/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">午前と午後の売上の辞書を、品目ごとに足し合わせたいの。</div></div><div class="k-say"><div class="k-who"><img src="/python-jisho/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">ただ合体すると後の値で上書きされる。get で今の値に足していくのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>片方をコピーして <b>c[k] = c.get(k, 0) + v</b> を回すと、同じキーの値が足されます。</div>
+<h2>get で足し込む</h2>
+<p class="pl">get で足し込む</p><pre class="code">am = &#123;"pen": 2, "note": 1&#125;&#10;pm = &#123;"pen": 3, "clip": 4&#125;&#10;total = dict(am)&#10;for k, v in pm.items():&#10;    total[k&#93; = total.get(k, 0) + v&#10;print(total)</pre><p class="pl">実行結果</p><pre class="out">&#123;'pen': 5, 'note': 1, 'clip': 4&#125;</pre>
+<h2>Counter の + で足す</h2>
+<p class="pl">Counter の + で足す</p><pre class="code">from collections import Counter&#10;am = &#123;"pen": 2, "note": 1&#125;&#10;pm = &#123;"pen": 3, "clip": 4&#125;&#10;print(dict(Counter(am) + Counter(pm)))</pre><p class="pl">実行結果</p><pre class="out">&#123;'pen': 5, 'note': 1, 'clip': 4&#125;</pre>
+<h2>結果の違い (pen が 2 と 3 のとき)</h2>
+<div class="k-table"><table><tr><th>方法</th><th>pen の値</th></tr><tr><td>am と pm の合体 (後が勝つ)</td><td>3</td></tr><tr><td>get で足し込む</td><td>5</td></tr><tr><td>Counter の足し算</td><td>5</td></tr></table></div>
+<div class="k-warn"><b>Counter の足し算の注意</b>合計が 0 以下の項目は結果から消えます。負の数や 0 を残したいときは get で足し込みます。</div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-jisho/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">update すれば足してくれる？</div></div><div class="k-say"><div class="k-who"><img src="/python-jisho/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">辞書の update は上書きじゃ。足すのではないぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>効率のよいデータの持ち方を知りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%A2%E3%83%AB%E3%82%B4%E3%83%AA%E3%82%BA%E3%83%A0%E3%81%A8%E3%83%87%E3%83%BC%E3%82%BF%E6%A7%8B%E9%80%A0%20Python%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでアルゴリズムとデータ構造の本を探す</a></li><li><small>辞書とリストを基礎から学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8%20%E8%BE%9E%E6%9B%B8%20%E3%83%AA%E3%82%B9%E3%83%88&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-jisho/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="add-values-1"><div class="k-q">問1　a = {&quot;x&quot;: 1}; a.update({&quot;x&quot;: 5}); print(a) の表示は？</div><button type="button" data-ok>{&#x27;x&#x27;: 5}</button><button type="button">{&#x27;x&#x27;: 1}</button><button type="button">{&#x27;x&#x27;: 6}</button><div class="k-exp" hidden>update は上書きです。</div></div>
+<div class="k-quiz" data-id="add-values-2"><div class="k-q">問2　from collections import Counter; c = Counter({&quot;x&quot;: 1}); c.update({&quot;x&quot;: 5}); print(c[&quot;x&quot;]) の表示は？</div><button type="button">5</button><button type="button">1</button><button type="button" data-ok>6</button><div class="k-exp" hidden>Counter の update は足し算です。</div></div>
+<div class="k-quiz" data-id="add-values-3"><div class="k-q">問3　from collections import Counter; print(dict(Counter({&quot;x&quot;: 0}) + Counter({&quot;y&quot;: 1}))) の表示は？</div><button type="button" data-ok>{&#x27;y&#x27;: 1}</button><button type="button">{&#x27;x&#x27;: 0, &#x27;y&#x27;: 1}</button><button type="button">{&#x27;x&#x27;: 0}</button><div class="k-exp" hidden>0 の項目は消えます。</div></div>
+<div class="k-quiz" data-id="add-values-4"><div class="k-q">問4　a = {&quot;x&quot;: 1}; b = {&quot;x&quot;: 2, &quot;y&quot;: 3}; print({k: a.get(k, 0) + b.get(k, 0) for k in [&quot;x&quot;, &quot;y&quot;]}) の表示は？</div><button type="button">{&#x27;x&#x27;: 3}</button><button type="button" data-ok>{&#x27;x&#x27;: 3, &#x27;y&#x27;: 3}</button><button type="button">{&#x27;x&#x27;: 2, &#x27;y&#x27;: 3}</button><div class="k-exp" hidden>無いほうは 0 として足します。</div></div>
+<div class="k-quiz" data-id="add-values-5"><div class="k-q">問5　print({&quot;x&quot;: 1} + {&quot;x&quot;: 2}) を実行するとどうなる？</div><button type="button" data-ok>TypeError になる</button><button type="button">{&#x27;x&#x27;: 3} が出る</button><button type="button">{&#x27;x&#x27;: 2} が出る</button><div class="k-exp" hidden>辞書は + で合わせられません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>手を動かして覚えたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%20%E7%B7%B4%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li><li><small>かっこや記号の入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-jisho/counter-calc/"><b>Counter の足し算と引き算</b></a><a class="k-card" href="/python-jisho/deep-merge/"><b>入れ子の辞書を合わせる</b></a><a class="k-card" href="/python-stdlib/lessons/counter/"><b>Counter の詳しいドリル</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-jisho/deep-merge/">← 前: 入れ子の辞書を合わせる</a><a href="/python-jisho/counter-calc/">次: Counter の足し算と引き算 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12.10 で実行して確かめました。</li><li>動作は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-jisho/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-jisho/about/">このサイトについて</a></div></div></footer>
+<script src="/python-jisho/assets/app.js" defer></script>
+</body>
+</html>

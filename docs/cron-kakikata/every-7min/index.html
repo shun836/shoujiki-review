@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>cron の */7 は7分ごとではない：56分の次は0分 | cronの書き方ノート</title>
+<meta name="description" content="「*/7 * * * *」 は 0,7,14,…,56分に動きます。時が変わると0分から数え直すため、56分の次は4分後です。">
+<link rel="canonical" href="https://shoujikireview.com/cron-kakikata/every-7min/">
+<meta property="og:title" content="cron の */7 は7分ごとではない：56分の次は0分 | cronの書き方ノート"><meta property="og:description" content="「*/7 * * * *」 は 0,7,14,…,56分に動きます。時が変わると0分から数え直すため、56分の次は4分後です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/cron-kakikata/every-7min/">
+<link rel="icon" href="/cron-kakikata/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/cron-kakikata/_kit/kit.css">
+<link rel="stylesheet" href="/cron-kakikata/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"cron の */7 は7分ごとではない：56分の次は0分","description":"「*/7 * * * *」 は 0,7,14,…,56分に動きます。時が変わると0分から数え直すため、56分の次は4分後です。","url":"https://shoujikireview.com/cron-kakikata/every-7min/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"cronの書き方ノート","url":"https://shoujikireview.com/cron-kakikata/","description":"Linux の crontab の式を、1つのやりたいことにつき1ページで。欄ごとの読み方、基準日時から数えた次の5回、間違えやすい式との違いを並べ、採点つきの問題で確かめられます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"*/7 の切れ目 確認クイズ","url":"https://shoujikireview.com/cron-kakikata/every-7min/#drill","hasPart":[{"@type":"Question","name":"式「*/7 * * * *」が、2027年1月1日(金) 0:42 より後で次に動くのは？","acceptedAnswer":{"@type":"Answer","text":"2027年1月1日(金) 0:49"}},{"@type":"Question","name":"式「*/7 * * * *」は、条件に合う日には1日に何回動く？","acceptedAnswer":{"@type":"Answer","text":"216回"}},{"@type":"Question","name":"式「*/7 * * * *」の読み方として正しいのは？","acceptedAnswer":{"@type":"Answer","text":"毎時0分から7分刻み"}},{"@type":"Question","name":"分の欄が */25 のとき、50分の次はいつ？","acceptedAnswer":{"@type":"Answer","text":"10分後の0分"}},{"@type":"Question","name":"分の欄「*/40」が選ぶ値は？","acceptedAnswer":{"@type":"Answer","text":"0分と40分"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/cron-kakikata/"},{"@type":"ListItem","position":2,"name":"間隔で動かす","item":"https://shoujikireview.com/cron-kakikata/kankaku/"},{"@type":"ListItem","position":3,"name":"*/7 の切れ目","item":"https://shoujikireview.com/cron-kakikata/every-7min/"}]}</script>
+</head>
+<body data-base="/cron-kakikata/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/cron-kakikata/"><img src="/cron-kakikata/_kit/chars/owl.svg" alt="">cronの書き方ノート</a>
+  <nav class="k-nav"><a href="/cron-kakikata/kankaku/">間隔で動かす</a><a href="/cron-kakikata/jikoku/">時刻と日にち</a><a href="/cron-kakikata/yobi/">曜日の指定</a><a href="/cron-kakikata/kimari/">書き方の決まり</a><a href="/cron-kakikata/ichiran/">索引</a><a href="/cron-kakikata/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/cron-kakikata/">トップ</a> › <a href="/cron-kakikata/kankaku/">間隔で動かす</a> › */7 の切れ目</div>
+<span class="k-tag">間隔で動かす</span>
+<h1>cron の */7 は7分ごとではない：56分の次は0分</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/cron-kakikata/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">*/7 にすれば、ずっと7分おきになるよね？</div></div><div class="k-say"><div class="k-who"><img src="/cron-kakikata/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">ならぬ。刻みは欄の中で数え直すから、56分の次は0分で、4分しか空かないのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>「*/7 * * * *」 は 0,7,14,…,56分に動きます。時が変わると0分から数え直すため、<b>56分の次は4分後</b>です。</div>
+<h2>コピーして使える行 1例</h2>
+<div class="ex"><div class="ex-h"><b>1. */7 の切れ目の行</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">*/7 * * * * /home/user/poll.sh</div></div>
+<h2>式の読み方</h2>
+<div class="k-table"><table><tr><th>欄</th><th>書いた値</th><th>この式での意味</th></tr><tr><td>分</td><td>*/7</td><td>0,7,14,21,28,35,42,49,56</td></tr><tr><td>時</td><td>*</td><td>全部</td></tr><tr><td>日</td><td>*</td><td>全部の日</td></tr><tr><td>月</td><td>*</td><td>全部の月</td></tr><tr><td>曜日</td><td>*</td><td>全部の曜日</td></tr></table></div>
+<h2>次に動く5回</h2>
+<p>基準は<b>2027年1月1日(金) 0:30</b>です。これより後の時刻を、サーバーの時計で数えています。</p>
+<div class="k-table"><table><tr><th>回</th><th>動く日時 (式 */7 * * * * / 2027年1月1日 0:30 より後)</th></tr><tr><td>1</td><td>2027年1月1日(金) 0:35</td></tr><tr><td>2</td><td>2027年1月1日(金) 0:42</td></tr><tr><td>3</td><td>2027年1月1日(金) 0:49</td></tr><tr><td>4</td><td>2027年1月1日(金) 0:56</td></tr><tr><td>5</td><td>2027年1月1日(金) 1:00</td></tr></table></div>
+<h2>割り切れる刻みと割り切れない刻み</h2>
+<div class="k-table"><table><tr><th>分の欄</th><th>選ばれる分</th><th>時をまたぐ間隔</th></tr><tr><td>*/7</td><td>0,7,…,56</td><td>4分</td></tr><tr><td>*/25</td><td>0,25,50</td><td>10分</td></tr><tr><td>*/40</td><td>0,40</td><td>20分</td></tr><tr><td>*/20</td><td>0,20,40</td><td>20分 (いつも同じ)</td></tr></table></div>
+<p>60を割り切れる刻み (1,2,3,4,5,6,10,12,15,20,30) なら、間隔はそろいます。</p>
+<p>本当に一定の間隔にしたいときは、毎分起動して経過した分を自分で数える方法が crontab(5) に紹介されています。</p>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>端末で長い行を打つ人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで有線キーボードを探す</a></li><li><small>設定した行を控えておく人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>間違えやすい書き方</h2><div class="k-table ng"><table><tr><th>間違い</th><th>直し方</th><th>理由</th></tr><tr><td>*/35 * * * *</td><td>*/30 * * * *</td><td>*/35 は0分と35分で、35分と25分の間隔が交互になります。</td></tr></table></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/cron-kakikata/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="every-7min-1"><div class="k-q">問1　式「*/7 * * * *」が、2027年1月1日(金) 0:42 より後で次に動くのは？</div><button type="button" data-ok>2027年1月1日(金) 0:49</button><button type="button">2027年1月2日(土) 0:49</button><button type="button">2027年1月1日(金) 0:56</button><div class="k-exp" hidden>直前の回の次を数えます。56分の次は、次の時間の0分です。</div></div>
+<div class="k-quiz" data-id="every-7min-2"><div class="k-q">問2　式「*/7 * * * *」は、条件に合う日には1日に何回動く？</div><button type="button">217回</button><button type="button">432回</button><button type="button" data-ok>216回</button><div class="k-exp" hidden>分の値9個と時の値24個の組み合わせです。</div></div>
+<div class="k-quiz" data-id="every-7min-3"><div class="k-q">問3　式「*/7 * * * *」の読み方として正しいのは？</div><button type="button">毎時7分に1回</button><button type="button">直前の回からいつも7分後</button><button type="button" data-ok>毎時0分から7分刻み</button><div class="k-exp" hidden>*/7 は欄の最初の0から7刻みです。</div></div>
+<div class="k-quiz" data-id="every-7min-4"><div class="k-q">問4　分の欄が */25 のとき、50分の次はいつ？</div><button type="button">25分後の15分</button><button type="button" data-ok>10分後の0分</button><button type="button">35分後の25分</button><div class="k-exp" hidden>時が変わると0分から数え直します。</div></div>
+<div class="k-quiz" data-id="every-7min-5"><div class="k-q">問5　分の欄「*/40」が選ぶ値は？</div><button type="button">0分と20分と40分</button><button type="button" data-ok>0分と40分</button><button type="button">40分だけ</button><div class="k-exp" hidden>0から40刻みで、80は範囲外です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ログと設定を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%20HDMI&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li><li><small>コマンドから学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Linux%20%E5%85%A5%E9%96%80%20%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでLinuxの入門書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/cron-kakikata/every-7hours/"><b>時の */7</b></a><a class="k-card" href="/cron-kakikata/every-7days/"><b>日の */7</b></a><a class="k-card" href="/cron-kakikata/every-5min/"><b>5分ごと</b></a></div>
+<div class="k-pager"><a href="/cron-kakikata/offset-10min/">← 前: 10分ごとを3分ずらす</a><a href="/cron-kakikata/hourly/">次: 1時間ごと →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://man7.org/linux/man-pages/man5/crontab.5.html" rel="noopener">Linux manual page crontab(5) (cronie, man7.org)</a> (2026年12月23日に確認)</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/cron-kakikata/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/cron-kakikata/about/">このサイトについて</a></div></div></footer>
+<script src="/cron-kakikata/assets/app.js" defer></script>
+</body>
+</html>

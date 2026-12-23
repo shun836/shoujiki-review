@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PythonでCSVを列の値で並べ替えて別ファイルに書き出す | PythonのファイルとCSVの操作 逆引き</title>
+<meta name="description" content="sorted(rows, key=lambda r: int(r[&quot;点&quot;]), reverse=True) で並べ、DictWriter で別名に書きます。">
+<link rel="canonical" href="https://shoujikireview.com/python-csv/csv-sort/">
+<meta property="og:title" content="PythonでCSVを列の値で並べ替えて別ファイルに書き出す | PythonのファイルとCSVの操作 逆引き"><meta property="og:description" content="sorted(rows, key=lambda r: int(r[&quot;点&quot;]), reverse=True) で並べ、DictWriter で別名に書きます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-csv/csv-sort/">
+<link rel="icon" href="/python-csv/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-csv/_kit/kit.css">
+<link rel="stylesheet" href="/python-csv/assets/site.css">
+<link rel="stylesheet" href="/python-csv/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"PythonでCSVを列の値で並べ替えて別ファイルに書き出す","description":"sorted(rows, key=lambda r: int(r[\"点\"]), reverse=True) で並べ、DictWriter で別名に書きます。","url":"https://shoujikireview.com/python-csv/csv-sort/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"PythonのファイルとCSVの操作 逆引き","url":"https://shoujikireview.com/python-csv/","description":"Python でファイルを読み書きする操作と CSV の扱いを、「1行ずつ読みたい」「列だけ取り出したい」など場面ごとに1ページずつまとめたサイトです。コードと出力は、小さなファイルを作って Windows の Python 3.12 で…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"列で並べ替える 確認クイズ","url":"https://shoujikireview.com/python-csv/csv-sort/#drill","hasPart":[{"@type":"Question","name":"a.csv の中身が「p」「9」「10」の3行のとき、print(sorted(r[\"p\"] for r in csv.DictReader(f))[0]) の表示は？","acceptedAnswer":{"@type":"Answer","text":"10"}},{"@type":"Question","name":"b.csv の中身が「p」「9」「10」の3行のとき、print(sorted(int(r[\"p\"]) for r in csv.DictReader(f))[0]) の表示は？","acceptedAnswer":{"@type":"Answer","text":"9"}},{"@type":"Question","name":"sorted に reverse=True を渡すと？","acceptedAnswer":{"@type":"Answer","text":"大きい順になる"}},{"@type":"Question","name":"sorted は元のリストをどうする？","acceptedAnswer":{"@type":"Answer","text":"変えずに新しいリストを返す"}},{"@type":"Question","name":"2つの基準で並べる key の書き方は？","acceptedAnswer":{"@type":"Answer","text":"タプルを返す"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-csv/"},{"@type":"ListItem","position":2,"name":"CSVを書く","item":"https://shoujikireview.com/python-csv/csvw/"},{"@type":"ListItem","position":3,"name":"列で並べ替える","item":"https://shoujikireview.com/python-csv/csv-sort/"}]}</script>
+</head>
+<body data-base="/python-csv/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-csv/"><img src="/python-csv/_kit/chars/owl.svg" alt="">PythonのファイルとCSVの操作 逆引き</a>
+  <nav class="k-nav"><a href="/python-csv/yomu/">ファイルを読む</a><a href="/python-csv/kaku/">ファイルに書く</a><a href="/python-csv/moji/">文字コードと改行</a><a href="/python-csv/csvr/">CSVを読む</a><a href="/python-csv/csvw/">CSVを書く</a><a href="/python-csv/ichiran/">索引</a><a href="/python-csv/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-csv/">トップ</a> › <a href="/python-csv/csvw/">CSVを書く</a> › 列で並べ替える</div>
+<span class="k-tag">CSVを書く</span>
+<h1>PythonでCSVを列の値で並べ替えて別ファイルに書き出す</h1>
+<div class="k-meta"><span>Python 3.12 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-csv/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">点数の高い順に並べた CSV を、別に作りたいの。</div></div><div class="k-say"><div class="k-who"><img src="/python-csv/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">見出しを取り分けて、残りを sorted で並べる。数の列は int にして比べるのじゃぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>sorted(rows, key=lambda r: int(r[&quot;点&quot;]), reverse=True)</b> で並べ、DictWriter で別名に書きます。</div>
+<h2>点の高い順に書き出す</h2>
+<p class="pl">ファイル score.csv の中身 (UTF-8)</p><pre class="out">名前,点&#10;青木,9&#10;井上,100&#10;上田,80</pre><p class="pl">点の高い順に書き出すコード</p><pre class="code">import csv&#10;&#10;with open("score.csv", encoding="utf-8", newline="") as f:&#10;    rows = list(csv.DictReader(f))&#10;rows = sorted(rows, key=lambda r: int(r["点"&#93;), reverse=True)&#10;with open("sorted.csv", "w", encoding="utf-8", newline="") as f:&#10;    w = csv.DictWriter(f, fieldnames=["名前", "点"&#93;)&#10;    w.writeheader()&#10;    w.writerows(rows)&#10;with open("sorted.csv", encoding="utf-8") as f:&#10;    print(f.read(), end="")</pre><p class="pl">画面の出力</p><pre class="out">名前,点&#10;井上,100&#10;上田,80&#10;青木,9</pre><p class="pl">実行後の sorted.csv の中身 (UTF-8)</p><pre class="out">名前,点&#10;井上,100&#10;上田,80&#10;青木,9</pre>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>CSV の集計を仕事で続ける人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%87%E3%83%BC%E3%82%BF%E5%88%86%E6%9E%90%20CSV%20%E5%89%8D%E5%87%A6%E7%90%86%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython データ分析の本を探す</a></li><li><small>書き出したCSVを表計算ソフトで扱う人に</small><a href="https://www.amazon.co.jp/s?k=Excel%20CSV%20%E3%83%87%E3%83%BC%E3%82%BF%E6%95%B4%E7%90%86%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでExcel データ整理の本を探す</a></li></ul></aside>
+<h2>文字列のまま並べた場合</h2>
+<p class="pl">ファイル score.csv の中身 (UTF-8)</p><pre class="out">名前,点&#10;青木,9&#10;井上,100&#10;上田,80</pre><p class="pl">文字列のまま並べるコード</p><pre class="code">import csv&#10;&#10;with open("score.csv", encoding="utf-8", newline="") as f:&#10;    rows = list(csv.DictReader(f))&#10;print([r["点"&#93; for r in sorted(rows, key=lambda r: r["点"&#93;)&#93;)</pre><p class="pl">画面の出力</p><pre class="out">['100', '80', '9'&#93;</pre>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-csv/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">同じ点の人はどんな順になる？</div></div><div class="k-say"><div class="k-who"><img src="/python-csv/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">元の順番が保たれるのじゃ。2つ目の基準がほしければ key にタプルを返すとよいぞ。</div></div></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-csv/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="csv-sort-1"><div class="k-q">問1　a.csv の中身が「p」「9」「10」の3行のとき、print(sorted(r[&quot;p&quot;] for r in csv.DictReader(f))[0]) の表示は？</div><button type="button">9</button><button type="button">p</button><button type="button" data-ok>10</button><div class="k-exp" hidden>文字列は先頭の字から比べるので、10 が先に来ます。</div></div>
+<div class="k-quiz" data-id="csv-sort-2"><div class="k-q">問2　b.csv の中身が「p」「9」「10」の3行のとき、print(sorted(int(r[&quot;p&quot;]) for r in csv.DictReader(f))[0]) の表示は？</div><button type="button" data-ok>9</button><button type="button">10</button><button type="button">p</button><div class="k-exp" hidden>数値にすれば大きさの順です。</div></div>
+<div class="k-quiz" data-id="csv-sort-3"><div class="k-q">問3　sorted に reverse=True を渡すと？</div><button type="button">エラーになる</button><button type="button">元の順になる</button><button type="button" data-ok>大きい順になる</button><div class="k-exp" hidden>降順です。</div></div>
+<div class="k-quiz" data-id="csv-sort-4"><div class="k-q">問4　sorted は元のリストをどうする？</div><button type="button" data-ok>変えずに新しいリストを返す</button><button type="button">並べ替える</button><button type="button">消す</button><div class="k-exp" hidden>list.sort は元を並べ替えます。</div></div>
+<div class="k-quiz" data-id="csv-sort-5"><div class="k-q">問5　2つの基準で並べる key の書き方は？</div><button type="button" data-ok>タプルを返す</button><button type="button">文字列をつなげる</button><button type="button">2回 reverse を書く</button><div class="k-exp" hidden>先頭の要素から順に比べます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>事務のファイル作業を自動にしたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E6%93%8D%E4%BD%9C%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 自動化の本を探す</a></li><li><small>手を動かして覚えたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E6%BC%94%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-csv/csv-filter/"><b>条件で行を抽出する</b></a><a class="k-card" href="/python-csv/csv-dictwriter/"><b>辞書を見出し付きで書く</b></a></div>
+<div class="k-pager"><a href="/python-csv/csv-append/">← 前: CSV に1行足す</a><span></span></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例を実行して確かめました。</li><li>出力は日本語版 Windows の Python 3.12 で実行した結果です。Mac や Linux、ほかの版では違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-csv/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-csv/about/">このサイトについて</a></div></div></footer>
+<script src="/python-csv/assets/app.js" defer></script>
+</body>
+</html>

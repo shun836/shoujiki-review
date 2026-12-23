@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonの長いelifを辞書に置きかえる書き方 | Pythonのくり返しと条件分岐 場面別帳</title>
+<meta name="description" content="対応表を辞書にして table.get(key, 既定値) で取り出します。処理を分けるなら値に関数を入れます。">
+<link rel="canonical" href="https://shoujikireview.com/python-kurikaeshi/dispatch-dict/">
+<meta property="og:title" content="Pythonの長いelifを辞書に置きかえる書き方 | Pythonのくり返しと条件分岐 場面別帳"><meta property="og:description" content="対応表を辞書にして table.get(key, 既定値) で取り出します。処理を分けるなら値に関数を入れます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-kurikaeshi/dispatch-dict/">
+<link rel="icon" href="/python-kurikaeshi/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-kurikaeshi/_kit/kit.css">
+<link rel="stylesheet" href="/python-kurikaeshi/assets/site.css">
+<link rel="stylesheet" href="/python-kurikaeshi/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonの長いelifを辞書に置きかえる書き方","description":"対応表を辞書にして table.get(key, 既定値) で取り出します。処理を分けるなら値に関数を入れます。","url":"https://shoujikireview.com/python-kurikaeshi/dispatch-dict/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Pythonのくり返しと条件分岐 場面別帳","url":"https://shoujikireview.com/python-kurikaeshi/","description":"Python の for・while・if でつまずく場面を、「何回まわるか分からない」「リストが書き換わらない」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"辞書で分ける 確認クイズ","url":"https://shoujikireview.com/python-kurikaeshi/dispatch-dict/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nd = {1: \"a\"}\nprint(d.get(2, \"x\"))","acceptedAnswer":{"@type":"Answer","text":"x"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\nd = {1: \"a\"}\nprint(d[2])","acceptedAnswer":{"@type":"Answer","text":"KeyError になる"}},{"@type":"Question","name":"次のコードの表示は？ (行の区切りは / で表示)\ndef a():\n    print(\"a\")\ndef b():\n    print(\"b\")\nt = {1: a(), 2: b()}\nb()","acceptedAnswer":{"@type":"Answer","text":"a / b / b"}},{"@type":"Question","name":"次のコードの表示は？ (行の区切りは / で表示)\ndef a():\n    print(\"a\")\ndef b():\n    print(\"b\")\nt = {1: a, 2: b}\ng = t[2]\ng()","acceptedAnswer":{"@type":"Answer","text":"b"}},{"@type":"Question","name":"次のコードの表示は？\nops = {\"*\": lambda a, b: a * b}\nf = ops[\"*\"]\nprint(f(3, 4))","acceptedAnswer":{"@type":"Answer","text":"12"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-kurikaeshi/"},{"@type":"ListItem","position":2,"name":"条件分岐","item":"https://shoujikireview.com/python-kurikaeshi/jouken/"},{"@type":"ListItem","position":3,"name":"辞書で分ける","item":"https://shoujikireview.com/python-kurikaeshi/dispatch-dict/"}]}</script>
+</head>
+<body data-base="/python-kurikaeshi/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-kurikaeshi/"><img src="/python-kurikaeshi/_kit/chars/owl.svg" alt="">Pythonのくり返しと条件分岐 場面別帳</a>
+  <nav class="k-nav"><a href="/python-kurikaeshi/kaisuu/">回数と位置</a><a href="/python-kurikaeshi/retsu/">リストを回す</a><a href="/python-kurikaeshi/nukeru/">途中で抜ける・while</a><a href="/python-kurikaeshi/jouken/">条件分岐</a><a href="/python-kurikaeshi/ichiran/">索引</a><a href="/python-kurikaeshi/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-kurikaeshi/">トップ</a> › <a href="/python-kurikaeshi/jouken/">条件分岐</a> › 辞書で分ける</div>
+<span class="k-tag">条件分岐</span>
+<h1>Pythonの長いelifを辞書に置きかえる書き方</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-kurikaeshi/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">曜日の番号ごとに名前を出すだけで、elif が7個も並ぶの。</div></div><div class="k-say"><div class="k-who"><img src="/python-kurikaeshi/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">値から値への対応なら辞書の表にする。無いときの値は get で決めるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>対応表を辞書にして <b>table.get(key, 既定値)</b> で取り出します。処理を分けるなら値に関数を入れます。</div>
+<h2>値の対応表</h2>
+<p class="pl">値の対応表</p><pre class="code">names = &#123;0: "Mon", 1: "Tue", 2: "Wed"&#125;&#10;for n in [1, 5&#93;:&#10;    print(names.get(n, "?"))</pre><p class="pl">実行結果</p><pre class="out">Tue&#10;?</pre>
+<h2>関数を選ぶ</h2>
+<p class="pl">関数を選ぶ</p><pre class="code">def add(a, b):&#10;    return a + b&#10;&#10;def sub(a, b):&#10;    return a - b&#10;&#10;ops = &#123;"+": add, "-": sub&#125;&#10;print(ops["+"&#93;(7, 3))&#10;print(ops["-"&#93;(7, 3))</pre><p class="pl">実行結果</p><pre class="out">10&#10;4</pre>
+<h2>向き・不向き</h2>
+<div class="k-table"><table><tr><th>条件の形</th><th>向く書き方</th></tr><tr><td>値がぴったり一致</td><td>辞書</td></tr><tr><td>範囲 (以上・未満)</td><td>if と elif</td></tr><tr><td>形や組の分解</td><td>match</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-kurikaeshi/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">辞書の値に print(&quot;a&quot;) と書けばいい？</div></div><div class="k-say"><div class="k-who"><img src="/python-kurikaeshi/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">それでは辞書を作るときに実行される。かっこを付けず関数の名前を入れるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>条件の組み立てを整理したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%20%E8%AB%96%E7%90%86%E7%9A%84%E6%80%9D%E8%80%83%20%E5%85%A5%E9%96%80&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで論理的思考の入門書を探す</a></li><li><small>手を動かして覚えたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%20%E7%B7%B4%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-kurikaeshi/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="dispatch-dict-1"><div class="k-q">問1　次のコードの表示は？
+d = {1: &quot;a&quot;}
+print(d.get(2, &quot;x&quot;))</div><button type="button">None</button><button type="button">?</button><button type="button" data-ok>x</button><div class="k-exp" hidden>キーが無いので第2引数の値になります。</div></div>
+<div class="k-quiz" data-id="dispatch-dict-2"><div class="k-q">問2　次のコードを実行するとどうなる？
+d = {1: &quot;a&quot;}
+print(d[2])</div><button type="button" data-ok>KeyError になる</button><button type="button">? が表示される</button><button type="button">None が表示される</button><div class="k-exp" hidden>[ ] は無いキーでエラーです。</div></div>
+<div class="k-quiz" data-id="dispatch-dict-3"><div class="k-q">問3　次のコードの表示は？ (行の区切りは / で表示)
+def a():
+    print(&quot;a&quot;)
+def b():
+    print(&quot;b&quot;)
+t = {1: a(), 2: b()}
+b()</div><button type="button">b</button><button type="button" data-ok>a / b / b</button><button type="button">a / b</button><div class="k-exp" hidden>辞書を作るときに a と b が実行され、その後で b がもう1回です。</div></div>
+<div class="k-quiz" data-id="dispatch-dict-4"><div class="k-q">問4　次のコードの表示は？ (行の区切りは / で表示)
+def a():
+    print(&quot;a&quot;)
+def b():
+    print(&quot;b&quot;)
+t = {1: a, 2: b}
+g = t[2]
+g()</div><button type="button">a / b / b</button><button type="button">a / b</button><button type="button" data-ok>b</button><div class="k-exp" hidden>名前だけを入れているので、選んだ1つが呼ばれます。</div></div>
+<div class="k-quiz" data-id="dispatch-dict-5"><div class="k-q">問5　次のコードの表示は？
+ops = {&quot;*&quot;: lambda a, b: a * b}
+f = ops[&quot;*&quot;]
+print(f(3, 4))</div><button type="button" data-ok>12</button><button type="button">7</button><button type="button">None</button><div class="k-exp" hidden>選んだ lambda が掛け算をします。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>名簿や表の処理を自動化したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 業務自動化の本を探す</a></li><li><small>長時間ノートPCで書く人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E9%AB%98%E3%81%95%E8%AA%BF%E6%95%B4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでノートパソコンスタンドを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-kurikaeshi/match-value/"><b>matchで分ける</b></a><a class="k-card" href="/python-kurikaeshi/if-vs-elif/"><b>ifとelifの違い</b></a><a class="k-card" href="/python-kurikaeshi/match-name/"><b>caseの変数名の罠</b></a><a class="k-card" href="/python-basic/lessons/if-elif-else/"><b>if / elif / else の基本ドリル</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-kurikaeshi/match-name/">← 前: caseの変数名の罠</a><span></span></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題は Python 3.12.10 で実行して確かめました。</li><li>動作は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-kurikaeshi/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-kurikaeshi/about/">このサイトについて</a></div></div></footer>
+<script src="/python-kurikaeshi/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonの引数の初期値はいつ決まる？ 変数を変えても古い値のまま | Python関数と引数の場面帳</title>
+<meta name="description" content="初期値の式は、定義のときに1回だけ評価されます。呼ぶたびの値がほしいときは、初期値を None にして関数の中で読みます。">
+<link rel="canonical" href="https://shoujikireview.com/python-kansuu/default-once/">
+<meta property="og:title" content="Pythonの引数の初期値はいつ決まる？ 変数を変えても古い値のまま | Python関数と引数の場面帳"><meta property="og:description" content="初期値の式は、定義のときに1回だけ評価されます。呼ぶたびの値がほしいときは、初期値を None にして関数の中で読みます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-kansuu/default-once/">
+<link rel="icon" href="/python-kansuu/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-kansuu/_kit/kit.css">
+<link rel="stylesheet" href="/python-kansuu/assets/site.css">
+<link rel="stylesheet" href="/python-kansuu/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonの引数の初期値はいつ決まる？ 変数を変えても古い値のまま","description":"初期値の式は、定義のときに1回だけ評価されます。呼ぶたびの値がほしいときは、初期値を None にして関数の中で読みます。","url":"https://shoujikireview.com/python-kansuu/default-once/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Python関数と引数の場面帳","url":"https://shoujikireview.com/python-kansuu/","description":"Python の関数と引数でつまずく場面を、「戻り値が None になる」「渡したリストが変わる」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"初期値が決まる時 確認クイズ","url":"https://shoujikireview.com/python-kansuu/default-once/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nn = 1\ndef f(x=n):\n    return x\nn = 2\nprint(f())","acceptedAnswer":{"@type":"Answer","text":"1"}},{"@type":"Question","name":"次のコードの表示は？\ndef make():\n    print(\"make\")\n    return 0\ndef f(x=make()):\n    return x\nprint(\"start\")\nf()\nf()","acceptedAnswer":{"@type":"Answer","text":"make / start"}},{"@type":"Question","name":"次のコードの表示は？\nn = 1\ndef f():\n    return n\nn = 2\nprint(f())","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"次のコードの表示は？\nn = 1\ndef f(x=n * 10):\n    return x\nn = 3\nprint(f(), f(n))","acceptedAnswer":{"@type":"Answer","text":"10 3"}},{"@type":"Question","name":"次のコードの表示は？\ns = \"a\"\ndef f(t=s + \"!\"):\n    return t\ns = \"b\"\nprint(f())","acceptedAnswer":{"@type":"Answer","text":"a!"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-kansuu/"},{"@type":"ListItem","position":2,"name":"引数の渡し方","item":"https://shoujikireview.com/python-kansuu/watashi/"},{"@type":"ListItem","position":3,"name":"初期値が決まる時","item":"https://shoujikireview.com/python-kansuu/default-once/"}]}</script>
+</head>
+<body data-base="/python-kansuu/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-kansuu/"><img src="/python-kansuu/_kit/chars/owl.svg" alt="">Python関数と引数の場面帳</a>
+  <nav class="k-nav"><a href="/python-kansuu/modori/">戻り値</a><a href="/python-kansuu/watashi/">引数の渡し方</a><a href="/python-kansuu/kahen/">可変長の引数</a><a href="/python-kansuu/hani/">変数の範囲</a><a href="/python-kansuu/atai/">関数を値として使う</a><a href="/python-kansuu/ichiran/">索引</a><a href="/python-kansuu/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-kansuu/">トップ</a> › <a href="/python-kansuu/watashi/">引数の渡し方</a> › 初期値が決まる時</div>
+<span class="k-tag">引数の渡し方</span>
+<h1>Pythonの引数の初期値はいつ決まる？ 変数を変えても古い値のまま</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-kansuu/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">初期値に使った変数を後で変えたのに、関数は古い値を使うの。</div></div><div class="k-say"><div class="k-who"><img src="/python-kansuu/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">初期値は def を実行した時に1回だけ計算して、取っておくのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>初期値の式は、定義のときに1回だけ評価</b>されます。呼ぶたびの値がほしいときは、初期値を None にして関数の中で読みます。</div>
+<h2>定義した時の値が残る</h2>
+<p class="pl">定義した時の値が残る</p><pre class="code">tax = 8&#10;&#10;def total(price, rate=tax):&#10;    return price + price &#42; rate // 100&#10;&#10;tax = 10&#10;print(total(1000))</pre><p class="pl">実行結果</p><pre class="out">1080</pre>
+<h2>呼ぶたびに読む</h2>
+<p class="pl">呼ぶたびに読む</p><pre class="code">tax = 8&#10;&#10;def total(price, rate=None):&#10;    if rate is None:&#10;        rate = tax&#10;    return price + price &#42; rate // 100&#10;&#10;tax = 10&#10;print(total(1000))</pre><p class="pl">実行結果</p><pre class="out">1100</pre>
+<h2>いつ値が決まるか</h2>
+<div class="k-table"><table><tr><th>書き方</th><th>値が決まる時</th></tr><tr><td>def f(r=tax)</td><td>def を実行した時</td></tr><tr><td>def f(r=make())</td><td>def を実行した時に make を1回</td></tr><tr><td>本体の中で tax を読む</td><td>呼んだ時</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-kansuu/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">初期値に関数の呼び出しを書けば、毎回呼ばれる？</div></div><div class="k-say"><div class="k-who"><img src="/python-kansuu/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">呼ばれるのは定義の時の1回だけじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>仕事で書き方を何度も引く人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引きレシピ本を探す</a></li><li><small>def や return を最初から学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8%20%E9%96%A2%E6%95%B0%20%E5%9F%BA%E7%A4%8E&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-kansuu/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="default-once-1"><div class="k-q">問1　次のコードの表示は？
+n = 1
+def f(x=n):
+    return x
+n = 2
+print(f())</div><button type="button">None</button><button type="button">2</button><button type="button" data-ok>1</button><div class="k-exp" hidden>定義した時の n は 1 です。</div></div>
+<div class="k-quiz" data-id="default-once-2"><div class="k-q">問2　次のコードの表示は？
+def make():
+    print(&quot;make&quot;)
+    return 0
+def f(x=make()):
+    return x
+print(&quot;start&quot;)
+f()
+f()</div><button type="button" data-ok>make / start</button><button type="button">start / make</button><button type="button">start / make / make</button><div class="k-exp" hidden>make は定義の時に1回だけ呼ばれます。</div></div>
+<div class="k-quiz" data-id="default-once-3"><div class="k-q">問3　次のコードの表示は？
+n = 1
+def f():
+    return n
+n = 2
+print(f())</div><button type="button">1</button><button type="button">None</button><button type="button" data-ok>2</button><div class="k-exp" hidden>本体で読む変数は呼んだ時の値です。</div></div>
+<div class="k-quiz" data-id="default-once-4"><div class="k-q">問4　次のコードの表示は？
+n = 1
+def f(x=n * 10):
+    return x
+n = 3
+print(f(), f(n))</div><button type="button">30 3</button><button type="button" data-ok>10 3</button><button type="button">10 10</button><div class="k-exp" hidden>省くと定義時の 10、渡せばその値です。</div></div>
+<div class="k-quiz" data-id="default-once-5"><div class="k-q">問5　次のコードの表示は？
+s = &quot;a&quot;
+def f(t=s + &quot;!&quot;):
+    return t
+s = &quot;b&quot;
+print(f())</div><button type="button">b!</button><button type="button" data-ok>a!</button><button type="button">エラーになる</button><div class="k-exp" hidden>式の結果 &quot;a!&quot; が保存されています。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>エラー文とコードを並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li><li><small>値の受け渡しを紙に書いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-kansuu/none-default/"><b>Noneと初期値</b></a><a class="k-card" href="/python-kansuu/global-read/"><b>外の変数を読む</b></a><a class="k-card" href="/python-stdlib/lessons/mutable-default/"><b>初期値にリストを書くと値が残る理由</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-kansuu/default-order/">← 前: 初期値ありの順番</a><a href="/python-kansuu/varargs-list/">次: *argsにリストを渡す →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/tutorial/controlflow.html" rel="noopener">Python 公式チュートリアル「More Control Flow Tools」</a> (2026年12月23日に確認)</li><li>エラー文や表示は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-kansuu/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-kansuu/about/">このサイトについて</a></div></div></footer>
+<script src="/python-kansuu/assets/app.js" defer></script>
+</body>
+</html>

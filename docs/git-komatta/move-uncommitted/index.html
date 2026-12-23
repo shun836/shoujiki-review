@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>コミット前の変更を別のブランチに持っていきたい | Gitで困ったときノート</title>
+<meta name="description" content="git switch -c feature で新しいブランチを作って移ると、コミットしていない変更はそのまま持っていけます。">
+<link rel="canonical" href="https://shoujikireview.com/git-komatta/move-uncommitted/">
+<meta property="og:title" content="コミット前の変更を別のブランチに持っていきたい | Gitで困ったときノート"><meta property="og:description" content="git switch -c feature で新しいブランチを作って移ると、コミットしていない変更はそのまま持っていけます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/git-komatta/move-uncommitted/">
+<link rel="icon" href="/git-komatta/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/git-komatta/_kit/kit.css">
+<link rel="stylesheet" href="/git-komatta/assets/site.css">
+<link rel="stylesheet" href="/git-komatta/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"コミット前の変更を別のブランチに持っていきたい","description":"git switch -c feature で新しいブランチを作って移ると、コミットしていない変更はそのまま持っていけます。","url":"https://shoujikireview.com/git-komatta/move-uncommitted/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Gitで困ったときノート","url":"https://shoujikireview.com/git-komatta/","description":"「コミット文を間違えた」「消したブランチを戻したい」など、Gitで手が止まる場面を1ページに1つずつまとめました。どのページの操作も練習用のリポジトリで実行し、前後の状態を確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"未コミットの変更を新ブランチへ 確認クイズ","url":"https://shoujikireview.com/git-komatta/move-uncommitted/#drill","hasPart":[{"@type":"Question","name":"新しいブランチを作って同時に移るコマンドは？","acceptedAnswer":{"@type":"Answer","text":"git switch -c feature"}},{"@type":"Question","name":"git switch -c で移ると、未コミットの変更は？","acceptedAnswer":{"@type":"Answer","text":"持ったまま移る"}},{"@type":"Question","name":"git switch -c feature の直後、main の履歴は？","acceptedAnswer":{"@type":"Answer","text":"変わらない"}},{"@type":"Question","name":"移り先で同じファイルが違う内容のとき、switch はどうなることがある？","acceptedAnswer":{"@type":"Answer","text":"変更を守るために止まる"}},{"@type":"Question","name":"移った先で変更を記録するには？","acceptedAnswer":{"@type":"Answer","text":"git add して git commit"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/git-komatta/"},{"@type":"ListItem","position":2,"name":"ブランチと競合","item":"https://shoujikireview.com/git-komatta/branch/"},{"@type":"ListItem","position":3,"name":"未コミットの変更を新ブランチへ","item":"https://shoujikireview.com/git-komatta/move-uncommitted/"}]}</script>
+</head>
+<body data-base="/git-komatta/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/git-komatta/"><img src="/git-komatta/_kit/chars/owl.svg" alt="">Gitで困ったときノート</a>
+  <nav class="k-nav"><a href="/git-komatta/commit/">コミットをやり直す</a><a href="/git-komatta/work/">変更と退避</a><a href="/git-komatta/branch/">ブランチと競合</a><a href="/git-komatta/remote/">push と pull</a><a href="/git-komatta/file/">ファイルと名前</a><a href="/git-komatta/ichiran/">索引</a><a href="/git-komatta/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/git-komatta/">トップ</a> › <a href="/git-komatta/branch/">ブランチと競合</a> › 未コミットの変更を新ブランチへ</div>
+<span class="k-tag">ブランチと競合</span>
+<h1>コミット前の変更を別のブランチに持っていきたい</h1>
+<div class="k-meta"><span>git 2.56.1 (Windows版) で動作を確認</span><span>出典つき</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/git-komatta/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">main のまま書き始めちゃった。変更ごと引っ越せる？</div></div><div class="k-say"><div class="k-who"><img src="/git-komatta/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">まだコミット前なら、switch -c で枝を作って移れば付いてくるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>git switch -c feature</b> で新しいブランチを作って移ると、コミットしていない変更はそのまま持っていけます。</div>
+<div class="k-table"><table><tr><th>コマンド</th><th>すること</th></tr><tr><td>git switch -c feature</td><td>作って移る</td></tr><tr><td>git status --short</td><td>変更が残っているか確かめる</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/git-komatta/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">持っていくには、先に stash がいるんじゃない？</div></div><div class="k-say"><div class="k-who"><img src="/git-komatta/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">今の位置から枝を作るなら不要じゃ。ファイルが変わらないからじゃ。</div></div></div>
+<h2>既にあるブランチへ移る場合</h2>
+<p>移り先で同じファイルの内容が違うと、git switch は止まることがあります。そのときは <a href="/git-komatta/stash/">stash</a> で退避してから移ります。</p>
+<h2>実行した記録 (練習用リポジトリ)</h2>
+<pre class="run"><code>$ git switch -c feature
+Switched to a new branch &#x27;feature&#x27;
+$ git status --short
+ M memo.txt</code></pre>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>端末の操作にまだ慣れていない人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%83%A9%E3%82%A4%E3%83%B3%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでコマンドラインの本を探す</a></li><li><small>共同作業でのブランチの使い方を読みたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%81%E3%83%BC%E3%83%A0%E9%96%8B%E7%99%BA%20Git%20GitHub%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでチーム開発の本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/git-komatta/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="move-uncommitted-1"><div class="k-q">問1　新しいブランチを作って同時に移るコマンドは？</div><button type="button">git branch -d feature</button><button type="button">git merge feature</button><button type="button" data-ok>git switch -c feature</button><div class="k-exp" hidden>-c は create です。</div></div>
+<div class="k-quiz" data-id="move-uncommitted-2"><div class="k-q">問2　git switch -c で移ると、未コミットの変更は？</div><button type="button">自動でコミットされる</button><button type="button" data-ok>持ったまま移る</button><button type="button">捨てられる</button><div class="k-exp" hidden>作業ファイルはそのままです。</div></div>
+<div class="k-quiz" data-id="move-uncommitted-3"><div class="k-q">問3　git switch -c feature の直後、main の履歴は？</div><button type="button">変更が追加される</button><button type="button" data-ok>変わらない</button><button type="button">1件減る</button><div class="k-exp" hidden>まだ何もコミットしていません。</div></div>
+<div class="k-quiz" data-id="move-uncommitted-4"><div class="k-q">問4　移り先で同じファイルが違う内容のとき、switch はどうなることがある？</div><button type="button">両方を自動で結合する</button><button type="button">黙って上書きする</button><button type="button" data-ok>変更を守るために止まる</button><div class="k-exp" hidden>退避するかコミットしてから移ります。</div></div>
+<div class="k-quiz" data-id="move-uncommitted-5"><div class="k-q">問5　移った先で変更を記録するには？</div><button type="button">何もしなくてよい</button><button type="button">git branch を実行</button><button type="button" data-ok>git add して git commit</button><div class="k-exp" hidden>移るだけでは記録されません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>コマンドを順に学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Git%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGit の入門書を探す</a></li><li><small>端末でコマンドを長く打つ人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97%20%E3%83%86%E3%83%B3%E3%82%AD%E3%83%BC%E3%83%AC%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列のキーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/git-komatta/wrong-branch-new/"><b>main のコミットを新ブランチへ</b></a><a class="k-card" href="/git-komatta/stash/"><b>作業中を stash で退避する</b></a><a class="k-card" href="/git-komatta/detached-head/"><b>detached HEAD から抜ける</b></a><a class="k-card" href="/git-nyumon/lessons/git-switch/"><b>switch の基礎 (Git入門ドリル)</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/git-komatta/wrong-branch-existing/">← 前: コミットを既存ブランチへ移す</a><a href="/git-komatta/deleted-branch/">次: 消したブランチを戻す →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://git-scm.com/docs/git-switch" rel="noopener">Git 公式ドキュメント「git-switch」</a> (2026年12月23日に確認)</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/git-komatta/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/git-komatta/about/">このサイトについて</a></div></div></footer>
+<script src="/git-komatta/assets/app.js" defer></script>
+</body>
+</html>

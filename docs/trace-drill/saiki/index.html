@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>再帰の追い方｜呼び出しは行き、計算は帰り | 擬似コードの追いかけ方 1型1ページ</title>
+<meta name="description" content="再帰は止まる条件に着くまで呼び出しを積み、そこから内側の結果を順に返して計算します。">
+<link rel="canonical" href="https://shoujikireview.com/trace-drill/saiki/">
+<meta property="og:title" content="再帰の追い方｜呼び出しは行き、計算は帰り | 擬似コードの追いかけ方 1型1ページ"><meta property="og:description" content="再帰は止まる条件に着くまで呼び出しを積み、そこから内側の結果を順に返して計算します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/trace-drill/saiki/">
+<link rel="icon" href="/trace-drill/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/trace-drill/_kit/kit.css">
+<link rel="stylesheet" href="/trace-drill/assets/site.css">
+<link rel="stylesheet" href="/trace-drill/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"再帰の追い方｜呼び出しは行き、計算は帰り","description":"再帰は止まる条件に着くまで呼び出しを積み、そこから内側の結果を順に返して計算します。","url":"https://shoujikireview.com/trace-drill/saiki/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"擬似コードの追いかけ方 1型1ページ","url":"https://shoujikireview.com/trace-drill/","description":"基本情報技術者試験の範囲で出てくる考え方を、1ページに1つずつ、自作の擬似コードと追跡表 (トレース表) で追いかける練習サイトです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"再帰の追い方 確認クイズ","url":"https://shoujikireview.com/trace-drill/saiki/#drill","hasPart":[{"@type":"Question","name":"「n ≦ 1 なら 1、そうでなければ n + wa(n-1)」の wa(5) は？","acceptedAnswer":{"@type":"Answer","text":"15"}},{"@type":"Question","name":"「n ≦ 1 なら 1、そうでなければ n × kai(n-1)」の kai(4) は？","acceptedAnswer":{"@type":"Answer","text":"24"}},{"@type":"Question","name":"「n ≦ 1 なら 1、そうでなければ n + wa(n-1)」で wa(4) を呼ぶと、wa は全部で何回呼ばれる？","acceptedAnswer":{"@type":"Answer","text":"4"}},{"@type":"Question","name":"「b が 0 なら a、そうでなければ g(b, 余り(a, b))」の g(48, 18) は？","acceptedAnswer":{"@type":"Answer","text":"6"}},{"@type":"Question","name":"「n が 0 なら 0、そうでなければ f(商(n,2)) + 余り(n,2)」の f(13) は？","acceptedAnswer":{"@type":"Answer","text":"3"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/trace-drill/"},{"@type":"ListItem","position":2,"name":"データ構造と再帰","item":"https://shoujikireview.com/trace-drill/kouzou/"},{"@type":"ListItem","position":3,"name":"再帰の追い方","item":"https://shoujikireview.com/trace-drill/saiki/"}]}</script>
+</head>
+<body data-base="/trace-drill/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/trace-drill/"><img src="/trace-drill/_kit/chars/owl.svg" alt="">擬似コードの追いかけ方 1型1ページ</a>
+  <nav class="k-nav"><a href="/trace-drill/kihon/">追跡の基本</a><a href="/trace-drill/hairetsu/">配列と文字列</a><a href="/trace-drill/seiretsu/">探索と整列</a><a href="/trace-drill/kouzou/">データ構造と再帰</a><a href="/trace-drill/tokikata/">解き方の型</a><a href="/trace-drill/ichiran/">索引</a><a href="/trace-drill/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/trace-drill/">トップ</a> › <a href="/trace-drill/kouzou/">データ構造と再帰</a> › 再帰の追い方</div>
+<span class="k-tag">データ構造と再帰</span>
+<h1>再帰の追い方｜呼び出しは行き、計算は帰り</h1>
+<div class="k-meta"><span>問題は自作</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/trace-drill/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">wa(4) の中で wa(3) を呼んだら、4 はどこへ行くの？</div></div><div class="k-say"><div class="k-who"><img src="/trace-drill/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">消えはせぬ。wa(4) は途中で待っていて、wa(3) の答えが戻ってから足し算をするのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>再帰は<b>止まる条件</b>に着くまで呼び出しを積み、そこから<b>内側の結果を順に返して</b>計算します。</div>
+<h2>1 から 4 の和</h2>
+<pre class="pc"><code><span class="ln"> 1</span> 関数 wa(n)
+<span class="ln"> 2</span>   もし n ≦ 1 ならば
+<span class="ln"> 3</span>     modori ← 1
+<span class="ln"> 4</span>     戻る modori
+<span class="ln"> 5</span>   ここまで
+<span class="ln"> 6</span>   modori ← n + wa(n - 1)
+<span class="ln"> 7</span>   戻る modori
+<span class="ln"> 8</span> ここまで
+<span class="ln"> 9</span> kotae ← wa(4)
+<span class="ln">10</span> 表示する(kotae)</code></pre>
+<div class="k-table trace"><table><tr><th>順</th><th>行</th><th>n</th><th>modori (返す値)</th></tr><tr><td>1</td><td>3行目</td><td>1</td><td>1</td></tr><tr><td>2</td><td>6行目</td><td>2</td><td>3</td></tr><tr><td>3</td><td>6行目</td><td>3</td><td>6</td></tr><tr><td>4</td><td>6行目</td><td>4</td><td>10</td></tr></table></div>
+<p>表の行は、値が決まった順 (内側から) です。wa(1) が 1 を返し、続いて 3、6、10 が決まります。</p>
+<p class="pc-out">このプログラムの表示: <b>10</b></p>
+<ol class=steps><li>wa(4) は 4 + wa(3) の形で待つ</li><li>wa(3)、wa(2) も同じように待つ</li><li>wa(1) が 1 を返し、外へ向かって足していく</li></ol>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>呼び出しの段を縦に書く人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%20%E7%B8%A6%E5%9E%8B%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで縦罫のノートを探す</a></li><li><small>再帰を図でつかみたい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%86%8D%E5%B8%B0%20%E3%82%A2%E3%83%AB%E3%82%B4%E3%83%AA%E3%82%BA%E3%83%A0%20%E5%9B%B3%E8%A7%A3&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでアルゴリズムの図解本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/trace-drill/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="saiki-1"><div class="k-q">問1　「n ≦ 1 なら 1、そうでなければ n + wa(n-1)」の wa(5) は？</div><button type="button">10</button><button type="button">5</button><button type="button" data-ok>15</button><div class="k-exp" hidden>5+4+3+2+1 = 15 です。</div></div>
+<div class="k-quiz" data-id="saiki-2"><div class="k-q">問2　「n ≦ 1 なら 1、そうでなければ n × kai(n-1)」の kai(4) は？</div><button type="button">16</button><button type="button">10</button><button type="button" data-ok>24</button><div class="k-exp" hidden>4×3×2×1 = 24 で、階乗の形です。</div></div>
+<div class="k-quiz" data-id="saiki-3"><div class="k-q">問3　「n ≦ 1 なら 1、そうでなければ n + wa(n-1)」で wa(4) を呼ぶと、wa は全部で何回呼ばれる？</div><button type="button">1</button><button type="button" data-ok>4</button><button type="button">3</button><div class="k-exp" hidden>引数が 4、3、2、1 の4回です。</div></div>
+<div class="k-quiz" data-id="saiki-4"><div class="k-q">問4　「b が 0 なら a、そうでなければ g(b, 余り(a, b))」の g(48, 18) は？</div><button type="button">18</button><button type="button">12</button><button type="button" data-ok>6</button><div class="k-exp" hidden>g(18,12)、g(12,6)、g(6,0) と進み、6 が返ります。最大公約数を求める形です。</div></div>
+<div class="k-quiz" data-id="saiki-5"><div class="k-q">問5　「n が 0 なら 0、そうでなければ f(商(n,2)) + 余り(n,2)」の f(13) は？</div><button type="button">4</button><button type="button" data-ok>3</button><button type="button">13</button><div class="k-exp" hidden>13 を2進数にした 1101 の 1 の個数で、3 です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>待っている計算を札にして積む人に</small><a href="https://www.amazon.co.jp/s?k=%E5%90%8D%E5%88%BA%E3%82%B5%E3%82%A4%E3%82%BA%20%E7%84%A1%E5%9C%B0%E3%82%AB%E3%83%BC%E3%83%89&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで名刺サイズの紙を探す</a></li><li><small>実際に動かして確かめる人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%96%A2%E6%95%B0%20%E5%86%8D%E5%B8%B0%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPythonの本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/trace-drill/bit/"><b>ビット演算の追い方</b></a><a class="k-card" href="/trace-drill/stack/"><b>スタックの追い方</b></a><a class="k-card" href="/trace-drill/queue/"><b>キューの追い方</b></a></div>
+<div class="k-pager"><a href="/trace-drill/hash/">← 前: ハッシュ表と衝突</a><a href="/trace-drill/bit/">次: ビット演算の追い方 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題は当サイトで作ったものです。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/trace-drill/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/trace-drill/about/">このサイトについて</a></div></div></footer>
+<script src="/trace-drill/assets/app.js" defer></script>
+</body>
+</html>

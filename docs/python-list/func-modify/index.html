@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonで関数に渡したリストが呼び出し元でも変わる理由 | Pythonリストと辞書の逆引き帳</title>
+<meta name="description" content="呼び出し元を守るには、関数の中で sorted(a) のように新しいリストを作るか、a.copy() してから変更します。">
+<link rel="canonical" href="https://shoujikireview.com/python-list/func-modify/">
+<meta property="og:title" content="Pythonで関数に渡したリストが呼び出し元でも変わる理由 | Pythonリストと辞書の逆引き帳"><meta property="og:description" content="呼び出し元を守るには、関数の中で sorted(a) のように新しいリストを作るか、a.copy() してから変更します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-list/func-modify/">
+<link rel="icon" href="/python-list/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-list/_kit/kit.css">
+<link rel="stylesheet" href="/python-list/assets/site.css">
+<link rel="stylesheet" href="/python-list/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonで関数に渡したリストが呼び出し元でも変わる理由","description":"呼び出し元を守るには、関数の中で sorted(a) のように新しいリストを作るか、a.copy() してから変更します。","url":"https://shoujikireview.com/python-list/func-modify/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Pythonリストと辞書の逆引き帳","url":"https://shoujikireview.com/python-list/","description":"Python のリストと辞書の操作を、「並べ替えたい」「重複を消したい」など場面ごとに1ページずつまとめたサイトです。コードと実行結果は Python 3.12 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"関数に渡したリストが変わる 確認クイズ","url":"https://shoujikireview.com/python-list/func-modify/#drill","hasPart":[{"@type":"Question","name":"def f(a): a.append(1) を定義し、x = []; f(x) のあと print(x) は？","acceptedAnswer":{"@type":"Answer","text":"[1]"}},{"@type":"Question","name":"def f(a): a = a + [1] を定義し、x = []; f(x) のあと print(x) は？","acceptedAnswer":{"@type":"Answer","text":"[]"}},{"@type":"Question","name":"def f(a): a[0] = 9 を定義し、x = [1, 2]; f(x) のあと print(x) は？","acceptedAnswer":{"@type":"Answer","text":"[9, 2]"}},{"@type":"Question","name":"def f(a): a.clear() を定義し、x = [1]; f(x) のあと print(x) は？","acceptedAnswer":{"@type":"Answer","text":"[]"}},{"@type":"Question","name":"def f(a): return sorted(a) を定義し、x = [2, 1]; f(x) のあと print(x) は？","acceptedAnswer":{"@type":"Answer","text":"[2, 1]"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-list/"},{"@type":"ListItem","position":2,"name":"コピーと代入","item":"https://shoujikireview.com/python-list/copy/"},{"@type":"ListItem","position":3,"name":"関数に渡したリストが変わる","item":"https://shoujikireview.com/python-list/func-modify/"}]}</script>
+</head>
+<body data-base="/python-list/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-list/"><img src="/python-list/_kit/chars/owl.svg" alt="">Pythonリストと辞書の逆引き帳</a>
+  <nav class="k-nav"><a href="/python-list/narabe/">並べ替えと探し方</a><a href="/python-list/kezuru/">重複と追加・削除</a><a href="/python-list/niji/">二次元と内包表記</a><a href="/python-list/copy/">コピーと代入</a><a href="/python-list/dict/">辞書の集計と検索</a><a href="/python-list/ichiran/">索引</a><a href="/python-list/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-list/">トップ</a> › <a href="/python-list/copy/">コピーと代入</a> › 関数に渡したリストが変わる</div>
+<span class="k-tag">コピーと代入</span>
+<h1>Pythonで関数に渡したリストが呼び出し元でも変わる理由</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-list/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">関数の中で並べ替えただけなのに、外のリストの順番まで変わったの。</div></div><div class="k-say"><div class="k-who"><img src="/python-list/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">関数に渡るのはコピーではなく、同じリストそのものじゃ。中身を書きかえれば外にも見えるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>呼び出し元を守るには、関数の中で <b>sorted(a) のように新しいリストを作る</b>か、a.copy() してから変更します。</div>
+<h2>中身を書きかえる関数</h2>
+<p class="pl">中で並べ替えると外も変わる</p><pre class="code">def top(a):&#10;    a.sort(reverse=True)&#10;    return a[0&#93;&#10;&#10;scores = [70, 95, 80&#93;&#10;print(top(scores))&#10;print(scores)</pre><p class="pl">実行結果</p><pre class="out">95&#10;[95, 80, 70&#93;</pre>
+<h2>元を変えない関数</h2>
+<p class="pl">新しいリストを作る</p><pre class="code">def ranked(a):&#10;    return sorted(a, reverse=True)&#10;&#10;scores = [70, 95, 80&#93;&#10;print(ranked(scores))&#10;print(scores)</pre><p class="pl">実行結果</p><pre class="out">[95, 80, 70&#93;&#10;[70, 95, 80&#93;</pre>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>関数の基本を学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D%20%E3%83%AA%E3%82%B9%E3%83%88%20%E8%BE%9E%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 入門書を探す</a></li><li><small>値の動きを紙に書いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4%205mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関数の中の操作と影響</h2>
+<div class="k-table"><table><tr><th>関数の中の操作</th><th>呼び出し元</th></tr><tr><td>a.append(x) や a.sort()</td><td>変わる</td></tr><tr><td>a[0] = x</td><td>変わる</td></tr><tr><td>a = a + [x]</td><td>変わらない</td></tr><tr><td>a = sorted(a)</td><td>変わらない</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-list/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">関数の中で a = [] とすれば、外のリストも空になる？</div></div><div class="k-say"><div class="k-who"><img src="/python-list/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">ならぬ。中の名前 a が新しいリストを指すだけじゃ。空にするなら a.clear() と書くのじゃ。</div></div></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-list/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="func-modify-1"><div class="k-q">問1　def f(a): a.append(1) を定義し、x = []; f(x) のあと print(x) は？</div><button type="button">[]</button><button type="button" data-ok>[1]</button><button type="button">None</button><div class="k-exp" hidden>同じリストに追加しています。</div></div>
+<div class="k-quiz" data-id="func-modify-2"><div class="k-q">問2　def f(a): a = a + [1] を定義し、x = []; f(x) のあと print(x) は？</div><button type="button" data-ok>[]</button><button type="button">[1]</button><button type="button">None</button><div class="k-exp" hidden>新しいリストを中の名前に代入しただけです。</div></div>
+<div class="k-quiz" data-id="func-modify-3"><div class="k-q">問3　def f(a): a[0] = 9 を定義し、x = [1, 2]; f(x) のあと print(x) は？</div><button type="button" data-ok>[9, 2]</button><button type="button">[9]</button><button type="button">[1, 2]</button><div class="k-exp" hidden>要素の代入は中身の書きかえです。</div></div>
+<div class="k-quiz" data-id="func-modify-4"><div class="k-q">問4　def f(a): a.clear() を定義し、x = [1]; f(x) のあと print(x) は？</div><button type="button">[1]</button><button type="button">None</button><button type="button" data-ok>[]</button><div class="k-exp" hidden>clear は同じリストを空にします。</div></div>
+<div class="k-quiz" data-id="func-modify-5"><div class="k-q">問5　def f(a): return sorted(a) を定義し、x = [2, 1]; f(x) のあと print(x) は？</div><button type="button">[1, 2]</button><button type="button">None</button><button type="button" data-ok>[2, 1]</button><div class="k-exp" hidden>sorted は元を変えません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>練習問題で定着させたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E6%BC%94%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li><li><small>かっこや記号の打ち間違いが多い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-list/assign-copy/"><b>b = a はコピーではない</b></a><a class="k-card" href="/python-list/sort-sorted/"><b>sort と sorted の違い</b></a><a class="k-card" href="/python-basic/lessons/functions/"><b>関数の基礎ドリル</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-list/shallow-deep/">← 前: 浅いコピーと深いコピー</a><a href="/python-list/merge-dict/">次: 2つの辞書を合体する →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12 で実行して確かめました。</li><li>動作は Python の版で変わることがあります。このサイトは 3.12 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-list/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-list/about/">このサイトについて</a></div></div></footer>
+<script src="/python-list/assets/app.js" defer></script>
+</body>
+</html>

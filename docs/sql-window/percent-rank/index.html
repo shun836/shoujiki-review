@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PERCENT_RANK の計算方法｜順位を0から1の割合にする | SQLのウィンドウ関数ノート</title>
+<meta name="description" content="PERCENT_RANK は (RANK − 1) ÷ (区画の行数 − 1) です。区画が1行だけなら0になります。">
+<link rel="canonical" href="https://shoujikireview.com/sql-window/percent-rank/">
+<meta property="og:title" content="PERCENT_RANK の計算方法｜順位を0から1の割合にする | SQLのウィンドウ関数ノート"><meta property="og:description" content="PERCENT_RANK は (RANK − 1) ÷ (区画の行数 − 1) です。区画が1行だけなら0になります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-window/percent-rank/">
+<link rel="icon" href="/sql-window/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-window/_kit/kit.css">
+<link rel="stylesheet" href="/sql-window/assets/site.css">
+<link rel="stylesheet" href="/sql-window/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"PERCENT_RANK の計算方法｜順位を0から1の割合にする","description":"PERCENT_RANK は (RANK − 1) ÷ (区画の行数 − 1) です。区画が1行だけなら0になります。","url":"https://shoujikireview.com/sql-window/percent-rank/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"SQLのウィンドウ関数ノート","url":"https://shoujikireview.com/sql-window/","description":"SQL の OVER を使う書き方を、1ページに1つの問いで整理しました。順位、前後の行との差、集計する範囲 (フレーム)、連続した日のまとめまで、SQLite 3.49.1 で実行した結果の表つきです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"PERCENT_RANK 確認クイズ","url":"https://shoujikireview.com/sql-window/percent-rank/#drill","hasPart":[{"@type":"Question","name":"点が 50,40,30,20,10 の5行を点の高い順に並べます。30の行の PERCENT_RANK は？","acceptedAnswer":{"@type":"Answer","text":"0.5"}},{"@type":"Question","name":"点が 9,9,7 の3行を高い順に PERCENT_RANK します。結果の中で一番大きい値は？","acceptedAnswer":{"@type":"Answer","text":"1.0"}},{"@type":"Question","name":"PERCENT_RANK の式の分母はどれ？","acceptedAnswer":{"@type":"Answer","text":"区画の行数 − 1"}},{"@type":"Question","name":"行が1つだけの区画で PERCENT_RANK は何になる？","acceptedAnswer":{"@type":"Answer","text":"0.0"}},{"@type":"Question","name":"PERCENT_RANK OVER (ORDER BY pt DESC) で先頭になる値の行の結果は？","acceptedAnswer":{"@type":"Answer","text":"0.0"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-window/"},{"@type":"ListItem","position":2,"name":"順位と区分","item":"https://shoujikireview.com/sql-window/juni/"},{"@type":"ListItem","position":3,"name":"PERCENT_RANK","item":"https://shoujikireview.com/sql-window/percent-rank/"}]}</script>
+</head>
+<body data-base="/sql-window/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-window/"><img src="/sql-window/_kit/chars/owl.svg" alt="">SQLのウィンドウ関数ノート</a>
+  <nav class="k-nav"><a href="/sql-window/juni/">順位と区分</a><a href="/sql-window/zengo/">前後の行</a><a href="/sql-window/frame/">範囲 (フレーム)</a><a href="/sql-window/shukei/">集計との組み合わせ</a><a href="/sql-window/ouyou/">応用</a><a href="/sql-window/ichiran/">索引</a><a href="/sql-window/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-window/">トップ</a> › <a href="/sql-window/juni/">順位と区分</a> › PERCENT_RANK</div>
+<span class="k-tag">順位と区分</span>
+<h1>PERCENT_RANK の計算方法｜順位を0から1の割合にする</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-window/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">8人と100人のテストで、順位の位置を同じものさしで比べられる？</div></div><div class="k-say"><div class="k-who"><img src="/sql-window/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">PERCENT_RANK を使うと、先頭が0、最後の値が1の側に寄る割合になるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>PERCENT_RANK は <b>(RANK − 1) ÷ (区画の行数 − 1)</b> です。区画が1行だけなら0になります。</div>
+<h2>使う表: テストの点 score</h2>
+<div class="k-table"><table><tr><th>name</th><th>cls</th><th>pt</th></tr><tr><td>青木</td><td>A</td><td>90</td></tr><tr><td>井上</td><td>A</td><td>85</td></tr><tr><td>上野</td><td>A</td><td>85</td></tr><tr><td>江口</td><td>A</td><td>70</td></tr><tr><td>大西</td><td>B</td><td>95</td></tr><tr><td>加藤</td><td>B</td><td>80</td></tr><tr><td>木村</td><td>B</td><td>80</td></tr><tr><td>久保</td><td>B</td><td>60</td></tr></table></div>
+<h2>SQL と実行結果</h2>
+<pre class="sql"><code>SELECT name, pt, ROUND(PERCENT_RANK() OVER (ORDER BY pt DESC), 3) AS pr
+FROM score ORDER BY pt DESC, name;</code></pre>
+<div class="k-table"><table><tr><th>name</th><th>pt</th><th>pr</th></tr><tr><td>大西</td><td>95</td><td>0.0</td></tr><tr><td>青木</td><td>90</td><td>0.143</td></tr><tr><td>上野</td><td>85</td><td>0.286</td></tr><tr><td>井上</td><td>85</td><td>0.286</td></tr><tr><td>加藤</td><td>80</td><td>0.571</td></tr><tr><td>木村</td><td>80</td><td>0.571</td></tr><tr><td>江口</td><td>70</td><td>0.857</td></tr><tr><td>久保</td><td>60</td><td>1.0</td></tr></table></div>
+<p>上の結果は SQLite 3.49.1 で実行したものです。</p>
+<p>8人の表なので分母は7です。85点の2人は RANK が3なので、どちらも 2÷7 で 0.286 になります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-window/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">最後の行は必ず1になるよね？</div></div><div class="k-say"><div class="k-who"><img src="/sql-window/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">最下位が同点だと、その RANK は行数より小さいので1に届かないのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>SQL を基礎から読み直したい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の入門書を探す</a></li><li><small>手を動かして書く数を増やしたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-window/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="percent-rank-1"><div class="k-q">問1　点が 50,40,30,20,10 の5行を点の高い順に並べます。30の行の PERCENT_RANK は？</div><button type="button">0.4</button><button type="button" data-ok>0.5</button><button type="button">0.6</button><div class="k-exp" hidden>30の RANK は3です。(3−1)÷(5−1) で 0.5 になります。</div></div>
+<div class="k-quiz" data-id="percent-rank-2"><div class="k-q">問2　点が 9,9,7 の3行を高い順に PERCENT_RANK します。結果の中で一番大きい値は？</div><button type="button" data-ok>1.0</button><button type="button">0.67</button><button type="button">0.5</button><div class="k-exp" hidden>7の RANK は3なので (3−1)÷(3−1) で 1.0 です。</div></div>
+<div class="k-quiz" data-id="percent-rank-3"><div class="k-q">問3　PERCENT_RANK の式の分母はどれ？</div><button type="button" data-ok>区画の行数 − 1</button><button type="button">区画の行数</button><button type="button">値の種類の数</button><div class="k-exp" hidden>公式の定義は (rank − 1) ÷ (partition-rows − 1) です。</div></div>
+<div class="k-quiz" data-id="percent-rank-4"><div class="k-q">問4　行が1つだけの区画で PERCENT_RANK は何になる？</div><button type="button">1.0</button><button type="button" data-ok>0.0</button><button type="button">NULL</button><div class="k-exp" hidden>1行だけの場合は 0.0 を返すと定められています。</div></div>
+<div class="k-quiz" data-id="percent-rank-5"><div class="k-q">問5　PERCENT_RANK OVER (ORDER BY pt DESC) で先頭になる値の行の結果は？</div><button type="button">1.0</button><button type="button">0.5</button><button type="button" data-ok>0.0</button><div class="k-exp" hidden>先頭の RANK は1なので、分子が0になります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>結果の表と SQL を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2024%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けモニターを探す</a></li><li><small>行がどう集計されるかを手で追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-window/cume-dist/"><b>CUME_DIST</b></a><a class="k-card" href="/sql-window/top-quarter/"><b>上位25%</b></a><a class="k-card" href="/sql-shukei/lessons/rank-ties/"><b>同点があるときの3つの順位</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><span></span><a href="/sql-window/cume-dist/">次: CUME_DIST →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/windowfunctions.html" rel="noopener">SQLite公式「Window Functions」</a> (2026年12月23日に確認)</li><li>例の結果は SQLite 3.49.1 で実行し、Python で別に計算した結果と照合しています。ほかのデータベース製品での動きは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-window/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-window/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-window/assets/app.js" defer></script>
+</body>
+</html>

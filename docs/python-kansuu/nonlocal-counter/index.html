@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonの内側の関数で外側の関数の変数を増やす (nonlocal) | Python関数と引数の場面帳</title>
+<meta name="description" content="内側の関数で外側の関数の変数に代入するには nonlocal を使います。global はモジュール直下の変数が対象です。">
+<link rel="canonical" href="https://shoujikireview.com/python-kansuu/nonlocal-counter/">
+<meta property="og:title" content="Pythonの内側の関数で外側の関数の変数を増やす (nonlocal) | Python関数と引数の場面帳"><meta property="og:description" content="内側の関数で外側の関数の変数に代入するには nonlocal を使います。global はモジュール直下の変数が対象です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-kansuu/nonlocal-counter/">
+<link rel="icon" href="/python-kansuu/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-kansuu/_kit/kit.css">
+<link rel="stylesheet" href="/python-kansuu/assets/site.css">
+<link rel="stylesheet" href="/python-kansuu/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonの内側の関数で外側の関数の変数を増やす (nonlocal)","description":"内側の関数で外側の関数の変数に代入するには nonlocal を使います。global はモジュール直下の変数が対象です。","url":"https://shoujikireview.com/python-kansuu/nonlocal-counter/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Python関数と引数の場面帳","url":"https://shoujikireview.com/python-kansuu/","description":"Python の関数と引数でつまずく場面を、「戻り値が None になる」「渡したリストが変わる」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"nonlocalで増やす 確認クイズ","url":"https://shoujikireview.com/python-kansuu/nonlocal-counter/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\ndef a():\n    n = 1\n    def b():\n        nonlocal n\n        n = 2\n    b()\n    return n\nprint(a())","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"次のコードの表示は？\ndef a():\n    n = 1\n    def b():\n        n = 2\n    b()\n    return n\nprint(a())","acceptedAnswer":{"@type":"Answer","text":"1"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\ndef a():\n    n = 1\n    def b():\n        n += 1\n    b()\na()","acceptedAnswer":{"@type":"Answer","text":"UnboundLocalError"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\nn = 0\ndef f():\n    nonlocal n\n    n = 1","acceptedAnswer":{"@type":"Answer","text":"SyntaxError"}},{"@type":"Question","name":"次のコードの表示は？\ndef a():\n    x = []\n    def b():\n        x.append(1)\n    b()\n    return x\nprint(a())","acceptedAnswer":{"@type":"Answer","text":"[1]"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-kansuu/"},{"@type":"ListItem","position":2,"name":"変数の範囲","item":"https://shoujikireview.com/python-kansuu/hani/"},{"@type":"ListItem","position":3,"name":"nonlocalで増やす","item":"https://shoujikireview.com/python-kansuu/nonlocal-counter/"}]}</script>
+</head>
+<body data-base="/python-kansuu/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-kansuu/"><img src="/python-kansuu/_kit/chars/owl.svg" alt="">Python関数と引数の場面帳</a>
+  <nav class="k-nav"><a href="/python-kansuu/modori/">戻り値</a><a href="/python-kansuu/watashi/">引数の渡し方</a><a href="/python-kansuu/kahen/">可変長の引数</a><a href="/python-kansuu/hani/">変数の範囲</a><a href="/python-kansuu/atai/">関数を値として使う</a><a href="/python-kansuu/ichiran/">索引</a><a href="/python-kansuu/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-kansuu/">トップ</a> › <a href="/python-kansuu/hani/">変数の範囲</a> › nonlocalで増やす</div>
+<span class="k-tag">変数の範囲</span>
+<h1>Pythonの内側の関数で外側の関数の変数を増やす (nonlocal)</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-kansuu/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">関数の中に関数を作って数えたら、UnboundLocalError になったの。</div></div><div class="k-say"><div class="k-who"><img src="/python-kansuu/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">外側の関数の変数に代入するには、nonlocal と宣言するのじゃ。global とは行き先が違うぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>内側の関数で<b>外側の関数の変数に代入するには nonlocal</b> を使います。global はモジュール直下の変数が対象です。</div>
+<h2>nonlocalで数える</h2>
+<p class="pl">nonlocalで数える</p><pre class="code">def run():&#10;    count = 0&#10;&#10;    def hit():&#10;        nonlocal count&#10;        count += 1&#10;&#10;    hit()&#10;    hit()&#10;    return count&#10;&#10;print(run())</pre><p class="pl">実行結果</p><pre class="out">2</pre>
+<h2>globalとは別の変数を指す</h2>
+<p class="pl">globalとは別の変数を指す</p><pre class="code">count = 100&#10;&#10;def run():&#10;    count = 0&#10;&#10;    def hit():&#10;        global count&#10;        count += 1&#10;&#10;    hit()&#10;    return count&#10;&#10;print(run())&#10;print(count)</pre><p class="pl">実行結果</p><pre class="out">0&#10;101</pre>
+<h2>宣言と行き先</h2>
+<div class="k-table"><table><tr><th>宣言</th><th>代入先</th></tr><tr><td>なし</td><td>その関数の中の変数</td></tr><tr><td>nonlocal x</td><td>外側の関数の x</td></tr><tr><td>global x</td><td>モジュール直下の x</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-kansuu/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">nonlocal はモジュール直下の変数にも使える？</div></div><div class="k-say"><div class="k-who"><img src="/python-kansuu/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">使えぬ。外側の関数に無い名前だと SyntaxError じゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>スコープや関数の仕組みまで知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%E5%85%A5%E9%96%80%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 中級者向けの本を探す</a></li><li><small>仕事で書き方を何度も引く人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引きレシピ本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-kansuu/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="nonlocal-counter-1"><div class="k-q">問1　次のコードの表示は？
+def a():
+    n = 1
+    def b():
+        nonlocal n
+        n = 2
+    b()
+    return n
+print(a())</div><button type="button">None</button><button type="button" data-ok>2</button><button type="button">1</button><div class="k-exp" hidden>b が a の n を書きかえます。</div></div>
+<div class="k-quiz" data-id="nonlocal-counter-2"><div class="k-q">問2　次のコードの表示は？
+def a():
+    n = 1
+    def b():
+        n = 2
+    b()
+    return n
+print(a())</div><button type="button">None</button><button type="button" data-ok>1</button><button type="button">2</button><div class="k-exp" hidden>宣言が無いので b の中の別の変数です。</div></div>
+<div class="k-quiz" data-id="nonlocal-counter-3"><div class="k-q">問3　次のコードを実行するとどうなる？
+def a():
+    n = 1
+    def b():
+        n += 1
+    b()
+a()</div><button type="button">SyntaxError</button><button type="button" data-ok>UnboundLocalError</button><button type="button">TypeError</button><div class="k-exp" hidden>n が b の変数扱いになり、値がありません。</div></div>
+<div class="k-quiz" data-id="nonlocal-counter-4"><div class="k-q">問4　次のコードを実行するとどうなる？
+n = 0
+def f():
+    nonlocal n
+    n = 1</div><button type="button">UnboundLocalError</button><button type="button">NameError</button><button type="button" data-ok>SyntaxError</button><div class="k-exp" hidden>外側の関数に n がありません。</div></div>
+<div class="k-quiz" data-id="nonlocal-counter-5"><div class="k-q">問5　次のコードの表示は？
+def a():
+    x = []
+    def b():
+        x.append(1)
+    b()
+    return x
+print(a())</div><button type="button">[]</button><button type="button" data-ok>[1]</button><button type="button">None</button><div class="k-exp" hidden>append だけなら nonlocal は不要です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>長時間ノートPCで書く人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E9%AB%98%E3%81%95%E8%AA%BF%E6%95%B4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでノートパソコンスタンドを探す</a></li><li><small>値の受け渡しを紙に書いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-kansuu/closure-factory/"><b>関数を返す関数</b></a><a class="k-card" href="/python-kansuu/global-read/"><b>外の変数を読む</b></a></div>
+<div class="k-pager"><a href="/python-kansuu/global-list/">← 前: 外のリストに追加</a><a href="/python-kansuu/closure-factory/">次: 関数を返す関数 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/reference/executionmodel.html" rel="noopener">Python 公式ドキュメント「Execution model」</a> (2026年12月23日に確認)</li><li>エラー文や表示は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-kansuu/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-kansuu/about/">このサイトについて</a></div></div></footer>
+<script src="/python-kansuu/assets/app.js" defer></script>
+</body>
+</html>

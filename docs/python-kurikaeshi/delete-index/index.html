@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonで位置を使ってループ中に削除するとIndexErrorになる | Pythonのくり返しと条件分岐 場面別帳</title>
+<meta name="description" content="位置で削除するなら 後ろから (range(len(a) - 1, -1, -1)) 回すと、残りの位置がずれません。">
+<link rel="canonical" href="https://shoujikireview.com/python-kurikaeshi/delete-index/">
+<meta property="og:title" content="Pythonで位置を使ってループ中に削除するとIndexErrorになる | Pythonのくり返しと条件分岐 場面別帳"><meta property="og:description" content="位置で削除するなら 後ろから (range(len(a) - 1, -1, -1)) 回すと、残りの位置がずれません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-kurikaeshi/delete-index/">
+<link rel="icon" href="/python-kurikaeshi/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-kurikaeshi/_kit/kit.css">
+<link rel="stylesheet" href="/python-kurikaeshi/assets/site.css">
+<link rel="stylesheet" href="/python-kurikaeshi/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonで位置を使ってループ中に削除するとIndexErrorになる","description":"位置で削除するなら 後ろから (range(len(a) - 1, -1, -1)) 回すと、残りの位置がずれません。","url":"https://shoujikireview.com/python-kurikaeshi/delete-index/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Pythonのくり返しと条件分岐 場面別帳","url":"https://shoujikireview.com/python-kurikaeshi/","description":"Python の for・while・if でつまずく場面を、「何回まわるか分からない」「リストが書き換わらない」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"位置で削除する 確認クイズ","url":"https://shoujikireview.com/python-kurikaeshi/delete-index/#drill","hasPart":[{"@type":"Question","name":"次のコードを実行するとどうなる？\na = [7, 7]\nfor i in range(len(a)):\n    if a[i] == 7:\n        del a[i]\nprint(a)","acceptedAnswer":{"@type":"Answer","text":"IndexError になる"}},{"@type":"Question","name":"次のコードの表示は？\na = [7, 7, 7]\nfor i in range(len(a) - 1, -1, -1):\n    if a[i] == 7:\n        del a[i]\nprint(a)","acceptedAnswer":{"@type":"Answer","text":"[]"}},{"@type":"Question","name":"次のコードの表示は？\na = [1, 2, 4]\ndel a[0]\nprint(a)","acceptedAnswer":{"@type":"Answer","text":"[2, 4]"}},{"@type":"Question","name":"次のコードの表示は？\na = [\"x\", \"y\", \"z\"]\ndel a[1]\nprint(len(a))","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"次のコードの表示は？\na = [1, 2, 3, 4]\na = [x for x in a if x % 2 == 0]\nprint(a)","acceptedAnswer":{"@type":"Answer","text":"[2, 4]"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-kurikaeshi/"},{"@type":"ListItem","position":2,"name":"リストを回す","item":"https://shoujikireview.com/python-kurikaeshi/retsu/"},{"@type":"ListItem","position":3,"name":"位置で削除する","item":"https://shoujikireview.com/python-kurikaeshi/delete-index/"}]}</script>
+</head>
+<body data-base="/python-kurikaeshi/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-kurikaeshi/"><img src="/python-kurikaeshi/_kit/chars/owl.svg" alt="">Pythonのくり返しと条件分岐 場面別帳</a>
+  <nav class="k-nav"><a href="/python-kurikaeshi/kaisuu/">回数と位置</a><a href="/python-kurikaeshi/retsu/">リストを回す</a><a href="/python-kurikaeshi/nukeru/">途中で抜ける・while</a><a href="/python-kurikaeshi/jouken/">条件分岐</a><a href="/python-kurikaeshi/ichiran/">索引</a><a href="/python-kurikaeshi/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-kurikaeshi/">トップ</a> › <a href="/python-kurikaeshi/retsu/">リストを回す</a> › 位置で削除する</div>
+<span class="k-tag">リストを回す</span>
+<h1>Pythonで位置を使ってループ中に削除するとIndexErrorになる</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-kurikaeshi/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">range(len(a)) で回しながら del したら IndexError が出たの。</div></div><div class="k-say"><div class="k-who"><img src="/python-kurikaeshi/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">削除すると長さが縮むのに、回数は縮まん。後ろの位置から消すのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>位置で削除するなら <b>後ろから</b> (range(len(a) - 1, -1, -1)) 回すと、残りの位置がずれません。</div>
+<h2>前から消すと範囲の外になる</h2>
+<p class="pl">前から消すと範囲の外になる</p><pre class="code">a = [1, 0, 2&#93;&#10;try:&#10;    for i in range(len(a)):&#10;        if a[i&#93; == 0:&#10;            del a[i&#93;&#10;except IndexError:&#10;    print("IndexError")&#10;print(a)</pre><p class="pl">実行結果</p><pre class="out">IndexError&#10;[1, 2&#93;</pre>
+<h2>後ろから消す</h2>
+<p class="pl">後ろから消す</p><pre class="code">a = [1, 0, 0, 2&#93;&#10;for i in range(len(a) - 1, -1, -1):&#10;    if a[i&#93; == 0:&#10;        del a[i&#93;&#10;print(a)</pre><p class="pl">実行結果</p><pre class="out">[1, 2&#93;</pre>
+<h2>回す向きと結果</h2>
+<div class="k-table"><table><tr><th>向き</th><th>削除の影響</th></tr><tr><td>前から</td><td>後ろの要素が前に詰まり、飛ばしや IndexError が起きる</td></tr><tr><td>後ろから</td><td>まだ見ていない前の位置は変わらない</td></tr><tr><td>内包表記</td><td>元を消さず、残す要素で作る</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-kurikaeshi/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">エラーが出なければ前から消してもいい？</div></div><div class="k-say"><div class="k-who"><img src="/python-kurikaeshi/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">エラーが出なくても、詰まった要素を見落とすことがある。後ろから消すのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>名簿や表の処理を自動化したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 業務自動化の本を探す</a></li><li><small>仕事で書き方を何度も引く人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引きレシピ本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-kurikaeshi/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="delete-index-1"><div class="k-q">問1　次のコードを実行するとどうなる？
+a = [7, 7]
+for i in range(len(a)):
+    if a[i] == 7:
+        del a[i]
+print(a)</div><button type="button">[] が表示される</button><button type="button">[7] が表示される</button><button type="button" data-ok>IndexError になる</button><div class="k-exp" hidden>長さが1に縮んだ後で a[1] を読みます。</div></div>
+<div class="k-quiz" data-id="delete-index-2"><div class="k-q">問2　次のコードの表示は？
+a = [7, 7, 7]
+for i in range(len(a) - 1, -1, -1):
+    if a[i] == 7:
+        del a[i]
+print(a)</div><button type="button" data-ok>[]</button><button type="button">[7]</button><button type="button">[7, 7]</button><div class="k-exp" hidden>後ろから消すので全部消えます。</div></div>
+<div class="k-quiz" data-id="delete-index-3"><div class="k-q">問3　次のコードの表示は？
+a = [1, 2, 4]
+del a[0]
+print(a)</div><button type="button">[1, 2, 4]</button><button type="button">[4]</button><button type="button" data-ok>[2, 4]</button><div class="k-exp" hidden>0番を消すと 2 と 4 が前に詰まります。</div></div>
+<div class="k-quiz" data-id="delete-index-4"><div class="k-q">問4　次のコードの表示は？
+a = [&quot;x&quot;, &quot;y&quot;, &quot;z&quot;]
+del a[1]
+print(len(a))</div><button type="button" data-ok>2</button><button type="button">1</button><button type="button">3</button><div class="k-exp" hidden>削除すると長さが1つ減ります。</div></div>
+<div class="k-quiz" data-id="delete-index-5"><div class="k-q">問5　次のコードの表示は？
+a = [1, 2, 3, 4]
+a = [x for x in a if x % 2 == 0]
+print(a)</div><button type="button" data-ok>[2, 4]</button><button type="button">[1, 2, 3, 4]</button><button type="button">[2]</button><div class="k-exp" hidden>残す条件を書く方法は元の位置に影響されません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>Python の資格試験を受ける予定の人に</small><a href="https://www.amazon.co.jp/s?k=Python3%E3%82%A8%E3%83%B3%E3%82%B8%E3%83%8B%E3%82%A2%E8%AA%8D%E5%AE%9A%E5%9F%BA%E7%A4%8E%E8%A9%A6%E9%A8%93%20%E5%8F%82%E8%80%83%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 認定試験の参考書を探す</a></li><li><small>長時間ノートPCで書く人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E9%AB%98%E3%81%95%E8%AA%BF%E6%95%B4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでノートパソコンスタンドを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-kurikaeshi/reverse-index/"><b>後ろから回す</b></a><a class="k-card" href="/python-kurikaeshi/append-during/"><b>回しながら追加</b></a><a class="k-card" href="/python-kurikaeshi/enumerate-update/"><b>中身を書き換える</b></a><a class="k-card" href="/python-basic/lessons/list/"><b>Python のリストの基本ドリル</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-kurikaeshi/append-during/">← 前: 回しながら追加</a><a href="/python-kurikaeshi/iterator-once/">次: 2回目が空になる →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題は Python 3.12.10 で実行して確かめました。</li><li>動作は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-kurikaeshi/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-kurikaeshi/about/">このサイトについて</a></div></div></footer>
+<script src="/python-kurikaeshi/assets/app.js" defer></script>
+</body>
+</html>

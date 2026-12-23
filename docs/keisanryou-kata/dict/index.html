@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>辞書のキー検索はなぜO(1)？｜リストの検索との違い | 計算量の数え方 1型1ページ</title>
+<meta name="description" content="辞書 (dict) は、キーのハッシュ値がどれも異なるという前提なら、取り出しが O(1) です。リストを順に探す O(n) より速くなります。">
+<link rel="canonical" href="https://shoujikireview.com/keisanryou-kata/dict/">
+<meta property="og:title" content="辞書のキー検索はなぜO(1)？｜リストの検索との違い | 計算量の数え方 1型1ページ"><meta property="og:description" content="辞書 (dict) は、キーのハッシュ値がどれも異なるという前提なら、取り出しが O(1) です。リストを順に探す O(n) より速くなります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/keisanryou-kata/dict/">
+<link rel="icon" href="/keisanryou-kata/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/keisanryou-kata/_kit/kit.css">
+<link rel="stylesheet" href="/keisanryou-kata/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"辞書のキー検索はなぜO(1)？｜リストの検索との違い","description":"辞書 (dict) は、キーのハッシュ値がどれも異なるという前提なら、取り出しが O(1) です。リストを順に探す O(n) より速くなります。","url":"https://shoujikireview.com/keisanryou-kata/dict/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"計算量の数え方 1型1ページ","url":"https://shoujikireview.com/keisanryou-kata/","description":"二重ループ、半分ずつ、再帰、リストと辞書などの形ごとに、Python のプログラムを実際に動かして回数を数え、O 記法を確かめる練習サイトです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"辞書のキー検索はなぜO(1)？ 確認クイズ","url":"https://shoujikireview.com/keisanryou-kata/dict/#drill","hasPart":[{"@type":"Question","name":"CPython の辞書で、ハッシュ値が異なるキーを取り出す手間は、要素数 n に対して？","acceptedAnswer":{"@type":"Answer","text":"O(1)"}},{"@type":"Question","name":"長さ n のリストを順に探すのと、辞書のキー検索 (ハッシュ値が重ならない) の計算量の組は？","acceptedAnswer":{"@type":"Answer","text":"O(n) と O(1)"}},{"@type":"Question","name":"n 回のループで毎回、辞書からキーを1つ引く (ハッシュ値が重ならない) と全体は？","acceptedAnswer":{"@type":"Answer","text":"O(n)"}},{"@type":"Question","name":"Python の辞書の内部構造は、公式 FAQ の説明ではどれ？","acceptedAnswer":{"@type":"Answer","text":"ハッシュ表"}},{"@type":"Question","name":"同じ n 回の検索を、リストと辞書で書き分けた。データが大きいとき回数が少なくて済むのは？","acceptedAnswer":{"@type":"Answer","text":"辞書のキー検索"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/keisanryou-kata/"},{"@type":"ListItem","position":2,"name":"リストと辞書の操作","item":"https://shoujikireview.com/keisanryou-kata/data/"},{"@type":"ListItem","position":3,"name":"辞書のキー検索はなぜO(1)？","item":"https://shoujikireview.com/keisanryou-kata/dict/"}]}</script>
+</head>
+<body data-base="/keisanryou-kata/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/keisanryou-kata/"><img src="/keisanryou-kata/_kit/chars/owl.svg" alt="">計算量の数え方 1型1ページ</a>
+  <nav class="k-nav"><a href="/keisanryou-kata/kihon/">数え方の基本</a><a href="/keisanryou-kata/loop/">ループの形</a><a href="/keisanryou-kata/saiki/">再帰</a><a href="/keisanryou-kata/data/">リストと辞書の操作</a><a href="/keisanryou-kata/ichiran/">索引</a><a href="/keisanryou-kata/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/keisanryou-kata/">トップ</a> › <a href="/keisanryou-kata/data/">リストと辞書の操作</a> › 辞書のキー検索はなぜO(1)？</div>
+<span class="k-tag">リストと辞書の操作</span>
+<h1>辞書のキー検索はなぜO(1)？｜リストの検索との違い</h1>
+<div class="k-meta"><span>問題は自作</span><span>出典つき</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/keisanryou-kata/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">辞書は中身が1万個でも、すぐ見つかるの？</div></div><div class="k-say"><div class="k-who"><img src="/keisanryou-kata/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">キーから置き場所を計算して見に行く仕組みなのじゃ。順に見て回らなくてよい。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>辞書 (dict) は、キーのハッシュ値がどれも異なるという前提なら、取り出しが <b>O(1)</b> です。リストを順に探す O(n) より速くなります。</div>
+<h2>公式 FAQ の説明</h2>
+<p>CPython の辞書は、大きさを変えられるハッシュ表として作られています。</p>
+<blockquote class="src-q"><p>dictionaries take constant time – O(1), in Big-O notation – to retrieve a key.</p><cite>出典: <a href="https://docs.python.org/3/faq/design.html" rel="noopener">Python 公式ドキュメント「Design and History FAQ」</a></cite></blockquote>
+<p>この説明には「保存するキーのハッシュ値がすべて違うとすれば」という前提が付いています。</p>
+<h2>わざと全部違うハッシュ値にして比較回数を数える</h2>
+<pre style="overflow-x:auto;background:#f4f6f8;color:#222;border-radius:8px;padding:12px;font-size:14px;line-height:1.6"><code>class Key:
+    def __init__(self, v):
+        self.v = v
+    def __hash__(self):
+        return self.v
+    def __eq__(self, other):
+        global c
+        c += 1      # 鍵を比べた回数
+        return self.v == other.v
+c = 0
+d = {Key(i): i for i in range(n)}
+c = 0
+for i in range(n):
+    d[Key(i)]       # n回取り出す</code></pre>
+<div class="k-table"><table><tr><th>n</th><th>数えた回数</th><th>n (1回の取り出しで1回)</th><th>増え方</th></tr><tr><td>10</td><td>10</td><td>10</td><td><span style="display:inline-block;height:10px;width:2px;background:var(--main,#2f7d6d)"></span></td></tr><tr><td>100</td><td>100</td><td>100</td><td><span style="display:inline-block;height:10px;width:6px;background:var(--main,#2f7d6d)"></span></td></tr><tr><td>1000</td><td>1,000</td><td>1,000</td><td><span style="display:inline-block;height:10px;width:60px;background:var(--main,#2f7d6d)"></span></td></tr></table></div>
+<p>この実験では n 個のキーのハッシュ値を全部違う値にして、同じ値の別のキーで n 回取り出し、== の呼び出しを数えます。要素が10倍でも1回の取り出しあたりの比較は1回のままです。数えるのはキーの比較だけで、辞書の内部の探り方全体ではありません。</p>
+<div class="k-table"><table><tr><th>調べ方</th><th>n=1000 で最悪の手間</th></tr><tr><td>リストを順に探す</td><td>1000回の比較</td></tr><tr><td>辞書でキーを引く</td><td>要素数によらずほぼ一定</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/keisanryou-kata/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">じゃあ何でも辞書にすれば得？</div></div><div class="k-say"><div class="k-who"><img src="/keisanryou-kata/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">辞書は記録場所を多めに使う。順番に並べて範囲を取りたい用途にも向かんのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ハッシュ表の図を描いて理解する人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>番号の箱を並べて試す人に</small><a href="https://www.amazon.co.jp/s?k=%E5%B0%8F%E7%89%A9%E3%82%B1%E3%83%BC%E3%82%B9%20%E4%BB%95%E5%88%87%E3%82%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで仕切りつきの小物ケースを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/keisanryou-kata/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="dict-1"><div class="k-q">問1　CPython の辞書で、ハッシュ値が異なるキーを取り出す手間は、要素数 n に対して？</div><button type="button" data-ok>O(1)</button><button type="button">O(log n)</button><button type="button">O(n)</button><div class="k-exp" hidden>公式 FAQ は定数時間と説明しています。</div></div>
+<div class="k-quiz" data-id="dict-2"><div class="k-q">問2　長さ n のリストを順に探すのと、辞書のキー検索 (ハッシュ値が重ならない) の計算量の組は？</div><button type="button">O(n) と O(n)</button><button type="button">O(1) と O(n)</button><button type="button" data-ok>O(n) と O(1)</button><div class="k-exp" hidden>リストは順に比べ、辞書は場所を計算します。</div></div>
+<div class="k-quiz" data-id="dict-3"><div class="k-q">問3　n 回のループで毎回、辞書からキーを1つ引く (ハッシュ値が重ならない) と全体は？</div><button type="button">O(1)</button><button type="button" data-ok>O(n)</button><button type="button">O(n²)</button><div class="k-exp" hidden>1回が O(1) で n 回です。</div></div>
+<div class="k-quiz" data-id="dict-4"><div class="k-q">問4　Python の辞書の内部構造は、公式 FAQ の説明ではどれ？</div><button type="button" data-ok>ハッシュ表</button><button type="button">B木</button><button type="button">連結リスト</button><div class="k-exp" hidden>resizable hash tables と書かれています。</div></div>
+<div class="k-quiz" data-id="dict-5"><div class="k-q">問5　同じ n 回の検索を、リストと辞書で書き分けた。データが大きいとき回数が少なくて済むのは？</div><button type="button" data-ok>辞書のキー検索</button><button type="button">リストの in</button><button type="button">どちらも同じ</button><div class="k-exp" hidden>O(n) 回と O(n²) 回の差が出ます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>辞書の書き方を確かめる人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li><li><small>ハッシュ法を学ぶ人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%A2%E3%83%AB%E3%82%B4%E3%83%AA%E3%82%BA%E3%83%A0%20%E3%83%8F%E3%83%83%E3%82%B7%E3%83%A5%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでアルゴリズムの入門書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/keisanryou-kata/list-in/"><b>リストの in はO(n)</b></a><a class="k-card" href="/keisanryou-kata/memo/"><b>メモ化すると計算量はどう変わる？</b></a></div>
+<div class="k-pager"><a href="/keisanryou-kata/list-in/">← 前: リストの in はO(n)</a><a href="/keisanryou-kata/pop0/">次: list.pop(0)はなぜ遅い？ →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3/faq/design.html" rel="noopener">Python 公式ドキュメント「Design and History FAQ」</a> (2026年12月23日に確認)</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/keisanryou-kata/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/keisanryou-kata/about/">このサイトについて</a></div></div></footer>
+<script src="/keisanryou-kata/assets/app.js" defer></script>
+</body>
+</html>

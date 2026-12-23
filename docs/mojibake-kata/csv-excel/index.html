@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CSV を Excel で開くと文字化けする｜BOM 付き UTF-8 と取り込みの指定 | 文字化けの型と直し方 1型1ページ</title>
+<meta name="description" content="Excel で CSV が化けるときは、取り込みで文字コードに UTF-8 を指定するか、UTF-8 の BOM 付きで保存し直します。画面の操作名は版で違います。">
+<link rel="canonical" href="https://shoujikireview.com/mojibake-kata/csv-excel/">
+<meta property="og:title" content="CSV を Excel で開くと文字化けする｜BOM 付き UTF-8 と取り込みの指定 | 文字化けの型と直し方 1型1ページ"><meta property="og:description" content="Excel で CSV が化けるときは、取り込みで文字コードに UTF-8 を指定するか、UTF-8 の BOM 付きで保存し直します。画面の操作名は版で違います。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/mojibake-kata/csv-excel/">
+<link rel="icon" href="/mojibake-kata/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/mojibake-kata/_kit/kit.css">
+<link rel="stylesheet" href="/mojibake-kata/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"CSV を Excel で開くと文字化けする｜BOM 付き UTF-8 と取り込みの指定","description":"Excel で CSV が化けるときは、取り込みで文字コードに UTF-8 を指定するか、UTF-8 の BOM 付きで保存し直します。画面の操作名は版で違います。","url":"https://shoujikireview.com/mojibake-kata/csv-excel/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"文字化けの型と直し方 1型1ページ","url":"https://shoujikireview.com/mojibake-kata/","description":"画面に出た化け方の見た目から、何が起きたのか、元に戻せるのか、どう直すのかを1型1ページで調べられます。実例はすべて Python で作って確かめました。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"CSV を Excel で開くと化ける 確認クイズ","url":"https://shoujikireview.com/mojibake-kata/csv-excel/#drill","hasPart":[{"@type":"Question","name":"UTF-8 の BOM を付けて CSV を書く Python の encoding は？","acceptedAnswer":{"@type":"Answer","text":"utf-8-sig"}},{"@type":"Question","name":"BOM 付きの UTF-8 の先頭3バイトは？","acceptedAnswer":{"@type":"Answer","text":"EF BB BF"}},{"@type":"Question","name":"CP932 で CSV を保存したとき失われるものは？","acceptedAnswer":{"@type":"Answer","text":"絵文字"}},{"@type":"Question","name":"化けて表示されたまま上書き保存すると？","acceptedAnswer":{"@type":"Answer","text":"化けた内容が固定されることがある"}},{"@type":"Question","name":"先頭の0が消えるのは？","acceptedAnswer":{"@type":"Answer","text":"数値として取り込まれたため"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/mojibake-kata/"},{"@type":"ListItem","position":2,"name":"場面ごと","item":"https://shoujikireview.com/mojibake-kata/bamen/"},{"@type":"ListItem","position":3,"name":"CSV を Excel で開くと化ける","item":"https://shoujikireview.com/mojibake-kata/csv-excel/"}]}</script>
+</head>
+<body data-base="/mojibake-kata/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/mojibake-kata/"><img src="/mojibake-kata/_kit/chars/owl.svg" alt="">文字化けの型と直し方 1型1ページ</a>
+  <nav class="k-nav"><a href="/mojibake-kata/kata/">見た目で調べる</a><a href="/mojibake-kata/kigou/">記号の並び</a><a href="/mojibake-kata/moji/">特定の文字だけ</a><a href="/mojibake-kata/bamen/">場面ごと</a><a href="/mojibake-kata/ichiran/">索引</a><a href="/mojibake-kata/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/mojibake-kata/">トップ</a> › <a href="/mojibake-kata/bamen/">場面ごと</a> › CSV を Excel で開くと化ける</div>
+<span class="k-tag">場面ごと</span>
+<h1>CSV を Excel で開くと文字化けする｜BOM 付き UTF-8 と取り込みの指定</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/mojibake-kata/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">UTF-8 の CSV をダブルクリックで開いたら、日本語が崩れたの。</div></div><div class="k-say"><div class="k-who"><img src="/mojibake-kata/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">開く側が別の文字コードと思い込んだのじゃろう。取り込み画面で UTF-8 を選ぶか、BOM を付けて保存するのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>Excel で CSV が化けるときは、取り込みで文字コードに UTF-8 を指定する</b>か、UTF-8 の BOM 付きで保存し直します。画面の操作名は版で違います。</div>
+<div class="k-table"><table><tr><th>方法</th><th>向いている場面</th></tr><tr><td>取り込み機能で UTF-8 を指定</td><td>受け取ったファイルをそのまま開きたい</td></tr><tr><td>BOM 付き UTF-8 で保存</td><td>渡す相手にダブルクリックで開いてもらいたい</td></tr><tr><td>CP932 で保存</td><td>相手が CP932 を前提にしている</td></tr></table></div>
+<h2>Python で書き出すとき</h2>
+<p>encoding=&quot;utf-8-sig&quot; にすると BOM が付きます。</p>
+<div class="ex"><div class="ex-h"><b>1. BOM 付きの CSV を書く</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">import csv
+f = open(&quot;out.csv&quot;, &quot;w&quot;, encoding=&quot;utf-8-sig&quot;, newline=&quot;&quot;)
+csv.writer(f).writerow([&quot;品名&quot;, &quot;数&quot;])
+f.close()
+print(open(&quot;out.csv&quot;, &quot;rb&quot;).read()[:3].hex(&quot; &quot;))</div><p class="ex-note">出力: ef bb bf</p></div>
+<div class="ex"><div class="ex-h"><b>2. BOM なしを CP932 で読むとこう見える</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">print(&quot;品名&quot;.encode(&quot;utf-8&quot;).decode(&quot;cp932&quot;, errors=&quot;replace&quot;))</div><p class="ex-note">出力: 蜩∝錐</p></div>
+<aside class="k-shop"><p class="k-shop-h">文字コードを調べながら使う本と道具<span class="k-pr-s">PR</span></p><ul><li><small>CSV を表計算ソフトで扱う人に</small><a href="https://www.amazon.co.jp/s?k=Excel%20CSV%20%E3%83%87%E3%83%BC%E3%82%BF%E6%95%B4%E7%90%86%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでExcel データ整理の本を探す</a></li><li><small>直す前に元のファイルの控えを取りたい人に</small><a href="https://www.amazon.co.jp/s?k=USB%E3%83%A1%E3%83%A2%E3%83%AA%2064GB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで控え用のUSBメモリを探す</a></li></ul></aside>
+<h2>開く前の確認</h2>
+<ul><li>開いたあと上書き保存すると、化けた内容で固定されることがある</li><li>CP932 で保存すると、😀 などの表にない字は失われる</li><li>数字の先頭の0が落ちるのは文字化けではなく、数値として取り込まれたため</li></ul>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/mojibake-kata/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">拡張子を .xlsx に変えれば直る？</div></div><div class="k-say"><div class="k-who"><img src="/mojibake-kata/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">中身は CSV のままじゃ。拡張子では直らん。</div></div></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/mojibake-kata/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="csv-excel-1"><div class="k-q">問1　UTF-8 の BOM を付けて CSV を書く Python の encoding は？</div><button type="button">cp932</button><button type="button">utf-8</button><button type="button" data-ok>utf-8-sig</button><div class="k-exp" hidden>utf-8-sig は先頭に BOM を付けます。</div></div>
+<div class="k-quiz" data-id="csv-excel-2"><div class="k-q">問2　BOM 付きの UTF-8 の先頭3バイトは？</div><button type="button" data-ok>EF BB BF</button><button type="button">FF FE FD</button><button type="button">83 5C 00</button><div class="k-exp" hidden>U+FEFF の UTF-8 表現です。</div></div>
+<div class="k-quiz" data-id="csv-excel-3"><div class="k-q">問3　CP932 で CSV を保存したとき失われるものは？</div><button type="button">英数字</button><button type="button" data-ok>絵文字</button><button type="button">ひらがな</button><div class="k-exp" hidden>CP932 の表にない字は書けません。</div></div>
+<div class="k-quiz" data-id="csv-excel-4"><div class="k-q">問4　化けて表示されたまま上書き保存すると？</div><button type="button">必ず UTF-8 になる</button><button type="button">自動で元に戻る</button><button type="button" data-ok>化けた内容が固定されることがある</button><div class="k-exp" hidden>保存は表示の文字を書き出します。</div></div>
+<div class="k-quiz" data-id="csv-excel-5"><div class="k-q">問5　先頭の0が消えるのは？</div><button type="button">フォントがないため</button><button type="button">BOM がないため</button><button type="button" data-ok>数値として取り込まれたため</button><div class="k-exp" hidden>文字コードとは別の問題です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">文字コードを調べながら使う本と道具<span class="k-pr-s">PR</span></p><ul><li><small>Python で変換や修復を自分で書きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li><li><small>文字コードの仕組みを基礎から知りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%87%E5%AD%97%E3%82%B3%E3%83%BC%E3%83%89%20%E8%A7%A3%E8%AA%AC%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで文字コードの本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/mojibake-kata/bom/"><b>ï»¿ が見える (BOM)</b></a><a class="k-card" href="/mojibake-kata/fukugen/"><b>復元できるかの判定</b></a><a class="k-card" href="/mojibake-kata/editor/"><b>エディタの保存と開き直し</b></a></div>
+<div class="k-pager"><a href="/mojibake-kata/nfd/">← 前: 濁点が分かれる (NFD)</a><a href="/mojibake-kata/zip/">次: ZIP のファイル名 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://encoding.spec.whatwg.org/" rel="noopener">WHATWG Encoding Standard</a> (2026年12月23日に確認)</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/mojibake-kata/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/mojibake-kata/about/">このサイトについて</a></div></div></footer>
+<script src="/mojibake-kata/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2つの変数の値を入れかえる｜一時的な変数 tmp が必要な理由 | 擬似コードの追いかけ方 1型1ページ</title>
+<meta name="description" content="入れかえはtmp ← a、a ← b、b ← tmpの3行です。先に a の値を退避しておくのがポイントです。">
+<link rel="canonical" href="https://shoujikireview.com/trace-drill/irekae/">
+<meta property="og:title" content="2つの変数の値を入れかえる｜一時的な変数 tmp が必要な理由 | 擬似コードの追いかけ方 1型1ページ"><meta property="og:description" content="入れかえはtmp ← a、a ← b、b ← tmpの3行です。先に a の値を退避しておくのがポイントです。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/trace-drill/irekae/">
+<link rel="icon" href="/trace-drill/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/trace-drill/_kit/kit.css">
+<link rel="stylesheet" href="/trace-drill/assets/site.css">
+<link rel="stylesheet" href="/trace-drill/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"2つの変数の値を入れかえる｜一時的な変数 tmp が必要な理由","description":"入れかえはtmp ← a、a ← b、b ← tmpの3行です。先に a の値を退避しておくのがポイントです。","url":"https://shoujikireview.com/trace-drill/irekae/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"擬似コードの追いかけ方 1型1ページ","url":"https://shoujikireview.com/trace-drill/","description":"基本情報技術者試験の範囲で出てくる考え方を、1ページに1つずつ、自作の擬似コードと追跡表 (トレース表) で追いかける練習サイトです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"2つの変数の値を入れかえる 確認クイズ","url":"https://shoujikireview.com/trace-drill/irekae/#drill","hasPart":[{"@type":"Question","name":"a ← 3、b ← 9 のあと a ← b、b ← a を実行すると (a, b) はどうなる？","acceptedAnswer":{"@type":"Answer","text":"9 と 9"}},{"@type":"Question","name":"a ← 4、b ← 6、t ← b、b ← a、a ← t を実行した後の a は？","acceptedAnswer":{"@type":"Answer","text":"6"}},{"@type":"Question","name":"x ← 1、y ← 2、z ← 3 のあと t ← x、x ← y、y ← z、z ← t を実行した後の z は？","acceptedAnswer":{"@type":"Answer","text":"1"}},{"@type":"Question","name":"a ← 5、b ← 8 のあと a ← a + b、b ← a - b、a ← a - b を実行した後の a は？","acceptedAnswer":{"@type":"Answer","text":"8"}},{"@type":"Question","name":"c ← [7, 2] のあと tmp ← c[1]、c[1] ← c[2]、c[2] ← tmp を実行した後の c は？","acceptedAnswer":{"@type":"Answer","text":"[2, 7]"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/trace-drill/"},{"@type":"ListItem","position":2,"name":"追跡の基本","item":"https://shoujikireview.com/trace-drill/kihon/"},{"@type":"ListItem","position":3,"name":"2つの変数の値を入れかえる","item":"https://shoujikireview.com/trace-drill/irekae/"}]}</script>
+</head>
+<body data-base="/trace-drill/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/trace-drill/"><img src="/trace-drill/_kit/chars/owl.svg" alt="">擬似コードの追いかけ方 1型1ページ</a>
+  <nav class="k-nav"><a href="/trace-drill/kihon/">追跡の基本</a><a href="/trace-drill/hairetsu/">配列と文字列</a><a href="/trace-drill/seiretsu/">探索と整列</a><a href="/trace-drill/kouzou/">データ構造と再帰</a><a href="/trace-drill/tokikata/">解き方の型</a><a href="/trace-drill/ichiran/">索引</a><a href="/trace-drill/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/trace-drill/">トップ</a> › <a href="/trace-drill/kihon/">追跡の基本</a> › 2つの変数の値を入れかえる</div>
+<span class="k-tag">追跡の基本</span>
+<h1>2つの変数の値を入れかえる｜一時的な変数 tmp が必要な理由</h1>
+<div class="k-meta"><span>問題は自作</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/trace-drill/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">a ← b と書いてから b ← a と書けば、入れかわらないの？</div></div><div class="k-say"><div class="k-who"><img src="/trace-drill/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">1行目で a の元の値が消えるので、2行目は同じ値を戻すだけになるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>入れかえは<b>tmp ← a、a ← b、b ← tmp</b>の3行です。先に a の値を退避しておくのがポイントです。</div>
+<h2>退避してから書きかえる</h2>
+<pre class="pc"><code><span class="ln"> 1</span> a ← 7
+<span class="ln"> 2</span> b ← 2
+<span class="ln"> 3</span> tmp ← a
+<span class="ln"> 4</span> a ← b
+<span class="ln"> 5</span> b ← tmp
+<span class="ln"> 6</span> 表示する(a, b)</code></pre>
+<div class="k-table trace"><table><tr><th>順</th><th>行</th><th>a</th><th>b</th><th>tmp</th></tr><tr><td>1</td><td>1行目</td><td>7</td><td>-</td><td>-</td></tr><tr><td>2</td><td>2行目</td><td>7</td><td>2</td><td>-</td></tr><tr><td>3</td><td>3行目</td><td>7</td><td>2</td><td>7</td></tr><tr><td>4</td><td>4行目</td><td>2</td><td>2</td><td>7</td></tr><tr><td>5</td><td>5行目</td><td>2</td><td>7</td><td>7</td></tr></table></div>
+<p class="pc-out">このプログラムの表示: <b>2 7</b></p>
+<p>3行目で a の値を tmp に控え、4行目で a を上書きし、5行目で控えた値を b に入れます。</p>
+<h2>避けたい言い方と直した例</h2><div class="k-table ng"><table><tr><th>避けたい</th><th>直した例</th><th>理由</th></tr><tr><td>a ← b と b ← a の2行</td><td>tmp ← a、a ← b、b ← tmp の3行</td><td>2行だけだと a の元の値がなくなり、両方とも b の値になります。</td></tr></table></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>紙の上で値を動かして確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E3%81%9B%E3%82%93%20%E6%AD%A3%E6%96%B9%E5%BD%A2%20%E5%B0%8F%E3%81%95%E3%82%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで付せんを探す</a></li><li><small>入れかえが出る整列まで学ぶ人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%A2%E3%83%AB%E3%82%B4%E3%83%AA%E3%82%BA%E3%83%A0%E5%9B%B3%E9%91%91%20%E3%82%BD%E3%83%BC%E3%83%88&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでアルゴリズムの図鑑を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/trace-drill/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="irekae-1"><div class="k-q">問1　a ← 3、b ← 9 のあと a ← b、b ← a を実行すると (a, b) はどうなる？</div><button type="button">3 と 9</button><button type="button">9 と 3</button><button type="button" data-ok>9 と 9</button><div class="k-exp" hidden>1行目で a が 9 になり、2行目は 9 を b に入れるので、両方 9 です。</div></div>
+<div class="k-quiz" data-id="irekae-2"><div class="k-q">問2　a ← 4、b ← 6、t ← b、b ← a、a ← t を実行した後の a は？</div><button type="button">4</button><button type="button">10</button><button type="button" data-ok>6</button><div class="k-exp" hidden>t に b の 6 を控えてから、最後に a へ戻しています。</div></div>
+<div class="k-quiz" data-id="irekae-3"><div class="k-q">問3　x ← 1、y ← 2、z ← 3 のあと t ← x、x ← y、y ← z、z ← t を実行した後の z は？</div><button type="button">3</button><button type="button" data-ok>1</button><button type="button">2</button><div class="k-exp" hidden>3つの値が順に回ります。z には控えておいた x の 1 が入ります。</div></div>
+<div class="k-quiz" data-id="irekae-4"><div class="k-q">問4　a ← 5、b ← 8 のあと a ← a + b、b ← a - b、a ← a - b を実行した後の a は？</div><button type="button">13</button><button type="button">5</button><button type="button" data-ok>8</button><div class="k-exp" hidden>a は 13、b は 13-8 = 5、a は 13-5 = 8 となり、足し算と引き算でも入れかわります。</div></div>
+<div class="k-quiz" data-id="irekae-5"><div class="k-q">問5　c ← [7, 2] のあと tmp ← c[1]、c[1] ← c[2]、c[2] ← tmp を実行した後の c は？</div><button type="button" data-ok>[2, 7]</button><button type="button">[7, 2]</button><button type="button">[2, 2]</button><div class="k-exp" hidden>配列の中身の入れかえも、tmp を使う同じ3行です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>3行の型を覚えたい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%8D%98%E8%AA%9E%E3%82%AB%E3%83%BC%E3%83%89%20%E3%83%AA%E3%83%B3%E3%82%B0%20%E5%A4%A7%E3%81%8D%E3%82%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで暗記カードを探す</a></li><li><small>書いて消して試したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20A4%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでホワイトボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/trace-drill/ireko-if/"><b>if の入れ子の追い方</b></a><a class="k-card" href="/trace-drill/while-kaisuu/"><b>while は何回まわる？</b></a><a class="k-card" href="/trace-drill/for-owari/"><b>for の終わりの値に注意</b></a></div>
+<div class="k-pager"><a href="/trace-drill/dainyu/">← 前: 代入が続くと値はどうなる？</a><a href="/trace-drill/ireko-if/">次: if の入れ子の追い方 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題は当サイトで作ったものです。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/trace-drill/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/trace-drill/about/">このサイトについて</a></div></div></footer>
+<script src="/trace-drill/assets/app.js" defer></script>
+</body>
+</html>

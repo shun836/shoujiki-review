@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonで文字列が正しい日付かどうか確かめる (ValueError) | Pythonの日付と時刻の操作 逆引き</title>
+<meta name="description" content="try で strptime し、except ValueError で False を返します。書式の違いと、存在しない日付の両方を見つけられます。">
+<link rel="canonical" href="https://shoujikireview.com/python-hizuke/parse-check/">
+<meta property="og:title" content="Pythonで文字列が正しい日付かどうか確かめる (ValueError) | Pythonの日付と時刻の操作 逆引き"><meta property="og:description" content="try で strptime し、except ValueError で False を返します。書式の違いと、存在しない日付の両方を見つけられます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-hizuke/parse-check/">
+<link rel="icon" href="/python-hizuke/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-hizuke/_kit/kit.css">
+<link rel="stylesheet" href="/python-hizuke/assets/site.css">
+<link rel="stylesheet" href="/python-hizuke/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonで文字列が正しい日付かどうか確かめる (ValueError)","description":"try で strptime し、except ValueError で False を返します。書式の違いと、存在しない日付の両方を見つけられます。","url":"https://shoujikireview.com/python-hizuke/parse-check/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Pythonの日付と時刻の操作 逆引き","url":"https://shoujikireview.com/python-hizuke/","description":"Python で「何日後」「月末」「曜日」「文字列との変換」「時差」などを扱う方法を、場面ごとに1ページずつまとめたサイトです。コードと実行結果は Python 3.12 (Windows) で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"日付として正しいか調べる 確認クイズ","url":"https://shoujikireview.com/python-hizuke/parse-check/#drill","hasPart":[{"@type":"Question","name":"from datetime import datetime; s = \"2027-1-5\"; print(datetime.strptime(s, \"%Y-%m-%d\").strftime(\"%Y-%m-%d\") == s) を実行すると表示されるのは？","acceptedAnswer":{"@type":"Answer","text":"False"}},{"@type":"Question","name":"print(len(\"2027-01-05\")) を実行すると表示されるのは？","acceptedAnswer":{"@type":"Answer","text":"10"}},{"@type":"Question","name":"from datetime import date; y, m, d = map(int, \"2028-02-29\".split(\"-\")); print(date(y, m, d).day) を実行すると表示されるのは？","acceptedAnswer":{"@type":"Answer","text":"29"}},{"@type":"Question","name":"存在しない日付を strptime したときの例外は？","acceptedAnswer":{"@type":"Answer","text":"ValueError"}},{"@type":"Question","name":"except だけで全部の例外を受ける書き方を避ける理由は？","acceptedAnswer":{"@type":"Answer","text":"別の不具合まで隠れるから"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-hizuke/"},{"@type":"ListItem","position":2,"name":"文字列との変換","item":"https://shoujikireview.com/python-hizuke/moji/"},{"@type":"ListItem","position":3,"name":"日付として正しいか調べる","item":"https://shoujikireview.com/python-hizuke/parse-check/"}]}</script>
+</head>
+<body data-base="/python-hizuke/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-hizuke/"><img src="/python-hizuke/_kit/chars/owl.svg" alt="">Pythonの日付と時刻の操作 逆引き</a>
+  <nav class="k-nav"><a href="/python-hizuke/keisan/">日付の計算</a><a href="/python-hizuke/youbi/">曜日と暦</a><a href="/python-hizuke/moji/">文字列との変換</a><a href="/python-hizuke/jisa/">時差と準備</a><a href="/python-hizuke/ready/">準備する物</a><a href="/python-hizuke/ichiran/">索引</a><a href="/python-hizuke/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-hizuke/">トップ</a> › <a href="/python-hizuke/moji/">文字列との変換</a> › 日付として正しいか調べる</div>
+<span class="k-tag">文字列との変換</span>
+<h1>Pythonで文字列が正しい日付かどうか確かめる (ValueError)</h1>
+<div class="k-meta"><span>Python 3.12 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-hizuke/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">入力欄に 2027-13-01 と打たれたら、どう見つける？</div></div><div class="k-say"><div class="k-who"><img src="/python-hizuke/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">変換してみて、ValueError が出たら不正と判断するのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>try で strptime し、except ValueError で False を返します</b>。書式の違いと、存在しない日付の両方を見つけられます。</div>
+<h2>変換できるかで判定する</h2>
+<p class="pl">判定の関数</p><pre class="code">from datetime import datetime&#10;def is_date(s):&#10;    try:&#10;        datetime.strptime(s, "%Y-%m-%d")&#10;        return True&#10;    except ValueError:&#10;        return False&#10;for s in ["2027-01-31", "2027-02-30", "2027/01/31", "2027-13-01"&#93;:&#10;    print(s, is_date(s))</pre><p class="pl">実行結果</p><pre class="out">2027-01-31 True&#10;2027-02-30 False&#10;2027/01/31 False&#10;2027-13-01 False</pre>
+<h2>厳密に2桁を求める場合</h2>
+<p class="pl">1桁の月日も通る</p><pre class="code">from datetime import datetime&#10;print(datetime.strptime("2027-1-5", "%Y-%m-%d").date())</pre><p class="pl">実行結果</p><pre class="out">2027-01-05</pre>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-hizuke/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">正規表現で数字の形を調べれば十分じゃない？</div></div><div class="k-say"><div class="k-who"><img src="/python-hizuke/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">形が合っても2月30日は通ってしまう。変換して確かめるのが確実じゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>日付の書き方をすぐ引きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li><li><small>記号の打ち間違いが多い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<p class="prep"><a href="/python-hizuke/ready/">準備する物の一覧 (いつまでに・何のために)</a></p>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-hizuke/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="parse-check-1"><div class="k-q">問1　from datetime import datetime; s = &quot;2027-1-5&quot;; print(datetime.strptime(s, &quot;%Y-%m-%d&quot;).strftime(&quot;%Y-%m-%d&quot;) == s) を実行すると表示されるのは？</div><button type="button">2027-01-05</button><button type="button" data-ok>False</button><button type="button">True</button><div class="k-exp" hidden>書き戻すと 0 が付くので元と違います。2桁の確認に使えます。</div></div>
+<div class="k-quiz" data-id="parse-check-2"><div class="k-q">問2　print(len(&quot;2027-01-05&quot;)) を実行すると表示されるのは？</div><button type="button">9</button><button type="button" data-ok>10</button><button type="button">8</button><div class="k-exp" hidden>2桁にそろえた形は10文字です。</div></div>
+<div class="k-quiz" data-id="parse-check-3"><div class="k-q">問3　from datetime import date; y, m, d = map(int, &quot;2028-02-29&quot;.split(&quot;-&quot;)); print(date(y, m, d).day) を実行すると表示されるのは？</div><button type="button" data-ok>29</button><button type="button">1</button><button type="button">28</button><div class="k-exp" hidden>2028年2月29日は存在する日付です。</div></div>
+<div class="k-quiz" data-id="parse-check-4"><div class="k-q">問4　存在しない日付を strptime したときの例外は？</div><button type="button">TypeError</button><button type="button">KeyError</button><button type="button" data-ok>ValueError</button><div class="k-exp" hidden>値が不正な場合の例外です。</div></div>
+<div class="k-quiz" data-id="parse-check-5"><div class="k-q">問5　except だけで全部の例外を受ける書き方を避ける理由は？</div><button type="button">速度が必ず半分になるから</button><button type="button" data-ok>別の不具合まで隠れるから</button><button type="button">文法エラーになるから</button><div class="k-exp" hidden>受ける例外は絞ります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>乱れた入力の形を調べる人に</small><a href="https://www.amazon.co.jp/s?k=%E6%AD%A3%E8%A6%8F%E8%A1%A8%E7%8F%BE%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正規表現の本を探す</a></li><li><small>日付入りの帳票作りを自動にしたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 自動化の本を探す</a></li></ul></aside>
+<p class="prep"><a href="/python-hizuke/ready/">準備する物の一覧 (いつまでに・何のために)</a></p>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-hizuke/strptime/"><b>文字列を日付にする</b></a><a class="k-card" href="/python-hizuke/make-date/"><b>数値から日付を作る</b></a></div>
+<div class="k-pager"><a href="/python-hizuke/fromisoformat/">← 前: ISO形式を読み書きする</a><a href="/python-hizuke/multi-format/">次: 混在する形式を読む →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12 で実行して確かめました。</li><li>動作は Python の版や OS で変わることがあります。このサイトは Windows の Python 3.12 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-hizuke/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-hizuke/about/">このサイトについて</a></div></div></footer>
+<script src="/python-hizuke/assets/app.js" defer></script>
+</body>
+</html>

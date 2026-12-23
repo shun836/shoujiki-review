@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonでカンマを含むCSVを正しく読む (splitでは列がずれる理由) | PythonのファイルとCSVの操作 逆引き</title>
+<meta name="description" content="行を split(&quot;,&quot;) で分けず、csv.reader を使います。引用符の中のカンマや改行も1つの値として読めます。">
+<link rel="canonical" href="https://shoujikireview.com/python-csv/csv-comma-in-field/">
+<meta property="og:title" content="Pythonでカンマを含むCSVを正しく読む (splitでは列がずれる理由) | PythonのファイルとCSVの操作 逆引き"><meta property="og:description" content="行を split(&quot;,&quot;) で分けず、csv.reader を使います。引用符の中のカンマや改行も1つの値として読めます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-csv/csv-comma-in-field/">
+<link rel="icon" href="/python-csv/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-csv/_kit/kit.css">
+<link rel="stylesheet" href="/python-csv/assets/site.css">
+<link rel="stylesheet" href="/python-csv/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonでカンマを含むCSVを正しく読む (splitでは列がずれる理由)","description":"行を split(\",\") で分けず、csv.reader を使います。引用符の中のカンマや改行も1つの値として読めます。","url":"https://shoujikireview.com/python-csv/csv-comma-in-field/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"PythonのファイルとCSVの操作 逆引き","url":"https://shoujikireview.com/python-csv/","description":"Python でファイルを読み書きする操作と CSV の扱いを、「1行ずつ読みたい」「列だけ取り出したい」など場面ごとに1ページずつまとめたサイトです。コードと出力は、小さなファイルを作って Windows の Python 3.12 で…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"カンマ入りの値を読む 確認クイズ","url":"https://shoujikireview.com/python-csv/csv-comma-in-field/#drill","hasPart":[{"@type":"Question","name":"a.csv の中身が「a,\"b,c\"」の1行のとき、print(len(next(csv.reader(f)))) の表示は？","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"b.csv の中身が「a,\"b,c\"」の1行のとき、print(len(f.read().strip().split(\",\"))) の表示は？","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"c.csv の中身が「\"say \"\"hi\"\"\",1」の1行のとき、print(len(next(csv.reader(f))[0])) の表示は？","acceptedAnswer":{"@type":"Answer","text":"8"}},{"@type":"Question","name":"引用符の中で改行がある値を reader で読むと？","acceptedAnswer":{"@type":"Answer","text":"1つの値になる"}},{"@type":"Question","name":"csv.reader で読む CSV ファイルを開くときに付ける改行の指定は？","acceptedAnswer":{"@type":"Answer","text":"newline=\"\""}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-csv/"},{"@type":"ListItem","position":2,"name":"CSVを読む","item":"https://shoujikireview.com/python-csv/csvr/"},{"@type":"ListItem","position":3,"name":"カンマ入りの値を読む","item":"https://shoujikireview.com/python-csv/csv-comma-in-field/"}]}</script>
+</head>
+<body data-base="/python-csv/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-csv/"><img src="/python-csv/_kit/chars/owl.svg" alt="">PythonのファイルとCSVの操作 逆引き</a>
+  <nav class="k-nav"><a href="/python-csv/yomu/">ファイルを読む</a><a href="/python-csv/kaku/">ファイルに書く</a><a href="/python-csv/moji/">文字コードと改行</a><a href="/python-csv/csvr/">CSVを読む</a><a href="/python-csv/csvw/">CSVを書く</a><a href="/python-csv/ichiran/">索引</a><a href="/python-csv/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-csv/">トップ</a> › <a href="/python-csv/csvr/">CSVを読む</a> › カンマ入りの値を読む</div>
+<span class="k-tag">CSVを読む</span>
+<h1>Pythonでカンマを含むCSVを正しく読む (splitでは列がずれる理由)</h1>
+<div class="k-meta"><span>Python 3.12 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-csv/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">住所の中にカンマがあって、列がずれてしまったの。</div></div><div class="k-say"><div class="k-who"><img src="/python-csv/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">引用符で囲まれた値は1つの列じゃ。split はその約束を知らんが、csv モジュールは知っておる。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>行を <b>split(&quot;,&quot;)</b> で分けず、<b>csv.reader</b> を使います。引用符の中のカンマや改行も1つの値として読めます。</div>
+<h2>split と csv.reader を比べる</h2>
+<p class="pl">ファイル addr.csv の中身 (UTF-8)</p><pre class="out">青木,"東京都,港区"</pre><p class="pl">split と reader を比べるコード</p><pre class="code">import csv&#10;&#10;with open("addr.csv", encoding="utf-8") as f:&#10;    print(f.read().strip().split(","))&#10;with open("addr.csv", encoding="utf-8", newline="") as f:&#10;    print(next(csv.reader(f)))</pre><p class="pl">画面の出力</p><pre class="out">['青木', '"東京都', '港区"'&#93;&#10;['青木', '東京都,港区'&#93;</pre>
+<h2>引用符の中で改行している値</h2>
+<p class="pl">ファイル memo.csv の中身 (UTF-8)</p><pre class="out">1,"一行目&#10;二行目"&#10;2,短い</pre><p class="pl">値の中に改行がある CSV のコード</p><pre class="code">import csv&#10;&#10;with open("memo.csv", encoding="utf-8", newline="") as f:&#10;    for row in csv.reader(f):&#10;        print(row)</pre><p class="pl">画面の出力</p><pre class="out">['1', '一行目\n二行目'&#93;&#10;['2', '短い'&#93;</pre>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-csv/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">引用符そのものを値に入れたいときは？</div></div><div class="k-say"><div class="k-who"><img src="/python-csv/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">CSV では引用符を2つ並べて1つを表すのじゃ。writer に任せれば自動でそうしてくれるぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>事務のファイル作業を自動にしたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E6%93%8D%E4%BD%9C%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 自動化の本を探す</a></li><li><small>CSV の集計を仕事で続ける人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%87%E3%83%BC%E3%82%BF%E5%88%86%E6%9E%90%20CSV%20%E5%89%8D%E5%87%A6%E7%90%86%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython データ分析の本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-csv/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="csv-comma-in-field-1"><div class="k-q">問1　a.csv の中身が「a,&quot;b,c&quot;」の1行のとき、print(len(next(csv.reader(f)))) の表示は？</div><button type="button" data-ok>2</button><button type="button">3</button><button type="button">1</button><div class="k-exp" hidden>引用符の中のカンマは区切りになりません。</div></div>
+<div class="k-quiz" data-id="csv-comma-in-field-2"><div class="k-q">問2　b.csv の中身が「a,&quot;b,c&quot;」の1行のとき、print(len(f.read().strip().split(&quot;,&quot;))) の表示は？</div><button type="button">2</button><button type="button" data-ok>3</button><button type="button">1</button><div class="k-exp" hidden>split は引用符を考慮しません。</div></div>
+<div class="k-quiz" data-id="csv-comma-in-field-3"><div class="k-q">問3　c.csv の中身が「&quot;say &quot;&quot;hi&quot;&quot;&quot;,1」の1行のとき、print(len(next(csv.reader(f))[0])) の表示は？</div><button type="button">10</button><button type="button">6</button><button type="button" data-ok>8</button><div class="k-exp" hidden>値は say &quot;hi&quot; の8文字です。外側の引用符は外れ、2つ並んだ引用符は1つになります。</div></div>
+<div class="k-quiz" data-id="csv-comma-in-field-4"><div class="k-q">問4　引用符の中で改行がある値を reader で読むと？</div><button type="button" data-ok>1つの値になる</button><button type="button">エラーになる</button><button type="button">2つの行に分かれる</button><div class="k-exp" hidden>改行も値の一部です。</div></div>
+<div class="k-quiz" data-id="csv-comma-in-field-5"><div class="k-q">問5　csv.reader で読む CSV ファイルを開くときに付ける改行の指定は？</div><button type="button">mode=&quot;rb&quot;</button><button type="button">buffering=0</button><button type="button" data-ok>newline=&quot;&quot;</button><div class="k-exp" hidden>値の中の改行を正しく扱うためです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>書き方をすぐ引けるようにしたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li><li><small>引用符やかっこの打ち間違いが多い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-csv/csv-read/"><b>CSV をリストで読む</b></a><a class="k-card" href="/python-csv/csv-tsv/"><b>タブ区切りを読む</b></a></div>
+<div class="k-pager"><a href="/python-csv/csv-read/">← 前: CSV をリストで読む</a><a href="/python-csv/csv-dictreader/">次: 列名で読む →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例を実行して確かめました。</li><li>出力は日本語版 Windows の Python 3.12 で実行した結果です。Mac や Linux、ほかの版では違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-csv/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-csv/about/">このサイトについて</a></div></div></footer>
+<script src="/python-csv/assets/app.js" defer></script>
+</body>
+</html>

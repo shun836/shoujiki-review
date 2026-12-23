@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>git push が rejected になった｜先に取り込んでから送る | Gitで困ったときノート</title>
+<meta name="description" content="git pull --rebase でリモートの新しいコミットを取り込んでから git push します。強制 push はしないでください。">
+<link rel="canonical" href="https://shoujikireview.com/git-komatta/push-rejected/">
+<meta property="og:title" content="git push が rejected になった｜先に取り込んでから送る | Gitで困ったときノート"><meta property="og:description" content="git pull --rebase でリモートの新しいコミットを取り込んでから git push します。強制 push はしないでください。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/git-komatta/push-rejected/">
+<link rel="icon" href="/git-komatta/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/git-komatta/_kit/kit.css">
+<link rel="stylesheet" href="/git-komatta/assets/site.css">
+<link rel="stylesheet" href="/git-komatta/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"git push が rejected になった｜先に取り込んでから送る","description":"git pull --rebase でリモートの新しいコミットを取り込んでから git push します。強制 push はしないでください。","url":"https://shoujikireview.com/git-komatta/push-rejected/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Gitで困ったときノート","url":"https://shoujikireview.com/git-komatta/","description":"「コミット文を間違えた」「消したブランチを戻したい」など、Gitで手が止まる場面を1ページに1つずつまとめました。どのページの操作も練習用のリポジトリで実行し、前後の状態を確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"push が拒否された 確認クイズ","url":"https://shoujikireview.com/git-komatta/push-rejected/#drill","hasPart":[{"@type":"Question","name":"(fetch first) と出て push が拒否される主な理由は？","acceptedAnswer":{"@type":"Answer","text":"リモートに手元にないコミットがある"}},{"@type":"Question","name":"自分のコミットを上に積み直して取り込むコマンドは？","acceptedAnswer":{"@type":"Answer","text":"git pull --rebase"}},{"@type":"Question","name":"共有ブランチで拒否されたとき、git push --force すると？","acceptedAnswer":{"@type":"Answer","text":"他の人のコミットを消すおそれがある"}},{"@type":"Question","name":"git pull は何と何をまとめて行う？","acceptedAnswer":{"@type":"Answer","text":"fetch と統合"}},{"@type":"Question","name":"push が拒否されて git pull --rebase で取り込んだ後、送るのに必要な操作は？","acceptedAnswer":{"@type":"Answer","text":"もう一度 git push"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/git-komatta/"},{"@type":"ListItem","position":2,"name":"push と pull","item":"https://shoujikireview.com/git-komatta/remote/"},{"@type":"ListItem","position":3,"name":"push が拒否された","item":"https://shoujikireview.com/git-komatta/push-rejected/"}]}</script>
+</head>
+<body data-base="/git-komatta/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/git-komatta/"><img src="/git-komatta/_kit/chars/owl.svg" alt="">Gitで困ったときノート</a>
+  <nav class="k-nav"><a href="/git-komatta/commit/">コミットをやり直す</a><a href="/git-komatta/work/">変更と退避</a><a href="/git-komatta/branch/">ブランチと競合</a><a href="/git-komatta/remote/">push と pull</a><a href="/git-komatta/file/">ファイルと名前</a><a href="/git-komatta/ichiran/">索引</a><a href="/git-komatta/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/git-komatta/">トップ</a> › <a href="/git-komatta/remote/">push と pull</a> › push が拒否された</div>
+<span class="k-tag">push と pull</span>
+<h1>git push が rejected になった｜先に取り込んでから送る</h1>
+<div class="k-meta"><span>git 2.56.1 (Windows版) で動作を確認</span><span>出典つき</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/git-komatta/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">push したら rejected。私の変更がだめってこと？</div></div><div class="k-say"><div class="k-who"><img src="/git-komatta/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">中身の良し悪しではない。相手側に、手元にないコミットがあるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>git pull --rebase</b> でリモートの新しいコミットを取り込んでから <b>git push</b> します。強制 push はしないでください。</div>
+<div class="k-table"><table><tr><th>コマンド</th><th>すること</th></tr><tr><td>git push</td><td>(参考) 拒否される</td></tr><tr><td>git pull --rebase</td><td>取り込み、自分のコミットを上に積み直す</td></tr><tr><td>git push</td><td>もう一度送る</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/git-komatta/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">--force を付ければ通るよね？</div></div><div class="k-say"><div class="k-who"><img src="/git-komatta/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">通ってしまうから危ない。同僚のコミットがリモートから消えるのじゃ。</div></div></div>
+<h2>競合したら</h2>
+<p>取り込み中に競合した場合は <a href="/git-komatta/rebase-conflict/">rebase の競合の直し方</a> に進みます。</p>
+<h2>実行した記録 (練習用リポジトリ)</h2>
+<pre class="run"><code>$ git push
+To ../origin.git
+ ! [rejected]        main -&gt; main (fetch first)
+error: failed to push some refs to &#x27;../origin.git&#x27;
+hint: Updates were rejected because the remote contains work that you do not
+hint: have locally. This is usually caused by another repository pushing to
+hint: the same ref. If you want to integrate the remote changes, use
+hint: &#x27;git pull&#x27; before pushing again.
+hint: See the &#x27;Note about fast-forwards&#x27; in &#x27;git push --help&#x27; for details.
+$ git pull --rebase
+From ../origin
+   9464879..7373974  main       -&gt; origin/main
+Rebasing (1/1)
+Successfully rebased and updated refs/heads/main.
+$ git push
+To ../origin.git
+   7373974..350225c  main -&gt; main</code></pre>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>共同作業でのブランチの使い方を読みたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%81%E3%83%BC%E3%83%A0%E9%96%8B%E7%99%BA%20Git%20GitHub%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでチーム開発の本を探す</a></li><li><small>コマンドを順に学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Git%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGit の入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/git-komatta/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="push-rejected-1"><div class="k-q">問1　(fetch first) と出て push が拒否される主な理由は？</div><button type="button">コミットの文が長い</button><button type="button" data-ok>リモートに手元にないコミットがある</button><button type="button">ファイル名が日本語</button><div class="k-exp" hidden>先に取り込む必要があります。</div></div>
+<div class="k-quiz" data-id="push-rejected-2"><div class="k-q">問2　自分のコミットを上に積み直して取り込むコマンドは？</div><button type="button" data-ok>git pull --rebase</button><button type="button">git push --force</button><button type="button">git clean -f</button><div class="k-exp" hidden>履歴が一直線になります。</div></div>
+<div class="k-quiz" data-id="push-rejected-3"><div class="k-q">問3　共有ブランチで拒否されたとき、git push --force すると？</div><button type="button">安全に統合される</button><button type="button">自動で pull される</button><button type="button" data-ok>他の人のコミットを消すおそれがある</button><div class="k-exp" hidden>上書きになります。</div></div>
+<div class="k-quiz" data-id="push-rejected-4"><div class="k-q">問4　git pull は何と何をまとめて行う？</div><button type="button">push と clone</button><button type="button" data-ok>fetch と統合</button><button type="button">add と commit</button><div class="k-exp" hidden>取得してから取り込みます。</div></div>
+<div class="k-quiz" data-id="push-rejected-5"><div class="k-q">問5　push が拒否されて git pull --rebase で取り込んだ後、送るのに必要な操作は？</div><button type="button">git init</button><button type="button">何もしなくてよい</button><button type="button" data-ok>もう一度 git push</button><div class="k-exp" hidden>取り込みだけでは送られません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>差分とエディタを並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li><li><small>端末の操作にまだ慣れていない人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%83%A9%E3%82%A4%E3%83%B3%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでコマンドラインの本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/git-komatta/divergent-pull/"><b>pull が divergent で止まる</b></a><a class="k-card" href="/git-komatta/force-with-lease/"><b>push 後の書き直しを送る</b></a><a class="k-card" href="/git-komatta/rebase-conflict/"><b>rebase の競合を直して続ける</b></a><a class="k-card" href="/git-nyumon/lessons/push-rejected/"><b>push の拒否の基礎 (Git入門ドリル)</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/git-komatta/rebase-conflict/">← 前: rebase の競合を直して続ける</a><a href="/git-komatta/divergent-pull/">次: pull が divergent で止まる →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://git-scm.com/docs/git-push" rel="noopener">Git 公式ドキュメント「git-push」</a> (2026年12月23日に確認)</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/git-komatta/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/git-komatta/about/">このサイトについて</a></div></div></footer>
+<script src="/git-komatta/assets/app.js" defer></script>
+</body>
+</html>

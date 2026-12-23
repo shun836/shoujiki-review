@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>分解して元に戻る条件｜共通の列がどちらかのキーになるか | データベースの正規化ノート</title>
+<meta name="description" content="2つに分けるとき、共通の列から、片方の表の列が全部決まるなら必ず元に戻ります。これを無損失分解といいます。">
+<link rel="canonical" href="https://shoujikireview.com/db-seikika/bunkai-modoru/">
+<meta property="og:title" content="分解して元に戻る条件｜共通の列がどちらかのキーになるか | データベースの正規化ノート"><meta property="og:description" content="2つに分けるとき、共通の列から、片方の表の列が全部決まるなら必ず元に戻ります。これを無損失分解といいます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/db-seikika/bunkai-modoru/">
+<link rel="icon" href="/db-seikika/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/db-seikika/_kit/kit.css">
+<link rel="stylesheet" href="/db-seikika/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"分解して元に戻る条件｜共通の列がどちらかのキーになるか","description":"2つに分けるとき、共通の列から、片方の表の列が全部決まるなら必ず元に戻ります。これを無損失分解といいます。","url":"https://shoujikireview.com/db-seikika/bunkai-modoru/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"データベースの正規化ノート","url":"https://shoujikireview.com/db-seikika/","description":"関数従属、候補キー、第1〜第3正規形、分解、関係代数を、1ページ1つの考え方で小さな表と採点ドリルで練習できます。基本情報などの学習向けの非公式サイトで、問題はすべて自作です。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"無損失分解の条件 確認クイズ","url":"https://shoujikireview.com/db-seikika/bunkai-modoru/#drill","hasPart":[{"@type":"Question","name":"表R(A,B,C)。決まりは A→B。必ず元に戻る分け方はどれ？","acceptedAnswer":{"@type":"Answer","text":"R1(A,B)とR2(A,C)"}},{"@type":"Question","name":"表R(A,B,C,D)。決まりは C→D。R1(A,B,C)とR2(C,D)に分けると、自然結合で元に戻る？","acceptedAnswer":{"@type":"Answer","text":"必ず戻る"}},{"@type":"Question","name":"表R(A,B,C)。決まりは A→B。R1(A,B)とR2(B,C)に分けると、自然結合で元に戻る？","acceptedAnswer":{"@type":"Answer","text":"戻らないことがある"}},{"@type":"Question","name":"表R(A,B,C,D)。決まりは A→B、B→C。必ず元に戻る分け方はどれ？","acceptedAnswer":{"@type":"Answer","text":"R1(B,C)とR2(A,B,D)"}},{"@type":"Question","name":"分解した表を元に戻すときに使う操作はどれ？","acceptedAnswer":{"@type":"Answer","text":"自然結合"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/db-seikika/"},{"@type":"ListItem","position":2,"name":"表の分解","item":"https://shoujikireview.com/db-seikika/bunkai/"},{"@type":"ListItem","position":3,"name":"無損失分解の条件","item":"https://shoujikireview.com/db-seikika/bunkai-modoru/"}]}</script>
+</head>
+<body data-base="/db-seikika/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/db-seikika/"><img src="/db-seikika/_kit/chars/owl.svg" alt="">データベースの正規化ノート</a>
+  <nav class="k-nav"><a href="/db-seikika/kiso/">関数従属とキー</a><a href="/db-seikika/seiki/">正規形</a><a href="/db-seikika/bunkai/">表の分解</a><a href="/db-seikika/daisu/">関係代数</a><a href="/db-seikika/ichiran/">索引</a><a href="/db-seikika/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/db-seikika/">トップ</a> › <a href="/db-seikika/bunkai/">表の分解</a> › 無損失分解の条件</div>
+<span class="k-tag">表の分解</span>
+<h1>分解して元に戻る条件｜共通の列がどちらかのキーになるか</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/db-seikika/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">表は好きな列で2つに分けていいの？</div></div><div class="k-say"><div class="k-who"><img src="/db-seikika/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">だめじゃ。自然結合で元の行だけが戻る分け方でなければならん。共通の列を見れば判定できるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>2つに分けるとき、<b>共通の列から、片方の表の列が全部決まる</b>なら必ず元に戻ります。これを<b>無損失分解</b>といいます。</div>
+<h2>判定の手順</h2>
+<ol class=steps><li>2つの表の共通の列を書く</li><li>その閉包を求める</li><li>R1 の列を全部含むか、R2 の列を全部含めば戻る</li></ol>
+<p>表R(A,B,C)、決まりは B→C のとき。</p>
+<div class="k-table"><table><tr><th>分け方</th><th>共通の列</th><th>閉包</th><th>元に戻る</th></tr><tr><td>(A,B) と (B,C)</td><td>B</td><td>B,C</td><td>必ず戻る</td></tr><tr><td>(A,C) と (B,C)</td><td>C</td><td>C</td><td>戻らないことがある</td></tr></table></div>
+<p>確かめ: 表R(A,B,C)。決まりは B→C。R1(A,B)とR2(B,C)に分けると、必ず元に戻ります。</p>
+<p>確かめ: 表R(A,B,C)。決まりは B→C。R1(A,C)とR2(B,C)に分けると、元に戻らないことがあります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/db-seikika/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">共通の列がひとつあれば、それだけで戻るよね？</div></div><div class="k-say"><div class="k-who"><img src="/db-seikika/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">その列が片方のキーになっていなければ、余分な行ができることがあるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>表の結合を実際に試したい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%E6%9B%B8%20%E5%88%9D%E5%BF%83%E8%80%85&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQLの入門書を探す</a></li><li><small>分解の理論を読みたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%87%E3%83%BC%E3%82%BF%E3%83%99%E3%83%BC%E3%82%B9%20%E6%95%99%E7%A7%91%E6%9B%B8%20%E9%96%A2%E4%BF%82%E3%83%A2%E3%83%87%E3%83%AB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでデータベースの教科書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/db-seikika/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="bunkai-modoru-1"><div class="k-q">問1　表R(A,B,C)。決まりは A→B。必ず元に戻る分け方はどれ？</div><button type="button">R1(A,B)とR2(B,C)</button><button type="button">R1(A,C)とR2(B,C)</button><button type="button" data-ok>R1(A,B)とR2(A,C)</button><div class="k-exp" hidden>共通の A から B が決まります。</div></div>
+<div class="k-quiz" data-id="bunkai-modoru-2"><div class="k-q">問2　表R(A,B,C,D)。決まりは C→D。R1(A,B,C)とR2(C,D)に分けると、自然結合で元に戻る？</div><button type="button" data-ok>必ず戻る</button><button type="button">戻らないことがある</button><div class="k-exp" hidden>共通の C が R2 の列をすべて決めます。</div></div>
+<div class="k-quiz" data-id="bunkai-modoru-3"><div class="k-q">問3　表R(A,B,C)。決まりは A→B。R1(A,B)とR2(B,C)に分けると、自然結合で元に戻る？</div><button type="button">必ず戻る</button><button type="button" data-ok>戻らないことがある</button><div class="k-exp" hidden>共通の B は A も C も決めません。</div></div>
+<div class="k-quiz" data-id="bunkai-modoru-4"><div class="k-q">問4　表R(A,B,C,D)。決まりは A→B、B→C。必ず元に戻る分け方はどれ？</div><button type="button">R1(A,B,C)とR2(C,D)</button><button type="button" data-ok>R1(B,C)とR2(A,B,D)</button><button type="button">R1(A,B)とR2(C,D)</button><div class="k-exp" hidden>共通の B から C が決まります。</div></div>
+<div class="k-quiz" data-id="bunkai-modoru-5"><div class="k-q">問5　分解した表を元に戻すときに使う操作はどれ？</div><button type="button">選択</button><button type="button">和</button><button type="button" data-ok>自然結合</button><div class="k-exp" hidden>同じ名前の列の値が一致する行をつなぎます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>分ける前後の行を書き出して試す人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4%205mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでA4の方眼ノートを探す</a></li><li><small>共通の列に色を付けて見る人に</small><a href="https://www.amazon.co.jp/s?k=%E8%9B%8D%E5%85%89%E3%83%9A%E3%83%B3%20%E3%82%BB%E3%83%83%E3%83%88&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで蛍光ペンのセットを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/db-seikika/nise-gyou/"><b>偽の行が増える分解</b></a><a class="k-card" href="/db-seikika/juuzoku-hozon/"><b>従属性の保存</b></a></div>
+<div class="k-pager"><a href="/db-seikika/doushutsu/">← 前: 導出項目と非正規化</a><a href="/db-seikika/nise-gyou/">次: 偽の行が増える分解 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>表と問題は当サイトで作ったものです。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/db-seikika/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/db-seikika/about/">このサイトについて</a></div></div></footer>
+<script src="/db-seikika/assets/app.js" defer></script>
+</body>
+</html>

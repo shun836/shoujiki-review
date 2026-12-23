@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonはifやforの中で作った変数を外でも使える | Python関数と引数の場面帳</title>
+<meta name="description" content="if・for・with の中で代入した変数は、同じ関数の中ならその後も使えます。ただし代入の行を通らなければ、変数は存在しません。">
+<link rel="canonical" href="https://shoujikireview.com/python-kansuu/block-scope/">
+<meta property="og:title" content="Pythonはifやforの中で作った変数を外でも使える | Python関数と引数の場面帳"><meta property="og:description" content="if・for・with の中で代入した変数は、同じ関数の中ならその後も使えます。ただし代入の行を通らなければ、変数は存在しません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-kansuu/block-scope/">
+<link rel="icon" href="/python-kansuu/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-kansuu/_kit/kit.css">
+<link rel="stylesheet" href="/python-kansuu/assets/site.css">
+<link rel="stylesheet" href="/python-kansuu/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonはifやforの中で作った変数を外でも使える","description":"if・for・with の中で代入した変数は、同じ関数の中ならその後も使えます。ただし代入の行を通らなければ、変数は存在しません。","url":"https://shoujikireview.com/python-kansuu/block-scope/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Python関数と引数の場面帳","url":"https://shoujikireview.com/python-kansuu/","description":"Python の関数と引数でつまずく場面を、「戻り値が None になる」「渡したリストが変わる」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"ifの中の変数 確認クイズ","url":"https://shoujikireview.com/python-kansuu/block-scope/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nif True:\n    v = 5\nprint(v)","acceptedAnswer":{"@type":"Answer","text":"5"}},{"@type":"Question","name":"次のコードの表示は？\ndef f():\n    for i in range(3):\n        last = i * 2\n    return last\nprint(f())","acceptedAnswer":{"@type":"Answer","text":"4"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\n[k for k in range(3)]\nprint(k)","acceptedAnswer":{"@type":"Answer","text":"NameError"}},{"@type":"Question","name":"次のコードの表示は？\nk = 9\n[k for k in range(3)]\nprint(k)","acceptedAnswer":{"@type":"Answer","text":"9"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\ndef f():\n    v = 1\nf()\nprint(v)","acceptedAnswer":{"@type":"Answer","text":"NameError"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-kansuu/"},{"@type":"ListItem","position":2,"name":"変数の範囲","item":"https://shoujikireview.com/python-kansuu/hani/"},{"@type":"ListItem","position":3,"name":"ifの中の変数","item":"https://shoujikireview.com/python-kansuu/block-scope/"}]}</script>
+</head>
+<body data-base="/python-kansuu/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-kansuu/"><img src="/python-kansuu/_kit/chars/owl.svg" alt="">Python関数と引数の場面帳</a>
+  <nav class="k-nav"><a href="/python-kansuu/modori/">戻り値</a><a href="/python-kansuu/watashi/">引数の渡し方</a><a href="/python-kansuu/kahen/">可変長の引数</a><a href="/python-kansuu/hani/">変数の範囲</a><a href="/python-kansuu/atai/">関数を値として使う</a><a href="/python-kansuu/ichiran/">索引</a><a href="/python-kansuu/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-kansuu/">トップ</a> › <a href="/python-kansuu/hani/">変数の範囲</a> › ifの中の変数</div>
+<span class="k-tag">変数の範囲</span>
+<h1>Pythonはifやforの中で作った変数を外でも使える</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-kansuu/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">if の中で作った変数を、if の外で使ってもいいの？</div></div><div class="k-say"><div class="k-who"><img src="/python-kansuu/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">Python で変数の範囲を区切るのは、if や for ではなく関数じゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>if・for・with の中で代入した変数は、同じ関数の中ならその後も使えます</b>。ただし代入の行を通らなければ、変数は存在しません。</div>
+<h2>ifの外でも使える</h2>
+<p class="pl">ifの外でも使える</p><pre class="code">def label(n):&#10;    if n &gt; 0:&#10;        word = "plus"&#10;    else:&#10;        word = "other"&#10;    return word&#10;&#10;print(label(3))&#10;print(label(-3))</pre><p class="pl">実行結果</p><pre class="out">plus&#10;other</pre>
+<h2>通らないと変数が無い</h2>
+<p class="pl">通らないと変数が無い</p><pre class="code">def label(n):&#10;    if n &gt; 0:&#10;        word = "plus"&#10;    return word&#10;&#10;try:&#10;    label(0)&#10;except UnboundLocalError:&#10;    print("word に代入していない")</pre><p class="pl">実行結果</p><pre class="out">word に代入していない</pre>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>長い処理を関数に分ける考え方を知りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%AA%E3%83%BC%E3%83%80%E3%83%96%E3%83%AB%E3%82%B3%E3%83%BC%E3%83%89%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで読みやすいコードの本を探す</a></li><li><small>Python の資格試験を受ける予定の人に</small><a href="https://www.amazon.co.jp/s?k=Python3%E3%82%A8%E3%83%B3%E3%82%B8%E3%83%8B%E3%82%A2%E8%AA%8D%E5%AE%9A%E5%9F%BA%E7%A4%8E%E8%A9%A6%E9%A8%93%20%E5%8F%82%E8%80%83%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 認定試験の参考書を探す</a></li></ul></aside>
+<h2>変数の範囲を区切るもの</h2>
+<div class="k-table"><table><tr><th>書くもの</th><th>範囲を区切るか</th></tr><tr><td>def・lambda</td><td>区切る</td></tr><tr><td>class</td><td>区切る</td></tr><tr><td>if・for・while・with</td><td>区切らない</td></tr><tr><td>内包表記の for の変数</td><td>外に残らない</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-kansuu/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">内包表記の変数も、後で使える？</div></div><div class="k-say"><div class="k-who"><img src="/python-kansuu/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">内包表記の中の変数は外に残らぬ。for 文とは違うのじゃ。</div></div></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-kansuu/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="block-scope-1"><div class="k-q">問1　次のコードの表示は？
+if True:
+    v = 5
+print(v)</div><button type="button">None</button><button type="button" data-ok>5</button><button type="button">エラーになる</button><div class="k-exp" hidden>if は範囲を区切りません。</div></div>
+<div class="k-quiz" data-id="block-scope-2"><div class="k-q">問2　次のコードの表示は？
+def f():
+    for i in range(3):
+        last = i * 2
+    return last
+print(f())</div><button type="button">6</button><button type="button">None</button><button type="button" data-ok>4</button><div class="k-exp" hidden>最後の i は 2 です。</div></div>
+<div class="k-quiz" data-id="block-scope-3"><div class="k-q">問3　次のコードを実行するとどうなる？
+[k for k in range(3)]
+print(k)</div><button type="button">SyntaxError</button><button type="button">TypeError</button><button type="button" data-ok>NameError</button><div class="k-exp" hidden>内包表記の k は外にありません。</div></div>
+<div class="k-quiz" data-id="block-scope-4"><div class="k-q">問4　次のコードの表示は？
+k = 9
+[k for k in range(3)]
+print(k)</div><button type="button" data-ok>9</button><button type="button">3</button><button type="button">2</button><div class="k-exp" hidden>内包表記は外の k を書きかえません。</div></div>
+<div class="k-quiz" data-id="block-scope-5"><div class="k-q">問5　次のコードを実行するとどうなる？
+def f():
+    v = 1
+f()
+print(v)</div><button type="button">SyntaxError</button><button type="button">ValueError</button><button type="button" data-ok>NameError</button><div class="k-exp" hidden>関数の中の v は外にありません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>かっこやコロンの入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li><li><small>自分で関数を書いて練習したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%20%E7%B7%B4%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-kansuu/global-read/"><b>外の変数を読む</b></a><a class="k-card" href="/python-kansuu/missing-branch/"><b>ときどきNoneになる</b></a></div>
+<div class="k-pager"><a href="/python-kansuu/closure-factory/">← 前: 関数を返す関数</a><a href="/python-kansuu/call-parentheses/">次: ()の有無 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/reference/executionmodel.html" rel="noopener">Python 公式ドキュメント「Execution model」</a> (2026年12月23日に確認)</li><li>エラー文や表示は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-kansuu/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-kansuu/about/">このサイトについて</a></div></div></footer>
+<script src="/python-kansuu/assets/app.js" defer></script>
+</body>
+</html>

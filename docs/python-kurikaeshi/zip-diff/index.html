@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonで2つのリストを同時に回して違う位置を調べる | Pythonのくり返しと条件分岐 場面別帳</title>
+<meta name="description" content="for i, (a, b) in enumerate(zip(xs, ys), 1): と書くと、番号と2つの値を同時に受け取れます。">
+<link rel="canonical" href="https://shoujikireview.com/python-kurikaeshi/zip-diff/">
+<meta property="og:title" content="Pythonで2つのリストを同時に回して違う位置を調べる | Pythonのくり返しと条件分岐 場面別帳"><meta property="og:description" content="for i, (a, b) in enumerate(zip(xs, ys), 1): と書くと、番号と2つの値を同時に受け取れます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-kurikaeshi/zip-diff/">
+<link rel="icon" href="/python-kurikaeshi/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-kurikaeshi/_kit/kit.css">
+<link rel="stylesheet" href="/python-kurikaeshi/assets/site.css">
+<link rel="stylesheet" href="/python-kurikaeshi/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonで2つのリストを同時に回して違う位置を調べる","description":"for i, (a, b) in enumerate(zip(xs, ys), 1): と書くと、番号と2つの値を同時に受け取れます。","url":"https://shoujikireview.com/python-kurikaeshi/zip-diff/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Pythonのくり返しと条件分岐 場面別帳","url":"https://shoujikireview.com/python-kurikaeshi/","description":"Python の for・while・if でつまずく場面を、「何回まわるか分からない」「リストが書き換わらない」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"2つを同時に比べる 確認クイズ","url":"https://shoujikireview.com/python-kurikaeshi/zip-diff/#drill","hasPart":[{"@type":"Question","name":"次のコードを実行するとどうなる？\nfor i, a, b in enumerate(zip([1, 2], [3, 4])):\n    print(i, a, b)","acceptedAnswer":{"@type":"Answer","text":"ValueError になる"}},{"@type":"Question","name":"次のコードの表示は？\nprint(sum(a == b for a, b in zip([1, 2, 3], [1, 5, 3])))","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"次のコードの表示は？ (行の区切りは / で表示)\nfor a, b in zip([1, 2], [8, 10]):\n    print(a + b)","acceptedAnswer":{"@type":"Answer","text":"9 / 12"}},{"@type":"Question","name":"次のコードの表示は？\nx = \"cat\"\ny = \"cut\"\nprint([i for i, (a, b) in enumerate(zip(x, y)) if a != b])","acceptedAnswer":{"@type":"Answer","text":"[1]"}},{"@type":"Question","name":"次のコードの表示は？ (行の区切りは / で表示)\nfor a, b, c in zip([1, 2], [3, 4], [5, 6]):\n    print(a, b, c)","acceptedAnswer":{"@type":"Answer","text":"1 3 5 / 2 4 6"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-kurikaeshi/"},{"@type":"ListItem","position":2,"name":"リストを回す","item":"https://shoujikireview.com/python-kurikaeshi/retsu/"},{"@type":"ListItem","position":3,"name":"2つを同時に比べる","item":"https://shoujikireview.com/python-kurikaeshi/zip-diff/"}]}</script>
+</head>
+<body data-base="/python-kurikaeshi/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-kurikaeshi/"><img src="/python-kurikaeshi/_kit/chars/owl.svg" alt="">Pythonのくり返しと条件分岐 場面別帳</a>
+  <nav class="k-nav"><a href="/python-kurikaeshi/kaisuu/">回数と位置</a><a href="/python-kurikaeshi/retsu/">リストを回す</a><a href="/python-kurikaeshi/nukeru/">途中で抜ける・while</a><a href="/python-kurikaeshi/jouken/">条件分岐</a><a href="/python-kurikaeshi/ichiran/">索引</a><a href="/python-kurikaeshi/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-kurikaeshi/">トップ</a> › <a href="/python-kurikaeshi/retsu/">リストを回す</a> › 2つを同時に比べる</div>
+<span class="k-tag">リストを回す</span>
+<h1>Pythonで2つのリストを同時に回して違う位置を調べる</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-kurikaeshi/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">解答と正解の2つのリストを比べて、何問目が違うか知りたいの。</div></div><div class="k-say"><div class="k-who"><img src="/python-kurikaeshi/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">zip で組にして、外側に enumerate を足すと番号も一緒に受け取れるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>for i, (a, b) in enumerate(zip(xs, ys), 1):</b> と書くと、番号と2つの値を同時に受け取れます。</div>
+<h2>違う問題の番号を出す</h2>
+<p class="pl">違う問題の番号を出す</p><pre class="code">answer = ["a", "c", "b"&#93;&#10;key = ["a", "b", "b"&#93;&#10;for no, (mine, right) in enumerate(zip(answer, key), 1):&#10;    if mine != right:&#10;        print(no, mine, right)</pre><p class="pl">実行結果</p><pre class="out">2 c b</pre>
+<h2>正解数を数える</h2>
+<p class="pl">正解数を数える</p><pre class="code">answer = ["a", "c", "b"&#93;&#10;key = ["a", "b", "b"&#93;&#10;print(sum(m == r for m, r in zip(answer, key)))</pre><p class="pl">実行結果</p><pre class="out">2</pre>
+<h2>受け取り方</h2>
+<div class="k-table"><table><tr><th>書き方</th><th>受け取るもの</th></tr><tr><td>for a, b in zip(x, y)</td><td>2つの値</td></tr><tr><td>for a, b, c in zip(x, y, z)</td><td>3つの値</td></tr><tr><td>for i, (a, b) in enumerate(zip(x, y))</td><td>番号と2つの値</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-kurikaeshi/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">for i, a, b in enumerate(zip(x, y)) でもいい？</div></div><div class="k-say"><div class="k-who"><img src="/python-kurikaeshi/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">enumerate が返すのは番号と組の2つじゃ。(a, b) をかっこで囲むのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>for文とif文を基礎から学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8%20for%E6%96%87%20if%E6%96%87&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li><li><small>ループの組み立て方を練習したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%A2%E3%83%AB%E3%82%B4%E3%83%AA%E3%82%BA%E3%83%A0%20%E5%85%A5%E9%96%80%20Python%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでアルゴリズムの入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-kurikaeshi/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="zip-diff-1"><div class="k-q">問1　次のコードを実行するとどうなる？
+for i, a, b in enumerate(zip([1, 2], [3, 4])):
+    print(i, a, b)</div><button type="button">0 だけが表示される</button><button type="button">0 1 3 と表示される</button><button type="button" data-ok>ValueError になる</button><div class="k-exp" hidden>受け取る変数の数が合いません。</div></div>
+<div class="k-quiz" data-id="zip-diff-2"><div class="k-q">問2　次のコードの表示は？
+print(sum(a == b for a, b in zip([1, 2, 3], [1, 5, 3])))</div><button type="button">1</button><button type="button" data-ok>2</button><button type="button">3</button><div class="k-exp" hidden>値が同じ組の True を1として足しています。</div></div>
+<div class="k-quiz" data-id="zip-diff-3"><div class="k-q">問3　次のコードの表示は？ (行の区切りは / で表示)
+for a, b in zip([1, 2], [8, 10]):
+    print(a + b)</div><button type="button">3 / 4</button><button type="button" data-ok>9 / 12</button><button type="button">4 / 6</button><div class="k-exp" hidden>対応する要素を足し合わせています。</div></div>
+<div class="k-quiz" data-id="zip-diff-4"><div class="k-q">問4　次のコードの表示は？
+x = &quot;cat&quot;
+y = &quot;cut&quot;
+print([i for i, (a, b) in enumerate(zip(x, y)) if a != b])</div><button type="button" data-ok>[1]</button><button type="button">[2]</button><button type="button">[0]</button><div class="k-exp" hidden>0始まりの位置で、違う組の番号を集めます。</div></div>
+<div class="k-quiz" data-id="zip-diff-5"><div class="k-q">問5　次のコードの表示は？ (行の区切りは / で表示)
+for a, b, c in zip([1, 2], [3, 4], [5, 6]):
+    print(a, b, c)</div><button type="button">1 2 / 3 4 / 5 6</button><button type="button">1 2 3 / 4 5 6</button><button type="button" data-ok>1 3 5 / 2 4 6</button><div class="k-exp" hidden>3つのリストから1つずつ取り出して組にします。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>変数の値の変化を紙で追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>かっこや記号の入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-kurikaeshi/enumerate-update/"><b>中身を書き換える</b></a><a class="k-card" href="/python-kurikaeshi/neighbor/"><b>隣と比べる</b></a><a class="k-card" href="/python-kurikaeshi/iterator-once/"><b>2回目が空になる</b></a><a class="k-card" href="/python-basic/lessons/list/"><b>Python のリストの基本ドリル</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-kurikaeshi/enumerate-update/">← 前: 中身を書き換える</a><a href="/python-kurikaeshi/all-pairs/">次: 2人組を全部作る →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題は Python 3.12.10 で実行して確かめました。</li><li>動作は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-kurikaeshi/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-kurikaeshi/about/">このサイトについて</a></div></div></footer>
+<script src="/python-kurikaeshi/assets/app.js" defer></script>
+</body>
+</html>

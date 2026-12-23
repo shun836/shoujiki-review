@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonで条件に合う最初の1件だけを取り出す方法 | Pythonのくり返しと条件分岐 場面別帳</title>
+<meta name="description" content="next((x for x in a if 条件), None) と書くと、最初の1件を取り、無ければ None になります。">
+<link rel="canonical" href="https://shoujikireview.com/python-kurikaeshi/next-first/">
+<meta property="og:title" content="Pythonで条件に合う最初の1件だけを取り出す方法 | Pythonのくり返しと条件分岐 場面別帳"><meta property="og:description" content="next((x for x in a if 条件), None) と書くと、最初の1件を取り、無ければ None になります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-kurikaeshi/next-first/">
+<link rel="icon" href="/python-kurikaeshi/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-kurikaeshi/_kit/kit.css">
+<link rel="stylesheet" href="/python-kurikaeshi/assets/site.css">
+<link rel="stylesheet" href="/python-kurikaeshi/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonで条件に合う最初の1件だけを取り出す方法","description":"next((x for x in a if 条件), None) と書くと、最初の1件を取り、無ければ None になります。","url":"https://shoujikireview.com/python-kurikaeshi/next-first/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Pythonのくり返しと条件分岐 場面別帳","url":"https://shoujikireview.com/python-kurikaeshi/","description":"Python の for・while・if でつまずく場面を、「何回まわるか分からない」「リストが書き換わらない」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"最初の1件を取る 確認クイズ","url":"https://shoujikireview.com/python-kurikaeshi/next-first/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nprint(next((x for x in [1, 4, 6, 8] if x % 2 == 0), None))","acceptedAnswer":{"@type":"Answer","text":"4"}},{"@type":"Question","name":"次のコードの表示は？\nr = None\nfor x in [1, 4, 6, 8]:\n    if x % 2 == 0:\n        r = x\nprint(r)","acceptedAnswer":{"@type":"Answer","text":"8"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\nprint(next(x for x in [1, 3] if x > 5))","acceptedAnswer":{"@type":"Answer","text":"StopIteration になる"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\nprint([x for x in [1, 3] if x > 5][0])","acceptedAnswer":{"@type":"Answer","text":"IndexError になる"}},{"@type":"Question","name":"次のコードの表示は？\nprint(next((x for x in [] if x), -1))","acceptedAnswer":{"@type":"Answer","text":"-1"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-kurikaeshi/"},{"@type":"ListItem","position":2,"name":"途中で抜ける・while","item":"https://shoujikireview.com/python-kurikaeshi/nukeru/"},{"@type":"ListItem","position":3,"name":"最初の1件を取る","item":"https://shoujikireview.com/python-kurikaeshi/next-first/"}]}</script>
+</head>
+<body data-base="/python-kurikaeshi/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-kurikaeshi/"><img src="/python-kurikaeshi/_kit/chars/owl.svg" alt="">Pythonのくり返しと条件分岐 場面別帳</a>
+  <nav class="k-nav"><a href="/python-kurikaeshi/kaisuu/">回数と位置</a><a href="/python-kurikaeshi/retsu/">リストを回す</a><a href="/python-kurikaeshi/nukeru/">途中で抜ける・while</a><a href="/python-kurikaeshi/jouken/">条件分岐</a><a href="/python-kurikaeshi/ichiran/">索引</a><a href="/python-kurikaeshi/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-kurikaeshi/">トップ</a> › <a href="/python-kurikaeshi/nukeru/">途中で抜ける・while</a> › 最初の1件を取る</div>
+<span class="k-tag">途中で抜ける・while</span>
+<h1>Pythonで条件に合う最初の1件だけを取り出す方法</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-kurikaeshi/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">在庫の中で、数が0の最初の商品名だけが欲しいの。</div></div><div class="k-say"><div class="k-who"><img src="/python-kurikaeshi/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">for と break でもよいが、next にジェネレータ式を渡すと1行で書けるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>next((x for x in a if 条件), None)</b> と書くと、最初の1件を取り、無ければ None になります。</div>
+<h2>break で止める</h2>
+<p class="pl">break で止める</p><pre class="code">stock = [("pen", 3), ("ink", 0), ("pad", 0)&#93;&#10;found = None&#10;for name, n in stock:&#10;    if n == 0:&#10;        found = name&#10;        break&#10;print(found)</pre><p class="pl">実行結果</p><pre class="out">ink</pre>
+<h2>next で書く</h2>
+<p class="pl">next で書く</p><pre class="code">stock = [("pen", 3), ("ink", 0), ("pad", 0)&#93;&#10;print(next((name for name, n in stock if n == 0), None))&#10;print(next((name for name, n in stock if n &gt; 9), None))</pre><p class="pl">実行結果</p><pre class="out">ink&#10;None</pre>
+<h2>書き方と無いときの動き</h2>
+<div class="k-table"><table><tr><th>書き方</th><th>無いとき</th></tr><tr><td>next(ジェネレータ式)</td><td>StopIteration</td></tr><tr><td>next(ジェネレータ式, None)</td><td>None</td></tr><tr><td>[x for x in a if 条件][0]</td><td>IndexError</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-kurikaeshi/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">break を忘れても同じでしょ？</div></div><div class="k-say"><div class="k-who"><img src="/python-kurikaeshi/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">後の一致で上書きされて、最後の1件が残るのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>Python の資格試験を受ける予定の人に</small><a href="https://www.amazon.co.jp/s?k=Python3%E3%82%A8%E3%83%B3%E3%82%B8%E3%83%8B%E3%82%A2%E8%AA%8D%E5%AE%9A%E5%9F%BA%E7%A4%8E%E8%A9%A6%E9%A8%93%20%E5%8F%82%E8%80%83%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 認定試験の参考書を探す</a></li><li><small>ループの組み立て方を練習したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%A2%E3%83%AB%E3%82%B4%E3%83%AA%E3%82%BA%E3%83%A0%20%E5%85%A5%E9%96%80%20Python%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでアルゴリズムの入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-kurikaeshi/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="next-first-1"><div class="k-q">問1　次のコードの表示は？
+print(next((x for x in [1, 4, 6, 8] if x % 2 == 0), None))</div><button type="button" data-ok>4</button><button type="button">8</button><button type="button">6</button><div class="k-exp" hidden>条件に合う最初の値で止まります。</div></div>
+<div class="k-quiz" data-id="next-first-2"><div class="k-q">問2　次のコードの表示は？
+r = None
+for x in [1, 4, 6, 8]:
+    if x % 2 == 0:
+        r = x
+print(r)</div><button type="button">6</button><button type="button" data-ok>8</button><button type="button">4</button><div class="k-exp" hidden>break が無いので最後に合った値が残ります。</div></div>
+<div class="k-quiz" data-id="next-first-3"><div class="k-q">問3　次のコードを実行するとどうなる？
+print(next(x for x in [1, 3] if x &gt; 5))</div><button type="button">None と表示される</button><button type="button" data-ok>StopIteration になる</button><button type="button">0 と表示される</button><div class="k-exp" hidden>既定値を渡していないためです。</div></div>
+<div class="k-quiz" data-id="next-first-4"><div class="k-q">問4　次のコードを実行するとどうなる？
+print([x for x in [1, 3] if x &gt; 5][0])</div><button type="button" data-ok>IndexError になる</button><button type="button">None と表示される</button><button type="button">[] と表示される</button><div class="k-exp" hidden>空のリストの0番は読めません。</div></div>
+<div class="k-quiz" data-id="next-first-5"><div class="k-q">問5　次のコードの表示は？
+print(next((x for x in [] if x), -1))</div><button type="button">0</button><button type="button" data-ok>-1</button><button type="button">None</button><div class="k-exp" hidden>第2引数が、見つからないときの値です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>for文とif文を基礎から学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8%20for%E6%96%87%20if%E6%96%87&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li><li><small>長時間ノートPCで書く人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E9%AB%98%E3%81%95%E8%AA%BF%E6%95%B4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでノートパソコンスタンドを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-kurikaeshi/all-check/"><b>全部か1つでもか</b></a><a class="k-card" href="/python-kurikaeshi/return-in-loop/"><b>1回で終わる関数</b></a><a class="k-card" href="/python-kurikaeshi/for-else-search/"><b>for-elseで素数判定</b></a><a class="k-card" href="/python-basic/lessons/while-loop/"><b>while と break・continue の基本ドリル</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-kurikaeshi/all-check/">← 前: 全部か1つでもか</a><a href="/python-kurikaeshi/for-else-search/">次: for-elseで素数判定 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題は Python 3.12.10 で実行して確かめました。</li><li>動作は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-kurikaeshi/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-kurikaeshi/about/">このサイトについて</a></div></div></footer>
+<script src="/python-kurikaeshi/assets/app.js" defer></script>
+</body>
+</html>

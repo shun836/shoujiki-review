@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonで1か月後・数か月後の日付を計算する (月末のずれに注意) | Pythonの日付と時刻の操作 逆引き</title>
+<meta name="description" content="timedelta に months はありません。年と月を計算し、日は月末を超えないように min で抑える関数を作ります。下の例は末日に寄せるルールです。">
+<link rel="canonical" href="https://shoujikireview.com/python-hizuke/add-months/">
+<meta property="og:title" content="Pythonで1か月後・数か月後の日付を計算する (月末のずれに注意) | Pythonの日付と時刻の操作 逆引き"><meta property="og:description" content="timedelta に months はありません。年と月を計算し、日は月末を超えないように min で抑える関数を作ります。下の例は末日に寄せるルールです。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-hizuke/add-months/">
+<link rel="icon" href="/python-hizuke/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-hizuke/_kit/kit.css">
+<link rel="stylesheet" href="/python-hizuke/assets/site.css">
+<link rel="stylesheet" href="/python-hizuke/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonで1か月後・数か月後の日付を計算する (月末のずれに注意)","description":"timedelta に months はありません。年と月を計算し、日は月末を超えないように min で抑える関数を作ります。下の例は末日に寄せるルールです。","url":"https://shoujikireview.com/python-hizuke/add-months/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Pythonの日付と時刻の操作 逆引き","url":"https://shoujikireview.com/python-hizuke/","description":"Python で「何日後」「月末」「曜日」「文字列との変換」「時差」などを扱う方法を、場面ごとに1ページずつまとめたサイトです。コードと実行結果は Python 3.12 (Windows) で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"何か月後 確認クイズ","url":"https://shoujikireview.com/python-hizuke/add-months/#drill","hasPart":[{"@type":"Question","name":"from datetime import date, timedelta; print(date(2027, 1, 31) + timedelta(days=30)) を実行すると表示されるのは？","acceptedAnswer":{"@type":"Answer","text":"2027-03-02"}},{"@type":"Question","name":"y, m0 = divmod(2027 * 12 + 11 + 1, 12); print(y, m0 + 1) を実行すると表示されるのは？","acceptedAnswer":{"@type":"Answer","text":"2028 1"}},{"@type":"Question","name":"print(min(31, 28)) を実行すると表示されるのは？","acceptedAnswer":{"@type":"Answer","text":"28"}},{"@type":"Question","name":"timedelta(months=1) を書くと？","acceptedAnswer":{"@type":"Answer","text":"TypeError になる"}},{"@type":"Question","name":"1月31日の1か月後を「末日に寄せる」と 2027年では？","acceptedAnswer":{"@type":"Answer","text":"2月28日"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-hizuke/"},{"@type":"ListItem","position":2,"name":"日付の計算","item":"https://shoujikireview.com/python-hizuke/keisan/"},{"@type":"ListItem","position":3,"name":"何か月後","item":"https://shoujikireview.com/python-hizuke/add-months/"}]}</script>
+</head>
+<body data-base="/python-hizuke/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-hizuke/"><img src="/python-hizuke/_kit/chars/owl.svg" alt="">Pythonの日付と時刻の操作 逆引き</a>
+  <nav class="k-nav"><a href="/python-hizuke/keisan/">日付の計算</a><a href="/python-hizuke/youbi/">曜日と暦</a><a href="/python-hizuke/moji/">文字列との変換</a><a href="/python-hizuke/jisa/">時差と準備</a><a href="/python-hizuke/ready/">準備する物</a><a href="/python-hizuke/ichiran/">索引</a><a href="/python-hizuke/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-hizuke/">トップ</a> › <a href="/python-hizuke/keisan/">日付の計算</a> › 何か月後</div>
+<span class="k-tag">日付の計算</span>
+<h1>Pythonで1か月後・数か月後の日付を計算する (月末のずれに注意)</h1>
+<div class="k-meta"><span>Python 3.12 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-hizuke/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">1月31日の1か月後は、何日にすればいいの？</div></div><div class="k-say"><div class="k-who"><img src="/python-hizuke/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">決まった答えはないのじゃ。末日に寄せるなど、先にルールを決めることじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>timedelta に months はありません。<b>年と月を計算し、日は月末を超えないように min で抑える</b>関数を作ります。下の例は末日に寄せるルールです。</div>
+<h2>月を足す関数を作る</h2>
+<p class="pl">末日に寄せる関数</p><pre class="code">import calendar&#10;from datetime import date&#10;def add_months(d, n):&#10;    y, m0 = divmod(d.year &#42; 12 + d.month - 1 + n, 12)&#10;    day = min(d.day, calendar.monthrange(y, m0 + 1)[1&#93;)&#10;    return date(y, m0 + 1, day)&#10;print(add_months(date(2027, 1, 31), 1))&#10;print(add_months(date(2026, 11, 15), 3))&#10;print(add_months(date(2027, 3, 31), -1))</pre><p class="pl">実行結果</p><pre class="out">2027-02-28&#10;2027-02-15&#10;2027-02-28</pre>
+<h2>replace で月を足すと起きること</h2>
+<p class="pl">replace だけでは失敗する例</p><pre class="code">from datetime import date&#10;try:&#10;    date(2027, 1, 31).replace(month=2)&#10;except ValueError:&#10;    print("2月31日は作れない")</pre><p class="pl">実行結果</p><pre class="out">2月31日は作れない</pre>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-hizuke/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">30日後と1か月後は同じ意味じゃないの？</div></div><div class="k-say"><div class="k-who"><img src="/python-hizuke/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">違うのじゃ。月の長さは28〜31日あるから、結果がずれる月が出るぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>計算結果を予定と突き合わせたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%89%8B%E5%B8%B3%20%E6%9C%88%E9%96%93%E3%83%96%E3%83%AD%E3%83%83%E3%82%AF%202027&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで月間の手帳を探す</a></li><li><small>時間の計算を手元で検算したい人に</small><a href="https://www.amazon.co.jp/s?k=%E9%9B%BB%E5%8D%93%20%E6%99%82%E9%96%93%E8%A8%88%E7%AE%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで時間計算できる電卓を探す</a></li></ul></aside>
+<p class="prep"><a href="/python-hizuke/ready/">準備する物の一覧 (いつまでに・何のために)</a></p>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-hizuke/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="add-months-1"><div class="k-q">問1　from datetime import date, timedelta; print(date(2027, 1, 31) + timedelta(days=30)) を実行すると表示されるのは？</div><button type="button">2027-02-28</button><button type="button">2027-02-31</button><button type="button" data-ok>2027-03-02</button><div class="k-exp" hidden>30日後は2月28日より2日先になります。</div></div>
+<div class="k-quiz" data-id="add-months-2"><div class="k-q">問2　y, m0 = divmod(2027 * 12 + 11 + 1, 12); print(y, m0 + 1) を実行すると表示されるのは？</div><button type="button">2027 13</button><button type="button" data-ok>2028 1</button><button type="button">2028 0</button><div class="k-exp" hidden>12月の1か月後は翌年の1月に繰り上がります。</div></div>
+<div class="k-quiz" data-id="add-months-3"><div class="k-q">問3　print(min(31, 28)) を実行すると表示されるのは？</div><button type="button">31</button><button type="button">3</button><button type="button" data-ok>28</button><div class="k-exp" hidden>日を月の日数より大きくしないために min を使います。</div></div>
+<div class="k-quiz" data-id="add-months-4"><div class="k-q">問4　timedelta(months=1) を書くと？</div><button type="button">30日後になる</button><button type="button">翌月の同じ日になる</button><button type="button" data-ok>TypeError になる</button><div class="k-exp" hidden>months という引数はありません。</div></div>
+<div class="k-quiz" data-id="add-months-5"><div class="k-q">問5　1月31日の1か月後を「末日に寄せる」と 2027年では？</div><button type="button">2月31日</button><button type="button" data-ok>2月28日</button><button type="button">3月3日</button><div class="k-exp" hidden>平年の2月の末日です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>日付の書き方をすぐ引きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li><li><small>日付入りの帳票作りを自動にしたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 自動化の本を探す</a></li></ul></aside>
+<p class="prep"><a href="/python-hizuke/ready/">準備する物の一覧 (いつまでに・何のために)</a></p>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-hizuke/month-end/"><b>月末の日付</b></a><a class="k-card" href="/python-hizuke/add-days/"><b>何日後・何日前</b></a></div>
+<div class="k-pager"><a href="/python-hizuke/month-end/">← 前: 月末の日付</a><a href="/python-hizuke/first-day/">次: 月初と前月末 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12 で実行して確かめました。</li><li>動作は Python の版や OS で変わることがあります。このサイトは Windows の Python 3.12 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-hizuke/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-hizuke/about/">このサイトについて</a></div></div></footer>
+<script src="/python-hizuke/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>cron の @reboot：再起動の後に1回だけ実行する | cronの書き方ノート</title>
+<meta name="description" content="@reboot コマンド は再起動の後に1回実行します。cronie の拡張で、次の回の時刻は決まっていません。">
+<link rel="canonical" href="https://shoujikireview.com/cron-kakikata/reboot/">
+<meta property="og:title" content="cron の @reboot：再起動の後に1回だけ実行する | cronの書き方ノート"><meta property="og:description" content="@reboot コマンド は再起動の後に1回実行します。cronie の拡張で、次の回の時刻は決まっていません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/cron-kakikata/reboot/">
+<link rel="icon" href="/cron-kakikata/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/cron-kakikata/_kit/kit.css">
+<link rel="stylesheet" href="/cron-kakikata/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"cron の @reboot：再起動の後に1回だけ実行する","description":"@reboot コマンド は再起動の後に1回実行します。cronie の拡張で、次の回の時刻は決まっていません。","url":"https://shoujikireview.com/cron-kakikata/reboot/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"cronの書き方ノート","url":"https://shoujikireview.com/cron-kakikata/","description":"Linux の crontab の式を、1つのやりたいことにつき1ページで。欄ごとの読み方、基準日時から数えた次の5回、間違えやすい式との違いを並べ、採点つきの問題で確かめられます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"@reboot 確認クイズ","url":"https://shoujikireview.com/cron-kakikata/reboot/#drill","hasPart":[{"@type":"Question","name":"@reboot が実行するのは？","acceptedAnswer":{"@type":"Answer","text":"再起動の後に1回"}},{"@type":"Question","name":"@reboot で起こした処理が落ちたら？","acceptedAnswer":{"@type":"Answer","text":"cron は起こし直さない"}},{"@type":"Question","name":"sleep 60 が待つ長さは？","acceptedAnswer":{"@type":"Answer","text":"60秒"}},{"@type":"Question","name":"@reboot の後ろに書くのは？","acceptedAnswer":{"@type":"Answer","text":"コマンド"}},{"@type":"Question","name":"落ちたら起こし直したい常駐処理に向くのは？","acceptedAnswer":{"@type":"Answer","text":"systemd のサービス"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/cron-kakikata/"},{"@type":"ListItem","position":2,"name":"書き方の決まり","item":"https://shoujikireview.com/cron-kakikata/kimari/"},{"@type":"ListItem","position":3,"name":"@reboot","item":"https://shoujikireview.com/cron-kakikata/reboot/"}]}</script>
+</head>
+<body data-base="/cron-kakikata/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/cron-kakikata/"><img src="/cron-kakikata/_kit/chars/owl.svg" alt="">cronの書き方ノート</a>
+  <nav class="k-nav"><a href="/cron-kakikata/kankaku/">間隔で動かす</a><a href="/cron-kakikata/jikoku/">時刻と日にち</a><a href="/cron-kakikata/yobi/">曜日の指定</a><a href="/cron-kakikata/kimari/">書き方の決まり</a><a href="/cron-kakikata/ichiran/">索引</a><a href="/cron-kakikata/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/cron-kakikata/">トップ</a> › <a href="/cron-kakikata/kimari/">書き方の決まり</a> › @reboot</div>
+<span class="k-tag">書き方の決まり</span>
+<h1>cron の @reboot：再起動の後に1回だけ実行する</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/cron-kakikata/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">電源を入れ直したら、自動で起こしたい。</div></div><div class="k-say"><div class="k-who"><img src="/cron-kakikata/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">@reboot と書けば、再起動の後に1回動くぞ。待つ物がある処理は注意じゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>@reboot コマンド</b> は再起動の後に1回実行します。cronie の拡張で、次の回の時刻は決まっていません。</div>
+<h2>書き方</h2>
+<div class="ex"><div class="ex-h"><b>1. 起動後に少し待って始める</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">@reboot sleep 60 &amp;&amp; /opt/app/start.sh</div></div>
+<p>sleep 60 は60秒待つ命令です。ネットワークなどの準備が終わる前に動くと失敗することがあるためです。ただし60秒で足りる保証はありません。</p>
+<h2>使いどころの考え方</h2>
+<p>止まったら自動で起こし直したい常駐の処理は、systemd のサービスにするほうが向いています。@reboot は1回起こすだけで、落ちても起こし直しません。</p>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ログと設定を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%20HDMI&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li><li><small>端末で長い行を打つ人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで有線キーボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/cron-kakikata/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="reboot-1"><div class="k-q">問1　@reboot が実行するのは？</div><button type="button">毎分</button><button type="button">毎日0時</button><button type="button" data-ok>再起動の後に1回</button><div class="k-exp" hidden>時刻ではなく起動がきっかけです。</div></div>
+<div class="k-quiz" data-id="reboot-2"><div class="k-q">問2　@reboot で起こした処理が落ちたら？</div><button type="button">次の分に起こす</button><button type="button">すぐ起こし直す</button><button type="button" data-ok>cron は起こし直さない</button><div class="k-exp" hidden>1回きりです。</div></div>
+<div class="k-quiz" data-id="reboot-3"><div class="k-q">問3　sleep 60 が待つ長さは？</div><button type="button">60分</button><button type="button" data-ok>60秒</button><button type="button">60ミリ秒</button><div class="k-exp" hidden>単位は秒です。</div></div>
+<div class="k-quiz" data-id="reboot-4"><div class="k-q">問4　@reboot の後ろに書くのは？</div><button type="button" data-ok>コマンド</button><button type="button">年</button><button type="button">5つの欄</button><div class="k-exp" hidden>5欄の代わりに @reboot を置きます。</div></div>
+<div class="k-quiz" data-id="reboot-5"><div class="k-q">問5　落ちたら起こし直したい常駐処理に向くのは？</div><button type="button">@reboot を2行</button><button type="button">@daily</button><button type="button" data-ok>systemd のサービス</button><div class="k-exp" hidden>監視して再起動する仕組みがあります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>自宅の実機で試したい人に</small><a href="https://www.amazon.co.jp/s?k=Raspberry%20Pi%20%E3%82%B9%E3%82%BF%E3%83%BC%E3%82%BF%E3%83%BC%E3%82%AD%E3%83%83%E3%83%88&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでRaspberry Pi 本体キットを探す</a></li><li><small>処理をスクリプトにまとめる人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%B7%E3%82%A7%E3%83%AB%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%97%E3%83%88%20%E5%85%A5%E9%96%80&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでシェルスクリプトの本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/cron-kakikata/nickname/"><b>@daily などの別名</b></a><a class="k-card" href="/cron-kakikata/log-redirect/"><b>出力をログに残す</b></a></div>
+<div class="k-pager"><a href="/cron-kakikata/nickname/">← 前: @daily などの別名</a><a href="/cron-kakikata/last-newline/">次: 最後の改行 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://man7.org/linux/man-pages/man5/crontab.5.html" rel="noopener">Linux manual page crontab(5) (cronie, man7.org)</a> (2026年12月23日に確認)</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/cron-kakikata/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/cron-kakikata/about/">このサイトについて</a></div></div></footer>
+<script src="/cron-kakikata/assets/app.js" defer></script>
+</body>
+</html>

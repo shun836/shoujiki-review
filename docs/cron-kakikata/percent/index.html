@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>cron で % が改行になる：date +\%Y の書き方 | cronの書き方ノート</title>
+<meta name="description" content="crontab のコマンドでは % は改行になり、最初の % より後は標準入力に渡されます。文字として使うなら \% と書きます。">
+<link rel="canonical" href="https://shoujikireview.com/cron-kakikata/percent/">
+<meta property="og:title" content="cron で % が改行になる：date +\%Y の書き方 | cronの書き方ノート"><meta property="og:description" content="crontab のコマンドでは % は改行になり、最初の % より後は標準入力に渡されます。文字として使うなら \% と書きます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/cron-kakikata/percent/">
+<link rel="icon" href="/cron-kakikata/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/cron-kakikata/_kit/kit.css">
+<link rel="stylesheet" href="/cron-kakikata/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"cron で % が改行になる：date +\\%Y の書き方","description":"crontab のコマンドでは % は改行になり、最初の % より後は標準入力に渡されます。文字として使うなら \\% と書きます。","url":"https://shoujikireview.com/cron-kakikata/percent/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"cronの書き方ノート","url":"https://shoujikireview.com/cron-kakikata/","description":"Linux の crontab の式を、1つのやりたいことにつき1ページで。欄ごとの読み方、基準日時から数えた次の5回、間違えやすい式との違いを並べ、採点つきの問題で確かめられます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"% の扱い 確認クイズ","url":"https://shoujikireview.com/cron-kakikata/percent/#drill","hasPart":[{"@type":"Question","name":"crontab の行で、打ち消していない % は何に変わる？","acceptedAnswer":{"@type":"Answer","text":"改行"}},{"@type":"Question","name":"最初の % より後の文字はどこへ行く？","acceptedAnswer":{"@type":"Answer","text":"コマンドの標準入力"}},{"@type":"Question","name":"% を文字として渡す書き方は？","acceptedAnswer":{"@type":"Answer","text":"\\%"}},{"@type":"Question","name":"スクリプトファイルの中の date +%Y は？","acceptedAnswer":{"@type":"Answer","text":"打ち消さなくてよい"}},{"@type":"Question","name":"コマンドを実行する標準のシェルは？","acceptedAnswer":{"@type":"Answer","text":"/bin/sh"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/cron-kakikata/"},{"@type":"ListItem","position":2,"name":"書き方の決まり","item":"https://shoujikireview.com/cron-kakikata/kimari/"},{"@type":"ListItem","position":3,"name":"% の扱い","item":"https://shoujikireview.com/cron-kakikata/percent/"}]}</script>
+</head>
+<body data-base="/cron-kakikata/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/cron-kakikata/"><img src="/cron-kakikata/_kit/chars/owl.svg" alt="">cronの書き方ノート</a>
+  <nav class="k-nav"><a href="/cron-kakikata/kankaku/">間隔で動かす</a><a href="/cron-kakikata/jikoku/">時刻と日にち</a><a href="/cron-kakikata/yobi/">曜日の指定</a><a href="/cron-kakikata/kimari/">書き方の決まり</a><a href="/cron-kakikata/ichiran/">索引</a><a href="/cron-kakikata/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/cron-kakikata/">トップ</a> › <a href="/cron-kakikata/kimari/">書き方の決まり</a> › % の扱い</div>
+<span class="k-tag">書き方の決まり</span>
+<h1>cron で % が改行になる：date +\%Y の書き方</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/cron-kakikata/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">端末では動く date が、cron だと失敗するのはなぜ？</div></div><div class="k-say"><div class="k-who"><img src="/cron-kakikata/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">% は cron では改行に変わるのじゃ。\% と書けば、そのまま渡るぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>crontab のコマンドでは <b>% は改行</b>になり、最初の % より後は標準入力に渡されます。文字として使うなら <b>\%</b> と書きます。</div>
+<p>日本語の画面やフォントでは、逆スラッシュ (\) が ¥ の形に見えることがあります。同じ文字です。</p>
+<h2>日付入りのファイル名</h2>
+<div class="ex"><div class="ex-h"><b>1. 日付つきでログを残す</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">0 1 * * * /opt/job/run.sh &gt; /var/tmp/job-$(date +\%Y\%m\%d).log 2&gt;&amp;1</div></div>
+<h2>% を打ち消さないと何が起きるか</h2>
+<p>date +%Y と書くと、コマンドは date + の所で切れます。残りの文字は入力として渡され、書いたつもりの命令になりません。</p>
+<h2>長い指定はスクリプトに移す</h2>
+<p>コマンドをシェルスクリプトに書けば、ファイルの中の % は打ち消さなくてかまいません。cron の行にはスクリプトの場所だけを書きます。</p>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>端末で長い行を打つ人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで有線キーボードを探す</a></li><li><small>設定した行を控えておく人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>間違えやすい書き方</h2><div class="k-table ng"><table><tr><th>間違い</th><th>直し方</th><th>理由</th></tr><tr><td>date +%F をそのまま書く</td><td>% の前に逆スラッシュを付ける</td><td>cron の行では % の前に逆スラッシュが要ります。</td></tr></table></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/cron-kakikata/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="percent-1"><div class="k-q">問1　crontab の行で、打ち消していない % は何に変わる？</div><button type="button" data-ok>改行</button><button type="button">空白</button><button type="button">そのままの %</button><div class="k-exp" hidden>crontab(5) の決まりです。</div></div>
+<div class="k-quiz" data-id="percent-2"><div class="k-q">問2　最初の % より後の文字はどこへ行く？</div><button type="button">ログファイル</button><button type="button" data-ok>コマンドの標準入力</button><button type="button">捨てられる</button><div class="k-exp" hidden>入力としてコマンドに送られます。</div></div>
+<div class="k-quiz" data-id="percent-3"><div class="k-q">問3　% を文字として渡す書き方は？</div><button type="button" data-ok>\%</button><button type="button">$%</button><button type="button">%%</button><div class="k-exp" hidden>逆スラッシュを前に付けます。</div></div>
+<div class="k-quiz" data-id="percent-4"><div class="k-q">問4　スクリプトファイルの中の date +%Y は？</div><button type="button">使えない</button><button type="button">打ち消しが必要</button><button type="button" data-ok>打ち消さなくてよい</button><div class="k-exp" hidden>置きかえは crontab の行だけです。</div></div>
+<div class="k-quiz" data-id="percent-5"><div class="k-q">問5　コマンドを実行する標準のシェルは？</div><button type="button">/bin/bash</button><button type="button">/bin/zsh</button><button type="button" data-ok>/bin/sh</button><div class="k-exp" hidden>SHELL は /bin/sh に設定されます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ログと設定を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%20HDMI&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li><li><small>コマンドから学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Linux%20%E5%85%A5%E9%96%80%20%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでLinuxの入門書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/cron-kakikata/path-env/"><b>PATH と環境変数</b></a><a class="k-card" href="/cron-kakikata/log-redirect/"><b>出力をログに残す</b></a><a class="k-card" href="/cron-kakikata/month-end/"><b>月末</b></a><a class="k-card" href="/linux-command/lessons/cmd-subst/"><b>コマンド置換の使い方</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/cron-kakikata/five-fields/">← 前: 欄の順番</a><a href="/cron-kakikata/path-env/">次: PATH と環境変数 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://man7.org/linux/man-pages/man5/crontab.5.html" rel="noopener">Linux manual page crontab(5) (cronie, man7.org)</a> (2026年12月23日に確認)</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/cron-kakikata/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/cron-kakikata/about/">このサイトについて</a></div></div></footer>
+<script src="/cron-kakikata/assets/app.js" defer></script>
+</body>
+</html>

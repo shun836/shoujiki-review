@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>別のブランチにコミットした｜cherry-pick で移す | Gitで困ったときノート</title>
+<meta name="description" content="行き先に git switch して git cherry-pick コミットID で写し、元のブランチで git reset --hard HEAD~1 して外します。">
+<link rel="canonical" href="https://shoujikireview.com/git-komatta/wrong-branch-existing/">
+<meta property="og:title" content="別のブランチにコミットした｜cherry-pick で移す | Gitで困ったときノート"><meta property="og:description" content="行き先に git switch して git cherry-pick コミットID で写し、元のブランチで git reset --hard HEAD~1 して外します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/git-komatta/wrong-branch-existing/">
+<link rel="icon" href="/git-komatta/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/git-komatta/_kit/kit.css">
+<link rel="stylesheet" href="/git-komatta/assets/site.css">
+<link rel="stylesheet" href="/git-komatta/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"別のブランチにコミットした｜cherry-pick で移す","description":"行き先に git switch して git cherry-pick コミットID で写し、元のブランチで git reset --hard HEAD~1 して外します。","url":"https://shoujikireview.com/git-komatta/wrong-branch-existing/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Gitで困ったときノート","url":"https://shoujikireview.com/git-komatta/","description":"「コミット文を間違えた」「消したブランチを戻したい」など、Gitで手が止まる場面を1ページに1つずつまとめました。どのページの操作も練習用のリポジトリで実行し、前後の状態を確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"コミットを既存ブランチへ移す 確認クイズ","url":"https://shoujikireview.com/git-komatta/wrong-branch-existing/#drill","hasPart":[{"@type":"Question","name":"指定したコミットの変更を今のブランチに取り込むコマンドは？","acceptedAnswer":{"@type":"Answer","text":"git cherry-pick dab18de"}},{"@type":"Question","name":"cherry-pick のあと、元のブランチのコミットは？","acceptedAnswer":{"@type":"Answer","text":"そのまま残る"}},{"@type":"Question","name":"cherry-pick を実行する場所は？","acceptedAnswer":{"@type":"Answer","text":"行き先のブランチにいる状態"}},{"@type":"Question","name":"移したいコミットのIDを調べるのに使えるのは？","acceptedAnswer":{"@type":"Answer","text":"git log"}},{"@type":"Question","name":"移すコミットが main の先端の1件なら、main から外す指定は？","acceptedAnswer":{"@type":"Answer","text":"HEAD~1"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/git-komatta/"},{"@type":"ListItem","position":2,"name":"ブランチと競合","item":"https://shoujikireview.com/git-komatta/branch/"},{"@type":"ListItem","position":3,"name":"コミットを既存ブランチへ移す","item":"https://shoujikireview.com/git-komatta/wrong-branch-existing/"}]}</script>
+</head>
+<body data-base="/git-komatta/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/git-komatta/"><img src="/git-komatta/_kit/chars/owl.svg" alt="">Gitで困ったときノート</a>
+  <nav class="k-nav"><a href="/git-komatta/commit/">コミットをやり直す</a><a href="/git-komatta/work/">変更と退避</a><a href="/git-komatta/branch/">ブランチと競合</a><a href="/git-komatta/remote/">push と pull</a><a href="/git-komatta/file/">ファイルと名前</a><a href="/git-komatta/ichiran/">索引</a><a href="/git-komatta/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/git-komatta/">トップ</a> › <a href="/git-komatta/branch/">ブランチと競合</a> › コミットを既存ブランチへ移す</div>
+<span class="k-tag">ブランチと競合</span>
+<h1>別のブランチにコミットした｜cherry-pick で移す</h1>
+<div class="k-meta"><span>git 2.56.1 (Windows版) で動作を確認</span><span>出典つき</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/git-komatta/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">feature に入れるはずのコミットを、main に積んじゃったの。</div></div><div class="k-say"><div class="k-who"><img src="/git-komatta/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">行き先がもうあるなら、cherry-pick で写してから元を外すのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>行き先に <b>git switch</b> して <b>git cherry-pick コミットID</b> で写し、元のブランチで <b>git reset --hard HEAD~1</b> して外します。</div>
+<div class="k-table"><table><tr><th>コマンド</th><th>すること</th></tr><tr><td>git switch feature</td><td>行き先のブランチへ移る</td></tr><tr><td>git cherry-pick dab18de</td><td>そのコミットの変更を写す (IDは例)</td></tr><tr><td>git switch main</td><td>元のブランチへ戻る</td></tr><tr><td>git reset --hard HEAD~1</td><td>main から外す</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/git-komatta/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">cherry-pick したら main からは自動で消える？</div></div><div class="k-say"><div class="k-who"><img src="/git-komatta/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">消えぬ。写すだけじゃから、外すのは別の操作じゃ。</div></div></div>
+<div class="k-warn"><b>写せたのを確かめてから</b>先に reset すると見失いやすくなります。未コミットの変更がないことも確かめてください。</div>
+<h2>実行した記録 (練習用リポジトリ)</h2>
+<pre class="run"><code>$ git switch feature
+Switched to branch &#x27;feature&#x27;
+$ git cherry-pick dab18de
+[feature f960dea] a を追加
+ 1 file changed, 1 insertion(+)
+ create mode 100644 a.txt
+$ git switch main
+Switched to branch &#x27;main&#x27;
+$ git reset --hard HEAD~1
+HEAD is now at 9464879 メモを作成</code></pre>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>コマンドを順に学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Git%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGit の入門書を探す</a></li><li><small>共同作業でのブランチの使い方を読みたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%81%E3%83%BC%E3%83%A0%E9%96%8B%E7%99%BA%20Git%20GitHub%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでチーム開発の本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/git-komatta/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="wrong-branch-existing-1"><div class="k-q">問1　指定したコミットの変更を今のブランチに取り込むコマンドは？</div><button type="button">git branch -d dab18de</button><button type="button" data-ok>git cherry-pick dab18de</button><button type="button">git switch dab18de</button><div class="k-exp" hidden>指定した1件の変更を今の枝に積みます。</div></div>
+<div class="k-quiz" data-id="wrong-branch-existing-2"><div class="k-q">問2　cherry-pick のあと、元のブランチのコミットは？</div><button type="button">空のコミットになる</button><button type="button" data-ok>そのまま残る</button><button type="button">自動で消える</button><div class="k-exp" hidden>外すには別途 reset などをします。</div></div>
+<div class="k-quiz" data-id="wrong-branch-existing-3"><div class="k-q">問3　cherry-pick を実行する場所は？</div><button type="button">どのブランチでもない状態</button><button type="button">元のブランチにいる状態</button><button type="button" data-ok>行き先のブランチにいる状態</button><div class="k-exp" hidden>今いる枝に写ります。</div></div>
+<div class="k-quiz" data-id="wrong-branch-existing-4"><div class="k-q">問4　移したいコミットのIDを調べるのに使えるのは？</div><button type="button">git clean</button><button type="button" data-ok>git log</button><button type="button">git stash pop</button><div class="k-exp" hidden>log でIDと文を確かめます。</div></div>
+<div class="k-quiz" data-id="wrong-branch-existing-5"><div class="k-q">問5　移すコミットが main の先端の1件なら、main から外す指定は？</div><button type="button" data-ok>HEAD~1</button><button type="button">HEAD~2</button><button type="button">HEAD~0</button><div class="k-exp" hidden>先端の1つ前に戻します。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>端末の操作にまだ慣れていない人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%83%A9%E3%82%A4%E3%83%B3%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでコマンドラインの本を探す</a></li><li><small>直した手順を手元に残したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/git-komatta/wrong-branch-new/"><b>main のコミットを新ブランチへ</b></a><a class="k-card" href="/git-komatta/deleted-branch/"><b>消したブランチを戻す</b></a><a class="k-card" href="/git-komatta/merge-conflict/"><b>マージの競合を直す</b></a><a class="k-card" href="/git-nyumon/lessons/cherry-pick/"><b>cherry-pick の基礎 (Git入門ドリル)</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/git-komatta/wrong-branch-new/">← 前: main のコミットを新ブランチへ</a><a href="/git-komatta/move-uncommitted/">次: 未コミットの変更を新ブランチへ →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://git-scm.com/docs/git-cherry-pick" rel="noopener">Git 公式ドキュメント「git-cherry-pick」</a> (2026年12月23日に確認)</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/git-komatta/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/git-komatta/about/">このサイトについて</a></div></div></footer>
+<script src="/git-komatta/assets/app.js" defer></script>
+</body>
+</html>

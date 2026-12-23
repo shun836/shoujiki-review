@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ambiguous column name の直し方｜表名を付けて列を指定する | SQLのエラー文ノート</title>
+<meta name="description" content="ambiguous column name は「同じ名前の列が2つ以上の表にあって、どれか決められない」という意味です。s.id のように「表の別名.列名」で書きます。">
+<link rel="canonical" href="https://shoujikireview.com/sql-error/ambiguous-column/">
+<meta property="og:title" content="ambiguous column name の直し方｜表名を付けて列を指定する | SQLのエラー文ノート"><meta property="og:description" content="ambiguous column name は「同じ名前の列が2つ以上の表にあって、どれか決められない」という意味です。s.id のように「表の別名.列名」で書きます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-error/ambiguous-column/">
+<link rel="icon" href="/sql-error/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-error/_kit/kit.css">
+<link rel="stylesheet" href="/sql-error/assets/site.css">
+<link rel="stylesheet" href="/sql-error/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"ambiguous column name の直し方｜表名を付けて列を指定する","description":"ambiguous column name は「同じ名前の列が2つ以上の表にあって、どれか決められない」という意味です。s.id のように「表の別名.列名」で書きます。","url":"https://shoujikireview.com/sql-error/ambiguous-column/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"SQLのエラー文ノート","url":"https://shoujikireview.com/sql-error/","description":"SQL のエラー文と、エラーは出ないのに結果が空・おかしいときを、1ページに1つずつ取り上げます。例はすべて SQLite 3.49.1 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"ambiguous column name 確認クイズ","url":"https://shoujikireview.com/sql-error/ambiguous-column/#drill","hasPart":[{"@type":"Question","name":"students と classes の両方に id があるとき、JOIN して SELECT id と書くと？","acceptedAnswer":{"@type":"Answer","text":"ambiguous column name: id になる"}},{"@type":"Question","name":"students AS s の id を指定する書き方は？","acceptedAnswer":{"@type":"Answer","text":"s.id"}},{"@type":"Question","name":"score 列が students にしかないとき、JOIN した文で score とだけ書くと？","acceptedAnswer":{"@type":"Answer","text":"そのまま読める"}},{"@type":"Question","name":"students と classes の両方にある name を、クラス名として出すには (classes の別名は c)？","acceptedAnswer":{"@type":"Answer","text":"c.name"}},{"@type":"Question","name":"ambiguous column name: name の直し方は？","acceptedAnswer":{"@type":"Answer","text":"name の前に表名か別名を付ける"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-error/"},{"@type":"ListItem","position":2,"name":"名前が見つからない","item":"https://shoujikireview.com/sql-error/name/"},{"@type":"ListItem","position":3,"name":"ambiguous column name","item":"https://shoujikireview.com/sql-error/ambiguous-column/"}]}</script>
+</head>
+<body data-base="/sql-error/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-error/"><img src="/sql-error/_kit/chars/owl.svg" alt="">SQLのエラー文ノート</a>
+  <nav class="k-nav"><a href="/sql-error/name/">名前が見つからない</a><a href="/sql-error/syntax/">書き方のエラー</a><a href="/sql-error/agg/">集計のエラーと抜け</a><a href="/sql-error/data/">書き込みと制約</a><a href="/sql-error/empty/">0件・結果がおかしい</a><a href="/sql-error/ichiran/">索引</a><a href="/sql-error/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-error/">トップ</a> › <a href="/sql-error/name/">名前が見つからない</a> › ambiguous column name</div>
+<span class="k-tag">名前が見つからない</span>
+<h1>ambiguous column name の直し方｜表名を付けて列を指定する</h1>
+<div class="k-meta"><span>SQLite 3.49.1 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-error/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">生徒とクラスをつないで id を出したら ambiguous って出た。id はあるのに、なんで？</div></div><div class="k-say"><div class="k-who"><img src="/sql-error/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">id が両方の表にあるからじゃ。どちらの id か、表の名前か別名を前に付けて教えるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>ambiguous column name は「<b>同じ名前の列が2つ以上の表にあって、どれか決められない</b>」という意味です。s.id のように「表の別名.列名」で書きます。</div>
+<p class="pl">準備の表</p><pre class="code">CREATE TABLE students(id INTEGER PRIMARY KEY, name TEXT, class_id INTEGER, score INTEGER);&#10;INSERT INTO students VALUES (1,'Aoki',1,80),(2,'Baba',1,65),(3,'Chiba',2,90),(4,'Doi',NULL,NULL);&#10;CREATE TABLE classes(id INTEGER PRIMARY KEY, name TEXT);&#10;INSERT INTO classes VALUES (1,'1組'),(2,'2組'),(3,'3組');</pre><p class="pl">うまくいかない SQL</p><pre class="code">SELECT id, name&#10;FROM students&#10;JOIN classes ON students.class_id = classes.id;</pre><p class="pl">出るエラー文</p><pre class="err">ambiguous column name: id</pre>
+<h2>直した SQL</h2>
+<p class="pl">実行した SQL</p><pre class="code">SELECT s.id, s.name&#10;FROM students AS s&#10;JOIN classes AS c ON s.class_id = c.id&#10;WHERE c.name = '2組';</pre><p class="pl">最後の文の結果</p><pre class="out">3 | Chiba</pre>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>手を動かして慣れたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>構文を手元で引いて確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AA%E3%83%95%E3%82%A1%E3%83%AC%E3%83%B3%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の逆引き本を探す</a></li></ul></aside>
+<h2>前に表名が要る列</h2>
+<div class="k-table"><table><tr><th>列</th><th>students にある</th><th>classes にある</th><th>表名なしで書ける</th></tr><tr><td>id</td><td>ある</td><td>ある</td><td>書けない</td></tr><tr><td>name</td><td>ある</td><td>ある</td><td>書けない</td></tr><tr><td>score</td><td>ある</td><td>ない</td><td>書ける</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-error/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">左の表の列が優先されると思ってた。</div></div><div class="k-say"><div class="k-who"><img src="/sql-error/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">優先はされぬ。決められないときは止まる仕組みじゃ。</div></div></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-error/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="ambiguous-column-1"><div class="k-q">問1　students と classes の両方に id があるとき、JOIN して SELECT id と書くと？</div><button type="button">students の id になる</button><button type="button">classes の id になる</button><button type="button" data-ok>ambiguous column name: id になる</button><div class="k-exp" hidden>どちらか決められないのでエラーです。</div></div>
+<div class="k-quiz" data-id="ambiguous-column-2"><div class="k-q">問2　students AS s の id を指定する書き方は？</div><button type="button">id.s</button><button type="button">s-id</button><button type="button" data-ok>s.id</button><div class="k-exp" hidden>別名の後ろに点と列名を書きます。</div></div>
+<div class="k-quiz" data-id="ambiguous-column-3"><div class="k-q">問3　score 列が students にしかないとき、JOIN した文で score とだけ書くと？</div><button type="button" data-ok>そのまま読める</button><button type="button">ambiguous になる</button><button type="button">NULL になる</button><div class="k-exp" hidden>1つの表にしかない列は特定できます。</div></div>
+<div class="k-quiz" data-id="ambiguous-column-4"><div class="k-q">問4　students と classes の両方にある name を、クラス名として出すには (classes の別名は c)？</div><button type="button">name</button><button type="button">classes-name</button><button type="button" data-ok>c.name</button><div class="k-exp" hidden>別名 c を前に付けます。</div></div>
+<div class="k-quiz" data-id="ambiguous-column-5"><div class="k-q">問5　ambiguous column name: name の直し方は？</div><button type="button" data-ok>name の前に表名か別名を付ける</button><button type="button">name を引用符で囲む</button><button type="button">ORDER BY を足す</button><div class="k-exp" hidden>出どころを指定すれば解決します。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>SQL と結果を左右に並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li><li><small>引用符やかっこを打ち間違えやすい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで打ちやすいキーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-error/union-order-by/"><b>ORDER BY term does not match any column in the result set</b></a><a class="k-card" href="/sql-error/no-such-column/"><b>no such column</b></a><a class="k-card" href="/sql-shukei/lessons/join-ambiguous/"><b>別名・USING でさらにくわしく</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-error/no-such-table/">← 前: no such table</a><a href="/sql-error/no-such-function/">次: no such function →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は SQLite 3.49.1 で実行して確かめました。</li><li>エラー文は SQLite の版や、ほかのデータベース製品では変わります。このサイトは SQLite 3.49.1 の文言です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-error/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-error/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-error/assets/app.js" defer></script>
+</body>
+</html>

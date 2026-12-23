@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PythonでISO形式の文字列を日付にする (fromisoformat・isoformat) | Pythonの日付と時刻の操作 逆引き</title>
+<meta name="description" content="date.fromisoformat / datetime.fromisoformat で読み、isoformat() で書き出します。末尾の Z などいろいろな形を読めるのは 3.11 以降です。">
+<link rel="canonical" href="https://shoujikireview.com/python-hizuke/fromisoformat/">
+<meta property="og:title" content="PythonでISO形式の文字列を日付にする (fromisoformat・isoformat) | Pythonの日付と時刻の操作 逆引き"><meta property="og:description" content="date.fromisoformat / datetime.fromisoformat で読み、isoformat() で書き出します。末尾の Z などいろいろな形を読めるのは 3.11 以降です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-hizuke/fromisoformat/">
+<link rel="icon" href="/python-hizuke/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-hizuke/_kit/kit.css">
+<link rel="stylesheet" href="/python-hizuke/assets/site.css">
+<link rel="stylesheet" href="/python-hizuke/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"PythonでISO形式の文字列を日付にする (fromisoformat・isoformat)","description":"date.fromisoformat / datetime.fromisoformat で読み、isoformat() で書き出します。末尾の Z などいろいろな形を読めるのは 3.11 以降です。","url":"https://shoujikireview.com/python-hizuke/fromisoformat/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Pythonの日付と時刻の操作 逆引き","url":"https://shoujikireview.com/python-hizuke/","description":"Python で「何日後」「月末」「曜日」「文字列との変換」「時差」などを扱う方法を、場面ごとに1ページずつまとめたサイトです。コードと実行結果は Python 3.12 (Windows) で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"ISO形式を読み書きする 確認クイズ","url":"https://shoujikireview.com/python-hizuke/fromisoformat/#drill","hasPart":[{"@type":"Question","name":"from datetime import date; print(date(2027, 1, 5).isoformat()) を実行すると表示されるのは？","acceptedAnswer":{"@type":"Answer","text":"2027-01-05"}},{"@type":"Question","name":"from datetime import datetime; print(datetime.fromisoformat(\"2027-01-05T00:00:00Z\").tzinfo) を実行すると表示されるのは？","acceptedAnswer":{"@type":"Answer","text":"UTC"}},{"@type":"Question","name":"from datetime import datetime; print(datetime.fromisoformat(\"2027-01-05 08:00\").minute) を実行すると表示されるのは？","acceptedAnswer":{"@type":"Answer","text":"0"}},{"@type":"Question","name":"ISO 形式で日付と時刻の間に入る標準の文字は？","acceptedAnswer":{"@type":"Answer","text":"T"}},{"@type":"Question","name":"fromisoformat で読めないのは？","acceptedAnswer":{"@type":"Answer","text":"2027/01/05"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-hizuke/"},{"@type":"ListItem","position":2,"name":"文字列との変換","item":"https://shoujikireview.com/python-hizuke/moji/"},{"@type":"ListItem","position":3,"name":"ISO形式を読み書きする","item":"https://shoujikireview.com/python-hizuke/fromisoformat/"}]}</script>
+</head>
+<body data-base="/python-hizuke/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-hizuke/"><img src="/python-hizuke/_kit/chars/owl.svg" alt="">Pythonの日付と時刻の操作 逆引き</a>
+  <nav class="k-nav"><a href="/python-hizuke/keisan/">日付の計算</a><a href="/python-hizuke/youbi/">曜日と暦</a><a href="/python-hizuke/moji/">文字列との変換</a><a href="/python-hizuke/jisa/">時差と準備</a><a href="/python-hizuke/ready/">準備する物</a><a href="/python-hizuke/ichiran/">索引</a><a href="/python-hizuke/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-hizuke/">トップ</a> › <a href="/python-hizuke/moji/">文字列との変換</a> › ISO形式を読み書きする</div>
+<span class="k-tag">文字列との変換</span>
+<h1>PythonでISO形式の文字列を日付にする (fromisoformat・isoformat)</h1>
+<div class="k-meta"><span>Python 3.12 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-hizuke/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">&quot;2027-01-05T14:30:00+09:00&quot; みたいな文字はどう読むの？</div></div><div class="k-say"><div class="k-who"><img src="/python-hizuke/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">fromisoformat に渡せば、書式を書かずに読めるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>date.fromisoformat / datetime.fromisoformat</b> で読み、<b>isoformat()</b> で書き出します。末尾の Z などいろいろな形を読めるのは 3.11 以降です。</div>
+<h2>文字列から日付と日時へ</h2>
+<p class="pl">読み取る</p><pre class="code">from datetime import date, datetime&#10;print(date.fromisoformat("2027-01-05"))&#10;t = datetime.fromisoformat("2027-01-05T14:30:00+09:00")&#10;print(t.hour, t.utcoffset())</pre><p class="pl">実行結果</p><pre class="out">2027-01-05&#10;14 9:00:00</pre>
+<h2>isoformat で文字にする</h2>
+<p class="pl">書き出す</p><pre class="code">from datetime import datetime&#10;t = datetime(2027, 1, 5, 14, 30)&#10;print(t.isoformat())&#10;print(t.isoformat(sep=" ", timespec="minutes"))</pre><p class="pl">実行結果</p><pre class="out">2027-01-05T14:30:00&#10;2027-01-05 14:30</pre>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-hizuke/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">&quot;2027/01/05&quot; も fromisoformat で読める？</div></div><div class="k-say"><div class="k-who"><img src="/python-hizuke/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">スラッシュは読めんのじゃ。その形は strptime を使うのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>日付の書き方をすぐ引きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li><li><small>日付の列を集計する仕事がある人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%87%E3%83%BC%E3%82%BF%E5%88%86%E6%9E%90%20%E5%89%8D%E5%87%A6%E7%90%86%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython データ分析の本を探す</a></li></ul></aside>
+<p class="prep"><a href="/python-hizuke/ready/">準備する物の一覧 (いつまでに・何のために)</a></p>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-hizuke/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="fromisoformat-1"><div class="k-q">問1　from datetime import date; print(date(2027, 1, 5).isoformat()) を実行すると表示されるのは？</div><button type="button" data-ok>2027-01-05</button><button type="button">2027/01/05</button><button type="button">2027-1-5</button><div class="k-exp" hidden>ハイフン区切りで月と日は2桁です。</div></div>
+<div class="k-quiz" data-id="fromisoformat-2"><div class="k-q">問2　from datetime import datetime; print(datetime.fromisoformat(&quot;2027-01-05T00:00:00Z&quot;).tzinfo) を実行すると表示されるのは？</div><button type="button">None</button><button type="button" data-ok>UTC</button><button type="button">Z</button><div class="k-exp" hidden>末尾の Z は協定世界時として読まれます (3.11 以降)。</div></div>
+<div class="k-quiz" data-id="fromisoformat-3"><div class="k-q">問3　from datetime import datetime; print(datetime.fromisoformat(&quot;2027-01-05 08:00&quot;).minute) を実行すると表示されるのは？</div><button type="button">None</button><button type="button">8</button><button type="button" data-ok>0</button><div class="k-exp" hidden>空白区切りでも読め、分は0です。</div></div>
+<div class="k-quiz" data-id="fromisoformat-4"><div class="k-q">問4　ISO 形式で日付と時刻の間に入る標準の文字は？</div><button type="button">Z</button><button type="button" data-ok>T</button><button type="button">/</button><div class="k-exp" hidden>isoformat の既定の区切りです。</div></div>
+<div class="k-quiz" data-id="fromisoformat-5"><div class="k-q">問5　fromisoformat で読めないのは？</div><button type="button" data-ok>2027/01/05</button><button type="button">2027-01-05T10:00</button><button type="button">2027-01-05</button><div class="k-exp" hidden>スラッシュ区切りは ISO 形式ではありません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>日付入りの帳票作りを自動にしたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 自動化の本を探す</a></li><li><small>サーバーの記録を扱う仕組みから知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Web%E6%8A%80%E8%A1%93%20%E5%9F%BA%E6%9C%AC%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWeb 技術の入門書を探す</a></li></ul></aside>
+<p class="prep"><a href="/python-hizuke/ready/">準備する物の一覧 (いつまでに・何のために)</a></p>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-hizuke/strptime/"><b>文字列を日付にする</b></a><a class="k-card" href="/python-hizuke/timezone-fixed/"><b>日本時間とUTCの変換</b></a></div>
+<div class="k-pager"><a href="/python-hizuke/strptime/">← 前: 文字列を日付にする</a><a href="/python-hizuke/parse-check/">次: 日付として正しいか調べる →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12 で実行して確かめました。</li><li>動作は Python の版や OS で変わることがあります。このサイトは Windows の Python 3.12 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-hizuke/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-hizuke/about/">このサイトについて</a></div></div></footer>
+<script src="/python-hizuke/assets/app.js" defer></script>
+</body>
+</html>

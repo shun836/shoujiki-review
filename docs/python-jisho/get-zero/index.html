@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonでget(キー) or 0 は0や空文字も置きかえる (正しい既定値の書き方) | Python辞書と集合の逆引き帳</title>
+<meta name="description" content="無いときだけ既定値にするには d.get(キー, 既定値) と書きます。d.get(キー) or 既定値 は 0 や空文字も置きかえます。">
+<link rel="canonical" href="https://shoujikireview.com/python-jisho/get-zero/">
+<meta property="og:title" content="Pythonでget(キー) or 0 は0や空文字も置きかえる (正しい既定値の書き方) | Python辞書と集合の逆引き帳"><meta property="og:description" content="無いときだけ既定値にするには d.get(キー, 既定値) と書きます。d.get(キー) or 既定値 は 0 や空文字も置きかえます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-jisho/get-zero/">
+<link rel="icon" href="/python-jisho/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-jisho/_kit/kit.css">
+<link rel="stylesheet" href="/python-jisho/assets/site.css">
+<link rel="stylesheet" href="/python-jisho/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonでget(キー) or 0 は0や空文字も置きかえる (正しい既定値の書き方)","description":"無いときだけ既定値にするには d.get(キー, 既定値) と書きます。d.get(キー) or 既定値 は 0 や空文字も置きかえます。","url":"https://shoujikireview.com/python-jisho/get-zero/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Python辞書と集合の逆引き帳","url":"https://shoujikireview.com/python-jisho/","description":"Python の辞書と集合の操作を、「無いキーを扱いたい」「2つの名簿の差を出したい」など場面ごとに1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"get の後の or の落とし穴 確認クイズ","url":"https://shoujikireview.com/python-jisho/get-zero/#drill","hasPart":[{"@type":"Question","name":"print({\"n\": 0}.get(\"n\") or 5) の表示は？","acceptedAnswer":{"@type":"Answer","text":"5"}},{"@type":"Question","name":"print({\"n\": 0}.get(\"n\", 5)) の表示は？","acceptedAnswer":{"@type":"Answer","text":"0"}},{"@type":"Question","name":"print(repr({\"s\": \"\"}.get(\"s\", \"-\"))) の表示は？","acceptedAnswer":{"@type":"Answer","text":"''"}},{"@type":"Question","name":"print({\"n\": None}.get(\"n\", 5)) の表示は？","acceptedAnswer":{"@type":"Answer","text":"None"}},{"@type":"Question","name":"print({}.get(\"n\") or 5) の表示は？","acceptedAnswer":{"@type":"Answer","text":"5"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-jisho/"},{"@type":"ListItem","position":2,"name":"無いキーと取り出し","item":"https://shoujikireview.com/python-jisho/toridashi/"},{"@type":"ListItem","position":3,"name":"get の後の or の落とし穴","item":"https://shoujikireview.com/python-jisho/get-zero/"}]}</script>
+</head>
+<body data-base="/python-jisho/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-jisho/"><img src="/python-jisho/_kit/chars/owl.svg" alt="">Python辞書と集合の逆引き帳</a>
+  <nav class="k-nav"><a href="/python-jisho/toridashi/">無いキーと取り出し</a><a href="/python-jisho/junban/">順番と並べかえ・変換</a><a href="/python-jisho/ireko/">入れ子と2つの辞書</a><a href="/python-jisho/shugo/">集合の操作</a><a href="/python-jisho/ichiran/">索引</a><a href="/python-jisho/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-jisho/">トップ</a> › <a href="/python-jisho/toridashi/">無いキーと取り出し</a> › get の後の or の落とし穴</div>
+<span class="k-tag">無いキーと取り出し</span>
+<h1>Pythonでget(キー) or 0 は0や空文字も置きかえる (正しい既定値の書き方)</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-jisho/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">設定が 0 なのに、なぜか初期値の 10 が使われてしまうの。</div></div><div class="k-say"><div class="k-who"><img src="/python-jisho/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">or は左が偽なら右を使う。0 も偽なのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>無いときだけ既定値にするには <b>d.get(キー, 既定値)</b> と書きます。<b>d.get(キー) or 既定値</b> は 0 や空文字も置きかえます。</div>
+<h2>or を使うと 0 が消える</h2>
+<p class="pl">or を使うと 0 が消える</p><pre class="code">conf = &#123;"retry": 0&#125;&#10;print(conf.get("retry") or 10)&#10;print(conf.get("retry", 10))</pre><p class="pl">実行結果</p><pre class="out">10&#10;0</pre>
+<h2>値が None のときも既定値にする</h2>
+<p class="pl">値が None のときも既定値にする</p><pre class="code">conf = &#123;"retry": None&#125;&#10;v = conf.get("retry")&#10;print(10 if v is None else v)</pre><p class="pl">実行結果</p><pre class="out">10</pre>
+<h2>値と結果 (既定値 10)</h2>
+<div class="k-table"><table><tr><th>値</th><th>get(k) or 10</th><th>get(k, 10)</th></tr><tr><td>0</td><td>10</td><td>0</td></tr><tr><td>&quot;&quot;</td><td>10</td><td>&quot;&quot;</td></tr><tr><td>None</td><td>10</td><td>None</td></tr><tr><td>キーが無い</td><td>10</td><td>10</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-jisho/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">None が入っていても get(k, 10) は 10 を返すよね？</div></div><div class="k-say"><div class="k-who"><img src="/python-jisho/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">キーがあれば None をそのまま返すのじゃ。None も置きかえたいなら is None で調べるぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>仕事で書き方を何度も引く人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引きレシピ本を探す</a></li><li><small>名簿や在庫の処理を自動化したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 業務自動化の本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-jisho/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="get-zero-1"><div class="k-q">問1　print({&quot;n&quot;: 0}.get(&quot;n&quot;) or 5) の表示は？</div><button type="button" data-ok>5</button><button type="button">0</button><button type="button">None</button><div class="k-exp" hidden>0 は偽なので右の 5 になります。</div></div>
+<div class="k-quiz" data-id="get-zero-2"><div class="k-q">問2　print({&quot;n&quot;: 0}.get(&quot;n&quot;, 5)) の表示は？</div><button type="button">None</button><button type="button">5</button><button type="button" data-ok>0</button><div class="k-exp" hidden>キーがあるので値の 0 です。</div></div>
+<div class="k-quiz" data-id="get-zero-3"><div class="k-q">問3　print(repr({&quot;s&quot;: &quot;&quot;}.get(&quot;s&quot;, &quot;-&quot;))) の表示は？</div><button type="button" data-ok>&#x27;&#x27;</button><button type="button">None</button><button type="button">&#x27;-&#x27;</button><div class="k-exp" hidden>空文字もキーがあればそのまま返ります。</div></div>
+<div class="k-quiz" data-id="get-zero-4"><div class="k-q">問4　print({&quot;n&quot;: None}.get(&quot;n&quot;, 5)) の表示は？</div><button type="button">0</button><button type="button">5</button><button type="button" data-ok>None</button><div class="k-exp" hidden>キーがあるので None が返ります。</div></div>
+<div class="k-quiz" data-id="get-zero-5"><div class="k-q">問5　print({}.get(&quot;n&quot;) or 5) の表示は？</div><button type="button">KeyError</button><button type="button" data-ok>5</button><button type="button">None</button><div class="k-exp" hidden>キーが無いと get は None で、右の 5 になります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>Python の資格試験を受ける予定の人に</small><a href="https://www.amazon.co.jp/s?k=Python3%E3%82%A8%E3%83%B3%E3%82%B8%E3%83%8B%E3%82%A2%E8%AA%8D%E5%AE%9A%E5%9F%BA%E7%A4%8E%E8%A9%A6%E9%A8%93%20%E5%8F%82%E8%80%83%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 認定試験の参考書を探す</a></li><li><small>かっこや記号の入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-jisho/setdefault-get/"><b>get と setdefault の違い</b></a><a class="k-card" href="/python-jisho/key-exists/"><b>キーがあるか調べる</b></a><a class="k-card" href="/python-basic/lessons/dict/"><b>Python の辞書の基本ドリル</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-jisho/setdefault-get/">← 前: get と setdefault の違い</a><a href="/python-jisho/multi-keys/">次: 複数の値をまとめて取り出す →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12.10 で実行して確かめました。</li><li>動作は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-jisho/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-jisho/about/">このサイトについて</a></div></div></footer>
+<script src="/python-jisho/assets/app.js" defer></script>
+</body>
+</html>

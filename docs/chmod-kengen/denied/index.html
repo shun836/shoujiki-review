@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Permission deniedで実行できないときに確かめる5つの点 | Linuxの権限の数字ノート</title>
+<meta name="description" content="./ で実行して Permission denied になるときは、ファイルの x、途中のフォルダの x、先頭行のインタプリタの x、noexec の置き場所、持ち主の区分の順に確かめます。">
+<link rel="canonical" href="https://shoujikireview.com/chmod-kengen/denied/">
+<meta property="og:title" content="Permission deniedで実行できないときに確かめる5つの点 | Linuxの権限の数字ノート"><meta property="og:description" content="./ で実行して Permission denied になるときは、ファイルの x、途中のフォルダの x、先頭行のインタプリタの x、noexec の置き場所、持ち主の区分の順に確かめます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/chmod-kengen/denied/">
+<link rel="icon" href="/chmod-kengen/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/chmod-kengen/_kit/kit.css">
+<link rel="stylesheet" href="/chmod-kengen/assets/site.css">
+<link rel="stylesheet" href="/chmod-kengen/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Permission deniedで実行できないときに確かめる5つの点","description":"./ で実行して Permission denied になるときは、ファイルの x、途中のフォルダの x、先頭行のインタプリタの x、noexec の置き場所、持ち主の区分の順に確かめます。","url":"https://shoujikireview.com/chmod-kengen/denied/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Linuxの権限の数字ノート","url":"https://shoujikireview.com/chmod-kengen/","description":"chmod の 755・644・600、umask、rwxr-xr-x の読み方を、1ページに1つずつ。使う場面、似た数字との違い、起きやすい失敗と確認クイズ付きです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"実行できないとき 確認クイズ","url":"https://shoujikireview.com/chmod-kengen/denied/#drill","hasPart":[{"@type":"Question","name":"644 のスクリプトを ./run.sh で起動すると、ふつうどうなる？","acceptedAnswer":{"@type":"Answer","text":"Permission denied になる"}},{"@type":"Question","name":"持ち主が自分で権限が 455 のファイルを、自分が直接実行できる？","acceptedAnswer":{"@type":"Answer","text":"できない"}},{"@type":"Question","name":"644 のシェルスクリプトを bash run.sh で動かせる？ (自分は読めるとする)","acceptedAnswer":{"@type":"Answer","text":"動かせる"}},{"@type":"Question","name":"x があるのに実行できないとき、置き場所で疑う設定は？","acceptedAnswer":{"@type":"Answer","text":"noexec"}},{"@type":"Question","name":"途中のフォルダに x がないと、中のスクリプトは？","acceptedAnswer":{"@type":"Answer","text":"たどれないので実行できない"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/chmod-kengen/"},{"@type":"ListItem","position":2,"name":"記号の指定と読み方","item":"https://shoujikireview.com/chmod-kengen/kigou/"},{"@type":"ListItem","position":3,"name":"実行できないとき","item":"https://shoujikireview.com/chmod-kengen/denied/"}]}</script>
+</head>
+<body data-base="/chmod-kengen/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/chmod-kengen/"><img src="/chmod-kengen/_kit/chars/owl.svg" alt="">Linuxの権限の数字ノート</a>
+  <nav class="k-nav"><a href="/chmod-kengen/suuji/">よく使う数字</a><a href="/chmod-kengen/special/">特別な権限 (4桁)</a><a href="/chmod-kengen/umask/">umask</a><a href="/chmod-kengen/kigou/">記号の指定と読み方</a><a href="/chmod-kengen/ichiran/">索引</a><a href="/chmod-kengen/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/chmod-kengen/">トップ</a> › <a href="/chmod-kengen/kigou/">記号の指定と読み方</a> › 実行できないとき</div>
+<span class="k-tag">記号の指定と読み方</span>
+<h1>Permission deniedで実行できないときに確かめる5つの点</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/chmod-kengen/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">./run.sh を打つと Permission denied って出るの。</div></div><div class="k-say"><div class="k-who"><img src="/chmod-kengen/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">まず ls -l で x があるかを見るのじゃ。あるなら途中のフォルダや置き場所を調べるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>./ で実行して Permission denied になるときは、ファイルの x、途中のフォルダの x、先頭行のインタプリタの x、noexec の置き場所、持ち主の区分の順に確かめます。</div>
+<h2>確かめる順番</h2>
+<div class="k-table"><table><tr><th>確かめること</th><th>見方</th><th>直し方の例</th></tr><tr><td>ファイルに x があるか</td><td>ls -l run.sh</td><td>chmod u+x run.sh</td></tr><tr><td>途中のフォルダに x があるか</td><td>namei -l でたどる</td><td>該当のフォルダに x を足す</td></tr><tr><td>1行目のプログラムを実行できるか</td><td>head -n 1 run.sh</td><td>正しいパスに直す</td></tr><tr><td>noexec で接続された場所か</td><td>findmnt -T .</td><td>別の場所へ移す</td></tr><tr><td>自分がどの区分か</td><td>id と ls -l</td><td>持ち主かグループを直す</td></tr></table></div>
+<h2>持ち主の区分は1つだけ使う</h2>
+<p>自分が持ち主なら持ち主の欄だけで判定されます。グループやその他に x があっても、持ち主の欄になければ実行できません。</p>
+<h2>とりあえず試すには</h2>
+<div class="ex"><div class="ex-h"><b>1. 読み込ませて動かす</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">bash run.sh</div></div>
+<p>これは r があれば動きます。中身を自分で確かめたスクリプトに使います。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/chmod-kengen/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">777 にすれば全部解決する？</div></div><div class="k-say"><div class="k-who"><img src="/chmod-kengen/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">noexec やフォルダの問題は直らんのじゃ。しかも <a href="/chmod-kengen/777/">777 は危険</a> じゃよ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>USBの置き場所で試している人に</small><a href="https://www.amazon.co.jp/s?k=USB%E3%83%A1%E3%83%A2%E3%83%AA%2064GB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでUSBメモリを探す</a></li><li><small>原因を切り分ける練習機がほしい人に</small><a href="https://www.amazon.co.jp/s?k=Raspberry%20Pi%20%E6%9C%AC%E4%BD%93%208GB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでRaspberry Pi 本体を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/chmod-kengen/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="denied-1"><div class="k-q">問1　644 のスクリプトを ./run.sh で起動すると、ふつうどうなる？</div><button type="button">実行される</button><button type="button">ファイルが消える</button><button type="button" data-ok>Permission denied になる</button><div class="k-exp" hidden>x がありません。</div></div>
+<div class="k-quiz" data-id="denied-2"><div class="k-q">問2　持ち主が自分で権限が 455 のファイルを、自分が直接実行できる？</div><button type="button">読むと実行できるようになる</button><button type="button">できる</button><button type="button" data-ok>できない</button><div class="k-exp" hidden>持ち主の欄だけが使われ、4には x がありません。</div></div>
+<div class="k-quiz" data-id="denied-3"><div class="k-q">問3　644 のシェルスクリプトを bash run.sh で動かせる？ (自分は読めるとする)</div><button type="button" data-ok>動かせる</button><button type="button">root だけ動かせる</button><button type="button">動かせない</button><div class="k-exp" hidden>bash が中身を読んで実行します。</div></div>
+<div class="k-quiz" data-id="denied-4"><div class="k-q">問4　x があるのに実行できないとき、置き場所で疑う設定は？</div><button type="button">readall</button><button type="button">nodisplay</button><button type="button" data-ok>noexec</button><div class="k-exp" hidden>noexec の場所ではプログラムを起動できません。</div></div>
+<div class="k-quiz" data-id="denied-5"><div class="k-q">問5　途中のフォルダに x がないと、中のスクリプトは？</div><button type="button" data-ok>たどれないので実行できない</button><button type="button">そのまま実行できる</button><button type="button">読み取り専用で実行される</button><div class="k-exp" hidden>パスの各段に検索の許可が要ります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>エラーの調べ方を学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Linux%20%E3%82%A8%E3%83%A9%E3%83%BC%20%E8%A7%A3%E6%B1%BA%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでLinuxのトラブル解決の本を探す</a></li><li><small>起動の仕組みから知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Linux%20%E3%82%AB%E3%83%BC%E3%83%8D%E3%83%AB%20%E5%85%A5%E9%96%80&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでLinuxカーネルの入門書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/chmod-kengen/u-plus-x/"><b>u+x</b></a><a class="k-card" href="/chmod-kengen/dir-x/"><b>フォルダの x</b></a><a class="k-card" href="/chmod-kengen/777/"><b>777</b></a></div>
+<div class="k-pager"><a href="/chmod-kengen/dir-x/">← 前: フォルダの x</a><span></span></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://man7.org/linux/man-pages/man2/execve.2.html" rel="noopener">Linux man-pages「execve(2)」</a> (2026年12月23日に確認)</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/chmod-kengen/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/chmod-kengen/about/">このサイトについて</a></div></div></footer>
+<script src="/chmod-kengen/assets/app.js" defer></script>
+</body>
+</html>

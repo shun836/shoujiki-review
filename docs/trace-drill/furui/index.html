@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>素数のふるいの追い方｜p×p から倍数を消す | 擬似コードの追いかけ方 1型1ページ</title>
+<meta name="description" content="小さい素数 p の倍数を p×p から p おきに偽 にします。p×p が n を超えたら終わりで、残った真の番号が素数です。">
+<link rel="canonical" href="https://shoujikireview.com/trace-drill/furui/">
+<meta property="og:title" content="素数のふるいの追い方｜p×p から倍数を消す | 擬似コードの追いかけ方 1型1ページ"><meta property="og:description" content="小さい素数 p の倍数を p×p から p おきに偽 にします。p×p が n を超えたら終わりで、残った真の番号が素数です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/trace-drill/furui/">
+<link rel="icon" href="/trace-drill/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/trace-drill/_kit/kit.css">
+<link rel="stylesheet" href="/trace-drill/assets/site.css">
+<link rel="stylesheet" href="/trace-drill/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"素数のふるいの追い方｜p×p から倍数を消す","description":"小さい素数 p の倍数を p×p から p おきに偽 にします。p×p が n を超えたら終わりで、残った真の番号が素数です。","url":"https://shoujikireview.com/trace-drill/furui/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"擬似コードの追いかけ方 1型1ページ","url":"https://shoujikireview.com/trace-drill/","description":"基本情報技術者試験の範囲で出てくる考え方を、1ページに1つずつ、自作の擬似コードと追跡表 (トレース表) で追いかける練習サイトです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"素数のふるいの追い方 確認クイズ","url":"https://shoujikireview.com/trace-drill/furui/#drill","hasPart":[{"@type":"Question","name":"20 までのふるいで、p = 3 のときに最初に消す番号は？","acceptedAnswer":{"@type":"Answer","text":"9"}},{"@type":"Question","name":"30 までの素数をふるいで数えると何個？","acceptedAnswer":{"@type":"Answer","text":"10"}},{"@type":"Question","name":"n = 50 のふるいで、外側のくりかえし (p × p ≦ n) が調べる最後の p は？","acceptedAnswer":{"@type":"Answer","text":"7"}},{"@type":"Question","name":"20 までのふるいで、p = 2 のときに偽にする番号は何個？","acceptedAnswer":{"@type":"Answer","text":"9"}},{"@type":"Question","name":"10 までのふるいを終えた後、真のまま残る番号はどれの組？","acceptedAnswer":{"@type":"Answer","text":"2, 3, 5, 7"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/trace-drill/"},{"@type":"ListItem","position":2,"name":"探索と整列","item":"https://shoujikireview.com/trace-drill/seiretsu/"},{"@type":"ListItem","position":3,"name":"素数のふるいの追い方","item":"https://shoujikireview.com/trace-drill/furui/"}]}</script>
+</head>
+<body data-base="/trace-drill/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/trace-drill/"><img src="/trace-drill/_kit/chars/owl.svg" alt="">擬似コードの追いかけ方 1型1ページ</a>
+  <nav class="k-nav"><a href="/trace-drill/kihon/">追跡の基本</a><a href="/trace-drill/hairetsu/">配列と文字列</a><a href="/trace-drill/seiretsu/">探索と整列</a><a href="/trace-drill/kouzou/">データ構造と再帰</a><a href="/trace-drill/tokikata/">解き方の型</a><a href="/trace-drill/ichiran/">索引</a><a href="/trace-drill/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/trace-drill/">トップ</a> › <a href="/trace-drill/seiretsu/">探索と整列</a> › 素数のふるいの追い方</div>
+<span class="k-tag">探索と整列</span>
+<h1>素数のふるいの追い方｜p×p から倍数を消す</h1>
+<div class="k-meta"><span>問題は自作</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/trace-drill/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">2 の倍数を消すとき、2 自身も消えないの？</div></div><div class="k-say"><div class="k-who"><img src="/trace-drill/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">消し始めは p×p じゃ。2 なら 4 から始めるので、2 は残るぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>小さい素数 p の倍数を <b>p×p から p おきに偽</b> にします。p×p が n を超えたら終わりで、残った真の番号が素数です。</div>
+<h2>20 以下の素数</h2>
+<pre class="pc"><code><span class="ln"> 1</span> n ← 20
+<span class="ln"> 2</span> sosuu ← 配列を作る(n, 真)
+<span class="ln"> 3</span> sosuu[1] ← 偽
+<span class="ln"> 4</span> p ← 2
+<span class="ln"> 5</span> p × p ≦ n の間くりかえす
+<span class="ln"> 6</span>   もし sosuu[p] ならば
+<span class="ln"> 7</span>     m を p × p から n まで p ずつ増やしながらくりかえす
+<span class="ln"> 8</span>       sosuu[m] ← 偽
+<span class="ln"> 9</span>     ここまで
+<span class="ln">10</span>   ここまで
+<span class="ln">11</span>   p ← p + 1
+<span class="ln">12</span> ここまで
+<span class="ln">13</span> kosuu ← 0
+<span class="ln">14</span> i を 1 から n まで 1 ずつ増やしながらくりかえす
+<span class="ln">15</span>   もし sosuu[i] ならば
+<span class="ln">16</span>     kosuu ← kosuu + 1
+<span class="ln">17</span>   ここまで
+<span class="ln">18</span> ここまで
+<span class="ln">19</span> 表示する(kosuu)</code></pre>
+<div class="k-table trace"><table><tr><th>順</th><th>行</th><th>p</th><th>消した番号 m</th></tr><tr><td>1</td><td>8行目</td><td>2</td><td>4</td></tr><tr><td>2</td><td>8行目</td><td>2</td><td>6</td></tr><tr><td>3</td><td>8行目</td><td>2</td><td>8</td></tr><tr><td>4</td><td>8行目</td><td>2</td><td>10</td></tr><tr><td>5</td><td>8行目</td><td>2</td><td>12</td></tr><tr><td>6</td><td>8行目</td><td>2</td><td>14</td></tr><tr><td>7</td><td>8行目</td><td>2</td><td>16</td></tr><tr><td>8</td><td>8行目</td><td>2</td><td>18</td></tr><tr><td>9</td><td>8行目</td><td>2</td><td>20</td></tr><tr><td>10</td><td>8行目</td><td>3</td><td>9</td></tr><tr><td>11</td><td>8行目</td><td>3</td><td>12</td></tr><tr><td>12</td><td>8行目</td><td>3</td><td>15</td></tr><tr><td>13</td><td>8行目</td><td>3</td><td>18</td></tr></table></div>
+<p>12 や 18 は 2 と 3 の両方で消されますが、偽を偽に上書きするだけなので問題ありません。4 は偽なので、p が 4 の回は何も消しません。</p>
+<p class="pc-out">このプログラムの表示: <b>8</b></p>
+<p>残る番号は 2、3、5、7、11、13、17、19 の8個です。</p>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>数の表を塗りつぶして体験する人に</small><a href="https://www.amazon.co.jp/s?k=100%E3%83%9E%E3%82%B9%20%E7%94%A8%E7%B4%99&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで100マスの用紙を探す</a></li><li><small>素数や整数の性質を学ぶ人に</small><a href="https://www.amazon.co.jp/s?k=%E6%95%B4%E6%95%B0%E3%81%AE%E6%80%A7%E8%B3%AA%20%E5%8F%82%E8%80%83%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで整数の参考書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/trace-drill/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="furui-1"><div class="k-q">問1　20 までのふるいで、p = 3 のときに最初に消す番号は？</div><button type="button">3</button><button type="button" data-ok>9</button><button type="button">6</button><div class="k-exp" hidden>p×p から始めます。6 は 2 の倍数としてすでに消えています。</div></div>
+<div class="k-quiz" data-id="furui-2"><div class="k-q">問2　30 までの素数をふるいで数えると何個？</div><button type="button">11</button><button type="button" data-ok>10</button><button type="button">9</button><div class="k-exp" hidden>2、3、5、7、11、13、17、19、23、29 の10個です。</div></div>
+<div class="k-quiz" data-id="furui-3"><div class="k-q">問3　n = 50 のふるいで、外側のくりかえし (p × p ≦ n) が調べる最後の p は？</div><button type="button" data-ok>7</button><button type="button">25</button><button type="button">8</button><div class="k-exp" hidden>7×7 = 49 は 50 以下、8×8 = 64 は超えます。</div></div>
+<div class="k-quiz" data-id="furui-4"><div class="k-q">問4　20 までのふるいで、p = 2 のときに偽にする番号は何個？</div><button type="button">8</button><button type="button">10</button><button type="button" data-ok>9</button><div class="k-exp" hidden>4、6、8、10、12、14、16、18、20 の9個です。</div></div>
+<div class="k-quiz" data-id="furui-5"><div class="k-q">問5　10 までのふるいを終えた後、真のまま残る番号はどれの組？</div><button type="button">2, 3, 5, 9</button><button type="button">1, 3, 5, 7</button><button type="button" data-ok>2, 3, 5, 7</button><div class="k-exp" hidden>1 は最初に偽にし、9 は 3 の倍数として消します。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>消した数に色を付けたい人に</small><a href="https://www.amazon.co.jp/s?k=%E8%9B%8D%E5%85%89%E3%83%9E%E3%83%BC%E3%82%AB%E3%83%BC%20%E7%B4%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでマーカーペンを探す</a></li><li><small>アルゴリズムの範囲を解く人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%A2%E3%83%AB%E3%82%B4%E3%83%AA%E3%82%BA%E3%83%A0%20%E7%B4%A0%E6%95%B0%20%E5%95%8F%E9%A1%8C%E9%9B%86&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで問題集を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/trace-drill/banpei/"><b>番兵を使った線形探索</b></a><a class="k-card" href="/trace-drill/nibun/"><b>二分探索で見つからないとき</b></a><a class="k-card" href="/trace-drill/sentaku/"><b>選択整列は番号を覚える</b></a></div>
+<div class="k-pager"><a href="/trace-drill/bubble/">← 前: バブル整列を早く打ち切る</a><a href="/trace-drill/stack/">次: スタックの追い方 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題は当サイトで作ったものです。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/trace-drill/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/trace-drill/about/">このサイトについて</a></div></div></footer>
+<script src="/trace-drill/assets/app.js" defer></script>
+</body>
+</html>

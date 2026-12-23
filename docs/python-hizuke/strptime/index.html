@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonで文字列を日付に変換する (strptime) | Pythonの日付と時刻の操作 逆引き</title>
+<meta name="description" content="datetime.strptime(文字列, &quot;%Y/%m/%d&quot;).date() で date になります。%m と %d は1桁の入力も読めます。">
+<link rel="canonical" href="https://shoujikireview.com/python-hizuke/strptime/">
+<meta property="og:title" content="Pythonで文字列を日付に変換する (strptime) | Pythonの日付と時刻の操作 逆引き"><meta property="og:description" content="datetime.strptime(文字列, &quot;%Y/%m/%d&quot;).date() で date になります。%m と %d は1桁の入力も読めます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-hizuke/strptime/">
+<link rel="icon" href="/python-hizuke/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-hizuke/_kit/kit.css">
+<link rel="stylesheet" href="/python-hizuke/assets/site.css">
+<link rel="stylesheet" href="/python-hizuke/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonで文字列を日付に変換する (strptime)","description":"datetime.strptime(文字列, \"%Y/%m/%d\").date() で date になります。%m と %d は1桁の入力も読めます。","url":"https://shoujikireview.com/python-hizuke/strptime/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Pythonの日付と時刻の操作 逆引き","url":"https://shoujikireview.com/python-hizuke/","description":"Python で「何日後」「月末」「曜日」「文字列との変換」「時差」などを扱う方法を、場面ごとに1ページずつまとめたサイトです。コードと実行結果は Python 3.12 (Windows) で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"文字列を日付にする 確認クイズ","url":"https://shoujikireview.com/python-hizuke/strptime/#drill","hasPart":[{"@type":"Question","name":"from datetime import datetime; print(datetime.strptime(\"20270105\", \"%Y%m%d\")) を実行すると表示されるのは？","acceptedAnswer":{"@type":"Answer","text":"2027-01-05 00:00:00"}},{"@type":"Question","name":"from datetime import datetime; print(datetime.strptime(\"05/01/2027\", \"%d/%m/%Y\").month) を実行すると表示されるのは？","acceptedAnswer":{"@type":"Answer","text":"1"}},{"@type":"Question","name":"from datetime import datetime; print(datetime.strptime(\"9:05\", \"%H:%M\").year) を実行すると表示されるのは？","acceptedAnswer":{"@type":"Answer","text":"1900"}},{"@type":"Question","name":"文字列の形が書式と合わないときは？","acceptedAnswer":{"@type":"Answer","text":"ValueError になる"}},{"@type":"Question","name":"文字列から日時を作るメソッドは？","acceptedAnswer":{"@type":"Answer","text":"strptime"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-hizuke/"},{"@type":"ListItem","position":2,"name":"文字列との変換","item":"https://shoujikireview.com/python-hizuke/moji/"},{"@type":"ListItem","position":3,"name":"文字列を日付にする","item":"https://shoujikireview.com/python-hizuke/strptime/"}]}</script>
+</head>
+<body data-base="/python-hizuke/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-hizuke/"><img src="/python-hizuke/_kit/chars/owl.svg" alt="">Pythonの日付と時刻の操作 逆引き</a>
+  <nav class="k-nav"><a href="/python-hizuke/keisan/">日付の計算</a><a href="/python-hizuke/youbi/">曜日と暦</a><a href="/python-hizuke/moji/">文字列との変換</a><a href="/python-hizuke/jisa/">時差と準備</a><a href="/python-hizuke/ready/">準備する物</a><a href="/python-hizuke/ichiran/">索引</a><a href="/python-hizuke/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-hizuke/">トップ</a> › <a href="/python-hizuke/moji/">文字列との変換</a> › 文字列を日付にする</div>
+<span class="k-tag">文字列との変換</span>
+<h1>Pythonで文字列を日付に変換する (strptime)</h1>
+<div class="k-meta"><span>Python 3.12 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-hizuke/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">CSV の &quot;2027/1/5&quot; を日付として計算したいの。</div></div><div class="k-say"><div class="k-who"><img src="/python-hizuke/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">strptime に、文字列の形をそのまま書式で教えるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>datetime.strptime(文字列, &quot;%Y/%m/%d&quot;).date()</b> で date になります。%m と %d は1桁の入力も読めます。</div>
+<h2>書式を合わせて読む</h2>
+<p class="pl">文字列から date にする</p><pre class="code">from datetime import datetime&#10;d = datetime.strptime("2027/1/5", "%Y/%m/%d").date()&#10;print(d)&#10;print(type(d).__name__)</pre><p class="pl">実行結果</p><pre class="out">2027-01-05&#10;date</pre>
+<h2>漢字を書式に入れる</h2>
+<p class="pl">日本語の表記を読む</p><pre class="code">from datetime import datetime&#10;t = datetime.strptime("2027年1月5日 14時30分", "%Y年%m月%d日 %H時%M分")&#10;print(t)</pre><p class="pl">実行結果</p><pre class="out">2027-01-05 14:30:00</pre>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-hizuke/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">strptime の結果は date なの？</div></div><div class="k-say"><div class="k-who"><img src="/python-hizuke/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">datetime じゃ。日付だけ欲しければ .date() を付けるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>日付入りの帳票作りを自動にしたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 自動化の本を探す</a></li><li><small>日付の列を集計する仕事がある人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%87%E3%83%BC%E3%82%BF%E5%88%86%E6%9E%90%20%E5%89%8D%E5%87%A6%E7%90%86%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython データ分析の本を探す</a></li></ul></aside>
+<p class="prep"><a href="/python-hizuke/ready/">準備する物の一覧 (いつまでに・何のために)</a></p>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-hizuke/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="strptime-1"><div class="k-q">問1　from datetime import datetime; print(datetime.strptime(&quot;20270105&quot;, &quot;%Y%m%d&quot;)) を実行すると表示されるのは？</div><button type="button">20270105</button><button type="button">2027-01-05</button><button type="button" data-ok>2027-01-05 00:00:00</button><div class="k-exp" hidden>時刻の指定がないので0時になります。</div></div>
+<div class="k-quiz" data-id="strptime-2"><div class="k-q">問2　from datetime import datetime; print(datetime.strptime(&quot;05/01/2027&quot;, &quot;%d/%m/%Y&quot;).month) を実行すると表示されるのは？</div><button type="button" data-ok>1</button><button type="button">5</button><button type="button">2027</button><div class="k-exp" hidden>書式で先頭を日、次を月と指定しています。</div></div>
+<div class="k-quiz" data-id="strptime-3"><div class="k-q">問3　from datetime import datetime; print(datetime.strptime(&quot;9:05&quot;, &quot;%H:%M&quot;).year) を実行すると表示されるのは？</div><button type="button">2027</button><button type="button" data-ok>1900</button><button type="button">0</button><div class="k-exp" hidden>年を指定しないと 1900 年になります。</div></div>
+<div class="k-quiz" data-id="strptime-4"><div class="k-q">問4　文字列の形が書式と合わないときは？</div><button type="button">None が返る</button><button type="button" data-ok>ValueError になる</button><button type="button">近い形に直して読む</button><div class="k-exp" hidden>区切り文字まで一致させます。</div></div>
+<div class="k-quiz" data-id="strptime-5"><div class="k-q">問5　文字列から日時を作るメソッドは？</div><button type="button">strftime</button><button type="button">timestamp</button><button type="button" data-ok>strptime</button><div class="k-exp" hidden>p は読み取り (parse)、f は整形 (format) と覚えます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>日付の書き方をすぐ引きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li><li><small>乱れた入力の形を調べる人に</small><a href="https://www.amazon.co.jp/s?k=%E6%AD%A3%E8%A6%8F%E8%A1%A8%E7%8F%BE%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正規表現の本を探す</a></li></ul></aside>
+<p class="prep"><a href="/python-hizuke/ready/">準備する物の一覧 (いつまでに・何のために)</a></p>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-hizuke/fromisoformat/"><b>ISO形式を読み書きする</b></a><a class="k-card" href="/python-hizuke/parse-check/"><b>日付として正しいか調べる</b></a><a class="k-card" href="/python-hizuke/multi-format/"><b>混在する形式を読む</b></a></div>
+<div class="k-pager"><a href="/python-hizuke/ja-format/">← 前: 年月日の表記にする</a><a href="/python-hizuke/fromisoformat/">次: ISO形式を読み書きする →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12 で実行して確かめました。</li><li>動作は Python の版や OS で変わることがあります。このサイトは Windows の Python 3.12 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-hizuke/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-hizuke/about/">このサイトについて</a></div></div></footer>
+<script src="/python-hizuke/assets/app.js" defer></script>
+</body>
+</html>

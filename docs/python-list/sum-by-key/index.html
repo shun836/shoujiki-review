@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonで辞書を使って項目ごとに合計する (集計の基本) | Pythonリストと辞書の逆引き帳</title>
+<meta name="description" content="total[key] = total.get(key, 0) + amount をくり返します。全体の合計は sum(total.values()) です。">
+<link rel="canonical" href="https://shoujikireview.com/python-list/sum-by-key/">
+<meta property="og:title" content="Pythonで辞書を使って項目ごとに合計する (集計の基本) | Pythonリストと辞書の逆引き帳"><meta property="og:description" content="total[key] = total.get(key, 0) + amount をくり返します。全体の合計は sum(total.values()) です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-list/sum-by-key/">
+<link rel="icon" href="/python-list/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-list/_kit/kit.css">
+<link rel="stylesheet" href="/python-list/assets/site.css">
+<link rel="stylesheet" href="/python-list/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonで辞書を使って項目ごとに合計する (集計の基本)","description":"total[key] = total.get(key, 0) + amount をくり返します。全体の合計は sum(total.values()) です。","url":"https://shoujikireview.com/python-list/sum-by-key/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Pythonリストと辞書の逆引き帳","url":"https://shoujikireview.com/python-list/","description":"Python のリストと辞書の操作を、「並べ替えたい」「重複を消したい」など場面ごとに1ページずつまとめたサイトです。コードと実行結果は Python 3.12 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"項目ごとに合計する 確認クイズ","url":"https://shoujikireview.com/python-list/sum-by-key/#drill","hasPart":[{"@type":"Question","name":"d = {\"a\": 3, \"b\": 4} で print(sum(d.values())) の表示は？","acceptedAnswer":{"@type":"Answer","text":"7"}},{"@type":"Question","name":"d = {10: 1, 20: 1} で print(sum(d)) の表示は？","acceptedAnswer":{"@type":"Answer","text":"30"}},{"@type":"Question","name":"d = {\"a\": 2, \"b\": 4} で print(sum(d.values()) / len(d)) は？","acceptedAnswer":{"@type":"Answer","text":"3.0"}},{"@type":"Question","name":"t = {}; for k, v in [(\"x\", 1), (\"x\", 2)]: t[k] = t.get(k, 0) + v のあと t は？","acceptedAnswer":{"@type":"Answer","text":"{'x': 3}"}},{"@type":"Question","name":"d = {\"a\": 1} で print(list(d.values())) の表示は？","acceptedAnswer":{"@type":"Answer","text":"[1]"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-list/"},{"@type":"ListItem","position":2,"name":"辞書の集計と検索","item":"https://shoujikireview.com/python-list/dict/"},{"@type":"ListItem","position":3,"name":"項目ごとに合計する","item":"https://shoujikireview.com/python-list/sum-by-key/"}]}</script>
+</head>
+<body data-base="/python-list/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-list/"><img src="/python-list/_kit/chars/owl.svg" alt="">Pythonリストと辞書の逆引き帳</a>
+  <nav class="k-nav"><a href="/python-list/narabe/">並べ替えと探し方</a><a href="/python-list/kezuru/">重複と追加・削除</a><a href="/python-list/niji/">二次元と内包表記</a><a href="/python-list/copy/">コピーと代入</a><a href="/python-list/dict/">辞書の集計と検索</a><a href="/python-list/ichiran/">索引</a><a href="/python-list/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-list/">トップ</a> › <a href="/python-list/dict/">辞書の集計と検索</a> › 項目ごとに合計する</div>
+<span class="k-tag">辞書の集計と検索</span>
+<h1>Pythonで辞書を使って項目ごとに合計する (集計の基本)</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-list/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">同じ費目が何度も出る家計の記録を、費目ごとの合計にしたいの。</div></div><div class="k-say"><div class="k-who"><img src="/python-list/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">キーを費目にして、値へ金額を足し込んでいけばよいのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>total[key] = total.get(key, 0) + amount</b> をくり返します。全体の合計は sum(total.values()) です。</div>
+<h2>費目ごとに足す</h2>
+<p class="pl">費目ごとの合計</p><pre class="code">records = [("食費", 800), ("交通", 300), ("食費", 1200)&#93;&#10;total = &#123;&#125;&#10;for key, amount in records:&#10;    total[key&#93; = total.get(key, 0) + amount&#10;print(total)</pre><p class="pl">実行結果</p><pre class="out">&#123;'食費': 2000, '交通': 300&#125;</pre>
+<h2>合計と平均</h2>
+<p class="pl">全体の合計と平均</p><pre class="code">total = &#123;"食費": 2000, "交通": 300, "本": 700&#125;&#10;print(sum(total.values()))&#10;print(sum(total.values()) / len(total))</pre><p class="pl">実行結果</p><pre class="out">3000&#10;1000.0</pre>
+<h2>辞書の合計に使う書き方</h2>
+<div class="k-table"><table><tr><th>ほしいもの</th><th>書き方</th></tr><tr><td>全体の合計</td><td>sum(d.values())</td></tr><tr><td>項目の数</td><td>len(d)</td></tr><tr><td>1項目あたりの平均</td><td>sum(d.values()) / len(d)</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-list/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">sum(d) でも合計が出るよね？</div></div><div class="k-say"><div class="k-who"><img src="/python-list/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">d をそのまま渡すとキーを足そうとするのじゃ。キーが文字列なら TypeError になるぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>家計や売上の集計をする人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%87%E3%83%BC%E3%82%BF%E5%88%86%E6%9E%90%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython データ分析の本を探す</a></li><li><small>値の動きを紙に書いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4%205mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-list/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="sum-by-key-1"><div class="k-q">問1　d = {&quot;a&quot;: 3, &quot;b&quot;: 4} で print(sum(d.values())) の表示は？</div><button type="button" data-ok>7</button><button type="button">2</button><button type="button">12</button><div class="k-exp" hidden>値を足します。</div></div>
+<div class="k-quiz" data-id="sum-by-key-2"><div class="k-q">問2　d = {10: 1, 20: 1} で print(sum(d)) の表示は？</div><button type="button" data-ok>30</button><button type="button">2</button><button type="button">1</button><div class="k-exp" hidden>辞書を直接渡すとキーが足されます。</div></div>
+<div class="k-quiz" data-id="sum-by-key-3"><div class="k-q">問3　d = {&quot;a&quot;: 2, &quot;b&quot;: 4} で print(sum(d.values()) / len(d)) は？</div><button type="button">6</button><button type="button">3</button><button type="button" data-ok>3.0</button><div class="k-exp" hidden>割り算の結果は小数になります。</div></div>
+<div class="k-quiz" data-id="sum-by-key-4"><div class="k-q">問4　t = {}; for k, v in [(&quot;x&quot;, 1), (&quot;x&quot;, 2)]: t[k] = t.get(k, 0) + v のあと t は？</div><button type="button">{&#x27;x&#x27;: 2}</button><button type="button">{&#x27;x&#x27;: 1}</button><button type="button" data-ok>{&#x27;x&#x27;: 3}</button><div class="k-exp" hidden>同じキーに足し込みます。</div></div>
+<div class="k-quiz" data-id="sum-by-key-5"><div class="k-q">問5　d = {&quot;a&quot;: 1} で print(list(d.values())) の表示は？</div><button type="button" data-ok>[1]</button><button type="button">[(&#x27;a&#x27;, 1)]</button><button type="button">[&#x27;a&#x27;]</button><div class="k-exp" hidden>values は値だけを返します。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>毎月の集計を自動化したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 業務自動化の本を探す</a></li><li><small>長い明細を何度もスクロールする人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9E%E3%82%A6%E3%82%B9%20%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%AC%E3%82%B9%20%E9%9D%99%E9%9F%B3&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで静音ワイヤレスマウスを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-list/count-items/"><b>出現回数を数える</b></a><a class="k-card" href="/python-list/column-sum/"><b>列を取り出して合計する</b></a></div>
+<div class="k-pager"><a href="/python-list/group-by/">← 前: 分類ごとにまとめる</a><a href="/python-list/dict-sort-value/">次: 辞書を値で並べ替える →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12 で実行して確かめました。</li><li>動作は Python の版で変わることがあります。このサイトは 3.12 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-list/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-list/about/">このサイトについて</a></div></div></footer>
+<script src="/python-list/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COUNT(CASE … ELSE 0 END) が全件になる理由｜0 も数えられる | SQLのJOINと数え間違い</title>
+<meta name="description" content="COUNT は 0 も1件と数えます。条件に合う行だけ数えるには、ELSE を書かずに NULL にするか、SUM で1と0を足します。">
+<link rel="canonical" href="https://shoujikireview.com/sql-join/count-case/">
+<meta property="og:title" content="COUNT(CASE … ELSE 0 END) が全件になる理由｜0 も数えられる | SQLのJOINと数え間違い"><meta property="og:description" content="COUNT は 0 も1件と数えます。条件に合う行だけ数えるには、ELSE を書かずに NULL にするか、SUM で1と0を足します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-join/count-case/">
+<link rel="icon" href="/sql-join/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-join/_kit/kit.css">
+<link rel="stylesheet" href="/sql-join/assets/site.css">
+<link rel="stylesheet" href="/sql-join/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"COUNT(CASE … ELSE 0 END) が全件になる理由｜0 も数えられる","description":"COUNT は 0 も1件と数えます。条件に合う行だけ数えるには、ELSE を書かずに NULL にするか、SUM で1と0を足します。","url":"https://shoujikireview.com/sql-join/count-case/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"SQLのJOINと数え間違い","url":"https://shoujikireview.com/sql-join/","description":"JOIN や集計で件数や合計が合わないときを、1ページに1つの原因ずつ取り上げます。例の結果はすべて SQLite 3.49.1 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"COUNT(CASE … ELSE 0 END) が全件になる理由 確認クイズ","url":"https://shoujikireview.com/sql-join/count-case/#drill","hasPart":[{"@type":"Question","name":"表t(s)の行は (10)(70)(50)。SELECT count(CASE WHEN s >= 60 THEN 1 ELSE 0 END) FROM t を実行すると、結果はどれ？","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"表t(s)の行は (10)(70)(50)。SELECT sum(CASE WHEN s >= 60 THEN 1 ELSE 0 END) FROM t を実行すると、結果はどれ？","acceptedAnswer":{"@type":"Answer","text":"1"}},{"@type":"Question","name":"表t(s)の行は (10)(70)(50)。SELECT count(s >= 60) FROM t を実行すると、結果はどれ？","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"表t(s)の行は (65)(NULL)(75)。SELECT count(CASE WHEN s >= 60 THEN 1 END) FROM t を実行すると、結果はどれ？","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"表t(s)の行は (10)(20)。SELECT sum(CASE WHEN s >= 60 THEN 1 END) FROM t を実行すると、結果はどれ？","acceptedAnswer":{"@type":"Answer","text":"NULL"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-join/"},{"@type":"ListItem","position":2,"name":"COUNT と SUM の数え間違い","item":"https://shoujikireview.com/sql-join/count/"},{"@type":"ListItem","position":3,"name":"COUNT(CASE … ELSE 0 END) が全件になる理由","item":"https://shoujikireview.com/sql-join/count-case/"}]}</script>
+</head>
+<body data-base="/sql-join/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-join/"><img src="/sql-join/_kit/chars/owl.svg" alt="">SQLのJOINと数え間違い</a>
+  <nav class="k-nav"><a href="/sql-join/rows/">結合で行が増える・減る</a><a href="/sql-join/outer/">外部結合と NULL</a><a href="/sql-join/count/">COUNT と SUM の数え間違い</a><a href="/sql-join/group/">GROUP BY と HAVING の抜け</a><a href="/sql-join/ichiran/">索引</a><a href="/sql-join/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-join/">トップ</a> › <a href="/sql-join/count/">COUNT と SUM の数え間違い</a> › COUNT(CASE … ELSE 0 END) が全件になる理由</div>
+<span class="k-tag">COUNT と SUM の数え間違い</span>
+<h1>COUNT(CASE … ELSE 0 END) が全件になる理由｜0 も数えられる</h1>
+<div class="k-meta"><span>SQLite 3.49.1 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-join/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">60点以上を数える式を書いたのに、3人全員が数えられたの。</div></div><div class="k-say"><div class="k-who"><img src="/sql-join/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">count は NULL でなければ数える。0 も立派な値なのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>COUNT は 0 も1件と数えます</b>。条件に合う行だけ数えるには、ELSE を書かずに NULL にするか、SUM で1と0を足します。</div>
+<p class="pl">表 test</p><div class="k-table"><table><tr><th>name</th><th>score</th></tr><tr><td>青木</td><td>80</td></tr><tr><td>井上</td><td>40</td></tr><tr><td>上田</td><td>90</td></tr></table></div><p class="pl">数え方がずれる SQL</p><pre class="code">SELECT count(CASE WHEN score &gt;= 60 THEN 1 ELSE 0 END) FROM test</pre><p class="pl">結果 (1行)</p><div class="k-table"><table><tr><th>count(CASE WHEN score &gt;= 60 THEN 1 ELSE 0 END)</th></tr><tr><td>3</td></tr></table></div><p class="pl">直した SQL</p><pre class="code">SELECT count(CASE WHEN score &gt;= 60 THEN 1 END) FROM test</pre><p class="pl">結果 (1行)</p><div class="k-table"><table><tr><th>count(CASE WHEN score &gt;= 60 THEN 1 END)</th></tr><tr><td>2</td></tr></table></div>
+<h2>正しい組み合わせ</h2>
+<div class="k-table"><table><tr><th>式</th><th>値</th></tr><tr><td>count(CASE WHEN score &gt;= 60 THEN 1 END)</td><td>2</td></tr><tr><td>sum(CASE WHEN score &gt;= 60 THEN 1 ELSE 0 END)</td><td>2</td></tr><tr><td>count(CASE WHEN score &gt;= 60 THEN 1 ELSE 0 END)</td><td>3 (全件)</td></tr></table></div>
+<p>ELSE を省くと、条件に合わない行の CASE は NULL になります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-join/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">count(score &gt;= 60) と書くのは？</div></div><div class="k-say"><div class="k-who"><img src="/sql-join/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">それも全件になる。比較の結果の 0 は NULL ではないからの。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>手を動かして件数の感覚をつけたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>見直す SQL に目印を残したい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E3%82%A4%E3%83%B3%E3%83%87%E3%83%83%E3%82%AF%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで付箋を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-join/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="count-case-1"><div class="k-q">問1　表t(s)の行は (10)(70)(50)。SELECT count(CASE WHEN s &gt;= 60 THEN 1 ELSE 0 END) FROM t を実行すると、結果はどれ？</div><button type="button">2</button><button type="button" data-ok>3</button><button type="button">0</button><button type="button">1</button><div class="k-exp" hidden>0 の2行も数えます。</div></div>
+<div class="k-quiz" data-id="count-case-2"><div class="k-q">問2　表t(s)の行は (10)(70)(50)。SELECT sum(CASE WHEN s &gt;= 60 THEN 1 ELSE 0 END) FROM t を実行すると、結果はどれ？</div><button type="button">3</button><button type="button">70</button><button type="button">2</button><button type="button" data-ok>1</button><div class="k-exp" hidden>1 は70の行だけです。</div></div>
+<div class="k-quiz" data-id="count-case-3"><div class="k-q">問3　表t(s)の行は (10)(70)(50)。SELECT count(s &gt;= 60) FROM t を実行すると、結果はどれ？</div><button type="button">1</button><button type="button" data-ok>3</button><button type="button">0</button><button type="button">2</button><div class="k-exp" hidden>比較の結果 0 も値として数えます。</div></div>
+<div class="k-quiz" data-id="count-case-4"><div class="k-q">問4　表t(s)の行は (65)(NULL)(75)。SELECT count(CASE WHEN s &gt;= 60 THEN 1 END) FROM t を実行すると、結果はどれ？</div><button type="button">1</button><button type="button" data-ok>2</button><button type="button">140</button><button type="button">3</button><div class="k-exp" hidden>NULL の行は条件が真にならず、数えません。</div></div>
+<div class="k-quiz" data-id="count-case-5"><div class="k-q">問5　表t(s)の行は (10)(20)。SELECT sum(CASE WHEN s &gt;= 60 THEN 1 END) FROM t を実行すると、結果はどれ？</div><button type="button">0</button><button type="button">30</button><button type="button">2</button><button type="button" data-ok>NULL</button><div class="k-exp" hidden>ELSE がないと全部 NULL で、sum は NULL になります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>結合の書き方を手元で引きたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AA%E3%83%95%E3%82%A1%E3%83%AC%E3%83%B3%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の逆引き本を探す</a></li><li><small>表と結果を並べて見比べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-join/count-amount-null/"><b>COUNT(金額) で件数が少なくなる</b></a><a class="k-card" href="/sql-join/where-zero-group/"><b>0人のクラスが集計から消える</b></a><a class="k-card" href="/sql-shukei/lessons/conditional-agg/"><b>条件つきの集計</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-join/sum-plus-null/">← 前: SUM(a + b) が小さいのは NULL の行ごと抜けるから</a><a href="/sql-join/count-empty/">次: 0件のとき COUNT(*) は0が1行、GROUP BY を付けると0行 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題の結果は SQLite 3.49.1 で実行して確かめました。</li><li>行の数え方の例は SQLite 3.49.1 で実行したものです。ほかのデータベース製品の書き方は、公式の説明で確かめた所だけを載せています。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-join/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-join/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-join/assets/app.js" defer></script>
+</body>
+</html>

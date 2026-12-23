@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>消したブランチを戻したい｜コミットIDから作り直す | Gitで困ったときノート</title>
+<meta name="description" content="削除時の表示か git reflog でコミットIDを調べ、git branch feature ID でブランチを作り直します。">
+<link rel="canonical" href="https://shoujikireview.com/git-komatta/deleted-branch/">
+<meta property="og:title" content="消したブランチを戻したい｜コミットIDから作り直す | Gitで困ったときノート"><meta property="og:description" content="削除時の表示か git reflog でコミットIDを調べ、git branch feature ID でブランチを作り直します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/git-komatta/deleted-branch/">
+<link rel="icon" href="/git-komatta/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/git-komatta/_kit/kit.css">
+<link rel="stylesheet" href="/git-komatta/assets/site.css">
+<link rel="stylesheet" href="/git-komatta/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"消したブランチを戻したい｜コミットIDから作り直す","description":"削除時の表示か git reflog でコミットIDを調べ、git branch feature ID でブランチを作り直します。","url":"https://shoujikireview.com/git-komatta/deleted-branch/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Gitで困ったときノート","url":"https://shoujikireview.com/git-komatta/","description":"「コミット文を間違えた」「消したブランチを戻したい」など、Gitで手が止まる場面を1ページに1つずつまとめました。どのページの操作も練習用のリポジトリで実行し、前後の状態を確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"消したブランチを戻す 確認クイズ","url":"https://shoujikireview.com/git-komatta/deleted-branch/#drill","hasPart":[{"@type":"Question","name":"消したブランチを作り直すコマンドは？","acceptedAnswer":{"@type":"Answer","text":"git branch feature dab18de"}},{"@type":"Question","name":"未マージのコミットがあるブランチを git branch -d で消そうとすると？","acceptedAnswer":{"@type":"Answer","text":"エラーで止まる"}},{"@type":"Question","name":"削除時の「was dab18de」が示すのは？","acceptedAnswer":{"@type":"Answer","text":"消した枝の先端のコミット"}},{"@type":"Question","name":"表示を閉じてしまったとき、先端を探すのに使えるのは？","acceptedAnswer":{"@type":"Answer","text":"git reflog"}},{"@type":"Question","name":"ブランチを削除すると、その先端のコミットはすぐ消える？","acceptedAnswer":{"@type":"Answer","text":"すぐには消えないことが多い"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/git-komatta/"},{"@type":"ListItem","position":2,"name":"ブランチと競合","item":"https://shoujikireview.com/git-komatta/branch/"},{"@type":"ListItem","position":3,"name":"消したブランチを戻す","item":"https://shoujikireview.com/git-komatta/deleted-branch/"}]}</script>
+</head>
+<body data-base="/git-komatta/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/git-komatta/"><img src="/git-komatta/_kit/chars/owl.svg" alt="">Gitで困ったときノート</a>
+  <nav class="k-nav"><a href="/git-komatta/commit/">コミットをやり直す</a><a href="/git-komatta/work/">変更と退避</a><a href="/git-komatta/branch/">ブランチと競合</a><a href="/git-komatta/remote/">push と pull</a><a href="/git-komatta/file/">ファイルと名前</a><a href="/git-komatta/ichiran/">索引</a><a href="/git-komatta/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/git-komatta/">トップ</a> › <a href="/git-komatta/branch/">ブランチと競合</a> › 消したブランチを戻す</div>
+<span class="k-tag">ブランチと競合</span>
+<h1>消したブランチを戻したい｜コミットIDから作り直す</h1>
+<div class="k-meta"><span>git 2.56.1 (Windows版) で動作を確認</span><span>出典つき</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/git-komatta/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">-D で消したブランチ、まだ必要だったかも…。</div></div><div class="k-say"><div class="k-who"><img src="/git-komatta/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">消えたのは名前じゃ。先端のIDが分かれば作り直せるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>削除時の表示か <b>git reflog</b> でコミットIDを調べ、<b>git branch feature ID</b> でブランチを作り直します。</div>
+<div class="k-table"><table><tr><th>コマンド</th><th>すること</th></tr><tr><td>git branch -D feature</td><td>(参考) 未マージでも削除する操作</td></tr><tr><td>git reflog</td><td>消えた枝の先端を探す</td></tr><tr><td>git branch feature dab18de</td><td>そのコミットに名前を付け直す (IDは例)</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/git-komatta/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">小文字の -d だと消えなかったのはなぜ？</div></div><div class="k-say"><div class="k-who"><img src="/git-komatta/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">取り込んでいないコミットがあるので、止めてくれたのじゃ。</div></div></div>
+<div class="k-point"><b>削除のときの表示</b>Deleted branch feature (was dab18de). の was の後が先端のIDです。</div>
+<div class="k-warn"><b>いつまでも残るとは限らない</b>名前のないコミットは、時間がたつと掃除されることがあります。気づいたら早めに戻してください。</div>
+<h2>実行した記録 (練習用リポジトリ)</h2>
+<pre class="run"><code>$ git branch -d feature
+error: the branch &#x27;feature&#x27; is not fully merged
+hint: If you are sure you want to delete it, run &#x27;git branch -D feature&#x27;
+$ git branch -D feature
+Deleted branch feature (was dab18de).
+$ git reflog
+9464879 HEAD@{0}: checkout: moving from feature to main
+dab18de HEAD@{1}: commit: a を追加
+9464879 HEAD@{2}: checkout: moving from main to feature
+9464879 HEAD@{3}: commit (initial): メモを作成
+$ git branch feature dab18de</code></pre>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>コマンドを順に学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Git%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGit の入門書を探す</a></li><li><small>作業フォルダを丸ごと控えてから試したい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91SSD%20%E3%83%9D%E3%83%BC%E3%82%BF%E3%83%96%E3%83%AB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けSSDを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/git-komatta/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="deleted-branch-1"><div class="k-q">問1　消したブランチを作り直すコマンドは？</div><button type="button">git restore feature</button><button type="button" data-ok>git branch feature dab18de</button><button type="button">git switch -d feature</button><div class="k-exp" hidden>名前と開始位置を指定します。</div></div>
+<div class="k-quiz" data-id="deleted-branch-2"><div class="k-q">問2　未マージのコミットがあるブランチを git branch -d で消そうとすると？</div><button type="button">そのまま消える</button><button type="button" data-ok>エラーで止まる</button><button type="button">自動でマージされる</button><div class="k-exp" hidden>強制するのが -D です。</div></div>
+<div class="k-quiz" data-id="deleted-branch-3"><div class="k-q">問3　削除時の「was dab18de」が示すのは？</div><button type="button">残りのブランチ数</button><button type="button" data-ok>消した枝の先端のコミット</button><button type="button">削除した日</button><div class="k-exp" hidden>このIDから戻せます。</div></div>
+<div class="k-quiz" data-id="deleted-branch-4"><div class="k-q">問4　表示を閉じてしまったとき、先端を探すのに使えるのは？</div><button type="button">git clean -n</button><button type="button" data-ok>git reflog</button><button type="button">git remote</button><div class="k-exp" hidden>HEAD の移動の記録に残ります。</div></div>
+<div class="k-quiz" data-id="deleted-branch-5"><div class="k-q">問5　ブランチを削除すると、その先端のコミットはすぐ消える？</div><button type="button">リモートに自動で移る</button><button type="button" data-ok>すぐには消えないことが多い</button><button type="button">必ずすぐ消える</button><div class="k-exp" hidden>名前が外れた状態になります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>共同作業でのブランチの使い方を読みたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%81%E3%83%BC%E3%83%A0%E9%96%8B%E7%99%BA%20Git%20GitHub%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでチーム開発の本を探す</a></li><li><small>直した手順を手元に残したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/git-komatta/undo-reset-hard/"><b>reset --hard を元に戻す</b></a><a class="k-card" href="/git-komatta/detached-head/"><b>detached HEAD から抜ける</b></a><a class="k-card" href="/git-komatta/rename-branch/"><b>ブランチ名を直す</b></a></div>
+<div class="k-pager"><a href="/git-komatta/move-uncommitted/">← 前: 未コミットの変更を新ブランチへ</a><a href="/git-komatta/detached-head/">次: detached HEAD から抜ける →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://git-scm.com/docs/git-branch" rel="noopener">Git 公式ドキュメント「git-branch」</a> (2026年12月23日に確認)</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/git-komatta/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/git-komatta/about/">このサイトについて</a></div></div></footer>
+<script src="/git-komatta/assets/app.js" defer></script>
+</body>
+</html>

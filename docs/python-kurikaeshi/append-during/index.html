@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonでループ中のリストにappendすると終わらなくなる理由 | Pythonのくり返しと条件分岐 場面別帳</title>
+<meta name="description" content="for x in a[:]: のようにコピーを回すか、追加用の別のリストを使います。">
+<link rel="canonical" href="https://shoujikireview.com/python-kurikaeshi/append-during/">
+<meta property="og:title" content="Pythonでループ中のリストにappendすると終わらなくなる理由 | Pythonのくり返しと条件分岐 場面別帳"><meta property="og:description" content="for x in a[:]: のようにコピーを回すか、追加用の別のリストを使います。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-kurikaeshi/append-during/">
+<link rel="icon" href="/python-kurikaeshi/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-kurikaeshi/_kit/kit.css">
+<link rel="stylesheet" href="/python-kurikaeshi/assets/site.css">
+<link rel="stylesheet" href="/python-kurikaeshi/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonでループ中のリストにappendすると終わらなくなる理由","description":"for x in a[:]: のようにコピーを回すか、追加用の別のリストを使います。","url":"https://shoujikireview.com/python-kurikaeshi/append-during/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Pythonのくり返しと条件分岐 場面別帳","url":"https://shoujikireview.com/python-kurikaeshi/","description":"Python の for・while・if でつまずく場面を、「何回まわるか分からない」「リストが書き換わらない」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"回しながら追加 確認クイズ","url":"https://shoujikireview.com/python-kurikaeshi/append-during/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\na = [1]\nfor x in a:\n    if x < 3:\n        a.append(x + 1)\nprint(len(a))","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"次のコードの表示は？\na = [1, 2]\nfor x in a[:]:\n    a.append(x)\nprint(a)","acceptedAnswer":{"@type":"Answer","text":"[1, 2, 1, 2]"}},{"@type":"Question","name":"次のコードの表示は？\na = [5, 5]\nfor i in range(len(a)):\n    a.append(a[i])\nprint(a)","acceptedAnswer":{"@type":"Answer","text":"[5, 5, 5, 5]"}},{"@type":"Question","name":"次のコードの表示は？\na = [1, 2]\nb = []\nfor x in a:\n    b.append(x * 10)\na.extend(b)\nprint(a)","acceptedAnswer":{"@type":"Answer","text":"[1, 2, 10, 20]"}},{"@type":"Question","name":"次のコードの表示は？\na = [0]\ni = 0\nwhile i < len(a) and len(a) < 100:\n    a.append(0)\n    i += 1\nprint(len(a))","acceptedAnswer":{"@type":"Answer","text":"100"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-kurikaeshi/"},{"@type":"ListItem","position":2,"name":"リストを回す","item":"https://shoujikireview.com/python-kurikaeshi/retsu/"},{"@type":"ListItem","position":3,"name":"回しながら追加","item":"https://shoujikireview.com/python-kurikaeshi/append-during/"}]}</script>
+</head>
+<body data-base="/python-kurikaeshi/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-kurikaeshi/"><img src="/python-kurikaeshi/_kit/chars/owl.svg" alt="">Pythonのくり返しと条件分岐 場面別帳</a>
+  <nav class="k-nav"><a href="/python-kurikaeshi/kaisuu/">回数と位置</a><a href="/python-kurikaeshi/retsu/">リストを回す</a><a href="/python-kurikaeshi/nukeru/">途中で抜ける・while</a><a href="/python-kurikaeshi/jouken/">条件分岐</a><a href="/python-kurikaeshi/ichiran/">索引</a><a href="/python-kurikaeshi/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-kurikaeshi/">トップ</a> › <a href="/python-kurikaeshi/retsu/">リストを回す</a> › 回しながら追加</div>
+<span class="k-tag">リストを回す</span>
+<h1>Pythonでループ中のリストにappendすると終わらなくなる理由</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-kurikaeshi/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">偶数を見つけたら同じリストに足していたら、固まってしまったの。</div></div><div class="k-say"><div class="k-who"><img src="/python-kurikaeshi/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">for は増えた分も順に見に行く。回すのはコピーにするか、別のリストに足すのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>for x in a[:]:</b> のようにコピーを回すか、<b>追加用の別のリスト</b>を使います。</div>
+<h2>増え続ける (5回で打ち切って確認)</h2>
+<p class="pl">増え続ける (5回で打ち切って確認)</p><pre class="code">a = [2&#93;&#10;for i, x in enumerate(a):&#10;    if i == 5:&#10;        break&#10;    a.append(x)&#10;print(a)</pre><p class="pl">実行結果</p><pre class="out">[2, 2, 2, 2, 2, 2&#93;</pre>
+<h2>コピーを回す</h2>
+<p class="pl">コピーを回す</p><pre class="code">a = [1, 2, 3, 4&#93;&#10;for x in a[:&#93;:&#10;    if x % 2 == 0:&#10;        a.append(x)&#10;print(a)</pre><p class="pl">実行結果</p><pre class="out">[1, 2, 3, 4, 2, 4&#93;</pre>
+<h2>回す対象と結果</h2>
+<div class="k-table"><table><tr><th>回すもの</th><th>追加した要素</th></tr><tr><td>for x in a</td><td>追加分もループで処理される</td></tr><tr><td>for x in a[:]</td><td>処理されない (始めの分だけ)</td></tr><tr><td>for x in a と b.append(x)</td><td>a は変わらない</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-kurikaeshi/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">range(len(a)) なら増えても大丈夫？</div></div><div class="k-say"><div class="k-who"><img src="/python-kurikaeshi/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">len(a) は始めに1回だけ調べるので、回数は増えないのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>for文とif文を基礎から学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8%20for%E6%96%87%20if%E6%96%87&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li><li><small>ループの組み立て方を練習したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%A2%E3%83%AB%E3%82%B4%E3%83%AA%E3%82%BA%E3%83%A0%20%E5%85%A5%E9%96%80%20Python%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでアルゴリズムの入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-kurikaeshi/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="append-during-1"><div class="k-q">問1　次のコードの表示は？
+a = [1]
+for x in a:
+    if x &lt; 3:
+        a.append(x + 1)
+print(len(a))</div><button type="button">4</button><button type="button">2</button><button type="button" data-ok>3</button><div class="k-exp" hidden>追加した要素も処理され、条件が偽になると追加が止まります。</div></div>
+<div class="k-quiz" data-id="append-during-2"><div class="k-q">問2　次のコードの表示は？
+a = [1, 2]
+for x in a[:]:
+    a.append(x)
+print(a)</div><button type="button" data-ok>[1, 2, 1, 2]</button><button type="button">[1, 2, 1]</button><button type="button">[1, 1, 2, 2]</button><div class="k-exp" hidden>コピーは2要素なので2回だけ追加します。</div></div>
+<div class="k-quiz" data-id="append-during-3"><div class="k-q">問3　次のコードの表示は？
+a = [5, 5]
+for i in range(len(a)):
+    a.append(a[i])
+print(a)</div><button type="button">[5, 5]</button><button type="button" data-ok>[5, 5, 5, 5]</button><button type="button">[5, 5, 5]</button><div class="k-exp" hidden>range(len(a)) は2回と決まります。</div></div>
+<div class="k-quiz" data-id="append-during-4"><div class="k-q">問4　次のコードの表示は？
+a = [1, 2]
+b = []
+for x in a:
+    b.append(x * 10)
+a.extend(b)
+print(a)</div><button type="button">[1, 2]</button><button type="button">[10, 20]</button><button type="button" data-ok>[1, 2, 10, 20]</button><div class="k-exp" hidden>別のリストに作ってから足しています。</div></div>
+<div class="k-quiz" data-id="append-during-5"><div class="k-q">問5　次のコードの表示は？
+a = [0]
+i = 0
+while i &lt; len(a) and len(a) &lt; 100:
+    a.append(0)
+    i += 1
+print(len(a))</div><button type="button">1</button><button type="button">101</button><button type="button" data-ok>100</button><div class="k-exp" hidden>while は条件のたびに長さを調べるので、打ち切りの100まで増えます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>変数の値の変化を紙で追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>かっこや記号の入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-kurikaeshi/delete-index/"><b>位置で削除する</b></a><a class="k-card" href="/python-kurikaeshi/iterator-once/"><b>2回目が空になる</b></a><a class="k-card" href="/python-kurikaeshi/range-change/"><b>iを書き換える</b></a><a class="k-card" href="/python-basic/lessons/list/"><b>Python のリストの基本ドリル</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-kurikaeshi/product-loop/">← 前: 全組み合わせ</a><a href="/python-kurikaeshi/delete-index/">次: 位置で削除する →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題は Python 3.12.10 で実行して確かめました。</li><li>動作は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-kurikaeshi/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-kurikaeshi/about/">このサイトについて</a></div></div></footer>
+<script src="/python-kurikaeshi/assets/app.js" defer></script>
+</body>
+</html>

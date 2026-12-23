@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PythonのCounterの引き算と足し算 (0以下が消える条件) | Python辞書と集合の逆引き帳</title>
+<meta name="description" content="Counter の a - b は 0 以下の項目を捨てます。負の値を残すには a.subtract(b) を使います。">
+<link rel="canonical" href="https://shoujikireview.com/python-jisho/counter-calc/">
+<meta property="og:title" content="PythonのCounterの引き算と足し算 (0以下が消える条件) | Python辞書と集合の逆引き帳"><meta property="og:description" content="Counter の a - b は 0 以下の項目を捨てます。負の値を残すには a.subtract(b) を使います。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-jisho/counter-calc/">
+<link rel="icon" href="/python-jisho/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-jisho/_kit/kit.css">
+<link rel="stylesheet" href="/python-jisho/assets/site.css">
+<link rel="stylesheet" href="/python-jisho/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"PythonのCounterの引き算と足し算 (0以下が消える条件)","description":"Counter の a - b は 0 以下の項目を捨てます。負の値を残すには a.subtract(b) を使います。","url":"https://shoujikireview.com/python-jisho/counter-calc/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Python辞書と集合の逆引き帳","url":"https://shoujikireview.com/python-jisho/","description":"Python の辞書と集合の操作を、「無いキーを扱いたい」「2つの名簿の差を出したい」など場面ごとに1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"Counter の足し算と引き算 確認クイズ","url":"https://shoujikireview.com/python-jisho/counter-calc/#drill","hasPart":[{"@type":"Question","name":"from collections import Counter; print(Counter(\"aab\") - Counter(\"abb\")) の表示は？","acceptedAnswer":{"@type":"Answer","text":"Counter({'a': 1})"}},{"@type":"Question","name":"from collections import Counter; c = Counter(\"a\"); print(c.subtract(\"aa\")) の表示は？","acceptedAnswer":{"@type":"Answer","text":"None"}},{"@type":"Question","name":"from collections import Counter; c = Counter(\"a\"); c.subtract(\"aa\"); print(c[\"a\"]) の表示は？","acceptedAnswer":{"@type":"Answer","text":"-1"}},{"@type":"Question","name":"from collections import Counter; print(sum(Counter(\"aab\").values())) の表示は？","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"from collections import Counter; print(sorted((Counter(\"aab\") - Counter(\"a\")).elements())) の表示は？","acceptedAnswer":{"@type":"Answer","text":"['a', 'b']"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-jisho/"},{"@type":"ListItem","position":2,"name":"入れ子と2つの辞書","item":"https://shoujikireview.com/python-jisho/ireko/"},{"@type":"ListItem","position":3,"name":"Counter の足し算と引き算","item":"https://shoujikireview.com/python-jisho/counter-calc/"}]}</script>
+</head>
+<body data-base="/python-jisho/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-jisho/"><img src="/python-jisho/_kit/chars/owl.svg" alt="">Python辞書と集合の逆引き帳</a>
+  <nav class="k-nav"><a href="/python-jisho/toridashi/">無いキーと取り出し</a><a href="/python-jisho/junban/">順番と並べかえ・変換</a><a href="/python-jisho/ireko/">入れ子と2つの辞書</a><a href="/python-jisho/shugo/">集合の操作</a><a href="/python-jisho/ichiran/">索引</a><a href="/python-jisho/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-jisho/">トップ</a> › <a href="/python-jisho/ireko/">入れ子と2つの辞書</a> › Counter の足し算と引き算</div>
+<span class="k-tag">入れ子と2つの辞書</span>
+<h1>PythonのCounterの引き算と足し算 (0以下が消える条件)</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-jisho/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">在庫から注文分を引いたら、足りない品が消えてしまったの。</div></div><div class="k-say"><div class="k-who"><img src="/python-jisho/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">- の結果には、正の数の項目しか残らぬのじゃ。負も見たいなら subtract を使う。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>Counter の a - b は 0 以下の項目を捨てます</b>。負の値を残すには <b>a.subtract(b)</b> を使います。</div>
+<h2>引き算の2通り</h2>
+<p class="pl">引き算の2通り</p><pre class="code">from collections import Counter&#10;stock = Counter(apple=3, banana=1)&#10;order = Counter(apple=1, banana=2)&#10;print(stock - order)&#10;stock.subtract(order)&#10;print(stock)</pre><p class="pl">実行結果</p><pre class="out">Counter(&#123;'apple': 2&#125;)&#10;Counter(&#123;'apple': 2, 'banana': -1&#125;)</pre>
+<h2>重なりと大きいほう</h2>
+<p class="pl">重なりと大きいほう</p><pre class="code">from collections import Counter&#10;a = Counter("aab")&#10;b = Counter("abbc")&#10;print(sorted((a &amp; b).items()))&#10;print(sorted((a | b).items()))</pre><p class="pl">実行結果</p><pre class="out">[('a', 1), ('b', 1)&#93;&#10;[('a', 2), ('b', 2), ('c', 1)&#93;</pre>
+<h2>演算の意味</h2>
+<div class="k-table"><table><tr><th>書き方</th><th>各項目の値</th></tr><tr><td>a + b</td><td>足した数 (正だけ残る)</td></tr><tr><td>a - b</td><td>引いた数 (正だけ残る)</td></tr><tr><td>a &amp; b</td><td>小さいほう</td></tr><tr><td>a | b</td><td>大きいほう</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-jisho/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">subtract は新しい Counter を返す？</div></div><div class="k-say"><div class="k-who"><img src="/python-jisho/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">返さぬ。元を書きかえて None を返すのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>名簿や在庫の処理を自動化したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 業務自動化の本を探す</a></li><li><small>仕事で書き方を何度も引く人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引きレシピ本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-jisho/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="counter-calc-1"><div class="k-q">問1　from collections import Counter; print(Counter(&quot;aab&quot;) - Counter(&quot;abb&quot;)) の表示は？</div><button type="button">Counter({&#x27;b&#x27;: 1})</button><button type="button" data-ok>Counter({&#x27;a&#x27;: 1})</button><button type="button">Counter({&#x27;a&#x27;: 1, &#x27;b&#x27;: -1})</button><div class="k-exp" hidden>b は 1-2 が負なので消えます。</div></div>
+<div class="k-quiz" data-id="counter-calc-2"><div class="k-q">問2　from collections import Counter; c = Counter(&quot;a&quot;); print(c.subtract(&quot;aa&quot;)) の表示は？</div><button type="button">-1</button><button type="button" data-ok>None</button><button type="button">Counter({&#x27;a&#x27;: -1})</button><div class="k-exp" hidden>subtract の戻り値は None です。</div></div>
+<div class="k-quiz" data-id="counter-calc-3"><div class="k-q">問3　from collections import Counter; c = Counter(&quot;a&quot;); c.subtract(&quot;aa&quot;); print(c[&quot;a&quot;]) の表示は？</div><button type="button" data-ok>-1</button><button type="button">0</button><button type="button">None</button><div class="k-exp" hidden>負の値が残ります。</div></div>
+<div class="k-quiz" data-id="counter-calc-4"><div class="k-q">問4　from collections import Counter; print(sum(Counter(&quot;aab&quot;).values())) の表示は？</div><button type="button" data-ok>3</button><button type="button">1</button><button type="button">2</button><div class="k-exp" hidden>回数の合計は文字数です。</div></div>
+<div class="k-quiz" data-id="counter-calc-5"><div class="k-q">問5　from collections import Counter; print(sorted((Counter(&quot;aab&quot;) - Counter(&quot;a&quot;)).elements())) の表示は？</div><button type="button">[&#x27;a&#x27;, &#x27;a&#x27;, &#x27;b&#x27;]</button><button type="button">[&#x27;b&#x27;]</button><button type="button" data-ok>[&#x27;a&#x27;, &#x27;b&#x27;]</button><div class="k-exp" hidden>a は1つだけ減ります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>Python の資格試験を受ける予定の人に</small><a href="https://www.amazon.co.jp/s?k=Python3%E3%82%A8%E3%83%B3%E3%82%B8%E3%83%8B%E3%82%A2%E8%AA%8D%E5%AE%9A%E5%9F%BA%E7%A4%8E%E8%A9%A6%E9%A8%93%20%E5%8F%82%E8%80%83%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 認定試験の参考書を探す</a></li><li><small>長時間ノートPCで書く人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E9%AB%98%E3%81%95%E8%AA%BF%E6%95%B4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでノートパソコンスタンドを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-jisho/add-values/"><b>同じキーの値を足す</b></a><a class="k-card" href="/python-jisho/top-n/"><b>多い順の上位を取る</b></a><a class="k-card" href="/python-stdlib/lessons/counter/"><b>Counter の詳しいドリル</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-jisho/add-values/">← 前: 同じキーの値を足す</a><a href="/python-jisho/same-key/">次: 1 と True は同じキー →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12.10 で実行して確かめました。</li><li>動作は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-jisho/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-jisho/about/">このサイトについて</a></div></div></footer>
+<script src="/python-jisho/assets/app.js" defer></script>
+</body>
+</html>

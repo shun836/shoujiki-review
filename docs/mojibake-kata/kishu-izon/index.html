@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>①・㈱・髙・﨑 が化ける｜機種依存文字と文字コードの対応 | 文字化けの型と直し方 1型1ページ</title>
+<meta name="description" content="①・㈱・髙・﨑 は CP932 にはありますが、shift_jis や ISO-2022-JP (Python の実装) にはありません。UTF-8 で受け渡せばそのまま扱えます。">
+<link rel="canonical" href="https://shoujikireview.com/mojibake-kata/kishu-izon/">
+<meta property="og:title" content="①・㈱・髙・﨑 が化ける｜機種依存文字と文字コードの対応 | 文字化けの型と直し方 1型1ページ"><meta property="og:description" content="①・㈱・髙・﨑 は CP932 にはありますが、shift_jis や ISO-2022-JP (Python の実装) にはありません。UTF-8 で受け渡せばそのまま扱えます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/mojibake-kata/kishu-izon/">
+<link rel="icon" href="/mojibake-kata/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/mojibake-kata/_kit/kit.css">
+<link rel="stylesheet" href="/mojibake-kata/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"①・㈱・髙・﨑 が化ける｜機種依存文字と文字コードの対応","description":"①・㈱・髙・﨑 は CP932 にはありますが、shift_jis や ISO-2022-JP (Python の実装) にはありません。UTF-8 で受け渡せばそのまま扱えます。","url":"https://shoujikireview.com/mojibake-kata/kishu-izon/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"文字化けの型と直し方 1型1ページ","url":"https://shoujikireview.com/mojibake-kata/","description":"画面に出た化け方の見た目から、何が起きたのか、元に戻せるのか、どう直すのかを1型1ページで調べられます。実例はすべて Python で作って確かめました。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"機種依存文字 (①㈱髙) 確認クイズ","url":"https://shoujikireview.com/mojibake-kata/kishu-izon/#drill","hasPart":[{"@type":"Question","name":"shift_jis (Python) で書けないのはどれ？","acceptedAnswer":{"@type":"Answer","text":"髙"}},{"@type":"Question","name":"CP932 で書けるものは？","acceptedAnswer":{"@type":"Answer","text":"①"}},{"@type":"Question","name":"受け渡しに使うと扱える字がいちばん広いのは？","acceptedAnswer":{"@type":"Answer","text":"UTF-8"}},{"@type":"Question","name":"名前の字を置きかえるときに必要なのは？","acceptedAnswer":{"@type":"Answer","text":"相手や本人への確認"}},{"@type":"Question","name":"書けるかどうかを調べる方法は？","acceptedAnswer":{"@type":"Answer","text":"その文字コードで encode してみる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/mojibake-kata/"},{"@type":"ListItem","position":2,"name":"特定の文字だけ","item":"https://shoujikireview.com/mojibake-kata/moji/"},{"@type":"ListItem","position":3,"name":"機種依存文字 (①㈱髙)","item":"https://shoujikireview.com/mojibake-kata/kishu-izon/"}]}</script>
+</head>
+<body data-base="/mojibake-kata/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/mojibake-kata/"><img src="/mojibake-kata/_kit/chars/owl.svg" alt="">文字化けの型と直し方 1型1ページ</a>
+  <nav class="k-nav"><a href="/mojibake-kata/kata/">見た目で調べる</a><a href="/mojibake-kata/kigou/">記号の並び</a><a href="/mojibake-kata/moji/">特定の文字だけ</a><a href="/mojibake-kata/bamen/">場面ごと</a><a href="/mojibake-kata/ichiran/">索引</a><a href="/mojibake-kata/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/mojibake-kata/">トップ</a> › <a href="/mojibake-kata/moji/">特定の文字だけ</a> › 機種依存文字 (①㈱髙)</div>
+<span class="k-tag">特定の文字だけ</span>
+<h1>①・㈱・髙・﨑 が化ける｜機種依存文字と文字コードの対応</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/mojibake-kata/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">名簿の「髙橋」さんだけ、相手の画面で変になるって。</div></div><div class="k-say"><div class="k-who"><img src="/mojibake-kata/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">「髙」は扱える文字コードと扱えない文字コードがあるのじゃ。相手がどれを使うかで変わるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>①・㈱・髙・﨑 は CP932 にはありますが、shift_jis や ISO-2022-JP (Python の実装) にはありません</b>。UTF-8 で受け渡せばそのまま扱えます。</div>
+<div class="k-table"><table><tr><th>文字</th><th>cp932</th><th>shift_jis</th><th>iso2022_jp</th><th>utf-8</th></tr><tr><td>①</td><td>可</td><td>不可</td><td>不可</td><td>可</td></tr><tr><td>髙</td><td>可</td><td>不可</td><td>不可</td><td>可</td></tr><tr><td>橋</td><td>可</td><td>可</td><td>可</td><td>可</td></tr></table></div>
+<h2>書けるかを調べる</h2>
+<div class="ex"><div class="ex-h"><b>1. 4つの文字コードで調べる</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">ok = lambda c, e: c.encode(e, &quot;ignore&quot;) != b&quot;&quot;
+print([ok(&quot;①&quot;, e) for e in [&quot;cp932&quot;, &quot;shift_jis&quot;, &quot;iso2022_jp&quot;, &quot;utf-8&quot;]])
+print([ok(&quot;髙&quot;, e) for e in [&quot;cp932&quot;, &quot;shift_jis&quot;, &quot;iso2022_jp&quot;, &quot;utf-8&quot;]])
+print([ok(&quot;橋&quot;, e) for e in [&quot;cp932&quot;, &quot;shift_jis&quot;, &quot;iso2022_jp&quot;, &quot;utf-8&quot;]])</div><p class="ex-note">出力: [True, False, False, True] / [True, False, False, True] / [True, True, True, True]</p></div>
+<div class="ex"><div class="ex-h"><b>2. 名簿から引っかかる字を拾う</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">names = &quot;髙橋 ㈱山﨑 佐藤&quot;
+print([c for c in names if c.strip() and c.encode(&quot;shift_jis&quot;, &quot;ignore&quot;) == b&quot;&quot;])</div><p class="ex-note">出力: [&#x27;髙&#x27;, &#x27;㈱&#x27;, &#x27;﨑&#x27;]</p></div>
+<aside class="k-shop"><p class="k-shop-h">文字コードを調べながら使う本と道具<span class="k-pr-s">PR</span></p><ul><li><small>CSV を表計算ソフトで扱う人に</small><a href="https://www.amazon.co.jp/s?k=Excel%20CSV%20%E3%83%87%E3%83%BC%E3%82%BF%E6%95%B4%E7%90%86%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでExcel データ整理の本を探す</a></li><li><small>試した文字コードと結果を書き残したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%20%E6%96%B9%E7%9C%BC%20A5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで作業メモ用のノートを探す</a></li></ul></aside>
+<h2>対応</h2>
+<ol class=steps><li>受け渡しは UTF-8 を基本にする</li><li>相手が古い方式なら、使える字 (高・崎・(株) など) に置きかえてよいかを本人と相手に確かめる</li><li>人の名前は勝手に直さない</li></ol>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/mojibake-kata/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">髙を高に直せば親切だよね？</div></div><div class="k-say"><div class="k-who"><img src="/mojibake-kata/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">人の名前は本人の字じゃ。勝手に直さず確かめるのじゃ。</div></div></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/mojibake-kata/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="kishu-izon-1"><div class="k-q">問1　shift_jis (Python) で書けないのはどれ？</div><button type="button">高</button><button type="button">橋</button><button type="button" data-ok>髙</button><div class="k-exp" hidden>髙は CP932 の追加の字です。</div></div>
+<div class="k-quiz" data-id="kishu-izon-2"><div class="k-q">問2　CP932 で書けるものは？</div><button type="button">😀</button><button type="button">𠮷</button><button type="button" data-ok>①</button><div class="k-exp" hidden>①は CP932 の追加の記号にあります。</div></div>
+<div class="k-quiz" data-id="kishu-izon-3"><div class="k-q">問3　受け渡しに使うと扱える字がいちばん広いのは？</div><button type="button">ascii</button><button type="button">shift_jis</button><button type="button" data-ok>UTF-8</button><div class="k-exp" hidden>Unicode の字をすべて表せます。</div></div>
+<div class="k-quiz" data-id="kishu-izon-4"><div class="k-q">問4　名前の字を置きかえるときに必要なのは？</div><button type="button" data-ok>相手や本人への確認</button><button type="button">フォントの変更だけ</button><button type="button">何も必要ない</button><div class="k-exp" hidden>表記は本人のものです。</div></div>
+<div class="k-quiz" data-id="kishu-izon-5"><div class="k-q">問5　書けるかどうかを調べる方法は？</div><button type="button">画面を拡大する</button><button type="button">ファイルを圧縮する</button><button type="button" data-ok>その文字コードで encode してみる</button><div class="k-exp" hidden>失敗すれば表にありません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">文字コードを調べながら使う本と道具<span class="k-pr-s">PR</span></p><ul><li><small>文字コードの仕組みを基礎から知りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%87%E5%AD%97%E3%82%B3%E3%83%BC%E3%83%89%20%E8%A7%A3%E8%AA%AC%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで文字コードの本を探す</a></li><li><small>Python で変換や修復を自分で書きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/mojibake-kata/nami-dash/"><b>波ダッシュと全角チルダ</b></a><a class="k-card" href="/mojibake-kata/hatena/"><b>「?」になった</b></a><a class="k-card" href="/mojibake-kata/mime-b/"><b>=?UTF-8?B? の並び</b></a></div>
+<div class="k-pager"><a href="/mojibake-kata/dame-moji/">← 前: 表・ソ・能で壊れる</a><a href="/mojibake-kata/emoji/">次: 絵文字が化ける →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>Python の各コーデックで確かめました</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/mojibake-kata/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/mojibake-kata/about/">このサイトについて</a></div></div></footer>
+<script src="/mojibake-kata/assets/app.js" defer></script>
+</body>
+</html>

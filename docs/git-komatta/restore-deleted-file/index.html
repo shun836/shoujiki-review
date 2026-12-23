@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>うっかり削除したファイルを戻したい｜git restore | Gitで困ったときノート</title>
+<meta name="description" content="削除をまだコミットしていなければ、git restore ファイル名 で戻せます。戻るのはステージ (ふつうは直前のコミット) の内容です。">
+<link rel="canonical" href="https://shoujikireview.com/git-komatta/restore-deleted-file/">
+<meta property="og:title" content="うっかり削除したファイルを戻したい｜git restore | Gitで困ったときノート"><meta property="og:description" content="削除をまだコミットしていなければ、git restore ファイル名 で戻せます。戻るのはステージ (ふつうは直前のコミット) の内容です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/git-komatta/restore-deleted-file/">
+<link rel="icon" href="/git-komatta/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/git-komatta/_kit/kit.css">
+<link rel="stylesheet" href="/git-komatta/assets/site.css">
+<link rel="stylesheet" href="/git-komatta/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"うっかり削除したファイルを戻したい｜git restore","description":"削除をまだコミットしていなければ、git restore ファイル名 で戻せます。戻るのはステージ (ふつうは直前のコミット) の内容です。","url":"https://shoujikireview.com/git-komatta/restore-deleted-file/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Gitで困ったときノート","url":"https://shoujikireview.com/git-komatta/","description":"「コミット文を間違えた」「消したブランチを戻したい」など、Gitで手が止まる場面を1ページに1つずつまとめました。どのページの操作も練習用のリポジトリで実行し、前後の状態を確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"削除したファイルを戻す 確認クイズ","url":"https://shoujikireview.com/git-komatta/restore-deleted-file/#drill","hasPart":[{"@type":"Question","name":"削除した追跡中ファイルは git status --short でどう出る？","acceptedAnswer":{"@type":"Answer","text":"D"}},{"@type":"Question","name":"エクスプローラーで消した memo.txt を戻すコマンドは？","acceptedAnswer":{"@type":"Answer","text":"git restore memo.txt"}},{"@type":"Question","name":"一度も add していないファイルを消した場合、git restore で戻る？","acceptedAnswer":{"@type":"Answer","text":"戻らない"}},{"@type":"Question","name":"消す前の add していない編集は、restore で戻る？","acceptedAnswer":{"@type":"Answer","text":"戻らない"}},{"@type":"Question","name":"restore で戻るのは何の内容？","acceptedAnswer":{"@type":"Answer","text":"ステージにある内容"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/git-komatta/"},{"@type":"ListItem","position":2,"name":"変更と退避","item":"https://shoujikireview.com/git-komatta/work/"},{"@type":"ListItem","position":3,"name":"削除したファイルを戻す","item":"https://shoujikireview.com/git-komatta/restore-deleted-file/"}]}</script>
+</head>
+<body data-base="/git-komatta/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/git-komatta/"><img src="/git-komatta/_kit/chars/owl.svg" alt="">Gitで困ったときノート</a>
+  <nav class="k-nav"><a href="/git-komatta/commit/">コミットをやり直す</a><a href="/git-komatta/work/">変更と退避</a><a href="/git-komatta/branch/">ブランチと競合</a><a href="/git-komatta/remote/">push と pull</a><a href="/git-komatta/file/">ファイルと名前</a><a href="/git-komatta/ichiran/">索引</a><a href="/git-komatta/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/git-komatta/">トップ</a> › <a href="/git-komatta/work/">変更と退避</a> › 削除したファイルを戻す</div>
+<span class="k-tag">変更と退避</span>
+<h1>うっかり削除したファイルを戻したい｜git restore</h1>
+<div class="k-meta"><span>git 2.56.1 (Windows版) で動作を確認</span><span>出典つき</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/git-komatta/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">エクスプローラーでファイルを消しちゃった。ごみ箱にもないの。</div></div><div class="k-say"><div class="k-who"><img src="/git-komatta/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">Git が追跡していたファイルなら、restore で取り出せるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>削除をまだコミットしていなければ、<b>git restore ファイル名</b> で戻せます。戻るのはステージ (ふつうは直前のコミット) の内容です。</div>
+<div class="k-table"><table><tr><th>コマンド</th><th>すること</th></tr><tr><td>git status --short</td><td>削除は D と出る</td></tr><tr><td>git restore memo.txt</td><td>ファイルを取り出し直す</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/git-komatta/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">消す前に書きかけていた分も戻るかな？</div></div><div class="k-say"><div class="k-who"><img src="/git-komatta/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">add もコミットもしていない分は戻らぬ。Git が受け取っていないからじゃ。</div></div></div>
+<h2>git rm で消した場合</h2>
+<p>削除もステージされているので、git restore --staged --worktree ファイル名 のように両方を戻す必要があります。</p>
+<h2>実行した記録 (練習用リポジトリ)</h2>
+<pre class="run"><code>$ git status --short
+ D memo.txt
+$ git restore memo.txt
+$ git status --short
+$ git rm memo.txt
+rm &#x27;memo.txt&#x27;
+$ git restore --staged --worktree memo.txt</code></pre>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>操作の前にフォルダの写しを持っておきたい人に</small><a href="https://www.amazon.co.jp/s?k=USB%E3%83%A1%E3%83%A2%E3%83%AA%20USB3.0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでUSBメモリを探す</a></li><li><small>コマンドを順に学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Git%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGit の入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/git-komatta/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="restore-deleted-file-1"><div class="k-q">問1　削除した追跡中ファイルは git status --short でどう出る？</div><button type="button" data-ok>D</button><button type="button">A</button><button type="button">??</button><div class="k-exp" hidden>D は deleted です。</div></div>
+<div class="k-quiz" data-id="restore-deleted-file-2"><div class="k-q">問2　エクスプローラーで消した memo.txt を戻すコマンドは？</div><button type="button">git rm memo.txt</button><button type="button" data-ok>git restore memo.txt</button><button type="button">git clean -f</button><div class="k-exp" hidden>ステージの内容から取り出します。</div></div>
+<div class="k-quiz" data-id="restore-deleted-file-3"><div class="k-q">問3　一度も add していないファイルを消した場合、git restore で戻る？</div><button type="button">名前だけ戻る</button><button type="button">戻る</button><button type="button" data-ok>戻らない</button><div class="k-exp" hidden>Git が内容を持っていません。</div></div>
+<div class="k-quiz" data-id="restore-deleted-file-4"><div class="k-q">問4　消す前の add していない編集は、restore で戻る？</div><button type="button">半分戻る</button><button type="button">戻る</button><button type="button" data-ok>戻らない</button><div class="k-exp" hidden>戻るのはステージの内容です。</div></div>
+<div class="k-quiz" data-id="restore-deleted-file-5"><div class="k-q">問5　restore で戻るのは何の内容？</div><button type="button" data-ok>ステージにある内容</button><button type="button">リモートの最新</button><button type="button">ごみ箱の内容</button><div class="k-exp" hidden>通信はしません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>作業フォルダを丸ごと控えてから試したい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91SSD%20%E3%83%9D%E3%83%BC%E3%82%BF%E3%83%96%E3%83%AB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けSSDを探す</a></li><li><small>直した手順を手元に残したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/git-komatta/restore-old-version/"><b>ファイルを前の版に戻す</b></a><a class="k-card" href="/git-komatta/discard-changes/"><b>変更を捨てる</b></a><a class="k-card" href="/git-komatta/undo-reset-hard/"><b>reset --hard を元に戻す</b></a></div>
+<div class="k-pager"><a href="/git-komatta/clean-untracked/">← 前: 未追跡ファイルを消す</a><a href="/git-komatta/restore-old-version/">次: ファイルを前の版に戻す →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://git-scm.com/docs/git-restore" rel="noopener">Git 公式ドキュメント「git-restore」</a> (2026年12月23日に確認)</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/git-komatta/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/git-komatta/about/">このサイトについて</a></div></div></footer>
+<script src="/git-komatta/assets/app.js" defer></script>
+</body>
+</html>

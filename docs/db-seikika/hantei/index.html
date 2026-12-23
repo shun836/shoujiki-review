@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>正規形の見分け方｜第何正規形かを4つの手順で判定する | データベースの正規化ノート</title>
+<meta name="description" content="候補キー→非キー属性→部分関数従属→推移的関数従属の順に調べます。下の条件に当たった所で、どこまで満たすかが決まります。">
+<link rel="canonical" href="https://shoujikireview.com/db-seikika/hantei/">
+<meta property="og:title" content="正規形の見分け方｜第何正規形かを4つの手順で判定する | データベースの正規化ノート"><meta property="og:description" content="候補キー→非キー属性→部分関数従属→推移的関数従属の順に調べます。下の条件に当たった所で、どこまで満たすかが決まります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/db-seikika/hantei/">
+<link rel="icon" href="/db-seikika/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/db-seikika/_kit/kit.css">
+<link rel="stylesheet" href="/db-seikika/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"正規形の見分け方｜第何正規形かを4つの手順で判定する","description":"候補キー→非キー属性→部分関数従属→推移的関数従属の順に調べます。下の条件に当たった所で、どこまで満たすかが決まります。","url":"https://shoujikireview.com/db-seikika/hantei/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"データベースの正規化ノート","url":"https://shoujikireview.com/db-seikika/","description":"関数従属、候補キー、第1〜第3正規形、分解、関係代数を、1ページ1つの考え方で小さな表と採点ドリルで練習できます。基本情報などの学習向けの非公式サイトで、問題はすべて自作です。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"正規形の判定手順 確認クイズ","url":"https://shoujikireview.com/db-seikika/hantei/#drill","hasPart":[{"@type":"Question","name":"表R(A,B,C,D)。決まりは A,B→C、C→D。どの正規形まで満たす？","acceptedAnswer":{"@type":"Answer","text":"第2正規形"}},{"@type":"Question","name":"表R(A,B,C,D)。決まりは A,B→C、B→D。どの正規形まで満たす？","acceptedAnswer":{"@type":"Answer","text":"第1正規形"}},{"@type":"Question","name":"表R(A,B,C)。決まりは A→B、A→C、B→A。どの正規形まで満たす？","acceptedAnswer":{"@type":"Answer","text":"ボイス・コッド正規形"}},{"@type":"Question","name":"表R(A,B,C)。決まりは なし。どの正規形まで満たす？","acceptedAnswer":{"@type":"Answer","text":"ボイス・コッド正規形"}},{"@type":"Question","name":"正規形を判定するとき、最初に求めるのはどれ？","acceptedAnswer":{"@type":"Answer","text":"候補キー"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/db-seikika/"},{"@type":"ListItem","position":2,"name":"正規形","item":"https://shoujikireview.com/db-seikika/seiki/"},{"@type":"ListItem","position":3,"name":"正規形の判定手順","item":"https://shoujikireview.com/db-seikika/hantei/"}]}</script>
+</head>
+<body data-base="/db-seikika/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/db-seikika/"><img src="/db-seikika/_kit/chars/owl.svg" alt="">データベースの正規化ノート</a>
+  <nav class="k-nav"><a href="/db-seikika/kiso/">関数従属とキー</a><a href="/db-seikika/seiki/">正規形</a><a href="/db-seikika/bunkai/">表の分解</a><a href="/db-seikika/daisu/">関係代数</a><a href="/db-seikika/ichiran/">索引</a><a href="/db-seikika/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/db-seikika/">トップ</a> › <a href="/db-seikika/seiki/">正規形</a> › 正規形の判定手順</div>
+<span class="k-tag">正規形</span>
+<h1>正規形の見分け方｜第何正規形かを4つの手順で判定する</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/db-seikika/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">問題で「第何正規形か」を聞かれると、どこから見ればいいか迷うよ。</div></div><div class="k-say"><div class="k-who"><img src="/db-seikika/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">順番を固定するのじゃ。キーを求め、部分、推移の順に確かめれば迷わんぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>候補キー→非キー属性→部分関数従属→推移的関数従属</b>の順に調べます。下の条件に当たった所で、どこまで満たすかが決まります。</div>
+<ol class=steps><li>1マスに値が1つか (違えば非正規形)</li><li>候補キーをすべて求め、非キー属性を書き出す</li><li>キーの一部で非キー属性が決まれば、第1正規形まで</li><li>スーパーキーでない組で非キー属性が決まれば、第2正規形まで</li><li>どれにも当たらなければ第3正規形を満たし、決定項がすべてスーパーキーならボイス・コッド正規形まで</li></ol>
+<h2>3つの表で試す</h2>
+<p>確かめ: 表R(A,B,C,D)。決まりは A,B→C、A→D。満たすのは第1正規形までです。</p>
+<p>確かめ: 表R(A,B,C,D)。決まりは A→B,C、C→D。満たすのは第2正規形までです。</p>
+<p>確かめ: 表R(A,B,C,D)。決まりは A→B,C,D。満たすのはボイス・コッド正規形まで、つまり全部の段階です。</p>
+<div class="k-table"><table><tr><th>表の決まり</th><th>理由</th><th>判定</th></tr><tr><td>A,B→C、A→D</td><td>A だけで D が決まる</td><td>第1</td></tr><tr><td>A→B,C、C→D</td><td>C を経由して D が決まる</td><td>第2</td></tr><tr><td>A→B,C,D</td><td>決定項はキーだけ</td><td>ボイス・コッドまで</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/db-seikika/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">キーを求めずに、矢印の形だけで判定できない？</div></div><div class="k-say"><div class="k-who"><img src="/db-seikika/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">部分か推移かはキーで決まる。先にキーじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>いろいろな出題形式に慣れる人に</small><a href="https://www.amazon.co.jp/s?k=%E5%9F%BA%E6%9C%AC%E6%83%85%E5%A0%B1%E6%8A%80%E8%A1%93%E8%80%85%20%E5%95%8F%E9%A1%8C%E9%9B%86&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで基本情報の問題集を探す</a></li><li><small>次の試験区分も考えている人に</small><a href="https://www.amazon.co.jp/s?k=%E5%BF%9C%E7%94%A8%E6%83%85%E5%A0%B1%E6%8A%80%E8%A1%93%E8%80%85%20%E5%8F%82%E8%80%83%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで応用情報の参考書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/db-seikika/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="hantei-1"><div class="k-q">問1　表R(A,B,C,D)。決まりは A,B→C、C→D。どの正規形まで満たす？</div><button type="button">第3正規形</button><button type="button">第1正規形</button><button type="button" data-ok>第2正規形</button><div class="k-exp" hidden>部分従属はなく、非キー属性 C から D が決まります。</div></div>
+<div class="k-quiz" data-id="hantei-2"><div class="k-q">問2　表R(A,B,C,D)。決まりは A,B→C、B→D。どの正規形まで満たす？</div><button type="button">第3正規形</button><button type="button">第2正規形</button><button type="button" data-ok>第1正規形</button><div class="k-exp" hidden>B はキー(A,B)の一部です。</div></div>
+<div class="k-quiz" data-id="hantei-3"><div class="k-q">問3　表R(A,B,C)。決まりは A→B、A→C、B→A。どの正規形まで満たす？</div><button type="button" data-ok>ボイス・コッド正規形</button><button type="button">第1正規形</button><button type="button">第2正規形</button><div class="k-exp" hidden>決定項の A と B はどちらも候補キーです。</div></div>
+<div class="k-quiz" data-id="hantei-4"><div class="k-q">問4　表R(A,B,C)。決まりは なし。どの正規形まで満たす？</div><button type="button">第1正規形</button><button type="button" data-ok>ボイス・コッド正規形</button><button type="button">第2正規形</button><div class="k-exp" hidden>3列全部がキーで、当たり前でない従属がありません。</div></div>
+<div class="k-quiz" data-id="hantei-5"><div class="k-q">問5　正規形を判定するとき、最初に求めるのはどれ？</div><button type="button">外部キー</button><button type="button">表の行数</button><button type="button" data-ok>候補キー</button><div class="k-exp" hidden>部分か推移かは、候補キーが分からないと決まりません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>判定の手順を紙に固定したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4%205mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでA4の方眼ノートを探す</a></li><li><small>時間を区切って判定練習をする人に</small><a href="https://www.amazon.co.jp/s?k=%E5%AD%A6%E7%BF%92%E3%82%BF%E3%82%A4%E3%83%9E%E3%83%BC%20%E5%8B%89%E5%BC%B7&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで学習用タイマーを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/db-seikika/kouho-key/"><b>候補キーの求め方</b></a><a class="k-card" href="/db-seikika/bcnf/"><b>ボイス・コッド正規形</b></a></div>
+<div class="k-pager"><a href="/db-seikika/dai3/">← 前: 第3正規形</a><a href="/db-seikika/bcnf/">次: ボイス・コッド正規形 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>表と問題は当サイトで作ったものです。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/db-seikika/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/db-seikika/about/">このサイトについて</a></div></div></footer>
+<script src="/db-seikika/assets/app.js" defer></script>
+</body>
+</html>

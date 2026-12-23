@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonの入れ子の辞書をfor文で回す方法 | Python辞書と集合の逆引き帳</title>
+<meta name="description" content="for を二重にして、外側の値に .items() を付けて回します。">
+<link rel="canonical" href="https://shoujikireview.com/python-jisho/nested-loop/">
+<meta property="og:title" content="Pythonの入れ子の辞書をfor文で回す方法 | Python辞書と集合の逆引き帳"><meta property="og:description" content="for を二重にして、外側の値に .items() を付けて回します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-jisho/nested-loop/">
+<link rel="icon" href="/python-jisho/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-jisho/_kit/kit.css">
+<link rel="stylesheet" href="/python-jisho/assets/site.css">
+<link rel="stylesheet" href="/python-jisho/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonの入れ子の辞書をfor文で回す方法","description":"for を二重にして、外側の値に .items() を付けて回します。","url":"https://shoujikireview.com/python-jisho/nested-loop/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Python辞書と集合の逆引き帳","url":"https://shoujikireview.com/python-jisho/","description":"Python の辞書と集合の操作を、「無いキーを扱いたい」「2つの名簿の差を出したい」など場面ごとに1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"入れ子の辞書を回す 確認クイズ","url":"https://shoujikireview.com/python-jisho/nested-loop/#drill","hasPart":[{"@type":"Question","name":"d = {\"A\": {\"x\": 1, \"y\": 2}}; print([n for m in d.values() for n in m]) の表示は？","acceptedAnswer":{"@type":"Answer","text":"['x', 'y']"}},{"@type":"Question","name":"d = {\"A\": {\"x\": 1}, \"B\": {\"y\": 2}}; print(sum(v for m in d.values() for v in m.values())) の表示は？","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"d = {\"A\": {\"x\": 1}, \"B\": {}}; print({k: len(v) for k, v in d.items()}) の表示は？","acceptedAnswer":{"@type":"Answer","text":"{'A': 1, 'B': 0}"}},{"@type":"Question","name":"d = {\"abc\": 1}; print([k for k, v in d]) を実行するとどうなる？","acceptedAnswer":{"@type":"Answer","text":"ValueError になる"}},{"@type":"Question","name":"d = {\"A\": {\"x\": 1}}; print(d[\"A\"][\"x\"]) の表示は？","acceptedAnswer":{"@type":"Answer","text":"1"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-jisho/"},{"@type":"ListItem","position":2,"name":"入れ子と2つの辞書","item":"https://shoujikireview.com/python-jisho/ireko/"},{"@type":"ListItem","position":3,"name":"入れ子の辞書を回す","item":"https://shoujikireview.com/python-jisho/nested-loop/"}]}</script>
+</head>
+<body data-base="/python-jisho/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-jisho/"><img src="/python-jisho/_kit/chars/owl.svg" alt="">Python辞書と集合の逆引き帳</a>
+  <nav class="k-nav"><a href="/python-jisho/toridashi/">無いキーと取り出し</a><a href="/python-jisho/junban/">順番と並べかえ・変換</a><a href="/python-jisho/ireko/">入れ子と2つの辞書</a><a href="/python-jisho/shugo/">集合の操作</a><a href="/python-jisho/ichiran/">索引</a><a href="/python-jisho/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-jisho/">トップ</a> › <a href="/python-jisho/ireko/">入れ子と2つの辞書</a> › 入れ子の辞書を回す</div>
+<span class="k-tag">入れ子と2つの辞書</span>
+<h1>Pythonの入れ子の辞書をfor文で回す方法</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-jisho/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">クラスごとの生徒の点数を、1人1行で表示したいの。</div></div><div class="k-say"><div class="k-who"><img src="/python-jisho/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">外側の items() の中で、内側の items() をもう一度回すのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>for を二重にして、<b>外側の値に .items()</b> を付けて回します。</div>
+<h2>二重の for で回す</h2>
+<p class="pl">二重の for で回す</p><pre class="code">data = &#123;"A": &#123;"sato": 80, "abe": 70&#125;, "B": &#123;"ito": 90&#125;&#125;&#10;for cls, members in data.items():&#10;    for name, score in members.items():&#10;        print(cls, name, score)</pre><p class="pl">実行結果</p><pre class="out">A sato 80&#10;A abe 70&#10;B ito 90</pre>
+<h2>組のリストに平らにする</h2>
+<p class="pl">組のリストに平らにする</p><pre class="code">data = &#123;"A": &#123;"sato": 80&#125;, "B": &#123;"ito": 90&#125;&#125;&#10;rows = [(c, n, s) for c, m in data.items() for n, s in m.items()&#93;&#10;print(rows)</pre><p class="pl">実行結果</p><pre class="out">[('A', 'sato', 80), ('B', 'ito', 90)&#93;</pre>
+<h2>回すと得られるもの</h2>
+<div class="k-table"><table><tr><th>書き方</th><th>受け取るもの</th></tr><tr><td>for k in d</td><td>キー</td></tr><tr><td>for v in d.values()</td><td>値 (内側の辞書)</td></tr><tr><td>for k, v in d.items()</td><td>キーと値</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-jisho/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">for k, v in data で受け取れるよね？</div></div><div class="k-say"><div class="k-who"><img src="/python-jisho/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">それはキーを回すだけじゃ。組で受け取るには items() を付けるぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>効率のよいデータの持ち方を知りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%A2%E3%83%AB%E3%82%B4%E3%83%AA%E3%82%BA%E3%83%A0%E3%81%A8%E3%83%87%E3%83%BC%E3%82%BF%E6%A7%8B%E9%80%A0%20Python%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでアルゴリズムとデータ構造の本を探す</a></li><li><small>辞書とリストを基礎から学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8%20%E8%BE%9E%E6%9B%B8%20%E3%83%AA%E3%82%B9%E3%83%88&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-jisho/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="nested-loop-1"><div class="k-q">問1　d = {&quot;A&quot;: {&quot;x&quot;: 1, &quot;y&quot;: 2}}; print([n for m in d.values() for n in m]) の表示は？</div><button type="button">[1, 2]</button><button type="button" data-ok>[&#x27;x&#x27;, &#x27;y&#x27;]</button><button type="button">[&#x27;A&#x27;]</button><div class="k-exp" hidden>内側の辞書を回すとキーが出ます。</div></div>
+<div class="k-quiz" data-id="nested-loop-2"><div class="k-q">問2　d = {&quot;A&quot;: {&quot;x&quot;: 1}, &quot;B&quot;: {&quot;y&quot;: 2}}; print(sum(v for m in d.values() for v in m.values())) の表示は？</div><button type="button">1</button><button type="button" data-ok>3</button><button type="button">2</button><div class="k-exp" hidden>内側の値の合計です。</div></div>
+<div class="k-quiz" data-id="nested-loop-3"><div class="k-q">問3　d = {&quot;A&quot;: {&quot;x&quot;: 1}, &quot;B&quot;: {}}; print({k: len(v) for k, v in d.items()}) の表示は？</div><button type="button">{&#x27;A&#x27;: 1}</button><button type="button" data-ok>{&#x27;A&#x27;: 1, &#x27;B&#x27;: 0}</button><button type="button">{&#x27;A&#x27;: &#x27;x&#x27;, &#x27;B&#x27;: None}</button><div class="k-exp" hidden>空の内側は長さ 0 です。</div></div>
+<div class="k-quiz" data-id="nested-loop-4"><div class="k-q">問4　d = {&quot;abc&quot;: 1}; print([k for k, v in d]) を実行するとどうなる？</div><button type="button">[&#x27;abc&#x27;] が出る</button><button type="button" data-ok>ValueError になる</button><button type="button">KeyError になる</button><div class="k-exp" hidden>3文字のキーを2つの変数に分けようとします。</div></div>
+<div class="k-quiz" data-id="nested-loop-5"><div class="k-q">問5　d = {&quot;A&quot;: {&quot;x&quot;: 1}}; print(d[&quot;A&quot;][&quot;x&quot;]) の表示は？</div><button type="button" data-ok>1</button><button type="button">x</button><button type="button">{&#x27;x&#x27;: 1}</button><div class="k-exp" hidden>キーを2回指定します。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>手を動かして覚えたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%20%E7%B7%B4%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li><li><small>かっこや記号の入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-jisho/nested-add/"><b>入れ子の辞書に追加する</b></a><a class="k-card" href="/python-jisho/multi-keys/"><b>複数の値をまとめて取り出す</b></a><a class="k-card" href="/python-basic/lessons/for-range/"><b>for の基本ドリル</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-jisho/nested-add/">← 前: 入れ子の辞書に追加する</a><a href="/python-jisho/fromkeys/">次: fromkeys の落とし穴 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12.10 で実行して確かめました。</li><li>動作は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-jisho/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-jisho/about/">このサイトについて</a></div></div></footer>
+<script src="/python-jisho/assets/app.js" defer></script>
+</body>
+</html>

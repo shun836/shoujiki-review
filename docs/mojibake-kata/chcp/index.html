@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>コマンドプロンプトの文字化け｜chcp 65001 と 932 の使い分け | 文字化けの型と直し方 1型1ページ</title>
+<meta name="description" content="chcp で今のコードページを確認し、UTF-8 なら chcp 65001、Shift_JIS 系なら chcp 932 に切りかえます。切りかえは開いた窓の中だけです。">
+<link rel="canonical" href="https://shoujikireview.com/mojibake-kata/chcp/">
+<meta property="og:title" content="コマンドプロンプトの文字化け｜chcp 65001 と 932 の使い分け | 文字化けの型と直し方 1型1ページ"><meta property="og:description" content="chcp で今のコードページを確認し、UTF-8 なら chcp 65001、Shift_JIS 系なら chcp 932 に切りかえます。切りかえは開いた窓の中だけです。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/mojibake-kata/chcp/">
+<link rel="icon" href="/mojibake-kata/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/mojibake-kata/_kit/kit.css">
+<link rel="stylesheet" href="/mojibake-kata/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"コマンドプロンプトの文字化け｜chcp 65001 と 932 の使い分け","description":"chcp で今のコードページを確認し、UTF-8 なら chcp 65001、Shift_JIS 系なら chcp 932 に切りかえます。切りかえは開いた窓の中だけです。","url":"https://shoujikireview.com/mojibake-kata/chcp/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"文字化けの型と直し方 1型1ページ","url":"https://shoujikireview.com/mojibake-kata/","description":"画面に出た化け方の見た目から、何が起きたのか、元に戻せるのか、どう直すのかを1型1ページで調べられます。実例はすべて Python で作って確かめました。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"コマンドプロンプト (chcp) 確認クイズ","url":"https://shoujikireview.com/mojibake-kata/chcp/#drill","hasPart":[{"@type":"Question","name":"UTF-8 に対応するコードページの番号は？","acceptedAnswer":{"@type":"Answer","text":"65001"}},{"@type":"Question","name":"今の番号を表示するコマンドは？","acceptedAnswer":{"@type":"Answer","text":"chcp"}},{"@type":"Question","name":"chcp で切りかえるとファイルは？","acceptedAnswer":{"@type":"Answer","text":"変わらない"}},{"@type":"Question","name":"日本語の CP932 の番号は？","acceptedAnswer":{"@type":"Answer","text":"932"}},{"@type":"Question","name":"Python の出力の文字コードを指定できる環境変数は？","acceptedAnswer":{"@type":"Answer","text":"PYTHONIOENCODING"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/mojibake-kata/"},{"@type":"ListItem","position":2,"name":"場面ごと","item":"https://shoujikireview.com/mojibake-kata/bamen/"},{"@type":"ListItem","position":3,"name":"コマンドプロンプト (chcp)","item":"https://shoujikireview.com/mojibake-kata/chcp/"}]}</script>
+</head>
+<body data-base="/mojibake-kata/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/mojibake-kata/"><img src="/mojibake-kata/_kit/chars/owl.svg" alt="">文字化けの型と直し方 1型1ページ</a>
+  <nav class="k-nav"><a href="/mojibake-kata/kata/">見た目で調べる</a><a href="/mojibake-kata/kigou/">記号の並び</a><a href="/mojibake-kata/moji/">特定の文字だけ</a><a href="/mojibake-kata/bamen/">場面ごと</a><a href="/mojibake-kata/ichiran/">索引</a><a href="/mojibake-kata/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/mojibake-kata/">トップ</a> › <a href="/mojibake-kata/bamen/">場面ごと</a> › コマンドプロンプト (chcp)</div>
+<span class="k-tag">場面ごと</span>
+<h1>コマンドプロンプトの文字化け｜chcp 65001 と 932 の使い分け</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/mojibake-kata/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">UTF-8 のログを type で表示したら崩れたの。</div></div><div class="k-say"><div class="k-who"><img src="/mojibake-kata/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">黒い画面が使う番号 (コードページ) が違うのじゃろう。chcp で確かめて、合わせるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>chcp で今のコードページを確認し、UTF-8 なら chcp 65001、Shift_JIS 系なら chcp 932</b> に切りかえます。切りかえは開いた窓の中だけです。</div>
+<div class="k-table"><table><tr><th>番号</th><th>対応する文字コード</th></tr><tr><td>932</td><td>日本語の CP932</td></tr><tr><td>65001</td><td>UTF-8</td></tr></table></div>
+<h2>使い方</h2>
+<ol class=steps><li>chcp と打って今の番号を見る</li><li>chcp 65001 と打ってから、もう一度ファイルを表示する</li><li>用が済んだら chcp 932 に戻す</li></ol>
+<div class="ex"><div class="ex-h"><b>1. 932 の画面に UTF-8 を出した形</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">print(&quot;処理&quot;.encode(&quot;utf-8&quot;).decode(&quot;cp932&quot;, errors=&quot;replace&quot;))</div><p class="ex-note">出力: 蜃ｦ逅�</p></div>
+<div class="ex"><div class="ex-h"><b>2. Python 側の出力の文字コードを確かめる</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">import codecs
+print(codecs.lookup(&quot;cp65001&quot;).name, codecs.lookup(&quot;932&quot;).name)</div><p class="ex-note">出力: utf-8 cp932</p></div>
+<aside class="k-shop"><p class="k-shop-h">文字コードを調べながら使う本と道具<span class="k-pr-s">PR</span></p><ul><li><small>黒い画面で作業する人に</small><a href="https://www.amazon.co.jp/s?k=Windows%20%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%83%97%E3%83%AD%E3%83%B3%E3%83%97%E3%83%88%20PowerShell%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでコマンドプロンプトの本を探す</a></li><li><small>Python で変換や修復を自分で書きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li></ul></aside>
+<h2>それでも直らないとき</h2>
+<ul><li>フォントに字がなく □ になっていないかを見る</li><li>プログラム側が出力する文字コードを確かめる (Python なら環境変数 PYTHONIOENCODING でも指定できます)</li><li>PowerShell は版によって扱いが違うので、その版の説明を確かめる</li></ul>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/mojibake-kata/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">chcp を変えるとファイルの中身も変わる？</div></div><div class="k-say"><div class="k-who"><img src="/mojibake-kata/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">変わらん。表示と入力の扱いが変わるだけじゃ。</div></div></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/mojibake-kata/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="chcp-1"><div class="k-q">問1　UTF-8 に対応するコードページの番号は？</div><button type="button" data-ok>65001</button><button type="button">437</button><button type="button">932</button><div class="k-exp" hidden>932 は日本語の CP932 です。</div></div>
+<div class="k-quiz" data-id="chcp-2"><div class="k-q">問2　今の番号を表示するコマンドは？</div><button type="button" data-ok>chcp</button><button type="button">dir</button><button type="button">cls</button><div class="k-exp" hidden>引数なしの chcp で表示します。</div></div>
+<div class="k-quiz" data-id="chcp-3"><div class="k-q">問3　chcp で切りかえるとファイルは？</div><button type="button">UTF-8 に変換される</button><button type="button">削除される</button><button type="button" data-ok>変わらない</button><div class="k-exp" hidden>画面の扱いが変わるだけです。</div></div>
+<div class="k-quiz" data-id="chcp-4"><div class="k-q">問4　日本語の CP932 の番号は？</div><button type="button">1252</button><button type="button" data-ok>932</button><button type="button">65001</button><div class="k-exp" hidden>1252 は西欧の表です。</div></div>
+<div class="k-quiz" data-id="chcp-5"><div class="k-q">問5　Python の出力の文字コードを指定できる環境変数は？</div><button type="button">PATH</button><button type="button">HOME</button><button type="button" data-ok>PYTHONIOENCODING</button><div class="k-exp" hidden>標準入出力の指定に使えます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">文字コードを調べながら使う本と道具<span class="k-pr-s">PR</span></p><ul><li><small>文字コードの仕組みを基礎から知りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%87%E5%AD%97%E3%82%B3%E3%83%BC%E3%83%89%20%E8%A7%A3%E8%AA%AC%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで文字コードの本を探す</a></li><li><small>試した文字コードと結果を書き残したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%20%E6%96%B9%E7%9C%BC%20A5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで作業メモ用のノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/mojibake-kata/python-open/"><b>Python の encoding</b></a><a class="k-card" href="/mojibake-kata/utf8-sjis/"><b>縺・繧が並ぶ (UTF-8→Shift_JIS)</b></a><a class="k-card" href="/mojibake-kata/backslash-yen/"><b>バックスラッシュと円記号</b></a></div>
+<div class="k-pager"><a href="/mojibake-kata/db-utf8mb4/">← 前: MySQL の utf8 と utf8mb4</a><a href="/mojibake-kata/python-open/">次: Python の encoding →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://learn.microsoft.com/ja-jp/windows-server/administration/windows-commands/chcp" rel="noopener">Microsoft Learn: chcp</a> (2026年12月23日に確認)</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/mojibake-kata/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/mojibake-kata/about/">このサイトについて</a></div></div></footer>
+<script src="/mojibake-kata/assets/app.js" defer></script>
+</body>
+</html>

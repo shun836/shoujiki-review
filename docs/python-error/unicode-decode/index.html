@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UnicodeDecodeError &#x27;cp932&#x27; の原因と直し方 | Pythonのエラー文ノート</title>
+<meta name="description" content="ファイルの文字コードと、読むときの指定が合わないエラーです。UTF-8 のファイルは open(ファイル名, encoding=&quot;utf-8&quot;) で読みます。">
+<link rel="canonical" href="https://shoujikireview.com/python-error/unicode-decode/">
+<meta property="og:title" content="UnicodeDecodeError &#x27;cp932&#x27; の原因と直し方 | Pythonのエラー文ノート"><meta property="og:description" content="ファイルの文字コードと、読むときの指定が合わないエラーです。UTF-8 のファイルは open(ファイル名, encoding=&quot;utf-8&quot;) で読みます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-error/unicode-decode/">
+<link rel="icon" href="/python-error/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-error/_kit/kit.css">
+<link rel="stylesheet" href="/python-error/assets/site.css">
+<link rel="stylesheet" href="/python-error/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"UnicodeDecodeError 'cp932' の原因と直し方","description":"ファイルの文字コードと、読むときの指定が合わないエラーです。UTF-8 のファイルは open(ファイル名, encoding=\"utf-8\") で読みます。","url":"https://shoujikireview.com/python-error/unicode-decode/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Pythonのエラー文ノート","url":"https://shoujikireview.com/python-error/","description":"Python のエラー文を1ページに1つずつ取り上げ、意味・エラーになる最小の例・直した例・原因の探し方をまとめたサイトです。例はすべて Python 3.12 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"UnicodeDecodeError (cp932) 確認クイズ","url":"https://shoujikireview.com/python-error/unicode-decode/#drill","hasPart":[{"@type":"Question","name":"UTF-8 のファイルを読むための指定は？","acceptedAnswer":{"@type":"Answer","text":"encoding=\"utf-8\" の指定"}},{"@type":"Question","name":"'utf-8' codec can't decode が出た日本語 Windows 由来のファイルで、試すのは？","acceptedAnswer":{"@type":"Answer","text":"cp932"}},{"@type":"Question","name":"「こんにちは」の UTF-8 ファイルを cp932 で読むと？","acceptedAnswer":{"@type":"Answer","text":"文字化けして読める"}},{"@type":"Question","name":"BOM 付き UTF-8 を読むときの指定は？","acceptedAnswer":{"@type":"Answer","text":"utf-8-sig"}},{"@type":"Question","name":"errors=\"ignore\" の問題は？","acceptedAnswer":{"@type":"Answer","text":"文字が黙って失われる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-error/"},{"@type":"ListItem","position":2,"name":"ファイルと実行","item":"https://shoujikireview.com/python-error/run/"},{"@type":"ListItem","position":3,"name":"UnicodeDecodeError (cp932)","item":"https://shoujikireview.com/python-error/unicode-decode/"}]}</script>
+</head>
+<body data-base="/python-error/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-error/"><img src="/python-error/_kit/chars/owl.svg" alt="">Pythonのエラー文ノート</a>
+  <nav class="k-nav"><a href="/python-error/type/">型のエラー</a><a href="/python-error/value/">値と中身</a><a href="/python-error/syntax/">書き方と名前</a><a href="/python-error/run/">ファイルと実行</a><a href="/python-error/ichiran/">索引</a><a href="/python-error/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-error/">トップ</a> › <a href="/python-error/run/">ファイルと実行</a> › UnicodeDecodeError (cp932)</div>
+<span class="k-tag">ファイルと実行</span>
+<h1>UnicodeDecodeError &#x27;cp932&#x27; の原因と直し方</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-error/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">メモのファイルを読むだけで、cp932 って知らない言葉が出たよ。</div></div><div class="k-say"><div class="k-who"><img src="/python-error/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">日本語版の Windows では、何も指定しないと cp932 として読むことがあるのじゃ。ファイルが UTF-8 なら、encoding で指定するのじゃよ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>ファイルの文字コードと、読むときの指定が合わない</b>エラーです。UTF-8 のファイルは open(ファイル名, encoding=&quot;utf-8&quot;) で読みます。</div>
+<p>下の例の memo.txt は「日本語のメモ」と書いて UTF-8 で保存したものです。</p>
+<h2>エラーになる例</h2>
+<p class="pl">main.py</p><pre class="code">with open("memo.txt") as f:&#10;    print(f.read())</pre><p class="pl">エラーの最後の行</p><pre class="err">UnicodeDecodeError: 'cp932' codec can't decode byte 0x81 in position 10: illegal multibyte sequence</pre>
+<h2>直した例</h2>
+<p class="pl">main.py</p><pre class="code">with open("memo.txt", encoding="utf-8") as f:&#10;    print(f.read())</pre><p class="pl">実行結果</p><pre class="out">日本語のメモ</pre>
+<h2>似たエラーとの違い</h2>
+<div class="k-table"><table><tr><th>エラー文の文字コード</th><th>起きていること</th><th>試す指定</th></tr><tr><td>&#x27;cp932&#x27; codec can&#x27;t decode</td><td>UTF-8 などを cp932 で読んだ</td><td>utf-8</td></tr><tr><td>&#x27;utf-8&#x27; codec can&#x27;t decode</td><td>Shift_JIS 系を UTF-8 で読んだ</td><td>cp932</td></tr></table></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>文字コードの仕組みを知りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%87%E5%AD%97%E3%82%B3%E3%83%BC%E3%83%89%20%E6%8A%80%E8%A1%93%20%E5%85%A5%E9%96%80&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで文字コードの本を探す</a></li><li><small>CSV や Excel のデータを読む人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E4%BB%95%E4%BA%8B%20%E8%87%AA%E5%8B%95%E5%8C%96%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の業務自動化の本を探す</a></li></ul></aside>
+<h2>原因の探し方</h2>
+<ol class=steps><li>エラー文の最初の引用符で、何として読んだかを知る</li><li>エディタでファイルの保存形式を確かめる</li><li>先頭に BOM がある UTF-8 は utf-8-sig で読む</li></ol>
+<div class="k-warn"><b>エラーが出ないこともあります</b>「こんにちは」を UTF-8 で保存して cp932 で読むと、エラーにならず文字化けします。encoding は毎回書くのが安全です。</div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-error/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">errors=&quot;ignore&quot; を付ければ消えるよね？</div></div><div class="k-say"><div class="k-who"><img src="/python-error/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">読めぬ部分が黙って捨てられ、内容が壊れるのじゃ。正しい encoding を選ぶのが先じゃよ。</div></div></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-error/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="unicode-decode-1"><div class="k-q">問1　UTF-8 のファイルを読むための指定は？</div><button type="button" data-ok>encoding=&quot;utf-8&quot; の指定</button><button type="button">errors=&quot;ignore&quot; の指定</button><button type="button">mode=&quot;b2&quot; の指定</button><div class="k-exp" hidden>文字コードを合わせます。</div></div>
+<div class="k-quiz" data-id="unicode-decode-2"><div class="k-q">問2　&#x27;utf-8&#x27; codec can&#x27;t decode が出た日本語 Windows 由来のファイルで、試すのは？</div><button type="button" data-ok>cp932</button><button type="button">ascii</button><button type="button">utf-32</button><div class="k-exp" hidden>Shift_JIS 系の可能性があります。</div></div>
+<div class="k-quiz" data-id="unicode-decode-3"><div class="k-q">問3　「こんにちは」の UTF-8 ファイルを cp932 で読むと？</div><button type="button">正しく読める</button><button type="button" data-ok>文字化けして読める</button><button type="button">必ず例外になる</button><div class="k-exp" hidden>エラーにならない組み合わせもあります。</div></div>
+<div class="k-quiz" data-id="unicode-decode-4"><div class="k-q">問4　BOM 付き UTF-8 を読むときの指定は？</div><button type="button">utf-8-bom2</button><button type="button" data-ok>utf-8-sig</button><button type="button">cp932</button><div class="k-exp" hidden>先頭の印を取り除いて読みます。</div></div>
+<div class="k-quiz" data-id="unicode-decode-5"><div class="k-q">問5　errors=&quot;ignore&quot; の問題は？</div><button type="button" data-ok>文字が黙って失われる</button><button type="button">ファイルが削除される</button><button type="button">速度が10倍になる</button><div class="k-exp" hidden>読めない部分を捨てます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ファイルを持ち運ぶ人に</small><a href="https://www.amazon.co.jp/s?k=USB%E3%83%A1%E3%83%A2%E3%83%AA%2064GB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでUSBメモリを探す</a></li><li><small>ファイル操作を基礎から学ぶ人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D%20%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E6%93%8D%E4%BD%9C&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 入門書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-error/file-not-found/"><b>No such file or directory</b></a><a class="k-card" href="/python-error/module-not-found/"><b>No module named</b></a><a class="k-card" href="/python-error/invalid-character/"><b>invalid character (全角記号)</b></a><a class="k-card" href="/python-basic/lessons/files/"><b>ファイルの読み書き</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-error/circular-import/">← 前: partially initialized module</a><a href="/python-error/file-not-found/">次: No such file or directory →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例とエラーの行は日本語版 Windows の Python 3.12.10 (UTF-8 モードなし) で実行して確かめました。環境の設定によって出方は変わります。</li><li>エラー文は Python の版で変わることがあります。このサイトは 3.12 の文言です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-error/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-error/about/">このサイトについて</a></div></div></footer>
+<script src="/python-error/assets/app.js" defer></script>
+</body>
+</html>

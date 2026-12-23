@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RANGE BETWEEN 5 PRECEDING｜値の幅で範囲を決める | SQLのウィンドウ関数ノート</title>
+<meta name="description" content="RANGE BETWEEN 5 PRECEDING AND 5 FOLLOWING は、値が「自分 − 5」から「自分 + 5」までの行を含みます (昇順の場合)。">
+<link rel="canonical" href="https://shoujikireview.com/sql-window/range-value/">
+<meta property="og:title" content="RANGE BETWEEN 5 PRECEDING｜値の幅で範囲を決める | SQLのウィンドウ関数ノート"><meta property="og:description" content="RANGE BETWEEN 5 PRECEDING AND 5 FOLLOWING は、値が「自分 − 5」から「自分 + 5」までの行を含みます (昇順の場合)。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-window/range-value/">
+<link rel="icon" href="/sql-window/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-window/_kit/kit.css">
+<link rel="stylesheet" href="/sql-window/assets/site.css">
+<link rel="stylesheet" href="/sql-window/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"RANGE BETWEEN 5 PRECEDING｜値の幅で範囲を決める","description":"RANGE BETWEEN 5 PRECEDING AND 5 FOLLOWING は、値が「自分 − 5」から「自分 + 5」までの行を含みます (昇順の場合)。","url":"https://shoujikireview.com/sql-window/range-value/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"SQLのウィンドウ関数ノート","url":"https://shoujikireview.com/sql-window/","description":"SQL の OVER を使う書き方を、1ページに1つの問いで整理しました。順位、前後の行との差、集計する範囲 (フレーム)、連続した日のまとめまで、SQLite 3.49.1 で実行した結果の表つきです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"値の幅の範囲 確認クイズ","url":"https://shoujikireview.com/sql-window/range-value/#drill","hasPart":[{"@type":"Question","name":"値が 10,20,24,30,41 の5行で、20の行の RANGE BETWEEN 5 PRECEDING AND 5 FOLLOWING の件数は？","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"ROWS BETWEEN 5 PRECEDING の5は何の数？","acceptedAnswer":{"@type":"Answer","text":"行の数"}},{"@type":"Question","name":"昇順で値が50の行の RANGE BETWEEN 10 PRECEDING AND CURRENT ROW に入る値の下限は？","acceptedAnswer":{"@type":"Answer","text":"40"}},{"@type":"Question","name":"数を指定する RANGE で ORDER BY に書ける式の数は？","acceptedAnswer":{"@type":"Answer","text":"1つ"}},{"@type":"Question","name":"値が 7,7,7 の3行で RANGE BETWEEN 1 PRECEDING AND 1 FOLLOWING の件数は？","acceptedAnswer":{"@type":"Answer","text":"どの行も3"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-window/"},{"@type":"ListItem","position":2,"name":"範囲 (フレーム)","item":"https://shoujikireview.com/sql-window/frame/"},{"@type":"ListItem","position":3,"name":"値の幅の範囲","item":"https://shoujikireview.com/sql-window/range-value/"}]}</script>
+</head>
+<body data-base="/sql-window/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-window/"><img src="/sql-window/_kit/chars/owl.svg" alt="">SQLのウィンドウ関数ノート</a>
+  <nav class="k-nav"><a href="/sql-window/juni/">順位と区分</a><a href="/sql-window/zengo/">前後の行</a><a href="/sql-window/frame/">範囲 (フレーム)</a><a href="/sql-window/shukei/">集計との組み合わせ</a><a href="/sql-window/ouyou/">応用</a><a href="/sql-window/ichiran/">索引</a><a href="/sql-window/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-window/">トップ</a> › <a href="/sql-window/frame/">範囲 (フレーム)</a> › 値の幅の範囲</div>
+<span class="k-tag">範囲 (フレーム)</span>
+<h1>RANGE BETWEEN 5 PRECEDING｜値の幅で範囲を決める</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-window/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">自分の点のプラスマイナス5点に何人いるか、数えられる？</div></div><div class="k-say"><div class="k-who"><img src="/sql-window/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">RANGE に数を指定すると、行数ではなく ORDER BY の値の幅で範囲が決まるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>RANGE BETWEEN 5 PRECEDING AND 5 FOLLOWING</b> は、値が「自分 − 5」から「自分 + 5」までの行を含みます (昇順の場合)。</div>
+<h2>使う表: テストの点 score</h2>
+<div class="k-table"><table><tr><th>name</th><th>cls</th><th>pt</th></tr><tr><td>青木</td><td>A</td><td>90</td></tr><tr><td>井上</td><td>A</td><td>85</td></tr><tr><td>上野</td><td>A</td><td>85</td></tr><tr><td>江口</td><td>A</td><td>70</td></tr><tr><td>大西</td><td>B</td><td>95</td></tr><tr><td>加藤</td><td>B</td><td>80</td></tr><tr><td>木村</td><td>B</td><td>80</td></tr><tr><td>久保</td><td>B</td><td>60</td></tr></table></div>
+<h2>SQL と実行結果</h2>
+<pre class="sql"><code>SELECT name, pt,
+  COUNT(*) OVER (ORDER BY pt
+    RANGE BETWEEN 5 PRECEDING AND 5 FOLLOWING) AS near
+FROM score ORDER BY pt, name;</code></pre>
+<div class="k-table"><table><tr><th>name</th><th>pt</th><th>near</th></tr><tr><td>久保</td><td>60</td><td>1</td></tr><tr><td>江口</td><td>70</td><td>1</td></tr><tr><td>加藤</td><td>80</td><td>4</td></tr><tr><td>木村</td><td>80</td><td>4</td></tr><tr><td>上野</td><td>85</td><td>5</td></tr><tr><td>井上</td><td>85</td><td>5</td></tr><tr><td>青木</td><td>90</td><td>4</td></tr><tr><td>大西</td><td>95</td><td>2</td></tr></table></div>
+<p>上の結果は SQLite 3.49.1 で実行したものです。</p>
+<p>80点の2人の範囲は75点から85点で、80点2人と85点2人の4人です。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-window/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">列を2つ並べて ORDER BY しても使える？</div></div><div class="k-say"><div class="k-who"><img src="/sql-window/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">数を指定する RANGE では、ORDER BY の式は1つだけじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>読みやすいクエリに直したい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%AE%9F%E8%B7%B5%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL 実践テクニックの本を探す</a></li><li><small>手元の SQLite で試したい人に</small><a href="https://www.amazon.co.jp/s?k=SQLite%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQLite の解説書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-window/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="range-value-1"><div class="k-q">問1　値が 10,20,24,30,41 の5行で、20の行の RANGE BETWEEN 5 PRECEDING AND 5 FOLLOWING の件数は？</div><button type="button">1</button><button type="button">3</button><button type="button" data-ok>2</button><div class="k-exp" hidden>15から25に入るのは20と24です。</div></div>
+<div class="k-quiz" data-id="range-value-2"><div class="k-q">問2　ROWS BETWEEN 5 PRECEDING の5は何の数？</div><button type="button">値の種類の数</button><button type="button" data-ok>行の数</button><button type="button">値の差</button><div class="k-exp" hidden>ROWS は行を数えます。</div></div>
+<div class="k-quiz" data-id="range-value-3"><div class="k-q">問3　昇順で値が50の行の RANGE BETWEEN 10 PRECEDING AND CURRENT ROW に入る値の下限は？</div><button type="button">10</button><button type="button">49</button><button type="button" data-ok>40</button><div class="k-exp" hidden>現在の値から10を引いた値までです。</div></div>
+<div class="k-quiz" data-id="range-value-4"><div class="k-q">問4　数を指定する RANGE で ORDER BY に書ける式の数は？</div><button type="button">いくつでも</button><button type="button">2つ</button><button type="button" data-ok>1つ</button><div class="k-exp" hidden>値の幅を測る軸が1本必要だからです。</div></div>
+<div class="k-quiz" data-id="range-value-5"><div class="k-q">問5　値が 7,7,7 の3行で RANGE BETWEEN 1 PRECEDING AND 1 FOLLOWING の件数は？</div><button type="button" data-ok>どの行も3</button><button type="button">どの行も1</button><button type="button">1,2,3</button><div class="k-exp" hidden>どれも同じ値なので幅の中に入ります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>結果の表と SQL を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2024%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けモニターを探す</a></li><li><small>印刷した表で範囲に色を付けて追う人に</small><a href="https://www.amazon.co.jp/s?k=%E8%9B%8D%E5%85%89%E3%83%9A%E3%83%B3%20%E3%82%BB%E3%83%83%E3%83%88&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで蛍光ペンを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-window/rows-vs-range/"><b>ROWS と RANGE</b></a><a class="k-card" href="/sql-window/groups-frame/"><b>GROUPS</b></a><a class="k-card" href="/sql-shukei/lessons/moving-window/"><b>移動合計と移動平均</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-window/groups-frame/">← 前: GROUPS</a><a href="/sql-window/exclude-current/">次: 自分を除く平均 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/windowfunctions.html" rel="noopener">SQLite公式「Window Functions」</a> (2026年12月23日に確認)</li><li>例の結果は SQLite 3.49.1 で実行し、Python で別に計算した結果と照合しています。ほかのデータベース製品での動きは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-window/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-window/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-window/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ORDER BY term out of range の意味｜列番号が列の数を超えた | SQLのエラー文ノート</title>
+<meta name="description" content="ORDER BY の数字は「SELECT に並べた何番目の列か」です。列の数より大きい番号を書くと out of range になります。">
+<link rel="canonical" href="https://shoujikireview.com/sql-error/order-range/">
+<meta property="og:title" content="ORDER BY term out of range の意味｜列番号が列の数を超えた | SQLのエラー文ノート"><meta property="og:description" content="ORDER BY の数字は「SELECT に並べた何番目の列か」です。列の数より大きい番号を書くと out of range になります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-error/order-range/">
+<link rel="icon" href="/sql-error/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-error/_kit/kit.css">
+<link rel="stylesheet" href="/sql-error/assets/site.css">
+<link rel="stylesheet" href="/sql-error/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"ORDER BY term out of range の意味｜列番号が列の数を超えた","description":"ORDER BY の数字は「SELECT に並べた何番目の列か」です。列の数より大きい番号を書くと out of range になります。","url":"https://shoujikireview.com/sql-error/order-range/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"SQLのエラー文ノート","url":"https://shoujikireview.com/sql-error/","description":"SQL のエラー文と、エラーは出ないのに結果が空・おかしいときを、1ページに1つずつ取り上げます。例はすべて SQLite 3.49.1 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"ORDER BY term out of range 確認クイズ","url":"https://shoujikireview.com/sql-error/order-range/#drill","hasPart":[{"@type":"Question","name":"SELECT name, score の結果で ORDER BY 2 は何の順？","acceptedAnswer":{"@type":"Answer","text":"score の順"}},{"@type":"Question","name":"出力が2列のときに ORDER BY 3 と書くと？","acceptedAnswer":{"@type":"Answer","text":"out of range のエラー"}},{"@type":"Question","name":"ORDER BY 2 のような番号の指定より安全な書き方は？","acceptedAnswer":{"@type":"Answer","text":"列名で指定する"}},{"@type":"Question","name":"ORDER BY の番号は何を数える？","acceptedAnswer":{"@type":"Answer","text":"SELECT の出力列"}},{"@type":"Question","name":"点数の高い順にするには score の後ろに何を付ける？","acceptedAnswer":{"@type":"Answer","text":"DESC"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-error/"},{"@type":"ListItem","position":2,"name":"書き方のエラー","item":"https://shoujikireview.com/sql-error/syntax/"},{"@type":"ListItem","position":3,"name":"ORDER BY term out of range","item":"https://shoujikireview.com/sql-error/order-range/"}]}</script>
+</head>
+<body data-base="/sql-error/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-error/"><img src="/sql-error/_kit/chars/owl.svg" alt="">SQLのエラー文ノート</a>
+  <nav class="k-nav"><a href="/sql-error/name/">名前が見つからない</a><a href="/sql-error/syntax/">書き方のエラー</a><a href="/sql-error/agg/">集計のエラーと抜け</a><a href="/sql-error/data/">書き込みと制約</a><a href="/sql-error/empty/">0件・結果がおかしい</a><a href="/sql-error/ichiran/">索引</a><a href="/sql-error/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-error/">トップ</a> › <a href="/sql-error/syntax/">書き方のエラー</a> › ORDER BY term out of range</div>
+<span class="k-tag">書き方のエラー</span>
+<h1>ORDER BY term out of range の意味｜列番号が列の数を超えた</h1>
+<div class="k-meta"><span>SQLite 3.49.1 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-error/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">点数の順にしたくて ORDER BY 3 と書いたら out of range だって。score は3番目の列だよ？</div></div><div class="k-say"><div class="k-who"><img src="/sql-error/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">番号は表の列ではなく、SELECT に書いた列の順じゃ。今の SELECT は2列しかないぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>ORDER BY の数字は「<b>SELECT に並べた何番目の列か</b>」です。列の数より大きい番号を書くと out of range になります。</div>
+<p class="pl">準備の表</p><pre class="code">CREATE TABLE students(id INTEGER PRIMARY KEY, name TEXT, class_id INTEGER, score INTEGER);&#10;INSERT INTO students VALUES (1,'Aoki',1,80),(2,'Baba',1,65),(3,'Chiba',2,90),(4,'Doi',NULL,NULL);</pre><p class="pl">うまくいかない SQL</p><pre class="code">SELECT name, score FROM students&#10;ORDER BY 3;</pre><p class="pl">出るエラー文</p><pre class="err">1st ORDER BY term out of range - should be between 1 and 2</pre>
+<h2>直した SQL</h2>
+<p class="pl">実行した SQL</p><pre class="code">SELECT name, score FROM students&#10;WHERE id &lt; 3&#10;ORDER BY 2;</pre><p class="pl">最後の文の結果</p><pre class="out">Baba | 65&#10;Aoki | 80</pre>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>SQL を最初から順に学び直す人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL 入門書を探す</a></li><li><small>集計の使いどころを増やしたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E3%83%87%E3%83%BC%E3%82%BF%E5%88%86%E6%9E%90%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL データ分析の本を探す</a></li></ul></aside>
+<h2>番号と名前の使い分け</h2>
+<div class="k-table"><table><tr><th>書き方</th><th>意味</th><th>SELECT を書き換えたとき</th></tr><tr><td>ORDER BY 2</td><td>2番目の出力列</td><td>指す列がずれることがある</td></tr><tr><td>ORDER BY score</td><td>score 列</td><td>変わらない</td></tr></table></div>
+<div class="k-point"><b>名前で書く</b>番号は短く書けますが、列を足し引きすると意味が変わるので、列名で書くほうが安全です。</div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-error/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="order-range-1"><div class="k-q">問1　SELECT name, score の結果で ORDER BY 2 は何の順？</div><button type="button">name の順</button><button type="button" data-ok>score の順</button><button type="button">表の2行目</button><div class="k-exp" hidden>2番目の出力列は score です。</div></div>
+<div class="k-quiz" data-id="order-range-2"><div class="k-q">問2　出力が2列のときに ORDER BY 3 と書くと？</div><button type="button">3列目が追加される</button><button type="button">1列目で並ぶ</button><button type="button" data-ok>out of range のエラー</button><div class="k-exp" hidden>番号が列の数を超えています。</div></div>
+<div class="k-quiz" data-id="order-range-3"><div class="k-q">問3　ORDER BY 2 のような番号の指定より安全な書き方は？</div><button type="button" data-ok>列名で指定する</button><button type="button">指定を2回書く</button><button type="button">番号を大きくする</button><div class="k-exp" hidden>列の順を変えても影響しません。</div></div>
+<div class="k-quiz" data-id="order-range-4"><div class="k-q">問4　ORDER BY の番号は何を数える？</div><button type="button">表の定義の列</button><button type="button">行</button><button type="button" data-ok>SELECT の出力列</button><div class="k-exp" hidden>SELECT に書いた順です。</div></div>
+<div class="k-quiz" data-id="order-range-5"><div class="k-q">問5　点数の高い順にするには score の後ろに何を付ける？</div><button type="button">TOP</button><button type="button" data-ok>DESC</button><button type="button">ASC</button><div class="k-exp" hidden>DESC は大きい順です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>引用符やかっこを打ち間違えやすい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで打ちやすいキーボードを探す</a></li><li><small>出たエラーと直し方を書きためる人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-error/union-order-by/"><b>ORDER BY term does not match any column in the result set</b></a><a class="k-card" href="/sql-error/wrong-arguments/"><b>wrong number of arguments to function</b></a><a class="k-card" href="/sql-nyumon/lessons/order-by/"><b>並べ替えの指定</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-error/wrong-arguments/">← 前: wrong number of arguments to function</a><a href="/sql-error/aggregate-in-where/">次: misuse of aggregate →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は SQLite 3.49.1 で実行して確かめました。</li><li>エラー文は SQLite の版や、ほかのデータベース製品では変わります。このサイトは SQLite 3.49.1 の文言です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-error/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-error/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-error/assets/app.js" defer></script>
+</body>
+</html>

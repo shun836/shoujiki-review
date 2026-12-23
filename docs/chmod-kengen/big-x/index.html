@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>chmod -Rで実行権限を付けすぎない大文字Xの使い方 | Linuxの権限の数字ノート</title>
+<meta name="description" content="chmod の大文字 X は、フォルダか、すでにどれかの区分に実行の許可があるファイルにだけ x を付けます。-R でまとめて直すときに使います。">
+<link rel="canonical" href="https://shoujikireview.com/chmod-kengen/big-x/">
+<meta property="og:title" content="chmod -Rで実行権限を付けすぎない大文字Xの使い方 | Linuxの権限の数字ノート"><meta property="og:description" content="chmod の大文字 X は、フォルダか、すでにどれかの区分に実行の許可があるファイルにだけ x を付けます。-R でまとめて直すときに使います。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/chmod-kengen/big-x/">
+<link rel="icon" href="/chmod-kengen/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/chmod-kengen/_kit/kit.css">
+<link rel="stylesheet" href="/chmod-kengen/assets/site.css">
+<link rel="stylesheet" href="/chmod-kengen/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"chmod -Rで実行権限を付けすぎない大文字Xの使い方","description":"chmod の大文字 X は、フォルダか、すでにどれかの区分に実行の許可があるファイルにだけ x を付けます。-R でまとめて直すときに使います。","url":"https://shoujikireview.com/chmod-kengen/big-x/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Linuxの権限の数字ノート","url":"https://shoujikireview.com/chmod-kengen/","description":"chmod の 755・644・600、umask、rwxr-xr-x の読み方を、1ページに1つずつ。使う場面、似た数字との違い、起きやすい失敗と確認クイズ付きです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"大文字のX 確認クイズ","url":"https://shoujikireview.com/chmod-kengen/big-x/#drill","hasPart":[{"@type":"Question","name":"644 のふつうのファイルに chmod a+X を実行すると数字はいくつ？","acceptedAnswer":{"@type":"Answer","text":"644"}},{"@type":"Question","name":"744 のファイルに chmod a+X を実行すると数字はいくつ？","acceptedAnswer":{"@type":"Answer","text":"755"}},{"@type":"Question","name":"644 のフォルダに chmod a+X を実行すると数字はいくつ？","acceptedAnswer":{"@type":"Answer","text":"755"}},{"@type":"Question","name":"700 のフォルダに chmod -R u=rwX,go=rX を実行すると、そのフォルダは？","acceptedAnswer":{"@type":"Answer","text":"755"}},{"@type":"Question","name":"600 のふつうのファイルに chmod u=rwX,go=rX を実行すると数字はいくつ？","acceptedAnswer":{"@type":"Answer","text":"644"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/chmod-kengen/"},{"@type":"ListItem","position":2,"name":"記号の指定と読み方","item":"https://shoujikireview.com/chmod-kengen/kigou/"},{"@type":"ListItem","position":3,"name":"大文字のX","item":"https://shoujikireview.com/chmod-kengen/big-x/"}]}</script>
+</head>
+<body data-base="/chmod-kengen/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/chmod-kengen/"><img src="/chmod-kengen/_kit/chars/owl.svg" alt="">Linuxの権限の数字ノート</a>
+  <nav class="k-nav"><a href="/chmod-kengen/suuji/">よく使う数字</a><a href="/chmod-kengen/special/">特別な権限 (4桁)</a><a href="/chmod-kengen/umask/">umask</a><a href="/chmod-kengen/kigou/">記号の指定と読み方</a><a href="/chmod-kengen/ichiran/">索引</a><a href="/chmod-kengen/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/chmod-kengen/">トップ</a> › <a href="/chmod-kengen/kigou/">記号の指定と読み方</a> › 大文字のX</div>
+<span class="k-tag">記号の指定と読み方</span>
+<h1>chmod -Rで実行権限を付けすぎない大文字Xの使い方</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/chmod-kengen/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">公開フォルダを丸ごと直すと、写真まで実行できるようになって困るの。</div></div><div class="k-say"><div class="k-who"><img src="/chmod-kengen/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">大文字の X を使うのじゃ。フォルダと、もともと実行できる物にだけ x を足すぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>chmod の大文字 X は、フォルダか、すでにどれかの区分に実行の許可があるファイルにだけ x を付けます。-R でまとめて直すときに使います。</div>
+<h2>動きの違い</h2>
+<div class="k-table"><table><tr><th>対象 (実行前)</th><th>a+x の後</th><th>a+X の後</th></tr><tr><td>ふつうのファイル 644</td><td>755</td><td>644</td></tr><tr><td>実行できるファイル 744</td><td>755</td><td>755</td></tr><tr><td>フォルダ 644</td><td>755</td><td>755</td></tr></table></div>
+<h2>使う場面</h2>
+<div class="ex"><div class="ex-h"><b>1. フォルダは中へ入れて、文章は読むだけにする</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">chmod -R u=rwX,go=rX site</div></div>
+<p>この指定で、フォルダは755、ふつうのファイルは644、持ち主が実行できたファイルは755になります。</p>
+<h2>数字の一括指定との違い</h2>
+<p>chmod -R 755 は全部に x を付け、-R 644 はフォルダから x を奪います。X はその両方を避けます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/chmod-kengen/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">もう全部に x が付いてしまった後でも X で直る？</div></div><div class="k-say"><div class="k-who"><img src="/chmod-kengen/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">X は実行できる物を残す指定じゃ。先に a-x で外してから、フォルダに X で足すのじゃ。</div></div></div>
+<div class="ex"><div class="ex-h"><b>2. 付けすぎた x を外してから直す</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">chmod -R a-x,u=rwX,go=rX site</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>公開する写真や文章をまとめて持つ人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91SSD%20%E5%86%99%E7%9C%9F%E4%BF%9D%E5%AD%98&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けSSDを探す</a></li><li><small>公開用の小さなサーバーを作る人に</small><a href="https://www.amazon.co.jp/s?k=Raspberry%20Pi%205%20Web%E3%82%B5%E3%83%BC%E3%83%90%E3%83%BC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでRaspberry Pi 本体を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/chmod-kengen/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="big-x-1"><div class="k-q">問1　644 のふつうのファイルに chmod a+X を実行すると数字はいくつ？</div><button type="button">744</button><button type="button">755</button><button type="button" data-ok>644</button><div class="k-exp" hidden>どの区分にも x がないので足されません。</div></div>
+<div class="k-quiz" data-id="big-x-2"><div class="k-q">問2　744 のファイルに chmod a+X を実行すると数字はいくつ？</div><button type="button" data-ok>755</button><button type="button">754</button><button type="button">744</button><div class="k-exp" hidden>持ち主に x があるので全区分に足されます。</div></div>
+<div class="k-quiz" data-id="big-x-3"><div class="k-q">問3　644 のフォルダに chmod a+X を実行すると数字はいくつ？</div><button type="button">744</button><button type="button" data-ok>755</button><button type="button">644</button><div class="k-exp" hidden>フォルダには常に足されます。</div></div>
+<div class="k-quiz" data-id="big-x-4"><div class="k-q">問4　700 のフォルダに chmod -R u=rwX,go=rX を実行すると、そのフォルダは？</div><button type="button">744</button><button type="button">700</button><button type="button" data-ok>755</button><div class="k-exp" hidden>グループとその他に読みと通過が付きます。</div></div>
+<div class="k-quiz" data-id="big-x-5"><div class="k-q">問5　600 のふつうのファイルに chmod u=rwX,go=rX を実行すると数字はいくつ？</div><button type="button">600</button><button type="button">755</button><button type="button" data-ok>644</button><div class="k-exp" hidden>実行の許可はどこにもないので X は働きません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>公開の手順を通して学ぶ人に</small><a href="https://www.amazon.co.jp/s?k=%E8%87%AA%E5%AE%85%E3%82%B5%E3%83%BC%E3%83%90%E3%83%BC%20%E6%A7%8B%E7%AF%89%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで自宅サーバーの本を探す</a></li><li><small>findと組み合わせたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%B7%E3%82%A7%E3%83%AB%20%E3%83%AF%E3%83%B3%E3%83%A9%E3%82%A4%E3%83%8A%E3%83%BC%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでシェルの実践書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/chmod-kengen/r-find/"><b>findでまとめて直す</b></a><a class="k-card" href="/chmod-kengen/755/"><b>755</b></a><a class="k-card" href="/chmod-kengen/644/"><b>644</b></a></div>
+<div class="k-pager"><a href="/chmod-kengen/a-r/">← 前: a=r</a><a href="/chmod-kengen/r-find/">次: findでまとめて直す →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.gnu.org/software/coreutils/manual/html_node/Conditional-Executability.html" rel="noopener">GNU coreutils マニュアル「Conditional Executability」</a> (2026年12月23日に確認)</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/chmod-kengen/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/chmod-kengen/about/">このサイトについて</a></div></div></footer>
+<script src="/chmod-kengen/assets/app.js" defer></script>
+</body>
+</html>

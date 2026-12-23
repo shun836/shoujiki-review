@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonで受け取った引数を別の関数にそのまま渡す方法 | Python関数と引数の場面帳</title>
+<meta name="description" content="def wrapper(*args, &#42;&#42;kwargs): return func(*args, &#42;&#42;kwargs) の形で、位置も名前もそのまま引き継げます。">
+<link rel="canonical" href="https://shoujikireview.com/python-kansuu/forward-arguments/">
+<meta property="og:title" content="Pythonで受け取った引数を別の関数にそのまま渡す方法 | Python関数と引数の場面帳"><meta property="og:description" content="def wrapper(*args, &#42;&#42;kwargs): return func(*args, &#42;&#42;kwargs) の形で、位置も名前もそのまま引き継げます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-kansuu/forward-arguments/">
+<link rel="icon" href="/python-kansuu/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-kansuu/_kit/kit.css">
+<link rel="stylesheet" href="/python-kansuu/assets/site.css">
+<link rel="stylesheet" href="/python-kansuu/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonで受け取った引数を別の関数にそのまま渡す方法","description":"def wrapper(*args, \u002a\u002akwargs): return func(*args, \u002a\u002akwargs) の形で、位置も名前もそのまま引き継げます。","url":"https://shoujikireview.com/python-kansuu/forward-arguments/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Python関数と引数の場面帳","url":"https://shoujikireview.com/python-kansuu/","description":"Python の関数と引数でつまずく場面を、「戻り値が None になる」「渡したリストが変わる」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"引数をそのまま渡す 確認クイズ","url":"https://shoujikireview.com/python-kansuu/forward-arguments/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\ndef g(a, b):\n    return a - b\ndef f(*x, **y):\n    return g(*x, **y)\nprint(f(b=1, a=5))","acceptedAnswer":{"@type":"Answer","text":"4"}},{"@type":"Question","name":"次のコードの表示は？\ndef g(*a):\n    return len(a)\ndef f(*a):\n    return g(a)\nprint(f(1, 2, 3))","acceptedAnswer":{"@type":"Answer","text":"1"}},{"@type":"Question","name":"次のコードの表示は？\ndef g(x):\n    return x * 2\ndef f(*a):\n    g(*a)\nprint(f(4))","acceptedAnswer":{"@type":"Answer","text":"None"}},{"@type":"Question","name":"次のコードの表示は？\ndef f(*a, **k):\n    print(a, k)\nf()","acceptedAnswer":{"@type":"Answer","text":"() {}"}},{"@type":"Question","name":"次のコードの表示は？\ndef g(sep, end):\n    return sep + end\ndef f(**k):\n    return g(**k)\nprint(f(end=\"b\", sep=\"a\"))","acceptedAnswer":{"@type":"Answer","text":"ab"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-kansuu/"},{"@type":"ListItem","position":2,"name":"可変長の引数","item":"https://shoujikireview.com/python-kansuu/kahen/"},{"@type":"ListItem","position":3,"name":"引数をそのまま渡す","item":"https://shoujikireview.com/python-kansuu/forward-arguments/"}]}</script>
+</head>
+<body data-base="/python-kansuu/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-kansuu/"><img src="/python-kansuu/_kit/chars/owl.svg" alt="">Python関数と引数の場面帳</a>
+  <nav class="k-nav"><a href="/python-kansuu/modori/">戻り値</a><a href="/python-kansuu/watashi/">引数の渡し方</a><a href="/python-kansuu/kahen/">可変長の引数</a><a href="/python-kansuu/hani/">変数の範囲</a><a href="/python-kansuu/atai/">関数を値として使う</a><a href="/python-kansuu/ichiran/">索引</a><a href="/python-kansuu/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-kansuu/">トップ</a> › <a href="/python-kansuu/kahen/">可変長の引数</a> › 引数をそのまま渡す</div>
+<span class="k-tag">可変長の引数</span>
+<h1>Pythonで受け取った引数を別の関数にそのまま渡す方法</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-kansuu/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">記録を残してから本来の関数を呼びたい。引数が何個でも対応できる？</div></div><div class="k-say"><div class="k-who"><img src="/python-kansuu/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">*args と &#42;&#42;kwargs で受けて、同じ記号を付けて渡せばよいのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>def wrapper(*args, &#42;&#42;kwargs): return func(*args, &#42;&#42;kwargs)</b> の形で、位置も名前もそのまま引き継げます。</div>
+<h2>呼び出しを中継する</h2>
+<p class="pl">呼び出しを中継する</p><pre class="code">def add(a, b=0):&#10;    return a + b&#10;&#10;def logged(&#42;args, &#42;&#42;kwargs):&#10;    print("args:", args, "kwargs:", kwargs)&#10;    return add(&#42;args, &#42;&#42;kwargs)&#10;&#10;print(logged(1, b=2))</pre><p class="pl">実行結果</p><pre class="out">args: (1,) kwargs: &#123;'b': 2&#125;&#10;3</pre>
+<h2>* を付け忘れると形が変わる</h2>
+<p class="pl">&#42; を付け忘れると形が変わる</p><pre class="code">def show(&#42;args):&#10;    return args&#10;&#10;def relay(&#42;args):&#10;    return show(args)&#10;&#10;print(relay(1, 2))</pre><p class="pl">実行結果</p><pre class="out">((1, 2),)</pre>
+<h2>受ける側と渡す側</h2>
+<div class="k-table"><table><tr><th>記号</th><th>def の行</th><th>呼び出しの行</th></tr><tr><td>*</td><td>位置の値をタプルに集める</td><td>タプルやリストをばらす</td></tr><tr><td>&#42;&#42;</td><td>名前つきの値を辞書に集める</td><td>辞書をばらす</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-kansuu/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">return を書かなくても、中で呼んだ結果は返るよね？</div></div><div class="k-say"><div class="k-who"><img src="/python-kansuu/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">返らぬ。中継する関数にも return が要るのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>スコープや関数の仕組みまで知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%E5%85%A5%E9%96%80%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 中級者向けの本を探す</a></li><li><small>自分で関数を書いて練習したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%20%E7%B7%B4%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-kansuu/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="forward-arguments-1"><div class="k-q">問1　次のコードの表示は？
+def g(a, b):
+    return a - b
+def f(*x, &#42;&#42;y):
+    return g(*x, &#42;&#42;y)
+print(f(b=1, a=5))</div><button type="button">-4</button><button type="button" data-ok>4</button><button type="button">エラーになる</button><div class="k-exp" hidden>名前つきのまま g に届きます。</div></div>
+<div class="k-quiz" data-id="forward-arguments-2"><div class="k-q">問2　次のコードの表示は？
+def g(*a):
+    return len(a)
+def f(*a):
+    return g(a)
+print(f(1, 2, 3))</div><button type="button" data-ok>1</button><button type="button">3</button><button type="button">0</button><div class="k-exp" hidden>* が無いとタプル1個を渡します。</div></div>
+<div class="k-quiz" data-id="forward-arguments-3"><div class="k-q">問3　次のコードの表示は？
+def g(x):
+    return x * 2
+def f(*a):
+    g(*a)
+print(f(4))</div><button type="button">4</button><button type="button" data-ok>None</button><button type="button">8</button><div class="k-exp" hidden>f に return が無いので None です。</div></div>
+<div class="k-quiz" data-id="forward-arguments-4"><div class="k-q">問4　次のコードの表示は？
+def f(*a, &#42;&#42;k):
+    print(a, k)
+f()</div><button type="button">[] {}</button><button type="button" data-ok>() {}</button><button type="button">None</button><div class="k-exp" hidden>何も渡さなければ空のタプルと辞書です。</div></div>
+<div class="k-quiz" data-id="forward-arguments-5"><div class="k-q">問5　次のコードの表示は？
+def g(sep, end):
+    return sep + end
+def f(&#42;&#42;k):
+    return g(&#42;&#42;k)
+print(f(end=&quot;b&quot;, sep=&quot;a&quot;))</div><button type="button">エラーになる</button><button type="button" data-ok>ab</button><button type="button">ba</button><div class="k-exp" hidden>辞書のキーの名前で対応します。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>かっこやコロンの入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li><li><small>仕事で書き方を何度も引く人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引きレシピ本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-kansuu/varargs-list/"><b>*argsにリストを渡す</b></a><a class="k-card" href="/python-kansuu/kwargs-dict/"><b>辞書を引数にする</b></a><a class="k-card" href="/python-kansuu/decorator-basic/"><b>デコレータの意味</b></a><a class="k-card" href="/python-stdlib/lessons/args-kwargs/"><b>*args と &#42;&#42;kwargs の基本</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-kansuu/varargs-list/">← 前: *argsにリストを渡す</a><a href="/python-kansuu/kwargs-dict/">次: 辞書を引数にする →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12.10 で実行して確かめました。</li><li>エラー文や表示は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-kansuu/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-kansuu/about/">このサイトについて</a></div></div></footer>
+<script src="/python-kansuu/assets/app.js" defer></script>
+</body>
+</html>

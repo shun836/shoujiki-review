@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonで全角と半角を変換する (unicodedataのNFKC) | Python文字列の逆引き帳</title>
+<meta name="description" content="unicodedata.normalize(&quot;NFKC&quot;, s) を使います。丸数字などの記号も別の文字に変わるので、変えてよいデータか確かめてから使います。">
+<link rel="canonical" href="https://shoujikireview.com/python-string/zen-han/">
+<meta property="og:title" content="Pythonで全角と半角を変換する (unicodedataのNFKC) | Python文字列の逆引き帳"><meta property="og:description" content="unicodedata.normalize(&quot;NFKC&quot;, s) を使います。丸数字などの記号も別の文字に変わるので、変えてよいデータか確かめてから使います。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-string/zen-han/">
+<link rel="icon" href="/python-string/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-string/_kit/kit.css">
+<link rel="stylesheet" href="/python-string/assets/site.css">
+<link rel="stylesheet" href="/python-string/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonで全角と半角を変換する (unicodedataのNFKC)","description":"unicodedata.normalize(\"NFKC\", s) を使います。丸数字などの記号も別の文字に変わるので、変えてよいデータか確かめてから使います。","url":"https://shoujikireview.com/python-string/zen-han/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Python文字列の逆引き帳","url":"https://shoujikireview.com/python-string/","description":"Python の文字列の操作を、「分けたい」「置きかえたい」「桁をそろえたい」など場面ごとに1ページずつまとめたサイトです。コードと実行結果は Python 3.12 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"全角と半角を変換する 確認クイズ","url":"https://shoujikireview.com/python-string/zen-han/#drill","hasPart":[{"@type":"Question","name":"import unicodedata; print(unicodedata.normalize(\"NFKC\",\"ＡＢ１２\")) の表示は？","acceptedAnswer":{"@type":"Answer","text":"AB12"}},{"@type":"Question","name":"import unicodedata; print(unicodedata.normalize(\"NFKC\",\"①\")) の表示は？","acceptedAnswer":{"@type":"Answer","text":"1"}},{"@type":"Question","name":"濁点が分かれた半角カナの import unicodedata; print(len(unicodedata.normalize(\"NFKC\",\"ｶﾞ\"))) の表示は？","acceptedAnswer":{"@type":"Answer","text":"1"}},{"@type":"Question","name":"半角の ! から ~ を全角にするとき、文字番号に足す値は？","acceptedAnswer":{"@type":"Answer","text":"0xFEE0"}},{"@type":"Question","name":"NFKC を使う前に確かめることは？","acceptedAnswer":{"@type":"Answer","text":"記号が別の文字に変わってよいか"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-string/"},{"@type":"ListItem","position":2,"name":"取り出しと文字の変換","item":"https://shoujikireview.com/python-string/henkan/"},{"@type":"ListItem","position":3,"name":"全角と半角を変換する","item":"https://shoujikireview.com/python-string/zen-han/"}]}</script>
+</head>
+<body data-base="/python-string/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-string/"><img src="/python-string/_kit/chars/owl.svg" alt="">Python文字列の逆引き帳</a>
+  <nav class="k-nav"><a href="/python-string/bunkatsu/">分割と連結</a><a href="/python-string/okikae/">置換と空白の削除</a><a href="/python-string/seikei/">桁ぞろえと f 文字列</a><a href="/python-string/hantei/">判定と検索</a><a href="/python-string/henkan/">取り出しと文字の変換</a><a href="/python-string/ichiran/">索引</a><a href="/python-string/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-string/">トップ</a> › <a href="/python-string/henkan/">取り出しと文字の変換</a> › 全角と半角を変換する</div>
+<span class="k-tag">取り出しと文字の変換</span>
+<h1>Pythonで全角と半角を変換する (unicodedataのNFKC)</h1>
+<div class="k-meta"><span>Python 3.12 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-string/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">全角の英数字と半角カナが混ざったデータをそろえたいの。</div></div><div class="k-say"><div class="k-who"><img src="/python-string/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">NFKC の正規化を使えば、英数字は半角に、カナは全角にそろうのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>unicodedata.normalize(&quot;NFKC&quot;, s)</b> を使います。丸数字などの記号も別の文字に変わるので、変えてよいデータか確かめてから使います。</div>
+<h2>NFKC でそろえる</h2>
+<p class="pl">NFKC で正規化</p><pre class="code">import unicodedata&#10;s = "Ｐｙｔｈｏｎ　３．１２ ﾃｽﾄ"&#10;print(unicodedata.normalize("NFKC", s))</pre><p class="pl">実行結果</p><pre class="out">Python 3.12 テスト</pre>
+<h2>半角を全角にする</h2>
+<p class="pl">半角から全角の数字と英字へ</p><pre class="code">table = &#123;i: i + 0xFEE0 for i in range(0x21, 0x7F)&#125;&#10;print("abc123".translate(table))</pre><p class="pl">実行結果</p><pre class="out">ａｂｃ１２３</pre>
+<div class="k-table"><table><tr><th>元の文字</th><th>NFKC の結果</th></tr><tr><td>全角の Ａ と １</td><td>半角の A と 1</td></tr><tr><td>半角カナ ﾃ</td><td>全角の テ</td></tr><tr><td>全角空白</td><td>半角空白</td></tr><tr><td>①</td><td>1</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-string/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">NFKC は英数字を全角にもしてくれる？</div></div><div class="k-say"><div class="k-who"><img src="/python-string/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">英数字は半角へそろえる向きだけじゃ。全角にするなら対応表で文字番号をずらすのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>全角と半角や文字コードでつまずく人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%87%E5%AD%97%E3%82%B3%E3%83%BC%E3%83%89%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで文字コードの本を探す</a></li><li><small>表の列を加工する仕事がある人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%87%E3%83%BC%E3%82%BF%E5%88%86%E6%9E%90%20%E5%89%8D%E5%87%A6%E7%90%86%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython データ分析の本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-string/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="zen-han-1"><div class="k-q">問1　import unicodedata; print(unicodedata.normalize(&quot;NFKC&quot;,&quot;ＡＢ１２&quot;)) の表示は？</div><button type="button" data-ok>AB12</button><button type="button">全角のまま変わらない</button><button type="button">小文字の ab12</button><div class="k-exp" hidden>全角の英数字は半角になります。大小は変わりません。</div></div>
+<div class="k-quiz" data-id="zen-han-2"><div class="k-q">問2　import unicodedata; print(unicodedata.normalize(&quot;NFKC&quot;,&quot;①&quot;)) の表示は？</div><button type="button">かっこ付きの1</button><button type="button">丸数字のまま変わらない</button><button type="button" data-ok>1</button><div class="k-exp" hidden>丸が外れた数字になります。</div></div>
+<div class="k-quiz" data-id="zen-han-3"><div class="k-q">問3　濁点が分かれた半角カナの import unicodedata; print(len(unicodedata.normalize(&quot;NFKC&quot;,&quot;ｶﾞ&quot;))) の表示は？</div><button type="button">3</button><button type="button" data-ok>1</button><button type="button">2</button><div class="k-exp" hidden>2文字が「ガ」1文字にまとまります。</div></div>
+<div class="k-quiz" data-id="zen-han-4"><div class="k-q">問4　半角の ! から ~ を全角にするとき、文字番号に足す値は？</div><button type="button">0x20</button><button type="button">0x60</button><button type="button" data-ok>0xFEE0</button><div class="k-exp" hidden>この範囲は一定の差で対応します。</div></div>
+<div class="k-quiz" data-id="zen-han-5"><div class="k-q">問5　NFKC を使う前に確かめることは？</div><button type="button" data-ok>記号が別の文字に変わってよいか</button><button type="button">文字数が偶数か</button><button type="button">改行がないか</button><div class="k-exp" hidden>丸数字などは元に戻せません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>取得した文章を整える処理を書く人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88%E5%87%A6%E7%90%86%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでテキスト処理の本を探す</a></li><li><small>かっこや引用符の打ち間違いが多い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-string/hira-kata/"><b>ひらがなとカタカナの変換</b></a><a class="k-card" href="/python-string/replace-multi/"><b>複数の文字をまとめて置換</b></a></div>
+<div class="k-pager"><a href="/python-string/upper-lower/">← 前: 大文字と小文字を変える</a><a href="/python-string/hira-kata/">次: ひらがなとカタカナの変換 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12 で実行して確かめました。</li><li>動作は Python の版で変わることがあります。このサイトは 3.12 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-string/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-string/about/">このサイトについて</a></div></div></footer>
+<script src="/python-string/assets/app.js" defer></script>
+</body>
+</html>

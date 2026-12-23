@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonでリストをn個ずつに分割する | Pythonリストと辞書の逆引き帳</title>
+<meta name="description" content="[a[i:i+n] for i in range(0, len(a), n)] で n 個ずつに分けられます。最後の組は n 個より少なくなることがあります。">
+<link rel="canonical" href="https://shoujikireview.com/python-list/chunk-list/">
+<meta property="og:title" content="Pythonでリストをn個ずつに分割する | Pythonリストと辞書の逆引き帳"><meta property="og:description" content="[a[i:i+n] for i in range(0, len(a), n)] で n 個ずつに分けられます。最後の組は n 個より少なくなることがあります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-list/chunk-list/">
+<link rel="icon" href="/python-list/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-list/_kit/kit.css">
+<link rel="stylesheet" href="/python-list/assets/site.css">
+<link rel="stylesheet" href="/python-list/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonでリストをn個ずつに分割する","description":"[a[i:i+n] for i in range(0, len(a), n)] で n 個ずつに分けられます。最後の組は n 個より少なくなることがあります。","url":"https://shoujikireview.com/python-list/chunk-list/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Pythonリストと辞書の逆引き帳","url":"https://shoujikireview.com/python-list/","description":"Python のリストと辞書の操作を、「並べ替えたい」「重複を消したい」など場面ごとに1ページずつまとめたサイトです。コードと実行結果は Python 3.12 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"n個ずつに分割する 確認クイズ","url":"https://shoujikireview.com/python-list/chunk-list/#drill","hasPart":[{"@type":"Question","name":"a = [1, 2, 3, 4, 5] で print([a[i:i+2] for i in range(0, len(a), 2)]) の表示は？","acceptedAnswer":{"@type":"Answer","text":"[[1, 2], [3, 4], [5]]"}},{"@type":"Question","name":"print(list(range(0, 10, 4))) の表示は？","acceptedAnswer":{"@type":"Answer","text":"[0, 4, 8]"}},{"@type":"Question","name":"print([1, 2, 3][2:10]) の表示は？","acceptedAnswer":{"@type":"Answer","text":"[3]"}},{"@type":"Question","name":"10件を4件ずつに分けると組の数は？","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"from itertools import batched のあと print(list(batched(\"abc\", 2))) の表示は？","acceptedAnswer":{"@type":"Answer","text":"[('a', 'b'), ('c',)]"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-list/"},{"@type":"ListItem","position":2,"name":"重複と追加・削除","item":"https://shoujikireview.com/python-list/kezuru/"},{"@type":"ListItem","position":3,"name":"n個ずつに分割する","item":"https://shoujikireview.com/python-list/chunk-list/"}]}</script>
+</head>
+<body data-base="/python-list/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-list/"><img src="/python-list/_kit/chars/owl.svg" alt="">Pythonリストと辞書の逆引き帳</a>
+  <nav class="k-nav"><a href="/python-list/narabe/">並べ替えと探し方</a><a href="/python-list/kezuru/">重複と追加・削除</a><a href="/python-list/niji/">二次元と内包表記</a><a href="/python-list/copy/">コピーと代入</a><a href="/python-list/dict/">辞書の集計と検索</a><a href="/python-list/ichiran/">索引</a><a href="/python-list/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-list/">トップ</a> › <a href="/python-list/kezuru/">重複と追加・削除</a> › n個ずつに分割する</div>
+<span class="k-tag">重複と追加・削除</span>
+<h1>Pythonでリストをn個ずつに分割する</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-list/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">10人の名簿を4人ずつの班にしたいの。余りはどうなる？</div></div><div class="k-say"><div class="k-who"><img src="/python-list/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">スライスは端を超えてもエラーにならぬ。最後の班は余った人数だけになるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>[a[i:i+n] for i in range(0, len(a), n)]</b> で n 個ずつに分けられます。最後の組は n 個より少なくなることがあります。</div>
+<h2>range の刻みとスライス</h2>
+<p class="pl">4人ずつに分ける</p><pre class="code">members = list(range(1, 11))&#10;n = 4&#10;print([members[i:i+n&#93; for i in range(0, len(members), n)&#93;)</pre><p class="pl">実行結果</p><pre class="out">[[1, 2, 3, 4&#93;, [5, 6, 7, 8&#93;, [9, 10&#93;&#93;</pre>
+<h2>3.12 の itertools.batched</h2>
+<p class="pl">batched を使う</p><pre class="code">from itertools import batched&#10;for group in batched(range(1, 8), 3):&#10;    print(group)</pre><p class="pl">実行結果</p><pre class="out">(1, 2, 3)&#10;(4, 5, 6)&#10;(7,)</pre>
+<h2>2つの方法の違い</h2>
+<div class="k-table"><table><tr><th>方法</th><th>1組の型</th><th>使える版</th></tr><tr><td>スライスの内包表記</td><td>元と同じ (リストならリスト)</td><td>どの版でも</td></tr><tr><td>itertools.batched</td><td>タプル</td><td>3.12 以降</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-list/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">a[8:12] は10件しかないとエラーになるよね？</div></div><div class="k-say"><div class="k-who"><img src="/python-list/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">ならないぞ。ある分だけが返る。a[12] のように1個を指すときは IndexError じゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>班分けや差し込み印刷を自動化する人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 業務自動化の本を探す</a></li><li><small>値の動きを紙に書いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4%205mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-list/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="chunk-list-1"><div class="k-q">問1　a = [1, 2, 3, 4, 5] で print([a[i:i+2] for i in range(0, len(a), 2)]) の表示は？</div><button type="button">IndexError になる</button><button type="button">[[1, 2], [3, 4]]</button><button type="button" data-ok>[[1, 2], [3, 4], [5]]</button><div class="k-exp" hidden>余りの1個が最後の組になります。</div></div>
+<div class="k-quiz" data-id="chunk-list-2"><div class="k-q">問2　print(list(range(0, 10, 4))) の表示は？</div><button type="button" data-ok>[0, 4, 8]</button><button type="button">[0, 4]</button><button type="button">[4, 8]</button><div class="k-exp" hidden>各組の先頭の位置になります。</div></div>
+<div class="k-quiz" data-id="chunk-list-3"><div class="k-q">問3　print([1, 2, 3][2:10]) の表示は？</div><button type="button" data-ok>[3]</button><button type="button">[3, 0]</button><button type="button">IndexError</button><div class="k-exp" hidden>スライスは端を超えても大丈夫です。</div></div>
+<div class="k-quiz" data-id="chunk-list-4"><div class="k-q">問4　10件を4件ずつに分けると組の数は？</div><button type="button" data-ok>3</button><button type="button">4</button><button type="button">2</button><div class="k-exp" hidden>4件、4件、2件です。</div></div>
+<div class="k-quiz" data-id="chunk-list-5"><div class="k-q">問5　from itertools import batched のあと print(list(batched(&quot;abc&quot;, 2))) の表示は？</div><button type="button" data-ok>[(&#x27;a&#x27;, &#x27;b&#x27;), (&#x27;c&#x27;,)]</button><button type="button">[(&#x27;c&#x27;,)]</button><button type="button">[(&#x27;a&#x27;, &#x27;b&#x27;)]</button><div class="k-exp" hidden>batched は各組をタプルにします。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>書き方をすぐ引けるようにしたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li><li><small>ノートPCをのぞき込みがちな人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E9%AB%98%E3%81%95%E8%AA%BF%E6%95%B4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでノートPCスタンドを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-list/flatten-list/"><b>二重リストを平らにする</b></a><a class="k-card" href="/python-list/zip-length/"><b>zipと長さの違うリスト</b></a></div>
+<div class="k-pager"><a href="/python-list/flatten-list/">← 前: 二重リストを平らにする</a><a href="/python-list/grid-init/">次: 二次元リストの正しい初期化 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12 で実行して確かめました。</li><li>動作は Python の版で変わることがあります。このサイトは 3.12 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-list/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-list/about/">このサイトについて</a></div></div></footer>
+<script src="/python-list/assets/app.js" defer></script>
+</body>
+</html>

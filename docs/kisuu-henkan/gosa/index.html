@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>0.1+0.2が0.3にならない理由｜2進の打ち切り誤差 | 2進数と16進数の基数変換ドリル</title>
+<meta name="description" content="有限の桁に丸めるため、和の端数が0.3の近似値とずれます。">
+<link rel="canonical" href="https://shoujikireview.com/kisuu-henkan/gosa/">
+<meta property="og:title" content="0.1+0.2が0.3にならない理由｜2進の打ち切り誤差 | 2進数と16進数の基数変換ドリル"><meta property="og:description" content="有限の桁に丸めるため、和の端数が0.3の近似値とずれます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/kisuu-henkan/gosa/">
+<link rel="icon" href="/kisuu-henkan/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/kisuu-henkan/_kit/kit.css">
+<link rel="stylesheet" href="/kisuu-henkan/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"0.1+0.2が0.3にならない理由｜2進の打ち切り誤差","description":"有限の桁に丸めるため、和の端数が0.3の近似値とずれます。","url":"https://shoujikireview.com/kisuu-henkan/gosa/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"2進数と16進数の基数変換ドリル","url":"https://shoujikireview.com/kisuu-henkan/","description":"10進数・2進数・8進数・16進数の変換、小数と循環小数、負の数の表し方、桁数の見当を、1ページに1つの型ずつ手順の表と採点つきの問題で確かめられます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"打ち切り誤差 確認クイズ","url":"https://shoujikireview.com/kisuu-henkan/gosa/#drill","hasPart":[{"@type":"Question","name":"0.00011001₂ (0.1を8桁で切り捨て) は10進の0.1と比べてどうなる？","acceptedAnswer":{"@type":"Answer","text":"0.1より小さい"}},{"@type":"Question","name":"2進で誤差なく表せる和はどれ？","acceptedAnswer":{"@type":"Answer","text":"0.5+0.25"}},{"@type":"Question","name":"10進の 0.2 を小数4桁の2進に切り捨てると、値は？","acceptedAnswer":{"@type":"Answer","text":"0.1875"}},{"@type":"Question","name":"その切り捨てで生じる0.2との差は？ (0.2を2進4桁に切り捨て)","acceptedAnswer":{"@type":"Answer","text":"0.0125"}},{"@type":"Question","name":"小数の計算の扱いとして誤っているのは？","acceptedAnswer":{"@type":"Answer","text":"0.1の和は必ず == で比べてよい"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/kisuu-henkan/"},{"@type":"ListItem","position":2,"name":"小数の変換","item":"https://shoujikireview.com/kisuu-henkan/shosu/"},{"@type":"ListItem","position":3,"name":"打ち切り誤差","item":"https://shoujikireview.com/kisuu-henkan/gosa/"}]}</script>
+</head>
+<body data-base="/kisuu-henkan/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/kisuu-henkan/"><img src="/kisuu-henkan/_kit/chars/owl.svg" alt="">2進数と16進数の基数変換ドリル</a>
+  <nav class="k-nav"><a href="/kisuu-henkan/seisu/">整数</a><a href="/kisuu-henkan/shosu/">小数</a><a href="/kisuu-henkan/fu/">負の数</a><a href="/kisuu-henkan/keta/">桁と計算</a><a href="/kisuu-henkan/ichiran/">索引</a><a href="/kisuu-henkan/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/kisuu-henkan/">トップ</a> › <a href="/kisuu-henkan/shosu/">小数の変換</a> › 打ち切り誤差</div>
+<span class="k-tag">小数の変換</span>
+<h1>0.1+0.2が0.3にならない理由｜2進の打ち切り誤差</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/kisuu-henkan/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">プログラムで0.1+0.2を出したら、0.3と少し違ったよ。壊れてる？</div></div><div class="k-say"><div class="k-who"><img src="/kisuu-henkan/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">壊れてはおらん。3つの数がどれも2進で終わらず、近い値に丸められているのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>有限の桁に丸めるため</b>、和の端数が0.3の近似値とずれます。</div>
+<h2>小数6桁に切り捨てて見る</h2>
+<div class="k-table"><table><tr><th>元の数</th><th>2進の小数6桁</th><th>その値</th></tr><tr><td>0.1</td><td>0.000110</td><td>6/64</td></tr><tr><td>0.2</td><td>0.001100</td><td>12/64</td></tr><tr><td>0.3</td><td>0.010011</td><td>19/64</td></tr></table></div>
+<p>先に丸めた0.1と0.2を足すと18/64ですが、0.3を直接丸めると19/64で、一致しません。実際の形式は桁数も丸め方も違いますが、ずれが生まれる仕組みは同じです。</p>
+<h2>比べ方</h2>
+<p>小数どうしは == で比べず、差が十分に小さいかで判定するのが一般的です。お金の計算は整数 (円の単位) にすると安全です。</p>
+<p>Pythonの公式チュートリアルにも、0.1 + 0.1 + 0.1 == 0.3 が False になる例があります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/kisuu-henkan/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">桁をうんと増やせば誤差はゼロ？</div></div><div class="k-say"><div class="k-who"><img src="/kisuu-henkan/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">小さくはなるが、終わらない小数はどこで切っても端数が残るのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>変換する関数を自分で書いてみたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPythonの入門書を探す</a></li><li><small>プログラムで変換を試したい人に</small><a href="https://www.amazon.co.jp/s?k=C%E8%A8%80%E8%AA%9E%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでC言語の入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/kisuu-henkan/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="gosa-1"><div class="k-q">問1　0.00011001₂ (0.1を8桁で切り捨て) は10進の0.1と比べてどうなる？</div><button type="button">0.1より大きい</button><button type="button" data-ok>0.1より小さい</button><button type="button">ちょうど0.1</button><div class="k-exp" hidden>値は256分の25で、0.09765625です。</div></div>
+<div class="k-quiz" data-id="gosa-2"><div class="k-q">問2　2進で誤差なく表せる和はどれ？</div><button type="button">0.2+0.4</button><button type="button" data-ok>0.5+0.25</button><button type="button">0.1+0.7</button><div class="k-exp" hidden>2つとも分母が2のべき乗です。</div></div>
+<div class="k-quiz" data-id="gosa-3"><div class="k-q">問3　10進の 0.2 を小数4桁の2進に切り捨てると、値は？</div><button type="button" data-ok>0.1875</button><button type="button">0.2</button><button type="button">0.25</button><div class="k-exp" hidden>0.0011となり、16分の3です。</div></div>
+<div class="k-quiz" data-id="gosa-4"><div class="k-q">問4　その切り捨てで生じる0.2との差は？ (0.2を2進4桁に切り捨て)</div><button type="button">0.1875</button><button type="button" data-ok>0.0125</button><button type="button">0.025</button><div class="k-exp" hidden>0.2−0.1875 です。</div></div>
+<div class="k-quiz" data-id="gosa-5"><div class="k-q">問5　小数の計算の扱いとして誤っているのは？</div><button type="button">差の大きさで判定する</button><button type="button">金額は整数で持つ</button><button type="button" data-ok>0.1の和は必ず == で比べてよい</button><div class="k-exp" hidden>丸めた値どうしは、一致しないことがあります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>試験の出題範囲までまとめて学びたい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%9F%BA%E6%9C%AC%E6%83%85%E5%A0%B1%E6%8A%80%E8%A1%93%E8%80%85%20%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで基本情報技術者のテキストを探す</a></li><li><small>割り算の筆算を手で何度も練習したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%205mm%20B5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/kisuu-henkan/ko-10/"><b>2進の小数を読む</b></a><a class="k-card" href="/kisuu-henkan/ko-2/"><b>小数を2進へ</b></a><a class="k-card" href="/kisuu-henkan/ko-16/"><b>小数を16進へ</b></a></div>
+<div class="k-pager"><a href="/kisuu-henkan/bunsu/">← 前: 循環を分数へ</a><a href="/kisuu-henkan/fugo/">次: 符号と絶対値 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3/tutorial/floatingpoint.html" rel="noopener">Python チュートリアル「浮動小数点演算、その問題と制限」</a> (2026年12月23日に確認)</li><li>表は当サイトで作り、計算で確かめています。</li><li>変換の式と表は当サイトで作り、照合しています。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/kisuu-henkan/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/kisuu-henkan/about/">このサイトについて</a></div></div></footer>
+<script src="/kisuu-henkan/assets/app.js" defer></script>
+</body>
+</html>

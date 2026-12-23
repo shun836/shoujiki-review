@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>partially initialized module &#x27;random&#x27; の原因はファイル名 | Pythonのエラー文ノート</title>
+<meta name="description" content="自分のファイル名が標準ライブラリと同じだと、import が自分を読みこみ、この AttributeError になることがあります。ファイル名を dice.py のように変えれば直ります。">
+<link rel="canonical" href="https://shoujikireview.com/python-error/circular-import/">
+<meta property="og:title" content="partially initialized module &#x27;random&#x27; の原因はファイル名 | Pythonのエラー文ノート"><meta property="og:description" content="自分のファイル名が標準ライブラリと同じだと、import が自分を読みこみ、この AttributeError になることがあります。ファイル名を dice.py のように変えれば直ります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-error/circular-import/">
+<link rel="icon" href="/python-error/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-error/_kit/kit.css">
+<link rel="stylesheet" href="/python-error/assets/site.css">
+<link rel="stylesheet" href="/python-error/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"partially initialized module 'random' の原因はファイル名","description":"自分のファイル名が標準ライブラリと同じだと、import が自分を読みこみ、この AttributeError になることがあります。ファイル名を dice.py のように変えれば直ります。","url":"https://shoujikireview.com/python-error/circular-import/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Pythonのエラー文ノート","url":"https://shoujikireview.com/python-error/","description":"Python のエラー文を1ページに1つずつ取り上げ、意味・エラーになる最小の例・直した例・原因の探し方をまとめたサイトです。例はすべて Python 3.12 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"partially initialized module 確認クイズ","url":"https://shoujikireview.com/python-error/circular-import/#drill","hasPart":[{"@type":"Question","name":"random.py という自作ファイルで import random すると読まれるのは？","acceptedAnswer":{"@type":"Answer","text":"自分のファイル"}},{"@type":"Question","name":"random.py という名前の自作ファイルが標準の random と衝突した。直し方は？","acceptedAnswer":{"@type":"Answer","text":"ファイル名を変える"}},{"@type":"Question","name":"読みこんだモジュールの場所を確かめる属性は？","acceptedAnswer":{"@type":"Answer","text":"__file__"}},{"@type":"Question","name":"2つの自作ファイルが互いに import するときの直し方は？","acceptedAnswer":{"@type":"Answer","text":"共通部分を別ファイルに出す"}},{"@type":"Question","name":"partially initialized の意味に近いのは？","acceptedAnswer":{"@type":"Answer","text":"読みこみの途中"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-error/"},{"@type":"ListItem","position":2,"name":"ファイルと実行","item":"https://shoujikireview.com/python-error/run/"},{"@type":"ListItem","position":3,"name":"partially initialized module","item":"https://shoujikireview.com/python-error/circular-import/"}]}</script>
+</head>
+<body data-base="/python-error/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-error/"><img src="/python-error/_kit/chars/owl.svg" alt="">Pythonのエラー文ノート</a>
+  <nav class="k-nav"><a href="/python-error/type/">型のエラー</a><a href="/python-error/value/">値と中身</a><a href="/python-error/syntax/">書き方と名前</a><a href="/python-error/run/">ファイルと実行</a><a href="/python-error/ichiran/">索引</a><a href="/python-error/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-error/">トップ</a> › <a href="/python-error/run/">ファイルと実行</a> › partially initialized module</div>
+<span class="k-tag">ファイルと実行</span>
+<h1>partially initialized module &#x27;random&#x27; の原因はファイル名</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-error/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">random を使っただけなのに、partially initialized module って何事？</div></div><div class="k-say"><div class="k-who"><img src="/python-error/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">自分のファイル名を random.py にしたからじゃ。import random が、標準の random ではなく自分自身を読んでおるのじゃよ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>自分のファイル名が標準ライブラリと同じ</b>だと、import が自分を読みこみ、この AttributeError になることがあります。ファイル名を dice.py のように変えれば直ります。</div>
+<h2>エラーになる例</h2>
+<p>ファイル名を random.py として実行した場合です。</p>
+<p class="pl">random.py</p><pre class="code">import random&#10;&#10;print(random.randint(1, 1))</pre><p class="pl">エラーの最後の行</p><pre class="err">AttributeError: partially initialized module 'random' has no attribute 'randint' (most likely due to a circular import)</pre>
+<h2>直した例</h2>
+<p>中身は同じで、ファイル名だけ dice.py にします。</p>
+<p class="pl">dice.py</p><pre class="code">import random&#10;&#10;print(random.randint(1, 1))</pre><p class="pl">実行結果</p><pre class="out">1</pre>
+<h2>似たエラーとの違い</h2>
+<div class="k-table"><table><tr><th>原因</th><th>直し方</th></tr><tr><td>標準ライブラリと同じファイル名</td><td>ファイル名を変える</td></tr><tr><td>自作の2つが互いに import</td><td>共通部分を3つ目のファイルに出す</td></tr></table></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ファイルの分け方を学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の実践入門書を探す</a></li><li><small>設計の考え方を知りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%BD%E3%83%95%E3%83%88%E3%82%A6%E3%82%A7%E3%82%A2%E8%A8%AD%E8%A8%88%20%E5%85%A5%E9%96%80&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでソフトウェア設計の本を探す</a></li></ul></aside>
+<h2>原因の探し方</h2>
+<ol class=steps><li>引用符の中のモジュール名と同じ .py が、作業フォルダに無いか見る</li><li>モジュールの __file__ を表示して、読みこんだ場所を確かめる</li><li>対話モードで試していたら、いったん終了して開き直してから import する</li></ol>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-error/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">ほかに避けたほうがいい名前はある？</div></div><div class="k-say"><div class="k-who"><img src="/python-error/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">math、csv、json、turtle なども標準にある名前じゃ。math のように組み込みのものは隠れぬが、紛らわしいので避けよ。</div></div></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-error/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="circular-import-1"><div class="k-q">問1　random.py という自作ファイルで import random すると読まれるのは？</div><button type="button">標準の random</button><button type="button" data-ok>自分のファイル</button><button type="button">どちらも読まれない</button><div class="k-exp" hidden>実行するファイルの場所が先に探されます。</div></div>
+<div class="k-quiz" data-id="circular-import-2"><div class="k-q">問2　random.py という名前の自作ファイルが標準の random と衝突した。直し方は？</div><button type="button">import を2回書く</button><button type="button">randint を大文字にする</button><button type="button" data-ok>ファイル名を変える</button><div class="k-exp" hidden>名前の衝突をなくします。</div></div>
+<div class="k-quiz" data-id="circular-import-3"><div class="k-q">問3　読みこんだモジュールの場所を確かめる属性は？</div><button type="button">__name2__</button><button type="button" data-ok>__file__</button><button type="button">__len__</button><div class="k-exp" hidden>ファイルの場所が入っています。</div></div>
+<div class="k-quiz" data-id="circular-import-4"><div class="k-q">問4　2つの自作ファイルが互いに import するときの直し方は？</div><button type="button">両方を同じ名前にする</button><button type="button" data-ok>共通部分を別ファイルに出す</button><button type="button">字下げを増やす</button><div class="k-exp" hidden>依存の輪を切ります。</div></div>
+<div class="k-quiz" data-id="circular-import-5"><div class="k-q">問5　partially initialized の意味に近いのは？</div><button type="button">削除済み</button><button type="button" data-ok>読みこみの途中</button><button type="button">型が違う</button><div class="k-exp" hidden>初期化が終わっていないモジュールです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>名前の一覧を確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A8%99%E6%BA%96%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで標準ライブラリの本を探す</a></li><li><small>構成を図にして考える人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4%20%E3%83%A8%E3%82%B3&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-error/module-not-found/"><b>No module named</b></a><a class="k-card" href="/python-error/nonetype-attribute/"><b>&#x27;NoneType&#x27; object has no attribute</b></a><a class="k-card" href="/python-error/recursion-depth/"><b>maximum recursion depth exceeded</b></a><a class="k-card" href="/python-basic/lessons/modules/"><b>import と自作モジュール</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-error/module-not-found/">← 前: No module named</a><a href="/python-error/unicode-decode/">次: UnicodeDecodeError (cp932) →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例とエラーの行は Windows の Python 3.12.10 で実行して確かめました。</li><li>エラー文は Python の版で変わることがあります。このサイトは 3.12 の文言です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-error/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-error/about/">このサイトについて</a></div></div></footer>
+<script src="/python-error/assets/app.js" defer></script>
+</body>
+</html>

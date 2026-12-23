@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonのデコレータ@の意味 (関数の前後に処理を足す) | Python関数と引数の場面帳</title>
+<meta name="description" content="@deco を付けるのは、f = deco(f) と書くのと同じです。元の関数を呼ぶ前後に処理を足せます。">
+<link rel="canonical" href="https://shoujikireview.com/python-kansuu/decorator-basic/">
+<meta property="og:title" content="Pythonのデコレータ@の意味 (関数の前後に処理を足す) | Python関数と引数の場面帳"><meta property="og:description" content="@deco を付けるのは、f = deco(f) と書くのと同じです。元の関数を呼ぶ前後に処理を足せます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-kansuu/decorator-basic/">
+<link rel="icon" href="/python-kansuu/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-kansuu/_kit/kit.css">
+<link rel="stylesheet" href="/python-kansuu/assets/site.css">
+<link rel="stylesheet" href="/python-kansuu/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonのデコレータ@の意味 (関数の前後に処理を足す)","description":"@deco を付けるのは、f = deco(f) と書くのと同じです。元の関数を呼ぶ前後に処理を足せます。","url":"https://shoujikireview.com/python-kansuu/decorator-basic/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Python関数と引数の場面帳","url":"https://shoujikireview.com/python-kansuu/","description":"Python の関数と引数でつまずく場面を、「戻り値が None になる」「渡したリストが変わる」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"デコレータの意味 確認クイズ","url":"https://shoujikireview.com/python-kansuu/decorator-basic/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\ndef d(f):\n    print(\"d\")\n    return f\n@d\ndef g():\n    print(\"g\")\nprint(\"x\")","acceptedAnswer":{"@type":"Answer","text":"d / x"}},{"@type":"Question","name":"次のコードの表示は？\ndef d(f):\n    def w():\n        return f() * 2\n    return w\n@d\ndef g():\n    return 5\nprint(g())","acceptedAnswer":{"@type":"Answer","text":"10"}},{"@type":"Question","name":"次のコードの表示は？\ndef d(f):\n    def w():\n        f()\n    return w\n@d\ndef g():\n    return 5\nprint(g())","acceptedAnswer":{"@type":"Answer","text":"None"}},{"@type":"Question","name":"次のコードの表示は？\ndef d(f):\n    return 1\n@d\ndef g():\n    pass\nprint(g)","acceptedAnswer":{"@type":"Answer","text":"1"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\ndef d(f):\n    def w():\n        return f()\n    return w\n@d\ndef g(x):\n    return x\ng(1)","acceptedAnswer":{"@type":"Answer","text":"TypeError"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-kansuu/"},{"@type":"ListItem","position":2,"name":"関数を値として使う","item":"https://shoujikireview.com/python-kansuu/atai/"},{"@type":"ListItem","position":3,"name":"デコレータの意味","item":"https://shoujikireview.com/python-kansuu/decorator-basic/"}]}</script>
+</head>
+<body data-base="/python-kansuu/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-kansuu/"><img src="/python-kansuu/_kit/chars/owl.svg" alt="">Python関数と引数の場面帳</a>
+  <nav class="k-nav"><a href="/python-kansuu/modori/">戻り値</a><a href="/python-kansuu/watashi/">引数の渡し方</a><a href="/python-kansuu/kahen/">可変長の引数</a><a href="/python-kansuu/hani/">変数の範囲</a><a href="/python-kansuu/atai/">関数を値として使う</a><a href="/python-kansuu/ichiran/">索引</a><a href="/python-kansuu/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-kansuu/">トップ</a> › <a href="/python-kansuu/atai/">関数を値として使う</a> › デコレータの意味</div>
+<span class="k-tag">関数を値として使う</span>
+<h1>Pythonのデコレータ@の意味 (関数の前後に処理を足す)</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-kansuu/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">def の上に @ の付いた行がある。何をしているの？</div></div><div class="k-say"><div class="k-who"><img src="/python-kansuu/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">下の関数を、@ の後ろの関数に渡して、返ってきた物と置きかえておるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>@deco を付けるのは、f = deco(f) と書くのと同じ</b>です。元の関数を呼ぶ前後に処理を足せます。</div>
+<h2>前後に表示を足す</h2>
+<p class="pl">前後に表示を足す</p><pre class="code">def loud(func):&#10;    def wrapper(&#42;args):&#10;        print("start")&#10;        result = func(&#42;args)&#10;        print("end")&#10;        return result&#10;    return wrapper&#10;&#10;@loud&#10;def add(a, b):&#10;    return a + b&#10;&#10;print(add(1, 2))</pre><p class="pl">実行結果</p><pre class="out">start&#10;end&#10;3</pre>
+<h2>名前はwrapperに変わる</h2>
+<p class="pl">名前はwrapperに変わる</p><pre class="code">import functools&#10;&#10;def keep(func):&#10;    @functools.wraps(func)&#10;    def wrapper():&#10;        return func()&#10;    return wrapper&#10;&#10;def plain(func):&#10;    def wrapper():&#10;        return func()&#10;    return wrapper&#10;&#10;@keep&#10;def first():&#10;    pass&#10;&#10;@plain&#10;def second():&#10;    pass&#10;&#10;print(first.__name__, second.__name__)</pre><p class="pl">実行結果</p><pre class="out">first wrapper</pre>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>def や return を最初から学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8%20%E9%96%A2%E6%95%B0%20%E5%9F%BA%E7%A4%8E&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li><li><small>スコープや関数の仕組みまで知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%E5%85%A5%E9%96%80%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 中級者向けの本を探す</a></li></ul></aside>
+<h2>実行される時</h2>
+<div class="k-table"><table><tr><th>処理</th><th>時</th></tr><tr><td>deco(func)</td><td>def を読んだ時に1回</td></tr><tr><td>wrapper の中身</td><td>関数を呼ぶたび</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-kansuu/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">@ を付けた関数は、定義しただけで実行される？</div></div><div class="k-say"><div class="k-who"><img src="/python-kansuu/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">実行されるのは deco のほうじゃ。元の関数は呼ぶまで動かぬ。</div></div></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-kansuu/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="decorator-basic-1"><div class="k-q">問1　次のコードの表示は？
+def d(f):
+    print(&quot;d&quot;)
+    return f
+@d
+def g():
+    print(&quot;g&quot;)
+print(&quot;x&quot;)</div><button type="button">x</button><button type="button" data-ok>d / x</button><button type="button">d / g / x</button><div class="k-exp" hidden>d は定義の時に呼ばれます。</div></div>
+<div class="k-quiz" data-id="decorator-basic-2"><div class="k-q">問2　次のコードの表示は？
+def d(f):
+    def w():
+        return f() * 2
+    return w
+@d
+def g():
+    return 5
+print(g())</div><button type="button">25</button><button type="button">5</button><button type="button" data-ok>10</button><div class="k-exp" hidden>g() は w() を呼びます。</div></div>
+<div class="k-quiz" data-id="decorator-basic-3"><div class="k-q">問3　次のコードの表示は？
+def d(f):
+    def w():
+        f()
+    return w
+@d
+def g():
+    return 5
+print(g())</div><button type="button" data-ok>None</button><button type="button">w</button><button type="button">5</button><div class="k-exp" hidden>w が結果を return していません。</div></div>
+<div class="k-quiz" data-id="decorator-basic-4"><div class="k-q">問4　次のコードの表示は？
+def d(f):
+    return 1
+@d
+def g():
+    pass
+print(g)</div><button type="button" data-ok>1</button><button type="button">g</button><button type="button">None</button><div class="k-exp" hidden>g という名前には d の戻り値が入ります。</div></div>
+<div class="k-quiz" data-id="decorator-basic-5"><div class="k-q">問5　次のコードを実行するとどうなる？
+def d(f):
+    def w():
+        return f()
+    return w
+@d
+def g(x):
+    return x
+g(1)</div><button type="button" data-ok>TypeError</button><button type="button">SyntaxError</button><button type="button">NameError</button><div class="k-exp" hidden>w は引数を受け取れません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>値の受け渡しを紙に書いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>Python の資格試験を受ける予定の人に</small><a href="https://www.amazon.co.jp/s?k=Python3%E3%82%A8%E3%83%B3%E3%82%B8%E3%83%8B%E3%82%A2%E8%AA%8D%E5%AE%9A%E5%9F%BA%E7%A4%8E%E8%A9%A6%E9%A8%93%20%E5%8F%82%E8%80%83%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 認定試験の参考書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-kansuu/forward-arguments/"><b>引数をそのまま渡す</b></a><a class="k-card" href="/python-kansuu/closure-factory/"><b>関数を返す関数</b></a></div>
+<div class="k-pager"><a href="/python-kansuu/map-filter/">← 前: mapとfilter</a><a href="/python-kansuu/define-order/">次: 定義と呼ぶ順番 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12.10 で実行して確かめました。</li><li>エラー文や表示は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-kansuu/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-kansuu/about/">このサイトについて</a></div></div></footer>
+<script src="/python-kansuu/assets/app.js" defer></script>
+</body>
+</html>

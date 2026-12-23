@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>連続した日をまとめる SQL｜日付 − ROW_NUMBER の考え方 | SQLのウィンドウ関数ノート</title>
+<meta name="description" content="julianday(d) − ROW_NUMBER() の値は連続する日で変わりません。これを GROUP BY して開始日と終了日を取ります。">
+<link rel="canonical" href="https://shoujikireview.com/sql-window/consecutive-days/">
+<meta property="og:title" content="連続した日をまとめる SQL｜日付 − ROW_NUMBER の考え方 | SQLのウィンドウ関数ノート"><meta property="og:description" content="julianday(d) − ROW_NUMBER() の値は連続する日で変わりません。これを GROUP BY して開始日と終了日を取ります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-window/consecutive-days/">
+<link rel="icon" href="/sql-window/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-window/_kit/kit.css">
+<link rel="stylesheet" href="/sql-window/assets/site.css">
+<link rel="stylesheet" href="/sql-window/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"連続した日をまとめる SQL｜日付 − ROW_NUMBER の考え方","description":"julianday(d) − ROW_NUMBER() の値は連続する日で変わりません。これを GROUP BY して開始日と終了日を取ります。","url":"https://shoujikireview.com/sql-window/consecutive-days/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"SQLのウィンドウ関数ノート","url":"https://shoujikireview.com/sql-window/","description":"SQL の OVER を使う書き方を、1ページに1つの問いで整理しました。順位、前後の行との差、集計する範囲 (フレーム)、連続した日のまとめまで、SQLite 3.49.1 で実行した結果の表つきです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"連続日のまとめ 確認クイズ","url":"https://shoujikireview.com/sql-window/consecutive-days/#drill","hasPart":[{"@type":"Question","name":"日付が 1日,2日,3日,5日 の4行 (同じ月) は、連続した期間いくつになる？","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"「日の番号 − 連番」を、日が 4,5,6 で連番が 1,2,3 の行で計算すると？","acceptedAnswer":{"@type":"Answer","text":"どれも3"}},{"@type":"Question","name":"日が 4,5,8 で連番が 1,2,3 のとき、8日の行の差は？","acceptedAnswer":{"@type":"Answer","text":"5"}},{"@type":"Question","name":"この方法でまとめる前に必要なのは？","acceptedAnswer":{"@type":"Answer","text":"1人1日1行にする"}},{"@type":"Question","name":"利用者ごとに分けて連番を振る指定は？","acceptedAnswer":{"@type":"Answer","text":"PARTITION BY uid"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-window/"},{"@type":"ListItem","position":2,"name":"応用","item":"https://shoujikireview.com/sql-window/ouyou/"},{"@type":"ListItem","position":3,"name":"連続日のまとめ","item":"https://shoujikireview.com/sql-window/consecutive-days/"}]}</script>
+</head>
+<body data-base="/sql-window/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-window/"><img src="/sql-window/_kit/chars/owl.svg" alt="">SQLのウィンドウ関数ノート</a>
+  <nav class="k-nav"><a href="/sql-window/juni/">順位と区分</a><a href="/sql-window/zengo/">前後の行</a><a href="/sql-window/frame/">範囲 (フレーム)</a><a href="/sql-window/shukei/">集計との組み合わせ</a><a href="/sql-window/ouyou/">応用</a><a href="/sql-window/ichiran/">索引</a><a href="/sql-window/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-window/">トップ</a> › <a href="/sql-window/ouyou/">応用</a> › 連続日のまとめ</div>
+<span class="k-tag">応用</span>
+<h1>連続した日をまとめる SQL｜日付 − ROW_NUMBER の考え方</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-window/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">ログインが続いた期間を、開始日と終了日の形にしたい。</div></div><div class="k-say"><div class="k-who"><img src="/sql-window/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">日付から連番を引くと、続いている間は同じ値になるのじゃ。それでまとめるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>julianday(d) − ROW_NUMBER()</b> の値は連続する日で変わりません。これを GROUP BY して開始日と終了日を取ります。</div>
+<h2>使う表: ログインした日 login (1人1日1行)</h2>
+<div class="k-table"><table><tr><th>uid</th><th>d</th></tr><tr><td>u1</td><td>2026-06-01</td></tr><tr><td>u1</td><td>2026-06-02</td></tr><tr><td>u1</td><td>2026-06-03</td></tr><tr><td>u1</td><td>2026-06-05</td></tr><tr><td>u1</td><td>2026-06-06</td></tr><tr><td>u1</td><td>2026-06-09</td></tr><tr><td>u2</td><td>2026-06-02</td></tr><tr><td>u2</td><td>2026-06-03</td></tr><tr><td>u2</td><td>2026-06-04</td></tr><tr><td>u2</td><td>2026-06-05</td></tr><tr><td>u2</td><td>2026-06-08</td></tr></table></div>
+<h2>SQL と実行結果</h2>
+<pre class="sql"><code>SELECT uid, MIN(d) AS start, MAX(d) AS last, COUNT(*) AS days
+FROM (
+  SELECT uid, d,
+    julianday(d) - ROW_NUMBER()
+      OVER (PARTITION BY uid ORDER BY d) AS grp
+  FROM login
+) GROUP BY uid, grp ORDER BY uid, start;</code></pre>
+<div class="k-table"><table><tr><th>uid</th><th>start</th><th>last</th><th>days</th></tr><tr><td>u1</td><td>2026-06-01</td><td>2026-06-03</td><td>3</td></tr><tr><td>u1</td><td>2026-06-05</td><td>2026-06-06</td><td>2</td></tr><tr><td>u1</td><td>2026-06-09</td><td>2026-06-09</td><td>1</td></tr><tr><td>u2</td><td>2026-06-02</td><td>2026-06-05</td><td>4</td></tr><tr><td>u2</td><td>2026-06-08</td><td>2026-06-08</td><td>1</td></tr></table></div>
+<p>上の結果は SQLite 3.49.1 で実行したものです。</p>
+<p>u1 は3日、2日、1日の3つの期間に分かれます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-window/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">同じ日に2回ログインした行があったら？</div></div><div class="k-say"><div class="k-who"><img src="/sql-window/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">連番がずれるのじゃ。先に DISTINCT で1日1行にしてから使うのじゃぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>読みやすいクエリに直したい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%AE%9F%E8%B7%B5%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL 実践テクニックの本を探す</a></li><li><small>売上やログの集計を仕事で書く人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E3%83%87%E3%83%BC%E3%82%BF%E5%88%86%E6%9E%90%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL データ分析の本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-window/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="consecutive-days-1"><div class="k-q">問1　日付が 1日,2日,3日,5日 の4行 (同じ月) は、連続した期間いくつになる？</div><button type="button" data-ok>2</button><button type="button">1</button><button type="button">4</button><div class="k-exp" hidden>1〜3日と5日です。</div></div>
+<div class="k-quiz" data-id="consecutive-days-2"><div class="k-q">問2　「日の番号 − 連番」を、日が 4,5,6 で連番が 1,2,3 の行で計算すると？</div><button type="button" data-ok>どれも3</button><button type="button">3,4,5</button><button type="button">どれも4</button><div class="k-exp" hidden>差が一定になります。</div></div>
+<div class="k-quiz" data-id="consecutive-days-3"><div class="k-q">問3　日が 4,5,8 で連番が 1,2,3 のとき、8日の行の差は？</div><button type="button">8</button><button type="button">3</button><button type="button" data-ok>5</button><div class="k-exp" hidden>8−3 で、前の2行の3と違う値になります。</div></div>
+<div class="k-quiz" data-id="consecutive-days-4"><div class="k-q">問4　この方法でまとめる前に必要なのは？</div><button type="button">全員の行を1人にする</button><button type="button">日付を降順にする</button><button type="button" data-ok>1人1日1行にする</button><div class="k-exp" hidden>重複した日があると連番が余分に進みます。</div></div>
+<div class="k-quiz" data-id="consecutive-days-5"><div class="k-q">問5　利用者ごとに分けて連番を振る指定は？</div><button type="button">GROUP BY d</button><button type="button" data-ok>PARTITION BY uid</button><button type="button">ORDER BY uid DESC</button><div class="k-exp" hidden>区画を分けると1から振り直されます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>長時間の集計作業で画面が低い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%20%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでノートPCスタンドを探す</a></li><li><small>本の構文の例に印を残したい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E3%82%A4%E3%83%B3%E3%83%87%E3%83%83%E3%82%AF%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで付せんを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-window/longest-streak/"><b>最長連続日数</b></a><a class="k-card" href="/sql-window/session-split/"><b>訪問の区切り</b></a><a class="k-card" href="/sql-shukei/lessons/date-diff/"><b>日付の差を計算する</b><small>姉妹サイト</small></a><a class="k-card" href="/sql-shukei/lessons/find-duplicates/"><b>重複を見つける</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-window/outer-order/">← 前: 2つの ORDER BY</a><a href="/sql-window/longest-streak/">次: 最長連続日数 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/windowfunctions.html" rel="noopener">SQLite公式「Window Functions」</a> (2026年12月23日に確認)</li><li>例の結果は SQLite 3.49.1 で実行し、Python で別に計算した結果と照合しています。ほかのデータベース製品での動きは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-window/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-window/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-window/assets/app.js" defer></script>
+</body>
+</html>

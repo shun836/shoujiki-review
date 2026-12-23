@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PythonでExcelで開いても文字化けしにくいCSVを書き出す (utf-8-sig) | PythonのファイルとCSVの操作 逆引き</title>
+<meta name="description" content="open(名前, &quot;w&quot;, encoding=&quot;utf-8-sig&quot;, newline=&quot;&quot;) で開いて csv.writer で書きます。">
+<link rel="canonical" href="https://shoujikireview.com/python-csv/excel-csv/">
+<meta property="og:title" content="PythonでExcelで開いても文字化けしにくいCSVを書き出す (utf-8-sig) | PythonのファイルとCSVの操作 逆引き"><meta property="og:description" content="open(名前, &quot;w&quot;, encoding=&quot;utf-8-sig&quot;, newline=&quot;&quot;) で開いて csv.writer で書きます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-csv/excel-csv/">
+<link rel="icon" href="/python-csv/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-csv/_kit/kit.css">
+<link rel="stylesheet" href="/python-csv/assets/site.css">
+<link rel="stylesheet" href="/python-csv/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"PythonでExcelで開いても文字化けしにくいCSVを書き出す (utf-8-sig)","description":"open(名前, \"w\", encoding=\"utf-8-sig\", newline=\"\") で開いて csv.writer で書きます。","url":"https://shoujikireview.com/python-csv/excel-csv/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"PythonのファイルとCSVの操作 逆引き","url":"https://shoujikireview.com/python-csv/","description":"Python でファイルを読み書きする操作と CSV の扱いを、「1行ずつ読みたい」「列だけ取り出したい」など場面ごとに1ページずつまとめたサイトです。コードと出力は、小さなファイルを作って Windows の Python 3.12 で…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"Excel 向けに書き出す 確認クイズ","url":"https://shoujikireview.com/python-csv/excel-csv/#drill","hasPart":[{"@type":"Question","name":"f を open(\"a.csv\", \"w\", encoding=\"utf-8-sig\") で開き x と書いて閉じた。print(open(\"a.csv\", \"rb\").read()[:3]) の表示は？","acceptedAnswer":{"@type":"Answer","text":"b'\\xef\\xbb\\xbf'"}},{"@type":"Question","name":"open(\"b.csv\", \"w\", encoding=\"utf-8\") で y だけを書いた。print(len(open(\"b.csv\", \"rb\").read())) の表示は？","acceptedAnswer":{"@type":"Answer","text":"1"}},{"@type":"Question","name":"open(\"c.csv\", \"w\", encoding=\"utf-8-sig\") で z だけを書いた。print(len(open(\"c.csv\", \"rb\").read())) の表示は？","acceptedAnswer":{"@type":"Answer","text":"4"}},{"@type":"Question","name":"utf-8-sig で書いたファイルを読むときに合う指定は？","acceptedAnswer":{"@type":"Answer","text":"utf-8-sig"}},{"@type":"Question","name":"cp932 で書き出すときの注意は？","acceptedAnswer":{"@type":"Answer","text":"絵文字などは書けずエラーになることがある"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-csv/"},{"@type":"ListItem","position":2,"name":"文字コードと改行","item":"https://shoujikireview.com/python-csv/moji/"},{"@type":"ListItem","position":3,"name":"Excel 向けに書き出す","item":"https://shoujikireview.com/python-csv/excel-csv/"}]}</script>
+</head>
+<body data-base="/python-csv/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-csv/"><img src="/python-csv/_kit/chars/owl.svg" alt="">PythonのファイルとCSVの操作 逆引き</a>
+  <nav class="k-nav"><a href="/python-csv/yomu/">ファイルを読む</a><a href="/python-csv/kaku/">ファイルに書く</a><a href="/python-csv/moji/">文字コードと改行</a><a href="/python-csv/csvr/">CSVを読む</a><a href="/python-csv/csvw/">CSVを書く</a><a href="/python-csv/ichiran/">索引</a><a href="/python-csv/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-csv/">トップ</a> › <a href="/python-csv/moji/">文字コードと改行</a> › Excel 向けに書き出す</div>
+<span class="k-tag">文字コードと改行</span>
+<h1>PythonでExcelで開いても文字化けしにくいCSVを書き出す (utf-8-sig)</h1>
+<div class="k-meta"><span>Python 3.12 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-csv/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">書き出した CSV をダブルクリックで開くと、日本語が化けてしまう。</div></div><div class="k-say"><div class="k-who"><img src="/python-csv/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">BOM のない UTF-8 は、表計算ソフトが別の文字コードと取り違えることがあるのじゃ。utf-8-sig で書いてみよ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>open(名前, &quot;w&quot;, encoding=&quot;utf-8-sig&quot;, newline=&quot;&quot;)</b> で開いて csv.writer で書きます。</div>
+<div class="k-warn"><b>同じ名前は上書きされます</b>&quot;w&quot; は前の内容を消します。大事な CSV は別名で書き出して確かめてください。</div>
+<h2>utf-8-sig で書き出す</h2>
+<p class="pl">Excel 向けに書き出すコード</p><pre class="code">import csv&#10;&#10;with open("zaiko.csv", "w", encoding="utf-8-sig", newline="") as f:&#10;    w = csv.writer(f)&#10;    w.writerow(["品名", "数"&#93;)&#10;    w.writerow(["ボルト", 12&#93;)&#10;with open("zaiko.csv", encoding="utf-8-sig") as f:&#10;    print(f.read(), end="")</pre><p class="pl">画面の出力</p><pre class="out">品名,数&#10;ボルト,12</pre><p class="pl">実行後の zaiko.csv の中身 (BOM 付き UTF-8)</p><pre class="out">品名,数&#10;ボルト,12</pre>
+<h2>utf-8 との先頭のバイトの違い</h2>
+<p class="pl">先頭の3バイトを比べるコード</p><pre class="code">for enc in ["utf-8", "utf-8-sig"&#93;:&#10;    with open("a.csv", "w", encoding=enc) as f:&#10;        f.write("id\n")&#10;    with open("a.csv", "rb") as f:&#10;        print(enc, f.read()[:3&#93;)</pre><p class="pl">画面の出力</p><pre class="out">utf-8 b'id\r'&#10;utf-8-sig b'\xef\xbb\xbf'</pre>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-csv/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">追記するときも utf-8-sig でいいの？</div></div><div class="k-say"><div class="k-who"><img src="/python-csv/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">追記は utf-8 にするのが無難じゃ。BOM は先頭の印だから、最初の書き出しで付けるものじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>書き出したCSVを表計算ソフトで扱う人に</small><a href="https://www.amazon.co.jp/s?k=Excel%20CSV%20%E3%83%87%E3%83%BC%E3%82%BF%E6%95%B4%E7%90%86%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでExcel データ整理の本を探す</a></li><li><small>書きかえる前に元ファイルの控えを残す人に</small><a href="https://www.amazon.co.jp/s?k=USB%E3%83%A1%E3%83%A2%E3%83%AA%2064GB%20USB3.0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでUSBメモリを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-csv/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="excel-csv-1"><div class="k-q">問1　f を open(&quot;a.csv&quot;, &quot;w&quot;, encoding=&quot;utf-8-sig&quot;) で開き x と書いて閉じた。print(open(&quot;a.csv&quot;, &quot;rb&quot;).read()[:3]) の表示は？</div><button type="button">b&#x27;utf&#x27;</button><button type="button">b&#x27;x&#x27;</button><button type="button" data-ok>b&#x27;\xef\xbb\xbf&#x27;</button><div class="k-exp" hidden>先頭に BOM の3バイトが付きます。</div></div>
+<div class="k-quiz" data-id="excel-csv-2"><div class="k-q">問2　open(&quot;b.csv&quot;, &quot;w&quot;, encoding=&quot;utf-8&quot;) で y だけを書いた。print(len(open(&quot;b.csv&quot;, &quot;rb&quot;).read())) の表示は？</div><button type="button" data-ok>1</button><button type="button">3</button><button type="button">4</button><div class="k-exp" hidden>BOM は付きません。</div></div>
+<div class="k-quiz" data-id="excel-csv-3"><div class="k-q">問3　open(&quot;c.csv&quot;, &quot;w&quot;, encoding=&quot;utf-8-sig&quot;) で z だけを書いた。print(len(open(&quot;c.csv&quot;, &quot;rb&quot;).read())) の表示は？</div><button type="button">1</button><button type="button">3</button><button type="button" data-ok>4</button><div class="k-exp" hidden>BOM 3バイトと z の1バイトです。</div></div>
+<div class="k-quiz" data-id="excel-csv-4"><div class="k-q">問4　utf-8-sig で書いたファイルを読むときに合う指定は？</div><button type="button">cp932</button><button type="button" data-ok>utf-8-sig</button><button type="button">ascii</button><div class="k-exp" hidden>同じ指定なら BOM が外れます。</div></div>
+<div class="k-quiz" data-id="excel-csv-5"><div class="k-q">問5　cp932 で書き出すときの注意は？</div><button type="button" data-ok>絵文字などは書けずエラーになることがある</button><button type="button">改行が消える</button><button type="button">必ず BOM が付く</button><div class="k-exp" hidden>cp932 にない文字は変換できません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>CSV の集計を仕事で続ける人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%87%E3%83%BC%E3%82%BF%E5%88%86%E6%9E%90%20CSV%20%E5%89%8D%E5%87%A6%E7%90%86%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython データ分析の本を探す</a></li><li><small>事務のファイル作業を自動にしたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E6%93%8D%E4%BD%9C%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 自動化の本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-csv/bom/"><b>先頭の \ufeff を消す</b></a><a class="k-card" href="/python-csv/csv-write/"><b>リストを CSV に書く</b></a></div>
+<div class="k-pager"><a href="/python-csv/bom/">← 前: 先頭の \ufeff を消す</a><a href="/python-csv/newline-crlf/">次: 改行 \r\n を扱う →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>バイトの並びは例を実行して確かめました。</li><li>出力は日本語版 Windows の Python 3.12 で実行した結果です。Mac や Linux、ほかの版では違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-csv/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-csv/about/">このサイトについて</a></div></div></footer>
+<script src="/python-csv/assets/app.js" defer></script>
+</body>
+</html>

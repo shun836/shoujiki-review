@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>stash したのに新しいファイルが残る｜-u を付ける | Gitで困ったときノート</title>
+<meta name="description" content="git stash push -u にすると、未追跡の新しいファイルも一緒に退避できます。無視しているファイルは含まれません。">
+<link rel="canonical" href="https://shoujikireview.com/git-komatta/stash-untracked/">
+<meta property="og:title" content="stash したのに新しいファイルが残る｜-u を付ける | Gitで困ったときノート"><meta property="og:description" content="git stash push -u にすると、未追跡の新しいファイルも一緒に退避できます。無視しているファイルは含まれません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/git-komatta/stash-untracked/">
+<link rel="icon" href="/git-komatta/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/git-komatta/_kit/kit.css">
+<link rel="stylesheet" href="/git-komatta/assets/site.css">
+<link rel="stylesheet" href="/git-komatta/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"stash したのに新しいファイルが残る｜-u を付ける","description":"git stash push -u にすると、未追跡の新しいファイルも一緒に退避できます。無視しているファイルは含まれません。","url":"https://shoujikireview.com/git-komatta/stash-untracked/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Gitで困ったときノート","url":"https://shoujikireview.com/git-komatta/","description":"「コミット文を間違えた」「消したブランチを戻したい」など、Gitで手が止まる場面を1ページに1つずつまとめました。どのページの操作も練習用のリポジトリで実行し、前後の状態を確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"新しいファイルも stash する 確認クイズ","url":"https://shoujikireview.com/git-komatta/stash-untracked/#drill","hasPart":[{"@type":"Question","name":"未追跡ファイルも stash に入れるオプションは？","acceptedAnswer":{"@type":"Answer","text":"-u"}},{"@type":"Question","name":"オプションなしの git stash push で、新しく作って add していないファイルは？","acceptedAnswer":{"@type":"Answer","text":"作業フォルダに残る"}},{"@type":"Question","name":"git stash push -u で退避した直後、その新しいファイルは作業フォルダに？","acceptedAnswer":{"@type":"Answer","text":"ない"}},{"@type":"Question","name":"-u でも含まれないのは？","acceptedAnswer":{"@type":"Answer","text":"無視 (ignore) されたファイル"}},{"@type":"Question","name":"-u で退避したファイルを戻すコマンドは？","acceptedAnswer":{"@type":"Answer","text":"git stash pop"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/git-komatta/"},{"@type":"ListItem","position":2,"name":"変更と退避","item":"https://shoujikireview.com/git-komatta/work/"},{"@type":"ListItem","position":3,"name":"新しいファイルも stash する","item":"https://shoujikireview.com/git-komatta/stash-untracked/"}]}</script>
+</head>
+<body data-base="/git-komatta/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/git-komatta/"><img src="/git-komatta/_kit/chars/owl.svg" alt="">Gitで困ったときノート</a>
+  <nav class="k-nav"><a href="/git-komatta/commit/">コミットをやり直す</a><a href="/git-komatta/work/">変更と退避</a><a href="/git-komatta/branch/">ブランチと競合</a><a href="/git-komatta/remote/">push と pull</a><a href="/git-komatta/file/">ファイルと名前</a><a href="/git-komatta/ichiran/">索引</a><a href="/git-komatta/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/git-komatta/">トップ</a> › <a href="/git-komatta/work/">変更と退避</a> › 新しいファイルも stash する</div>
+<span class="k-tag">変更と退避</span>
+<h1>stash したのに新しいファイルが残る｜-u を付ける</h1>
+<div class="k-meta"><span>git 2.56.1 (Windows版) で動作を確認</span><span>出典つき</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/git-komatta/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">stash したのに、作ったばかりのファイルが残ったままだよ？</div></div><div class="k-say"><div class="k-who"><img src="/git-komatta/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">ふつうの stash は追跡中のファイルが対象じゃ。-u を足すのじゃよ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>git stash push -u</b> にすると、未追跡の新しいファイルも一緒に退避できます。無視しているファイルは含まれません。</div>
+<div class="k-table"><table><tr><th>コマンド</th><th>すること</th></tr><tr><td>git stash push</td><td>追跡中の変更だけを退避</td></tr><tr><td>git stash push -u</td><td>未追跡ファイルも退避</td></tr><tr><td>git stash pop</td><td>まとめて取り出す</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/git-komatta/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">じゃあ、残ったファイルは失敗したってこと？</div></div><div class="k-say"><div class="k-who"><img src="/git-komatta/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">失敗ではない。対象外だっただけで、そのままそこにあるのじゃ。</div></div></div>
+<div class="k-point"><b>-u の u</b>--include-untracked の短い形です。</div>
+<h2>実行した記録 (練習用リポジトリ)</h2>
+<pre class="run"><code>$ git stash push
+Saved working directory and index state WIP on main: 9464879 メモを作成
+$ git status --short
+?? new.txt
+$ git stash push -u
+Saved working directory and index state WIP on main: 9464879 メモを作成
+$ git status --short
+$ git stash pop
+On branch main
+Changes not staged for commit:
+  (use &quot;git add &lt;file&gt;...&quot; to update what will be committed)
+  (use &quot;git restore &lt;file&gt;...&quot; to discard changes in working directory)
+	modified:   memo.txt
+Untracked files:
+  (use &quot;git add &lt;file&gt;...&quot; to include in what will be committed)
+	new.txt
+(以下省略)</code></pre>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>作業フォルダを丸ごと控えてから試したい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91SSD%20%E3%83%9D%E3%83%BC%E3%82%BF%E3%83%96%E3%83%AB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けSSDを探す</a></li><li><small>コマンドを順に学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Git%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGit の入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/git-komatta/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="stash-untracked-1"><div class="k-q">問1　未追跡ファイルも stash に入れるオプションは？</div><button type="button">-p</button><button type="button">-m</button><button type="button" data-ok>-u</button><div class="k-exp" hidden>--include-untracked と同じです。</div></div>
+<div class="k-quiz" data-id="stash-untracked-2"><div class="k-q">問2　オプションなしの git stash push で、新しく作って add していないファイルは？</div><button type="button">一緒に退避される</button><button type="button">削除される</button><button type="button" data-ok>作業フォルダに残る</button><div class="k-exp" hidden>未追跡は対象外です。</div></div>
+<div class="k-quiz" data-id="stash-untracked-3"><div class="k-q">問3　git stash push -u で退避した直後、その新しいファイルは作業フォルダに？</div><button type="button">空で残る</button><button type="button">ある</button><button type="button" data-ok>ない</button><div class="k-exp" hidden>退避先に移ります。</div></div>
+<div class="k-quiz" data-id="stash-untracked-4"><div class="k-q">問4　-u でも含まれないのは？</div><button type="button">add した新しいファイル</button><button type="button">変更した追跡中ファイル</button><button type="button" data-ok>無視 (ignore) されたファイル</button><div class="k-exp" hidden>無視分まで含めるには -a です。</div></div>
+<div class="k-quiz" data-id="stash-untracked-5"><div class="k-q">問5　-u で退避したファイルを戻すコマンドは？</div><button type="button">git clean</button><button type="button" data-ok>git stash pop</button><button type="button">git stash drop</button><div class="k-exp" hidden>drop は取り出さずに捨てます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>操作の前にフォルダの写しを持っておきたい人に</small><a href="https://www.amazon.co.jp/s?k=USB%E3%83%A1%E3%83%A2%E3%83%AA%20USB3.0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでUSBメモリを探す</a></li><li><small>端末の操作にまだ慣れていない人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%83%A9%E3%82%A4%E3%83%B3%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでコマンドラインの本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/git-komatta/stash/"><b>作業中を stash で退避する</b></a><a class="k-card" href="/git-komatta/stash-pop-conflict/"><b>stash pop の競合を直す</b></a><a class="k-card" href="/git-komatta/clean-untracked/"><b>未追跡ファイルを消す</b></a></div>
+<div class="k-pager"><a href="/git-komatta/stash/">← 前: 作業中を stash で退避する</a><a href="/git-komatta/stash-pop-conflict/">次: stash pop の競合を直す →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://git-scm.com/docs/git-stash" rel="noopener">Git 公式ドキュメント「git-stash」</a> (2026年12月23日に確認)</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/git-komatta/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/git-komatta/about/">このサイトについて</a></div></div></footer>
+<script src="/git-komatta/assets/app.js" defer></script>
+</body>
+</html>

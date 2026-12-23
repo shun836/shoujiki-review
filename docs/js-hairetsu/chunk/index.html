@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>配列を n 個ずつの小さな配列に分けるには | JavaScriptの配列の操作 逆引き</title>
+<meta name="description" content="Array.from で組の数を作り、slice(開始, 開始 + n) で切り出します。組の数は Math.ceil(長さ / n) です。">
+<link rel="canonical" href="https://shoujikireview.com/js-hairetsu/chunk/">
+<meta property="og:title" content="配列を n 個ずつの小さな配列に分けるには | JavaScriptの配列の操作 逆引き"><meta property="og:description" content="Array.from で組の数を作り、slice(開始, 開始 + n) で切り出します。組の数は Math.ceil(長さ / n) です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-hairetsu/chunk/">
+<link rel="icon" href="/js-hairetsu/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-hairetsu/_kit/kit.css">
+<link rel="stylesheet" href="/js-hairetsu/assets/site.css">
+<link rel="stylesheet" href="/js-hairetsu/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"配列を n 個ずつの小さな配列に分けるには","description":"Array.from で組の数を作り、slice(開始, 開始 + n) で切り出します。組の数は Math.ceil(長さ / n) です。","url":"https://shoujikireview.com/js-hairetsu/chunk/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"JavaScriptの配列の操作 逆引き","url":"https://shoujikireview.com/js-hairetsu/","description":"「配列で、こうしたい」という場面ごとに、JavaScript の書き方と実行結果、元の配列が変わるかどうかを1ページずつまとめました。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"n個ずつに分ける 確認クイズ","url":"https://shoujikireview.com/js-hairetsu/chunk/#drill","hasPart":[{"@type":"Question","name":"次の JavaScript を実行すると表示されるのはどれ？ console.log([1, 2, 3].slice(2, 9));","acceptedAnswer":{"@type":"Answer","text":"[3]"}},{"@type":"Question","name":"次の JavaScript を実行すると表示されるのはどれ？ console.log(Math.ceil(7 / 3));","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"次の JavaScript を実行すると表示されるのはどれ？ console.log(Array.from({ length: 3 }, (_, i) => i * 2));","acceptedAnswer":{"@type":"Answer","text":"[0, 2, 4]"}},{"@type":"Question","name":"次の JavaScript を実行すると表示されるのはどれ？ const a = [1, 2, 3]; a.splice(0, 2); console.log(a);","acceptedAnswer":{"@type":"Answer","text":"[3]"}},{"@type":"Question","name":"次の JavaScript を実行すると表示されるのはどれ？ console.log([].slice(0, 3));","acceptedAnswer":{"@type":"Answer","text":"[]"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-hairetsu/"},{"@type":"ListItem","position":2,"name":"分ける・まとめる・作る","item":"https://shoujikireview.com/js-hairetsu/matomeru/"},{"@type":"ListItem","position":3,"name":"n個ずつに分ける","item":"https://shoujikireview.com/js-hairetsu/chunk/"}]}</script>
+</head>
+<body data-base="/js-hairetsu/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-hairetsu/"><img src="/js-hairetsu/_kit/chars/owl.svg" alt="">JavaScriptの配列の操作 逆引き</a>
+  <nav class="k-nav"><a href="/js-hairetsu/sagasu/">探す・数える</a><a href="/js-hairetsu/kakikae/">抜き出す・書き換える</a><a href="/js-hairetsu/narabe/">並べ替える</a><a href="/js-hairetsu/matomeru/">分ける・まとめる・作る</a><a href="/js-hairetsu/ichiran/">索引</a><a href="/js-hairetsu/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-hairetsu/">トップ</a> › <a href="/js-hairetsu/matomeru/">分ける・まとめる・作る</a> › n個ずつに分ける</div>
+<span class="k-tag">分ける・まとめる・作る</span>
+<h1>配列を n 個ずつの小さな配列に分けるには</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-hairetsu/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">写真の一覧を3枚ずつの行にしたいの。余りはどうなる？</div></div><div class="k-say"><div class="k-who"><img src="/js-hairetsu/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">slice で n 個ずつ切り出して集めるのじゃ。余りは短い組になるだけじゃよ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>Array.from</b> で組の数を作り、<b>slice(開始, 開始 + n)</b> で切り出します。組の数は Math.ceil(長さ / n) です。</div>
+<h2>実行して確かめた例</h2>
+<p class="pl">コード</p><pre class="code">const photos = [1, 2, 3, 4, 5, 6, 7&#93;;&#10;const chunk = (a, n) =&gt; Array.from(&#123; length: Math.ceil(a.length / n) &#125;, (_, i) =&gt; a.slice(i &#42; n, (i + 1) &#42; n));&#10;console.log(chunk(photos, 3));</pre><p class="pl">コンソールの表示</p><pre class="out">[[1, 2, 3&#93;, [4, 5, 6&#93;, [7&#93;&#93;</pre>
+<div class="k-point"><b>元の配列は変わる？</b>slice は切り出した写しを返すので、photos は変わりません。splice で切り出す書き方は元の配列が空になります。</div>
+<h2>使い分けと動き方</h2>
+<div class="k-table"><table><tr><th>i</th><th>slice の範囲</th><th>組の中身</th></tr><tr><td>0</td><td>slice(0, 3)</td><td>[1, 2, 3]</td></tr><tr><td>1</td><td>slice(3, 6)</td><td>[4, 5, 6]</td></tr><tr><td>2</td><td>slice(6, 9)</td><td>[7]</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-hairetsu/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">最後の slice(6, 9) は長さを超えてエラーにならないの？</div></div><div class="k-say"><div class="k-who"><img src="/js-hairetsu/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">ならぬ。slice はある所まで返して終わるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>JavaScript の配列を基礎から学び直す人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D%20%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScript の入門書を探す</a></li><li><small>添字の番号を図に書いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-hairetsu/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="chunk-1"><div class="k-q">問1　次の JavaScript を実行すると表示されるのはどれ？ console.log([1, 2, 3].slice(2, 9));</div><button type="button">[3, &#117;ndefined]</button><button type="button" data-ok>[3]</button><button type="button">[]</button><div class="k-exp" hidden>範囲がはみ出しても、ある分だけ返ります。</div></div>
+<div class="k-quiz" data-id="chunk-2"><div class="k-q">問2　次の JavaScript を実行すると表示されるのはどれ？ console.log(Math.ceil(7 / 3));</div><button type="button">2</button><button type="button" data-ok>3</button><button type="button">2.33</button><div class="k-exp" hidden>切り上げるので余りの組が数えられます。</div></div>
+<div class="k-quiz" data-id="chunk-3"><div class="k-q">問3　次の JavaScript を実行すると表示されるのはどれ？ console.log(Array.from({ length: 3 }, (_, i) =&gt; i * 2));</div><button type="button" data-ok>[0, 2, 4]</button><button type="button">[2, 4, 6]</button><button type="button">[0, 1, 2]</button><div class="k-exp" hidden>添字 i は0から始まります。</div></div>
+<div class="k-quiz" data-id="chunk-4"><div class="k-q">問4　次の JavaScript を実行すると表示されるのはどれ？ const a = [1, 2, 3]; a.splice(0, 2); console.log(a);</div><button type="button">[1, 2]</button><button type="button" data-ok>[3]</button><button type="button">[1, 2, 3]</button><div class="k-exp" hidden>splice は元から抜き取ります。</div></div>
+<div class="k-quiz" data-id="chunk-5"><div class="k-q">問5　次の JavaScript を実行すると表示されるのはどれ？ console.log([].slice(0, 3));</div><button type="button">0</button><button type="button" data-ok>[]</button><button type="button">&#117;ndefined</button><div class="k-exp" hidden>空の配列を切り出しても空です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>配列の書き方を手元で引きたい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScript の逆引き本を探す</a></li><li><small>コードと実行結果を横に並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-hairetsu/partition/"><b>2つに分ける</b></a><a class="k-card" href="/js-hairetsu/flatten/"><b>2次元を1次元にする</b></a><a class="k-card" href="/js-hairetsu/make-grid/"><b>2次元配列を作る</b></a></div>
+<div class="k-pager"><a href="/js-hairetsu/compare-arrays/">← 前: 中身が同じか比べる</a><a href="/js-hairetsu/partition/">次: 2つに分ける →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例とクイズのコードは Microsoft Edge 158 で実行し、表示内容を照合しました。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-hairetsu/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-hairetsu/about/">このサイトについて</a></div></div></footer>
+<script src="/js-hairetsu/assets/app.js" defer></script>
+</body>
+</html>

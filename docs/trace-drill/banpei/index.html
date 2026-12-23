@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>番兵を使った線形探索｜末尾に置いて範囲の判定を省く | 擬似コードの追いかけ方 1型1ページ</title>
+<meta name="description" content="探す値を末尾に追加 (番兵) してから前から調べます。止まった番号が番兵の位置なら「元の配列にはない」と判断します。">
+<link rel="canonical" href="https://shoujikireview.com/trace-drill/banpei/">
+<meta property="og:title" content="番兵を使った線形探索｜末尾に置いて範囲の判定を省く | 擬似コードの追いかけ方 1型1ページ"><meta property="og:description" content="探す値を末尾に追加 (番兵) してから前から調べます。止まった番号が番兵の位置なら「元の配列にはない」と判断します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/trace-drill/banpei/">
+<link rel="icon" href="/trace-drill/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/trace-drill/_kit/kit.css">
+<link rel="stylesheet" href="/trace-drill/assets/site.css">
+<link rel="stylesheet" href="/trace-drill/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"番兵を使った線形探索｜末尾に置いて範囲の判定を省く","description":"探す値を末尾に追加 (番兵) してから前から調べます。止まった番号が番兵の位置なら「元の配列にはない」と判断します。","url":"https://shoujikireview.com/trace-drill/banpei/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"擬似コードの追いかけ方 1型1ページ","url":"https://shoujikireview.com/trace-drill/","description":"基本情報技術者試験の範囲で出てくる考え方を、1ページに1つずつ、自作の擬似コードと追跡表 (トレース表) で追いかける練習サイトです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"番兵を使った線形探索 確認クイズ","url":"https://shoujikireview.com/trace-drill/banpei/#drill","hasPart":[{"@type":"Question","name":"a ← [8, 3, 9, 6] の末尾に番兵として 5 を足して 5 を探すと、止まるときの番号 i は？","acceptedAnswer":{"@type":"Answer","text":"5"}},{"@type":"Question","name":"a ← [8, 3, 9, 6] に番兵を足して 8 を探すと、くりかえしの中の i ← i + 1 は何回実行される？","acceptedAnswer":{"@type":"Answer","text":"0"}},{"@type":"Question","name":"a ← [8, 3, 9, 6] に番兵を足して 6 を探すと、表示されるのは？","acceptedAnswer":{"@type":"Answer","text":"4"}},{"@type":"Question","name":"要素数 100 の配列に番兵を1個足して、存在しない値を探すと、a[i] ≠ x の判定は何回？","acceptedAnswer":{"@type":"Answer","text":"101"}},{"@type":"Question","name":"番兵を使う線形探索で、くりかえしの条件に書かなくてよくなるのはどれ？","acceptedAnswer":{"@type":"Answer","text":"i が要素数以下かの確認"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/trace-drill/"},{"@type":"ListItem","position":2,"name":"探索と整列","item":"https://shoujikireview.com/trace-drill/seiretsu/"},{"@type":"ListItem","position":3,"name":"番兵を使った線形探索","item":"https://shoujikireview.com/trace-drill/banpei/"}]}</script>
+</head>
+<body data-base="/trace-drill/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/trace-drill/"><img src="/trace-drill/_kit/chars/owl.svg" alt="">擬似コードの追いかけ方 1型1ページ</a>
+  <nav class="k-nav"><a href="/trace-drill/kihon/">追跡の基本</a><a href="/trace-drill/hairetsu/">配列と文字列</a><a href="/trace-drill/seiretsu/">探索と整列</a><a href="/trace-drill/kouzou/">データ構造と再帰</a><a href="/trace-drill/tokikata/">解き方の型</a><a href="/trace-drill/ichiran/">索引</a><a href="/trace-drill/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/trace-drill/">トップ</a> › <a href="/trace-drill/seiretsu/">探索と整列</a> › 番兵を使った線形探索</div>
+<span class="k-tag">探索と整列</span>
+<h1>番兵を使った線形探索｜末尾に置いて範囲の判定を省く</h1>
+<div class="k-meta"><span>問題は自作</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/trace-drill/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">わざわざ探す値を後ろに足して、何がうれしいの？</div></div><div class="k-say"><div class="k-who"><img src="/trace-drill/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">必ずどこかで見つかるので、「配列の外に出ないか」という条件を毎回調べずに済むのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>探す値を<b>末尾に追加 (番兵)</b> してから前から調べます。止まった番号が番兵の位置なら「元の配列にはない」と判断します。</div>
+<h2>9 を探す</h2>
+<pre class="pc"><code><span class="ln"> 1</span> a ← [8, 3, 9, 6]
+<span class="ln"> 2</span> x ← 9
+<span class="ln"> 3</span> 末尾に追加(a, x)
+<span class="ln"> 4</span> i ← 1
+<span class="ln"> 5</span> a[i] ≠ x の間くりかえす
+<span class="ln"> 6</span>   i ← i + 1
+<span class="ln"> 7</span> ここまで
+<span class="ln"> 8</span> もし i = 要素数(a) ならば
+<span class="ln"> 9</span>   表示する(&quot;なし&quot;)
+<span class="ln">10</span> そうでなければ
+<span class="ln">11</span>   表示する(i)
+<span class="ln">12</span> ここまで</code></pre>
+<div class="k-table trace"><table><tr><th>順</th><th>行</th><th>i</th><th>配列 a</th></tr><tr><td>1</td><td>4行目</td><td>1</td><td>[8, 3, 9, 6, 9]</td></tr><tr><td>2</td><td>6行目</td><td>2</td><td>[8, 3, 9, 6, 9]</td></tr><tr><td>3</td><td>6行目</td><td>3</td><td>[8, 3, 9, 6, 9]</td></tr></table></div>
+<p>i は 3 で止まります。番兵は 5番目なので、3番目で見つかったのは元の値です。</p>
+<p class="pc-out">このプログラムの表示: <b>3</b></p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/trace-drill/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">番兵の位置で止まったら、見つかったことになる？</div></div><div class="k-say"><div class="k-who"><img src="/trace-drill/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">それは自分で置いた値じゃ。i が要素数 (追加後) と等しければ「なし」と答えるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>探索の手順を札で確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%95%B0%E5%AD%97%E3%82%AB%E3%83%BC%E3%83%89%201%E3%81%8B%E3%82%89100&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで数字カードを探す</a></li><li><small>探索法をまとめて学ぶ人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%87%E3%83%BC%E3%82%BF%E6%A7%8B%E9%80%A0%20%E6%8E%A2%E7%B4%A2%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでデータ構造の本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/trace-drill/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="banpei-1"><div class="k-q">問1　a ← [8, 3, 9, 6] の末尾に番兵として 5 を足して 5 を探すと、止まるときの番号 i は？</div><button type="button">1</button><button type="button">4</button><button type="button" data-ok>5</button><div class="k-exp" hidden>元の配列に 5 はないので、追加した5番目で止まります。</div></div>
+<div class="k-quiz" data-id="banpei-2"><div class="k-q">問2　a ← [8, 3, 9, 6] に番兵を足して 8 を探すと、くりかえしの中の i ← i + 1 は何回実行される？</div><button type="button" data-ok>0</button><button type="button">4</button><button type="button">1</button><div class="k-exp" hidden>最初の a[1] が 8 なので、条件がすぐ偽になります。</div></div>
+<div class="k-quiz" data-id="banpei-3"><div class="k-q">問3　a ← [8, 3, 9, 6] に番兵を足して 6 を探すと、表示されるのは？</div><button type="button" data-ok>4</button><button type="button">5</button><button type="button">なし</button><div class="k-exp" hidden>元の4番目で止まり、追加後の要素数 5 とは違うので番号を表示します。</div></div>
+<div class="k-quiz" data-id="banpei-4"><div class="k-q">問4　要素数 100 の配列に番兵を1個足して、存在しない値を探すと、a[i] ≠ x の判定は何回？</div><button type="button">99</button><button type="button">100</button><button type="button" data-ok>101</button><div class="k-exp" hidden>1番目から101番目まで調べ、101回目で偽になります。</div></div>
+<div class="k-quiz" data-id="banpei-5"><div class="k-q">問5　番兵を使う線形探索で、くりかえしの条件に書かなくてよくなるのはどれ？</div><button type="button">値が等しいかの確認</button><button type="button" data-ok>i が要素数以下かの確認</button><button type="button">i を進める処理</button><div class="k-exp" hidden>番兵で必ず止まるため、範囲の確認が不要になります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>条件式を書き分けて比べる人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%20B5%202%E5%86%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで2冊組のノートを探す</a></li><li><small>範囲の総復習をする人に</small><a href="https://www.amazon.co.jp/s?k=%E5%9F%BA%E6%9C%AC%E6%83%85%E5%A0%B1%E6%8A%80%E8%A1%93%E8%80%85%20%E5%8F%82%E8%80%83%E6%9B%B8%20%E6%9C%80%E6%96%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで基本情報の参考書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/trace-drill/nibun/"><b>二分探索で見つからないとき</b></a><a class="k-card" href="/trace-drill/sentaku/"><b>選択整列は番号を覚える</b></a><a class="k-card" href="/trace-drill/sounyu/"><b>挿入整列の while の2条件</b></a></div>
+<div class="k-pager"><a href="/trace-drill/shougou/">← 前: 文字列の中から文字列を探す</a><a href="/trace-drill/nibun/">次: 二分探索で見つからないとき →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題は当サイトで作ったものです。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/trace-drill/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/trace-drill/about/">このサイトについて</a></div></div></footer>
+<script src="/trace-drill/assets/app.js" defer></script>
+</body>
+</html>

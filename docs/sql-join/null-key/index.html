@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NULL どうしは JOIN で結ばれない｜キーが空の行が消える | SQLのJOINと数え間違い</title>
+<meta name="description" content="= の条件では、NULL のキーはどの行とも一致しません。内部結合では消え、LEFT JOIN では右側が NULL で残ります。">
+<link rel="canonical" href="https://shoujikireview.com/sql-join/null-key/">
+<meta property="og:title" content="NULL どうしは JOIN で結ばれない｜キーが空の行が消える | SQLのJOINと数え間違い"><meta property="og:description" content="= の条件では、NULL のキーはどの行とも一致しません。内部結合では消え、LEFT JOIN では右側が NULL で残ります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-join/null-key/">
+<link rel="icon" href="/sql-join/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-join/_kit/kit.css">
+<link rel="stylesheet" href="/sql-join/assets/site.css">
+<link rel="stylesheet" href="/sql-join/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"NULL どうしは JOIN で結ばれない｜キーが空の行が消える","description":"= の条件では、NULL のキーはどの行とも一致しません。内部結合では消え、LEFT JOIN では右側が NULL で残ります。","url":"https://shoujikireview.com/sql-join/null-key/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"SQLのJOINと数え間違い","url":"https://shoujikireview.com/sql-join/","description":"JOIN や集計で件数や合計が合わないときを、1ページに1つの原因ずつ取り上げます。例の結果はすべて SQLite 3.49.1 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"NULL どうしは JOIN で結ばれない 確認クイズ","url":"https://shoujikireview.com/sql-join/null-key/#drill","hasPart":[{"@type":"Question","name":"表x(k)の行は (1)(NULL)、表y(k)の行は (1)(NULL)。SELECT * FROM x JOIN y ON x.k = y.k を実行すると、何行返る？","acceptedAnswer":{"@type":"Answer","text":"1行"}},{"@type":"Question","name":"表x(k)の行は (1)(NULL)、表y(k)の行は (1)(NULL)。SELECT * FROM x LEFT JOIN y ON x.k = y.k を実行すると、何行返る？","acceptedAnswer":{"@type":"Answer","text":"2行"}},{"@type":"Question","name":"表x(k)の行は (NULL)(NULL)、表y(k)の行は (NULL)(NULL)。SELECT * FROM x JOIN y ON x.k = y.k を実行すると、何行返る？","acceptedAnswer":{"@type":"Answer","text":"0行"}},{"@type":"Question","name":"表x(id,k)の行は (1,5)(2,NULL)(3,5)、表y(k)の行は (5)。SELECT count(*) FROM x JOIN y ON x.k = y.k を実行すると、結果はどれ？","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"表x(k)の行は (NULL)(2)、表y(k)の行は (2)(3)。SELECT * FROM x JOIN y ON x.k <> y.k を実行すると、何行返る？","acceptedAnswer":{"@type":"Answer","text":"1行"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-join/"},{"@type":"ListItem","position":2,"name":"外部結合と NULL","item":"https://shoujikireview.com/sql-join/outer/"},{"@type":"ListItem","position":3,"name":"NULL どうしは JOIN で結ばれない","item":"https://shoujikireview.com/sql-join/null-key/"}]}</script>
+</head>
+<body data-base="/sql-join/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-join/"><img src="/sql-join/_kit/chars/owl.svg" alt="">SQLのJOINと数え間違い</a>
+  <nav class="k-nav"><a href="/sql-join/rows/">結合で行が増える・減る</a><a href="/sql-join/outer/">外部結合と NULL</a><a href="/sql-join/count/">COUNT と SUM の数え間違い</a><a href="/sql-join/group/">GROUP BY と HAVING の抜け</a><a href="/sql-join/ichiran/">索引</a><a href="/sql-join/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-join/">トップ</a> › <a href="/sql-join/outer/">外部結合と NULL</a> › NULL どうしは JOIN で結ばれない</div>
+<span class="k-tag">外部結合と NULL</span>
+<h1>NULL どうしは JOIN で結ばれない｜キーが空の行が消える</h1>
+<div class="k-meta"><span>SQLite 3.49.1 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-join/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">どちらの表にも NULL の行があるのに、つながらないのはなぜ？</div></div><div class="k-say"><div class="k-who"><img src="/sql-join/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">NULL は「分からない」じゃから、NULL = NULL も成り立たぬのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>= の条件では、NULL のキーはどの行とも一致しません</b>。内部結合では消え、LEFT JOIN では右側が NULL で残ります。</div>
+<p class="pl">表 a</p><div class="k-table"><table><tr><th>id</th><th>area</th></tr><tr><td>1</td><td>東</td></tr><tr><td>2</td><td>NULL</td></tr></table></div><p class="pl">表 b</p><div class="k-table"><table><tr><th>area</th><th>tax</th></tr><tr><td>東</td><td>10</td></tr><tr><td>NULL</td><td>8</td></tr></table></div><p class="pl">内部結合の SQL</p><pre class="code">SELECT a.id, b.tax FROM a JOIN b ON b.area = a.area ORDER BY a.id</pre><p class="pl">結果 (1行)</p><div class="k-table"><table><tr><th>id</th><th>tax</th></tr><tr><td>1</td><td>10</td></tr></table></div><p class="pl">左の行を残す LEFT JOIN</p><pre class="code">SELECT a.id, b.tax FROM a LEFT JOIN b ON b.area = a.area ORDER BY a.id</pre><p class="pl">結果 (2行)</p><div class="k-table"><table><tr><th>id</th><th>tax</th></tr><tr><td>1</td><td>10</td></tr><tr><td>2</td><td>NULL</td></tr></table></div>
+<h2>結合の種類ごとの残り方</h2>
+<div class="k-table"><table><tr><th>結合</th><th>キーが NULL の左の行</th></tr><tr><td>JOIN (内部結合)</td><td>消える</td></tr><tr><td>LEFT JOIN</td><td>残る。右の列は NULL</td></tr></table></div>
+<p>LEFT JOIN の SQL は行を残すもので、NULL どうしを結ぶものではありません。結びたいときの書き方は別のページで扱います。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-join/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">LEFT JOIN なら 8 が付くと思った。</div></div><div class="k-say"><div class="k-who"><img src="/sql-join/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">付かぬ。残るのは左の行だけで、条件は一致しておらぬからの。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>手を動かして件数の感覚をつけたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>対応する行を色分けして追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E8%9B%8D%E5%85%89%E3%83%9A%E3%83%B3%206%E8%89%B2&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで蛍光ペンを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-join/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="null-key-1"><div class="k-q">問1　表x(k)の行は (1)(NULL)、表y(k)の行は (1)(NULL)。SELECT * FROM x JOIN y ON x.k = y.k を実行すると、何行返る？</div><button type="button">4行</button><button type="button">2行</button><button type="button">0行</button><button type="button" data-ok>1行</button><div class="k-exp" hidden>一致するのは1どうしだけです。</div></div>
+<div class="k-quiz" data-id="null-key-2"><div class="k-q">問2　表x(k)の行は (1)(NULL)、表y(k)の行は (1)(NULL)。SELECT * FROM x LEFT JOIN y ON x.k = y.k を実行すると、何行返る？</div><button type="button">1行</button><button type="button" data-ok>2行</button><button type="button">3行</button><button type="button">4行</button><div class="k-exp" hidden>x の2行が残ります。</div></div>
+<div class="k-quiz" data-id="null-key-3"><div class="k-q">問3　表x(k)の行は (NULL)(NULL)、表y(k)の行は (NULL)(NULL)。SELECT * FROM x JOIN y ON x.k = y.k を実行すると、何行返る？</div><button type="button">4行</button><button type="button" data-ok>0行</button><button type="button">2行</button><button type="button">1行</button><div class="k-exp" hidden>NULL = NULL は真にならないので組はできません。</div></div>
+<div class="k-quiz" data-id="null-key-4"><div class="k-q">問4　表x(id,k)の行は (1,5)(2,NULL)(3,5)、表y(k)の行は (5)。SELECT count(*) FROM x JOIN y ON x.k = y.k を実行すると、結果はどれ？</div><button type="button">3</button><button type="button" data-ok>2</button><button type="button">0</button><button type="button">1</button><div class="k-exp" hidden>k が NULL の行は落ちます。</div></div>
+<div class="k-quiz" data-id="null-key-5"><div class="k-q">問5　表x(k)の行は (NULL)(2)、表y(k)の行は (2)(3)。SELECT * FROM x JOIN y ON x.k &lt;&gt; y.k を実行すると、何行返る？</div><button type="button">3行</button><button type="button" data-ok>1行</button><button type="button">4行</button><button type="button">2行</button><div class="k-exp" hidden>真になるのは 2 と 3 の組だけで、NULL との比較は真になりません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>JOIN を最初から学び直す人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL 入門書を探す</a></li><li><small>2つの表を線で結んで説明したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでホワイトボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-join/null-safe-join/"><b>NULL どうしも JOIN で結びたい</b></a><a class="k-card" href="/sql-join/key-mismatch/"><b>JOIN で行が消える原因が大文字と空白のとき</b></a><a class="k-card" href="/sql-nyumon/lessons/null-pitfalls/"><b>NULL の落とし穴まとめ</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-join/natural-join/">← 前: NATURAL JOIN が0行になる理由</a><a href="/sql-join/null-safe-join/">次: NULL どうしも JOIN で結びたい →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題の結果は SQLite 3.49.1 で実行して確かめました。</li><li>行の数え方の例は SQLite 3.49.1 で実行したものです。ほかのデータベース製品の書き方は、公式の説明で確かめた所だけを載せています。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-join/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-join/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-join/assets/app.js" defer></script>
+</body>
+</html>

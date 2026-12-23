@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonの浅いコピーと深いコピーの違い (copy.deepcopy) | Pythonリストと辞書の逆引き帳</title>
+<meta name="description" content="入れ子ごと別物にするには copy.deepcopy(a) を使います。a.copy() は1段目だけのコピーです。">
+<link rel="canonical" href="https://shoujikireview.com/python-list/shallow-deep/">
+<meta property="og:title" content="Pythonの浅いコピーと深いコピーの違い (copy.deepcopy) | Pythonリストと辞書の逆引き帳"><meta property="og:description" content="入れ子ごと別物にするには copy.deepcopy(a) を使います。a.copy() は1段目だけのコピーです。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-list/shallow-deep/">
+<link rel="icon" href="/python-list/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-list/_kit/kit.css">
+<link rel="stylesheet" href="/python-list/assets/site.css">
+<link rel="stylesheet" href="/python-list/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonの浅いコピーと深いコピーの違い (copy.deepcopy)","description":"入れ子ごと別物にするには copy.deepcopy(a) を使います。a.copy() は1段目だけのコピーです。","url":"https://shoujikireview.com/python-list/shallow-deep/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Pythonリストと辞書の逆引き帳","url":"https://shoujikireview.com/python-list/","description":"Python のリストと辞書の操作を、「並べ替えたい」「重複を消したい」など場面ごとに1ページずつまとめたサイトです。コードと実行結果は Python 3.12 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"浅いコピーと深いコピー 確認クイズ","url":"https://shoujikireview.com/python-list/shallow-deep/#drill","hasPart":[{"@type":"Question","name":"a = [[1], [2]]; b = a.copy(); b[0].append(9) のあと print(a) は？","acceptedAnswer":{"@type":"Answer","text":"[[1, 9], [2]]"}},{"@type":"Question","name":"a = [[1], [2]]; b = a.copy(); b.append([3]) のあと print(len(a)) は？","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"from copy import deepcopy; a = [[1]]; b = deepcopy(a); b[0].append(2) のあと print(a) は？","acceptedAnswer":{"@type":"Answer","text":"[[1]]"}},{"@type":"Question","name":"a = [{\"n\": 1}]; b = list(a); b[0][\"n\"] = 5 のあと print(a[0][\"n\"]) は？","acceptedAnswer":{"@type":"Answer","text":"5"}},{"@type":"Question","name":"a = [[1], [2]] で print(a.copy()[0] is a[0]) の表示は？","acceptedAnswer":{"@type":"Answer","text":"True"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-list/"},{"@type":"ListItem","position":2,"name":"コピーと代入","item":"https://shoujikireview.com/python-list/copy/"},{"@type":"ListItem","position":3,"name":"浅いコピーと深いコピー","item":"https://shoujikireview.com/python-list/shallow-deep/"}]}</script>
+</head>
+<body data-base="/python-list/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-list/"><img src="/python-list/_kit/chars/owl.svg" alt="">Pythonリストと辞書の逆引き帳</a>
+  <nav class="k-nav"><a href="/python-list/narabe/">並べ替えと探し方</a><a href="/python-list/kezuru/">重複と追加・削除</a><a href="/python-list/niji/">二次元と内包表記</a><a href="/python-list/copy/">コピーと代入</a><a href="/python-list/dict/">辞書の集計と検索</a><a href="/python-list/ichiran/">索引</a><a href="/python-list/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-list/">トップ</a> › <a href="/python-list/copy/">コピーと代入</a> › 浅いコピーと深いコピー</div>
+<span class="k-tag">コピーと代入</span>
+<h1>Pythonの浅いコピーと深いコピーの違い (copy.deepcopy)</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-list/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">copy() したのに、中の点数を直すと元の表も直っちゃうの。</div></div><div class="k-say"><div class="k-who"><img src="/python-list/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">copy() が写すのは外側の入れ物だけじゃ。中のリストは元と同じものを指したままなのじゃよ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>入れ子ごと別物にするには <b>copy.deepcopy(a)</b> を使います。a.copy() は1段目だけのコピーです。</div>
+<h2>copy は内側を共有する</h2>
+<p class="pl">copy では内側が共有される</p><pre class="code">a = [[70, 80&#93;, [65, 90&#93;&#93;&#10;b = a.copy()&#10;b[0&#93;[0&#93; = 0&#10;print(a)</pre><p class="pl">実行結果</p><pre class="out">[[0, 80&#93;, [65, 90&#93;&#93;</pre>
+<h2>deepcopy は内側も複製する</h2>
+<p class="pl">deepcopy で切り離す</p><pre class="code">import copy&#10;a = [[70, 80&#93;, [65, 90&#93;&#93;&#10;b = copy.deepcopy(a)&#10;b[0&#93;[0&#93; = 0&#10;print(a)&#10;print(b)</pre><p class="pl">実行結果</p><pre class="out">[[70, 80&#93;, [65, 90&#93;&#93;&#10;[[0, 80&#93;, [65, 90&#93;&#93;</pre>
+<h2>3つの段階</h2>
+<div class="k-table"><table><tr><th>方法</th><th>外側</th><th>内側のリストや辞書</th></tr><tr><td>b = a</td><td>共有</td><td>共有</td></tr><tr><td>a.copy()</td><td>別物</td><td>共有</td></tr><tr><td>copy.deepcopy(a)</td><td>別物</td><td>別物</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-list/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">いつでも deepcopy にしておけば安心？</div></div><div class="k-say"><div class="k-who"><img src="/python-list/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">中に入れ子がなければ copy() で足りる。deepcopy は全部をたどる分、手間がかかるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>参照の矢印を図にして整理したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20%E5%8D%93%E4%B8%8A%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで卓上ホワイトボードを探す</a></li><li><small>書き方をすぐ引けるようにしたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-list/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="shallow-deep-1"><div class="k-q">問1　a = [[1], [2]]; b = a.copy(); b[0].append(9) のあと print(a) は？</div><button type="button">[[1], [2]]</button><button type="button" data-ok>[[1, 9], [2]]</button><button type="button">[[1], [2], 9]</button><div class="k-exp" hidden>内側のリストは共有されています。</div></div>
+<div class="k-quiz" data-id="shallow-deep-2"><div class="k-q">問2　a = [[1], [2]]; b = a.copy(); b.append([3]) のあと print(len(a)) は？</div><button type="button">3</button><button type="button" data-ok>2</button><button type="button">1</button><div class="k-exp" hidden>外側は別物なので a は増えません。</div></div>
+<div class="k-quiz" data-id="shallow-deep-3"><div class="k-q">問3　from copy import deepcopy; a = [[1]]; b = deepcopy(a); b[0].append(2) のあと print(a) は？</div><button type="button" data-ok>[[1]]</button><button type="button">[[1, 2]]</button><button type="button">[[2]]</button><div class="k-exp" hidden>内側まで複製されています。</div></div>
+<div class="k-quiz" data-id="shallow-deep-4"><div class="k-q">問4　a = [{&quot;n&quot;: 1}]; b = list(a); b[0][&quot;n&quot;] = 5 のあと print(a[0][&quot;n&quot;]) は？</div><button type="button" data-ok>5</button><button type="button">1</button><button type="button">None</button><div class="k-exp" hidden>list() も浅いコピーです。</div></div>
+<div class="k-quiz" data-id="shallow-deep-5"><div class="k-q">問5　a = [[1], [2]] で print(a.copy()[0] is a[0]) の表示は？</div><button type="button">None</button><button type="button" data-ok>True</button><button type="button">False</button><div class="k-exp" hidden>内側は同じオブジェクトです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>設定データを扱う処理を書く人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 業務自動化の本を探す</a></li><li><small>ノートPCをのぞき込みがちな人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E9%AB%98%E3%81%95%E8%AA%BF%E6%95%B4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでノートPCスタンドを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-list/assign-copy/"><b>b = a はコピーではない</b></a><a class="k-card" href="/python-list/grid-init/"><b>二次元リストの正しい初期化</b></a><a class="k-card" href="/python-stdlib/lessons/copy-deepcopy/"><b>copy モジュールのドリル</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-list/assign-copy/">← 前: b = a はコピーではない</a><a href="/python-list/func-modify/">次: 関数に渡したリストが変わる →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12 で実行して確かめました。</li><li>動作は Python の版で変わることがあります。このサイトは 3.12 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-list/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-list/about/">このサイトについて</a></div></div></footer>
+<script src="/python-list/assets/app.js" defer></script>
+</body>
+</html>

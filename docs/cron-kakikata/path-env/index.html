@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>cron だけ command not found：PATH と環境変数の書き方 | cronの書き方ノート</title>
+<meta name="description" content="cron の実行環境は端末と違います。コマンドは絶対パスで書くか、crontab の先頭で PATH= を設定します。">
+<link rel="canonical" href="https://shoujikireview.com/cron-kakikata/path-env/">
+<meta property="og:title" content="cron だけ command not found：PATH と環境変数の書き方 | cronの書き方ノート"><meta property="og:description" content="cron の実行環境は端末と違います。コマンドは絶対パスで書くか、crontab の先頭で PATH= を設定します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/cron-kakikata/path-env/">
+<link rel="icon" href="/cron-kakikata/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/cron-kakikata/_kit/kit.css">
+<link rel="stylesheet" href="/cron-kakikata/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"cron だけ command not found：PATH と環境変数の書き方","description":"cron の実行環境は端末と違います。コマンドは絶対パスで書くか、crontab の先頭で PATH= を設定します。","url":"https://shoujikireview.com/cron-kakikata/path-env/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"cronの書き方ノート","url":"https://shoujikireview.com/cron-kakikata/","description":"Linux の crontab の式を、1つのやりたいことにつき1ページで。欄ごとの読み方、基準日時から数えた次の5回、間違えやすい式との違いを並べ、採点つきの問題で確かめられます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"PATH と環境変数 確認クイズ","url":"https://shoujikireview.com/cron-kakikata/path-env/#drill","hasPart":[{"@type":"Question","name":"cron でコマンドが見つからないとき、確実な直し方は？","acceptedAnswer":{"@type":"Answer","text":"絶対パスで書く"}},{"@type":"Question","name":"crontab で変更できない変数は？","acceptedAnswer":{"@type":"Answer","text":"LOGNAME"}},{"@type":"Question","name":"cron が最初に設定する SHELL は？","acceptedAnswer":{"@type":"Answer","text":"/bin/sh"}},{"@type":"Question","name":"コマンドの場所を端末で調べる命令は？","acceptedAnswer":{"@type":"Answer","text":"command -v"}},{"@type":"Question","name":"PATH を設定する行の形は？","acceptedAnswer":{"@type":"Answer","text":"PATH=/usr/bin:/bin"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/cron-kakikata/"},{"@type":"ListItem","position":2,"name":"書き方の決まり","item":"https://shoujikireview.com/cron-kakikata/kimari/"},{"@type":"ListItem","position":3,"name":"PATH と環境変数","item":"https://shoujikireview.com/cron-kakikata/path-env/"}]}</script>
+</head>
+<body data-base="/cron-kakikata/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/cron-kakikata/"><img src="/cron-kakikata/_kit/chars/owl.svg" alt="">cronの書き方ノート</a>
+  <nav class="k-nav"><a href="/cron-kakikata/kankaku/">間隔で動かす</a><a href="/cron-kakikata/jikoku/">時刻と日にち</a><a href="/cron-kakikata/yobi/">曜日の指定</a><a href="/cron-kakikata/kimari/">書き方の決まり</a><a href="/cron-kakikata/ichiran/">索引</a><a href="/cron-kakikata/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/cron-kakikata/">トップ</a> › <a href="/cron-kakikata/kimari/">書き方の決まり</a> › PATH と環境変数</div>
+<span class="k-tag">書き方の決まり</span>
+<h1>cron だけ command not found：PATH と環境変数の書き方</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/cron-kakikata/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">手で打つと動くのに、cron では見つからないと言われる。</div></div><div class="k-say"><div class="k-who"><img src="/cron-kakikata/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">cron の環境は、ログインした端末と同じではないのじゃ。場所を絶対パスで書くのが確実じゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>cron の実行環境は端末と違います。<b>コマンドは絶対パスで書く</b>か、crontab の先頭で <b>PATH=</b> を設定します。</div>
+<h2>変数の設定行</h2>
+<div class="ex"><div class="ex-h"><b>1. 先頭に置く2行</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">SHELL=/bin/bash
+PATH=/usr/local/bin:/usr/bin:/bin</div></div>
+<h2>自動で用意される変数</h2>
+<div class="k-table"><table><tr><th>変数</th><th>内容</th></tr><tr><td>SHELL</td><td>/bin/sh (変更できる)</td></tr><tr><td>HOME</td><td>持ち主のホーム (変更できる)</td></tr><tr><td>LOGNAME</td><td>持ち主の名前 (変更できない)</td></tr></table></div>
+<h2>変数の行では展開しない</h2>
+<p>PATH=$HOME/bin:$PATH のように書いても、シェルのようには置きかわらないことがあります。値はそのまま書くのが安全です。cronie の man では、MAILTO と MAILFROM は展開されると説明されています。</p>
+<p>コメント (#) は行の先頭にだけ書けます。変数の行やコマンドの後ろに書くと、値やコマンドの一部になります。</p>
+<p>.bashrc に書いた設定は、cron には読み込まれないことが多いです。</p>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>定期処理の一覧を貼り出す人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20%E5%8D%93%E4%B8%8A%20%E4%BA%88%E5%AE%9A%E8%A1%A8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでホワイトボードを探す</a></li><li><small>設定した行を控えておく人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/cron-kakikata/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="path-env-1"><div class="k-q">問1　cron でコマンドが見つからないとき、確実な直し方は？</div><button type="button">名前を大文字にする</button><button type="button" data-ok>絶対パスで書く</button><button type="button">sleep を足す</button><div class="k-exp" hidden>場所を直接指定すれば PATH に頼りません。</div></div>
+<div class="k-quiz" data-id="path-env-2"><div class="k-q">問2　crontab で変更できない変数は？</div><button type="button">SHELL</button><button type="button">HOME</button><button type="button" data-ok>LOGNAME</button><div class="k-exp" hidden>crontab(5) の決まりです。</div></div>
+<div class="k-quiz" data-id="path-env-3"><div class="k-q">問3　cron が最初に設定する SHELL は？</div><button type="button" data-ok>/bin/sh</button><button type="button">/bin/bash</button><button type="button">/usr/bin/fish</button><div class="k-exp" hidden>bash の書き方は sh で失敗することがあります。</div></div>
+<div class="k-quiz" data-id="path-env-4"><div class="k-q">問4　コマンドの場所を端末で調べる命令は？</div><button type="button">cron -v</button><button type="button" data-ok>command -v</button><button type="button">find -cron</button><div class="k-exp" hidden>command -v 名前 で場所が出ます。</div></div>
+<div class="k-quiz" data-id="path-env-5"><div class="k-q">問5　PATH を設定する行の形は？</div><button type="button" data-ok>PATH=/usr/bin:/bin</button><button type="button">export PATH /usr/bin</button><button type="button">set PATH /bin</button><div class="k-exp" hidden>名前=値の形で書きます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>自宅の実機で試したい人に</small><a href="https://www.amazon.co.jp/s?k=Raspberry%20Pi%20%E3%82%B9%E3%82%BF%E3%83%BC%E3%82%BF%E3%83%BC%E3%82%AD%E3%83%83%E3%83%88&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでRaspberry Pi 本体キットを探す</a></li><li><small>小型機のOSを入れ直す人に</small><a href="https://www.amazon.co.jp/s?k=microSD%E3%82%AB%E3%83%BC%E3%83%89%20%E9%AB%98%E8%80%90%E4%B9%85&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでmicroSDカードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/cron-kakikata/percent/"><b>% の扱い</b></a><a class="k-card" href="/cron-kakikata/log-redirect/"><b>出力をログに残す</b></a><a class="k-card" href="/cron-kakikata/mailto/"><b>MAILTO</b></a><a class="k-card" href="/linux-command/lessons/path/"><b>PATH の仕組み</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/cron-kakikata/percent/">← 前: % の扱い</a><a href="/cron-kakikata/log-redirect/">次: 出力をログに残す →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://man7.org/linux/man-pages/man5/crontab.5.html" rel="noopener">Linux manual page crontab(5) (cronie, man7.org)</a> (2026年12月23日に確認)</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/cron-kakikata/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/cron-kakikata/about/">このサイトについて</a></div></div></footer>
+<script src="/cron-kakikata/assets/app.js" defer></script>
+</body>
+</html>

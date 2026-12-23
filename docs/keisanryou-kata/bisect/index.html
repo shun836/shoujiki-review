@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>二分探索はO(log n)でもinsortはO(n)｜挿入の手間に注意 | 計算量の数え方 1型1ページ</title>
+<meta name="description" content="整列済みリストで位置を探すのは O(log n) ですが、bisect.insort で挿入する操作全体は O(n) です。">
+<link rel="canonical" href="https://shoujikireview.com/keisanryou-kata/bisect/">
+<meta property="og:title" content="二分探索はO(log n)でもinsortはO(n)｜挿入の手間に注意 | 計算量の数え方 1型1ページ"><meta property="og:description" content="整列済みリストで位置を探すのは O(log n) ですが、bisect.insort で挿入する操作全体は O(n) です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/keisanryou-kata/bisect/">
+<link rel="icon" href="/keisanryou-kata/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/keisanryou-kata/_kit/kit.css">
+<link rel="stylesheet" href="/keisanryou-kata/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"二分探索はO(log n)でもinsortはO(n)｜挿入の手間に注意","description":"整列済みリストで位置を探すのは O(log n) ですが、bisect.insort で挿入する操作全体は O(n) です。","url":"https://shoujikireview.com/keisanryou-kata/bisect/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"計算量の数え方 1型1ページ","url":"https://shoujikireview.com/keisanryou-kata/","description":"二重ループ、半分ずつ、再帰、リストと辞書などの形ごとに、Python のプログラムを実際に動かして回数を数え、O 記法を確かめる練習サイトです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"二分探索はO(log n)でもinsortはO(n) 確認クイズ","url":"https://shoujikireview.com/keisanryou-kata/bisect/#drill","hasPart":[{"@type":"Question","name":"長さ 1024 の整列リストで、全要素より小さい値の位置を二分探索する。比較は何回？","acceptedAnswer":{"@type":"Answer","text":"11"}},{"@type":"Question","name":"整列済みリストで挿入位置を二分探索する計算量は？","acceptedAnswer":{"@type":"Answer","text":"O(log n)"}},{"@type":"Question","name":"bisect.insort で整列済みリストに1個入れる操作全体の計算量は？","acceptedAnswer":{"@type":"Answer","text":"O(n)"}},{"@type":"Question","name":"整列済みリストに insort を n 回繰り返すと、全体の最悪の手間は？","acceptedAnswer":{"@type":"Answer","text":"O(n²)"}},{"@type":"Question","name":"二分探索をするために、リストに必要な条件は？","acceptedAnswer":{"@type":"Answer","text":"整列されている"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/keisanryou-kata/"},{"@type":"ListItem","position":2,"name":"リストと辞書の操作","item":"https://shoujikireview.com/keisanryou-kata/data/"},{"@type":"ListItem","position":3,"name":"二分探索はO(log n)でもinsortはO(n)","item":"https://shoujikireview.com/keisanryou-kata/bisect/"}]}</script>
+</head>
+<body data-base="/keisanryou-kata/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/keisanryou-kata/"><img src="/keisanryou-kata/_kit/chars/owl.svg" alt="">計算量の数え方 1型1ページ</a>
+  <nav class="k-nav"><a href="/keisanryou-kata/kihon/">数え方の基本</a><a href="/keisanryou-kata/loop/">ループの形</a><a href="/keisanryou-kata/saiki/">再帰</a><a href="/keisanryou-kata/data/">リストと辞書の操作</a><a href="/keisanryou-kata/ichiran/">索引</a><a href="/keisanryou-kata/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/keisanryou-kata/">トップ</a> › <a href="/keisanryou-kata/data/">リストと辞書の操作</a> › 二分探索はO(log n)でもinsortはO(n)</div>
+<span class="k-tag">リストと辞書の操作</span>
+<h1>二分探索はO(log n)でもinsortはO(n)｜挿入の手間に注意</h1>
+<div class="k-meta"><span>問題は自作</span><span>出典つき</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/keisanryou-kata/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">bisect を使えば、整列したまま足すのも速いんだよね？</div></div><div class="k-say"><div class="k-who"><img src="/keisanryou-kata/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">場所を探すのは速いが、そこに入れるには後ろをずらす必要があるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>整列済みリストで位置を探すのは <b>O(log n)</b> ですが、bisect.insort で挿入する操作全体は <b>O(n)</b> です。</div>
+<h2>位置を探す比較回数</h2>
+<pre style="overflow-x:auto;background:#f4f6f8;color:#222;border-radius:8px;padding:12px;font-size:14px;line-height:1.6"><code>c = 0
+a = list(range(n))
+lo, hi = 0, n
+while lo &lt; hi:
+    mid = (lo + hi) // 2
+    c += 1
+    if a[mid] &lt; -1:
+        lo = mid + 1
+    else:
+        hi = mid</code></pre>
+<div class="k-table"><table><tr><th>n</th><th>数えた回数</th><th>log₂n+1 の形</th><th>増え方</th></tr><tr><td>8</td><td>4</td><td>4</td><td><span style="display:inline-block;height:10px;width:18px;background:var(--main,#2f7d6d)"></span></td></tr><tr><td>64</td><td>7</td><td>7</td><td><span style="display:inline-block;height:10px;width:32px;background:var(--main,#2f7d6d)"></span></td></tr><tr><td>1024</td><td>11</td><td>11</td><td><span style="display:inline-block;height:10px;width:51px;background:var(--main,#2f7d6d)"></span></td></tr><tr><td>4096</td><td>13</td><td>13</td><td><span style="display:inline-block;height:10px;width:60px;background:var(--main,#2f7d6d)"></span></td></tr></table></div>
+<p>上は「どの要素よりも小さい値」の挿入位置を探した場合の比較回数です。</p>
+<p>公式ドキュメントは、探す速さより挿入の遅さが大きく響くことを注意しています。</p>
+<blockquote class="src-q"><p>the O(log n) search is dominated by the slow O(n) insertion step.</p><cite>出典: <a href="https://docs.python.org/3/library/bisect.html" rel="noopener">Python 公式ドキュメント「bisect」</a></cite></blockquote>
+<div class="k-table"><table><tr><th>操作 (長さ n の整列済みリスト)</th><th>手間</th></tr><tr><td>位置を二分探索する</td><td>O(log n)</td></tr><tr><td>その位置に入れる</td><td>O(n)</td></tr><tr><td>合計 (insort)</td><td>O(n)</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/keisanryou-kata/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">読むだけなら O(log n) のまま？</div></div><div class="k-say"><div class="k-who"><img src="/keisanryou-kata/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">そうじゃ。探すだけならずらす作業がないので、log の速さが生きる。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>範囲が狭まる様子を描く人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>カードを並べて挿入を試す人に</small><a href="https://www.amazon.co.jp/s?k=%E7%95%AA%E5%8F%B7%E6%9C%AD%20%E3%82%AB%E3%83%BC%E3%83%89&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで番号札を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/keisanryou-kata/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="bisect-1"><div class="k-q">問1　長さ 1024 の整列リストで、全要素より小さい値の位置を二分探索する。比較は何回？</div><button type="button" data-ok>11</button><button type="button">1024</button><button type="button">10</button><div class="k-exp" hidden>範囲を半分にして、残り1つも比べます。</div></div>
+<div class="k-quiz" data-id="bisect-2"><div class="k-q">問2　整列済みリストで挿入位置を二分探索する計算量は？</div><button type="button">O(1)</button><button type="button" data-ok>O(log n)</button><button type="button">O(n)</button><div class="k-exp" hidden>毎回範囲が半分になります。</div></div>
+<div class="k-quiz" data-id="bisect-3"><div class="k-q">問3　bisect.insort で整列済みリストに1個入れる操作全体の計算量は？</div><button type="button" data-ok>O(n)</button><button type="button">O(log n)</button><button type="button">O(n²)</button><div class="k-exp" hidden>挿入で後ろをずらすためです。</div></div>
+<div class="k-quiz" data-id="bisect-4"><div class="k-q">問4　整列済みリストに insort を n 回繰り返すと、全体の最悪の手間は？</div><button type="button" data-ok>O(n²)</button><button type="button">O(n)</button><button type="button">O(n log n)</button><div class="k-exp" hidden>1回 O(n) が n 回です。</div></div>
+<div class="k-quiz" data-id="bisect-5"><div class="k-q">問5　二分探索をするために、リストに必要な条件は？</div><button type="button">要素がすべて異なる</button><button type="button" data-ok>整列されている</button><button type="button">長さが2のべき乗</button><div class="k-exp" hidden>大小で半分を捨てるためです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>二分探索の細部を学ぶ人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%A2%E3%83%AB%E3%82%B4%E3%83%AA%E3%82%BA%E3%83%A0%20%E4%BA%8C%E5%88%86%E6%8E%A2%E7%B4%A2%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでアルゴリズムの入門書を探す</a></li><li><small>標準ライブラリを知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A8%99%E6%BA%96%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/keisanryou-kata/hanbun/"><b>半分ずつ減らすループの計算量は？</b></a><a class="k-card" href="/keisanryou-kata/insert-front/"><b>先頭に挿入insert(0, x)の繰り返しはO(n²)</b></a></div>
+<div class="k-pager"><a href="/keisanryou-kata/slice/">← 前: a[1:]で短くしながら回すと重い理由</a><a href="/keisanryou-kata/insert-front/">次: 先頭に挿入insert(0, x)の繰り返しはO(n²) →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3/library/bisect.html" rel="noopener">Python 公式ドキュメント「bisect」</a> (2026年12月23日に確認)</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/keisanryou-kata/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/keisanryou-kata/about/">このサイトについて</a></div></div></footer>
+<script src="/keisanryou-kata/assets/app.js" defer></script>
+</body>
+</html>

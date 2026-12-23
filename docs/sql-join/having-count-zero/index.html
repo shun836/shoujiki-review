@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HAVING COUNT(*) = 0 が何も返らない理由｜0件の組はできない | SQLのJOINと数え間違い</title>
+<meta name="description" content="注文の表だけを GROUP BY しても、0件の組は作られません。顧客の表を左にして LEFT JOIN し、右の列を数えます。">
+<link rel="canonical" href="https://shoujikireview.com/sql-join/having-count-zero/">
+<meta property="og:title" content="HAVING COUNT(*) = 0 が何も返らない理由｜0件の組はできない | SQLのJOINと数え間違い"><meta property="og:description" content="注文の表だけを GROUP BY しても、0件の組は作られません。顧客の表を左にして LEFT JOIN し、右の列を数えます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-join/having-count-zero/">
+<link rel="icon" href="/sql-join/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-join/_kit/kit.css">
+<link rel="stylesheet" href="/sql-join/assets/site.css">
+<link rel="stylesheet" href="/sql-join/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"HAVING COUNT(*) = 0 が何も返らない理由｜0件の組はできない","description":"注文の表だけを GROUP BY しても、0件の組は作られません。顧客の表を左にして LEFT JOIN し、右の列を数えます。","url":"https://shoujikireview.com/sql-join/having-count-zero/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"SQLのJOINと数え間違い","url":"https://shoujikireview.com/sql-join/","description":"JOIN や集計で件数や合計が合わないときを、1ページに1つの原因ずつ取り上げます。例の結果はすべて SQLite 3.49.1 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"HAVING COUNT(*) = 0 が何も返らない理由 確認クイズ","url":"https://shoujikireview.com/sql-join/having-count-zero/#drill","hasPart":[{"@type":"Question","name":"表o(c)の行は (5)(5)(6)。SELECT c FROM o GROUP BY c HAVING count(*) = 0 を実行すると、何行返る？","acceptedAnswer":{"@type":"Answer","text":"0行"}},{"@type":"Question","name":"表p(id)の行は (1)(2)(3)(4)、表o(c)の行は (4)。SELECT p.id FROM p LEFT JOIN o ON o.c = p.id GROUP BY p.id HAVING count(o.c) = 0 を実行すると、何行返る？","acceptedAnswer":{"@type":"Answer","text":"3行"}},{"@type":"Question","name":"表p(id)の行は (1)(2)(3)(4)、表o(c)の行は (4)。SELECT p.id FROM p LEFT JOIN o ON o.c = p.id GROUP BY p.id HAVING count(*) = 0 を実行すると、何行返る？","acceptedAnswer":{"@type":"Answer","text":"0行"}},{"@type":"Question","name":"表p(id)の行は (1)(2)(3)(4)、表o(c)の行は (4)。SELECT p.id FROM p LEFT JOIN o ON o.c = p.id GROUP BY p.id HAVING count(*) = 1 を実行すると、何行返る？","acceptedAnswer":{"@type":"Answer","text":"4行"}},{"@type":"Question","name":"注文0件の顧客を数え上げるとき、集計を始める表は？","acceptedAnswer":{"@type":"Answer","text":"顧客の表"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-join/"},{"@type":"ListItem","position":2,"name":"GROUP BY と HAVING の抜け","item":"https://shoujikireview.com/sql-join/group/"},{"@type":"ListItem","position":3,"name":"HAVING COUNT(*) = 0 が何も返らない理由","item":"https://shoujikireview.com/sql-join/having-count-zero/"}]}</script>
+</head>
+<body data-base="/sql-join/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-join/"><img src="/sql-join/_kit/chars/owl.svg" alt="">SQLのJOINと数え間違い</a>
+  <nav class="k-nav"><a href="/sql-join/rows/">結合で行が増える・減る</a><a href="/sql-join/outer/">外部結合と NULL</a><a href="/sql-join/count/">COUNT と SUM の数え間違い</a><a href="/sql-join/group/">GROUP BY と HAVING の抜け</a><a href="/sql-join/ichiran/">索引</a><a href="/sql-join/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-join/">トップ</a> › <a href="/sql-join/group/">GROUP BY と HAVING の抜け</a> › HAVING COUNT(*) = 0 が何も返らない理由</div>
+<span class="k-tag">GROUP BY と HAVING の抜け</span>
+<h1>HAVING COUNT(*) = 0 が何も返らない理由｜0件の組はできない</h1>
+<div class="k-meta"><span>SQLite 3.49.1 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-join/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">注文が0件のお客さんを HAVING count(*) = 0 で探したのに、空っぽ。</div></div><div class="k-say"><div class="k-who"><img src="/sql-join/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">注文の表をまとめても、注文のない人の組は最初からないのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>注文の表だけを GROUP BY しても、0件の組は作られません</b>。顧客の表を左にして LEFT JOIN し、右の列を数えます。</div>
+<p class="pl">表 cust</p><div class="k-table"><table><tr><th>id</th></tr><tr><td>1</td></tr><tr><td>2</td></tr><tr><td>3</td></tr></table></div><p class="pl">表 ord</p><div class="k-table"><table><tr><th>cust_id</th></tr><tr><td>1</td></tr><tr><td>1</td></tr><tr><td>2</td></tr></table></div><p class="pl">数え方がずれる SQL</p><pre class="code">SELECT cust_id FROM ord GROUP BY cust_id HAVING count(&#42;) = 0</pre><p class="pl">結果 (0行)</p><div class="k-table"><table><tr><th>cust_id</th></tr><tr><td colspan="1">(0行)</td></tr></table></div><p class="pl">直した SQL</p><pre class="code">SELECT c.id FROM cust c LEFT JOIN ord o ON o.cust_id = c.id GROUP BY c.id HAVING count(o.cust_id) = 0</pre><p class="pl">結果 (1行)</p><div class="k-table"><table><tr><th>id</th></tr><tr><td>3</td></tr></table></div>
+<h2>HAVING count(*) の値の範囲</h2>
+<div class="k-table"><table><tr><th>GROUP BY する表</th><th>count(*) の最小</th></tr><tr><td>注文の表だけ</td><td>1 (行がある組しかない)</td></tr><tr><td>顧客 LEFT JOIN 注文</td><td>1 (NULL の行が1つ付く)</td></tr></table></div>
+<p>だから 0 かどうかは、右の表の列を数える count(o.cust_id) で調べます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-join/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">count(*) のままでもいい？</div></div><div class="k-say"><div class="k-who"><img src="/sql-join/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">注文のない人も1になるから、0にはならぬぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>手を動かして件数の感覚をつけたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>表を手で書いて行を数えたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-join/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="having-count-zero-1"><div class="k-q">問1　表o(c)の行は (5)(5)(6)。SELECT c FROM o GROUP BY c HAVING count(*) = 0 を実行すると、何行返る？</div><button type="button">1行</button><button type="button" data-ok>0行</button><button type="button">3行</button><button type="button">2行</button><div class="k-exp" hidden>組には必ず1行以上あります。</div></div>
+<div class="k-quiz" data-id="having-count-zero-2"><div class="k-q">問2　表p(id)の行は (1)(2)(3)(4)、表o(c)の行は (4)。SELECT p.id FROM p LEFT JOIN o ON o.c = p.id GROUP BY p.id HAVING count(o.c) = 0 を実行すると、何行返る？</div><button type="button">1行</button><button type="button" data-ok>3行</button><button type="button">0行</button><button type="button">4行</button><div class="k-exp" hidden>1・2・3番に注文がありません。</div></div>
+<div class="k-quiz" data-id="having-count-zero-3"><div class="k-q">問3　表p(id)の行は (1)(2)(3)(4)、表o(c)の行は (4)。SELECT p.id FROM p LEFT JOIN o ON o.c = p.id GROUP BY p.id HAVING count(*) = 0 を実行すると、何行返る？</div><button type="button">1行</button><button type="button">3行</button><button type="button" data-ok>0行</button><button type="button">4行</button><div class="k-exp" hidden>相手がなくても NULL の行が1つあります。</div></div>
+<div class="k-quiz" data-id="having-count-zero-4"><div class="k-q">問4　表p(id)の行は (1)(2)(3)(4)、表o(c)の行は (4)。SELECT p.id FROM p LEFT JOIN o ON o.c = p.id GROUP BY p.id HAVING count(*) = 1 を実行すると、何行返る？</div><button type="button" data-ok>4行</button><button type="button">0行</button><button type="button">3行</button><button type="button">1行</button><div class="k-exp" hidden>どの顧客も結合後は1行です。</div></div>
+<div class="k-quiz" data-id="having-count-zero-5"><div class="k-q">問5　注文0件の顧客を数え上げるとき、集計を始める表は？</div><button type="button">注文の表</button><button type="button">注文の日付の表</button><button type="button">注文の表を2回</button><button type="button" data-ok>顧客の表</button><div class="k-exp" hidden>注文の表には0件の顧客の行がありません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>売上などの集計を仕事で書く人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E3%83%87%E3%83%BC%E3%82%BF%E5%88%86%E6%9E%90%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL データ分析の本を探す</a></li><li><small>対応する行を色分けして追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E8%9B%8D%E5%85%89%E3%83%9A%E3%83%B3%206%E8%89%B2&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで蛍光ペンを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-join/where-zero-group/"><b>0人のクラスが集計から消える</b></a><a class="k-card" href="/sql-join/count-empty/"><b>0件のとき COUNT(*) は0が1行、GROUP BY を付けると0行</b></a><a class="k-card" href="/sql-shukei/lessons/anti-join/"><b>相手がいない行の探し方</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-join/group-right-key/">← 前: LEFT JOIN で右の表の列を GROUP BY すると注文0の人がまとまる</a><a href="/sql-join/where-zero-group/">次: 0人のクラスが集計から消える →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題の結果は SQLite 3.49.1 で実行して確かめました。</li><li>行の数え方の例は SQLite 3.49.1 で実行したものです。ほかのデータベース製品の書き方は、公式の説明で確かめた所だけを載せています。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-join/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-join/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-join/assets/app.js" defer></script>
+</body>
+</html>

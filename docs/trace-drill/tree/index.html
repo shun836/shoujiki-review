@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>二分木の走査の順番｜再帰で左・自分・右を回る | 擬似コードの追いかけ方 1型1ページ</title>
+<meta name="description" content="左の子、自分、右の子の順に処理するのが中間順です。節 k の子は配列の 2k 番と 2k+1 番に置きます。">
+<link rel="canonical" href="https://shoujikireview.com/trace-drill/tree/">
+<meta property="og:title" content="二分木の走査の順番｜再帰で左・自分・右を回る | 擬似コードの追いかけ方 1型1ページ"><meta property="og:description" content="左の子、自分、右の子の順に処理するのが中間順です。節 k の子は配列の 2k 番と 2k+1 番に置きます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/trace-drill/tree/">
+<link rel="icon" href="/trace-drill/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/trace-drill/_kit/kit.css">
+<link rel="stylesheet" href="/trace-drill/assets/site.css">
+<link rel="stylesheet" href="/trace-drill/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"二分木の走査の順番｜再帰で左・自分・右を回る","description":"左の子、自分、右の子の順に処理するのが中間順です。節 k の子は配列の 2k 番と 2k+1 番に置きます。","url":"https://shoujikireview.com/trace-drill/tree/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"擬似コードの追いかけ方 1型1ページ","url":"https://shoujikireview.com/trace-drill/","description":"基本情報技術者試験の範囲で出てくる考え方を、1ページに1つずつ、自作の擬似コードと追跡表 (トレース表) で追いかける練習サイトです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"二分木の走査の順番 確認クイズ","url":"https://shoujikireview.com/trace-drill/tree/#drill","hasPart":[{"@type":"Question","name":"根 A、左の子 B、右の子 C の木を「左・自分・右」の順に読むと？","acceptedAnswer":{"@type":"Answer","text":"BAC"}},{"@type":"Question","name":"根 A、左の子 B、右の子 C の木を「自分・左・右」の順に読むと？","acceptedAnswer":{"@type":"Answer","text":"ABC"}},{"@type":"Question","name":"配列で木を表すとき (根が1番)、5番の節の左の子は何番？","acceptedAnswer":{"@type":"Answer","text":"10"}},{"@type":"Question","name":"配列で木を表すとき (根が1番)、7番の節の親は何番？","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"根 1番の下に節が 4個 (番号 1 から 4、値は順に P, Q, R, S) ある木を「左・自分・右」で読むと？","acceptedAnswer":{"@type":"Answer","text":"SQPR"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/trace-drill/"},{"@type":"ListItem","position":2,"name":"データ構造と再帰","item":"https://shoujikireview.com/trace-drill/kouzou/"},{"@type":"ListItem","position":3,"name":"二分木の走査の順番","item":"https://shoujikireview.com/trace-drill/tree/"}]}</script>
+</head>
+<body data-base="/trace-drill/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/trace-drill/"><img src="/trace-drill/_kit/chars/owl.svg" alt="">擬似コードの追いかけ方 1型1ページ</a>
+  <nav class="k-nav"><a href="/trace-drill/kihon/">追跡の基本</a><a href="/trace-drill/hairetsu/">配列と文字列</a><a href="/trace-drill/seiretsu/">探索と整列</a><a href="/trace-drill/kouzou/">データ構造と再帰</a><a href="/trace-drill/tokikata/">解き方の型</a><a href="/trace-drill/ichiran/">索引</a><a href="/trace-drill/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/trace-drill/">トップ</a> › <a href="/trace-drill/kouzou/">データ構造と再帰</a> › 二分木の走査の順番</div>
+<span class="k-tag">データ構造と再帰</span>
+<h1>二分木の走査の順番｜再帰で左・自分・右を回る</h1>
+<div class="k-meta"><span>問題は自作</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/trace-drill/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">上の節から順に読むんじゃないの？</div></div><div class="k-say"><div class="k-who"><img src="/trace-drill/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">順番は処理を書く位置で決まる。この例は左を全部回ってから自分を足すので、左下が最初になるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>左の子、<b>自分</b>、右の子の順に処理するのが<b>中間順</b>です。節 k の子は配列の 2k 番と 2k+1 番に置きます。</div>
+<h2>6個の節を回る</h2>
+<div class="k-table"><table><tr><th>番号</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr><tr><td>節</td><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td><td>F</td></tr><tr><td>親の番号</td><td>なし</td><td>1</td><td>1</td><td>2</td><td>2</td><td>3</td></tr></table></div>
+<pre class="pc"><code><span class="ln"> 1</span> atai ← [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;, &quot;D&quot;, &quot;E&quot;, &quot;F&quot;]
+<span class="ln"> 2</span> kekka ← &quot;&quot;
+<span class="ln"> 3</span> 関数 meguru(k)
+<span class="ln"> 4</span>   大域変数 kekka を書きかえる
+<span class="ln"> 5</span>   もし k ≦ 要素数(atai) ならば
+<span class="ln"> 6</span>     meguru(k × 2)
+<span class="ln"> 7</span>     kekka ← kekka + atai[k]
+<span class="ln"> 8</span>     meguru(k × 2 + 1)
+<span class="ln"> 9</span>   ここまで
+<span class="ln">10</span> ここまで
+<span class="ln">11</span> meguru(1)
+<span class="ln">12</span> 表示する(kekka)</code></pre>
+<p>「大域変数」の行は、関数の中から外の kekka を書きかえる宣言です。</p>
+<div class="k-table trace"><table><tr><th>順</th><th>行</th><th>節の番号 k</th><th>kekka</th></tr><tr><td>1</td><td>7行目</td><td>4</td><td>D</td></tr><tr><td>2</td><td>7行目</td><td>2</td><td>DB</td></tr><tr><td>3</td><td>7行目</td><td>5</td><td>DBE</td></tr><tr><td>4</td><td>7行目</td><td>1</td><td>DBEA</td></tr><tr><td>5</td><td>7行目</td><td>6</td><td>DBEAF</td></tr><tr><td>6</td><td>7行目</td><td>3</td><td>DBEAFC</td></tr></table></div>
+<p class="pc-out">このプログラムの表示: <b>DBEAFC</b></p>
+<div class="k-table"><table><tr><th>順の名前</th><th>自分を処理する位置</th><th>この木の結果</th></tr><tr><td>行きがけ順</td><td>子より前</td><td>ABDECF</td></tr><tr><td>中間順</td><td>左と右の間</td><td>DBEAFC</td></tr><tr><td>帰りがけ順</td><td>子より後</td><td>DEBFCA</td></tr></table></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>木の形を何度も描く人に</small><a href="https://www.amazon.co.jp/s?k=%E7%84%A1%E5%9C%B0%E3%83%8E%E3%83%BC%E3%83%88%20B4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで無地の大判ノートを探す</a></li><li><small>木構造をくわしく学ぶ人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BA%8C%E5%88%86%E6%9C%A8%20%E3%83%87%E3%83%BC%E3%82%BF%E6%A7%8B%E9%80%A0%20%E8%A7%A3%E8%AA%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでデータ構造の解説書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/trace-drill/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="tree-1"><div class="k-q">問1　根 A、左の子 B、右の子 C の木を「左・自分・右」の順に読むと？</div><button type="button">BCA</button><button type="button">ABC</button><button type="button" data-ok>BAC</button><div class="k-exp" hidden>左の B、自分の A、右の C の順です。</div></div>
+<div class="k-quiz" data-id="tree-2"><div class="k-q">問2　根 A、左の子 B、右の子 C の木を「自分・左・右」の順に読むと？</div><button type="button" data-ok>ABC</button><button type="button">BCA</button><button type="button">BAC</button><div class="k-exp" hidden>自分を最初に処理します。</div></div>
+<div class="k-quiz" data-id="tree-3"><div class="k-q">問3　配列で木を表すとき (根が1番)、5番の節の左の子は何番？</div><button type="button">6</button><button type="button" data-ok>10</button><button type="button">11</button><div class="k-exp" hidden>左の子は 2k 番です。</div></div>
+<div class="k-quiz" data-id="tree-4"><div class="k-q">問4　配列で木を表すとき (根が1番)、7番の節の親は何番？</div><button type="button" data-ok>3</button><button type="button">4</button><button type="button">14</button><div class="k-exp" hidden>商(7, 2) = 3 です。</div></div>
+<div class="k-quiz" data-id="tree-5"><div class="k-q">問5　根 1番の下に節が 4個 (番号 1 から 4、値は順に P, Q, R, S) ある木を「左・自分・右」で読むと？</div><button type="button">PQSR</button><button type="button" data-ok>SQPR</button><button type="button">SRQP</button><div class="k-exp" hidden>4番の S は Q の左の子なので、最初に現れます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>回る順に番号を書き込む人に</small><a href="https://www.amazon.co.jp/s?k=%E4%B8%B8%E3%82%B7%E3%83%BC%E3%83%AB%20%E7%95%AA%E5%8F%B7&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで番号シールを探す</a></li><li><small>問題で順番の見分けを練習する人に</small><a href="https://www.amazon.co.jp/s?k=%E5%9F%BA%E6%9C%AC%E6%83%85%E5%A0%B1%20%E7%A7%91%E7%9B%AEA%20%E5%95%8F%E9%A1%8C%E9%9B%86&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで科目Aの問題集を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/trace-drill/hash/"><b>ハッシュ表と衝突</b></a><a class="k-card" href="/trace-drill/saiki/"><b>再帰の追い方</b></a><a class="k-card" href="/trace-drill/bit/"><b>ビット演算の追い方</b></a></div>
+<div class="k-pager"><a href="/trace-drill/list/">← 前: 連結リストのたどり方</a><a href="/trace-drill/hash/">次: ハッシュ表と衝突 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題は当サイトで作ったものです。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/trace-drill/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/trace-drill/about/">このサイトについて</a></div></div></footer>
+<script src="/trace-drill/assets/app.js" defer></script>
+</body>
+</html>

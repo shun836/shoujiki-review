@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LAG で2行前の値を取り出す｜第2引数の使い方 | SQLのウィンドウ関数ノート</title>
+<meta name="description" content="LAG(列, 2) で、区画の中の2行前の値が取れます。該当する行がなければ NULL です。">
+<link rel="canonical" href="https://shoujikireview.com/sql-window/lag-offset/">
+<meta property="og:title" content="LAG で2行前の値を取り出す｜第2引数の使い方 | SQLのウィンドウ関数ノート"><meta property="og:description" content="LAG(列, 2) で、区画の中の2行前の値が取れます。該当する行がなければ NULL です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-window/lag-offset/">
+<link rel="icon" href="/sql-window/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-window/_kit/kit.css">
+<link rel="stylesheet" href="/sql-window/assets/site.css">
+<link rel="stylesheet" href="/sql-window/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"LAG で2行前の値を取り出す｜第2引数の使い方","description":"LAG(列, 2) で、区画の中の2行前の値が取れます。該当する行がなければ NULL です。","url":"https://shoujikireview.com/sql-window/lag-offset/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"SQLのウィンドウ関数ノート","url":"https://shoujikireview.com/sql-window/","description":"SQL の OVER を使う書き方を、1ページに1つの問いで整理しました。順位、前後の行との差、集計する範囲 (フレーム)、連続した日のまとめまで、SQLite 3.49.1 で実行した結果の表つきです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"LAG で2行前 確認クイズ","url":"https://shoujikireview.com/sql-window/lag-offset/#drill","hasPart":[{"@type":"Question","name":"月順の値が 5,8,6,9 のとき、4番目の行の LAG(yen, 2) は？","acceptedAnswer":{"@type":"Answer","text":"8"}},{"@type":"Question","name":"月順の値が 5,8,6,9 のとき、2番目の行の LAG(yen, 2) は？","acceptedAnswer":{"@type":"Answer","text":"NULL"}},{"@type":"Question","name":"LAG(yen, 0) が返すのは？","acceptedAnswer":{"@type":"Answer","text":"現在の行の値"}},{"@type":"Question","name":"店をまたいで値が混ざらないようにするには？","acceptedAnswer":{"@type":"Answer","text":"OVER に PARTITION BY shop を書く"}},{"@type":"Question","name":"1月・2月・4月の3行だけがあるとき、4月の LAG(yen, 2) は何月の値？","acceptedAnswer":{"@type":"Answer","text":"1月"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-window/"},{"@type":"ListItem","position":2,"name":"前後の行","item":"https://shoujikireview.com/sql-window/zengo/"},{"@type":"ListItem","position":3,"name":"LAG で2行前","item":"https://shoujikireview.com/sql-window/lag-offset/"}]}</script>
+</head>
+<body data-base="/sql-window/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-window/"><img src="/sql-window/_kit/chars/owl.svg" alt="">SQLのウィンドウ関数ノート</a>
+  <nav class="k-nav"><a href="/sql-window/juni/">順位と区分</a><a href="/sql-window/zengo/">前後の行</a><a href="/sql-window/frame/">範囲 (フレーム)</a><a href="/sql-window/shukei/">集計との組み合わせ</a><a href="/sql-window/ouyou/">応用</a><a href="/sql-window/ichiran/">索引</a><a href="/sql-window/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-window/">トップ</a> › <a href="/sql-window/zengo/">前後の行</a> › LAG で2行前</div>
+<span class="k-tag">前後の行</span>
+<h1>LAG で2行前の値を取り出す｜第2引数の使い方</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-window/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">1つ前ではなく、2か月前の売上と比べたいときは？</div></div><div class="k-say"><div class="k-who"><img src="/sql-window/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">LAG の2番目の引数に、何行前かを書くのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>LAG(列, 2)</b> で、区画の中の2行前の値が取れます。該当する行がなければ NULL です。</div>
+<h2>使う表: 店ごとの月の売上 monthly</h2>
+<div class="k-table"><table><tr><th>shop</th><th>m</th><th>yen</th></tr><tr><td>東</td><td>1</td><td>120</td></tr><tr><td>東</td><td>2</td><td>150</td></tr><tr><td>東</td><td>3</td><td>130</td></tr><tr><td>東</td><td>4</td><td>180</td></tr><tr><td>西</td><td>1</td><td>200</td></tr><tr><td>西</td><td>2</td><td>170</td></tr><tr><td>西</td><td>3</td><td>220</td></tr><tr><td>西</td><td>4</td><td>210</td></tr></table></div>
+<h2>SQL と実行結果</h2>
+<pre class="sql"><code>SELECT shop, m, yen,
+  LAG(yen, 2) OVER (PARTITION BY shop ORDER BY m) AS two_before
+FROM monthly ORDER BY shop, m;</code></pre>
+<div class="k-table"><table><tr><th>shop</th><th>m</th><th>yen</th><th>two_before</th></tr><tr><td>東</td><td>1</td><td>120</td><td>NULL</td></tr><tr><td>東</td><td>2</td><td>150</td><td>NULL</td></tr><tr><td>東</td><td>3</td><td>130</td><td>120</td></tr><tr><td>東</td><td>4</td><td>180</td><td>150</td></tr><tr><td>西</td><td>1</td><td>200</td><td>NULL</td></tr><tr><td>西</td><td>2</td><td>170</td><td>NULL</td></tr><tr><td>西</td><td>3</td><td>220</td><td>200</td></tr><tr><td>西</td><td>4</td><td>210</td><td>170</td></tr></table></div>
+<p>上の結果は SQLite 3.49.1 で実行したものです。</p>
+<p>各店の1月と2月には2行前がないので NULL です。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-window/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">2行前はいつでも2か月前なの？</div></div><div class="k-say"><div class="k-who"><img src="/sql-window/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">抜けた月があると違うのじゃ。LAG は日付ではなく行を数えるぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>売上やログの集計を仕事で書く人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E3%83%87%E3%83%BC%E3%82%BF%E5%88%86%E6%9E%90%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL データ分析の本を探す</a></li><li><small>SQL を基礎から読み直したい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-window/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="lag-offset-1"><div class="k-q">問1　月順の値が 5,8,6,9 のとき、4番目の行の LAG(yen, 2) は？</div><button type="button">6</button><button type="button">5</button><button type="button" data-ok>8</button><div class="k-exp" hidden>4番目の2行前は2番目の行です。</div></div>
+<div class="k-quiz" data-id="lag-offset-2"><div class="k-q">問2　月順の値が 5,8,6,9 のとき、2番目の行の LAG(yen, 2) は？</div><button type="button">0</button><button type="button">5</button><button type="button" data-ok>NULL</button><div class="k-exp" hidden>2行前の行がないので NULL です。</div></div>
+<div class="k-quiz" data-id="lag-offset-3"><div class="k-q">問3　LAG(yen, 0) が返すのは？</div><button type="button" data-ok>現在の行の値</button><button type="button">1行前の値</button><button type="button">NULL</button><div class="k-exp" hidden>オフセットが0なら現在の行で計算します。</div></div>
+<div class="k-quiz" data-id="lag-offset-4"><div class="k-q">問4　店をまたいで値が混ざらないようにするには？</div><button type="button">LAG の第2引数を0にする</button><button type="button">ORDER BY を消す</button><button type="button" data-ok>OVER に PARTITION BY shop を書く</button><div class="k-exp" hidden>区画を分けると、前の店の行は参照しません。</div></div>
+<div class="k-quiz" data-id="lag-offset-5"><div class="k-q">問5　1月・2月・4月の3行だけがあるとき、4月の LAG(yen, 2) は何月の値？</div><button type="button" data-ok>1月</button><button type="button">該当なし</button><button type="button">2月</button><div class="k-exp" hidden>行を2つさかのぼるので1月の行です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>長いクエリをノートPCで打つ人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97%20%E6%9C%89%E7%B7%9A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li><li><small>本の構文の例に印を残したい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E3%82%A4%E3%83%B3%E3%83%87%E3%83%83%E3%82%AF%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで付せんを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-window/month-ratio/"><b>前月比</b></a><a class="k-card" href="/sql-window/next-diff/"><b>LEAD で滞在時間</b></a><a class="k-card" href="/sql-shukei/lessons/lag-lead/"><b>LAG と LEAD の基本</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-window/rank-of-sum/">← 前: 合計の順位</a><a href="/sql-window/month-ratio/">次: 前月比 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/windowfunctions.html" rel="noopener">SQLite公式「Window Functions」</a> (2026年12月23日に確認)</li><li>例の結果は SQLite 3.49.1 で実行し、Python で別に計算した結果と照合しています。ほかのデータベース製品での動きは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-window/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-window/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-window/assets/app.js" defer></script>
+</body>
+</html>

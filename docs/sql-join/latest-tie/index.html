@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>最新の1件を JOIN したら2行になる｜同じ日付が並んだとき | SQLのJOINと数え間違い</title>
+<meta name="description" content="MAX の日付で結び直す書き方は、同じ日が2件あると2行返します。1件にしたいなら、id など重ならない列で順番を決めます。">
+<link rel="canonical" href="https://shoujikireview.com/sql-join/latest-tie/">
+<meta property="og:title" content="最新の1件を JOIN したら2行になる｜同じ日付が並んだとき | SQLのJOINと数え間違い"><meta property="og:description" content="MAX の日付で結び直す書き方は、同じ日が2件あると2行返します。1件にしたいなら、id など重ならない列で順番を決めます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-join/latest-tie/">
+<link rel="icon" href="/sql-join/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-join/_kit/kit.css">
+<link rel="stylesheet" href="/sql-join/assets/site.css">
+<link rel="stylesheet" href="/sql-join/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"最新の1件を JOIN したら2行になる｜同じ日付が並んだとき","description":"MAX の日付で結び直す書き方は、同じ日が2件あると2行返します。1件にしたいなら、id など重ならない列で順番を決めます。","url":"https://shoujikireview.com/sql-join/latest-tie/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"SQLのJOINと数え間違い","url":"https://shoujikireview.com/sql-join/","description":"JOIN や集計で件数や合計が合わないときを、1ページに1つの原因ずつ取り上げます。例の結果はすべて SQLite 3.49.1 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"最新の1件を JOIN したら2行になる 確認クイズ","url":"https://shoujikireview.com/sql-join/latest-tie/#drill","hasPart":[{"@type":"Question","name":"表t(k,d)の行は (a,1)(a,2)(a,2)(b,3)。SELECT * FROM t JOIN (SELECT k, max(d) AS m FROM t GROUP BY k) x ON x.k = t.k AND x.m = t.d を実行すると、何行返る？","acceptedAnswer":{"@type":"Answer","text":"3行"}},{"@type":"Question","name":"表t(k,d)の行は (a,1)(a,2)(b,3)(b,4)。SELECT * FROM t JOIN (SELECT k, max(d) AS m FROM t GROUP BY k) x ON x.k = t.k AND x.m = t.d を実行すると、何行返る？","acceptedAnswer":{"@type":"Answer","text":"2行"}},{"@type":"Question","name":"表t(id,d)の行は (1,5)(2,9)(3,9)。SELECT id FROM t ORDER BY d DESC, id DESC LIMIT 1 を実行すると、結果はどれ？","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"表t(id,d)の行は (1,5)(2,9)(3,9)。SELECT count(*) FROM t WHERE d = (SELECT max(d) FROM t) を実行すると、結果はどれ？","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"最新の1件を必ず1行にしたいとき、ORDER BY に足すとよい列は？","acceptedAnswer":{"@type":"Answer","text":"値が重ならない列 (主キーなど)"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-join/"},{"@type":"ListItem","position":2,"name":"結合で行が増える・減る","item":"https://shoujikireview.com/sql-join/rows/"},{"@type":"ListItem","position":3,"name":"最新の1件を JOIN したら2行になる","item":"https://shoujikireview.com/sql-join/latest-tie/"}]}</script>
+</head>
+<body data-base="/sql-join/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-join/"><img src="/sql-join/_kit/chars/owl.svg" alt="">SQLのJOINと数え間違い</a>
+  <nav class="k-nav"><a href="/sql-join/rows/">結合で行が増える・減る</a><a href="/sql-join/outer/">外部結合と NULL</a><a href="/sql-join/count/">COUNT と SUM の数え間違い</a><a href="/sql-join/group/">GROUP BY と HAVING の抜け</a><a href="/sql-join/ichiran/">索引</a><a href="/sql-join/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-join/">トップ</a> › <a href="/sql-join/rows/">結合で行が増える・減る</a> › 最新の1件を JOIN したら2行になる</div>
+<span class="k-tag">結合で行が増える・減る</span>
+<h1>最新の1件を JOIN したら2行になる｜同じ日付が並んだとき</h1>
+<div class="k-meta"><span>SQLite 3.49.1 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-join/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">お客さんごとの最新の注文をつないだのに、1人が2行になったの。</div></div><div class="k-say"><div class="k-who"><img src="/sql-join/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">最新の日に注文が2件あるのじゃ。日付だけでは1件に決まらぬ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>MAX の日付で結び直す書き方は、同じ日が2件あると2行返します</b>。1件にしたいなら、id など重ならない列で順番を決めます。</div>
+<p class="pl">表 orders</p><div class="k-table"><table><tr><th>id</th><th>cid</th><th>day</th><th>yen</th></tr><tr><td>1</td><td>1</td><td>2026-12-01</td><td>100</td></tr><tr><td>2</td><td>1</td><td>2026-12-05</td><td>200</td></tr><tr><td>3</td><td>1</td><td>2026-12-05</td><td>300</td></tr></table></div><p class="pl">数え方がずれる SQL</p><pre class="code">SELECT o.id, o.yen FROM orders o JOIN (SELECT cid, max(day) AS d FROM orders GROUP BY cid) x ON x.cid = o.cid AND x.d = o.day ORDER BY o.id</pre><p class="pl">結果 (2行)</p><div class="k-table"><table><tr><th>id</th><th>yen</th></tr><tr><td>2</td><td>200</td></tr><tr><td>3</td><td>300</td></tr></table></div><p class="pl">直した SQL</p><pre class="code">SELECT id, yen FROM orders o WHERE id = (SELECT id FROM orders x WHERE x.cid = o.cid ORDER BY day DESC, id DESC LIMIT 1)</pre><p class="pl">結果 (1行)</p><div class="k-table"><table><tr><th>id</th><th>yen</th></tr><tr><td>3</td><td>300</td></tr></table></div>
+<h2>1件に決めるための順番</h2>
+<ol class=steps><li>まず日付の新しい順に並べる</li><li>同じ日付なら id の大きい順にする</li><li>先頭の1件だけを取り出す</li></ol>
+<p>id の大きいほうが後の注文だと言えるかは、表の作り方しだいです。時刻の列があるなら、そちらを先に使います。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-join/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">同じ日の2件は、両方とも最新じゃないの？</div></div><div class="k-say"><div class="k-who"><img src="/sql-join/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">両方欲しいならそれでよい。「1人1行」が条件のときに困るのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>売上などの集計を仕事で書く人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E3%83%87%E3%83%BC%E3%82%BF%E5%88%86%E6%9E%90%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL データ分析の本を探す</a></li><li><small>見直す SQL に目印を残したい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E3%82%A4%E3%83%B3%E3%83%87%E3%83%83%E3%82%AF%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで付箋を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-join/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="latest-tie-1"><div class="k-q">問1　表t(k,d)の行は (a,1)(a,2)(a,2)(b,3)。SELECT * FROM t JOIN (SELECT k, max(d) AS m FROM t GROUP BY k) x ON x.k = t.k AND x.m = t.d を実行すると、何行返る？</div><button type="button" data-ok>3行</button><button type="button">1行</button><button type="button">4行</button><button type="button">2行</button><div class="k-exp" hidden>a の最大2が2行、b が1行です。</div></div>
+<div class="k-quiz" data-id="latest-tie-2"><div class="k-q">問2　表t(k,d)の行は (a,1)(a,2)(b,3)(b,4)。SELECT * FROM t JOIN (SELECT k, max(d) AS m FROM t GROUP BY k) x ON x.k = t.k AND x.m = t.d を実行すると、何行返る？</div><button type="button">1行</button><button type="button" data-ok>2行</button><button type="button">3行</button><button type="button">4行</button><div class="k-exp" hidden>同じ値がないので1つの k に1行です。</div></div>
+<div class="k-quiz" data-id="latest-tie-3"><div class="k-q">問3　表t(id,d)の行は (1,5)(2,9)(3,9)。SELECT id FROM t ORDER BY d DESC, id DESC LIMIT 1 を実行すると、結果はどれ？</div><button type="button">9</button><button type="button" data-ok>3</button><button type="button">1</button><button type="button">2</button><div class="k-exp" hidden>d が同じ2と3では id の大きい3が先です。</div></div>
+<div class="k-quiz" data-id="latest-tie-4"><div class="k-q">問4　表t(id,d)の行は (1,5)(2,9)(3,9)。SELECT count(*) FROM t WHERE d = (SELECT max(d) FROM t) を実行すると、結果はどれ？</div><button type="button">9</button><button type="button">1</button><button type="button">3</button><button type="button" data-ok>2</button><div class="k-exp" hidden>最大の9は2行あります。</div></div>
+<div class="k-quiz" data-id="latest-tie-5"><div class="k-q">問5　最新の1件を必ず1行にしたいとき、ORDER BY に足すとよい列は？</div><button type="button">NULL ばかりの列</button><button type="button">集計した件数の列</button><button type="button" data-ok>値が重ならない列 (主キーなど)</button><button type="button">どの行も同じ値の列</button><div class="k-exp" hidden>重ならない列があると順番が1通りに決まります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>結合の書き方を手元で引きたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AA%E3%83%95%E3%82%A1%E3%83%AC%E3%83%B3%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の逆引き本を探す</a></li><li><small>長い ON 句を打ち間違えやすい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで打ちやすいキーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-join/limit-after-join/"><b>JOIN に LIMIT を付けると人数ではなく行数で切れる</b></a><a class="k-card" href="/sql-join/duplicate-master/"><b>マスタの重複で JOIN の合計が増える</b></a><a class="k-card" href="/sql-shukei/lessons/correlated-latest/"><b>顧客ごとの最新の行を取り出す</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-join/comma-join/">← 前: FROM に表を2つ並べて条件を忘れると行数はかけ算になる</a><a href="/sql-join/limit-after-join/">次: JOIN に LIMIT を付けると人数ではなく行数で切れる →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題の結果は SQLite 3.49.1 で実行して確かめました。</li><li>行の数え方の例は SQLite 3.49.1 で実行したものです。ほかのデータベース製品の書き方は、公式の説明で確かめた所だけを載せています。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-join/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-join/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-join/assets/app.js" defer></script>
+</body>
+</html>

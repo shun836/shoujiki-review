@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>リストの in はO(n)｜ループの中で使うとO(n²)になる | 計算量の数え方 1型1ページ</title>
+<meta name="description" content="リストで値を順に探すと、最悪 n 回の比較で O(n) です。n 回のループの中で使うと全体は O(n²) になります。">
+<link rel="canonical" href="https://shoujikireview.com/keisanryou-kata/list-in/">
+<meta property="og:title" content="リストの in はO(n)｜ループの中で使うとO(n²)になる | 計算量の数え方 1型1ページ"><meta property="og:description" content="リストで値を順に探すと、最悪 n 回の比較で O(n) です。n 回のループの中で使うと全体は O(n²) になります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/keisanryou-kata/list-in/">
+<link rel="icon" href="/keisanryou-kata/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/keisanryou-kata/_kit/kit.css">
+<link rel="stylesheet" href="/keisanryou-kata/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"リストの in はO(n)｜ループの中で使うとO(n²)になる","description":"リストで値を順に探すと、最悪 n 回の比較で O(n) です。n 回のループの中で使うと全体は O(n²) になります。","url":"https://shoujikireview.com/keisanryou-kata/list-in/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"計算量の数え方 1型1ページ","url":"https://shoujikireview.com/keisanryou-kata/","description":"二重ループ、半分ずつ、再帰、リストと辞書などの形ごとに、Python のプログラムを実際に動かして回数を数え、O 記法を確かめる練習サイトです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"リストの in はO(n) 確認クイズ","url":"https://shoujikireview.com/keisanryou-kata/list-in/#drill","hasPart":[{"@type":"Question","name":"0〜99 が順に入ったリストで、99 を先頭から順に探すと比較は何回？","acceptedAnswer":{"@type":"Answer","text":"100"}},{"@type":"Question","name":"長さ n のリストから値を順に探すときの最悪計算量は？","acceptedAnswer":{"@type":"Answer","text":"O(n)"}},{"@type":"Question","name":"0〜9 のリストに対して、q=0〜9 を順に探すと比較の合計は？","acceptedAnswer":{"@type":"Answer","text":"55"}},{"@type":"Question","name":"n 回のループの中で、長さ n のリストに in で毎回探すと、全体の計算量は？","acceptedAnswer":{"@type":"Answer","text":"O(n²)"}},{"@type":"Question","name":"長さ n のリスト a で a[3] を読む操作の計算量は？","acceptedAnswer":{"@type":"Answer","text":"O(1)"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/keisanryou-kata/"},{"@type":"ListItem","position":2,"name":"リストと辞書の操作","item":"https://shoujikireview.com/keisanryou-kata/data/"},{"@type":"ListItem","position":3,"name":"リストの in はO(n)","item":"https://shoujikireview.com/keisanryou-kata/list-in/"}]}</script>
+</head>
+<body data-base="/keisanryou-kata/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/keisanryou-kata/"><img src="/keisanryou-kata/_kit/chars/owl.svg" alt="">計算量の数え方 1型1ページ</a>
+  <nav class="k-nav"><a href="/keisanryou-kata/kihon/">数え方の基本</a><a href="/keisanryou-kata/loop/">ループの形</a><a href="/keisanryou-kata/saiki/">再帰</a><a href="/keisanryou-kata/data/">リストと辞書の操作</a><a href="/keisanryou-kata/ichiran/">索引</a><a href="/keisanryou-kata/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/keisanryou-kata/">トップ</a> › <a href="/keisanryou-kata/data/">リストと辞書の操作</a> › リストの in はO(n)</div>
+<span class="k-tag">リストと辞書の操作</span>
+<h1>リストの in はO(n)｜ループの中で使うとO(n²)になる</h1>
+<div class="k-meta"><span>問題は自作</span><span>出典つき</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/keisanryou-kata/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">「x in a」は1行だから、一瞬で終わるんでしょ？</div></div><div class="k-say"><div class="k-who"><img src="/keisanryou-kata/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">見た目は1行でも、中では先頭から順に比べておる。その回数も数えるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>リストで値を順に探すと、最悪 n 回の比較で <b>O(n)</b> です。n 回のループの中で使うと全体は <b>O(n²)</b> になります。</div>
+<h2>1回探すときの比較回数</h2>
+<pre style="overflow-x:auto;background:#f4f6f8;color:#222;border-radius:8px;padding:12px;font-size:14px;line-height:1.6"><code>c = 0
+a = list(range(n))
+target = n - 1
+for x in a:
+    c += 1          # 比較1回
+    if x == target:
+        break</code></pre>
+<div class="k-table"><table><tr><th>n</th><th>数えた回数</th><th>n</th><th>増え方</th></tr><tr><td>10</td><td>10</td><td>10</td><td><span style="display:inline-block;height:10px;width:2px;background:var(--main,#2f7d6d)"></span></td></tr><tr><td>100</td><td>100</td><td>100</td><td><span style="display:inline-block;height:10px;width:6px;background:var(--main,#2f7d6d)"></span></td></tr><tr><td>1000</td><td>1,000</td><td>1,000</td><td><span style="display:inline-block;height:10px;width:60px;background:var(--main,#2f7d6d)"></span></td></tr></table></div>
+<h2>ループの中で n 回探す</h2>
+<pre style="overflow-x:auto;background:#f4f6f8;color:#222;border-radius:8px;padding:12px;font-size:14px;line-height:1.6"><code>c = 0
+a = list(range(n))
+for q in range(n):
+    for x in a:     # 「q in a」の中身
+        c += 1
+        if x == q:
+            break</code></pre>
+<div class="k-table"><table><tr><th>n</th><th>数えた回数</th><th>n(n+1)/2</th><th>増え方</th></tr><tr><td>10</td><td>55</td><td>55</td><td><span style="display:inline-block;height:10px;width:2px;background:var(--main,#2f7d6d)"></span></td></tr><tr><td>100</td><td>5,050</td><td>5,050</td><td><span style="display:inline-block;height:10px;width:15px;background:var(--main,#2f7d6d)"></span></td></tr><tr><td>200</td><td>20,100</td><td>20,100</td><td><span style="display:inline-block;height:10px;width:60px;background:var(--main,#2f7d6d)"></span></td></tr></table></div>
+<p>リストは参照を並べた可変長の配列だと、Python 公式の FAQ に書かれています。添字で読むのは一定の手間でも、値を探すには順に見る必要があります。</p>
+<blockquote class="src-q"><p>CPython’s lists are really variable-length arrays, not Lisp-style linked lists.</p><cite>出典: <a href="https://docs.python.org/3/faq/design.html" rel="noopener">Python 公式ドキュメント「Design and History FAQ」</a></cite></blockquote>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/keisanryou-kata/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">a[5] を読むのも O(n)？</div></div><div class="k-say"><div class="k-who"><img src="/keisanryou-kata/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">番号で指定して読むのは O(1) じゃ。値を探すのとは別の操作だぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>比較の回数を線で数える人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>リストの操作をまとめて覚える人に</small><a href="https://www.amazon.co.jp/s?k=%E5%8D%98%E8%AA%9E%E3%82%AB%E3%83%BC%E3%83%89%20%E5%A4%A7%E3%81%8D%E3%82%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで単語カードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/keisanryou-kata/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="list-in-1"><div class="k-q">問1　0〜99 が順に入ったリストで、99 を先頭から順に探すと比較は何回？</div><button type="button">99</button><button type="button" data-ok>100</button><button type="button">1</button><div class="k-exp" hidden>末尾にあるので全部比べます。</div></div>
+<div class="k-quiz" data-id="list-in-2"><div class="k-q">問2　長さ n のリストから値を順に探すときの最悪計算量は？</div><button type="button">O(1)</button><button type="button" data-ok>O(n)</button><button type="button">O(log n)</button><div class="k-exp" hidden>最後まで比べることがあります。</div></div>
+<div class="k-quiz" data-id="list-in-3"><div class="k-q">問3　0〜9 のリストに対して、q=0〜9 を順に探すと比較の合計は？</div><button type="button" data-ok>55</button><button type="button">10</button><button type="button">100</button><div class="k-exp" hidden>1+2+…+10 = 55 です。</div></div>
+<div class="k-quiz" data-id="list-in-4"><div class="k-q">問4　n 回のループの中で、長さ n のリストに in で毎回探すと、全体の計算量は？</div><button type="button">O(n log n)</button><button type="button">O(n)</button><button type="button" data-ok>O(n²)</button><div class="k-exp" hidden>n 回×最大 n 回です。</div></div>
+<div class="k-quiz" data-id="list-in-5"><div class="k-q">問5　長さ n のリスト a で a[3] を読む操作の計算量は？</div><button type="button">O(3n)</button><button type="button" data-ok>O(1)</button><button type="button">O(n)</button><div class="k-exp" hidden>番号で直接読めます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>リストと辞書を基礎から読む人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li><li><small>探索の速さを学ぶ人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%A2%E3%83%AB%E3%82%B4%E3%83%AA%E3%82%BA%E3%83%A0%20%E6%8E%A2%E7%B4%A2%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでアルゴリズムの入門書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/keisanryou-kata/dict/"><b>辞書のキー検索はなぜO(1)？</b></a><a class="k-card" href="/keisanryou-kata/break/"><b>breakで早く抜けるループの計算量は？</b></a><a class="k-card" href="/keisanryou-kata/bisect/"><b>二分探索はO(log n)でもinsortはO(n)</b></a><a class="k-card" href="/python-basic/lessons/list/"><b>リストの基本 (Python 入門ドリル)</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/keisanryou-kata/hanoi/">← 前: 1つ小さくして2回呼ぶ再帰の計算量は？</a><a href="/keisanryou-kata/dict/">次: 辞書のキー検索はなぜO(1)？ →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3/faq/design.html" rel="noopener">Python 公式ドキュメント「Design and History FAQ」</a> (2026年12月23日に確認)</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/keisanryou-kata/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/keisanryou-kata/about/">このサイトについて</a></div></div></footer>
+<script src="/keisanryou-kata/assets/app.js" defer></script>
+</body>
+</html>

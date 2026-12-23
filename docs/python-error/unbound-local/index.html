@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>cannot access local variable の意味と直し方 (UnboundLocalError) | Pythonのエラー文ノート</title>
+<meta name="description" content="関数内で代入する名前を、値が入る前に読んだときの UnboundLocalError です。古い版の local variable referenced before assignment にあたり、引数と return で受け渡すか g…">
+<link rel="canonical" href="https://shoujikireview.com/python-error/unbound-local/">
+<meta property="og:title" content="cannot access local variable の意味と直し方 (UnboundLocalError) | Pythonのエラー文ノート"><meta property="og:description" content="関数内で代入する名前を、値が入る前に読んだときの UnboundLocalError です。古い版の local variable referenced before assignment にあたり、引数と return で受け渡すか g…"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-error/unbound-local/">
+<link rel="icon" href="/python-error/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-error/_kit/kit.css">
+<link rel="stylesheet" href="/python-error/assets/site.css">
+<link rel="stylesheet" href="/python-error/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"cannot access local variable の意味と直し方 (UnboundLocalError)","description":"関数内で代入する名前を、値が入る前に読んだときの UnboundLocalError です。古い版の local variable referenced before assignment にあたり、引数と return で受け渡すか g…","url":"https://shoujikireview.com/python-error/unbound-local/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Pythonのエラー文ノート","url":"https://shoujikireview.com/python-error/","description":"Python のエラー文を1ページに1つずつ取り上げ、意味・エラーになる最小の例・直した例・原因の探し方をまとめたサイトです。例はすべて Python 3.12 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"cannot access local variable 確認クイズ","url":"https://shoujikireview.com/python-error/unbound-local/#drill","hasPart":[{"@type":"Question","name":"関数内で count += 1 と書くと、count はどう扱われる？","acceptedAnswer":{"@type":"Answer","text":"関数の中だけの変数"}},{"@type":"Question","name":"外の x を関数内で print(x) するだけなら？","acceptedAnswer":{"@type":"Answer","text":"エラーにならない"}},{"@type":"Question","name":"外の変数を関数内で書き換える宣言は？","acceptedAnswer":{"@type":"Answer","text":"global"}},{"@type":"Question","name":"以前の版の referenced before assignment は、どんな意味？","acceptedAnswer":{"@type":"Answer","text":"代入する前に参照した"}},{"@type":"Question","name":"UnboundLocalError はどのエラーの一種？","acceptedAnswer":{"@type":"Answer","text":"NameError"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-error/"},{"@type":"ListItem","position":2,"name":"書き方と名前","item":"https://shoujikireview.com/python-error/syntax/"},{"@type":"ListItem","position":3,"name":"cannot access local variable","item":"https://shoujikireview.com/python-error/unbound-local/"}]}</script>
+</head>
+<body data-base="/python-error/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-error/"><img src="/python-error/_kit/chars/owl.svg" alt="">Pythonのエラー文ノート</a>
+  <nav class="k-nav"><a href="/python-error/type/">型のエラー</a><a href="/python-error/value/">値と中身</a><a href="/python-error/syntax/">書き方と名前</a><a href="/python-error/run/">ファイルと実行</a><a href="/python-error/ichiran/">索引</a><a href="/python-error/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-error/">トップ</a> › <a href="/python-error/syntax/">書き方と名前</a> › cannot access local variable</div>
+<span class="k-tag">書き方と名前</span>
+<h1>cannot access local variable の意味と直し方 (UnboundLocalError)</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-error/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">count は外で 0 にしたのに、関数の中で足せないのはなぜ？</div></div><div class="k-say"><div class="k-who"><img src="/python-error/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">関数の中で count に代入すると、中だけの別の変数とみなされるのじゃ。値は引数で渡して返すとよいぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>関数内で代入する名前を、値が入る前に読んだ</b>ときの UnboundLocalError です。古い版の local variable referenced before assignment にあたり、引数と return で受け渡すか global を宣言します。</div>
+<h2>エラーになる例</h2>
+<p class="pl">main.py</p><pre class="code">count = 0&#10;&#10;def add_one():&#10;    count += 1&#10;&#10;add_one()</pre><p class="pl">エラーの最後の行</p><pre class="err">UnboundLocalError: cannot access local variable 'count' where it is not associated with a value</pre>
+<h2>直した例</h2>
+<p class="pl">main.py</p><pre class="code">count = 0&#10;&#10;def add_one(n):&#10;    return n + 1&#10;&#10;count = add_one(count)&#10;print(count)</pre><p class="pl">実行結果</p><pre class="out">1</pre>
+<h2>似たエラーとの違い</h2>
+<div class="k-table"><table><tr><th>状況</th><th>出るもの</th></tr><tr><td>どこにも無い名前を読む</td><td>NameError</td></tr><tr><td>関数内で代入する名前を先に読む</td><td>UnboundLocalError</td></tr><tr><td>外の変数を読むだけ</td><td>エラーにならない</td></tr></table></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>スコープを図で理解したい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%9B%B3%E8%A7%A3%20Python%20%E5%85%A5%E9%96%80&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで図解の Python 入門書を探す</a></li><li><small>関数を組み立てる練習に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%96%A2%E6%95%B0%20%E6%BC%94%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の演習問題集を探す</a></li></ul></aside>
+<h2>原因の探し方</h2>
+<ol class=steps><li>引用符の中の名前に、関数内で = や += があるか見る</li><li>if の中だけで代入し、条件が外れた経路がないか確かめる</li><li>引数にする、return で返す、global のどれで直すか決める</li></ol>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-error/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">global と書けば全部解決だね。</div></div><div class="k-say"><div class="k-who"><img src="/python-error/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">動くが、どこで値が変わるか追いにくくなるのじゃ。まずは引数と return を考えるのじゃよ。</div></div></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-error/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="unbound-local-1"><div class="k-q">問1　関数内で count += 1 と書くと、count はどう扱われる？</div><button type="button">外の変数</button><button type="button" data-ok>関数の中だけの変数</button><button type="button">定数</button><div class="k-exp" hidden>代入があるとローカル変数になります。</div></div>
+<div class="k-quiz" data-id="unbound-local-2"><div class="k-q">問2　外の x を関数内で print(x) するだけなら？</div><button type="button">NameError</button><button type="button">UnboundLocalError</button><button type="button" data-ok>エラーにならない</button><div class="k-exp" hidden>代入がなければ外を参照します。</div></div>
+<div class="k-quiz" data-id="unbound-local-3"><div class="k-q">問3　外の変数を関数内で書き換える宣言は？</div><button type="button">import</button><button type="button">return</button><button type="button" data-ok>global</button><div class="k-exp" hidden>global count のように書きます。</div></div>
+<div class="k-quiz" data-id="unbound-local-4"><div class="k-q">問4　以前の版の referenced before assignment は、どんな意味？</div><button type="button">ファイルが無い</button><button type="button" data-ok>代入する前に参照した</button><button type="button">型が違う</button><div class="k-exp" hidden>今の文言と同じ状況を指します。</div></div>
+<div class="k-quiz" data-id="unbound-local-5"><div class="k-q">問5　UnboundLocalError はどのエラーの一種？</div><button type="button">ValueError</button><button type="button">TypeError</button><button type="button" data-ok>NameError</button><div class="k-exp" hidden>NameError を継承しています。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>きれいな関数の書き方を知りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E8%89%AF%E3%81%84%E3%82%B3%E3%83%BC%E3%83%89%E3%81%AE%E6%9B%B8%E3%81%8D%E6%96%B9%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでコードの書き方の本を探す</a></li><li><small>変数の動きを紙で追う人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A5%20%E3%83%AA%E3%83%B3%E3%82%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-error/name-not-defined/"><b>name is not defined</b></a><a class="k-card" href="/python-error/missing-argument/"><b>missing 1 required positional argument</b></a><a class="k-card" href="/python-error/positional-arguments/"><b>takes 0 positional arguments but 1 was given</b></a><a class="k-card" href="/python-basic/lessons/scope/"><b>スコープ</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-error/name-not-defined/">← 前: name is not defined</a><a href="/python-error/unindent/">次: unindent does not match →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例とエラーの行は Windows の Python 3.12.10 で実行して確かめました。</li><li>エラー文は Python の版で変わることがあります。このサイトは 3.12 の文言です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-error/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-error/about/">このサイトについて</a></div></div></footer>
+<script src="/python-error/assets/app.js" defer></script>
+</body>
+</html>

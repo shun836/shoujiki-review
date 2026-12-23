@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonで次の月曜日など、指定した曜日の日付を求める | Pythonの日付と時刻の操作 逆引き</title>
+<meta name="description" content="(目標 - d.weekday()) % 7 日を足します。当日を含めず「次」にするなら、余りが0のとき7にします。">
+<link rel="canonical" href="https://shoujikireview.com/python-hizuke/next-weekday/">
+<meta property="og:title" content="Pythonで次の月曜日など、指定した曜日の日付を求める | Pythonの日付と時刻の操作 逆引き"><meta property="og:description" content="(目標 - d.weekday()) % 7 日を足します。当日を含めず「次」にするなら、余りが0のとき7にします。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-hizuke/next-weekday/">
+<link rel="icon" href="/python-hizuke/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-hizuke/_kit/kit.css">
+<link rel="stylesheet" href="/python-hizuke/assets/site.css">
+<link rel="stylesheet" href="/python-hizuke/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonで次の月曜日など、指定した曜日の日付を求める","description":"(目標 - d.weekday()) % 7 日を足します。当日を含めず「次」にするなら、余りが0のとき7にします。","url":"https://shoujikireview.com/python-hizuke/next-weekday/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-23","isPartOf":{"@type":"Course","name":"Pythonの日付と時刻の操作 逆引き","url":"https://shoujikireview.com/python-hizuke/","description":"Python で「何日後」「月末」「曜日」「文字列との変換」「時差」などを扱う方法を、場面ごとに1ページずつまとめたサイトです。コードと実行結果は Python 3.12 (Windows) で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"次の指定曜日 確認クイズ","url":"https://shoujikireview.com/python-hizuke/next-weekday/#drill","hasPart":[{"@type":"Question","name":"print((0 - 4) % 7) を実行すると表示されるのは？","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"print((2 - 2) % 7 or 7) を実行すると表示されるのは？","acceptedAnswer":{"@type":"Answer","text":"7"}},{"@type":"Question","name":"from datetime import date, timedelta; d = date(2027, 1, 1); print(d - timedelta(days=d.weekday())) を実行すると表示されるのは？","acceptedAnswer":{"@type":"Answer","text":"2026-12-28"}},{"@type":"Question","name":"「次の月曜」を当日を含めずに求める時、余りが0なら何日足す？","acceptedAnswer":{"@type":"Answer","text":"7日"}},{"@type":"Question","name":"weekday() で金曜日を表す数は？","acceptedAnswer":{"@type":"Answer","text":"4"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-hizuke/"},{"@type":"ListItem","position":2,"name":"曜日と暦","item":"https://shoujikireview.com/python-hizuke/youbi/"},{"@type":"ListItem","position":3,"name":"次の指定曜日","item":"https://shoujikireview.com/python-hizuke/next-weekday/"}]}</script>
+</head>
+<body data-base="/python-hizuke/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-hizuke/"><img src="/python-hizuke/_kit/chars/owl.svg" alt="">Pythonの日付と時刻の操作 逆引き</a>
+  <nav class="k-nav"><a href="/python-hizuke/keisan/">日付の計算</a><a href="/python-hizuke/youbi/">曜日と暦</a><a href="/python-hizuke/moji/">文字列との変換</a><a href="/python-hizuke/jisa/">時差と準備</a><a href="/python-hizuke/ready/">準備する物</a><a href="/python-hizuke/ichiran/">索引</a><a href="/python-hizuke/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-hizuke/">トップ</a> › <a href="/python-hizuke/youbi/">曜日と暦</a> › 次の指定曜日</div>
+<span class="k-tag">曜日と暦</span>
+<h1>Pythonで次の月曜日など、指定した曜日の日付を求める</h1>
+<div class="k-meta"><span>Python 3.12 で動作を確認</span><span>更新 2026年12月23日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-hizuke/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">ある日より後の最初の金曜日を知りたいの。</div></div><div class="k-say"><div class="k-who"><img src="/python-hizuke/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">曜日の番号の差を7で割った余りが、進む日数になるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>(目標 - d.weekday()) % 7</b> 日を足します。当日を含めず「次」にするなら、余りが0のとき7にします。</div>
+<h2>その日以降の最初の金曜日</h2>
+<p class="pl">当日を含む場合</p><pre class="code">from datetime import date, timedelta&#10;d = date(2026, 12, 23)&#10;FRI = 4&#10;print(d + timedelta(days=(FRI - d.weekday()) % 7))</pre><p class="pl">実行結果</p><pre class="out">2026-12-25</pre>
+<h2>次の水曜日</h2>
+<p class="pl">当日を含まない場合</p><pre class="code">from datetime import date, timedelta&#10;d = date(2026, 12, 23)&#10;WED = 2&#10;n = (WED - d.weekday()) % 7 or 7&#10;print(d + timedelta(days=n))</pre><p class="pl">実行結果</p><pre class="out">2026-12-30</pre>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-hizuke/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">引き算が負になる曜日はどうするの？</div></div><div class="k-say"><div class="k-who"><img src="/python-hizuke/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">Python の % は割る数が正なら結果も0以上じゃ。そのまま足せるぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>計算結果を予定と突き合わせたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%89%8B%E5%B8%B3%20%E6%9C%88%E9%96%93%E3%83%96%E3%83%AD%E3%83%83%E3%82%AF%202027&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで月間の手帳を探す</a></li><li><small>番号と位置を書き出して確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4%205mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<p class="prep"><a href="/python-hizuke/ready/">準備する物の一覧 (いつまでに・何のために)</a></p>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-hizuke/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="next-weekday-1"><div class="k-q">問1　print((0 - 4) % 7) を実行すると表示されるのは？</div><button type="button" data-ok>3</button><button type="button">-4</button><button type="button">4</button><div class="k-exp" hidden>金曜から次の月曜までは3日です。</div></div>
+<div class="k-quiz" data-id="next-weekday-2"><div class="k-q">問2　print((2 - 2) % 7 or 7) を実行すると表示されるのは？</div><button type="button" data-ok>7</button><button type="button">0</button><button type="button">True</button><div class="k-exp" hidden>0は偽とみなされるので、or の右の7になります。</div></div>
+<div class="k-quiz" data-id="next-weekday-3"><div class="k-q">問3　from datetime import date, timedelta; d = date(2027, 1, 1); print(d - timedelta(days=d.weekday())) を実行すると表示されるのは？</div><button type="button">2027-01-01</button><button type="button">2027-01-04</button><button type="button" data-ok>2026-12-28</button><div class="k-exp" hidden>weekday の分だけ戻すと、その週の月曜になります。</div></div>
+<div class="k-quiz" data-id="next-weekday-4"><div class="k-q">問4　「次の月曜」を当日を含めずに求める時、余りが0なら何日足す？</div><button type="button">1日</button><button type="button">0日</button><button type="button" data-ok>7日</button><div class="k-exp" hidden>翌週の同じ曜日にします。</div></div>
+<div class="k-quiz" data-id="next-weekday-5"><div class="k-q">問5　weekday() で金曜日を表す数は？</div><button type="button">6</button><button type="button">5</button><button type="button" data-ok>4</button><div class="k-exp" hidden>月曜を0として数えます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>日付の書き方をすぐ引きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li><li><small>コードと実行結果を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<p class="prep"><a href="/python-hizuke/ready/">準備する物の一覧 (いつまでに・何のために)</a></p>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-hizuke/nth-weekday/"><b>第n曜日</b></a><a class="k-card" href="/python-hizuke/weekday-ja/"><b>曜日を日本語で出す</b></a></div>
+<div class="k-pager"><a href="/python-hizuke/weekday-ja/">← 前: 曜日を日本語で出す</a><a href="/python-hizuke/nth-weekday/">次: 第n曜日 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12 で実行して確かめました。</li><li>動作は Python の版や OS で変わることがあります。このサイトは Windows の Python 3.12 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-hizuke/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-hizuke/about/">このサイトについて</a></div></div></footer>
+<script src="/python-hizuke/assets/app.js" defer></script>
+</body>
+</html>
