@@ -50,8 +50,9 @@
     var failed = 0;
     Promise.all(Object.keys(pages).map(function (u) {
       return fetch(u).then(function (r) { if (!r.ok) throw r.status; return r.text(); }).then(function (t) {
-        return list(".k-quiz", new DOMParser().parseFromString(t, "text/html")).filter(function (d) { return pages[u].indexOf(d.dataset.id) >= 0; })
-          .map(function (d) { return [d, u]; });
+        var doc = new DOMParser().parseFromString(t, "text/html"), h = doc.querySelector("h1");
+        return list(".k-quiz", doc).filter(function (d) { return pages[u].indexOf(d.dataset.id) >= 0; })
+          .map(function (d) { return [d, u, h ? h.textContent.trim() : ""]; });
       }).catch(function () { failed++; return []; });
     })).then(function (all) {
       rv.textContent = "";
@@ -59,6 +60,7 @@
       all.forEach(function (l) { l.forEach(function (x) {
         var d = document.importNode(x[0], true), a = el("a", "", "もとのページを読む");
         rv.appendChild(d); wire(d, x[1]); n++;
+        if (x[2]) d.insertBefore(el("p", "hint", x[2]), d.firstChild);
         a.href = x[1]; d.appendChild(el("p", "hint")).appendChild(a);
       }); });
       if (!n) rv.textContent = failed ? "問題を読み込めませんでした。通信を確かめて開き直してください。" : "いま復習する問題はありません。";
