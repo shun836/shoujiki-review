@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonの list(a)・dict(a)・set(a) はどこまでコピーするか | Pythonの浅いコピーと深いコピー</title>
+<meta name="description" content="list(a)、dict(a)、set(a) は 新しい入れ物を作るが、中の要素は同じものです。型を変える変換も深さは1段です。">
+<link rel="canonical" href="https://shoujikireview.com/python-copy/constructor-copy/">
+<meta property="og:title" content="Pythonの list(a)・dict(a)・set(a) はどこまでコピーするか | Pythonの浅いコピーと深いコピー"><meta property="og:description" content="list(a)、dict(a)、set(a) は 新しい入れ物を作るが、中の要素は同じものです。型を変える変換も深さは1段です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-copy/constructor-copy/">
+<link rel="icon" href="/python-copy/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-copy/_kit/kit.css">
+<link rel="stylesheet" href="/python-copy/assets/site.css">
+<link rel="stylesheet" href="/python-copy/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonの list(a)・dict(a)・set(a) はどこまでコピーするか","description":"list(a)、dict(a)、set(a) は 新しい入れ物を作るが、中の要素は同じものです。型を変える変換も深さは1段です。","url":"https://shoujikireview.com/python-copy/constructor-copy/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonの浅いコピーと深いコピー","url":"https://shoujikireview.com/python-copy/","description":"「コピーしたはずなのに元も変わる」を、タプルの中のリスト、同じ辞書の追加、既定の引数などの場面ごとに1ページずつまとめました。コードと実行結果は Python 3.12 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"list(a) などで作る写し 確認クイズ","url":"https://shoujikireview.com/python-copy/constructor-copy/#drill","hasPart":[{"@type":"Question","name":"a={ \"k\":[1]}; b=dict(a); b[\"k\"].append(2); print(a) を実行すると、表示は？","acceptedAnswer":{"@type":"Answer","text":"{'k': [1, 2]}"}},{"@type":"Question","name":"a=[1,2]; b=list(a); b.append(3); print(a) を実行すると、表示は？","acceptedAnswer":{"@type":"Answer","text":"[1, 2]"}},{"@type":"Question","name":"print(list({ \"x\":1,\"y\":2})) を実行すると、表示は？","acceptedAnswer":{"@type":"Answer","text":"['x', 'y']"}},{"@type":"Question","name":"rows = [[1], [2]] を tuple(rows) にすると、内側の行への append は元の rows に見える？","acceptedAnswer":{"@type":"Answer","text":"見える (行は同じリスト)"}},{"@type":"Question","name":"型変換の list(a) を写しとして使うと危ないのはどんなとき？","acceptedAnswer":{"@type":"Answer","text":"a が辞書で、値も残したいとき"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-copy/"},{"@type":"ListItem","position":2,"name":"浅いコピーの作り方","item":"https://shoujikireview.com/python-copy/asai/"},{"@type":"ListItem","position":3,"name":"list(a) などで作る写し","item":"https://shoujikireview.com/python-copy/constructor-copy/"}]}</script>
+</head>
+<body data-base="/python-copy/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-copy/"><img src="/python-copy/_kit/chars/owl.svg" alt="">Pythonの浅いコピーと深いコピー</a>
+  <nav class="k-nav"><a href="/python-copy/namae/">代入と同じ中身の共有</a><a href="/python-copy/asai/">浅いコピーの作り方</a><a href="/python-copy/hikisu/">既定の引数と受け取った値</a><a href="/python-copy/fukai/">deepcopy のふるまい</a><a href="/python-copy/ichiran/">索引</a><a href="/python-copy/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-copy/">トップ</a> › <a href="/python-copy/asai/">浅いコピーの作り方</a> › list(a) などで作る写し</div>
+<span class="k-tag">浅いコピーの作り方</span>
+<h1>Pythonの list(a)・dict(a)・set(a) はどこまでコピーするか</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-copy/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">copy() と list(a) は、どちらを使うと安全なの？</div></div><div class="k-say"><div class="k-who"><img src="/python-copy/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">写す深さは同じじゃ。違いは出来上がる型。辞書を list に渡すとキーだけになるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>list(a)、dict(a)、set(a) は <b>新しい入れ物を作るが、中の要素は同じもの</b>です。型を変える変換も深さは1段です。</div>
+<h2>中のリストは同じもの</h2>
+<p class="pl">中のリストは共有</p><pre class="code">a = [["朝"&#93;, ["夜"&#93;&#93;&#10;b = list(a)&#10;b[0&#93;.append("昼")&#10;print(a)</pre><p class="pl">実行結果</p><pre class="out">[['朝', '昼'&#93;, ['夜'&#93;&#93;</pre>
+<h2>辞書を渡すと型で中身が違う</h2>
+<p class="pl">辞書を渡したとき</p><pre class="code">d = &#123;"りんご": 3, "梨": 1&#125;&#10;print(list(d))&#10;print(dict(d))</pre><p class="pl">実行結果</p><pre class="out">['りんご', '梨'&#93;&#10;&#123;'りんご': 3, '梨': 1&#125;</pre>
+<h2>渡す物とできる物</h2>
+<div class="k-table"><table><tr><th>書き方</th><th>できる物</th><th>内側</th></tr><tr><td>list(入れ子のリスト)</td><td>新しいリスト</td><td>共有</td></tr><tr><td>dict(辞書)</td><td>新しい辞書</td><td>共有</td></tr><tr><td>list(辞書)</td><td>キーのリスト</td><td>値は入らない</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-copy/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">list() に通せば、どんな物も切り離せるよね？</div></div><div class="k-say"><div class="k-who"><img src="/python-copy/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">切り離れるのは外側だけじゃ。中のリストや辞書は前と同じ相手になる。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ノートPCを長時間のぞき込んでいる人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E9%AB%98%E3%81%95%E8%AA%BF%E6%95%B4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでノートPCスタンドを探す</a></li><li><small>参照の矢印を図にして整理したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20%E5%8D%93%E4%B8%8A%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで卓上ホワイトボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-copy/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="constructor-copy-1"><div class="k-q">問1　a={ &quot;k&quot;:[1]}; b=dict(a); b[&quot;k&quot;].append(2); print(a) を実行すると、表示は？</div><button type="button">{&#x27;k&#x27;: [1]}</button><button type="button">[&#x27;k&#x27;]</button><button type="button" data-ok>{&#x27;k&#x27;: [1, 2]}</button><button type="button">{&#x27;k&#x27;: [2]}</button><div class="k-exp" hidden>値のリストは2つの辞書で共有です。</div></div>
+<div class="k-quiz" data-id="constructor-copy-2"><div class="k-q">問2　a=[1,2]; b=list(a); b.append(3); print(a) を実行すると、表示は？</div><button type="button">[]</button><button type="button" data-ok>[1, 2]</button><button type="button">[3]</button><button type="button">[1, 2, 3]</button><div class="k-exp" hidden>外側は新しいリストなので a は変わりません。</div></div>
+<div class="k-quiz" data-id="constructor-copy-3"><div class="k-q">問3　print(list({ &quot;x&quot;:1,&quot;y&quot;:2})) を実行すると、表示は？</div><button type="button">[(&#x27;x&#x27;, 1), (&#x27;y&#x27;, 2)]</button><button type="button" data-ok>[&#x27;x&#x27;, &#x27;y&#x27;]</button><button type="button">[&#x27;y&#x27;]</button><button type="button">[1, 2]</button><div class="k-exp" hidden>辞書を直接渡すとキーだけが取り出されます。</div></div>
+<div class="k-quiz" data-id="constructor-copy-4"><div class="k-q">問4　rows = [[1], [2]] を tuple(rows) にすると、内側の行への append は元の rows に見える？</div><button type="button">見えない (タプルが守る)</button><button type="button">例外になる</button><button type="button">行が文字列に変わる</button><button type="button" data-ok>見える (行は同じリスト)</button><div class="k-exp" hidden>タプルになるのは外側だけで、行はリストのままです。</div></div>
+<div class="k-quiz" data-id="constructor-copy-5"><div class="k-q">問5　型変換の list(a) を写しとして使うと危ないのはどんなとき？</div><button type="button">a が空のリストのとき</button><button type="button" data-ok>a が辞書で、値も残したいとき</button><button type="button">a が文字列だけのリストのとき</button><button type="button">a が数だけのリストのとき</button><div class="k-exp" hidden>値が落ちてキーの並びになってしまいます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>書き方をすぐ引けるようにしたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li><li><small>リストや辞書を基礎から学び直す人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D%20%E3%83%AA%E3%82%B9%E3%83%88%20%E8%BE%9E%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 入門書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-copy/dict-nested/"><b>入れ子の辞書と copy()</b></a><a class="k-card" href="/python-copy/concat-share/"><b>足し算や繰り返しと共有</b></a><a class="k-card" href="/python-list/shallow-deep/"><b>浅いコピーと深いコピーの違い</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-copy/dict-nested/">← 前: 入れ子の辞書と copy()</a><a href="/python-copy/concat-share/">次: 足し算や繰り返しと共有 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題のコードは Python 3.12 で実行して確かめました。</li><li>動作は Python の版で変わることがあります。このサイトは 3.12 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-copy/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-copy/about/">このサイトについて</a></div></div></footer>
+<script src="/python-copy/assets/app.js" defer></script>
+</body>
+</html>

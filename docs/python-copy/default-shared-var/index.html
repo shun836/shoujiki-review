@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonの引数の初期値にリストの変数を書くと後の追加が見える | Pythonの浅いコピーと深いコピー</title>
+<meta name="description" content="定義時点の内容で固定したいなら items=tuple(BASE) か list(BASE) のように写して初期値にします。">
+<link rel="canonical" href="https://shoujikireview.com/python-copy/default-shared-var/">
+<meta property="og:title" content="Pythonの引数の初期値にリストの変数を書くと後の追加が見える | Pythonの浅いコピーと深いコピー"><meta property="og:description" content="定義時点の内容で固定したいなら items=tuple(BASE) か list(BASE) のように写して初期値にします。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-copy/default-shared-var/">
+<link rel="icon" href="/python-copy/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-copy/_kit/kit.css">
+<link rel="stylesheet" href="/python-copy/assets/site.css">
+<link rel="stylesheet" href="/python-copy/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonの引数の初期値にリストの変数を書くと後の追加が見える","description":"定義時点の内容で固定したいなら items=tuple(BASE) か list(BASE) のように写して初期値にします。","url":"https://shoujikireview.com/python-copy/default-shared-var/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonの浅いコピーと深いコピー","url":"https://shoujikireview.com/python-copy/","description":"「コピーしたはずなのに元も変わる」を、タプルの中のリスト、同じ辞書の追加、既定の引数などの場面ごとに1ページずつまとめました。コードと実行結果は Python 3.12 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"初期値に変数のリスト 確認クイズ","url":"https://shoujikireview.com/python-copy/default-shared-var/#drill","hasPart":[{"@type":"Question","name":"A=[1] と書き、次の行で def f(x=A): return len(x) と書き、次の行で A.append(2); print(f()) を実行すると、表示は？","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"A=[1] と書き、次の行で def f(x=A): return len(x) と書き、次の行で A=[1,2,3]; print(f()) を実行すると、表示は？","acceptedAnswer":{"@type":"Answer","text":"1"}},{"@type":"Question","name":"A = [1] を使う def f(x=__) で、定義後に A.append(2) しても f() が [1] を返す初期値の書き方は？","acceptedAnswer":{"@type":"Answer","text":"list(A)"}},{"@type":"Question","name":"定義のあとに BASE.append すると初期値が変わるのに、BASE = [] では変わらないのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"前者は同じリストを変え、後者は名前を付けかえるだけだから"}},{"@type":"Question","name":"list(BASE) を初期値にすると残る注意点は？","acceptedAnswer":{"@type":"Answer","text":"その1個が呼び出し間で使い回される"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-copy/"},{"@type":"ListItem","position":2,"name":"既定の引数と受け取った値","item":"https://shoujikireview.com/python-copy/hikisu/"},{"@type":"ListItem","position":3,"name":"初期値に変数のリスト","item":"https://shoujikireview.com/python-copy/default-shared-var/"}]}</script>
+</head>
+<body data-base="/python-copy/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-copy/"><img src="/python-copy/_kit/chars/owl.svg" alt="">Pythonの浅いコピーと深いコピー</a>
+  <nav class="k-nav"><a href="/python-copy/namae/">代入と同じ中身の共有</a><a href="/python-copy/asai/">浅いコピーの作り方</a><a href="/python-copy/hikisu/">既定の引数と受け取った値</a><a href="/python-copy/fukai/">deepcopy のふるまい</a><a href="/python-copy/ichiran/">索引</a><a href="/python-copy/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-copy/">トップ</a> › <a href="/python-copy/hikisu/">既定の引数と受け取った値</a> › 初期値に変数のリスト</div>
+<span class="k-tag">既定の引数と受け取った値</span>
+<h1>Pythonの引数の初期値にリストの変数を書くと後の追加が見える</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-copy/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">初期値を BASE にしたら、BASE に後から足した分まで出てくるようになったの。</div></div><div class="k-say"><div class="k-who"><img src="/python-copy/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">初期値に入るのは BASE の写しではなく BASE が指すリストそのものじゃ。中を変えれば見える。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>定義時点の内容で固定したいなら <b>items=tuple(BASE)</b> か <b>list(BASE)</b> のように写して初期値にします。</div>
+<h2>後から追加すると見える</h2>
+<p class="pl">変数をそのまま初期値に</p><pre class="code">BASE = ["塩"&#93;&#10;&#10;def recipe(items=BASE):&#10;    return items&#10;&#10;BASE.append("砂糖")&#10;print(recipe())</pre><p class="pl">実行結果</p><pre class="out">['塩', '砂糖'&#93;</pre>
+<h2>写して固定する</h2>
+<p class="pl">タプルにして初期値に</p><pre class="code">BASE = ["塩"&#93;&#10;&#10;def recipe(items=tuple(BASE)):&#10;    return items&#10;&#10;BASE.append("砂糖")&#10;print(recipe())</pre><p class="pl">実行結果</p><pre class="out">('塩',)</pre>
+<h2>定義のあとの操作と初期値</h2>
+<div class="k-table"><table><tr><th>操作</th><th>初期値に見える内容</th></tr><tr><td>BASE.append(x)</td><td>増える</td></tr><tr><td>BASE = [..] で付けかえ</td><td>変わらない</td></tr><tr><td>初期値を list(BASE) にして BASE.append(x)</td><td>変わらない</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-copy/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">初期値は定義の時に決まるから、後で何をしても同じでしょ？</div></div><div class="k-say"><div class="k-who"><img src="/python-copy/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">決まるのは「どのリストか」じゃ。その中身はあとから変わり得る。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>本を開いたまま写経したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%9B%B8%E8%A6%8B%E5%8F%B0%20%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで書見台を探す</a></li><li><small>リストや辞書を基礎から学び直す人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D%20%E3%83%AA%E3%82%B9%E3%83%88%20%E8%BE%9E%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-copy/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="default-shared-var-1"><div class="k-q">問1　A=[1] と書き、次の行で def f(x=A): return len(x) と書き、次の行で A.append(2); print(f()) を実行すると、表示は？</div><button type="button">3</button><button type="button" data-ok>2</button><button type="button">0</button><button type="button">1</button><div class="k-exp" hidden>初期値は A と同じリストで、追加が見えます。</div></div>
+<div class="k-quiz" data-id="default-shared-var-2"><div class="k-q">問2　A=[1] と書き、次の行で def f(x=A): return len(x) と書き、次の行で A=[1,2,3]; print(f()) を実行すると、表示は？</div><button type="button">3</button><button type="button" data-ok>1</button><button type="button">0</button><button type="button">2</button><div class="k-exp" hidden>名前 A の付けかえは、初期値のリストに影響しません。</div></div>
+<div class="k-quiz" data-id="default-shared-var-3"><div class="k-q">問3　A = [1] を使う def f(x=__) で、定義後に A.append(2) しても f() が [1] を返す初期値の書き方は？</div><button type="button">A or []</button><button type="button">A</button><button type="button">[A][0]</button><button type="button" data-ok>list(A)</button><div class="k-exp" hidden>list(A) は定義の時点の写しを作ります。</div></div>
+<div class="k-quiz" data-id="default-shared-var-4"><div class="k-q">問4　定義のあとに BASE.append すると初期値が変わるのに、BASE = [] では変わらないのはなぜ？</div><button type="button">後者は関数を作り直すから</button><button type="button">前者は定義を再実行するから</button><button type="button" data-ok>前者は同じリストを変え、後者は名前を付けかえるだけだから</button><button type="button">[] は初期値に使えないから</button><div class="k-exp" hidden>初期値が持つのは名前ではなくリスト本体です。</div></div>
+<div class="k-quiz" data-id="default-shared-var-5"><div class="k-q">問5　list(BASE) を初期値にすると残る注意点は？</div><button type="button">毎回 BASE を読み直す</button><button type="button" data-ok>その1個が呼び出し間で使い回される</button><button type="button">初期値が None になる</button><button type="button">BASE の後の追加が見える</button><div class="k-exp" hidden>定義時に作った写しも1個なので、関数内で書きかえるとたまります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>かっこや記号の打ち間違いが多い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li><li><small>本のよく引くページに印を付ける人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E3%82%A4%E3%83%B3%E3%83%87%E3%83%83%E3%82%AF%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでインデックス付せんを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-copy/default-list/"><b>初期値 [] に値がたまる</b></a><a class="k-card" href="/python-copy/default-or/"><b>box or [] の落とし穴</b></a><a class="k-card" href="/python-list/assign-copy/"><b>b = a はコピーではない</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-copy/store-arg/">← 前: 受け取ったリストの保存</a><a href="/python-copy/deep-shared/">次: deepcopy と中の共有 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題のコードは Python 3.12 で実行して確かめました。</li><li>動作は Python の版で変わることがあります。このサイトは 3.12 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-copy/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-copy/about/">このサイトについて</a></div></div></footer>
+<script src="/python-copy/assets/app.js" defer></script>
+</body>
+</html>

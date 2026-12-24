@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonの deepcopy は関数やクラスを複製しない | Pythonの浅いコピーと深いコピー</title>
+<meta name="description" content="deepcopy しても 関数とクラスは同じ物のままです。外側の辞書やリストだけが別になります。">
+<link rel="canonical" href="https://shoujikireview.com/python-copy/deep-function/">
+<meta property="og:title" content="Pythonの deepcopy は関数やクラスを複製しない | Pythonの浅いコピーと深いコピー"><meta property="og:description" content="deepcopy しても 関数とクラスは同じ物のままです。外側の辞書やリストだけが別になります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-copy/deep-function/">
+<link rel="icon" href="/python-copy/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-copy/_kit/kit.css">
+<link rel="stylesheet" href="/python-copy/assets/site.css">
+<link rel="stylesheet" href="/python-copy/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonの deepcopy は関数やクラスを複製しない","description":"deepcopy しても 関数とクラスは同じ物のままです。外側の辞書やリストだけが別になります。","url":"https://shoujikireview.com/python-copy/deep-function/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonの浅いコピーと深いコピー","url":"https://shoujikireview.com/python-copy/","description":"「コピーしたはずなのに元も変わる」を、タプルの中のリスト、同じ辞書の追加、既定の引数などの場面ごとに1ページずつまとめました。コードと実行結果は Python 3.12 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"deepcopy と関数・クラス 確認クイズ","url":"https://shoujikireview.com/python-copy/deep-function/#drill","hasPart":[{"@type":"Question","name":"import copy; f=len; print(copy.deepcopy(f) is f) を実行すると、表示は？","acceptedAnswer":{"@type":"Answer","text":"True"}},{"@type":"Question","name":"import copy と書き、次の行で class A: tags=[] と書き、次の行で a=A(); b=copy.deepcopy(a); b.tags.append(1); print(a.tags) を実行すると、表示は？","acceptedAnswer":{"@type":"Answer","text":"[1]"}},{"@type":"Question","name":"関数を値に持つ設定の辞書 d を deepcopy すると、何が新しくなる？","acceptedAnswer":{"@type":"Answer","text":"辞書そのもの"}},{"@type":"Question","name":"インスタンスごとにリストを分け、deepcopy で独立させたいときの置き場所は？","acceptedAnswer":{"@type":"Answer","text":"__init__ で self に代入する"}},{"@type":"Question","name":"関数が参照する外のリストは、辞書を deepcopy するとどうなる？","acceptedAnswer":{"@type":"Answer","text":"写されず、前と同じリストを読む"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-copy/"},{"@type":"ListItem","position":2,"name":"deepcopy のふるまい","item":"https://shoujikireview.com/python-copy/fukai/"},{"@type":"ListItem","position":3,"name":"deepcopy と関数・クラス","item":"https://shoujikireview.com/python-copy/deep-function/"}]}</script>
+</head>
+<body data-base="/python-copy/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-copy/"><img src="/python-copy/_kit/chars/owl.svg" alt="">Pythonの浅いコピーと深いコピー</a>
+  <nav class="k-nav"><a href="/python-copy/namae/">代入と同じ中身の共有</a><a href="/python-copy/asai/">浅いコピーの作り方</a><a href="/python-copy/hikisu/">既定の引数と受け取った値</a><a href="/python-copy/fukai/">deepcopy のふるまい</a><a href="/python-copy/ichiran/">索引</a><a href="/python-copy/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-copy/">トップ</a> › <a href="/python-copy/fukai/">deepcopy のふるまい</a> › deepcopy と関数・クラス</div>
+<span class="k-tag">deepcopy のふるまい</span>
+<h1>Pythonの deepcopy は関数やクラスを複製しない</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-copy/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">関数を入れた設定を deepcopy したら、関数も新しい物になるの？</div></div><div class="k-say"><div class="k-who"><img src="/python-copy/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">ならぬ。関数やクラスはそのまま返される。写るのは、それを入れている辞書などじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>deepcopy しても <b>関数とクラスは同じ物のまま</b>です。外側の辞書やリストだけが別になります。</div>
+<h2>辞書に入れた関数</h2>
+<p class="pl">関数とリストを持つ辞書</p><pre class="code">import copy&#10;&#10;def tax(x):&#10;    return x &#42; 110 // 100&#10;&#10;conf = &#123;"calc": tax, "log": [&#93;&#125;&#10;c2 = copy.deepcopy(conf)&#10;print(c2["calc"&#93; is tax)&#10;print(c2["log"&#93; is conf["log"&#93;)</pre><p class="pl">実行結果</p><pre class="out">True&#10;False</pre>
+<h2>クラスに持たせた値は共有</h2>
+<p class="pl">クラスに直接書いたリスト</p><pre class="code">import copy&#10;&#10;class Cart:&#10;    items = [&#93;&#10;&#10;a = Cart()&#10;b = copy.deepcopy(a)&#10;b.items.append("本")&#10;print(a.items)</pre><p class="pl">実行結果</p><pre class="out">['本'&#93;</pre>
+<h2>写る物と写らない物</h2>
+<div class="k-table"><table><tr><th>対象</th><th>deepcopy の結果</th></tr><tr><td>辞書やリスト</td><td>新しい物</td></tr><tr><td>関数</td><td>同じ物</td></tr><tr><td>クラス</td><td>同じ物</td></tr><tr><td>インスタンスの属性のリスト</td><td>新しい物</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-copy/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">クラスに書いたリストも、インスタンスを deepcopy すれば分かれるよね？</div></div><div class="k-say"><div class="k-who"><img src="/python-copy/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">分かれぬ。クラス側の属性はインスタンスの中には無いので、写しも同じ物を見る。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>コードと実行結果を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li><li><small>かっこや記号の打ち間違いが多い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-copy/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="deep-function-1"><div class="k-q">問1　import copy; f=len; print(copy.deepcopy(f) is f) を実行すると、表示は？</div><button type="button">None</button><button type="button">TypeError: cannot pickle &#x27;builtin_function_or_method&#x27; object</button><button type="button" data-ok>True</button><button type="button">False</button><div class="k-exp" hidden>関数は写さず、そのまま返します。</div></div>
+<div class="k-quiz" data-id="deep-function-2"><div class="k-q">問2　import copy と書き、次の行で class A: tags=[] と書き、次の行で a=A(); b=copy.deepcopy(a); b.tags.append(1); print(a.tags) を実行すると、表示は？</div><button type="button" data-ok>[1]</button><button type="button">AttributeError: &#x27;A&#x27; object has no attribute &#x27;tags&#x27;</button><button type="button">[]</button><button type="button">[2]</button><div class="k-exp" hidden>tags はクラスの属性なので、両方が同じものを見ます。</div></div>
+<div class="k-quiz" data-id="deep-function-3"><div class="k-q">問3　関数を値に持つ設定の辞書 d を deepcopy すると、何が新しくなる？</div><button type="button" data-ok>辞書そのもの</button><button type="button">何も新しくならない</button><button type="button">中の関数</button><button type="button">関数の名前</button><div class="k-exp" hidden>辞書は作り直し、値の関数は同じ物を指します。</div></div>
+<div class="k-quiz" data-id="deep-function-4"><div class="k-q">問4　インスタンスごとにリストを分け、deepcopy で独立させたいときの置き場所は？</div><button type="button">関数の初期値にする</button><button type="button">クラスの直下に書く</button><button type="button" data-ok>__init__ で self に代入する</button><button type="button">モジュールの定数にする</button><div class="k-exp" hidden>インスタンスの属性は deepcopy の対象になります。</div></div>
+<div class="k-quiz" data-id="deep-function-5"><div class="k-q">問5　関数が参照する外のリストは、辞書を deepcopy するとどうなる？</div><button type="button">参照できなくなる</button><button type="button" data-ok>写されず、前と同じリストを読む</button><button type="button">一緒に深く写される</button><button type="button">空になる</button><div class="k-exp" hidden>関数をそのまま返すので、中の参照先も変わりません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>値の動きを紙に書いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4%205mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>手を動かして身につけたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E6%BC%94%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-copy/custom-deepcopy/"><b>__deepcopy__ の書き方</b></a><a class="k-card" href="/python-copy/deep-error/"><b>cannot pickle の原因</b></a><a class="k-card" href="/python-stdlib/lessons/copy-deepcopy/"><b>copy モジュールのドリル</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-copy/deep-error/">← 前: cannot pickle の原因</a><span></span></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題のコードは Python 3.12 で実行して確かめました。</li><li>動作は Python の版で変わることがあります。このサイトは 3.12 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-copy/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-copy/about/">このサイトについて</a></div></div></footer>
+<script src="/python-copy/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonのリストで += と a = a + [x] の結果が違う理由 | Pythonの浅いコピーと深いコピー</title>
+<meta name="description" content="リストの += は同じリストを書きかえ、a = a + [x] は 新しいリストを作って a に付け直します。別の名前で同じリストを持っていると差が出ます。">
+<link rel="canonical" href="https://shoujikireview.com/python-copy/plus-equal/">
+<meta property="og:title" content="Pythonのリストで += と a = a + [x] の結果が違う理由 | Pythonの浅いコピーと深いコピー"><meta property="og:description" content="リストの += は同じリストを書きかえ、a = a + [x] は 新しいリストを作って a に付け直します。別の名前で同じリストを持っていると差が出ます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-copy/plus-equal/">
+<link rel="icon" href="/python-copy/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-copy/_kit/kit.css">
+<link rel="stylesheet" href="/python-copy/assets/site.css">
+<link rel="stylesheet" href="/python-copy/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonのリストで += と a = a + [x] の結果が違う理由","description":"リストの += は同じリストを書きかえ、a = a + [x] は 新しいリストを作って a に付け直します。別の名前で同じリストを持っていると差が出ます。","url":"https://shoujikireview.com/python-copy/plus-equal/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonの浅いコピーと深いコピー","url":"https://shoujikireview.com/python-copy/","description":"「コピーしたはずなのに元も変わる」を、タプルの中のリスト、同じ辞書の追加、既定の引数などの場面ごとに1ページずつまとめました。コードと実行結果は Python 3.12 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"+= と a + [x] の違い 確認クイズ","url":"https://shoujikireview.com/python-copy/plus-equal/#drill","hasPart":[{"@type":"Question","name":"a=[1]; b=a; a+=[2]; a=a+[3]; print(b) を実行すると、表示は？","acceptedAnswer":{"@type":"Answer","text":"[1, 2]"}},{"@type":"Question","name":"a = [1]; b = a のあと a だけに 2 を加え、b は [1] のままにしたい。使える行は？","acceptedAnswer":{"@type":"Answer","text":"a = a + [2]"}},{"@type":"Question","name":"t=(1,); u=t; t+=(2,); print(u) を実行すると、表示は？","acceptedAnswer":{"@type":"Answer","text":"(1,)"}},{"@type":"Question","name":"a += b と a = a + b で、ほかの名前への影響が違うのは、a がどんな物のとき？","acceptedAnswer":{"@type":"Answer","text":"リストのように中身を書きかえられる物"}},{"@type":"Question","name":"関数の中で引数のリスト items に items += [0] をすると、呼び出し元はどうなる？","acceptedAnswer":{"@type":"Answer","text":"呼び出し元のリストにも 0 が増える"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-copy/"},{"@type":"ListItem","position":2,"name":"代入と同じ中身の共有","item":"https://shoujikireview.com/python-copy/namae/"},{"@type":"ListItem","position":3,"name":"+= と a + [x] の違い","item":"https://shoujikireview.com/python-copy/plus-equal/"}]}</script>
+</head>
+<body data-base="/python-copy/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-copy/"><img src="/python-copy/_kit/chars/owl.svg" alt="">Pythonの浅いコピーと深いコピー</a>
+  <nav class="k-nav"><a href="/python-copy/namae/">代入と同じ中身の共有</a><a href="/python-copy/asai/">浅いコピーの作り方</a><a href="/python-copy/hikisu/">既定の引数と受け取った値</a><a href="/python-copy/fukai/">deepcopy のふるまい</a><a href="/python-copy/ichiran/">索引</a><a href="/python-copy/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-copy/">トップ</a> › <a href="/python-copy/namae/">代入と同じ中身の共有</a> › += と a + [x] の違い</div>
+<span class="k-tag">代入と同じ中身の共有</span>
+<h1>Pythonのリストで += と a = a + [x] の結果が違う理由</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-copy/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">1行を a += [3] と書くか a = a + [3] と書くかで、控えの中身が変わったの。</div></div><div class="k-say"><div class="k-who"><img src="/python-copy/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">+= は今のリストそのものに足す。右辺で足し算をする書き方は、新しいリストを作って名前を付けかえるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>リストの <b>+= は同じリストを書きかえ</b>、a = a + [x] は <b>新しいリストを作って a に付け直します</b>。別の名前で同じリストを持っていると差が出ます。</div>
+<h2>別の名前 b から見る</h2>
+<p class="pl">+= は共有先にも届く</p><pre class="code">a = [1, 2&#93;&#10;b = a&#10;a += [3&#93;&#10;print(a, b)&#10;print(a is b)</pre><p class="pl">実行結果</p><pre class="out">[1, 2, 3&#93; [1, 2, 3&#93;&#10;True</pre>
+<h2>足し算の形にした場合</h2>
+<p class="pl">a = a + [3&#93; は切り離される</p><pre class="code">a = [1, 2&#93;&#10;b = a&#10;a = a + [3&#93;&#10;print(a, b)&#10;print(a is b)</pre><p class="pl">実行結果</p><pre class="out">[1, 2, 3&#93; [1, 2&#93;&#10;False</pre>
+<h2>2つの書き方の比較</h2>
+<div class="k-table"><table><tr><th>書き方</th><th>a が指すリスト</th><th>b への影響</th></tr><tr><td>a += [3]</td><td>前と同じ</td><td>3 が見える</td></tr><tr><td>a = a + [3]</td><td>新しく作ったもの</td><td>変わらない</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-copy/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">数の n += 1 も、ほかの名前に伝わるの？</div></div><div class="k-say"><div class="k-who"><img src="/python-copy/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">伝わらぬ。整数は書きかえられないので、n に新しい値が付くだけじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>参照の矢印を図にして整理したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20%E5%8D%93%E4%B8%8A%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで卓上ホワイトボードを探す</a></li><li><small>値の動きを紙に書いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4%205mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-copy/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="plus-equal-1"><div class="k-q">問1　a=[1]; b=a; a+=[2]; a=a+[3]; print(b) を実行すると、表示は？</div><button type="button">[1]</button><button type="button">[1, 2, 3]</button><button type="button">[1, 3]</button><button type="button" data-ok>[1, 2]</button><div class="k-exp" hidden>2 は共有中に足され、3 は新しいリストにだけ入ります。</div></div>
+<div class="k-quiz" data-id="plus-equal-2"><div class="k-q">問2　a = [1]; b = a のあと a だけに 2 を加え、b は [1] のままにしたい。使える行は？</div><button type="button" data-ok>a = a + [2]</button><button type="button">a.extend([2])</button><button type="button">a.append(2)</button><button type="button">a += [2]</button><div class="k-exp" hidden>新しいリストを作る書き方だけが b と切り離します。</div></div>
+<div class="k-quiz" data-id="plus-equal-3"><div class="k-q">問3　t=(1,); u=t; t+=(2,); print(u) を実行すると、表示は？</div><button type="button">(2,)</button><button type="button" data-ok>(1,)</button><button type="button">TypeError: can only concatenate tuple (not &quot;int&quot;) to tuple</button><button type="button">(1, 2)</button><div class="k-exp" hidden>タプルは書きかえられないので、t に新しいタプルが付きます。</div></div>
+<div class="k-quiz" data-id="plus-equal-4"><div class="k-q">問4　a += b と a = a + b で、ほかの名前への影響が違うのは、a がどんな物のとき？</div><button type="button" data-ok>リストのように中身を書きかえられる物</button><button type="button">整数のように値が固定の物</button><button type="button">文字列</button><button type="button">タプル</button><div class="k-exp" hidden>書きかえできない型は、どちらの書き方でも新しい物になります。</div></div>
+<div class="k-quiz" data-id="plus-equal-5"><div class="k-q">問5　関数の中で引数のリスト items に items += [0] をすると、呼び出し元はどうなる？</div><button type="button">呼び出し元は変わらない</button><button type="button">必ず UnboundLocalError になる</button><button type="button">呼び出し元の名前が消える</button><button type="button" data-ok>呼び出し元のリストにも 0 が増える</button><div class="k-exp" hidden>引数は呼び出し元と同じリストを指し、+= はそれを直接伸ばします。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>手を動かして身につけたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E6%BC%94%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li><li><small>本のよく引くページに印を付ける人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E3%82%A4%E3%83%B3%E3%83%87%E3%83%83%E3%82%AF%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでインデックス付せんを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-copy/tuple-plus/"><b>タプルの中のリストに +=</b></a><a class="k-card" href="/python-copy/concat-share/"><b>足し算や繰り返しと共有</b></a><a class="k-card" href="/python-list/assign-copy/"><b>b = a はコピーではない</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><span></span><a href="/python-copy/tuple-plus/">次: タプルの中のリストに += →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題のコードは Python 3.12 で実行して確かめました。</li><li>動作は Python の版で変わることがあります。このサイトは 3.12 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-copy/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-copy/about/">このサイトについて</a></div></div></footer>
+<script src="/python-copy/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonで受け取ったリストを保存するときはコピーする｜後の変更が伝わる | Pythonの浅いコピーと深いコピー</title>
+<meta name="description" content="後から変わると困るときは 保存する時点で list(items) にして持ちます。中に辞書があれば deepcopy も考えます。">
+<link rel="canonical" href="https://shoujikireview.com/python-copy/store-arg/">
+<meta property="og:title" content="Pythonで受け取ったリストを保存するときはコピーする｜後の変更が伝わる | Pythonの浅いコピーと深いコピー"><meta property="og:description" content="後から変わると困るときは 保存する時点で list(items) にして持ちます。中に辞書があれば deepcopy も考えます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-copy/store-arg/">
+<link rel="icon" href="/python-copy/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-copy/_kit/kit.css">
+<link rel="stylesheet" href="/python-copy/assets/site.css">
+<link rel="stylesheet" href="/python-copy/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonで受け取ったリストを保存するときはコピーする｜後の変更が伝わる","description":"後から変わると困るときは 保存する時点で list(items) にして持ちます。中に辞書があれば deepcopy も考えます。","url":"https://shoujikireview.com/python-copy/store-arg/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonの浅いコピーと深いコピー","url":"https://shoujikireview.com/python-copy/","description":"「コピーしたはずなのに元も変わる」を、タプルの中のリスト、同じ辞書の追加、既定の引数などの場面ごとに1ページずつまとめました。コードと実行結果は Python 3.12 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"受け取ったリストの保存 確認クイズ","url":"https://shoujikireview.com/python-copy/store-arg/#drill","hasPart":[{"@type":"Question","name":"log=[] と書き、次の行で def save(x): log.append(x) と書き、次の行で a=[1]; save(a); a.append(2); print(log) を実行すると、表示は？","acceptedAnswer":{"@type":"Answer","text":"[[1, 2]]"}},{"@type":"Question","name":"log=[] と書き、次の行で def save(x): log.append(list(x)) と書き、次の行で a=[1]; save(a); a.append(2); print(log) を実行すると、表示は？","acceptedAnswer":{"@type":"Answer","text":"[[1]]"}},{"@type":"Question","name":"保存した log に後の変更が及ぶのを、中の辞書の値の書きかえまで防ぐには？","acceptedAnswer":{"@type":"Answer","text":"copy.deepcopy(x) を保存する"}},{"@type":"Question","name":"写してから保存すると安全になる、主な理由は？","acceptedAnswer":{"@type":"Answer","text":"呼び出し元の後の操作が保存先に届かないから"}},{"@type":"Question","name":"受け取った x を関数の中で並べかえてから保存したい。呼び出し元を変えない書き方は？","acceptedAnswer":{"@type":"Answer","text":"log.append(sorted(x))"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-copy/"},{"@type":"ListItem","position":2,"name":"既定の引数と受け取った値","item":"https://shoujikireview.com/python-copy/hikisu/"},{"@type":"ListItem","position":3,"name":"受け取ったリストの保存","item":"https://shoujikireview.com/python-copy/store-arg/"}]}</script>
+</head>
+<body data-base="/python-copy/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-copy/"><img src="/python-copy/_kit/chars/owl.svg" alt="">Pythonの浅いコピーと深いコピー</a>
+  <nav class="k-nav"><a href="/python-copy/namae/">代入と同じ中身の共有</a><a href="/python-copy/asai/">浅いコピーの作り方</a><a href="/python-copy/hikisu/">既定の引数と受け取った値</a><a href="/python-copy/fukai/">deepcopy のふるまい</a><a href="/python-copy/ichiran/">索引</a><a href="/python-copy/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-copy/">トップ</a> › <a href="/python-copy/hikisu/">既定の引数と受け取った値</a> › 受け取ったリストの保存</div>
+<span class="k-tag">既定の引数と受け取った値</span>
+<h1>Pythonで受け取ったリストを保存するときはコピーする｜後の変更が伝わる</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-copy/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">登録したあとに元のリストを使い回したら、登録内容まで書きかわったの。</div></div><div class="k-say"><div class="k-who"><img src="/python-copy/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">保存したのは受け取ったリストへの指し先じゃ。写しを持てば、後の変更は届かぬ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>後から変わると困るときは <b>保存する時点で list(items) にして</b>持ちます。中に辞書があれば deepcopy も考えます。</div>
+<h2>そのまま保存する</h2>
+<p class="pl">受け取ったまま入れる</p><pre class="code">history = [&#93;&#10;&#10;def save(items):&#10;    history.append(items)&#10;&#10;todo = ["洗濯"&#93;&#10;save(todo)&#10;todo.append("買い物")&#10;print(history)</pre><p class="pl">実行結果</p><pre class="out">[['洗濯', '買い物'&#93;&#93;</pre>
+<h2>写して保存する</h2>
+<p class="pl">list() で写して入れる</p><pre class="code">history = [&#93;&#10;&#10;def save(items):&#10;    history.append(list(items))&#10;&#10;todo = ["洗濯"&#93;&#10;save(todo)&#10;todo.append("買い物")&#10;print(history)</pre><p class="pl">実行結果</p><pre class="out">[['洗濯'&#93;&#93;</pre>
+<h2>保存の方法</h2>
+<div class="k-table"><table><tr><th>保存の書き方</th><th>後の append</th><th>中の辞書の書きかえ</th></tr><tr><td>saved = items</td><td>伝わる</td><td>伝わる</td></tr><tr><td>saved = list(items)</td><td>伝わらない</td><td>伝わる</td></tr><tr><td>saved = copy.deepcopy(items)</td><td>伝わらない</td><td>伝わらない</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-copy/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">関数に渡した時点で、もうコピーになっているんじゃないの？</div></div><div class="k-say"><div class="k-who"><img src="/python-copy/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">なっておらぬ。渡るのは同じリストじゃから、写すなら自分で書くのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>値の動きを紙に書いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4%205mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>手を動かして身につけたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E6%BC%94%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-copy/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="store-arg-1"><div class="k-q">問1　log=[] と書き、次の行で def save(x): log.append(x) と書き、次の行で a=[1]; save(a); a.append(2); print(log) を実行すると、表示は？</div><button type="button" data-ok>[[1, 2]]</button><button type="button">[[2]]</button><button type="button">[]</button><button type="button">[[1]]</button><div class="k-exp" hidden>log の中身は a そのものです。</div></div>
+<div class="k-quiz" data-id="store-arg-2"><div class="k-q">問2　log=[] と書き、次の行で def save(x): log.append(list(x)) と書き、次の行で a=[1]; save(a); a.append(2); print(log) を実行すると、表示は？</div><button type="button" data-ok>[[1]]</button><button type="button">[[2]]</button><button type="button">[]</button><button type="button">[[1, 2]]</button><div class="k-exp" hidden>保存の時点の写しなので後の追加は見えません。</div></div>
+<div class="k-quiz" data-id="store-arg-3"><div class="k-q">問3　保存した log に後の変更が及ぶのを、中の辞書の値の書きかえまで防ぐには？</div><button type="button">x[:] を保存する</button><button type="button">list(x) を保存する</button><button type="button" data-ok>copy.deepcopy(x) を保存する</button><button type="button">x.copy() を保存する</button><div class="k-exp" hidden>辞書まで別にするのは deepcopy です。</div></div>
+<div class="k-quiz" data-id="store-arg-4"><div class="k-q">問4　写してから保存すると安全になる、主な理由は？</div><button type="button">呼び出し元のリストが消えるから</button><button type="button">保存先が読み取り専用になるから</button><button type="button" data-ok>呼び出し元の後の操作が保存先に届かないから</button><button type="button">リストの長さが固定されるから</button><div class="k-exp" hidden>2つが別の外側を持つので、片方の増減が影響しません。</div></div>
+<div class="k-quiz" data-id="store-arg-5"><div class="k-q">問5　受け取った x を関数の中で並べかえてから保存したい。呼び出し元を変えない書き方は？</div><button type="button" data-ok>log.append(sorted(x))</button><button type="button">log.append(x); x.sort()</button><button type="button">x.reverse(); log.append(x)</button><button type="button">x.sort(); log.append(x)</button><div class="k-exp" hidden>sorted は新しいリストを作り、x 自体は触りません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ノートPCを長時間のぞき込んでいる人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E9%AB%98%E3%81%95%E8%AA%BF%E6%95%B4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでノートPCスタンドを探す</a></li><li><small>参照の矢印を図にして整理したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20%E5%8D%93%E4%B8%8A%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで卓上ホワイトボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-copy/default-or/"><b>box or [] の落とし穴</b></a><a class="k-card" href="/python-copy/append-same/"><b>append した中身が全部同じ</b></a><a class="k-card" href="/python-list/func-modify/"><b>関数に渡したリストが変わる理由</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-copy/default-or/">← 前: box or [] の落とし穴</a><a href="/python-copy/default-shared-var/">次: 初期値に変数のリスト →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題のコードは Python 3.12 で実行して確かめました。</li><li>動作は Python の版で変わることがあります。このサイトは 3.12 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-copy/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-copy/about/">このサイトについて</a></div></div></footer>
+<script src="/python-copy/assets/app.js" defer></script>
+</body>
+</html>

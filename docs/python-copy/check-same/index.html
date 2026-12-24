@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonでコピーできたか確かめる｜==とisの使い分け | Pythonの浅いコピーと深いコピー</title>
+<meta name="description" content="== は中身が等しいか、is は同じ物かを調べます。コピーの確認では、外側と内側の両方を is で見ます。">
+<link rel="canonical" href="https://shoujikireview.com/python-copy/check-same/">
+<meta property="og:title" content="Pythonでコピーできたか確かめる｜==とisの使い分け | Pythonの浅いコピーと深いコピー"><meta property="og:description" content="== は中身が等しいか、is は同じ物かを調べます。コピーの確認では、外側と内側の両方を is で見ます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-copy/check-same/">
+<link rel="icon" href="/python-copy/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-copy/_kit/kit.css">
+<link rel="stylesheet" href="/python-copy/assets/site.css">
+<link rel="stylesheet" href="/python-copy/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonでコピーできたか確かめる｜==とisの使い分け","description":"== は中身が等しいか、is は同じ物かを調べます。コピーの確認では、外側と内側の両方を is で見ます。","url":"https://shoujikireview.com/python-copy/check-same/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonの浅いコピーと深いコピー","url":"https://shoujikireview.com/python-copy/","description":"「コピーしたはずなのに元も変わる」を、タプルの中のリスト、同じ辞書の追加、既定の引数などの場面ごとに1ページずつまとめました。コードと実行結果は Python 3.12 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"コピーできたかの確かめ方 確認クイズ","url":"https://shoujikireview.com/python-copy/check-same/#drill","hasPart":[{"@type":"Question","name":"a=[[1]]; b=list(a); print(b==a, b is a, b[0] is a[0]) を実行すると、表示は？","acceptedAnswer":{"@type":"Answer","text":"True False True"}},{"@type":"Question","name":"import copy; a=[[1]]; b=copy.deepcopy(a); print(b[0]==a[0], b[0] is a[0]) を実行すると、表示は？","acceptedAnswer":{"@type":"Answer","text":"True False"}},{"@type":"Question","name":"b = a.copy() の直後に b == a が True でも、別物の確認にならないのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"== は中身の等しさを比べるから"}},{"@type":"Question","name":"a = [[1]] の写し b を作り、b[0] is a[0] が False になる作り方は？","acceptedAnswer":{"@type":"Answer","text":"b = [r[:] for r in a]"}},{"@type":"Question","name":"数や短い文字列の is の結果で、コピーの成否を判断しないほうがよい理由は？","acceptedAnswer":{"@type":"Answer","text":"同じ値を1個にまとめるかは処理系しだいだから"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-copy/"},{"@type":"ListItem","position":2,"name":"代入と同じ中身の共有","item":"https://shoujikireview.com/python-copy/namae/"},{"@type":"ListItem","position":3,"name":"コピーできたかの確かめ方","item":"https://shoujikireview.com/python-copy/check-same/"}]}</script>
+</head>
+<body data-base="/python-copy/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-copy/"><img src="/python-copy/_kit/chars/owl.svg" alt="">Pythonの浅いコピーと深いコピー</a>
+  <nav class="k-nav"><a href="/python-copy/namae/">代入と同じ中身の共有</a><a href="/python-copy/asai/">浅いコピーの作り方</a><a href="/python-copy/hikisu/">既定の引数と受け取った値</a><a href="/python-copy/fukai/">deepcopy のふるまい</a><a href="/python-copy/ichiran/">索引</a><a href="/python-copy/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-copy/">トップ</a> › <a href="/python-copy/namae/">代入と同じ中身の共有</a> › コピーできたかの確かめ方</div>
+<span class="k-tag">代入と同じ中身の共有</span>
+<h1>Pythonでコピーできたか確かめる｜==とisの使い分け</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-copy/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">print して同じ表示なら、ちゃんと写せたってことでいい？</div></div><div class="k-say"><div class="k-who"><img src="/python-copy/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">表示や == は中身しか見ておらぬ。別の物かどうかは is で、内側まで1つずつ調べるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>== は中身が等しいか、is は同じ物か</b>を調べます。コピーの確認では、外側と内側の両方を is で見ます。</div>
+<h2>浅い写しを2か所で調べる</h2>
+<p class="pl">list() で写した場合</p><pre class="code">a = [["卵", "牛乳"&#93;&#93;&#10;b = list(a)&#10;print(b == a, b is a, b[0&#93; is a[0&#93;)</pre><p class="pl">実行結果</p><pre class="out">True False True</pre>
+<h2>深い写しを調べる</h2>
+<p class="pl">deepcopy で写した場合</p><pre class="code">import copy&#10;a = [["卵", "牛乳"&#93;&#93;&#10;b = copy.deepcopy(a)&#10;print(b == a, b is a, b[0&#93; is a[0&#93;)</pre><p class="pl">実行結果</p><pre class="out">True False False</pre>
+<h2>見分けの表</h2>
+<div class="k-table"><table><tr><th>作り方</th><th>b == a</th><th>b is a</th><th>b[0] is a[0]</th></tr><tr><td>b = a</td><td>True</td><td>True</td><td>True</td></tr><tr><td>浅いコピー</td><td>True</td><td>False</td><td>True</td></tr><tr><td>deepcopy</td><td>True</td><td>False</td><td>False</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-copy/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">b is a が False なら、もう完全に別物だね？</div></div><div class="k-say"><div class="k-who"><img src="/python-copy/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">外側が別というだけじゃ。内側がリストなら、そこも is で確かめるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>値の動きを紙に書いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4%205mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>手を動かして身につけたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E6%BC%94%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-copy/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="check-same-1"><div class="k-q">問1　a=[[1]]; b=list(a); print(b==a, b is a, b[0] is a[0]) を実行すると、表示は？</div><button type="button" data-ok>True False True</button><button type="button">True False False</button><button type="button">True True True</button><button type="button">False False True</button><div class="k-exp" hidden>外側は新しく、内側は同じリストです。</div></div>
+<div class="k-quiz" data-id="check-same-2"><div class="k-q">問2　import copy; a=[[1]]; b=copy.deepcopy(a); print(b[0]==a[0], b[0] is a[0]) を実行すると、表示は？</div><button type="button">True True</button><button type="button">False True</button><button type="button" data-ok>True False</button><button type="button">False False</button><div class="k-exp" hidden>中身は等しく、物は別です。</div></div>
+<div class="k-quiz" data-id="check-same-3"><div class="k-q">問3　b = a.copy() の直後に b == a が True でも、別物の確認にならないのはなぜ？</div><button type="button">== は長さだけを比べるから</button><button type="button" data-ok>== は中身の等しさを比べるから</button><button type="button">== は常に True を返すから</button><button type="button">copy() は何も作らないから</button><div class="k-exp" hidden>同じ中身の別々のリストも == は True になります。</div></div>
+<div class="k-quiz" data-id="check-same-4"><div class="k-q">問4　a = [[1]] の写し b を作り、b[0] is a[0] が False になる作り方は？</div><button type="button">b = a.copy()</button><button type="button" data-ok>b = [r[:] for r in a]</button><button type="button">b = a[:]</button><button type="button">b = list(a)</button><div class="k-exp" hidden>内側もスライスで写した形だけが、内側を別にします。</div></div>
+<div class="k-quiz" data-id="check-same-5"><div class="k-q">問5　数や短い文字列の is の結果で、コピーの成否を判断しないほうがよい理由は？</div><button type="button">文字列は写すと値が変わるから</button><button type="button" data-ok>同じ値を1個にまとめるかは処理系しだいだから</button><button type="button">is は == より遅いから</button><button type="button">is は数に使うと必ず例外になるから</button><div class="k-exp" hidden>値が固定の物は共有されても困らず、結果は実装で変わり得ます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ノートPCを長時間のぞき込んでいる人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E9%AB%98%E3%81%95%E8%AA%BF%E6%95%B4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでノートPCスタンドを探す</a></li><li><small>参照の矢印を図にして整理したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20%E5%8D%93%E4%B8%8A%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで卓上ホワイトボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-copy/slice-shallow/"><b>スライス a[1:] の写しの深さ</b></a><a class="k-card" href="/python-copy/deep-shared/"><b>deepcopy と中の共有</b></a><a class="k-card" href="/python-list/shallow-deep/"><b>浅いコピーと深いコピーの違い</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-copy/slice-assign/">← 前: a[:] = と a = の違い</a><a href="/python-copy/slice-shallow/">次: スライス a[1:] の写しの深さ →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題のコードは Python 3.12 で実行して確かめました。</li><li>動作は Python の版で変わることがあります。このサイトは 3.12 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-copy/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-copy/about/">このサイトについて</a></div></div></footer>
+<script src="/python-copy/assets/app.js" defer></script>
+</body>
+</html>

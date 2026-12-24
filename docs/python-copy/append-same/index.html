@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonでappendした辞書が全部同じ値になる原因と直し方 | Pythonの浅いコピーと深いコピー</title>
+<meta name="description" content="ループの外で作った辞書を使い回すと 全要素が同じ1個になります。ループの中で毎回作るか、append(d.copy()) とします。">
+<link rel="canonical" href="https://shoujikireview.com/python-copy/append-same/">
+<meta property="og:title" content="Pythonでappendした辞書が全部同じ値になる原因と直し方 | Pythonの浅いコピーと深いコピー"><meta property="og:description" content="ループの外で作った辞書を使い回すと 全要素が同じ1個になります。ループの中で毎回作るか、append(d.copy()) とします。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-copy/append-same/">
+<link rel="icon" href="/python-copy/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-copy/_kit/kit.css">
+<link rel="stylesheet" href="/python-copy/assets/site.css">
+<link rel="stylesheet" href="/python-copy/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonでappendした辞書が全部同じ値になる原因と直し方","description":"ループの外で作った辞書を使い回すと 全要素が同じ1個になります。ループの中で毎回作るか、append(d.copy()) とします。","url":"https://shoujikireview.com/python-copy/append-same/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonの浅いコピーと深いコピー","url":"https://shoujikireview.com/python-copy/","description":"「コピーしたはずなのに元も変わる」を、タプルの中のリスト、同じ辞書の追加、既定の引数などの場面ごとに1ページずつまとめました。コードと実行結果は Python 3.12 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"append した中身が全部同じ 確認クイズ","url":"https://shoujikireview.com/python-copy/append-same/#drill","hasPart":[{"@type":"Question","name":"d={ \"n\":0 }; a=[] と書き、次の行で for i in range(3): d[\"n\"]=i; a.append(d) と書き、次の行で print(a[0][\"n\"]) を実行すると、表示は？","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"d = { \"n\": 0 } をひな形にして、for i in range(2): d[\"n\"] = i のあと a に別々の記録を足したい。正しい行は？","acceptedAnswer":{"@type":"Answer","text":"a.append(d.copy())"}},{"@type":"Question","name":"使い回した辞書を3回 append したリストの長さと、別々の辞書の数の組み合わせは？","acceptedAnswer":{"@type":"Answer","text":"長さ3、辞書は1個"}},{"@type":"Question","name":"row=[] と書き、次の行で a=[]; row.append(1); a.append(row); row.append(2); print(a) を実行すると、表示は？","acceptedAnswer":{"@type":"Answer","text":"[[1, 2]]"}},{"@type":"Question","name":"d.copy() を append しても、なお前の分まで変わってしまうのはどんな場合？","acceptedAnswer":{"@type":"Answer","text":"d の値にリストがあり、それを書きかえる場合"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-copy/"},{"@type":"ListItem","position":2,"name":"代入と同じ中身の共有","item":"https://shoujikireview.com/python-copy/namae/"},{"@type":"ListItem","position":3,"name":"append した中身が全部同じ","item":"https://shoujikireview.com/python-copy/append-same/"}]}</script>
+</head>
+<body data-base="/python-copy/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-copy/"><img src="/python-copy/_kit/chars/owl.svg" alt="">Pythonの浅いコピーと深いコピー</a>
+  <nav class="k-nav"><a href="/python-copy/namae/">代入と同じ中身の共有</a><a href="/python-copy/asai/">浅いコピーの作り方</a><a href="/python-copy/hikisu/">既定の引数と受け取った値</a><a href="/python-copy/fukai/">deepcopy のふるまい</a><a href="/python-copy/ichiran/">索引</a><a href="/python-copy/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-copy/">トップ</a> › <a href="/python-copy/namae/">代入と同じ中身の共有</a> › append した中身が全部同じ</div>
+<span class="k-tag">代入と同じ中身の共有</span>
+<h1>Pythonでappendした辞書が全部同じ値になる原因と直し方</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-copy/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">3人分の記録をためたのに、3件とも最後の人の名前になっていたの。</div></div><div class="k-say"><div class="k-who"><img src="/python-copy/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">同じ辞書を何度も入れたのじゃ。リストには中身の写しではなく、その辞書への指し先が並ぶぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>ループの外で作った辞書を使い回すと <b>全要素が同じ1個</b>になります。<b>ループの中で毎回作る</b>か、append(d.copy()) とします。</div>
+<h2>使い回した場合</h2>
+<p class="pl">1個の辞書を3回入れる</p><pre class="code">row = &#123;&#125;&#10;rows = [&#93;&#10;for name in ["あお", "みどり", "もも"&#93;:&#10;    row["name"&#93; = name&#10;    rows.append(row)&#10;print(rows)</pre><p class="pl">実行結果</p><pre class="out">[&#123;'name': 'もも'&#125;, &#123;'name': 'もも'&#125;, &#123;'name': 'もも'&#125;&#93;</pre>
+<h2>中で毎回作る場合</h2>
+<p class="pl">毎回新しい辞書</p><pre class="code">rows = [&#93;&#10;for name in ["あお", "みどり", "もも"&#93;:&#10;    rows.append(&#123;"name": name&#125;)&#10;print(rows)</pre><p class="pl">実行結果</p><pre class="out">[&#123;'name': 'あお'&#125;, &#123;'name': 'みどり'&#125;, &#123;'name': 'もも'&#125;&#93;</pre>
+<h2>直し方の選び方</h2>
+<div class="k-table"><table><tr><th>直し方</th><th>向く場面</th></tr><tr><td>ループ内で {} を作る</td><td>毎回中身がそろって決まる</td></tr><tr><td>append(d.copy())</td><td>ひな形に少し足して使う (値が数や文字列)</td></tr><tr><td>append(copy.deepcopy(d))</td><td>ひな形の中にリストや辞書がある</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-copy/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">append した瞬間の値が、そのまま保存されるんでしょ？</div></div><div class="k-say"><div class="k-who"><img src="/python-copy/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">保存されぬ。並ぶのは指し先じゃから、あとで書きかえると先に入れた分も変わって見える。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>手を動かして身につけたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E6%BC%94%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li><li><small>本のよく引くページに印を付ける人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E3%82%A4%E3%83%B3%E3%83%87%E3%83%83%E3%82%AF%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでインデックス付せんを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-copy/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="append-same-1"><div class="k-q">問1　d={ &quot;n&quot;:0 }; a=[] と書き、次の行で for i in range(3): d[&quot;n&quot;]=i; a.append(d) と書き、次の行で print(a[0][&quot;n&quot;]) を実行すると、表示は？</div><button type="button">3</button><button type="button">1</button><button type="button">0</button><button type="button" data-ok>2</button><div class="k-exp" hidden>3つとも同じ辞書で、最後に入れた値が残ります。</div></div>
+<div class="k-quiz" data-id="append-same-2"><div class="k-q">問2　d = { &quot;n&quot;: 0 } をひな形にして、for i in range(2): d[&quot;n&quot;] = i のあと a に別々の記録を足したい。正しい行は？</div><button type="button">a.extend([d])</button><button type="button">a += [d]</button><button type="button">a.append(d)</button><button type="button" data-ok>a.append(d.copy())</button><div class="k-exp" hidden>その時点の辞書の写しを入れると、後の書きかえが及びません。</div></div>
+<div class="k-quiz" data-id="append-same-3"><div class="k-q">問3　使い回した辞書を3回 append したリストの長さと、別々の辞書の数の組み合わせは？</div><button type="button">長さ1、辞書は1個</button><button type="button">長さ1、辞書は3個</button><button type="button" data-ok>長さ3、辞書は1個</button><button type="button">長さ3、辞書は3個</button><div class="k-exp" hidden>枠は3つ増えますが、指す先は同じです。</div></div>
+<div class="k-quiz" data-id="append-same-4"><div class="k-q">問4　row=[] と書き、次の行で a=[]; row.append(1); a.append(row); row.append(2); print(a) を実行すると、表示は？</div><button type="button">[[2]]</button><button type="button" data-ok>[[1, 2]]</button><button type="button">[[1]]</button><button type="button">[]</button><div class="k-exp" hidden>a の中身は row そのものなので、後の追加も見えます。</div></div>
+<div class="k-quiz" data-id="append-same-5"><div class="k-q">問5　d.copy() を append しても、なお前の分まで変わってしまうのはどんな場合？</div><button type="button" data-ok>d の値にリストがあり、それを書きかえる場合</button><button type="button">d の値が整数の場合</button><button type="button">d のキーが3個より多い場合</button><button type="button">d の値が文字列の場合</button><div class="k-exp" hidden>copy は1段目だけなので、値のリストは共有されます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>本を開いたまま写経したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%9B%B8%E8%A6%8B%E5%8F%B0%20%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで書見台を探す</a></li><li><small>リストや辞書を基礎から学び直す人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D%20%E3%83%AA%E3%82%B9%E3%83%88%20%E8%BE%9E%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 入門書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-copy/loop-alias/"><b>for文の変数に代入と append</b></a><a class="k-card" href="/python-copy/dict-nested/"><b>入れ子の辞書と copy()</b></a><a class="k-card" href="/python-list/assign-copy/"><b>b = a はコピーではない</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-copy/loop-alias/">← 前: for文の変数に代入と append</a><a href="/python-copy/slice-assign/">次: a[:] = と a = の違い →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題のコードは Python 3.12 で実行して確かめました。</li><li>動作は Python の版で変わることがあります。このサイトは 3.12 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-copy/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-copy/about/">このサイトについて</a></div></div></footer>
+<script src="/python-copy/assets/app.js" defer></script>
+</body>
+</html>

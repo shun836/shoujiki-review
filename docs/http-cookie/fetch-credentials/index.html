@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>fetchでCookieが送られない｜credentialsの指定 | Cookieの属性の読み方</title>
+<meta name="description" content="fetch の credentials の既定は same-origin です。別オリジンへ Cookie を送る・受けるには credentials: &quot;include&quot; を指定し、サーバー側の CORS の許可も必要です。">
+<link rel="canonical" href="https://shoujikireview.com/http-cookie/fetch-credentials/">
+<meta property="og:title" content="fetchでCookieが送られない｜credentialsの指定 | Cookieの属性の読み方"><meta property="og:description" content="fetch の credentials の既定は same-origin です。別オリジンへ Cookie を送る・受けるには credentials: &quot;include&quot; を指定し、サーバー側の CORS の許可も必要です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/http-cookie/fetch-credentials/">
+<link rel="icon" href="/http-cookie/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/http-cookie/_kit/kit.css">
+<link rel="stylesheet" href="/http-cookie/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"fetchでCookieが送られない｜credentialsの指定","description":"fetch の credentials の既定は same-origin です。別オリジンへ Cookie を送る・受けるには credentials: \"include\" を指定し、サーバー側の CORS の許可も必要です。","url":"https://shoujikireview.com/http-cookie/fetch-credentials/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Cookieの属性の読み方","url":"https://shoujikireview.com/http-cookie/","description":"「Cookie が送られない」「消したはずなのに残る」「勝手に消える」。Set-Cookie の属性を、1ページ1つの問いで読めるようにまとめました。仕様 (RFC 6265) の決まりと、ブラウザごとに違う動きを分けて書いています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"fetchでCookieが送られない 確認クイズ","url":"https://shoujikireview.com/http-cookie/fetch-credentials/#drill","hasPart":[{"@type":"Question","name":"www.example.com のページから api.example.com へ credentials 指定なしの fetch。api のホスト限定 Cookie は？","acceptedAnswer":{"@type":"Answer","text":"送られない"}},{"@type":"Question","name":"www.example.com から api.example.com への fetch で、応答の Set-Cookie を保存させるために画面側で要る指定は？","acceptedAnswer":{"@type":"Answer","text":"credentials: \"include\""}},{"@type":"Question","name":"credentials: \"include\" の応答に必要な Access-Control-Allow-Origin は？","acceptedAnswer":{"@type":"Answer","text":"呼び出し元のオリジンそのもの"}},{"@type":"Question","name":"同じオリジンへの fetch で、credentials を指定しない場合は？","acceptedAnswer":{"@type":"Answer","text":"Cookie は送られる"}},{"@type":"Question","name":"www から api へ include で送るのに、www 側で作ったホスト限定の Cookie が届かない。理由は？","acceptedAnswer":{"@type":"Answer","text":"Cookie の Domain が api を含まない"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/http-cookie/"},{"@type":"ListItem","position":2,"name":"送られない・残らない","item":"https://shoujikireview.com/http-cookie/kieru/"},{"@type":"ListItem","position":3,"name":"fetchでCookieが送られない","item":"https://shoujikireview.com/http-cookie/fetch-credentials/"}]}</script>
+</head>
+<body data-base="/http-cookie/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/http-cookie/"><img src="/http-cookie/_kit/chars/owl.svg" alt="">Cookieの属性の読み方</a>
+  <nav class="k-nav"><a href="/http-cookie/kiso/">読み書きの基本</a><a href="/http-cookie/kigen/">期限と削除</a><a href="/http-cookie/todoku/">届く先 (Domain と Path)</a><a href="/http-cookie/mamoru/">Secure・HttpOnly・接頭辞</a><a href="/http-cookie/samesite/">SameSite</a><a href="/http-cookie/ichiran/">索引</a><a href="/http-cookie/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/http-cookie/">トップ</a> › <a href="/http-cookie/kieru/">送られない・残らない</a> › fetchでCookieが送られない</div>
+<span class="k-tag">送られない・残らない</span>
+<h1>fetchでCookieが送られない｜credentialsの指定</h1>
+<div class="k-meta"><span>出典つき・練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/http-cookie/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">www の画面から api へ fetch したら、ログインしていない扱いになるの。</div></div><div class="k-say"><div class="k-who"><img src="/http-cookie/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">オリジンが違う fetch は、何も指定せぬと Cookie を付けも受け取りもせぬのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>fetch の credentials の既定は same-origin です。<b>別オリジンへ Cookie を送る・受けるには credentials: &quot;include&quot;</b> を指定し、サーバー側の CORS の許可も必要です。</div>
+<div class="k-table"><table><tr><th>条件 (www から api へ)</th><th>手元の結果</th></tr><tr><td>指定なしで、応答が Set-Cookie を返す</td><td>保存されない</td></tr><tr><td>指定なしで、保存済みの Cookie がある</td><td>送られない</td></tr><tr><td>credentials: &quot;include&quot; (CORS を許可)</td><td>送られ、保存される</td></tr></table></div>
+<h2>サーバー側で要る2つ</h2>
+<p>Access-Control-Allow-Origin には * ではなく呼び出し元のオリジンを書き、Access-Control-Allow-Credentials: true を返します。</p>
+<div class="ex"><div class="ex-h"><b>1. 画面側</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">fetch(&quot;https://api.example.com/me&quot;, { credentials: &quot;include&quot; })</div></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/http-cookie/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">同じ example.com の下だから、指定は要らないよね。</div></div><div class="k-say"><div class="k-who"><img src="/http-cookie/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">サイトは同じでもオリジンは別じゃ。指定が要る。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>fetch の使い方を確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E9%9D%9E%E5%90%8C%E6%9C%9F%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScriptの入門書を探す</a></li><li><small>原因の切り分けの順を書き出したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20%E5%8D%93%E4%B8%8A%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで卓上ホワイトボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/http-cookie/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="fetch-credentials-1"><div class="k-q">問1　www.example.com のページから api.example.com へ credentials 指定なしの fetch。api のホスト限定 Cookie は？</div><button type="button">POST の時だけ送られる</button><button type="button" data-ok>送られない</button><button type="button">送られる</button><div class="k-exp" hidden>既定の same-origin は、別オリジンに Cookie を付けません。</div></div>
+<div class="k-quiz" data-id="fetch-credentials-2"><div class="k-q">問2　www.example.com から api.example.com への fetch で、応答の Set-Cookie を保存させるために画面側で要る指定は？</div><button type="button" data-ok>credentials: &quot;include&quot;</button><button type="button">cache: &quot;no-store&quot;</button><button type="button">mode: &quot;same-origin&quot;</button><div class="k-exp" hidden>保存にも credentials の指定が要ります。mode を same-origin にすると別オリジンへの通信自体ができません。</div></div>
+<div class="k-quiz" data-id="fetch-credentials-3"><div class="k-q">問3　credentials: &quot;include&quot; の応答に必要な Access-Control-Allow-Origin は？</div><button type="button" data-ok>呼び出し元のオリジンそのもの</button><button type="button">*</button><button type="button">値なし</button><div class="k-exp" hidden>Cookie 付きの通信では * は使えません。</div></div>
+<div class="k-quiz" data-id="fetch-credentials-4"><div class="k-q">問4　同じオリジンへの fetch で、credentials を指定しない場合は？</div><button type="button">Cookie は送られない</button><button type="button" data-ok>Cookie は送られる</button><button type="button">HttpOnly だけ送られない</button><div class="k-exp" hidden>既定の same-origin は、同じオリジンには付けます。</div></div>
+<div class="k-quiz" data-id="fetch-credentials-5"><div class="k-q">問5　www から api へ include で送るのに、www 側で作ったホスト限定の Cookie が届かない。理由は？</div><button type="button">別オリジンには GET が使えないから</button><button type="button" data-ok>Cookie の Domain が api を含まない</button><button type="button">include は Cookie を消す指定だから</button><div class="k-exp" hidden>include を指定しても、Domain と Path の条件は変わりません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>許可のヘッダーを理解したい人に</small><a href="https://www.amazon.co.jp/s?k=HTTP%20%E8%A7%A3%E8%AA%AC%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでHTTPの解説書を探す</a></li><li><small>通信の確認を長く続ける人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでノートパソコンスタンドを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/http-cookie/daisan-sha/"><b>埋め込みでCookieが届かない</b></a><a class="k-card" href="/http-cookie/ookisa/"><b>大きいCookieが保存されない</b></a><a class="k-card" href="/cors-error/"><b>CORSのエラーの読み方</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/http-cookie/samesite-none/">← 前: SameSite=NoneにはSecureが必要</a><a href="/http-cookie/daisan-sha/">次: 埋め込みでCookieが届かない →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>credentials の動きは当サイトで試した結果です。CORS の条件の詳しい説明は姉妹ページにあります。</li><li>「手元で確かめた」と書いた動きは、2026年12月24日に Windows 版の Microsoft Edge 158 (ヘッドレス) で、自分のパソコン内のサーバーを example.com の名前に見立てて http で試した結果です。https でしか起きない動きと、Edge 以外のブラウザは試していません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/http-cookie/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/http-cookie/about/">このサイトについて</a></div></div></footer>
+<script src="/http-cookie/assets/app.js" defer></script>
+</body>
+</html>

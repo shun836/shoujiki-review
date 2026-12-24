@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonの sorted・filter の結果を書きかえると元のデータも変わる | Pythonの浅いコピーと深いコピー</title>
+<meta name="description" content="sorted、filter、内包表記の抽出が返すのは 元の要素を指す新しい並びです。要素を書きかえるなら dict(d) などで写してからにします。">
+<link rel="canonical" href="https://shoujikireview.com/python-copy/sorted-share/">
+<meta property="og:title" content="Pythonの sorted・filter の結果を書きかえると元のデータも変わる | Pythonの浅いコピーと深いコピー"><meta property="og:description" content="sorted、filter、内包表記の抽出が返すのは 元の要素を指す新しい並びです。要素を書きかえるなら dict(d) などで写してからにします。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-copy/sorted-share/">
+<link rel="icon" href="/python-copy/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-copy/_kit/kit.css">
+<link rel="stylesheet" href="/python-copy/assets/site.css">
+<link rel="stylesheet" href="/python-copy/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonの sorted・filter の結果を書きかえると元のデータも変わる","description":"sorted、filter、内包表記の抽出が返すのは 元の要素を指す新しい並びです。要素を書きかえるなら dict(d) などで写してからにします。","url":"https://shoujikireview.com/python-copy/sorted-share/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonの浅いコピーと深いコピー","url":"https://shoujikireview.com/python-copy/","description":"「コピーしたはずなのに元も変わる」を、タプルの中のリスト、同じ辞書の追加、既定の引数などの場面ごとに1ページずつまとめました。コードと実行結果は Python 3.12 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"並べかえた結果の書きかえ 確認クイズ","url":"https://shoujikireview.com/python-copy/sorted-share/#drill","hasPart":[{"@type":"Question","name":"a=[{ \"p\":2},{ \"p\":1}]; s=sorted(a, key=lambda d:d[\"p\"]); s[0][\"p\"]=9; print(a[1][\"p\"]) を実行すると、表示は？","acceptedAnswer":{"@type":"Answer","text":"9"}},{"@type":"Question","name":"a=[[2],[1]]; s=sorted(a); s.append([3]); print(a) を実行すると、表示は？","acceptedAnswer":{"@type":"Answer","text":"[[2], [1]]"}},{"@type":"Question","name":"a = [{ \"p\": 1 }] から絞り込んだ f の f[0][\"p\"] = 5 が a に響かない作り方は？","acceptedAnswer":{"@type":"Answer","text":"f = [dict(d) for d in a if d[\"p\"] > 0]"}},{"@type":"Question","name":"sorted(a) の結果の要素を書きかえると元にも見えるのは、要素がどんなとき？","acceptedAnswer":{"@type":"Answer","text":"リストや辞書など書きかえられる物のとき"}},{"@type":"Question","name":"dict(d) で写した名簿でも、まだ元に響く書きかえはどれ？","acceptedAnswer":{"@type":"Answer","text":"値として持つリストへの append"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-copy/"},{"@type":"ListItem","position":2,"name":"浅いコピーの作り方","item":"https://shoujikireview.com/python-copy/asai/"},{"@type":"ListItem","position":3,"name":"並べかえた結果の書きかえ","item":"https://shoujikireview.com/python-copy/sorted-share/"}]}</script>
+</head>
+<body data-base="/python-copy/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-copy/"><img src="/python-copy/_kit/chars/owl.svg" alt="">Pythonの浅いコピーと深いコピー</a>
+  <nav class="k-nav"><a href="/python-copy/namae/">代入と同じ中身の共有</a><a href="/python-copy/asai/">浅いコピーの作り方</a><a href="/python-copy/hikisu/">既定の引数と受け取った値</a><a href="/python-copy/fukai/">deepcopy のふるまい</a><a href="/python-copy/ichiran/">索引</a><a href="/python-copy/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-copy/">トップ</a> › <a href="/python-copy/asai/">浅いコピーの作り方</a> › 並べかえた結果の書きかえ</div>
+<span class="k-tag">浅いコピーの作り方</span>
+<h1>Pythonの sorted・filter の結果を書きかえると元のデータも変わる</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-copy/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">点数順の一覧に順位を書き足したら、元の名簿にも順位が付いていたの。</div></div><div class="k-say"><div class="k-who"><img src="/python-copy/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">sorted が新しくするのは並びの順だけじゃ。並んでいる辞書は名簿と同じものじゃよ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>sorted、filter、内包表記の抽出が返すのは <b>元の要素を指す新しい並び</b>です。要素を書きかえるなら <b>dict(d) などで写してから</b>にします。</div>
+<h2>順位を書き足してみる</h2>
+<p class="pl">順位を書き足す</p><pre class="code">people = [&#123;"name": "A", "score": 60&#125;, &#123;"name": "B", "score": 90&#125;&#93;&#10;ranked = sorted(people, key=lambda p: p["score"&#93;, reverse=True)&#10;ranked[0&#93;["rank"&#93; = 1&#10;print(people[1&#93;)</pre><p class="pl">実行結果</p><pre class="out">&#123;'name': 'B', 'score': 90, 'rank': 1&#125;</pre>
+<h2>写してから並べる</h2>
+<p class="pl">写してから並べる</p><pre class="code">people = [&#123;"name": "A", "score": 60&#125;, &#123;"name": "B", "score": 90&#125;&#93;&#10;ranked = sorted((dict(p) for p in people), key=lambda p: p["score"&#93;, reverse=True)&#10;ranked[0&#93;["rank"&#93; = 1&#10;print(people[1&#93;)</pre><p class="pl">実行結果</p><pre class="out">&#123;'name': 'B', 'score': 90&#125;</pre>
+<h2>結果の扱い</h2>
+<div class="k-table"><table><tr><th>したいこと</th><th>元の名簿への影響</th></tr><tr><td>結果の並びに要素を足す</td><td>なし</td></tr><tr><td>結果の辞書にキーを足す</td><td>あり</td></tr><tr><td>写した辞書にキーを足す</td><td>なし</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-copy/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">sorted は元を変えない、と習ったよ？</div></div><div class="k-say"><div class="k-who"><img src="/python-copy/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">元の並び順は変えぬ。中の辞書を書きかえれば、それは別の話じゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>書き方をすぐ引けるようにしたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li><li><small>リストや辞書を基礎から学び直す人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D%20%E3%83%AA%E3%82%B9%E3%83%88%20%E8%BE%9E%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-copy/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="sorted-share-1"><div class="k-q">問1　a=[{ &quot;p&quot;:2},{ &quot;p&quot;:1}]; s=sorted(a, key=lambda d:d[&quot;p&quot;]); s[0][&quot;p&quot;]=9; print(a[1][&quot;p&quot;]) を実行すると、表示は？</div><button type="button" data-ok>9</button><button type="button">1</button><button type="button">KeyError: &#x27;p&#x27;</button><button type="button">2</button><div class="k-exp" hidden>s の先頭は a の2番目と同じ辞書です。</div></div>
+<div class="k-quiz" data-id="sorted-share-2"><div class="k-q">問2　a=[[2],[1]]; s=sorted(a); s.append([3]); print(a) を実行すると、表示は？</div><button type="button" data-ok>[[2], [1]]</button><button type="button">[[1], [2], [3]]</button><button type="button">[[1], [2]]</button><button type="button">[[2], [1], [3]]</button><div class="k-exp" hidden>追加も並べかえも、結果のリストだけの話です。</div></div>
+<div class="k-quiz" data-id="sorted-share-3"><div class="k-q">問3　a = [{ &quot;p&quot;: 1 }] から絞り込んだ f の f[0][&quot;p&quot;] = 5 が a に響かない作り方は？</div><button type="button">f = list(filter(None, a))</button><button type="button">f = [d for d in a if d[&quot;p&quot;] &gt; 0]</button><button type="button">f = sorted(a, key=len)</button><button type="button" data-ok>f = [dict(d) for d in a if d[&quot;p&quot;] &gt; 0]</button><div class="k-exp" hidden>要素を1つずつ写した内包表記だけが別の辞書を作ります。</div></div>
+<div class="k-quiz" data-id="sorted-share-4"><div class="k-q">問4　sorted(a) の結果の要素を書きかえると元にも見えるのは、要素がどんなとき？</div><button type="button">文字列のとき</button><button type="button">整数のとき</button><button type="button">タプルに数だけを入れたとき</button><button type="button" data-ok>リストや辞書など書きかえられる物のとき</button><div class="k-exp" hidden>同じ物を指していて、その物を直接変えられる場合です。</div></div>
+<div class="k-quiz" data-id="sorted-share-5"><div class="k-q">問5　dict(d) で写した名簿でも、まだ元に響く書きかえはどれ？</div><button type="button">新しいキーの追加</button><button type="button">キーの削除</button><button type="button" data-ok>値として持つリストへの append</button><button type="button">数の値の代入し直し</button><div class="k-exp" hidden>写しは1段なので、値のリストは共有です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>事務作業を自動化したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 自動化の本を探す</a></li><li><small>本を開いたまま写経したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%9B%B8%E8%A6%8B%E5%8F%B0%20%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで書見台を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-copy/append-same/"><b>append した中身が全部同じ</b></a><a class="k-card" href="/python-copy/dict-nested/"><b>入れ子の辞書と copy()</b></a><a class="k-card" href="/python-list/assign-copy/"><b>b = a はコピーではない</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-copy/comp-levels/">← 前: 内包表記の写しは何段まで</a><a href="/python-copy/defaultdict-copy/">次: defaultdict の写し方 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題のコードは Python 3.12 で実行して確かめました。</li><li>動作は Python の版で変わることがあります。このサイトは 3.12 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-copy/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-copy/about/">このサイトについて</a></div></div></footer>
+<script src="/python-copy/assets/app.js" defer></script>
+</body>
+</html>

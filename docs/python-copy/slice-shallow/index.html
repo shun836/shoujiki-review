@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonのスライスでコピーしても中のリストは共有される | Pythonの浅いコピーと深いコピー</title>
+<meta name="description" content="a[1:] や a[:] は 外側だけ新しいリストです。行を書きかえるなら [r[:] for r in a[1:]] のように行も写します。">
+<link rel="canonical" href="https://shoujikireview.com/python-copy/slice-shallow/">
+<meta property="og:title" content="Pythonのスライスでコピーしても中のリストは共有される | Pythonの浅いコピーと深いコピー"><meta property="og:description" content="a[1:] や a[:] は 外側だけ新しいリストです。行を書きかえるなら [r[:] for r in a[1:]] のように行も写します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-copy/slice-shallow/">
+<link rel="icon" href="/python-copy/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-copy/_kit/kit.css">
+<link rel="stylesheet" href="/python-copy/assets/site.css">
+<link rel="stylesheet" href="/python-copy/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonのスライスでコピーしても中のリストは共有される","description":"a[1:] や a[:] は 外側だけ新しいリストです。行を書きかえるなら [r[:] for r in a[1:]] のように行も写します。","url":"https://shoujikireview.com/python-copy/slice-shallow/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonの浅いコピーと深いコピー","url":"https://shoujikireview.com/python-copy/","description":"「コピーしたはずなのに元も変わる」を、タプルの中のリスト、同じ辞書の追加、既定の引数などの場面ごとに1ページずつまとめました。コードと実行結果は Python 3.12 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"スライス a[1:] の写しの深さ 確認クイズ","url":"https://shoujikireview.com/python-copy/slice-shallow/#drill","hasPart":[{"@type":"Question","name":"a=[[\"品\",\"数\"],[\"卵\",6]]; p=a[1:]; p[0][1]=0; print(a[1]) を実行すると、表示は？","acceptedAnswer":{"@type":"Answer","text":"['卵', 0]"}},{"@type":"Question","name":"a=[[1],[2]]; p=a[:1]; p[0]=[7]; print(a) を実行すると、表示は？","acceptedAnswer":{"@type":"Answer","text":"[[1], [2]]"}},{"@type":"Question","name":"a = [[5], [6]] の a[1:] から作る p で、p[0].append(0) をしても a が変わらない作り方は？","acceptedAnswer":{"@type":"Answer","text":"p = [r[:] for r in a[1:]]"}},{"@type":"Question","name":"切り出した p に行を append しても元の表の行数が増えないのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"p の外側は新しいリストだから"}},{"@type":"Question","name":"a[:] を2回重ねた a[:][:] で、入れ子の共有はどうなる？","acceptedAnswer":{"@type":"Answer","text":"共有されたまま (外側を2回写すだけ)"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-copy/"},{"@type":"ListItem","position":2,"name":"浅いコピーの作り方","item":"https://shoujikireview.com/python-copy/asai/"},{"@type":"ListItem","position":3,"name":"スライス a[1:] の写しの深さ","item":"https://shoujikireview.com/python-copy/slice-shallow/"}]}</script>
+</head>
+<body data-base="/python-copy/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-copy/"><img src="/python-copy/_kit/chars/owl.svg" alt="">Pythonの浅いコピーと深いコピー</a>
+  <nav class="k-nav"><a href="/python-copy/namae/">代入と同じ中身の共有</a><a href="/python-copy/asai/">浅いコピーの作り方</a><a href="/python-copy/hikisu/">既定の引数と受け取った値</a><a href="/python-copy/fukai/">deepcopy のふるまい</a><a href="/python-copy/ichiran/">索引</a><a href="/python-copy/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-copy/">トップ</a> › <a href="/python-copy/asai/">浅いコピーの作り方</a> › スライス a[1:] の写しの深さ</div>
+<span class="k-tag">浅いコピーの作り方</span>
+<h1>Pythonのスライスでコピーしても中のリストは共有される</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-copy/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">見出し行を除いて a[1:] を直したら、元の表の数字まで変わったの。</div></div><div class="k-say"><div class="k-who"><img src="/python-copy/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">スライスが新しくするのは外側の並びだけじゃ。行のリストは元の表と同じものが入るのじゃよ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>a[1:] や a[:] は <b>外側だけ新しいリスト</b>です。行を書きかえるなら <b>[r[:] for r in a[1:]]</b> のように行も写します。</div>
+<h2>切り出した行を直すと</h2>
+<p class="pl">切り出した行を直す</p><pre class="code">table = [["品", "数"&#93;, ["卵", 6&#93;&#93;&#10;part = table[1:&#93;&#10;part[0&#93;[1&#93; = 0&#10;print(table)</pre><p class="pl">実行結果</p><pre class="out">[['品', '数'&#93;, ['卵', 0&#93;&#93;</pre>
+<h2>行も写してから直す</h2>
+<p class="pl">行も写す</p><pre class="code">table = [["品", "数"&#93;, ["卵", 6&#93;&#93;&#10;part = [r[:&#93; for r in table[1:&#93;&#93;&#10;part[0&#93;[1&#93; = 0&#10;print(table)&#10;print(part)</pre><p class="pl">実行結果</p><pre class="out">[['品', '数'&#93;, ['卵', 6&#93;&#93;&#10;[['卵', 0&#93;&#93;</pre>
+<h2>スライスで変わる物と変わらない物</h2>
+<div class="k-table"><table><tr><th>切り出し先への操作</th><th>元の表</th></tr><tr><td>part.append(新しい行)</td><td>変わらない</td></tr><tr><td>part[0] = 別の行</td><td>変わらない</td></tr><tr><td>part[0][0] = 値</td><td>変わる</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-copy/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">一部だけ切り出したんだから、元と切れているはずだよ？</div></div><div class="k-say"><div class="k-who"><img src="/python-copy/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">切れるのは並びの枠だけじゃ。枠の中身が指す相手は同じままなのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>本を開いたまま写経したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%9B%B8%E8%A6%8B%E5%8F%B0%20%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで書見台を探す</a></li><li><small>リストや辞書を基礎から学び直す人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D%20%E3%83%AA%E3%82%B9%E3%83%88%20%E8%BE%9E%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-copy/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="slice-shallow-1"><div class="k-q">問1　a=[[&quot;品&quot;,&quot;数&quot;],[&quot;卵&quot;,6]]; p=a[1:]; p[0][1]=0; print(a[1]) を実行すると、表示は？</div><button type="button" data-ok>[&#x27;卵&#x27;, 0]</button><button type="button">[&#x27;卵&#x27;, 6]</button><button type="button">[&#x27;品&#x27;, 0]</button><button type="button">[&#x27;品&#x27;, &#x27;数&#x27;]</button><div class="k-exp" hidden>p の先頭は a の2行目と同じリストです。</div></div>
+<div class="k-quiz" data-id="slice-shallow-2"><div class="k-q">問2　a=[[1],[2]]; p=a[:1]; p[0]=[7]; print(a) を実行すると、表示は？</div><button type="button" data-ok>[[1], [2]]</button><button type="button">[[1, 7], [2]]</button><button type="button">[[7]]</button><button type="button">[[7], [2]]</button><div class="k-exp" hidden>枠への代入なので、元の行は触られません。</div></div>
+<div class="k-quiz" data-id="slice-shallow-3"><div class="k-q">問3　a = [[5], [6]] の a[1:] から作る p で、p[0].append(0) をしても a が変わらない作り方は？</div><button type="button" data-ok>p = [r[:] for r in a[1:]]</button><button type="button">p = list(a[1:])</button><button type="button">p = a[1:].copy()</button><button type="button">p = a[1:]</button><div class="k-exp" hidden>行を1つずつ写す内包表記だけが、行も別にします。</div></div>
+<div class="k-quiz" data-id="slice-shallow-4"><div class="k-q">問4　切り出した p に行を append しても元の表の行数が増えないのはなぜ？</div><button type="button" data-ok>p の外側は新しいリストだから</button><button type="button">append は一時的な操作だから</button><button type="button">p はタプルだから</button><button type="button">スライスは読み取り専用だから</button><div class="k-exp" hidden>追加先は p 自身の枠です。</div></div>
+<div class="k-quiz" data-id="slice-shallow-5"><div class="k-q">問5　a[:] を2回重ねた a[:][:] で、入れ子の共有はどうなる？</div><button type="button">2段目だけが別になる</button><button type="button">内側まで別になる</button><button type="button" data-ok>共有されたまま (外側を2回写すだけ)</button><button type="button">例外になる</button><div class="k-exp" hidden>2回目も外側を写し直すだけで、行には届きません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>かっこや記号の打ち間違いが多い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li><li><small>本のよく引くページに印を付ける人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E3%82%A4%E3%83%B3%E3%83%87%E3%83%83%E3%82%AF%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでインデックス付せんを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-copy/comp-levels/"><b>内包表記の写しは何段まで</b></a><a class="k-card" href="/python-copy/concat-share/"><b>足し算や繰り返しと共有</b></a><a class="k-card" href="/python-list/shallow-deep/"><b>浅いコピーと深いコピーの違い</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-copy/check-same/">← 前: コピーできたかの確かめ方</a><a href="/python-copy/dict-nested/">次: 入れ子の辞書と copy() →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題のコードは Python 3.12 で実行して確かめました。</li><li>動作は Python の版で変わることがあります。このサイトは 3.12 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-copy/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-copy/about/">このサイトについて</a></div></div></footer>
+<script src="/python-copy/assets/app.js" defer></script>
+</body>
+</html>

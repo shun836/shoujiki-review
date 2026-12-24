@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonの引数の初期値 [] に前の呼び出しの値が残る理由と直し方 | Pythonの浅いコピーと深いコピー</title>
+<meta name="description" content="初期値に [] や {} を書かず None にして、関数の中で毎回新しいリストを作ります。">
+<link rel="canonical" href="https://shoujikireview.com/python-copy/default-list/">
+<meta property="og:title" content="Pythonの引数の初期値 [] に前の呼び出しの値が残る理由と直し方 | Pythonの浅いコピーと深いコピー"><meta property="og:description" content="初期値に [] や {} を書かず None にして、関数の中で毎回新しいリストを作ります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-copy/default-list/">
+<link rel="icon" href="/python-copy/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-copy/_kit/kit.css">
+<link rel="stylesheet" href="/python-copy/assets/site.css">
+<link rel="stylesheet" href="/python-copy/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonの引数の初期値 [] に前の呼び出しの値が残る理由と直し方","description":"初期値に [] や {} を書かず None にして、関数の中で毎回新しいリストを作ります。","url":"https://shoujikireview.com/python-copy/default-list/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonの浅いコピーと深いコピー","url":"https://shoujikireview.com/python-copy/","description":"「コピーしたはずなのに元も変わる」を、タプルの中のリスト、同じ辞書の追加、既定の引数などの場面ごとに1ページずつまとめました。コードと実行結果は Python 3.12 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"初期値 [] に値がたまる 確認クイズ","url":"https://shoujikireview.com/python-copy/default-list/#drill","hasPart":[{"@type":"Question","name":"def add(x, box=[]): box.append(x); return len(box) と書き、次の行で print(add(1), add(2), add(3, [])) を実行すると、表示は？","acceptedAnswer":{"@type":"Answer","text":"1 2 1"}},{"@type":"Question","name":"def add(x, box=None): box = [] if box is None else box; box.append(x); return box と書き、次の行で print(add(1), add(2)) を実行すると、表示は？","acceptedAnswer":{"@type":"Answer","text":"[1] [2]"}},{"@type":"Question","name":"初期値の [] に値がたまるのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"定義の時に作った1個を使い回すから"}},{"@type":"Question","name":"box=None の関数で、呼び出し元の空リストを渡した時もそのリストに追加したい。条件の書き方は？","acceptedAnswer":{"@type":"Answer","text":"if box is None:"}},{"@type":"Question","name":"初期値にしても、呼び出しをまたいで中身がたまる心配がないのはどれ？","acceptedAnswer":{"@type":"Answer","text":"()"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-copy/"},{"@type":"ListItem","position":2,"name":"既定の引数と受け取った値","item":"https://shoujikireview.com/python-copy/hikisu/"},{"@type":"ListItem","position":3,"name":"初期値 [] に値がたまる","item":"https://shoujikireview.com/python-copy/default-list/"}]}</script>
+</head>
+<body data-base="/python-copy/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-copy/"><img src="/python-copy/_kit/chars/owl.svg" alt="">Pythonの浅いコピーと深いコピー</a>
+  <nav class="k-nav"><a href="/python-copy/namae/">代入と同じ中身の共有</a><a href="/python-copy/asai/">浅いコピーの作り方</a><a href="/python-copy/hikisu/">既定の引数と受け取った値</a><a href="/python-copy/fukai/">deepcopy のふるまい</a><a href="/python-copy/ichiran/">索引</a><a href="/python-copy/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-copy/">トップ</a> › <a href="/python-copy/hikisu/">既定の引数と受け取った値</a> › 初期値 [] に値がたまる</div>
+<span class="k-tag">既定の引数と受け取った値</span>
+<h1>Pythonの引数の初期値 [] に前の呼び出しの値が残る理由と直し方</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-copy/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">1回目は1件なのに、2回目を呼ぶと前の分まで入って2件になるの。</div></div><div class="k-say"><div class="k-who"><img src="/python-copy/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">初期値の [] は def を読んだ時に1個だけ作られ、省略するたびに同じものが使われるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>初期値に [] や {} を書かず None にして</b>、関数の中で毎回新しいリストを作ります。</div>
+<h2>2回呼んで確かめる</h2>
+<p class="pl">初期値が [&#93; の関数</p><pre class="code">def add(item, box=[&#93;):&#10;    box.append(item)&#10;    return box&#10;&#10;print(add("パン"))&#10;print(add("卵"))</pre><p class="pl">実行結果</p><pre class="out">['パン'&#93;&#10;['パン', '卵'&#93;</pre>
+<h2>None にした形</h2>
+<p class="pl">初期値を None にする</p><pre class="code">def add(item, box=None):&#10;    if box is None:&#10;        box = [&#93;&#10;    box.append(item)&#10;    return box&#10;&#10;print(add("パン"))&#10;print(add("卵"))</pre><p class="pl">実行結果</p><pre class="out">['パン'&#93;&#10;['卵'&#93;</pre>
+<h2>初期値に置けるもの</h2>
+<div class="k-table"><table><tr><th>初期値</th><th>呼び出しをまたいで変わるか</th></tr><tr><td>0 や &quot;&quot;</td><td>変わらない (書きかえられない)</td></tr><tr><td>()</td><td>変わらない</td></tr><tr><td>[] や {} や set()</td><td>中身がたまることがある</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-copy/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">引数を省略するたびに、新しい [] が作られるんじゃないの？</div></div><div class="k-say"><div class="k-who"><img src="/python-copy/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">作られぬ。作られるのは関数を定義した一度だけじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>手を動かして身につけたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E6%BC%94%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li><li><small>本のよく引くページに印を付ける人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E3%82%A4%E3%83%B3%E3%83%87%E3%83%83%E3%82%AF%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでインデックス付せんを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-copy/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="default-list-1"><div class="k-q">問1　def add(x, box=[]): box.append(x); return len(box) と書き、次の行で print(add(1), add(2), add(3, [])) を実行すると、表示は？</div><button type="button" data-ok>1 2 1</button><button type="button">1 2 3</button><button type="button">1 1 1</button><button type="button">2 2 1</button><div class="k-exp" hidden>省略した2回は同じリストで、[] を渡した回だけ別です。</div></div>
+<div class="k-quiz" data-id="default-list-2"><div class="k-q">問2　def add(x, box=None): box = [] if box is None else box; box.append(x); return box と書き、次の行で print(add(1), add(2)) を実行すると、表示は？</div><button type="button">[1, 2] [1, 2]</button><button type="button">[2] [2]</button><button type="button">[1] [1, 2]</button><button type="button" data-ok>[1] [2]</button><div class="k-exp" hidden>省略のたびに中で新しいリストを作ります。</div></div>
+<div class="k-quiz" data-id="default-list-3"><div class="k-q">問3　初期値の [] に値がたまるのはなぜ？</div><button type="button">呼び出すたびに前の値を読み込むから</button><button type="button">引数が自動でグローバルになるから</button><button type="button">return がリストを保存するから</button><button type="button" data-ok>定義の時に作った1個を使い回すから</button><div class="k-exp" hidden>初期値の式は呼び出しごとには実行されません。</div></div>
+<div class="k-quiz" data-id="default-list-4"><div class="k-q">問4　box=None の関数で、呼び出し元の空リストを渡した時もそのリストに追加したい。条件の書き方は？</div><button type="button">if len(box) == 0:</button><button type="button">if box == []:</button><button type="button">if not box:</button><button type="button" data-ok>if box is None:</button><div class="k-exp" hidden>空かどうかで判定すると、渡された空リストまで捨ててしまいます。</div></div>
+<div class="k-quiz" data-id="default-list-5"><div class="k-q">問5　初期値にしても、呼び出しをまたいで中身がたまる心配がないのはどれ？</div><button type="button">{}</button><button type="button">set()</button><button type="button" data-ok>()</button><button type="button">[]</button><div class="k-exp" hidden>タプルは書きかえられないので、同じものが使われても中身は増えません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>本を開いたまま写経したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%9B%B8%E8%A6%8B%E5%8F%B0%20%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで書見台を探す</a></li><li><small>リストや辞書を基礎から学び直す人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D%20%E3%83%AA%E3%82%B9%E3%83%88%20%E8%BE%9E%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 入門書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-copy/default-or/"><b>box or [] の落とし穴</b></a><a class="k-card" href="/python-copy/default-shared-var/"><b>初期値に変数のリスト</b></a><a class="k-card" href="/python-list/func-modify/"><b>関数に渡したリストが変わる理由</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-copy/defaultdict-copy/">← 前: defaultdict の写し方</a><a href="/python-copy/default-or/">次: box or [] の落とし穴 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題のコードは Python 3.12 で実行して確かめました。</li><li>動作は Python の版で変わることがあります。このサイトは 3.12 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-copy/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-copy/about/">このサイトについて</a></div></div></footer>
+<script src="/python-copy/assets/app.js" defer></script>
+</body>
+</html>
