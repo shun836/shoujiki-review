@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ssh configのIncludeで設定ファイルを分割する｜相対パスは~/.sshが基準 | SSH設定ノート</title>
+<meta name="description" content="Include に続けてファイル名を書くと、その位置に中身を読み込みます。個人の設定では、絶対パスでない名前は ~/.ssh の中とみなされます。">
+<link rel="canonical" href="https://shoujikireview.com/ssh-settei/include/">
+<meta property="og:title" content="ssh configのIncludeで設定ファイルを分割する｜相対パスは~/.sshが基準 | SSH設定ノート"><meta property="og:description" content="Include に続けてファイル名を書くと、その位置に中身を読み込みます。個人の設定では、絶対パスでない名前は ~/.ssh の中とみなされます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/ssh-settei/include/">
+<link rel="icon" href="/ssh-settei/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/ssh-settei/_kit/kit.css">
+<link rel="stylesheet" href="/ssh-settei/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"ssh configのIncludeで設定ファイルを分割する｜相対パスは~/.sshが基準","description":"Include に続けてファイル名を書くと、その位置に中身を読み込みます。個人の設定では、絶対パスでない名前は ~/.ssh の中とみなされます。","url":"https://shoujikireview.com/ssh-settei/include/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SSH設定ノート","url":"https://shoujikireview.com/ssh-settei/","description":"~/.ssh/config の書き方、鍵の権限、ポート、踏み台、よく出るエラー文の意味を、1ページに1つずつ確かめます。どのページにも確認クイズがあります。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"Include 確認クイズ","url":"https://shoujikireview.com/ssh-settei/include/#drill","hasPart":[{"@type":"Question","name":"個人の config に「Include work.conf」と書いた。読まれるファイルは？","acceptedAnswer":{"@type":"Answer","text":"~/.ssh/work.conf"}},{"@type":"Question","name":"config の「Host web」の中に Include を書いた。読み込まれるのはいつ？","acceptedAnswer":{"@type":"Answer","text":"web に当てはまる接続のとき"}},{"@type":"Question","name":"Include conf.d/* で 10-a と 20-b の2つがあるとき、先に処理されるのは？","acceptedAnswer":{"@type":"Answer","text":"10-a"}},{"@type":"Question","name":"Include で読み込んだ2つのファイルが、同じ接続先に別の Port を書いていた。使われるのは？","acceptedAnswer":{"@type":"Answer","text":"先に読まれたほうの値"}},{"@type":"Question","name":"すべての接続で読ませたい Include は、どこに書くとよい？","acceptedAnswer":{"@type":"Answer","text":"最初の Host より上"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/ssh-settei/"},{"@type":"ListItem","position":2,"name":"configの書き方","item":"https://shoujikireview.com/ssh-settei/kakikata/"},{"@type":"ListItem","position":3,"name":"Include","item":"https://shoujikireview.com/ssh-settei/include/"}]}</script>
+</head>
+<body data-base="/ssh-settei/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/ssh-settei/"><img src="/ssh-settei/_kit/chars/owl.svg" alt="">SSH設定ノート</a>
+  <nav class="k-nav"><a href="/ssh-settei/kakikata/">configの書き方</a><a href="/ssh-settei/tsukau/">接続の指定</a><a href="/ssh-settei/kagi/">鍵</a><a href="/ssh-settei/error/">エラー文の意味</a><a href="/ssh-settei/ichiran/">索引</a><a href="/ssh-settei/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/ssh-settei/">トップ</a> › <a href="/ssh-settei/kakikata/">configの書き方</a> › Include</div>
+<span class="k-tag">configの書き方</span>
+<h1>ssh configのIncludeで設定ファイルを分割する｜相対パスは~/.sshが基準</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/ssh-settei/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">仕事用と自分用の接続先を、別のファイルに分けられる？</div></div><div class="k-say"><div class="k-who"><img src="/ssh-settei/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">Include の行で別のファイルを読み込めるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>Include に続けてファイル名を書くと、その位置に中身を読み込みます。個人の設定では、絶対パスでない名前は ~/.ssh の中とみなされます。</div>
+<div class="k-table"><table><tr><th>書き方</th><th>読む場所</th></tr><tr><td>Include work.conf</td><td>~/.ssh/work.conf</td></tr><tr><td>Include conf.d/*</td><td>~/.ssh/conf.d/ の中のファイル (名前順)</td></tr><tr><td>Include ~/memo/ssh.conf</td><td>指定した場所</td></tr></table></div>
+<h2>先頭に書く理由</h2>
+<p>読み込んだ中身も「最初の値が勝つ」決まりで扱われます。また Include を Host や Match の中に書くと、その条件に合うときだけ読み込みます。共通で読ませるなら、最初の Host より上に置きます。</p>
+<div class="ex"><div class="ex-h"><b>1. config</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">Include conf.d/*
+Host *
+ServerAliveInterval 60</div></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/ssh-settei/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">ファイルの末尾に Include を足せば、どこでも同じように読まれるよね？</div></div><div class="k-say"><div class="k-who"><img src="/ssh-settei/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">末尾が Host の中なら、そのホストの時だけになるのじゃ。上の方に置くのが安全じゃぞ。</div></div></div>
+<div class="k-point"><b>ワイルドカードの順</b>* で複数読むときは、名前の順に処理されるのじゃ。</div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>設定ファイルの控えを持ちたい人に</small><a href="https://www.amazon.co.jp/s?k=USB%E3%83%A1%E3%83%A2%E3%83%AA%2032GB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでUSBメモリ (秘密鍵は入れず設定の控え用)を探す</a></li><li><small>画面に2つのファイルを並べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けモニターを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/ssh-settei/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="include-1"><div class="k-q">問1　個人の config に「Include work.conf」と書いた。読まれるファイルは？</div><button type="button" data-ok>~/.ssh/work.conf</button><button type="button">/tmp/work.conf</button><button type="button">/etc/ssh/work.conf</button><div class="k-exp" hidden>個人の設定の相対パスは ~/.ssh が基準です。</div></div>
+<div class="k-quiz" data-id="include-2"><div class="k-q">問2　config の「Host web」の中に Include を書いた。読み込まれるのはいつ？</div><button type="button">ssh-add を実行したとき</button><button type="button">どの接続でも</button><button type="button" data-ok>web に当てはまる接続のとき</button><div class="k-exp" hidden>Host や Match の中の Include は条件つきになります。</div></div>
+<div class="k-quiz" data-id="include-3"><div class="k-q">問3　Include conf.d/* で 10-a と 20-b の2つがあるとき、先に処理されるのは？</div><button type="button">20-b</button><button type="button" data-ok>10-a</button><button type="button">更新が新しいほう</button><div class="k-exp" hidden>ワイルドカードは名前の順に展開されます。</div></div>
+<div class="k-quiz" data-id="include-4"><div class="k-q">問4　Include で読み込んだ2つのファイルが、同じ接続先に別の Port を書いていた。使われるのは？</div><button type="button">後に読まれたほうの値</button><button type="button">22</button><button type="button" data-ok>先に読まれたほうの値</button><div class="k-exp" hidden>Include した中身にも、最初の値を使う決まりが当てはまります。</div></div>
+<div class="k-quiz" data-id="include-5"><div class="k-q">問5　すべての接続で読ませたい Include は、どこに書くとよい？</div><button type="button">コメント行の中</button><button type="button" data-ok>最初の Host より上</button><button type="button">最後の Host のまとまりの中</button><div class="k-exp" hidden>Host の中に入ると条件つきになります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>設定を管理する考え方を学ぶ人に</small><a href="https://www.amazon.co.jp/s?k=Linux%20%E3%82%B5%E3%83%BC%E3%83%90%E3%83%BC%E6%A7%8B%E7%AF%89%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでサーバー構築の本を探す</a></li><li><small>版管理も使いたい人に</small><a href="https://www.amazon.co.jp/s?k=Git%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGitの入門書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/ssh-settei/saisho-no-atai/"><b>最初の値が勝つ</b></a><a class="k-card" href="/ssh-settei/yomu-jun/"><b>読む順番</b></a><a class="k-card" href="/git-komatta/"><b>Git で困った時の直し方</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/ssh-settei/hitei-pattern/">← 前: !で除外</a><a href="/ssh-settei/config-kakikata/">次: 書式の決まり →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://man.openbsd.org/ssh_config.5" rel="noopener">OpenBSD マニュアル「ssh_config(5)」</a> (2026年12月24日に確認)</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/ssh-settei/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/ssh-settei/about/">このサイトについて</a></div></div></footer>
+<script src="/ssh-settei/assets/app.js" defer></script>
+</body>
+</html>

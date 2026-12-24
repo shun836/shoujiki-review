@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonの.0fで2.5が2になる理由。四捨五入したいとき | Python f文字列の書式指定帳</title>
+<meta name="description" content=".0f は半分を偶数へ丸めます。いつも切り上げる四捨五入にしたいときは、decimal の ROUND_HALF_UP を使います。">
+<link rel="canonical" href="https://shoujikireview.com/python-fstring/rounding-half/">
+<meta property="og:title" content="Pythonの.0fで2.5が2になる理由。四捨五入したいとき | Python f文字列の書式指定帳"><meta property="og:description" content=".0f は半分を偶数へ丸めます。いつも切り上げる四捨五入にしたいときは、decimal の ROUND_HALF_UP を使います。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-fstring/rounding-half/">
+<link rel="icon" href="/python-fstring/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-fstring/_kit/kit.css">
+<link rel="stylesheet" href="/python-fstring/assets/site.css">
+<link rel="stylesheet" href="/python-fstring/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonの.0fで2.5が2になる理由。四捨五入したいとき","description":".0f は半分を偶数へ丸めます。いつも切り上げる四捨五入にしたいときは、decimal の ROUND_HALF_UP を使います。","url":"https://shoujikireview.com/python-fstring/rounding-half/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Python f文字列の書式指定帳","url":"https://shoujikireview.com/python-fstring/","description":"Python の f 文字列で表示を整えるときの「プラス符号を出したい」「True が 1 になった」などを、1場面1ページでまとめたサイトです。コードの結果は Python 3.12 で動かして確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"2.5 が 2 になる理由 確認クイズ","url":"https://shoujikireview.com/python-fstring/rounding-half/#drill","hasPart":[{"@type":"Question","name":"print(f\"{2.5:.0f}\") の表示は？","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"print(f\"{3.5:.0f}\") の表示は？","acceptedAnswer":{"@type":"Answer","text":"4"}},{"@type":"Question","name":"print(f\"{0.125:.2f}\") の表示は？","acceptedAnswer":{"@type":"Answer","text":"0.12"}},{"@type":"Question","name":"from decimal import Decimal, ROUND_HALF_UP; print(Decimal(\"2.5\").quantize(Decimal(\"1\"), rounding=ROUND_HALF_UP)) の表示は？","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"Decimal に渡す値を \"2.675\" と文字列にする理由は？","acceptedAnswer":{"@type":"Answer","text":"書いた通りの10進の値を保つため"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-fstring/"},{"@type":"ListItem","position":2,"name":"数の表示","item":"https://shoujikireview.com/python-fstring/suji/"},{"@type":"ListItem","position":3,"name":"2.5 が 2 になる理由","item":"https://shoujikireview.com/python-fstring/rounding-half/"}]}</script>
+</head>
+<body data-base="/python-fstring/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-fstring/"><img src="/python-fstring/_kit/chars/owl.svg" alt="">Python f文字列の書式指定帳</a>
+  <nav class="k-nav"><a href="/python-fstring/suji/">数の表示</a><a href="/python-fstring/haba/">幅・そろえ方と型の落とし穴</a><a href="/python-fstring/kaki/">波かっこの中の書き方</a><a href="/python-fstring/ichiran/">索引</a><a href="/python-fstring/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-fstring/">トップ</a> › <a href="/python-fstring/suji/">数の表示</a> › 2.5 が 2 になる理由</div>
+<span class="k-tag">数の表示</span>
+<h1>Pythonの.0fで2.5が2になる理由。四捨五入したいとき</h1>
+<div class="k-meta"><span>Python 3.12 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-fstring/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">2.5 を整数で表示したら 2 になったの。バグ？</div></div><div class="k-say"><div class="k-who"><img src="/python-fstring/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">ちょうど半分のときは、偶数の側へ丸める決まりなのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>.0f は半分を偶数へ丸めます</b>。いつも切り上げる四捨五入にしたいときは、decimal の ROUND_HALF_UP を使います。</div>
+<h2>半分の値を並べて見る</h2>
+<p class="pl">ちょうど半分の値の丸め方</p><pre class="code">for v in [0.5, 1.5, 2.5, 3.5&#93;:&#10;    print(f"&#123;v:.0f&#125;")</pre><p class="pl">実行結果</p><pre class="out">0&#10;2&#10;2&#10;4</pre>
+<h2>decimal で四捨五入する</h2>
+<p class="pl">四捨五入したいときは decimal</p><pre class="code">from decimal import Decimal, ROUND_HALF_UP&#10;price = Decimal("2.675")&#10;print(f"&#123;2.675:.2f&#125;")&#10;print(price.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))</pre><p class="pl">実行結果</p><pre class="out">2.67&#10;2.68</pre>
+<div class="k-table"><table><tr><th>値</th><th>:.0f</th><th>四捨五入</th></tr><tr><td>0.5</td><td>0</td><td>1</td></tr><tr><td>1.5</td><td>2</td><td>2</td></tr><tr><td>2.5</td><td>2</td><td>3</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-fstring/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">2.675 が 2.67 になるのも偶数だから？</div></div><div class="k-say"><div class="k-who"><img src="/python-fstring/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">それは別の理由じゃ。2.675 は内部では少し小さい値で持たれておるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>表の列を加工する仕事がある人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%87%E3%83%BC%E3%82%BF%E5%88%86%E6%9E%90%20%E5%89%8D%E5%87%A6%E7%90%86%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython データ分析の本を探す</a></li><li><small>番号と位置を書き出して確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4%205mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-fstring/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="rounding-half-1"><div class="k-q">問1　print(f&quot;{2.5:.0f}&quot;) の表示は？</div><button type="button" data-ok>2</button><button type="button">2.5</button><button type="button">3</button><div class="k-exp" hidden>2 と 3 のちょうど中間なので、偶数の 2 になります。</div></div>
+<div class="k-quiz" data-id="rounding-half-2"><div class="k-q">問2　print(f&quot;{3.5:.0f}&quot;) の表示は？</div><button type="button" data-ok>4</button><button type="button">3.5</button><button type="button">3</button><div class="k-exp" hidden>3 と 4 の中間で、偶数は 4 です。</div></div>
+<div class="k-quiz" data-id="rounding-half-3"><div class="k-q">問3　print(f&quot;{0.125:.2f}&quot;) の表示は？</div><button type="button">0.125</button><button type="button" data-ok>0.12</button><button type="button">0.13</button><div class="k-exp" hidden>0.125 は2進数で正確に表せる中間の値で、偶数側の 0.12 になります。</div></div>
+<div class="k-quiz" data-id="rounding-half-4"><div class="k-q">問4　from decimal import Decimal, ROUND_HALF_UP; print(Decimal(&quot;2.5&quot;).quantize(Decimal(&quot;1&quot;), rounding=ROUND_HALF_UP)) の表示は？</div><button type="button">2</button><button type="button" data-ok>3</button><button type="button">2.5</button><div class="k-exp" hidden>ROUND_HALF_UP は中間を絶対値の大きい側へ丸めます。</div></div>
+<div class="k-quiz" data-id="rounding-half-5"><div class="k-q">問5　Decimal に渡す値を &quot;2.675&quot; と文字列にする理由は？</div><button type="button">カンマを付けるため</button><button type="button" data-ok>書いた通りの10進の値を保つため</button><button type="button">計算を速くするため</button><div class="k-exp" hidden>小数の型のまま渡すと、誤差を含んだ値が入ります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>資格の勉強も進めたい人に</small><a href="https://www.amazon.co.jp/s?k=Python3%20%E3%82%A8%E3%83%B3%E3%82%B8%E3%83%8B%E3%82%A2%E8%AA%8D%E5%AE%9A%E5%9F%BA%E7%A4%8E%E8%A9%A6%E9%A8%93%20%E5%95%8F%E9%A1%8C%E9%9B%86&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 基礎試験の問題集を探す</a></li><li><small>本のよく引くページに印を付ける人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E3%82%A4%E3%83%B3%E3%83%87%E3%83%83%E3%82%AF%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでインデックス付せんを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-fstring/significant-digits/"><b>有効数字で表示する</b></a><a class="k-card" href="/python-fstring/negative-zero/"><b>-0.00 を 0.00 にする</b></a><a class="k-card" href="/python-stdlib/lessons/float-round/"><b>round と誤差のドリル</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-fstring/exponent/">← 前: 指数表記 (e) にする</a><a href="/python-fstring/radix/">次: 2進数・16進数で表示 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12 で実行して確かめました。</li><li>動作は Python の版で変わることがあります。このサイトは 3.12 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-fstring/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-fstring/about/">このサイトについて</a></div></div></footer>
+<script src="/python-fstring/assets/app.js" defer></script>
+</body>
+</html>

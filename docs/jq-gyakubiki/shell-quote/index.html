@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>jqの式の引用符｜Unix・PowerShell・cmd の書き分け | jqの逆引き帳</title>
+<meta name="description" content="Unix 系のシェルは 単一引用符 で式を囲みます。Windows の cmd.exe は 二重引用符、PowerShell は単一引用符で囲み、中の二重引用符を \&quot; にします。">
+<link rel="canonical" href="https://shoujikireview.com/jq-gyakubiki/shell-quote/">
+<meta property="og:title" content="jqの式の引用符｜Unix・PowerShell・cmd の書き分け | jqの逆引き帳"><meta property="og:description" content="Unix 系のシェルは 単一引用符 で式を囲みます。Windows の cmd.exe は 二重引用符、PowerShell は単一引用符で囲み、中の二重引用符を \&quot; にします。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/jq-gyakubiki/shell-quote/">
+<link rel="icon" href="/jq-gyakubiki/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/jq-gyakubiki/_kit/kit.css">
+<link rel="stylesheet" href="/jq-gyakubiki/assets/site.css">
+<link rel="stylesheet" href="/jq-gyakubiki/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"jqの式の引用符｜Unix・PowerShell・cmd の書き分け","description":"Unix 系のシェルは 単一引用符 で式を囲みます。Windows の cmd.exe は 二重引用符、PowerShell は単一引用符で囲み、中の二重引用符を \\\" にします。","url":"https://shoujikireview.com/jq-gyakubiki/shell-quote/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"jqの逆引き帳","url":"https://shoujikireview.com/jq-gyakubiki/","description":"jq で「配列を1行ずつ出したい」「条件で選びたい」「キーが無いとき」「CSV にしたい」などの場面を、1ページ1つの問いで短い例と出力にしたサイトです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"引用符の書き分け 確認クイズ","url":"https://shoujikireview.com/jq-gyakubiki/shell-quote/#drill","hasPart":[{"@type":"Question","name":"Unix 系のシェルで jq \"foo\" が失敗しやすい理由は？","acceptedAnswer":{"@type":"Answer","text":"引用符はシェルが外し、jq には foo という語が届くから"}},{"@type":"Question","name":"cmd.exe で式全体を囲むのに使うのは？","acceptedAnswer":{"@type":"Answer","text":"二重引用符"}},{"@type":"Question","name":"式をファイルから読み込む指定は？","acceptedAnswer":{"@type":"Answer","text":"-f"}},{"@type":"Question","name":"引用符なしで .[] | .id と打つと、シェルは | をどう扱う？","acceptedAnswer":{"@type":"Answer","text":"別のコマンドへのパイプと読む"}},{"@type":"Question","name":"Git Bash などから jq.exe を使い、行末の余分な CR が困るときの指定は？","acceptedAnswer":{"@type":"Answer","text":"-b"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/jq-gyakubiki/"},{"@type":"ListItem","position":2,"name":"シェルと使う","item":"https://shoujikireview.com/jq-gyakubiki/shell/"},{"@type":"ListItem","position":3,"name":"引用符の書き分け","item":"https://shoujikireview.com/jq-gyakubiki/shell-quote/"}]}</script>
+</head>
+<body data-base="/jq-gyakubiki/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/jq-gyakubiki/"><img src="/jq-gyakubiki/_kit/chars/owl.svg" alt="">jqの逆引き帳</a>
+  <nav class="k-nav"><a href="/jq-gyakubiki/toridashi/">取り出す</a><a href="/jq-gyakubiki/joken/">条件で選ぶ</a><a href="/jq-gyakubiki/nai/">無い値と型</a><a href="/jq-gyakubiki/kaeru/">書き換えとキー</a><a href="/jq-gyakubiki/shuukei/">数える・集計</a><a href="/jq-gyakubiki/ichiran/">索引</a><a href="/jq-gyakubiki/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/jq-gyakubiki/">トップ</a> › <a href="/jq-gyakubiki/shell/">シェルと使う</a> › 引用符の書き分け</div>
+<span class="k-tag">シェルと使う</span>
+<h1>jqの式の引用符｜Unix・PowerShell・cmd の書き分け</h1>
+<div class="k-meta"><span>公式の説明で確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">同じ式が、Windows ではうまく動かないの。</div></div><div class="k-say"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">シェルごとに引用符の決まりが違うのじゃ。公式の説明にある書き分けを使うのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>Unix 系のシェルは <b>単一引用符</b> で式を囲みます。Windows の cmd.exe は <b>二重引用符</b>、PowerShell は単一引用符で囲み、中の二重引用符を <b>\&quot;</b> にします。</div>
+<h2>公式の説明にある書き方</h2>
+<div class="k-table"><table><tr><th>シェル</th><th>foo というキーを取る例</th></tr><tr><td>Unix 系</td><td>jq &#x27;.[&quot;foo&quot;]&#x27;</td></tr><tr><td>PowerShell</td><td>jq &#x27;.[\&quot;foo\&quot;]&#x27;</td></tr><tr><td>cmd.exe</td><td>jq &quot;.[\&quot;foo\&quot;]&quot;</td></tr></table></div>
+<div class="k-warn"><b>PowerShell は版で違うことがある</b>引数の渡し方は版や設定で変わることがあります。上の書き方でうまくいかないときは、版を確かめるか、式をファイルにして -f で読ませます。</div>
+<h2>練習用の JSON</h2>
+<p class="pl">odd.json の中身</p><pre class="out">&#123;"user-name": "aoki", "2fa": true, "住所": "港区"&#125;</pre>
+<h2>Unix 系のシェルでの例</h2>
+<p class="pl">コマンド</p><pre class="code">jq -r '.&#91;"user-name"&#93;' odd.json</pre><p class="pl">出力の例</p><pre class="out">aoki</pre>
+<h2>式をファイルに書く</h2>
+<p>引用符の扱いが難しいときは、式をファイルに保存して <b>-f</b> で読ませると、シェルの解釈を受けません。</p>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>Windows と Linux の両方を使う人に</small><a href="https://www.amazon.co.jp/s?k=WSL%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでLinux 入門の本を探す</a></li><li><small>PowerShell を学びたい人に</small><a href="https://www.amazon.co.jp/s?k=PowerShell%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPowerShell の本を探す</a></li></ul></aside>
+<h2>Windows の改行</h2>
+<p>Windows で WSL、MSYS2、Cygwin から本来の jq.exe を使うと、改行が CRLF になります。公式の説明は <b>-b</b> の指定を挙げています。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">引用符なしでも、簡単な式なら大丈夫だよね？</div></div><div class="k-say"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">動くこともあるが、| や ( ) はシェルが先に読むのじゃ。いつも囲むのが安全じゃ。</div></div></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/jq-gyakubiki/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="shell-quote-1"><div class="k-q">問1　Unix 系のシェルで jq &quot;foo&quot; が失敗しやすい理由は？</div><button type="button" data-ok>引用符はシェルが外し、jq には foo という語が届くから</button><button type="button">jq が引用符を2回数えるから</button><button type="button">二重引用符は禁止の記号だから</button><button type="button">ファイル名として扱われるから</button><div class="k-exp" hidden>文字列 &quot;foo&quot; を式にしたいなら &#x27;&quot;foo&quot;&#x27; と書きます。</div></div>
+<div class="k-quiz" data-id="shell-quote-2"><div class="k-q">問2　cmd.exe で式全体を囲むのに使うのは？</div><button type="button">単一引用符</button><button type="button">角かっこ</button><button type="button" data-ok>二重引用符</button><button type="button">バッククォート</button><div class="k-exp" hidden>公式の説明は cmd では二重引用符を勧めています。</div></div>
+<div class="k-quiz" data-id="shell-quote-3"><div class="k-q">問3　式をファイルから読み込む指定は？</div><button type="button" data-ok>-f</button><button type="button">-c</button><button type="button">-r</button><button type="button">-a</button><div class="k-exp" hidden>-f は --from-file です。</div></div>
+<div class="k-quiz" data-id="shell-quote-4"><div class="k-q">問4　引用符なしで .[] | .id と打つと、シェルは | をどう扱う？</div><button type="button" data-ok>別のコマンドへのパイプと読む</button><button type="button">jq のパイプとして jq に渡す</button><button type="button">文字として無視する</button><button type="button">改行と読む</button><div class="k-exp" hidden>式全体を引用符で囲む必要があります。</div></div>
+<div class="k-quiz" data-id="shell-quote-5"><div class="k-q">問5　Git Bash などから jq.exe を使い、行末の余分な CR が困るときの指定は？</div><button type="button" data-ok>-b</button><button type="button">-S</button><button type="button">-j</button><button type="button">-R</button><div class="k-exp" hidden>-b は --binary です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>2台のPCを切り替える人に</small><a href="https://www.amazon.co.jp/s?k=USB%E5%88%87%E6%9B%BF%E5%99%A8%20%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E3%83%9E%E3%82%A6%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで切替器を探す</a></li><li><small>引用符の位置を打ちやすくしたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E8%8B%B1%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでキーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/jq-gyakubiki/arg-variable/"><b>変数を渡す --arg</b></a><a class="k-card" href="/jq-gyakubiki/special-key/"><b>記号や日本語のキー</b></a></div>
+<div class="k-pager"><a href="/jq-gyakubiki/slurp/">← 前: まとめて読む -s</a><a href="/jq-gyakubiki/exit-status/">次: 終了コード -e →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://jqlang.org/manual/" rel="noopener">jq Manual (jqlang.org)</a> (2026年12月24日に確認)</li><li>説明は jq の公式の説明書 (jq 1.8 Manual) をもとにしています。出力の例は説明書の決まりに沿って示したもので、jq 本体で実行した結果ではありません。版や作り方の違う jq では表示が異なることがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/jq-gyakubiki/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/jq-gyakubiki/about/">このサイトについて</a></div></div></footer>
+<script src="/jq-gyakubiki/assets/app.js" defer></script>
+</body>
+</html>

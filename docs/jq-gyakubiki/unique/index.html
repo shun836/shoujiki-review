@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>jqで重複を取り除く unique と unique_by | jqの逆引き帳</title>
+<meta name="description" content="unique は重複を除いた配列を 並べ替えた順 で返します。キーで重複を見るときは unique_by(.tag) を使い、同じ値の中から1件が残ります。">
+<link rel="canonical" href="https://shoujikireview.com/jq-gyakubiki/unique/">
+<meta property="og:title" content="jqで重複を取り除く unique と unique_by | jqの逆引き帳"><meta property="og:description" content="unique は重複を除いた配列を 並べ替えた順 で返します。キーで重複を見るときは unique_by(.tag) を使い、同じ値の中から1件が残ります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/jq-gyakubiki/unique/">
+<link rel="icon" href="/jq-gyakubiki/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/jq-gyakubiki/_kit/kit.css">
+<link rel="stylesheet" href="/jq-gyakubiki/assets/site.css">
+<link rel="stylesheet" href="/jq-gyakubiki/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"jqで重複を取り除く unique と unique_by","description":"unique は重複を除いた配列を 並べ替えた順 で返します。キーで重複を見るときは unique_by(.tag) を使い、同じ値の中から1件が残ります。","url":"https://shoujikireview.com/jq-gyakubiki/unique/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"jqの逆引き帳","url":"https://shoujikireview.com/jq-gyakubiki/","description":"jq で「配列を1行ずつ出したい」「条件で選びたい」「キーが無いとき」「CSV にしたい」などの場面を、1ページ1つの問いで短い例と出力にしたサイトです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"重複を除く 確認クイズ","url":"https://shoujikireview.com/jq-gyakubiki/unique/#drill","hasPart":[{"@type":"Question","name":"入力が [3,1,3,2] のとき、jq -c 'unique' の出力は？","acceptedAnswer":{"@type":"Answer","text":"[1,2,3]"}},{"@type":"Question","name":"入力が [\"b\",\"a\",\"b\"] のとき、jq -c 'unique | length' の出力は？","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"分類の種類数を知りたい式は？","acceptedAnswer":{"@type":"Answer","text":"map(.tag) | unique | length"}},{"@type":"Question","name":"unique_by(.id) の結果の要素はどんな形？","acceptedAnswer":{"@type":"Answer","text":"元のオブジェクトのまま"}},{"@type":"Question","name":"重複している値がどれかを調べるのに向く組み合わせは？","acceptedAnswer":{"@type":"Answer","text":"group_by で束ねて、長さが2以上の束を select する"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/jq-gyakubiki/"},{"@type":"ListItem","position":2,"name":"数える・集計","item":"https://shoujikireview.com/jq-gyakubiki/shuukei/"},{"@type":"ListItem","position":3,"name":"重複を除く","item":"https://shoujikireview.com/jq-gyakubiki/unique/"}]}</script>
+</head>
+<body data-base="/jq-gyakubiki/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/jq-gyakubiki/"><img src="/jq-gyakubiki/_kit/chars/owl.svg" alt="">jqの逆引き帳</a>
+  <nav class="k-nav"><a href="/jq-gyakubiki/toridashi/">取り出す</a><a href="/jq-gyakubiki/joken/">条件で選ぶ</a><a href="/jq-gyakubiki/nai/">無い値と型</a><a href="/jq-gyakubiki/kaeru/">書き換えとキー</a><a href="/jq-gyakubiki/shuukei/">数える・集計</a><a href="/jq-gyakubiki/ichiran/">索引</a><a href="/jq-gyakubiki/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/jq-gyakubiki/">トップ</a> › <a href="/jq-gyakubiki/shuukei/">数える・集計</a> › 重複を除く</div>
+<span class="k-tag">数える・集計</span>
+<h1>jqで重複を取り除く unique と unique_by</h1>
+<div class="k-meta"><span>公式の説明で確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">分類の種類だけを、重なりなく出したいの。</div></div><div class="k-say"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">値だけの配列にして unique じゃ。結果は並べ替えられるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>unique</b> は重複を除いた配列を <b>並べ替えた順</b> で返します。キーで重複を見るときは <b>unique_by(.tag)</b> を使い、同じ値の中から1件が残ります。</div>
+<h2>練習用の JSON</h2>
+<p class="pl">items.json の中身</p><pre class="out">&#91;&#10;  &#123;"id": 1, "name": "ペン", "price": 120, "tag": "文具"&#125;,&#10;  &#123;"id": 2, "name": "ノート", "price": 200, "tag": "文具"&#125;,&#10;  &#123;"id": 3, "name": "お茶", "price": 150, "tag": "飲料"&#125;&#10;&#93;</pre>
+<h2>値を取り出す</h2>
+<p class="pl">コマンド</p><pre class="code">jq -c 'map(.tag)' items.json</pre><p class="pl">出力の例</p><pre class="out">&#91;"文具","文具","飲料"&#93;</pre>
+<h2>重複を除く</h2>
+<p class="pl">コマンド</p><pre class="code">jq -c 'map(.tag) | unique' items.json</pre><p class="pl">出力の例</p><pre class="out">&#91;"文具","飲料"&#93;</pre>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>名簿や一覧の整理をする人に</small><a href="https://www.amazon.co.jp/s?k=%E5%90%8D%E5%88%BA%20%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで整理用のファイルを探す</a></li><li><small>データの掃除の手順を学びたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%87%E3%83%BC%E3%82%BF%E5%89%8D%E5%87%A6%E7%90%86%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでデータ前処理の本を探す</a></li></ul></aside>
+<h2>キーで重複を見る</h2>
+<p class="pl">コマンド</p><pre class="code">jq -c 'unique_by(.tag) | map(.tag)' items.json</pre><p class="pl">出力の例</p><pre class="out">&#91;"文具","飲料"&#93;</pre>
+<div class="k-warn"><b>元の順番は残らない</b>出た順を保ちたい処理には unique は向きません。</div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">unique_by(.tag) は、tag の名前の一覧になるの？</div></div><div class="k-say"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">ならぬのじゃ。要素が丸ごと残るから、名前が要れば map(.tag) を足すのじゃ。</div></div></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/jq-gyakubiki/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="unique-1"><div class="k-q">問1　入力が [3,1,3,2] のとき、jq -c &#x27;unique&#x27; の出力は？</div><button type="button">[1,2,3,3]</button><button type="button">[1,2]</button><button type="button" data-ok>[1,2,3]</button><button type="button">[3,1,2]</button><div class="k-exp" hidden>重複を除いて小さい順になります。</div></div>
+<div class="k-quiz" data-id="unique-2"><div class="k-q">問2　入力が [&quot;b&quot;,&quot;a&quot;,&quot;b&quot;] のとき、jq -c &#x27;unique | length&#x27; の出力は？</div><button type="button">[&quot;a&quot;,&quot;b&quot;]</button><button type="button" data-ok>2</button><button type="button">3</button><button type="button">1</button><div class="k-exp" hidden>種類は a と b の2つです。</div></div>
+<div class="k-quiz" data-id="unique-3"><div class="k-q">問3　分類の種類数を知りたい式は？</div><button type="button">map(.tag) | length | unique</button><button type="button">unique(.tag)</button><button type="button" data-ok>map(.tag) | unique | length</button><button type="button">.tag | length</button><div class="k-exp" hidden>値を集め、重複を除き、数えます。</div></div>
+<div class="k-quiz" data-id="unique-4"><div class="k-q">問4　unique_by(.id) の結果の要素はどんな形？</div><button type="button" data-ok>元のオブジェクトのまま</button><button type="button">id の値だけ</button><button type="button">id と件数の組</button><button type="button">true か false</button><div class="k-exp" hidden>条件に使うだけで、要素は変わりません。</div></div>
+<div class="k-quiz" data-id="unique-5"><div class="k-q">問5　重複している値がどれかを調べるのに向く組み合わせは？</div><button type="button">reverse して unique を使う</button><button type="button">keys を使う</button><button type="button">unique だけを使う</button><button type="button" data-ok>group_by で束ねて、長さが2以上の束を select する</button><div class="k-exp" hidden>unique は重複を消すので、どれが重なったかは残りません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>重複の確認を紙でする人に</small><a href="https://www.amazon.co.jp/s?k=%E8%9B%8D%E5%85%89%E3%83%9A%E3%83%B3%20%E3%82%BB%E3%83%83%E3%83%88&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで蛍光ペンを探す</a></li><li><small>整理前のデータを残したい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91HDD%202TB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けHDDを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/jq-gyakubiki/group-by/"><b>まとめて集計 group_by</b></a><a class="k-card" href="/jq-gyakubiki/sort-max/"><b>並べ替えと最大</b></a></div>
+<div class="k-pager"><a href="/jq-gyakubiki/group-by/">← 前: まとめて集計 group_by</a><a href="/jq-gyakubiki/csv/">次: CSV にする →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://jqlang.org/manual/" rel="noopener">jq Manual (jqlang.org)</a> (2026年12月24日に確認)</li><li>説明は jq の公式の説明書 (jq 1.8 Manual) をもとにしています。出力の例は説明書の決まりに沿って示したもので、jq 本体で実行した結果ではありません。版や作り方の違う jq では表示が異なることがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/jq-gyakubiki/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/jq-gyakubiki/about/">このサイトについて</a></div></div></footer>
+<script src="/jq-gyakubiki/assets/app.js" defer></script>
+</body>
+</html>

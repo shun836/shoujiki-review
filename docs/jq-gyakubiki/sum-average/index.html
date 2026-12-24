@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>jqで合計と平均を出す add と add / length | jqの逆引き帳</title>
+<meta name="description" content="合計は map(.score) | add、平均は map(.score) | add / length です。空の配列の add は null になります。">
+<link rel="canonical" href="https://shoujikireview.com/jq-gyakubiki/sum-average/">
+<meta property="og:title" content="jqで合計と平均を出す add と add / length | jqの逆引き帳"><meta property="og:description" content="合計は map(.score) | add、平均は map(.score) | add / length です。空の配列の add は null になります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/jq-gyakubiki/sum-average/">
+<link rel="icon" href="/jq-gyakubiki/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/jq-gyakubiki/_kit/kit.css">
+<link rel="stylesheet" href="/jq-gyakubiki/assets/site.css">
+<link rel="stylesheet" href="/jq-gyakubiki/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"jqで合計と平均を出す add と add / length","description":"合計は map(.score) | add、平均は map(.score) | add / length です。空の配列の add は null になります。","url":"https://shoujikireview.com/jq-gyakubiki/sum-average/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"jqの逆引き帳","url":"https://shoujikireview.com/jq-gyakubiki/","description":"jq で「配列を1行ずつ出したい」「条件で選びたい」「キーが無いとき」「CSV にしたい」などの場面を、1ページ1つの問いで短い例と出力にしたサイトです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"合計と平均 確認クイズ","url":"https://shoujikireview.com/jq-gyakubiki/sum-average/#drill","hasPart":[{"@type":"Question","name":"入力が [] のとき、jq -c 'add' の出力は？","acceptedAnswer":{"@type":"Answer","text":"null"}},{"@type":"Question","name":"入力が [2,3,7] のとき、jq -c 'add / length' の出力は？","acceptedAnswer":{"@type":"Answer","text":"4"}},{"@type":"Question","name":"空かもしれない配列の合計を、空なら 0 にする式は？","acceptedAnswer":{"@type":"Answer","text":"add // 0"}},{"@type":"Question","name":"点数が無い人を平均の分母に入れたくないときは？","acceptedAnswer":{"@type":"Answer","text":"値がある要素だけに絞ってから add / length"}},{"@type":"Question","name":"add / length を空の配列に使うと困る理由は？","acceptedAnswer":{"@type":"Answer","text":"null を 0 で割ることになり、エラーになる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/jq-gyakubiki/"},{"@type":"ListItem","position":2,"name":"数える・集計","item":"https://shoujikireview.com/jq-gyakubiki/shuukei/"},{"@type":"ListItem","position":3,"name":"合計と平均","item":"https://shoujikireview.com/jq-gyakubiki/sum-average/"}]}</script>
+</head>
+<body data-base="/jq-gyakubiki/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/jq-gyakubiki/"><img src="/jq-gyakubiki/_kit/chars/owl.svg" alt="">jqの逆引き帳</a>
+  <nav class="k-nav"><a href="/jq-gyakubiki/toridashi/">取り出す</a><a href="/jq-gyakubiki/joken/">条件で選ぶ</a><a href="/jq-gyakubiki/nai/">無い値と型</a><a href="/jq-gyakubiki/kaeru/">書き換えとキー</a><a href="/jq-gyakubiki/shuukei/">数える・集計</a><a href="/jq-gyakubiki/ichiran/">索引</a><a href="/jq-gyakubiki/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/jq-gyakubiki/">トップ</a> › <a href="/jq-gyakubiki/shuukei/">数える・集計</a> › 合計と平均</div>
+<span class="k-tag">数える・集計</span>
+<h1>jqで合計と平均を出す add と add / length</h1>
+<div class="k-meta"><span>公式の説明で確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">点数の合計と平均を一度で出したいの。</div></div><div class="k-say"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">点数だけの配列を作って add じゃ。平均は add / length じゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>合計は <b>map(.score) | add</b>、平均は <b>map(.score) | add / length</b> です。空の配列の add は <b>null</b> になります。</div>
+<h2>練習用の JSON</h2>
+<p class="pl">score.json の中身</p><pre class="out">&#91;&#123;"name": "A", "score": 70&#125;, &#123;"name": "B", "score": 90&#125;, &#123;"name": "C", "score": 80&#125;&#93;</pre>
+<h2>合計</h2>
+<p class="pl">コマンド</p><pre class="code">jq 'map(.score) | add' score.json</pre><p class="pl">出力の例</p><pre class="out">240</pre>
+<h2>平均</h2>
+<p class="pl">コマンド</p><pre class="code">jq 'map(.score) | add / length' score.json</pre><p class="pl">出力の例</p><pre class="out">80</pre>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>集計した値を紙で確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E9%9B%BB%E5%8D%93%20%E5%8D%93%E4%B8%8A%20%E5%A4%A7%E3%81%8D%E3%81%84&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで電卓を探す</a></li><li><small>平均やばらつきを学びたい人に</small><a href="https://www.amazon.co.jp/s?k=%E7%B5%B1%E8%A8%88%E5%AD%A6%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで統計の入門書を探す</a></li></ul></aside>
+<h2>条件に合う分の合計</h2>
+<p class="pl">コマンド</p><pre class="code">jq '&#91;.&#91;&#93; | select(.score &gt;= 80) | .score&#93; | add' score.json</pre><p class="pl">出力の例</p><pre class="out">170</pre>
+<div class="k-point"><b>add の型</b>add は + と同じ決まりでまとめます。数は足し算、文字列や配列は連結です。</div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">合計は sum という関数だよね？</div></div><div class="k-say"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">jq では add じゃ。</div></div></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/jq-gyakubiki/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="sum-average-1"><div class="k-q">問1　入力が [] のとき、jq -c &#x27;add&#x27; の出力は？</div><button type="button">0</button><button type="button">false</button><button type="button">[]</button><button type="button" data-ok>null</button><div class="k-exp" hidden>空の配列の合計は null です。</div></div>
+<div class="k-quiz" data-id="sum-average-2"><div class="k-q">問2　入力が [2,3,7] のとき、jq -c &#x27;add / length&#x27; の出力は？</div><button type="button">6</button><button type="button" data-ok>4</button><button type="button">3</button><button type="button">12</button><div class="k-exp" hidden>合計 12 を件数 3 で割ります。</div></div>
+<div class="k-quiz" data-id="sum-average-3"><div class="k-q">問3　空かもしれない配列の合計を、空なら 0 にする式は？</div><button type="button">add | keys</button><button type="button" data-ok>add // 0</button><button type="button">add + length</button><button type="button">0 // add</button><div class="k-exp" hidden>add が null のときに右の値を使います。</div></div>
+<div class="k-quiz" data-id="sum-average-4"><div class="k-q">問4　点数が無い人を平均の分母に入れたくないときは？</div><button type="button">全件の length で割る</button><button type="button">平均の後で null を足す</button><button type="button">無い点数を 0 にして平均する</button><button type="button" data-ok>値がある要素だけに絞ってから add / length</button><div class="k-exp" hidden>0 にして数えると、平均が下がります。</div></div>
+<div class="k-quiz" data-id="sum-average-5"><div class="k-q">問5　add / length を空の配列に使うと困る理由は？</div><button type="button">必ず 1 が出る</button><button type="button">文字列が出る</button><button type="button" data-ok>null を 0 で割ることになり、エラーになる</button><button type="button">必ず 0 が出る</button><div class="k-exp" hidden>件数が0のときは、先に length で分けます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>成績や記録をまとめて保管したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AF%E3%83%AA%E3%82%A2%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでクリアファイルを探す</a></li><li><small>表にして共有したい人に</small><a href="https://www.amazon.co.jp/s?k=Excel%20%E3%82%B0%E3%83%A9%E3%83%95%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで表計算の本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/jq-gyakubiki/count/"><b>件数を数える</b></a><a class="k-card" href="/jq-gyakubiki/group-by/"><b>まとめて集計 group_by</b></a></div>
+<div class="k-pager"><a href="/jq-gyakubiki/count/">← 前: 件数を数える</a><a href="/jq-gyakubiki/sort-max/">次: 並べ替えと最大 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://jqlang.org/manual/" rel="noopener">jq Manual (jqlang.org)</a> (2026年12月24日に確認)</li><li>説明は jq の公式の説明書 (jq 1.8 Manual) をもとにしています。出力の例は説明書の決まりに沿って示したもので、jq 本体で実行した結果ではありません。版や作り方の違う jq では表示が異なることがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/jq-gyakubiki/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/jq-gyakubiki/about/">このサイトについて</a></div></div></footer>
+<script src="/jq-gyakubiki/assets/app.js" defer></script>
+</body>
+</html>

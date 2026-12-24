@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>port is already allocated の直し方｜Docker でポートが使用中のとき | Dockerで困ったときノート</title>
+<meta name="description" content="-p の左側 (ホスト側の番号) を空いている番号に変えて起動し直します。先に docker ps で、その番号を使うコンテナがあるかを確かめます。">
+<link rel="canonical" href="https://shoujikireview.com/docker-komatta/port-already-allocated/">
+<meta property="og:title" content="port is already allocated の直し方｜Docker でポートが使用中のとき | Dockerで困ったときノート"><meta property="og:description" content="-p の左側 (ホスト側の番号) を空いている番号に変えて起動し直します。先に docker ps で、その番号を使うコンテナがあるかを確かめます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/docker-komatta/port-already-allocated/">
+<link rel="icon" href="/docker-komatta/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/docker-komatta/_kit/kit.css">
+<link rel="stylesheet" href="/docker-komatta/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"port is already allocated の直し方｜Docker でポートが使用中のとき","description":"-p の左側 (ホスト側の番号) を空いている番号に変えて起動し直します。先に docker ps で、その番号を使うコンテナがあるかを確かめます。","url":"https://shoujikireview.com/docker-komatta/port-already-allocated/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Dockerで困ったときノート","url":"https://shoujikireview.com/docker-komatta/","description":"「ポートが使用中」「イメージが消せない」「ログを見たい」など、Docker で手が止まる場面を1ページに1つずつまとめました。データが消える操作には、何が消えるかを書いています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"ポートが使用中 確認クイズ","url":"https://shoujikireview.com/docker-komatta/port-already-allocated/#drill","hasPart":[{"@type":"Question","name":"docker run -p 8081:80 nginx で、ホスト側の番号はどれ？","acceptedAnswer":{"@type":"Answer","text":"8081"}},{"@type":"Question","name":"ホストの8080番が使用中で、コンテナのアプリは80番で待つ。8090番が空いているとき、指定はどれ？","acceptedAnswer":{"@type":"Answer","text":"-p 8090:80"}},{"@type":"Question","name":"ホストの8080番を使っている動作中のコンテナは、何を見て探す？","acceptedAnswer":{"@type":"Answer","text":"docker ps の PORTS 欄"}},{"@type":"Question","name":"Docker のコンテナが1つも動いていないのに8080番が使用中になる。次に疑うのは？","acceptedAnswer":{"@type":"Answer","text":"Docker 以外のプログラムがその番号を使っている"}},{"@type":"Question","name":"コンテナ側の番号を変えずに、同じイメージのコンテナを2つ同時に公開したい。変えるのは？","acceptedAnswer":{"@type":"Answer","text":"2つのホスト側の番号を別々にする"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/docker-komatta/"},{"@type":"ListItem","position":2,"name":"起動とポート","item":"https://shoujikireview.com/docker-komatta/run/"},{"@type":"ListItem","position":3,"name":"ポートが使用中","item":"https://shoujikireview.com/docker-komatta/port-already-allocated/"}]}</script>
+</head>
+<body data-base="/docker-komatta/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/docker-komatta/"><img src="/docker-komatta/_kit/chars/owl.svg" alt="">Dockerで困ったときノート</a>
+  <nav class="k-nav"><a href="/docker-komatta/run/">起動とポート</a><a href="/docker-komatta/look/">中を調べる</a><a href="/docker-komatta/clean/">削除と容量</a><a href="/docker-komatta/data/">データと構築</a><a href="/docker-komatta/ichiran/">索引</a><a href="/docker-komatta/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/docker-komatta/">トップ</a> › <a href="/docker-komatta/run/">起動とポート</a> › ポートが使用中</div>
+<span class="k-tag">起動とポート</span>
+<h1>port is already allocated の直し方｜Docker でポートが使用中のとき</h1>
+<div class="k-meta"><span>公式の案内で確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/docker-komatta/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">docker run したら「port is already allocated」と出て起動しないの。</div></div><div class="k-say"><div class="k-who"><img src="/docker-komatta/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">ホスト側の同じ番号を、別のものが先に使っておるのじゃ。番号を変えるか、使っている方を止めるのじゃよ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>-p の左側 (ホスト側の番号) を空いている番号に変えて</b>起動し直します。先に <b>docker ps</b> で、その番号を使うコンテナがあるかを確かめます。</div>
+<div class="k-table"><table><tr><th>コマンド</th><th>すること</th></tr><tr><td>docker ps</td><td>動作中のコンテナの PORTS 欄で、ホスト側の8080番を使うものを探す</td></tr><tr><td>docker stop web-old</td><td>その番号を使っている古いコンテナ (例の名前) を止める</td></tr><tr><td>docker run -d -p 8081:80 nginx</td><td>ホストの8081番をコンテナの80番につないで起動する</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/docker-komatta/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">コンテナ側の80も変えないといけないよね？</div></div><div class="k-say"><div class="k-who"><img src="/docker-komatta/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">変えるのは左のホスト側じゃ。コンテナの中のアプリは80番で待ったままでよいぞ。</div></div></div>
+<div class="k-point"><b>-p の読み方</b>左がホスト、右がコンテナです。</div>
+<div class="k-warn"><b>コンテナが見当たらないとき</b>docker ps に出なければ、Docker 以外のプログラムがその番号を使っていることがあります。</div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ポートやアドレスの考え方でつまずく人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8D%E3%83%83%E3%83%88%E3%83%AF%E3%83%BC%E3%82%AF%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでネットワークの入門書を探す</a></li><li><small>コマンドを順に学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Docker%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでDocker の入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/docker-komatta/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="port-already-allocated-1"><div class="k-q">問1　docker run -p 8081:80 nginx で、ホスト側の番号はどれ？</div><button type="button">80</button><button type="button">nginx</button><button type="button" data-ok>8081</button><div class="k-exp" hidden>-p は「ホスト側:コンテナ側」の順に書きます。</div></div>
+<div class="k-quiz" data-id="port-already-allocated-2"><div class="k-q">問2　ホストの8080番が使用中で、コンテナのアプリは80番で待つ。8090番が空いているとき、指定はどれ？</div><button type="button">-p 80:80</button><button type="button">-p 8080:80</button><button type="button" data-ok>-p 8090:80</button><div class="k-exp" hidden>ホスト側だけを空き番号にし、コンテナ側は80のままにします。</div></div>
+<div class="k-quiz" data-id="port-already-allocated-3"><div class="k-q">問3　ホストの8080番を使っている動作中のコンテナは、何を見て探す？</div><button type="button">docker images の SIZE 欄</button><button type="button" data-ok>docker ps の PORTS 欄</button><button type="button">docker ps の CREATED 欄</button><div class="k-exp" hidden>PORTS には、ホスト側とコンテナ側の番号の対応が出ます。</div></div>
+<div class="k-quiz" data-id="port-already-allocated-4"><div class="k-q">問4　Docker のコンテナが1つも動いていないのに8080番が使用中になる。次に疑うのは？</div><button type="button">コンテナ名が長すぎる</button><button type="button">イメージの容量が大きすぎる</button><button type="button" data-ok>Docker 以外のプログラムがその番号を使っている</button><div class="k-exp" hidden>ホストの番号は、ふつうのプログラムも使います。</div></div>
+<div class="k-quiz" data-id="port-already-allocated-5"><div class="k-q">問5　コンテナ側の番号を変えずに、同じイメージのコンテナを2つ同時に公開したい。変えるのは？</div><button type="button">2つとも同じホスト番号にする</button><button type="button">2つのコンテナ名を同じにする</button><button type="button" data-ok>2つのホスト側の番号を別々にする</button><div class="k-exp" hidden>ホストの1つの番号を2つの公開に重ねられないためです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>実行前の確認手順を手元に残したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>端末の操作にまだ慣れていない人に</small><a href="https://www.amazon.co.jp/s?k=Linux%20%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでLinux コマンドの本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/docker-komatta/publish-port/"><b>-p の付け忘れ</b></a><a class="k-card" href="/docker-komatta/name-in-use/"><b>コンテナ名の重複</b></a><a class="k-card" href="/docker-komatta/list-stopped/"><b>コンテナが一覧に出ない</b></a></div>
+<div class="k-pager"><span></span><a href="/docker-komatta/publish-port/">次: -p の付け忘れ →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.docker.com/reference/cli/docker/container/ls/" rel="noopener">Docker 公式ドキュメント「docker container ls」</a> (2026年12月24日に確認)</li><li><a href="https://docs.docker.com/engine/network/port-publishing/" rel="noopener">Docker 公式ドキュメント「Port publishing」</a> (2026年12月24日に確認)</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/docker-komatta/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/docker-komatta/about/">このサイトについて</a></div></div></footer>
+<script src="/docker-komatta/assets/app.js" defer></script>
+</body>
+</html>

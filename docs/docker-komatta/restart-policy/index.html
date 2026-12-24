@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PCの再起動後もコンテナを自動で動かす｜--restart unless-stopped | Dockerで困ったときノート</title>
+<meta name="description" content="--restart unless-stopped を付けると、自分で止めていないコンテナは、Docker デーモンの再起動後も動きます。作った後は docker update で変えられます。">
+<link rel="canonical" href="https://shoujikireview.com/docker-komatta/restart-policy/">
+<meta property="og:title" content="PCの再起動後もコンテナを自動で動かす｜--restart unless-stopped | Dockerで困ったときノート"><meta property="og:description" content="--restart unless-stopped を付けると、自分で止めていないコンテナは、Docker デーモンの再起動後も動きます。作った後は docker update で変えられます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/docker-komatta/restart-policy/">
+<link rel="icon" href="/docker-komatta/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/docker-komatta/_kit/kit.css">
+<link rel="stylesheet" href="/docker-komatta/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"PCの再起動後もコンテナを自動で動かす｜--restart unless-stopped","description":"--restart unless-stopped を付けると、自分で止めていないコンテナは、Docker デーモンの再起動後も動きます。作った後は docker update で変えられます。","url":"https://shoujikireview.com/docker-komatta/restart-policy/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Dockerで困ったときノート","url":"https://shoujikireview.com/docker-komatta/","description":"「ポートが使用中」「イメージが消せない」「ログを見たい」など、Docker で手が止まる場面を1ページに1つずつまとめました。データが消える操作には、何が消えるかを書いています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"自動で再起動 確認クイズ","url":"https://shoujikireview.com/docker-komatta/restart-policy/#drill","hasPart":[{"@type":"Question","name":"手で止めたコンテナは、デーモンを再起動しても動かさない。失敗以外で終わっても再起動する指定は？","acceptedAnswer":{"@type":"Answer","text":"unless-stopped"}},{"@type":"Question","name":"すでにあるコンテナ web の再起動ポリシーを変えるコマンドは？","acceptedAnswer":{"@type":"Answer","text":"docker update --restart unless-stopped web"}},{"@type":"Question","name":"docker run で --restart を指定しないときの再起動ポリシーは？","acceptedAnswer":{"@type":"Answer","text":"no"}},{"@type":"Question","name":"--restart always のコンテナを docker stop した。次に自動で起動し得るのはいつ？","acceptedAnswer":{"@type":"Answer","text":"Docker デーモンが再起動したとき"}},{"@type":"Question","name":"--restart と一緒に指定するとエラーになる docker run のオプションは？","acceptedAnswer":{"@type":"Answer","text":"--rm"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/docker-komatta/"},{"@type":"ListItem","position":2,"name":"起動とポート","item":"https://shoujikireview.com/docker-komatta/run/"},{"@type":"ListItem","position":3,"name":"自動で再起動","item":"https://shoujikireview.com/docker-komatta/restart-policy/"}]}</script>
+</head>
+<body data-base="/docker-komatta/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/docker-komatta/"><img src="/docker-komatta/_kit/chars/owl.svg" alt="">Dockerで困ったときノート</a>
+  <nav class="k-nav"><a href="/docker-komatta/run/">起動とポート</a><a href="/docker-komatta/look/">中を調べる</a><a href="/docker-komatta/clean/">削除と容量</a><a href="/docker-komatta/data/">データと構築</a><a href="/docker-komatta/ichiran/">索引</a><a href="/docker-komatta/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/docker-komatta/">トップ</a> › <a href="/docker-komatta/run/">起動とポート</a> › 自動で再起動</div>
+<span class="k-tag">起動とポート</span>
+<h1>PCの再起動後もコンテナを自動で動かす｜--restart unless-stopped</h1>
+<div class="k-meta"><span>公式の案内で確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/docker-komatta/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">サーバーを再起動するたびに、コンテナを手で起動しているの。</div></div><div class="k-say"><div class="k-who"><img src="/docker-komatta/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">再起動ポリシーを付けておけば、Docker が起動し直してくれるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>--restart unless-stopped</b> を付けると、自分で止めていないコンテナは、Docker デーモンの再起動後も動きます。作った後は <b>docker update</b> で変えられます。</div>
+<div class="k-table"><table><tr><th>コマンド</th><th>すること</th></tr><tr><td>docker run -d --restart unless-stopped redis</td><td>自動で再起動する指定で起動する</td></tr><tr><td>docker update --restart unless-stopped web</td><td>今あるコンテナ web の指定を変える</td></tr><tr><td>指定</td><td>動き</td></tr><tr><td>no</td><td>自動では再起動しない (指定しないときの値)</td></tr><tr><td>on-failure</td><td>失敗の終了コードで終わったときに再起動する</td></tr><tr><td>always</td><td>止まれば再起動する。手で止めた場合はデーモン再起動時に起動</td></tr><tr><td>unless-stopped</td><td>always に似るが、手で止めたものは起動しない</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/docker-komatta/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">always で付けたら、docker stop してもすぐ起き上がる？</div></div><div class="k-say"><div class="k-who"><img src="/docker-komatta/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">手で止めたときは、デーモンの再起動か手動の起動まで指定は働かぬのじゃ。</div></div></div>
+<div class="k-warn"><b>--rm とは一緒に使えない</b>終了時に消す --rm と --restart を組み合わせるとエラーになります。</div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>手元に検証用の小型機を置きたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9F%E3%83%8BPC%20%E5%B0%8F%E5%9E%8B%20%E6%9C%AC%E4%BD%93&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでミニPCを探す</a></li><li><small>コマンドを順に学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Docker%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでDocker の入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/docker-komatta/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="restart-policy-1"><div class="k-q">問1　手で止めたコンテナは、デーモンを再起動しても動かさない。失敗以外で終わっても再起動する指定は？</div><button type="button">on-failure</button><button type="button" data-ok>unless-stopped</button><button type="button">always</button><div class="k-exp" hidden>always はデーモン再起動時に起動し、on-failure は失敗終了のときだけです。</div></div>
+<div class="k-quiz" data-id="restart-policy-2"><div class="k-q">問2　すでにあるコンテナ web の再起動ポリシーを変えるコマンドは？</div><button type="button">docker rename --restart web</button><button type="button" data-ok>docker update --restart unless-stopped web</button><button type="button">docker logs --restart web</button><div class="k-exp" hidden>docker update で作り直さずに変えられます。</div></div>
+<div class="k-quiz" data-id="restart-policy-3"><div class="k-q">問3　docker run で --restart を指定しないときの再起動ポリシーは？</div><button type="button">unless-stopped</button><button type="button" data-ok>no</button><button type="button">always</button><div class="k-exp" hidden>既定では自動の再起動はしません。</div></div>
+<div class="k-quiz" data-id="restart-policy-4"><div class="k-q">問4　--restart always のコンテナを docker stop した。次に自動で起動し得るのはいつ？</div><button type="button">止めた直後</button><button type="button">ログを読んだとき</button><button type="button" data-ok>Docker デーモンが再起動したとき</button><div class="k-exp" hidden>手で止めた場合、デーモンの再起動までは起動しません。</div></div>
+<div class="k-quiz" data-id="restart-policy-5"><div class="k-q">問5　--restart と一緒に指定するとエラーになる docker run のオプションは？</div><button type="button">-d</button><button type="button" data-ok>--rm</button><button type="button">--name</button><div class="k-exp" hidden>終了後に消す指定と再起動は両立しません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>自宅の小型サーバーを有線でつなぐ人に</small><a href="https://www.amazon.co.jp/s?k=LAN%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB%20CAT6&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでLANケーブルを探す</a></li><li><small>コンテナの前提になる仕組みを読みたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%B5%E3%83%BC%E3%83%90%E3%83%BC%20%E3%82%A4%E3%83%B3%E3%83%95%E3%83%A9%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでサーバーとインフラの本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/docker-komatta/exits-at-once/"><b>起動してすぐ終了</b></a><a class="k-card" href="/docker-komatta/auto-remove/"><b>終了時に自動削除</b></a><a class="k-card" href="/docker-komatta/exit-code/"><b>終了コードとメモリ不足</b></a></div>
+<div class="k-pager"><a href="/docker-komatta/exits-at-once/">← 前: 起動してすぐ終了</a><a href="/docker-komatta/logs/">次: ログを見る →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.docker.com/engine/containers/start-containers-automatically/" rel="noopener">Docker 公式ドキュメント「Start containers automatically」</a> (2026年12月24日に確認)</li><li><a href="https://docs.docker.com/reference/cli/docker/container/run/" rel="noopener">Docker 公式ドキュメント「docker container run」</a> (2026年12月24日に確認)</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/docker-komatta/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/docker-komatta/about/">このサイトについて</a></div></div></footer>
+<script src="/docker-komatta/assets/app.js" defer></script>
+</body>
+</html>

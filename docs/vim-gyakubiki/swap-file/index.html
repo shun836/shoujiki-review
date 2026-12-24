@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vimで「E325: ATTENTION」が出る：swapファイルの確認と復元 | Vimの操作 逆引き帳</title>
+<meta name="description" content="E325: ATTENTION は、同じファイルの swap ファイル が残っているという知らせです。ほかで開いていないか確かめ、途中で切れた作業なら R で復元します。">
+<link rel="canonical" href="https://shoujikireview.com/vim-gyakubiki/swap-file/">
+<meta property="og:title" content="Vimで「E325: ATTENTION」が出る：swapファイルの確認と復元 | Vimの操作 逆引き帳"><meta property="og:description" content="E325: ATTENTION は、同じファイルの swap ファイル が残っているという知らせです。ほかで開いていないか確かめ、途中で切れた作業なら R で復元します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/vim-gyakubiki/swap-file/">
+<link rel="icon" href="/vim-gyakubiki/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/vim-gyakubiki/_kit/kit.css">
+<link rel="stylesheet" href="/vim-gyakubiki/assets/site.css">
+<link rel="stylesheet" href="/vim-gyakubiki/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Vimで「E325: ATTENTION」が出る：swapファイルの確認と復元","description":"E325: ATTENTION は、同じファイルの swap ファイル が残っているという知らせです。ほかで開いていないか確かめ、途中で切れた作業なら R で復元します。","url":"https://shoujikireview.com/vim-gyakubiki/swap-file/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Vimの操作 逆引き帳","url":"https://shoujikireview.com/vim-gyakubiki/","description":"Vim の「終われない」「保存できない」「置換したい」「文字化けした」などの場面を、1ページ1つの問いで、打つキーと前後の中身にしたサイトです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"swap の警告 確認クイズ","url":"https://shoujikireview.com/vim-gyakubiki/swap-file/#drill","hasPart":[{"@type":"Question","name":"Vim で E325: ATTENTION が出た直接の理由は？","acceptedAnswer":{"@type":"Answer","text":"同じファイルの swap ファイルが見つかった"}},{"@type":"Question","name":"端末が切れて Vim の編集が中断した。notes.txt の未保存分を戻すコマンドは？","acceptedAnswer":{"@type":"Answer","text":"vim -r notes.txt"}},{"@type":"Question","name":"swap の警告が出たが、別の端末で同じファイルを Vim で編集中だった。安全な選び方は？","acceptedAnswer":{"@type":"Answer","text":"こちらは Q で中止して、開いている方で作業を続ける"}},{"@type":"Question","name":"Vim で swap から復元して保存した。次の起動でも警告が出るのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"復元しても swap ファイルは自動で削除されないから"}},{"@type":"Question","name":"Vim の swap の警告で、中身を見るだけにしたい。選ぶ指定は？","acceptedAnswer":{"@type":"Answer","text":"O（読み取り専用で開く）"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/vim-gyakubiki/"},{"@type":"ListItem","position":2,"name":"終了と保存","item":"https://shoujikireview.com/vim-gyakubiki/owari/"},{"@type":"ListItem","position":3,"name":"swap の警告","item":"https://shoujikireview.com/vim-gyakubiki/swap-file/"}]}</script>
+</head>
+<body data-base="/vim-gyakubiki/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/vim-gyakubiki/"><img src="/vim-gyakubiki/_kit/chars/owl.svg" alt="">Vimの操作 逆引き帳</a>
+  <nav class="k-nav"><a href="/vim-gyakubiki/owari/">終了と保存</a><a href="/vim-gyakubiki/henshuu/">行と単語の編集</a><a href="/vim-gyakubiki/kensaku/">検索と置換</a><a href="/vim-gyakubiki/sousa/">移動とまとめ操作</a><a href="/vim-gyakubiki/file/">文字コードと改行</a><a href="/vim-gyakubiki/ichiran/">索引</a><a href="/vim-gyakubiki/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/vim-gyakubiki/">トップ</a> › <a href="/vim-gyakubiki/owari/">終了と保存</a> › swap の警告</div>
+<span class="k-tag">終了と保存</span>
+<h1>Vimで「E325: ATTENTION」が出る：swapファイルの確認と復元</h1>
+<div class="k-meta"><span>Vim 9.2 で例の動きを確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/vim-gyakubiki/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">ファイルを開いたら、英語の長い警告が出たの。消していいの？</div></div><div class="k-say"><div class="k-who"><img src="/vim-gyakubiki/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">すぐ消してはならんぞ。ほかで開いたままか、前回が途中で切れたかを先に確かめるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>E325: ATTENTION</b> は、同じファイルの <b>swap ファイル</b> が残っているという知らせです。ほかで開いていないか確かめ、途中で切れた作業なら <b>R</b> で復元します。</div>
+<h2>swap ファイルとは</h2>
+<p>Vim が編集中の内容を控えておく、.ファイル名.swp のようなファイルです。端末を閉じるなどして Vim が正しく終われないと残ります。</p>
+<h2>画面で選ぶキー</h2>
+<p>O は読み取り専用で開く、E はそのまま編集する、R は復元する、Q は中止して終了する、という選択です。D で削除できる場合もあります。</p>
+<h2>復元した後</h2>
+<p>内容を確かめて保存しても、swap ファイルは自動では消えません。復元できたと確かめてから消します。コマンドでは <b>vim -r ファイル名</b> でも復元できます。</p>
+<div class="k-warn"><b>先に消さない</b>swap ファイルを消すと、保存していなかった内容は取り戻せなくなります。</div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/vim-gyakubiki/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">警告が出たら E を選んで編集すればいいよね？</div></div><div class="k-say"><div class="k-who"><img src="/vim-gyakubiki/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">ほかで開いたままなら、後から保存した方が相手の変更を上書きするのじゃ。先に確かめるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>Vim の操作を順に覚えたい人に</small><a href="https://www.amazon.co.jp/s?k=Vim%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでVim の入門書を探す</a></li><li><small>端末の操作もあわせて覚えたい人に</small><a href="https://www.amazon.co.jp/s?k=Linux%20%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでLinux コマンドの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/vim-gyakubiki/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="swap-file-1"><div class="k-q">問1　Vim で E325: ATTENTION が出た直接の理由は？</div><button type="button" data-ok>同じファイルの swap ファイルが見つかった</button><button type="button">ディスクの空きがゼロである</button><button type="button">ファイルの文字コードが違う</button><button type="button">vimrc の書き方が間違っている</button><div class="k-exp" hidden>swap ファイルがあると、開く前に知らせます。</div></div>
+<div class="k-quiz" data-id="swap-file-2"><div class="k-q">問2　端末が切れて Vim の編集が中断した。notes.txt の未保存分を戻すコマンドは？</div><button type="button">vim -d notes.txt</button><button type="button" data-ok>vim -r notes.txt</button><button type="button">vim -R notes.txt</button><button type="button">vim -n notes.txt</button><div class="k-exp" hidden>-r が復元です。-R は読み取り専用で開く指定です。</div></div>
+<div class="k-quiz" data-id="swap-file-3"><div class="k-q">問3　swap の警告が出たが、別の端末で同じファイルを Vim で編集中だった。安全な選び方は？</div><button type="button" data-ok>こちらは Q で中止して、開いている方で作業を続ける</button><button type="button">E を選んで両方で保存する</button><button type="button">D を選んで swap を消してから編集する</button><button type="button">swp ファイルを手で消してから開き直す</button><div class="k-exp" hidden>編集中の相手の控えを消すと、復元の手がかりがなくなります。</div></div>
+<div class="k-quiz" data-id="swap-file-4"><div class="k-q">問4　Vim で swap から復元して保存した。次の起動でも警告が出るのはなぜ？</div><button type="button">復元は保存できない仕組みだから</button><button type="button">警告は一度出ると設定で固定されるから</button><button type="button" data-ok>復元しても swap ファイルは自動で削除されないから</button><button type="button">保存すると swap が増える決まりだから</button><div class="k-exp" hidden>内容を確かめてから、古い swap を消します。</div></div>
+<div class="k-quiz" data-id="swap-file-5"><div class="k-q">問5　Vim の swap の警告で、中身を見るだけにしたい。選ぶ指定は？</div><button type="button">D（swap を削除する）</button><button type="button">E（そのまま編集する）</button><button type="button" data-ok>O（読み取り専用で開く）</button><button type="button">R（復元する）</button><div class="k-exp" hidden>O は Open Read-Only の頭文字です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>Esc や記号のキーを打ち間違えやすい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li><li><small>Vim の入ったサーバーを手元で試したい人に</small><a href="https://www.amazon.co.jp/s?k=Raspberry%20Pi%205%20%E3%82%B9%E3%82%BF%E3%83%BC%E3%82%BF%E3%83%BC%E3%82%AD%E3%83%83%E3%83%88&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでRaspberry Pi 5 のキットを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/vim-gyakubiki/quit-nosave/"><b>保存せずに終わる</b></a><a class="k-card" href="/vim-gyakubiki/cannot-save/"><b>保存できないとき</b></a></div>
+<div class="k-pager"><a href="/vim-gyakubiki/cannot-save/">← 前: 保存できないとき</a><a href="/vim-gyakubiki/insert-mode/">次: 入力の始め方 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://raw.githubusercontent.com/vim/vim/master/runtime/doc/recover.txt" rel="noopener">Vim 公式ヘルプ recover.txt</a> (2026年12月24日に確認)</li><li>例は Windows の Git Bash に入っている Vim 9.2 を、設定ファイルを読み込まない状態 (-u NONE、nocompatible) で、画面を開かずに実行したものです。お使いの設定や版、OS によって動きや表示が違うことがあります。</li><li>画面の中身で〈空白2〉と書いた所は、行の先頭に空白が2個あることを示します。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/vim-gyakubiki/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/vim-gyakubiki/about/">このサイトについて</a></div></div></footer>
+<script src="/vim-gyakubiki/assets/app.js" defer></script>
+</body>
+</html>

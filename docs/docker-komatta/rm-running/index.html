@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>動いているコンテナが削除できない｜先に stop してから rm | Dockerで困ったときノート</title>
+<meta name="description" content="docker stop web のあとに docker rm web を実行します。docker rm -f は動作中でも消せますが、SIGKILL で強制終了します。">
+<link rel="canonical" href="https://shoujikireview.com/docker-komatta/rm-running/">
+<meta property="og:title" content="動いているコンテナが削除できない｜先に stop してから rm | Dockerで困ったときノート"><meta property="og:description" content="docker stop web のあとに docker rm web を実行します。docker rm -f は動作中でも消せますが、SIGKILL で強制終了します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/docker-komatta/rm-running/">
+<link rel="icon" href="/docker-komatta/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/docker-komatta/_kit/kit.css">
+<link rel="stylesheet" href="/docker-komatta/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"動いているコンテナが削除できない｜先に stop してから rm","description":"docker stop web のあとに docker rm web を実行します。docker rm -f は動作中でも消せますが、SIGKILL で強制終了します。","url":"https://shoujikireview.com/docker-komatta/rm-running/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Dockerで困ったときノート","url":"https://shoujikireview.com/docker-komatta/","description":"「ポートが使用中」「イメージが消せない」「ログを見たい」など、Docker で手が止まる場面を1ページに1つずつまとめました。データが消える操作には、何が消えるかを書いています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"動作中で消せない 確認クイズ","url":"https://shoujikireview.com/docker-komatta/rm-running/#drill","hasPart":[{"@type":"Question","name":"動作中のコンテナ web を、終了の合図を送ってから消す順番は？","acceptedAnswer":{"@type":"Answer","text":"docker stop web のあとに docker rm web"}},{"@type":"Question","name":"docker rm -f が動作中のコンテナに使う信号は？","acceptedAnswer":{"@type":"Answer","text":"SIGKILL"}},{"@type":"Question","name":"docker rm で nginx から作ったコンテナを消すと、nginx のイメージは？","acceptedAnswer":{"@type":"Answer","text":"残る"}},{"@type":"Question","name":"コンテナの中にだけ書いたファイルは、docker rm の後どうなる？","acceptedAnswer":{"@type":"Answer","text":"コンテナと一緒に消える"}},{"@type":"Question","name":"docker rm にボリュームの指定を付けず、名前付きボリュームを使うコンテナを消した。ボリュームは？","acceptedAnswer":{"@type":"Answer","text":"残る"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/docker-komatta/"},{"@type":"ListItem","position":2,"name":"削除と容量","item":"https://shoujikireview.com/docker-komatta/clean/"},{"@type":"ListItem","position":3,"name":"動作中で消せない","item":"https://shoujikireview.com/docker-komatta/rm-running/"}]}</script>
+</head>
+<body data-base="/docker-komatta/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/docker-komatta/"><img src="/docker-komatta/_kit/chars/owl.svg" alt="">Dockerで困ったときノート</a>
+  <nav class="k-nav"><a href="/docker-komatta/run/">起動とポート</a><a href="/docker-komatta/look/">中を調べる</a><a href="/docker-komatta/clean/">削除と容量</a><a href="/docker-komatta/data/">データと構築</a><a href="/docker-komatta/ichiran/">索引</a><a href="/docker-komatta/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/docker-komatta/">トップ</a> › <a href="/docker-komatta/clean/">削除と容量</a> › 動作中で消せない</div>
+<span class="k-tag">削除と容量</span>
+<h1>動いているコンテナが削除できない｜先に stop してから rm</h1>
+<div class="k-meta"><span>公式の案内で確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/docker-komatta/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">docker rm web が「動いているので消せない」と断られたの。</div></div><div class="k-say"><div class="k-who"><img src="/docker-komatta/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">先に止めてから消すのじゃ。-f は強制終了になるから、順番を知っておくとよいぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>docker stop web</b> のあとに <b>docker rm web</b> を実行します。<b>docker rm -f</b> は動作中でも消せますが、SIGKILL で強制終了します。</div>
+<div class="k-table"><table><tr><th>コマンド</th><th>すること</th></tr><tr><td>docker stop web</td><td>終了の合図を送って web を止める</td></tr><tr><td>docker rm web</td><td>止まったコンテナ web を消す</td></tr><tr><td>docker rm -f web</td><td>動作中の web を強制終了して消す</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/docker-komatta/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">-f なら安全にすぐ消せるのかな？</div></div><div class="k-say"><div class="k-who"><img src="/docker-komatta/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">書き込みの途中でも打ち切られるのじゃ。ふつうは stop が先じゃよ。</div></div></div>
+<div class="k-warn"><b>コンテナを消すと消えるもの</b>コンテナ本体と、中にだけ書いたファイルが消えます。名前付きボリュームと、元のイメージは残ります。</div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>コマンドを順に学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Docker%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでDocker の入門書を探す</a></li><li><small>データの控えを別の場所に置きたい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91SSD%20%E3%83%9D%E3%83%BC%E3%82%BF%E3%83%96%E3%83%AB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けSSDを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/docker-komatta/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="rm-running-1"><div class="k-q">問1　動作中のコンテナ web を、終了の合図を送ってから消す順番は？</div><button type="button">docker rm web のあとに docker stop web</button><button type="button" data-ok>docker stop web のあとに docker rm web</button><button type="button">docker rmi web のあとに docker stop web</button><div class="k-exp" hidden>停止してから削除します。</div></div>
+<div class="k-quiz" data-id="rm-running-2"><div class="k-q">問2　docker rm -f が動作中のコンテナに使う信号は？</div><button type="button">SIGHUP</button><button type="button" data-ok>SIGKILL</button><button type="button">SIGCONT</button><div class="k-exp" hidden>後片づけの時間を与えない強制終了です。</div></div>
+<div class="k-quiz" data-id="rm-running-3"><div class="k-q">問3　docker rm で nginx から作ったコンテナを消すと、nginx のイメージは？</div><button type="button">一緒に消える</button><button type="button">名前だけ消える</button><button type="button" data-ok>残る</button><div class="k-exp" hidden>rm が消すのはコンテナです。</div></div>
+<div class="k-quiz" data-id="rm-running-4"><div class="k-q">問4　コンテナの中にだけ書いたファイルは、docker rm の後どうなる？</div><button type="button" data-ok>コンテナと一緒に消える</button><button type="button">ホストの同じ場所に移る</button><button type="button">イメージに自動で保存される</button><div class="k-exp" hidden>残したいファイルは先にコピーするかマウントします。</div></div>
+<div class="k-quiz" data-id="rm-running-5"><div class="k-q">問5　docker rm にボリュームの指定を付けず、名前付きボリュームを使うコンテナを消した。ボリュームは？</div><button type="button">消える</button><button type="button">空になる</button><button type="button" data-ok>残る</button><div class="k-exp" hidden>名前付きボリュームは rm の後も残ります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>実行前の確認手順を手元に残したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>端末の操作にまだ慣れていない人に</small><a href="https://www.amazon.co.jp/s?k=Linux%20%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでLinux コマンドの本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/docker-komatta/rmi-in-use/"><b>イメージが消せない</b></a><a class="k-card" href="/docker-komatta/cp-files/"><b>ファイルのコピー</b></a><a class="k-card" href="/docker-komatta/volume-persist/"><b>データを残す</b></a></div>
+<div class="k-pager"><a href="/docker-komatta/list-stopped/">← 前: コンテナが一覧に出ない</a><a href="/docker-komatta/rmi-in-use/">次: イメージが消せない →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.docker.com/reference/cli/docker/container/rm/" rel="noopener">Docker 公式ドキュメント「docker container rm」</a> (2026年12月24日に確認)</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/docker-komatta/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/docker-komatta/about/">このサイトについて</a></div></div></footer>
+<script src="/docker-komatta/assets/app.js" defer></script>
+</body>
+</html>

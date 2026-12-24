@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>jqで深い階層のキーをまとめて探す .. | objects | jqの逆引き帳</title>
+<meta name="description" content=".. | objects | .id // empty で、深さに関係なく id の値を集められます。値が false か null の id は、この書き方では出ません。">
+<link rel="canonical" href="https://shoujikireview.com/jq-gyakubiki/search-deep/">
+<meta property="og:title" content="jqで深い階層のキーをまとめて探す .. | objects | jqの逆引き帳"><meta property="og:description" content=".. | objects | .id // empty で、深さに関係なく id の値を集められます。値が false か null の id は、この書き方では出ません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/jq-gyakubiki/search-deep/">
+<link rel="icon" href="/jq-gyakubiki/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/jq-gyakubiki/_kit/kit.css">
+<link rel="stylesheet" href="/jq-gyakubiki/assets/site.css">
+<link rel="stylesheet" href="/jq-gyakubiki/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"jqで深い階層のキーをまとめて探す .. | objects","description":".. | objects | .id // empty で、深さに関係なく id の値を集められます。値が false か null の id は、この書き方では出ません。","url":"https://shoujikireview.com/jq-gyakubiki/search-deep/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"jqの逆引き帳","url":"https://shoujikireview.com/jq-gyakubiki/","description":"jq で「配列を1行ずつ出したい」「条件で選びたい」「キーが無いとき」「CSV にしたい」などの場面を、1ページ1つの問いで短い例と出力にしたサイトです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"深い階層を探す 確認クイズ","url":"https://shoujikireview.com/jq-gyakubiki/search-deep/#drill","hasPart":[{"@type":"Question","name":".. | .id とそのまま書くとエラーになりやすい理由は？","acceptedAnswer":{"@type":"Answer","text":"文字列や数にも .id を使おうとするから"}},{"@type":"Question","name":".. | objects | .id // empty の // empty を外すと、id の無いオブジェクトでは何が出る？","acceptedAnswer":{"@type":"Answer","text":"null"}},{"@type":"Question","name":"特定の場所 data.user.id だけが欲しいとき、.. より向く書き方は？","acceptedAnswer":{"@type":"Answer","text":".data.user.id"}},{"@type":"Question","name":"キー name を持つオブジェクトだけを、深さを問わず選ぶ書き方は？","acceptedAnswer":{"@type":"Answer","text":".. | objects | select(has(\"name\"))"}},{"@type":"Question","name":".[] | .id と .. | objects | .id の違いは？","acceptedAnswer":{"@type":"Answer","text":"前は1段下だけ、後ろは全部の深さを見る"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/jq-gyakubiki/"},{"@type":"ListItem","position":2,"name":"条件で選ぶ","item":"https://shoujikireview.com/jq-gyakubiki/joken/"},{"@type":"ListItem","position":3,"name":"深い階層を探す","item":"https://shoujikireview.com/jq-gyakubiki/search-deep/"}]}</script>
+</head>
+<body data-base="/jq-gyakubiki/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/jq-gyakubiki/"><img src="/jq-gyakubiki/_kit/chars/owl.svg" alt="">jqの逆引き帳</a>
+  <nav class="k-nav"><a href="/jq-gyakubiki/toridashi/">取り出す</a><a href="/jq-gyakubiki/joken/">条件で選ぶ</a><a href="/jq-gyakubiki/nai/">無い値と型</a><a href="/jq-gyakubiki/kaeru/">書き換えとキー</a><a href="/jq-gyakubiki/shuukei/">数える・集計</a><a href="/jq-gyakubiki/ichiran/">索引</a><a href="/jq-gyakubiki/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/jq-gyakubiki/">トップ</a> › <a href="/jq-gyakubiki/joken/">条件で選ぶ</a> › 深い階層を探す</div>
+<span class="k-tag">条件で選ぶ</span>
+<h1>jqで深い階層のキーをまとめて探す .. | objects</h1>
+<div class="k-meta"><span>公式の説明で確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">id がいろんな深さに散らばっていて、全部集めたいの。</div></div><div class="k-say"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">.. で中身をすべてたどるのじゃ。objects でオブジェクトに絞ってから .id を取るぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>.. | objects | .id // empty</b> で、深さに関係なく id の値を集められます。値が false か null の id は、この書き方では出ません。</div>
+<h2>練習用の JSON</h2>
+<p class="pl">nest.json の中身</p><pre class="out">&#123;"id": "top", "child": &#123;"id": "c1", "list": &#91;&#123;"id": "g1"&#125;, &#123;"name": "x"&#125;&#93;&#125;&#125;</pre>
+<h2>id を全部集める</h2>
+<p class="pl">コマンド</p><pre class="code">jq -r '.. | objects | .id // empty' nest.json</pre><p class="pl">出力の例</p><pre class="out">top&#10;c1&#10;g1</pre>
+<h2>? を使う書き方</h2>
+<p class="pl">コマンド</p><pre class="code">jq -r '.. | .name? // empty' nest.json</pre><p class="pl">出力の例</p><pre class="out">x</pre>
+<h2>式の部分ごとの役目</h2>
+<div class="k-table"><table><tr><th>部分</th><th>役目</th></tr><tr><td>..</td><td>自分自身と、中のすべての値を順に出す</td></tr><tr><td>objects</td><td>オブジェクトだけを通す</td></tr><tr><td>.id // empty</td><td>値があれば出し、無ければ何も出さない</td></tr></table></div>
+<div class="k-warn"><b>..id とは書けない</b>.. の直後にキー名は続けられません。.. | .id の形でパイプを使います。</div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">.. は1段下だけを見るの？</div></div><div class="k-say"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">いちばん下まで全部たどるのじゃ。文字列や数も順に出るぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>木の形のデータを書き出して考える人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%20A4%20%E7%84%A1%E5%9C%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで大きめのノートを探す</a></li><li><small>データ構造を学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%87%E3%83%BC%E3%82%BF%E6%A7%8B%E9%80%A0%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでデータ構造の本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/jq-gyakubiki/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="search-deep-1"><div class="k-q">問1　.. | .id とそのまま書くとエラーになりやすい理由は？</div><button type="button">id は予約された語だから</button><button type="button">パイプは .. の後ろに使えないから</button><button type="button">.. は配列を読めないから</button><button type="button" data-ok>文字列や数にも .id を使おうとするから</button><div class="k-exp" hidden>.. は末端の値も出すので、objects で絞るか ? を付けます。</div></div>
+<div class="k-quiz" data-id="search-deep-2"><div class="k-q">問2　.. | objects | .id // empty の // empty を外すと、id の無いオブジェクトでは何が出る？</div><button type="button" data-ok>null</button><button type="button">何も出ない</button><button type="button">false</button><button type="button">空の文字列</button><div class="k-exp" hidden>無いキーは null になります。</div></div>
+<div class="k-quiz" data-id="search-deep-3"><div class="k-q">問3　特定の場所 data.user.id だけが欲しいとき、.. より向く書き方は？</div><button type="button">.user | .data</button><button type="button">.. | objects | .id</button><button type="button">.. | .id?</button><button type="button" data-ok>.data.user.id</button><div class="k-exp" hidden>場所が分かっているなら直接指定すると、別の id が混じりません。</div></div>
+<div class="k-quiz" data-id="search-deep-4"><div class="k-q">問4　キー name を持つオブジェクトだけを、深さを問わず選ぶ書き方は？</div><button type="button">.[] | select(.name)</button><button type="button">.. | has(&quot;name&quot;)</button><button type="button" data-ok>.. | objects | select(has(&quot;name&quot;))</button><button type="button">..name</button><div class="k-exp" hidden>has はキーの有無を調べ、select がそのオブジェクトを通します。</div></div>
+<div class="k-quiz" data-id="search-deep-5"><div class="k-q">問5　.[] | .id と .. | objects | .id の違いは？</div><button type="button">後ろは配列の中を見ない</button><button type="button" data-ok>前は1段下だけ、後ろは全部の深さを見る</button><button type="button">違いは無い</button><button type="button">前は全部の深さ、後ろは1段下だけ</button><div class="k-exp" hidden>.[] は直下の値だけを出します。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>長い出力を読むのに画面を足したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%20%E8%BB%BD%E9%87%8F&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li><li><small>調査の結果を分けて保存したい人に</small><a href="https://www.amazon.co.jp/s?k=USB%E3%83%A1%E3%83%A2%E3%83%AA%2032GB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでUSBメモリを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/jq-gyakubiki/field/"><b>キーの値を取り出す</b></a><a class="k-card" href="/jq-gyakubiki/optional/"><b>エラーを避ける ?</b></a></div>
+<div class="k-pager"><a href="/jq-gyakubiki/if-then/">← 前: 値で表示を分ける</a><a href="/jq-gyakubiki/default-value/">次: 無いときの初期値 // →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://jqlang.org/manual/" rel="noopener">jq Manual (jqlang.org)</a> (2026年12月24日に確認)</li><li>説明は jq の公式の説明書 (jq 1.8 Manual) をもとにしています。出力の例は説明書の決まりに沿って示したもので、jq 本体で実行した結果ではありません。版や作り方の違う jq では表示が異なることがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/jq-gyakubiki/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/jq-gyakubiki/about/">このサイトについて</a></div></div></footer>
+<script src="/jq-gyakubiki/assets/app.js" defer></script>
+</body>
+</html>

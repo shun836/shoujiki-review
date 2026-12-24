@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>jqで JSON を CSV にする @csv（見出し行も付ける） | jqの逆引き帳</title>
+<meta name="description" content="jq -r &#x27;.[] | [.name, .qty] | @csv&#x27; の形です。@csv の入力は 配列。文字列は二重引用符で囲まれ、中の引用符は2つ重ねになります。">
+<link rel="canonical" href="https://shoujikireview.com/jq-gyakubiki/csv/">
+<meta property="og:title" content="jqで JSON を CSV にする @csv（見出し行も付ける） | jqの逆引き帳"><meta property="og:description" content="jq -r &#x27;.[] | [.name, .qty] | @csv&#x27; の形です。@csv の入力は 配列。文字列は二重引用符で囲まれ、中の引用符は2つ重ねになります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/jq-gyakubiki/csv/">
+<link rel="icon" href="/jq-gyakubiki/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/jq-gyakubiki/_kit/kit.css">
+<link rel="stylesheet" href="/jq-gyakubiki/assets/site.css">
+<link rel="stylesheet" href="/jq-gyakubiki/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"jqで JSON を CSV にする @csv（見出し行も付ける）","description":"jq -r '.[] | [.name, .qty] | @csv' の形です。@csv の入力は 配列。文字列は二重引用符で囲まれ、中の引用符は2つ重ねになります。","url":"https://shoujikireview.com/jq-gyakubiki/csv/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"jqの逆引き帳","url":"https://shoujikireview.com/jq-gyakubiki/","description":"jq で「配列を1行ずつ出したい」「条件で選びたい」「キーが無いとき」「CSV にしたい」などの場面を、1ページ1つの問いで短い例と出力にしたサイトです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"CSV にする 確認クイズ","url":"https://shoujikireview.com/jq-gyakubiki/csv/#drill","hasPart":[{"@type":"Question","name":"入力が {\"a\":\"x,y\",\"b\":5} のとき、jq -r '[.a, .b] | @csv' の出力は？","acceptedAnswer":{"@type":"Answer","text":"\"x,y\",5"}},{"@type":"Question","name":".[] | @csv がオブジェクトの配列でうまくいかない理由は？","acceptedAnswer":{"@type":"Answer","text":"@csv の入力は配列でなければならないから"}},{"@type":"Question","name":"見出し行を1回だけ出す書き方の考え方は？","acceptedAnswer":{"@type":"Answer","text":"見出しの配列と各行の配列をコンマで並べ、まとめて @csv に渡す"}},{"@type":"Question","name":"列の順番を決めているのはどこ？","acceptedAnswer":{"@type":"Answer","text":"[ ] の中に書いた値の順"}},{"@type":"Question","name":"CSV の値に二重引用符 \" があると、@csv はどう書く？","acceptedAnswer":{"@type":"Answer","text":"引用符を2つ重ねる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/jq-gyakubiki/"},{"@type":"ListItem","position":2,"name":"CSV と文章","item":"https://shoujikireview.com/jq-gyakubiki/dasu/"},{"@type":"ListItem","position":3,"name":"CSV にする","item":"https://shoujikireview.com/jq-gyakubiki/csv/"}]}</script>
+</head>
+<body data-base="/jq-gyakubiki/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/jq-gyakubiki/"><img src="/jq-gyakubiki/_kit/chars/owl.svg" alt="">jqの逆引き帳</a>
+  <nav class="k-nav"><a href="/jq-gyakubiki/toridashi/">取り出す</a><a href="/jq-gyakubiki/joken/">条件で選ぶ</a><a href="/jq-gyakubiki/nai/">無い値と型</a><a href="/jq-gyakubiki/kaeru/">書き換えとキー</a><a href="/jq-gyakubiki/shuukei/">数える・集計</a><a href="/jq-gyakubiki/ichiran/">索引</a><a href="/jq-gyakubiki/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/jq-gyakubiki/">トップ</a> › <a href="/jq-gyakubiki/dasu/">CSV と文章</a> › CSV にする</div>
+<span class="k-tag">CSV と文章</span>
+<h1>jqで JSON を CSV にする @csv（見出し行も付ける）</h1>
+<div class="k-meta"><span>公式の説明で確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">この一覧を表計算ソフトで開きたいの。CSV にできる？</div></div><div class="k-say"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">1件ごとに配列を作って @csv に渡すのじゃ。-r も忘れるでないぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>jq -r &#x27;.[] | [.name, .qty] | @csv&#x27;</b> の形です。@csv の入力は <b>配列</b>。文字列は二重引用符で囲まれ、中の引用符は2つ重ねになります。</div>
+<h2>練習用の JSON</h2>
+<p class="pl">stock.json の中身</p><pre class="out">&#91;&#123;"name": "Tee, L", "qty": 2&#125;, &#123;"name": "12\" LP", "qty": 1&#125;&#93;</pre>
+<h2>1件を1行に</h2>
+<p class="pl">コマンド</p><pre class="code">jq -r '.&#91;&#93; | &#91;.name, .qty&#93; | @csv' stock.json</pre><p class="pl">出力の例</p><pre class="out">"Tee, L",2&#10;"12"" LP",1</pre>
+<h2>見出し行を足す</h2>
+<p>見出しの配列を先頭に置き、コンマでつないでから @csv に渡します。</p>
+<p class="pl">コマンド</p><pre class="code">jq -r '&#91;"name", "qty"&#93;, (.&#91;&#93; | &#91;.name, .qty&#93;) | @csv' stock.json</pre><p class="pl">出力の例</p><pre class="out">"name","qty"&#10;"Tee, L",2&#10;"12"" LP",1</pre>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>CSV を表にして扱う人に</small><a href="https://www.amazon.co.jp/s?k=Excel%20CSV%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで表計算の本を探す</a></li><li><small>表計算の作業に画面を足したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2024%E3%82%A4%E3%83%B3%E3%83%81%20%E3%83%95%E3%83%ABHD&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けモニターを探す</a></li></ul></aside>
+<h2>-r を忘れた場合</h2>
+<p class="pl">コマンド</p><pre class="code">jq '.&#91;0&#93; | &#91;.name, .qty&#93; | @csv' stock.json</pre><p class="pl">出力の例</p><pre class="out">"\"Tee, L\",2"</pre>
+<div class="k-warn"><b>オブジェクトは渡せない</b>@csv の前に [.name, .qty] のような配列にします。</div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">コンマを含む名前があると、列がずれるよね？</div></div><div class="k-say"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">引用符で囲まれるから、CSV として読めば1つの列じゃ。</div></div></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/jq-gyakubiki/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="csv-1"><div class="k-q">問1　入力が {&quot;a&quot;:&quot;x,y&quot;,&quot;b&quot;:5} のとき、jq -r &#x27;[.a, .b] | @csv&#x27; の出力は？</div><button type="button">&quot;x&quot;;5</button><button type="button">a,b</button><button type="button" data-ok>&quot;x,y&quot;,5</button><button type="button">x,y,5,null</button><div class="k-exp" hidden>文字列は引用符で囲まれ、数はそのままです。</div></div>
+<div class="k-quiz" data-id="csv-2"><div class="k-q">問2　.[] | @csv がオブジェクトの配列でうまくいかない理由は？</div><button type="button" data-ok>@csv の入力は配列でなければならないから</button><button type="button">CSV は配列を扱えないから</button><button type="button">-c が無いから</button><button type="button">キーが英字だから</button><div class="k-exp" hidden>列にする値を [ ] で並べてから渡します。</div></div>
+<div class="k-quiz" data-id="csv-3"><div class="k-q">問3　見出し行を1回だけ出す書き方の考え方は？</div><button type="button">@csv を2回続けて使う</button><button type="button">-r を2回付ける</button><button type="button">各行の式の中に見出しを書く</button><button type="button" data-ok>見出しの配列と各行の配列をコンマで並べ、まとめて @csv に渡す</button><div class="k-exp" hidden>要素ごとの式に入れると、見出しがくり返されます。</div></div>
+<div class="k-quiz" data-id="csv-4"><div class="k-q">問4　列の順番を決めているのはどこ？</div><button type="button">JSON のキーの並び</button><button type="button" data-ok>[ ] の中に書いた値の順</button><button type="button">キー名の文字の順</button><button type="button">@csv が自動で決める</button><div class="k-exp" hidden>配列の順がそのまま列の順です。</div></div>
+<div class="k-quiz" data-id="csv-5"><div class="k-q">問5　CSV の値に二重引用符 &quot; があると、@csv はどう書く？</div><button type="button" data-ok>引用符を2つ重ねる</button><button type="button">前に # を付ける</button><button type="button">単一引用符に変える</button><button type="button">引用符を削除する</button><div class="k-exp" hidden>公式の説明にある CSV の逃がし方です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>数字の確認や入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%86%E3%83%B3%E3%82%AD%E3%83%BC%20%E6%9C%89%E7%B7%9A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでテンキーを探す</a></li><li><small>書き出した表を持ち運ぶ人に</small><a href="https://www.amazon.co.jp/s?k=USB%E3%83%A1%E3%83%A2%E3%83%AA%20Type-C&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでUSBメモリを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/jq-gyakubiki/tsv-join/"><b>タブ区切りと join</b></a><a class="k-card" href="/jq-gyakubiki/new-object/"><b>必要なキーだけにする</b></a></div>
+<div class="k-pager"><a href="/jq-gyakubiki/unique/">← 前: 重複を除く</a><a href="/jq-gyakubiki/tsv-join/">次: タブ区切りと join →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://jqlang.org/manual/" rel="noopener">jq Manual (jqlang.org)</a> (2026年12月24日に確認)</li><li>説明は jq の公式の説明書 (jq 1.8 Manual) をもとにしています。出力の例は説明書の決まりに沿って示したもので、jq 本体で実行した結果ではありません。版や作り方の違う jq では表示が異なることがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/jq-gyakubiki/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/jq-gyakubiki/about/">このサイトについて</a></div></div></footer>
+<script src="/jq-gyakubiki/assets/app.js" defer></script>
+</body>
+</html>

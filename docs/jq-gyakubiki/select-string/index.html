@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>jqで文字列の先頭一致・部分一致と and で絞る | jqの逆引き帳</title>
+<meta name="description" content="先頭は startswith(&quot;…&quot;)、末尾は endswith(&quot;…&quot;)、部分一致は contains(&quot;…&quot;) です。条件を重ねるときは and、or でつなぎます。">
+<link rel="canonical" href="https://shoujikireview.com/jq-gyakubiki/select-string/">
+<meta property="og:title" content="jqで文字列の先頭一致・部分一致と and で絞る | jqの逆引き帳"><meta property="og:description" content="先頭は startswith(&quot;…&quot;)、末尾は endswith(&quot;…&quot;)、部分一致は contains(&quot;…&quot;) です。条件を重ねるときは and、or でつなぎます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/jq-gyakubiki/select-string/">
+<link rel="icon" href="/jq-gyakubiki/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/jq-gyakubiki/_kit/kit.css">
+<link rel="stylesheet" href="/jq-gyakubiki/assets/site.css">
+<link rel="stylesheet" href="/jq-gyakubiki/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"jqで文字列の先頭一致・部分一致と and で絞る","description":"先頭は startswith(\"…\")、末尾は endswith(\"…\")、部分一致は contains(\"…\") です。条件を重ねるときは and、or でつなぎます。","url":"https://shoujikireview.com/jq-gyakubiki/select-string/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"jqの逆引き帳","url":"https://shoujikireview.com/jq-gyakubiki/","description":"jq で「配列を1行ずつ出したい」「条件で選びたい」「キーが無いとき」「CSV にしたい」などの場面を、1ページ1つの問いで短い例と出力にしたサイトです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"文字列と複数条件 確認クイズ","url":"https://shoujikireview.com/jq-gyakubiki/select-string/#drill","hasPart":[{"@type":"Question","name":"入力が [\"logo\",\"go\",\"gone\"] のとき、jq -r '.[] | select(endswith(\"go\"))' の出力は？(複数行は / で区切る)","acceptedAnswer":{"@type":"Answer","text":"logo / go"}},{"@type":"Question","name":"英字の大小を無視して error を含むか調べる書き方は？","acceptedAnswer":{"@type":"Answer","text":"select(.msg | ascii_downcase | contains(\"error\"))"}},{"@type":"Question","name":"「tag が文具、または price が 100 未満」を選ぶ条件は？","acceptedAnswer":{"@type":"Answer","text":"select(.tag == \"文具\" or .price < 100)"}},{"@type":"Question","name":"name が無い要素が混じる配列で、startswith を安全に使う書き方は？","acceptedAnswer":{"@type":"Answer","text":"select((.name // \"\") | startswith(\"a\"))"}},{"@type":"Question","name":"正規表現で「数字で終わる」を調べるのに向く関数は？","acceptedAnswer":{"@type":"Answer","text":"test"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/jq-gyakubiki/"},{"@type":"ListItem","position":2,"name":"条件で選ぶ","item":"https://shoujikireview.com/jq-gyakubiki/joken/"},{"@type":"ListItem","position":3,"name":"文字列と複数条件","item":"https://shoujikireview.com/jq-gyakubiki/select-string/"}]}</script>
+</head>
+<body data-base="/jq-gyakubiki/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/jq-gyakubiki/"><img src="/jq-gyakubiki/_kit/chars/owl.svg" alt="">jqの逆引き帳</a>
+  <nav class="k-nav"><a href="/jq-gyakubiki/toridashi/">取り出す</a><a href="/jq-gyakubiki/joken/">条件で選ぶ</a><a href="/jq-gyakubiki/nai/">無い値と型</a><a href="/jq-gyakubiki/kaeru/">書き換えとキー</a><a href="/jq-gyakubiki/shuukei/">数える・集計</a><a href="/jq-gyakubiki/ichiran/">索引</a><a href="/jq-gyakubiki/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/jq-gyakubiki/">トップ</a> › <a href="/jq-gyakubiki/joken/">条件で選ぶ</a> › 文字列と複数条件</div>
+<span class="k-tag">条件で選ぶ</span>
+<h1>jqで文字列の先頭一致・部分一致と and で絞る</h1>
+<div class="k-meta"><span>公式の説明で確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">名前が「ノ」で始まる品だけ選びたいの。</div></div><div class="k-say"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">select の中で startswith を使うのじゃ。含むかどうかは contains じゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>先頭は <b>startswith(&quot;…&quot;)</b>、末尾は <b>endswith(&quot;…&quot;)</b>、部分一致は <b>contains(&quot;…&quot;)</b> です。条件を重ねるときは <b>and</b>、<b>or</b> でつなぎます。</div>
+<h2>練習用の JSON</h2>
+<p class="pl">items.json の中身</p><pre class="out">&#91;&#10;  &#123;"id": 1, "name": "ペン", "price": 120, "tag": "文具"&#125;,&#10;  &#123;"id": 2, "name": "ノート", "price": 200, "tag": "文具"&#125;,&#10;  &#123;"id": 3, "name": "お茶", "price": 150, "tag": "飲料"&#125;&#10;&#93;</pre>
+<h2>先頭が一致</h2>
+<p class="pl">コマンド</p><pre class="code">jq -r '.&#91;&#93; | select(.name | startswith("ノ")) | .name' items.json</pre><p class="pl">出力の例</p><pre class="out">ノート</pre>
+<h2>文字を含む</h2>
+<p class="pl">コマンド</p><pre class="code">jq -r '.&#91;&#93; | select(.name | contains("茶")) | .name' items.json</pre><p class="pl">出力の例</p><pre class="out">お茶</pre>
+<h2>2つの条件を両方満たす</h2>
+<p class="pl">コマンド</p><pre class="code">jq -r '.&#91;&#93; | select(.tag == "文具" and .price &lt; 150) | .name' items.json</pre><p class="pl">出力の例</p><pre class="out">ペン</pre>
+<div class="k-point"><b>否定は後ろに not</b>条件の否定は (条件) | not のようにパイプで not に渡します。</div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">contains は大文字と小文字を区別しないんだよね？</div></div><div class="k-say"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">区別するのじゃ。そろえたいときは先に ascii_downcase で小文字にするのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>正規表現も使いこなしたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%AD%A3%E8%A6%8F%E8%A1%A8%E7%8F%BE%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正規表現の本を探す</a></li><li><small>調べた条件式を控えておきたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%AA%E3%83%B3%E3%82%B0%E3%83%8E%E3%83%BC%E3%83%88%20A5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでリングノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/jq-gyakubiki/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="select-string-1"><div class="k-q">問1　入力が [&quot;logo&quot;,&quot;go&quot;,&quot;gone&quot;] のとき、jq -r &#x27;.[] | select(endswith(&quot;go&quot;))&#x27; の出力は？(複数行は / で区切る)</div><button type="button">logo / go / gone</button><button type="button">go / gone</button><button type="button">go</button><button type="button" data-ok>logo / go</button><div class="k-exp" hidden>末尾が go の文字列は logo と go です。</div></div>
+<div class="k-quiz" data-id="select-string-2"><div class="k-q">問2　英字の大小を無視して error を含むか調べる書き方は？</div><button type="button">select(.msg == &quot;error&quot;)</button><button type="button">select(.msg | contains(&quot;ERROR or error&quot;))</button><button type="button">select(.msg | startswith(&quot;Error&quot;))</button><button type="button" data-ok>select(.msg | ascii_downcase | contains(&quot;error&quot;))</button><div class="k-exp" hidden>小文字にそろえてから調べます。</div></div>
+<div class="k-quiz" data-id="select-string-3"><div class="k-q">問3　「tag が文具、または price が 100 未満」を選ぶ条件は？</div><button type="button">select(.tag == &quot;文具&quot; and .price &lt; 100)</button><button type="button">select(.tag or .price &lt; 100)</button><button type="button" data-ok>select(.tag == &quot;文具&quot; or .price &lt; 100)</button><button type="button">select(.tag == &quot;文具&quot;, .price &lt; 100)</button><div class="k-exp" hidden>どちらか一方でよい条件は or です。コンマで並べると条件ごとに判定され、同じ要素が2回出ることがあります。</div></div>
+<div class="k-quiz" data-id="select-string-4"><div class="k-q">問4　name が無い要素が混じる配列で、startswith を安全に使う書き方は？</div><button type="button">select(.name | startswith(&quot;a&quot;) | not)</button><button type="button">select(.name | length | startswith(&quot;a&quot;))</button><button type="button" data-ok>select((.name // &quot;&quot;) | startswith(&quot;a&quot;))</button><button type="button">select(startswith(.name; &quot;a&quot;))</button><div class="k-exp" hidden>null を空文字列に置き換えてから調べます。</div></div>
+<div class="k-quiz" data-id="select-string-5"><div class="k-q">問5　正規表現で「数字で終わる」を調べるのに向く関数は？</div><button type="button">startswith</button><button type="button">contains</button><button type="button">inside</button><button type="button" data-ok>test</button><div class="k-exp" hidden>startswith や contains は文字そのものを探し、test は正規表現で調べます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>サーバーのログを手元で調べる人に</small><a href="https://www.amazon.co.jp/s?k=Raspberry%20Pi%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでRaspberry Pi の本を探す</a></li><li><small>夜の作業で手元を明るくしたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%87%E3%82%B9%E3%82%AF%E3%83%A9%E3%82%A4%E3%83%88%20%E7%9B%AE%E3%81%AB%E5%84%AA%E3%81%97%E3%81%84&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでデスクライトを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/jq-gyakubiki/select/"><b>条件で選ぶ select</b></a><a class="k-card" href="/jq-gyakubiki/if-then/"><b>値で表示を分ける</b></a></div>
+<div class="k-pager"><a href="/jq-gyakubiki/select/">← 前: 条件で選ぶ select</a><a href="/jq-gyakubiki/map-select/">次: 配列のまま絞る →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://jqlang.org/manual/" rel="noopener">jq Manual (jqlang.org)</a> (2026年12月24日に確認)</li><li>説明は jq の公式の説明書 (jq 1.8 Manual) をもとにしています。出力の例は説明書の決まりに沿って示したもので、jq 本体で実行した結果ではありません。版や作り方の違う jq では表示が異なることがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/jq-gyakubiki/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/jq-gyakubiki/about/">このサイトについて</a></div></div></footer>
+<script src="/jq-gyakubiki/assets/app.js" defer></script>
+</body>
+</html>

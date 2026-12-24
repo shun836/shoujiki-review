@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ssh configの場所と読む順番｜コマンド指定・~/.ssh/config・/etc/sshの優先順 | SSH設定ノート</title>
+<meta name="description" content="ssh は、(1) コマンドの指定、(2) 自分の ~/.ssh/config、(3) 全体の /etc/ssh/ssh_config の順に読み、多くの項目は最初に得た値を使います。">
+<link rel="canonical" href="https://shoujikireview.com/ssh-settei/yomu-jun/">
+<meta property="og:title" content="ssh configの場所と読む順番｜コマンド指定・~/.ssh/config・/etc/sshの優先順 | SSH設定ノート"><meta property="og:description" content="ssh は、(1) コマンドの指定、(2) 自分の ~/.ssh/config、(3) 全体の /etc/ssh/ssh_config の順に読み、多くの項目は最初に得た値を使います。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/ssh-settei/yomu-jun/">
+<link rel="icon" href="/ssh-settei/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/ssh-settei/_kit/kit.css">
+<link rel="stylesheet" href="/ssh-settei/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"ssh configの場所と読む順番｜コマンド指定・~/.ssh/config・/etc/sshの優先順","description":"ssh は、(1) コマンドの指定、(2) 自分の ~/.ssh/config、(3) 全体の /etc/ssh/ssh_config の順に読み、多くの項目は最初に得た値を使います。","url":"https://shoujikireview.com/ssh-settei/yomu-jun/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SSH設定ノート","url":"https://shoujikireview.com/ssh-settei/","description":"~/.ssh/config の書き方、鍵の権限、ポート、踏み台、よく出るエラー文の意味を、1ページに1つずつ確かめます。どのページにも確認クイズがあります。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"読む順番 確認クイズ","url":"https://shoujikireview.com/ssh-settei/yomu-jun/#drill","hasPart":[{"@type":"Question","name":"config の Host web に User deploy がある。ssh -l hanako web のログイン名は？","acceptedAnswer":{"@type":"Answer","text":"hanako"}},{"@type":"Question","name":"個人の config と /etc/ssh/ssh_config の両方に、同じ接続先向けの Port があるとき、使われるのは？","acceptedAnswer":{"@type":"Answer","text":"個人の config の値"}},{"@type":"Question","name":"ssh -F ./test_config web を実行したとき、/etc/ssh/ssh_config はどうなる？","acceptedAnswer":{"@type":"Answer","text":"読まれない"}},{"@type":"Question","name":"個人用の OpenSSH クライアント設定ファイルの場所はどれ？","acceptedAnswer":{"@type":"Answer","text":"~/.ssh/config"}},{"@type":"Question","name":"ssh -o User=jiro web の -o は何をする？","acceptedAnswer":{"@type":"Answer","text":"設定の項目をコマンドで指定する"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/ssh-settei/"},{"@type":"ListItem","position":2,"name":"configの書き方","item":"https://shoujikireview.com/ssh-settei/kakikata/"},{"@type":"ListItem","position":3,"name":"読む順番","item":"https://shoujikireview.com/ssh-settei/yomu-jun/"}]}</script>
+</head>
+<body data-base="/ssh-settei/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/ssh-settei/"><img src="/ssh-settei/_kit/chars/owl.svg" alt="">SSH設定ノート</a>
+  <nav class="k-nav"><a href="/ssh-settei/kakikata/">configの書き方</a><a href="/ssh-settei/tsukau/">接続の指定</a><a href="/ssh-settei/kagi/">鍵</a><a href="/ssh-settei/error/">エラー文の意味</a><a href="/ssh-settei/ichiran/">索引</a><a href="/ssh-settei/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/ssh-settei/">トップ</a> › <a href="/ssh-settei/kakikata/">configの書き方</a> › 読む順番</div>
+<span class="k-tag">configの書き方</span>
+<h1>ssh configの場所と読む順番｜コマンド指定・~/.ssh/config・/etc/sshの優先順</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/ssh-settei/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">config に User を書いたのに、-l で別の名前を指定したらどっちになるの？</div></div><div class="k-say"><div class="k-who"><img src="/ssh-settei/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">コマンドで指定したほうが先に読まれるから、-l の名前になるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>ssh は、(1) コマンドの指定、(2) 自分の ~/.ssh/config、(3) 全体の /etc/ssh/ssh_config の順に読み、多くの項目は最初に得た値を使います。</div>
+<div class="k-table"><table><tr><th>読む順</th><th>場所</th><th>効く範囲</th></tr><tr><td>1</td><td>コマンドの -p -l -o など</td><td>その1回だけ</td></tr><tr><td>2</td><td>~/.ssh/config</td><td>自分の接続</td></tr><tr><td>3</td><td>/etc/ssh/ssh_config</td><td>その機械の利用者全員</td></tr></table></div>
+<h2>-F を付けたとき</h2>
+<p>-F で設定ファイルを指定すると、それが個人の設定の代わりになり、/etc/ssh/ssh_config は読まれません。試験用の config を別の場所に作って確かめるときに使えます。</p>
+<div class="ex"><div class="ex-h"><b>1. 試験用の設定を読ませる</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">ssh -G -F ./test_config web</div></div>
+<h2>-o の使い方</h2>
+<p>-o は設定ファイルの項目をコマンドで書く指定です。例は ssh -o User=jiro web です。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/ssh-settei/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">/etc/ssh の値が、自分の config より強いこともあるよね？</div></div><div class="k-say"><div class="k-who"><img src="/ssh-settei/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">同じ項目なら、先に読む自分の config の値が残るのじゃ。あとから読む全体の設定は、まだ決まっていない項目を埋める役目じゃよ。</div></div></div>
+<div class="k-point"><b>強い順</b>コマンド、個人、全体の順じゃ。</div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>設定を書き分ける練習をする人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9F%E3%83%8BPC%20%E5%B0%8F%E5%9E%8B%20%E7%9C%81%E9%9B%BB%E5%8A%9B&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで小型PCを探す</a></li><li><small>手元のメモを残したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/ssh-settei/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="yomu-jun-1"><div class="k-q">問1　config の Host web に User deploy がある。ssh -l hanako web のログイン名は？</div><button type="button" data-ok>hanako</button><button type="button">deploy</button><button type="button">root</button><div class="k-exp" hidden>コマンドの指定が設定ファイルより先に使われます。</div></div>
+<div class="k-quiz" data-id="yomu-jun-2"><div class="k-q">問2　個人の config と /etc/ssh/ssh_config の両方に、同じ接続先向けの Port があるとき、使われるのは？</div><button type="button">全体の設定の値</button><button type="button">大きいほうの番号</button><button type="button" data-ok>個人の config の値</button><div class="k-exp" hidden>先に読む個人の設定の値が残ります。</div></div>
+<div class="k-quiz" data-id="yomu-jun-3"><div class="k-q">問3　ssh -F ./test_config web を実行したとき、/etc/ssh/ssh_config はどうなる？</div><button type="button">test_config より先に読まれる</button><button type="button">test_config の後に読まれる</button><button type="button" data-ok>読まれない</button><div class="k-exp" hidden>コマンドで設定ファイルを指定すると、全体の設定は無視されます。</div></div>
+<div class="k-quiz" data-id="yomu-jun-4"><div class="k-q">問4　個人用の OpenSSH クライアント設定ファイルの場所はどれ？</div><button type="button">/etc/ssh/sshd_config</button><button type="button" data-ok>~/.ssh/config</button><button type="button">~/.ssh/known_hosts</button><div class="k-exp" hidden>sshd_config はサーバー側、known_hosts は相手の鍵の記録です。</div></div>
+<div class="k-quiz" data-id="yomu-jun-5"><div class="k-q">問5　ssh -o User=jiro web の -o は何をする？</div><button type="button">出力先のファイルを指定する</button><button type="button" data-ok>設定の項目をコマンドで指定する</button><button type="button">古い方式で接続する</button><div class="k-exp" hidden>-o には ssh_config の項目を「名前=値」で書けます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>Linuxの設定ファイルを学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Linux%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでLinuxの入門書を探す</a></li><li><small>サーバー側の設定も知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Linux%20%E3%82%B5%E3%83%BC%E3%83%90%E3%83%BC%E6%A7%8B%E7%AF%89%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでサーバー構築の本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/ssh-settei/saisho-no-atai/"><b>最初の値が勝つ</b></a><a class="k-card" href="/ssh-settei/ssh-g/"><b>ssh -G</b></a></div>
+<div class="k-pager"><a href="/ssh-settei/host-block/">← 前: Hostの書き方</a><a href="/ssh-settei/saisho-no-atai/">次: 最初の値が勝つ →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://man.openbsd.org/ssh_config.5" rel="noopener">OpenBSD マニュアル「ssh_config(5)」</a> (2026年12月24日に確認)</li><li><a href="https://man.openbsd.org/ssh.1" rel="noopener">OpenBSD マニュアル「ssh(1)」</a> (2026年12月24日に確認)</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/ssh-settei/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/ssh-settei/about/">このサイトについて</a></div></div></footer>
+<script src="/ssh-settei/assets/app.js" defer></script>
+</body>
+</html>

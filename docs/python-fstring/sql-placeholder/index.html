@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PythonのSQL文をf文字列で作ってはいけない理由 | Python f文字列の書式指定帳</title>
+<meta name="description" content="SQL には ? などの置き場所 を書き、値は execute の2つ目の引数で渡します。記号は使うライブラリで違い、sqlite3 では ? です。">
+<link rel="canonical" href="https://shoujikireview.com/python-fstring/sql-placeholder/">
+<meta property="og:title" content="PythonのSQL文をf文字列で作ってはいけない理由 | Python f文字列の書式指定帳"><meta property="og:description" content="SQL には ? などの置き場所 を書き、値は execute の2つ目の引数で渡します。記号は使うライブラリで違い、sqlite3 では ? です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-fstring/sql-placeholder/">
+<link rel="icon" href="/python-fstring/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-fstring/_kit/kit.css">
+<link rel="stylesheet" href="/python-fstring/assets/site.css">
+<link rel="stylesheet" href="/python-fstring/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"PythonのSQL文をf文字列で作ってはいけない理由","description":"SQL には ? などの置き場所 を書き、値は execute の2つ目の引数で渡します。記号は使うライブラリで違い、sqlite3 では ? です。","url":"https://shoujikireview.com/python-fstring/sql-placeholder/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Python f文字列の書式指定帳","url":"https://shoujikireview.com/python-fstring/","description":"Python の f 文字列で表示を整えるときの「プラス符号を出したい」「True が 1 になった」などを、1場面1ページでまとめたサイトです。コードの結果は Python 3.12 で動かして確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"SQLはf文字列で作らない 確認クイズ","url":"https://shoujikireview.com/python-fstring/sql-placeholder/#drill","hasPart":[{"@type":"Question","name":"N = \"a\"; print(len(f\"'{N}'\")) の表示は？","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"import sqlite3; c = sqlite3.connect(\":memory:\"); print(len(c.execute(\"SELECT ?\", (\"a'b\",)).fetchone()[0])) の表示は？","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"name 列に a の1行だけがある表で、条件を f\"SELECT * FROM t WHERE n = '{'z'}' OR 1=1\" と組み立てて実行すると返る行数は？","acceptedAnswer":{"@type":"Answer","text":"1"}},{"@type":"Question","name":"name 列に a の1行だけがある表で、? に \"z' OR 1=1\" を渡して一致を調べると返る行数は？","acceptedAnswer":{"@type":"Answer","text":"0"}},{"@type":"Question","name":"sqlite3 の execute で値を渡す場所は？","acceptedAnswer":{"@type":"Answer","text":"2つ目の引数"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-fstring/"},{"@type":"ListItem","position":2,"name":"波かっこの中の書き方","item":"https://shoujikireview.com/python-fstring/kaki/"},{"@type":"ListItem","position":3,"name":"SQLはf文字列で作らない","item":"https://shoujikireview.com/python-fstring/sql-placeholder/"}]}</script>
+</head>
+<body data-base="/python-fstring/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-fstring/"><img src="/python-fstring/_kit/chars/owl.svg" alt="">Python f文字列の書式指定帳</a>
+  <nav class="k-nav"><a href="/python-fstring/suji/">数の表示</a><a href="/python-fstring/haba/">幅・そろえ方と型の落とし穴</a><a href="/python-fstring/kaki/">波かっこの中の書き方</a><a href="/python-fstring/ichiran/">索引</a><a href="/python-fstring/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-fstring/">トップ</a> › <a href="/python-fstring/kaki/">波かっこの中の書き方</a> › SQLはf文字列で作らない</div>
+<span class="k-tag">波かっこの中の書き方</span>
+<h1>PythonのSQL文をf文字列で作ってはいけない理由</h1>
+<div class="k-meta"><span>Python 3.12 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-fstring/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">検索する名前は f 文字列で SQL に入れればいいよね？</div></div><div class="k-say"><div class="k-who"><img src="/python-fstring/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">それは避けるのじゃ。入力の中の引用符が、命令の一部になってしまうのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>SQL には <b>? などの置き場所</b> を書き、値は execute の2つ目の引数で渡します。記号は使うライブラリで違い、sqlite3 では ? です。</div>
+<h2>文字として混ざる</h2>
+<p class="pl">f文字列で作ると条件が変わる</p><pre class="code">name = "x' OR '1'='1"&#10;sql = f"SELECT &#42; FROM users WHERE name = '&#123;name&#125;'"&#10;print(sql)</pre><p class="pl">実行結果</p><pre class="out">SELECT &#42; FROM users WHERE name = 'x' OR '1'='1'</pre>
+<h2>値を別に渡す</h2>
+<p class="pl">値は別に渡す</p><pre class="code">import sqlite3&#10;con = sqlite3.connect(":memory:")&#10;con.execute("CREATE TABLE users(name TEXT)")&#10;con.execute("INSERT INTO users VALUES ('mimi')")&#10;name = "x' OR '1'='1"&#10;rows = con.execute("SELECT &#42; FROM users WHERE name = ?", (name,)).fetchall()&#10;print(rows)</pre><p class="pl">実行結果</p><pre class="out">[&#93;</pre>
+<div class="k-table"><table><tr><th>作り方</th><th>入力の引用符</th></tr><tr><td>f 文字列で埋める</td><td>SQL の一部になる</td></tr><tr><td>? で渡す</td><td>ただの文字として扱う</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-fstring/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">テーブル名も ? で渡せる？</div></div><div class="k-say"><div class="k-who"><img src="/python-fstring/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">渡せるのは値だけじゃ。名前は決めた候補の中から選ぶのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>表の列を加工する仕事がある人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%87%E3%83%BC%E3%82%BF%E5%88%86%E6%9E%90%20%E5%89%8D%E5%87%A6%E7%90%86%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython データ分析の本を探す</a></li><li><small>CSVやファイル名の整理を自動にしたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 自動化の本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-fstring/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="sql-placeholder-1"><div class="k-q">問1　N = &quot;a&quot;; print(len(f&quot;&#x27;{N}&#x27;&quot;)) の表示は？</div><button type="button">5</button><button type="button">1</button><button type="button" data-ok>3</button><div class="k-exp" hidden>f 文字列は引用符も含めて、ただ文字をつなぎます。</div></div>
+<div class="k-quiz" data-id="sql-placeholder-2"><div class="k-q">問2　import sqlite3; c = sqlite3.connect(&quot;:memory:&quot;); print(len(c.execute(&quot;SELECT ?&quot;, (&quot;a&#x27;b&quot;,)).fetchone()[0])) の表示は？</div><button type="button">2</button><button type="button">4</button><button type="button" data-ok>3</button><div class="k-exp" hidden>渡した引用符は命令と解釈されず、値の1文字として残ります。</div></div>
+<div class="k-quiz" data-id="sql-placeholder-3"><div class="k-q">問3　name 列に a の1行だけがある表で、条件を f&quot;SELECT * FROM t WHERE n = &#x27;{&#x27;z&#x27;}&#x27; OR 1=1&quot; と組み立てて実行すると返る行数は？</div><button type="button">エラーになる</button><button type="button" data-ok>1</button><button type="button">0</button><div class="k-exp" hidden>後ろの OR 1=1 が条件になり、全部の行が当てはまります。</div></div>
+<div class="k-quiz" data-id="sql-placeholder-4"><div class="k-q">問4　name 列に a の1行だけがある表で、? に &quot;z&#x27; OR 1=1&quot; を渡して一致を調べると返る行数は？</div><button type="button">1</button><button type="button" data-ok>0</button><button type="button">エラーになる</button><div class="k-exp" hidden>全体が1つの名前として比べられ、当てはまる行はありません。</div></div>
+<div class="k-quiz" data-id="sql-placeholder-5"><div class="k-q">問5　sqlite3 の execute で値を渡す場所は？</div><button type="button" data-ok>2つ目の引数</button><button type="button">print の引数</button><button type="button">SQL の文字列の中</button><div class="k-exp" hidden>タプルや辞書にまとめて渡します。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>メソッドの書き方をすぐ引きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li><li><small>ノートPCを長時間のぞき込んでいる人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E9%AB%98%E3%81%95%E8%AA%BF%E6%95%B4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでノートPCスタンドを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-fstring/template-later/"><b>後から値を入れる</b></a><a class="k-card" href="/python-fstring/quotes/"><b>辞書の値と引用符</b></a></div>
+<div class="k-pager"><a href="/python-fstring/colon-expression/">← 前: コロンを含む式の書き方</a><span></span></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12 の sqlite3 で実行して確かめました。</li><li>動作は Python の版で変わることがあります。このサイトは 3.12 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-fstring/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-fstring/about/">このサイトについて</a></div></div></footer>
+<script src="/python-fstring/assets/app.js" defer></script>
+</body>
+</html>

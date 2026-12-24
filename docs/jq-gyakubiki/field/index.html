@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>jqでキーの値を取り出す｜.name と入れ子の .user.name | jqの逆引き帳</title>
+<meta name="description" content="jq &#x27;.user.name&#x27; ファイル名 で取り出せます。階層はドットでつなぎます。無いキーを指定すると、エラーではなく null が出ます。">
+<link rel="canonical" href="https://shoujikireview.com/jq-gyakubiki/field/">
+<meta property="og:title" content="jqでキーの値を取り出す｜.name と入れ子の .user.name | jqの逆引き帳"><meta property="og:description" content="jq &#x27;.user.name&#x27; ファイル名 で取り出せます。階層はドットでつなぎます。無いキーを指定すると、エラーではなく null が出ます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/jq-gyakubiki/field/">
+<link rel="icon" href="/jq-gyakubiki/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/jq-gyakubiki/_kit/kit.css">
+<link rel="stylesheet" href="/jq-gyakubiki/assets/site.css">
+<link rel="stylesheet" href="/jq-gyakubiki/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"jqでキーの値を取り出す｜.name と入れ子の .user.name","description":"jq '.user.name' ファイル名 で取り出せます。階層はドットでつなぎます。無いキーを指定すると、エラーではなく null が出ます。","url":"https://shoujikireview.com/jq-gyakubiki/field/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"jqの逆引き帳","url":"https://shoujikireview.com/jq-gyakubiki/","description":"jq で「配列を1行ずつ出したい」「条件で選びたい」「キーが無いとき」「CSV にしたい」などの場面を、1ページ1つの問いで短い例と出力にしたサイトです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"キーの値を取り出す 確認クイズ","url":"https://shoujikireview.com/jq-gyakubiki/field/#drill","hasPart":[{"@type":"Question","name":"入力が {\"a\":{\"b\":7}} のとき、jq -c '.a.b' の出力は？","acceptedAnswer":{"@type":"Answer","text":"7"}},{"@type":"Question","name":"入力が {\"a\":1} のとき、jq -c '.c' の出力は？","acceptedAnswer":{"@type":"Answer","text":"null"}},{"@type":"Question","name":"jq の .user.name と同じ働きになる書き方はどれ？","acceptedAnswer":{"@type":"Answer","text":".user | .name"}},{"@type":"Question","name":"取り出した値が null でした。JSON を確かめずに言えないことはどれ？","acceptedAnswer":{"@type":"Answer","text":"そのキーは JSON に存在しない"}},{"@type":"Question","name":"Unix 系のシェルで jq のプログラム .user.name を単一引用符で囲んで渡すと安全な理由は？","acceptedAnswer":{"@type":"Answer","text":"記号をシェルが解釈せず jq にそのまま届くから"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/jq-gyakubiki/"},{"@type":"ListItem","position":2,"name":"取り出す","item":"https://shoujikireview.com/jq-gyakubiki/toridashi/"},{"@type":"ListItem","position":3,"name":"キーの値を取り出す","item":"https://shoujikireview.com/jq-gyakubiki/field/"}]}</script>
+</head>
+<body data-base="/jq-gyakubiki/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/jq-gyakubiki/"><img src="/jq-gyakubiki/_kit/chars/owl.svg" alt="">jqの逆引き帳</a>
+  <nav class="k-nav"><a href="/jq-gyakubiki/toridashi/">取り出す</a><a href="/jq-gyakubiki/joken/">条件で選ぶ</a><a href="/jq-gyakubiki/nai/">無い値と型</a><a href="/jq-gyakubiki/kaeru/">書き換えとキー</a><a href="/jq-gyakubiki/shuukei/">数える・集計</a><a href="/jq-gyakubiki/ichiran/">索引</a><a href="/jq-gyakubiki/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/jq-gyakubiki/">トップ</a> › <a href="/jq-gyakubiki/toridashi/">取り出す</a> › キーの値を取り出す</div>
+<span class="k-tag">取り出す</span>
+<h1>jqでキーの値を取り出す｜.name と入れ子の .user.name</h1>
+<div class="k-meta"><span>公式の説明で確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">JSON の中の user の下にある name だけを見たいの。</div></div><div class="k-say"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">ドットに続けてキー名を書くのじゃ。下の階層はドットでつないで .user.name じゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>jq &#x27;.user.name&#x27; ファイル名</b> で取り出せます。階層はドットでつなぎます。無いキーを指定すると、エラーではなく <b>null</b> が出ます。</div>
+<h2>練習用の JSON</h2>
+<p class="pl">user.json の中身</p><pre class="out">&#123;"user": &#123;"name": "sato", "age": 30&#125;, "team": "dev"&#125;</pre>
+<h2>1段目のキー</h2>
+<p class="pl">コマンド</p><pre class="code">jq '.team' user.json</pre><p class="pl">出力の例</p><pre class="out">"dev"</pre>
+<h2>入れ子のキー</h2>
+<p class="pl">コマンド</p><pre class="code">jq '.user.name' user.json</pre><p class="pl">出力の例</p><pre class="out">"sato"</pre>
+<h2>中のまとまりごと取り出す</h2>
+<p>値がオブジェクトのときは、そのまとまりがそのまま出ます。-c を付けると1行にまとまります。</p>
+<p class="pl">コマンド</p><pre class="code">jq -c '.user' user.json</pre><p class="pl">出力の例</p><pre class="out">&#123;"name":"sato","age":30&#125;</pre>
+<h2>無いキーを指定したとき</h2>
+<p class="pl">コマンド</p><pre class="code">jq '.mail' user.json</pre><p class="pl">出力の例</p><pre class="out">null</pre>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">キー名を間違えたら、jq が教えてくれるよね？</div></div><div class="k-say"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">教えてくれないのじゃ。null が出るだけじゃから、null を見たらまず綴りと階層を疑うのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>括弧や引用符を打ち間違えやすい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li><li><small>API の返事の形を基礎から知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Web%20API%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWeb API の入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/jq-gyakubiki/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="field-1"><div class="k-q">問1　入力が {&quot;a&quot;:{&quot;b&quot;:7}} のとき、jq -c &#x27;.a.b&#x27; の出力は？</div><button type="button">null</button><button type="button" data-ok>7</button><button type="button">{&quot;b&quot;:7}</button><button type="button">14</button><div class="k-exp" hidden>a の中の b の値は数の 7 です。</div></div>
+<div class="k-quiz" data-id="field-2"><div class="k-q">問2　入力が {&quot;a&quot;:1} のとき、jq -c &#x27;.c&#x27; の出力は？</div><button type="button">1</button><button type="button">何も出ない</button><button type="button">{}</button><button type="button" data-ok>null</button><div class="k-exp" hidden>オブジェクトに無いキーを取ると null になります。</div></div>
+<div class="k-quiz" data-id="field-3"><div class="k-q">問3　jq の .user.name と同じ働きになる書き方はどれ？</div><button type="button">.name, .user の順で値を2つ出す式</button><button type="button" data-ok>.user | .name</button><button type="button">.[&quot;user&quot;] だけを書いた式</button><button type="button">.name | .user</button><div class="k-exp" hidden>ドットでつないだ書き方は、左の結果を右に渡すパイプと同じです。コンマで区切ると、2つの値を別々に出す式になります。</div></div>
+<div class="k-quiz" data-id="field-4"><div class="k-q">問4　取り出した値が null でした。JSON を確かめずに言えないことはどれ？</div><button type="button" data-ok>そのキーは JSON に存在しない</button><button type="button">キーの綴り違いの可能性がある</button><button type="button">階層の指定違いの可能性がある</button><button type="button">指定した場所から値が取れなかった可能性がある</button><div class="k-exp" hidden>キーがあって値が null の場合も同じ表示になるので、存在しないとは言い切れません。</div></div>
+<div class="k-quiz" data-id="field-5"><div class="k-q">問5　Unix 系のシェルで jq のプログラム .user.name を単一引用符で囲んで渡すと安全な理由は？</div><button type="button">引用符は出力から引用符を消す指定だから</button><button type="button">引用符が無いと JSON が書き換わるから</button><button type="button" data-ok>記号をシェルが解釈せず jq にそのまま届くから</button><button type="button">引用符があると jq が速く動くから</button><div class="k-exp" hidden>jq の記号にはシェルでも意味を持つものが多いため、公式の説明は引用符で囲むことを勧めています。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>JSON と端末を左右に並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li><li><small>黒い画面の操作に慣れたい人に</small><a href="https://www.amazon.co.jp/s?k=Linux%20%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでコマンドライン入門の本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/jq-gyakubiki/special-key/"><b>記号や日本語のキー</b></a><a class="k-card" href="/jq-gyakubiki/default-value/"><b>無いときの初期値 //</b></a><a class="k-card" href="/json-error/json-kihon/"><b>JSON の書き方の基本</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><span></span><a href="/jq-gyakubiki/special-key/">次: 記号や日本語のキー →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://jqlang.org/manual/" rel="noopener">jq Manual (jqlang.org)</a> (2026年12月24日に確認)</li><li>説明は jq の公式の説明書 (jq 1.8 Manual) をもとにしています。出力の例は説明書の決まりに沿って示したもので、jq 本体で実行した結果ではありません。版や作り方の違う jq では表示が異なることがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/jq-gyakubiki/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/jq-gyakubiki/about/">このサイトについて</a></div></div></footer>
+<script src="/jq-gyakubiki/assets/app.js" defer></script>
+</body>
+</html>

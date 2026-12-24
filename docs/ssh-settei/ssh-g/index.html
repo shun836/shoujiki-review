@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ssh -Gで設定の読まれ方を確かめる｜接続せずに実際の値を表示 | SSH設定ノート</title>
+<meta name="description" content="ssh -G は、Host と Match を当てはめた後の設定を表示して終了します。相手へは接続しません。出力の項目名は小文字です。">
+<link rel="canonical" href="https://shoujikireview.com/ssh-settei/ssh-g/">
+<meta property="og:title" content="ssh -Gで設定の読まれ方を確かめる｜接続せずに実際の値を表示 | SSH設定ノート"><meta property="og:description" content="ssh -G は、Host と Match を当てはめた後の設定を表示して終了します。相手へは接続しません。出力の項目名は小文字です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/ssh-settei/ssh-g/">
+<link rel="icon" href="/ssh-settei/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/ssh-settei/_kit/kit.css">
+<link rel="stylesheet" href="/ssh-settei/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"ssh -Gで設定の読まれ方を確かめる｜接続せずに実際の値を表示","description":"ssh -G は、Host と Match を当てはめた後の設定を表示して終了します。相手へは接続しません。出力の項目名は小文字です。","url":"https://shoujikireview.com/ssh-settei/ssh-g/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SSH設定ノート","url":"https://shoujikireview.com/ssh-settei/","description":"~/.ssh/config の書き方、鍵の権限、ポート、踏み台、よく出るエラー文の意味を、1ページに1つずつ確かめます。どのページにも確認クイズがあります。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"ssh -G 確認クイズ","url":"https://shoujikireview.com/ssh-settei/ssh-g/#drill","hasPart":[{"@type":"Question","name":"ssh -G web を実行すると、相手のサーバーに接続する？","acceptedAnswer":{"@type":"Answer","text":"接続しない"}},{"@type":"Question","name":"設定を当てはめた後の値を表示する ssh の指定はどれ？","acceptedAnswer":{"@type":"Answer","text":"-G"}},{"@type":"Question","name":"ssh -G の出力に「port 22」と出た。分かることは？","acceptedAnswer":{"@type":"Answer","text":"今の設定では22番を使う"}},{"@type":"Question","name":"ssh -G の identityfile に既定の名前が並んでいた。分かることは？","acceptedAnswer":{"@type":"Answer","text":"その名前が鍵の候補になっている"}},{"@type":"Question","name":"試験用の設定ファイルだけを読ませて値を確かめるコマンドは？","acceptedAnswer":{"@type":"Answer","text":"ssh -G -F ./test_config web"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/ssh-settei/"},{"@type":"ListItem","position":2,"name":"configの書き方","item":"https://shoujikireview.com/ssh-settei/kakikata/"},{"@type":"ListItem","position":3,"name":"ssh -G","item":"https://shoujikireview.com/ssh-settei/ssh-g/"}]}</script>
+</head>
+<body data-base="/ssh-settei/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/ssh-settei/"><img src="/ssh-settei/_kit/chars/owl.svg" alt="">SSH設定ノート</a>
+  <nav class="k-nav"><a href="/ssh-settei/kakikata/">configの書き方</a><a href="/ssh-settei/tsukau/">接続の指定</a><a href="/ssh-settei/kagi/">鍵</a><a href="/ssh-settei/error/">エラー文の意味</a><a href="/ssh-settei/ichiran/">索引</a><a href="/ssh-settei/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/ssh-settei/">トップ</a> › <a href="/ssh-settei/kakikata/">configの書き方</a> › ssh -G</div>
+<span class="k-tag">configの書き方</span>
+<h1>ssh -Gで設定の読まれ方を確かめる｜接続せずに実際の値を表示</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/ssh-settei/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">書いた config が本当に効いているか、つながずに確かめられる？</div></div><div class="k-say"><div class="k-who"><img src="/ssh-settei/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">ssh -G 名前 なら、まとめた後の値だけを表示して終わるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>ssh -G は、Host と Match を当てはめた後の設定を表示して終了します。相手へは接続しません。出力の項目名は小文字です。</div>
+<div class="k-table"><table><tr><th>見たい値</th><th>出力の行の例</th></tr><tr><td>接続先</td><td>hostname www.example.com</td></tr><tr><td>ログイン名</td><td>user deploy</td></tr><tr><td>ポート</td><td>port 2222</td></tr><tr><td>鍵の候補</td><td>identityfile ~/.ssh/id_ed25519_web</td></tr></table></div>
+<h2>実行の例</h2>
+<div class="ex"><div class="ex-h"><b>1. 必要な行だけ見る</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">ssh -G web</div></div>
+<p>出力は長いので、grep で hostname・user・port・identityfile の行を選ぶと読みやすくなります。</p>
+<h2>表示されても接続できるとは限らない</h2>
+<p>ssh -G が確かめるのは設定の読まれ方だけです。相手が受け付けるか、鍵が合うかは分かりません。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/ssh-settei/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">identityfile に出ていれば、そのファイルがあるということ？</div></div><div class="k-say"><div class="k-who"><img src="/ssh-settei/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">候補の名前が出ているだけじゃ。ファイルの有無は別に確かめるのじゃよ。</div></div></div>
+<div class="k-point"><b>原因の切り分け</b>値が思いどおりでなければ config、値が合っていれば接続や鍵を調べるのじゃ。</div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>コマンドの練習環境を作る人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9F%E3%83%8BPC%20%E5%B0%8F%E5%9E%8B%20%E7%9C%81%E9%9B%BB%E5%8A%9B&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで小型PCを探す</a></li><li><small>手元で試す機器がほしい人に</small><a href="https://www.amazon.co.jp/s?k=Raspberry%20Pi%205%20%E3%82%B9%E3%82%BF%E3%83%BC%E3%82%BF%E3%83%BC%E3%82%AD%E3%83%83%E3%83%88&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでRaspberry Pi スターターキットを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/ssh-settei/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="ssh-g-1"><div class="k-q">問1　ssh -G web を実行すると、相手のサーバーに接続する？</div><button type="button">鍵の認証まで行う</button><button type="button" data-ok>接続しない</button><button type="button">接続してすぐ切る</button><div class="k-exp" hidden>-G は設定を表示して終了します。</div></div>
+<div class="k-quiz" data-id="ssh-g-2"><div class="k-q">問2　設定を当てはめた後の値を表示する ssh の指定はどれ？</div><button type="button">-v</button><button type="button" data-ok>-G</button><button type="button">-g</button><div class="k-exp" hidden>-g は転送ポートへの外からの接続を許す指定、-v は接続中の詳しい表示です。</div></div>
+<div class="k-quiz" data-id="ssh-g-3"><div class="k-q">問3　ssh -G の出力に「port 22」と出た。分かることは？</div><button type="button">相手の22番が開いている</button><button type="button" data-ok>今の設定では22番を使う</button><button type="button">22番で認証に成功した</button><div class="k-exp" hidden>出力は自分側の設定の値で、相手の状態は示しません。</div></div>
+<div class="k-quiz" data-id="ssh-g-4"><div class="k-q">問4　ssh -G の identityfile に既定の名前が並んでいた。分かることは？</div><button type="button">その全部が相手に登録済み</button><button type="button">その全部のファイルが存在する</button><button type="button" data-ok>その名前が鍵の候補になっている</button><div class="k-exp" hidden>表示されるのは候補で、存在や登録は確かめていません。</div></div>
+<div class="k-quiz" data-id="ssh-g-5"><div class="k-q">問5　試験用の設定ファイルだけを読ませて値を確かめるコマンドは？</div><button type="button">ssh -G -f ./test_config web</button><button type="button">ssh -F -G web ./test_config</button><button type="button" data-ok>ssh -G -F ./test_config web</button><div class="k-exp" hidden>-F の直後に設定ファイルを指定します。-f は別の意味の指定です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>調べ方を体系的に学ぶ人に</small><a href="https://www.amazon.co.jp/s?k=Linux%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでLinuxの入門書を探す</a></li><li><small>SSHを詳しく読みたい人に</small><a href="https://www.amazon.co.jp/s?k=SSH%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSSHの解説書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/ssh-settei/yomu-jun/"><b>読む順番</b></a><a class="k-card" href="/ssh-settei/debug-v/"><b>ssh -v</b></a></div>
+<div class="k-pager"><a href="/ssh-settei/config-kakikata/">← 前: 書式の決まり</a><a href="/ssh-settei/port/">次: ポート指定 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://man.openbsd.org/ssh.1" rel="noopener">OpenBSD マニュアル「ssh(1)」</a> (2026年12月24日に確認)</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/ssh-settei/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/ssh-settei/about/">このサイトについて</a></div></div></footer>
+<script src="/ssh-settei/assets/app.js" defer></script>
+</body>
+</html>

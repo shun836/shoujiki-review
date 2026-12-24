@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>jqで条件に合うものだけ選ぶ select() | jqの逆引き帳</title>
+<meta name="description" content=".[] | select(.price &gt;= 150) のように書きます。select は条件が真なら入力をそのまま通し、そうでなければ何も出しません。">
+<link rel="canonical" href="https://shoujikireview.com/jq-gyakubiki/select/">
+<meta property="og:title" content="jqで条件に合うものだけ選ぶ select() | jqの逆引き帳"><meta property="og:description" content=".[] | select(.price &gt;= 150) のように書きます。select は条件が真なら入力をそのまま通し、そうでなければ何も出しません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/jq-gyakubiki/select/">
+<link rel="icon" href="/jq-gyakubiki/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/jq-gyakubiki/_kit/kit.css">
+<link rel="stylesheet" href="/jq-gyakubiki/assets/site.css">
+<link rel="stylesheet" href="/jq-gyakubiki/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"jqで条件に合うものだけ選ぶ select()","description":".[] | select(.price >= 150) のように書きます。select は条件が真なら入力をそのまま通し、そうでなければ何も出しません。","url":"https://shoujikireview.com/jq-gyakubiki/select/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"jqの逆引き帳","url":"https://shoujikireview.com/jq-gyakubiki/","description":"jq で「配列を1行ずつ出したい」「条件で選びたい」「キーが無いとき」「CSV にしたい」などの場面を、1ページ1つの問いで短い例と出力にしたサイトです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"条件で選ぶ select 確認クイズ","url":"https://shoujikireview.com/jq-gyakubiki/select/#drill","hasPart":[{"@type":"Question","name":"入力が [2,5,3,7] のとき、jq -c '.[] | select(. > 3)' の出力は？(複数行は / で区切る)","acceptedAnswer":{"@type":"Answer","text":"5 / 7"}},{"@type":"Question","name":"入力が [2,5] のとき、jq -c '.[] | . > 3' の出力は？(複数行は / で区切る)","acceptedAnswer":{"@type":"Answer","text":"false / true"}},{"@type":"Question","name":"id が \"3\" という文字列のデータで select(.id == 3) とすると？","acceptedAnswer":{"@type":"Answer","text":"何も選ばれない"}},{"@type":"Question","name":"選んだ要素の name だけを出す順番として正しいのは？","acceptedAnswer":{"@type":"Answer","text":".[] | select(.price > 100) | .name"}},{"@type":"Question","name":"select の条件に合う要素が1つも無いとき、.[] | select(...) の出力は？","acceptedAnswer":{"@type":"Answer","text":"何も出ない"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/jq-gyakubiki/"},{"@type":"ListItem","position":2,"name":"条件で選ぶ","item":"https://shoujikireview.com/jq-gyakubiki/joken/"},{"@type":"ListItem","position":3,"name":"条件で選ぶ select","item":"https://shoujikireview.com/jq-gyakubiki/select/"}]}</script>
+</head>
+<body data-base="/jq-gyakubiki/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/jq-gyakubiki/"><img src="/jq-gyakubiki/_kit/chars/owl.svg" alt="">jqの逆引き帳</a>
+  <nav class="k-nav"><a href="/jq-gyakubiki/toridashi/">取り出す</a><a href="/jq-gyakubiki/joken/">条件で選ぶ</a><a href="/jq-gyakubiki/nai/">無い値と型</a><a href="/jq-gyakubiki/kaeru/">書き換えとキー</a><a href="/jq-gyakubiki/shuukei/">数える・集計</a><a href="/jq-gyakubiki/ichiran/">索引</a><a href="/jq-gyakubiki/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/jq-gyakubiki/">トップ</a> › <a href="/jq-gyakubiki/joken/">条件で選ぶ</a> › 条件で選ぶ select</div>
+<span class="k-tag">条件で選ぶ</span>
+<h1>jqで条件に合うものだけ選ぶ select()</h1>
+<div class="k-meta"><span>公式の説明で確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">150円以上の品だけ見たいの。</div></div><div class="k-say"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">select に条件を書くのじゃ。条件が成り立つ要素だけが、そのまま次へ進むぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>.[] | select(.price &gt;= 150)</b> のように書きます。select は条件が真なら入力をそのまま通し、そうでなければ何も出しません。</div>
+<h2>練習用の JSON</h2>
+<p class="pl">items.json の中身</p><pre class="out">&#91;&#10;  &#123;"id": 1, "name": "ペン", "price": 120, "tag": "文具"&#125;,&#10;  &#123;"id": 2, "name": "ノート", "price": 200, "tag": "文具"&#125;,&#10;  &#123;"id": 3, "name": "お茶", "price": 150, "tag": "飲料"&#125;&#10;&#93;</pre>
+<h2>値段で選ぶ</h2>
+<p class="pl">コマンド</p><pre class="code">jq -c '.&#91;&#93; | select(.price &gt;= 150)' items.json</pre><p class="pl">出力の例</p><pre class="out">&#123;"id":2,"name":"ノート","price":200,"tag":"文具"&#125;&#10;&#123;"id":3,"name":"お茶","price":150,"tag":"飲料"&#125;</pre>
+<h2>文字列が一致するもの</h2>
+<p class="pl">コマンド</p><pre class="code">jq -r '.&#91;&#93; | select(.tag == "文具") | .name' items.json</pre><p class="pl">出力の例</p><pre class="out">ペン&#10;ノート</pre>
+<h2>一致しないもの</h2>
+<p class="pl">コマンド</p><pre class="code">jq -r '.&#91;&#93; | select(.id != 2) | .name' items.json</pre><p class="pl">出力の例</p><pre class="out">ペン&#10;お茶</pre>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>条件式を紙に書いて整理したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20B5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>抽出や検索をデータベースでも学びたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の入門書を探す</a></li></ul></aside>
+<h2>比較の記号</h2>
+<div class="k-table"><table><tr><th>記号</th><th>意味</th></tr><tr><td>==</td><td>等しい</td></tr><tr><td>!=</td><td>等しくない</td></tr><tr><td>&gt;= と &lt;=</td><td>以上・以下</td></tr><tr><td>&gt; と &lt;</td><td>より大きい・より小さい</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">数の 2 と文字列の &quot;2&quot; は、== で等しくなるよね？</div></div><div class="k-say"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">ならないのじゃ。jq の == は型が違えば false じゃ。</div></div></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/jq-gyakubiki/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="select-1"><div class="k-q">問1　入力が [2,5,3,7] のとき、jq -c &#x27;.[] | select(. &gt; 3)&#x27; の出力は？(複数行は / で区切る)</div><button type="button" data-ok>5 / 7</button><button type="button">false / true / false / true</button><button type="button">3 / 5 / 7</button><button type="button">2 / 3</button><div class="k-exp" hidden>条件に合う値だけが1行ずつ出ます。</div></div>
+<div class="k-quiz" data-id="select-2"><div class="k-q">問2　入力が [2,5] のとき、jq -c &#x27;.[] | . &gt; 3&#x27; の出力は？(複数行は / で区切る)</div><button type="button" data-ok>false / true</button><button type="button">[2,5,true]</button><button type="button">5</button><button type="button">2 / 5</button><div class="k-exp" hidden>select を付けないと、比較の結果そのものが出ます。</div></div>
+<div class="k-quiz" data-id="select-3"><div class="k-q">問3　id が &quot;3&quot; という文字列のデータで select(.id == 3) とすると？</div><button type="button">全部の要素が選ばれる</button><button type="button">jq が必ず型の誤りで止まる</button><button type="button">その要素が選ばれる</button><button type="button" data-ok>何も選ばれない</button><div class="k-exp" hidden>文字列と数は等しくならないので、条件は偽になります。</div></div>
+<div class="k-quiz" data-id="select-4"><div class="k-q">問4　選んだ要素の name だけを出す順番として正しいのは？</div><button type="button">.[] | .name | select(.price &gt; 100)</button><button type="button" data-ok>.[] | select(.price &gt; 100) | .name</button><button type="button">select(.name) | .price &gt; 100</button><button type="button">.[] | select(.name &gt; 100)</button><div class="k-exp" hidden>先に name にすると price が見えなくなります。</div></div>
+<div class="k-quiz" data-id="select-5"><div class="k-q">問5　select の条件に合う要素が1つも無いとき、.[] | select(...) の出力は？</div><button type="button">null が1つ出る</button><button type="button">false が1つ出る</button><button type="button" data-ok>何も出ない</button><button type="button">空の配列 [] が出る</button><div class="k-exp" hidden>select は条件が偽なら結果を出しません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>記号を打ち間違えやすい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E3%83%86%E3%83%B3%E3%82%AD%E3%83%BC%E3%83%AC%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li><li><small>画面を大きくして条件を見直したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2024%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けモニターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/jq-gyakubiki/select-string/"><b>文字列と複数条件</b></a><a class="k-card" href="/jq-gyakubiki/map-select/"><b>配列のまま絞る</b></a></div>
+<div class="k-pager"><a href="/jq-gyakubiki/new-object/">← 前: 必要なキーだけにする</a><a href="/jq-gyakubiki/select-string/">次: 文字列と複数条件 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://jqlang.org/manual/" rel="noopener">jq Manual (jqlang.org)</a> (2026年12月24日に確認)</li><li>説明は jq の公式の説明書 (jq 1.8 Manual) をもとにしています。出力の例は説明書の決まりに沿って示したもので、jq 本体で実行した結果ではありません。版や作り方の違う jq では表示が異なることがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/jq-gyakubiki/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/jq-gyakubiki/about/">このサイトについて</a></div></div></footer>
+<script src="/jq-gyakubiki/assets/app.js" defer></script>
+</body>
+</html>

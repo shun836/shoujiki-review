@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Docker がディスクを使いすぎるとき｜docker system df で内訳を見る | Dockerで困ったときノート</title>
+<meta name="description" content="docker system df で、イメージ・コンテナ・ボリューム・ビルドキャッシュごとの使用量を確認できます。-v で1件ずつの内訳が出ます。">
+<link rel="canonical" href="https://shoujikireview.com/docker-komatta/system-df/">
+<meta property="og:title" content="Docker がディスクを使いすぎるとき｜docker system df で内訳を見る | Dockerで困ったときノート"><meta property="og:description" content="docker system df で、イメージ・コンテナ・ボリューム・ビルドキャッシュごとの使用量を確認できます。-v で1件ずつの内訳が出ます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/docker-komatta/system-df/">
+<link rel="icon" href="/docker-komatta/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/docker-komatta/_kit/kit.css">
+<link rel="stylesheet" href="/docker-komatta/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Docker がディスクを使いすぎるとき｜docker system df で内訳を見る","description":"docker system df で、イメージ・コンテナ・ボリューム・ビルドキャッシュごとの使用量を確認できます。-v で1件ずつの内訳が出ます。","url":"https://shoujikireview.com/docker-komatta/system-df/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Dockerで困ったときノート","url":"https://shoujikireview.com/docker-komatta/","description":"「ポートが使用中」「イメージが消せない」「ログを見たい」など、Docker で手が止まる場面を1ページに1つずつまとめました。データが消える操作には、何が消えるかを書いています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"容量の内訳 確認クイズ","url":"https://shoujikireview.com/docker-komatta/system-df/#drill","hasPart":[{"@type":"Question","name":"Docker が使うディスク量を種類ごとに表示するコマンドは？","acceptedAnswer":{"@type":"Answer","text":"docker system df"}},{"@type":"Question","name":"docker system df で、イメージごとの詳しい内訳を出すオプションは？","acceptedAnswer":{"@type":"Answer","text":"-v"}},{"@type":"Question","name":"docker system df の RECLAIMABLE が表すのは？","acceptedAnswer":{"@type":"Answer","text":"空けられる量"}},{"@type":"Question","name":"docker system df -v の SHARED SIZE が表すのは？","acceptedAnswer":{"@type":"Answer","text":"ほかのイメージと共有する分の大きさ"}},{"@type":"Question","name":"docker system df を実行すると、データは消える？","acceptedAnswer":{"@type":"Answer","text":"消えない"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/docker-komatta/"},{"@type":"ListItem","position":2,"name":"削除と容量","item":"https://shoujikireview.com/docker-komatta/clean/"},{"@type":"ListItem","position":3,"name":"容量の内訳","item":"https://shoujikireview.com/docker-komatta/system-df/"}]}</script>
+</head>
+<body data-base="/docker-komatta/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/docker-komatta/"><img src="/docker-komatta/_kit/chars/owl.svg" alt="">Dockerで困ったときノート</a>
+  <nav class="k-nav"><a href="/docker-komatta/run/">起動とポート</a><a href="/docker-komatta/look/">中を調べる</a><a href="/docker-komatta/clean/">削除と容量</a><a href="/docker-komatta/data/">データと構築</a><a href="/docker-komatta/ichiran/">索引</a><a href="/docker-komatta/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/docker-komatta/">トップ</a> › <a href="/docker-komatta/clean/">削除と容量</a> › 容量の内訳</div>
+<span class="k-tag">削除と容量</span>
+<h1>Docker がディスクを使いすぎるとき｜docker system df で内訳を見る</h1>
+<div class="k-meta"><span>公式の案内で確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/docker-komatta/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">ディスクの空きが減ったの。Docker のせい？</div></div><div class="k-say"><div class="k-who"><img src="/docker-komatta/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">消す前に、何がどれだけ使っているかを見るのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>docker system df</b> で、イメージ・コンテナ・ボリューム・ビルドキャッシュごとの使用量を確認できます。<b>-v</b> で1件ずつの内訳が出ます。</div>
+<div class="k-table"><table><tr><th>コマンド</th><th>すること</th></tr><tr><td>docker system df</td><td>種類ごとの合計と、空けられる量を表示する</td></tr><tr><td>docker system df -v</td><td>イメージやボリュームごとの詳しい量を表示する</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/docker-komatta/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">RECLAIMABLE の分は、何も考えず消していい？</div></div><div class="k-say"><div class="k-who"><img src="/docker-komatta/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">使っていないだけで、後で必要な物も混じるかもしれぬ。中身を見るのじゃ。</div></div></div>
+<div class="k-point"><b>列の意味</b>TOTAL は総数、ACTIVE は使用中の数、RECLAIMABLE は空けられる量の目安です。</div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>データの控えを別の場所に置きたい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91SSD%20%E3%83%9D%E3%83%BC%E3%82%BF%E3%83%96%E3%83%AB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けSSDを探す</a></li><li><small>手元に検証用の小型機を置きたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9F%E3%83%8BPC%20%E5%B0%8F%E5%9E%8B%20%E6%9C%AC%E4%BD%93&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでミニPCを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/docker-komatta/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="system-df-1"><div class="k-q">問1　Docker が使うディスク量を種類ごとに表示するコマンドは？</div><button type="button" data-ok>docker system df</button><button type="button">docker system prune</button><button type="button">docker stats</button><div class="k-exp" hidden>df は表示だけで、何も消しません。</div></div>
+<div class="k-quiz" data-id="system-df-2"><div class="k-q">問2　docker system df で、イメージごとの詳しい内訳を出すオプションは？</div><button type="button">-f</button><button type="button" data-ok>-v</button><button type="button">-q</button><div class="k-exp" hidden>verbose の指定です。</div></div>
+<div class="k-quiz" data-id="system-df-3"><div class="k-q">問3　docker system df の RECLAIMABLE が表すのは？</div><button type="button" data-ok>空けられる量</button><button type="button">ホスト全体の空き容量</button><button type="button">これまでに消した量</button><div class="k-exp" hidden>使われていない分の目安です。</div></div>
+<div class="k-quiz" data-id="system-df-4"><div class="k-q">問4　docker system df -v の SHARED SIZE が表すのは？</div><button type="button" data-ok>ほかのイメージと共有する分の大きさ</button><button type="button">ネットで公開した量</button><button type="button">コンテナが使うメモリ量</button><div class="k-exp" hidden>層を共有すると、単純な合計より実際の使用量が小さくなります。</div></div>
+<div class="k-quiz" data-id="system-df-5"><div class="k-q">問5　docker system df を実行すると、データは消える？</div><button type="button">未使用の分が消える</button><button type="button" data-ok>消えない</button><button type="button">停止中のコンテナが消える</button><div class="k-exp" hidden>使用量を調べるだけのコマンドです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>コマンドを順に学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Docker%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでDocker の入門書を探す</a></li><li><small>コンテナの前提になる仕組みを読みたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%B5%E3%83%BC%E3%83%90%E3%83%BC%20%E3%82%A4%E3%83%B3%E3%83%95%E3%83%A9%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでサーバーとインフラの本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/docker-komatta/system-prune/"><b>system prune の範囲</b></a><a class="k-card" href="/docker-komatta/dangling-images/"><b>none のイメージ</b></a><a class="k-card" href="/docker-komatta/stats/"><b>使用量を見る</b></a></div>
+<div class="k-pager"><a href="/docker-komatta/dangling-images/">← 前: none のイメージ</a><a href="/docker-komatta/system-prune/">次: system prune の範囲 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.docker.com/reference/cli/docker/system/df/" rel="noopener">Docker 公式ドキュメント「docker system df」</a> (2026年12月24日に確認)</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/docker-komatta/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/docker-komatta/about/">このサイトについて</a></div></div></footer>
+<script src="/docker-komatta/assets/app.js" defer></script>
+</body>
+</html>

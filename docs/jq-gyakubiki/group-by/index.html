@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>jqでキーごとにまとめて集計する group_by | jqの逆引き帳</title>
+<meta name="description" content="group_by(.tag) は、同じ値の要素を内側の配列にまとめます。続けて map({tag: .[0].tag, n: length}) のように束ごとの値を作ります。">
+<link rel="canonical" href="https://shoujikireview.com/jq-gyakubiki/group-by/">
+<meta property="og:title" content="jqでキーごとにまとめて集計する group_by | jqの逆引き帳"><meta property="og:description" content="group_by(.tag) は、同じ値の要素を内側の配列にまとめます。続けて map({tag: .[0].tag, n: length}) のように束ごとの値を作ります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/jq-gyakubiki/group-by/">
+<link rel="icon" href="/jq-gyakubiki/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/jq-gyakubiki/_kit/kit.css">
+<link rel="stylesheet" href="/jq-gyakubiki/assets/site.css">
+<link rel="stylesheet" href="/jq-gyakubiki/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"jqでキーごとにまとめて集計する group_by","description":"group_by(.tag) は、同じ値の要素を内側の配列にまとめます。続けて map({tag: .[0].tag, n: length}) のように束ごとの値を作ります。","url":"https://shoujikireview.com/jq-gyakubiki/group-by/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"jqの逆引き帳","url":"https://shoujikireview.com/jq-gyakubiki/","description":"jq で「配列を1行ずつ出したい」「条件で選びたい」「キーが無いとき」「CSV にしたい」などの場面を、1ページ1つの問いで短い例と出力にしたサイトです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"まとめて集計 group_by 確認クイズ","url":"https://shoujikireview.com/jq-gyakubiki/group-by/#drill","hasPart":[{"@type":"Question","name":"入力が [{\"k\":\"b\"},{\"k\":\"a\"},{\"k\":\"b\"}] のとき、jq -c 'group_by(.k) | map(length)' の出力は？","acceptedAnswer":{"@type":"Answer","text":"[1,2]"}},{"@type":"Question","name":"group_by に渡す入力として合うのは？","acceptedAnswer":{"@type":"Answer","text":"配列"}},{"@type":"Question","name":"束ごとの price の合計を表す式は？ (入力は1つの束)","acceptedAnswer":{"@type":"Answer","text":"map(.price) | add"}},{"@type":"Question","name":"group_by の束の並び順はどう決まる？","acceptedAnswer":{"@type":"Answer","text":"まとめに使った値の順"}},{"@type":"Question","name":"件数の多い分類を先頭にしたいとき、group_by の後に足すのは？","acceptedAnswer":{"@type":"Answer","text":"sort_by(length) | reverse"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/jq-gyakubiki/"},{"@type":"ListItem","position":2,"name":"数える・集計","item":"https://shoujikireview.com/jq-gyakubiki/shuukei/"},{"@type":"ListItem","position":3,"name":"まとめて集計 group_by","item":"https://shoujikireview.com/jq-gyakubiki/group-by/"}]}</script>
+</head>
+<body data-base="/jq-gyakubiki/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/jq-gyakubiki/"><img src="/jq-gyakubiki/_kit/chars/owl.svg" alt="">jqの逆引き帳</a>
+  <nav class="k-nav"><a href="/jq-gyakubiki/toridashi/">取り出す</a><a href="/jq-gyakubiki/joken/">条件で選ぶ</a><a href="/jq-gyakubiki/nai/">無い値と型</a><a href="/jq-gyakubiki/kaeru/">書き換えとキー</a><a href="/jq-gyakubiki/shuukei/">数える・集計</a><a href="/jq-gyakubiki/ichiran/">索引</a><a href="/jq-gyakubiki/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/jq-gyakubiki/">トップ</a> › <a href="/jq-gyakubiki/shuukei/">数える・集計</a> › まとめて集計 group_by</div>
+<span class="k-tag">数える・集計</span>
+<h1>jqでキーごとにまとめて集計する group_by</h1>
+<div class="k-meta"><span>公式の説明で確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">分類ごとの件数と金額の合計を出したいの。</div></div><div class="k-say"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">group_by で同じ分類を束ねて、束ごとに map で計算するのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>group_by(.tag)</b> は、同じ値の要素を内側の配列にまとめます。続けて <b>map({tag: .[0].tag, n: length})</b> のように束ごとの値を作ります。</div>
+<h2>練習用の JSON</h2>
+<p class="pl">items.json の中身</p><pre class="out">&#91;&#10;  &#123;"id": 1, "name": "ペン", "price": 120, "tag": "文具"&#125;,&#10;  &#123;"id": 2, "name": "ノート", "price": 200, "tag": "文具"&#125;,&#10;  &#123;"id": 3, "name": "お茶", "price": 150, "tag": "飲料"&#125;&#10;&#93;</pre>
+<h2>まず束ねた形を見る</h2>
+<p class="pl">コマンド</p><pre class="code">jq -c 'group_by(.tag) | map(map(.name))' items.json</pre><p class="pl">出力の例</p><pre class="out">&#91;&#91;"ペン","ノート"&#93;,&#91;"お茶"&#93;&#93;</pre>
+<h2>件数と合計を作る</h2>
+<p class="pl">コマンド</p><pre class="code">jq -c 'group_by(.tag) | map(&#123;tag: .&#91;0&#93;.tag, n: length, sum: (map(.price) | add)&#125;)' items.json</pre><p class="pl">出力の例</p><pre class="out">&#91;&#123;"tag":"文具","n":2,"sum":320&#125;,&#123;"tag":"飲料","n":1,"sum":150&#125;&#93;</pre>
+<div class="k-point"><b>.[0].tag で分類名を取る</b>同じ束の要素は分類が同じなので、先頭の値が分類名になります。</div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">group_by の結果は、分類名がキーのオブジェクト？</div></div><div class="k-say"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">違うのじゃ。配列の中に配列が入る形じゃ。分類名は中の要素から取るのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>集計の考え方を SQL でも学びたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E3%82%BC%E3%83%AD%E3%81%8B%E3%82%89%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の本を探す</a></li><li><small>分類した紙の資料を分けたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%89%E3%82%AD%E3%83%A5%E3%83%A1%E3%83%B3%E3%83%88%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%20%E3%82%A4%E3%83%B3%E3%83%87%E3%83%83%E3%82%AF%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでインデックス付きファイルを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/jq-gyakubiki/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="group-by-1"><div class="k-q">問1　入力が [{&quot;k&quot;:&quot;b&quot;},{&quot;k&quot;:&quot;a&quot;},{&quot;k&quot;:&quot;b&quot;}] のとき、jq -c &#x27;group_by(.k) | map(length)&#x27; の出力は？</div><button type="button">[2,1]</button><button type="button">[1,1,1]</button><button type="button">3</button><button type="button" data-ok>[1,2]</button><div class="k-exp" hidden>束は k の順に並ぶので、a が1件、b が2件です。</div></div>
+<div class="k-quiz" data-id="group-by-2"><div class="k-q">問2　group_by に渡す入力として合うのは？</div><button type="button">1つの文字列</button><button type="button">null</button><button type="button">1つの数</button><button type="button" data-ok>配列</button><div class="k-exp" hidden>要素を束ねる関数なので、配列を渡します。</div></div>
+<div class="k-quiz" data-id="group-by-3"><div class="k-q">問3　束ごとの price の合計を表す式は？ (入力は1つの束)</div><button type="button">add(.price[])</button><button type="button">length * .price</button><button type="button">.price | add</button><button type="button" data-ok>map(.price) | add</button><div class="k-exp" hidden>束は配列なので、値だけにしてから足します。</div></div>
+<div class="k-quiz" data-id="group-by-4"><div class="k-q">問4　group_by の束の並び順はどう決まる？</div><button type="button">毎回ばらばら</button><button type="button">件数の多い順</button><button type="button">元の配列に先に出た順</button><button type="button" data-ok>まとめに使った値の順</button><div class="k-exp" hidden>並びは sort と同じ決まりです。</div></div>
+<div class="k-quiz" data-id="group-by-5"><div class="k-q">問5　件数の多い分類を先頭にしたいとき、group_by の後に足すのは？</div><button type="button" data-ok>sort_by(length) | reverse</button><button type="button">unique | reverse</button><button type="button">sort_by(.tag)</button><button type="button">reverse だけ</button><div class="k-exp" hidden>束の長さが件数なので、長さで並べます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>集計表を印刷して配る人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%97%E3%83%AA%E3%83%B3%E3%82%BF%E3%83%BC%20A4%20%E5%AE%B6%E5%BA%AD%E7%94%A8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでプリンターを探す</a></li><li><small>画面に入力と結果を並べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81%20%E3%83%95%E3%83%ABHD&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/jq-gyakubiki/count/"><b>件数を数える</b></a><a class="k-card" href="/jq-gyakubiki/sum-average/"><b>合計と平均</b></a></div>
+<div class="k-pager"><a href="/jq-gyakubiki/sort-max/">← 前: 並べ替えと最大</a><a href="/jq-gyakubiki/unique/">次: 重複を除く →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://jqlang.org/manual/" rel="noopener">jq Manual (jqlang.org)</a> (2026年12月24日に確認)</li><li>説明は jq の公式の説明書 (jq 1.8 Manual) をもとにしています。出力の例は説明書の決まりに沿って示したもので、jq 本体で実行した結果ではありません。版や作り方の違う jq では表示が異なることがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/jq-gyakubiki/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/jq-gyakubiki/about/">このサイトについて</a></div></div></footer>
+<script src="/jq-gyakubiki/assets/app.js" defer></script>
+</body>
+</html>

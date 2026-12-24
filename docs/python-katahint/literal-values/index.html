@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>決まった値だけを受け付ける型ヒント。typing.Literal | Python の型ヒント場面帳</title>
+<meta name="description" content="Literal[&quot;left&quot;, &quot;right&quot;] と書きます (3.8 以降)。ほかの値は型チェッカーが指摘しますが、実行は止まりません。止めたいときは get_args で取り出して調べます。">
+<link rel="canonical" href="https://shoujikireview.com/python-katahint/literal-values/">
+<meta property="og:title" content="決まった値だけを受け付ける型ヒント。typing.Literal | Python の型ヒント場面帳"><meta property="og:description" content="Literal[&quot;left&quot;, &quot;right&quot;] と書きます (3.8 以降)。ほかの値は型チェッカーが指摘しますが、実行は止まりません。止めたいときは get_args で取り出して調べます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-katahint/literal-values/">
+<link rel="icon" href="/python-katahint/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-katahint/_kit/kit.css">
+<link rel="stylesheet" href="/python-katahint/assets/site.css">
+<link rel="stylesheet" href="/python-katahint/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"決まった値だけを受け付ける型ヒント。typing.Literal","description":"Literal[\"left\", \"right\"] と書きます (3.8 以降)。ほかの値は型チェッカーが指摘しますが、実行は止まりません。止めたいときは get_args で取り出して調べます。","url":"https://shoujikireview.com/python-katahint/literal-values/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Python の型ヒント場面帳","url":"https://shoujikireview.com/python-katahint/","description":"list や dict の書き方、None がありうる値、関数を受け取る引数、型に別名を付ける方法などを、1場面1ページでまとめたサイトです。版による違いは Python の公式ドキュメントに沿って示し、実行結果は Python 3.12…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"値を限定する Literal 確認クイズ","url":"https://shoujikireview.com/python-katahint/literal-values/#drill","hasPart":[{"@type":"Question","name":"from typing import Literal のあと def f(m: Literal[\"r\"]): return m を定義して print(f(\"w\")) を実行した表示は？","acceptedAnswer":{"@type":"Answer","text":"w"}},{"@type":"Question","name":"from typing import Literal, get_args のあと print(len(get_args(Literal[1, 2, 3]))) を実行した表示は？","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"サイズを \"S\" か \"M\" に限る注記は？","acceptedAnswer":{"@type":"Answer","text":"Literal[\"S\", \"M\"]"}},{"@type":"Question","name":"Literal が typing に追加された版は？","acceptedAnswer":{"@type":"Answer","text":"3.8"}},{"@type":"Question","name":"0 か 1 しか受け取らない引数 flag の、値まで表す注記は？","acceptedAnswer":{"@type":"Answer","text":"Literal[0, 1]"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-katahint/"},{"@type":"ListItem","position":2,"name":"None や複数の型","item":"https://shoujikireview.com/python-katahint/erabu/"},{"@type":"ListItem","position":3,"name":"値を限定する Literal","item":"https://shoujikireview.com/python-katahint/literal-values/"}]}</script>
+</head>
+<body data-base="/python-katahint/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-katahint/"><img src="/python-katahint/_kit/chars/owl.svg" alt="">Python の型ヒント場面帳</a>
+  <nav class="k-nav"><a href="/python-katahint/kihon/">書き始めと働き</a><a href="/python-katahint/nakami/">入れ物の中身の型</a><a href="/python-katahint/erabu/">None や複数の型</a><a href="/python-katahint/kansuu/">関数・名前・自作の型</a><a href="/python-katahint/ichiran/">索引</a><a href="/python-katahint/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-katahint/">トップ</a> › <a href="/python-katahint/erabu/">None や複数の型</a> › 値を限定する Literal</div>
+<span class="k-tag">None や複数の型</span>
+<h1>決まった値だけを受け付ける型ヒント。typing.Literal</h1>
+<div class="k-meta"><span>公式の案内で確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-katahint/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">引数は &quot;left&quot; か &quot;right&quot; だけにしたいの。str では広すぎない？</div></div><div class="k-say"><div class="k-who"><img src="/python-katahint/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">Literal で値そのものを並べるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>Literal[&quot;left&quot;, &quot;right&quot;]</b> と書きます (3.8 以降)。ほかの値は型チェッカーが指摘しますが、実行は止まりません。止めたいときは get_args で取り出して調べます。</div>
+<h2>違う値でも動く</h2>
+<p class="pl">受け付ける値を並べて書く</p><pre class="code">from typing import Literal&#10;&#10;def move(direction: Literal["left", "right"&#93;) -&gt; int:&#10;    return -1 if direction == "left" else 1&#10;&#10;print(move("left"))&#10;print(move("up"))</pre><p class="pl">実行結果</p><pre class="out">-1&#10;1</pre>
+<h2>実行時に調べる</h2>
+<p class="pl">並べた値を取り出して実行時に調べる</p><pre class="code">from typing import Literal, get_args&#10;&#10;Size = Literal["S", "M", "L"&#93;&#10;print(get_args(Size))&#10;print("XL" in get_args(Size))</pre><p class="pl">実行結果</p><pre class="out">('S', 'M', 'L')&#10;False</pre>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-katahint/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">Literal を付ければ、入力ミスは実行時に弾かれる？</div></div><div class="k-say"><div class="k-who"><img src="/python-katahint/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">弾かれぬ。必要なら自分の if で調べるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>文字列を基礎から学び直す人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li><li><small>ノートPCを長時間のぞき込んでいる人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E9%AB%98%E3%81%95%E8%AA%BF%E6%95%B4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでノートPCスタンドを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-katahint/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="literal-values-1"><div class="k-q">問1　from typing import Literal のあと def f(m: Literal[&quot;r&quot;]): return m を定義して print(f(&quot;w&quot;)) を実行した表示は？</div><button type="button">TypeError</button><button type="button">r</button><button type="button" data-ok>w</button><div class="k-exp" hidden>並べていない値を渡しても、実行は進みます。</div></div>
+<div class="k-quiz" data-id="literal-values-2"><div class="k-q">問2　from typing import Literal, get_args のあと print(len(get_args(Literal[1, 2, 3]))) を実行した表示は？</div><button type="button">6</button><button type="button">1</button><button type="button" data-ok>3</button><div class="k-exp" hidden>get_args は、並べた値をタプルで返します。</div></div>
+<div class="k-quiz" data-id="literal-values-3"><div class="k-q">問3　サイズを &quot;S&quot; か &quot;M&quot; に限る注記は？</div><button type="button" data-ok>Literal[&quot;S&quot;, &quot;M&quot;]</button><button type="button">str[&quot;S&quot;, &quot;M&quot;]</button><button type="button">&quot;S&quot; | &quot;M&quot;</button><div class="k-exp" hidden>値を並べるときは Literal を使います。</div></div>
+<div class="k-quiz" data-id="literal-values-4"><div class="k-q">問4　Literal が typing に追加された版は？</div><button type="button" data-ok>3.8</button><button type="button">3.6</button><button type="button">3.10</button><div class="k-exp" hidden>公式ドキュメントに 3.8 で追加とあります。</div></div>
+<div class="k-quiz" data-id="literal-values-5"><div class="k-q">問5　0 か 1 しか受け取らない引数 flag の、値まで表す注記は？</div><button type="button" data-ok>Literal[0, 1]</button><button type="button">tuple[0, 1]</button><button type="button">int</button><div class="k-exp" hidden>int だと 2 や -1 も当てはまります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>手を動かして覚えたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E6%BC%94%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li><li><small>コードと実行結果を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-katahint/union-types/"><b>2種類以上の型を許す</b></a><a class="k-card" href="/python-katahint/final-const/"><b>定数に Final を付ける</b></a></div>
+<div class="k-pager"><a href="/python-katahint/any-object/">← 前: Any と object</a><a href="/python-katahint/final-const/">次: 定数に Final を付ける →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3/library/typing.html" rel="noopener">Python 公式ドキュメント typing</a> (2026年12月24日に確認)</li><li>型の書き方は Python の版で変わります。版の違いは 2026年12月24日時点の docs.python.org の説明で確かめ、実行結果は 3.12 のものです。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-katahint/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-katahint/about/">このサイトについて</a></div></div></footer>
+<script src="/python-katahint/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>jqで並べ替えて上位を取る sort_by と max_by | jqの逆引き帳</title>
+<meta name="description" content="小さい順は sort_by(.score)、大きい順は後ろに reverse を足します。最大の1件だけなら max_by(.score) です。">
+<link rel="canonical" href="https://shoujikireview.com/jq-gyakubiki/sort-max/">
+<meta property="og:title" content="jqで並べ替えて上位を取る sort_by と max_by | jqの逆引き帳"><meta property="og:description" content="小さい順は sort_by(.score)、大きい順は後ろに reverse を足します。最大の1件だけなら max_by(.score) です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/jq-gyakubiki/sort-max/">
+<link rel="icon" href="/jq-gyakubiki/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/jq-gyakubiki/_kit/kit.css">
+<link rel="stylesheet" href="/jq-gyakubiki/assets/site.css">
+<link rel="stylesheet" href="/jq-gyakubiki/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"jqで並べ替えて上位を取る sort_by と max_by","description":"小さい順は sort_by(.score)、大きい順は後ろに reverse を足します。最大の1件だけなら max_by(.score) です。","url":"https://shoujikireview.com/jq-gyakubiki/sort-max/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"jqの逆引き帳","url":"https://shoujikireview.com/jq-gyakubiki/","description":"jq で「配列を1行ずつ出したい」「条件で選びたい」「キーが無いとき」「CSV にしたい」などの場面を、1ページ1つの問いで短い例と出力にしたサイトです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"並べ替えと最大 確認クイズ","url":"https://shoujikireview.com/jq-gyakubiki/sort-max/#drill","hasPart":[{"@type":"Question","name":"入力が [3,null,\"a\",1] のとき、jq -c 'sort' の出力は？","acceptedAnswer":{"@type":"Answer","text":"[null,1,3,\"a\"]"}},{"@type":"Question","name":"いちばん小さい score を持つ要素を1件取る式は？","acceptedAnswer":{"@type":"Answer","text":"min_by(.score)"}},{"@type":"Question","name":"sort_by(.team, .score) の並び方は？","acceptedAnswer":{"@type":"Answer","text":"team の順に並べ、同じ team の中は score の順"}},{"@type":"Question","name":"sort_by(.d) | .[:3] が返すのは？","acceptedAnswer":{"@type":"Answer","text":"d の小さい方から3件"}},{"@type":"Question","name":"並べ替えをせずに配列の順だけを逆にする関数は？","acceptedAnswer":{"@type":"Answer","text":"reverse"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/jq-gyakubiki/"},{"@type":"ListItem","position":2,"name":"数える・集計","item":"https://shoujikireview.com/jq-gyakubiki/shuukei/"},{"@type":"ListItem","position":3,"name":"並べ替えと最大","item":"https://shoujikireview.com/jq-gyakubiki/sort-max/"}]}</script>
+</head>
+<body data-base="/jq-gyakubiki/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/jq-gyakubiki/"><img src="/jq-gyakubiki/_kit/chars/owl.svg" alt="">jqの逆引き帳</a>
+  <nav class="k-nav"><a href="/jq-gyakubiki/toridashi/">取り出す</a><a href="/jq-gyakubiki/joken/">条件で選ぶ</a><a href="/jq-gyakubiki/nai/">無い値と型</a><a href="/jq-gyakubiki/kaeru/">書き換えとキー</a><a href="/jq-gyakubiki/shuukei/">数える・集計</a><a href="/jq-gyakubiki/ichiran/">索引</a><a href="/jq-gyakubiki/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/jq-gyakubiki/">トップ</a> › <a href="/jq-gyakubiki/shuukei/">数える・集計</a> › 並べ替えと最大</div>
+<span class="k-tag">数える・集計</span>
+<h1>jqで並べ替えて上位を取る sort_by と max_by</h1>
+<div class="k-meta"><span>公式の説明で確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">点数の高い順に2人だけ名前を出したいの。</div></div><div class="k-say"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">sort_by で並べるのじゃ。数なら -.score と書けば大きい順になるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>小さい順は <b>sort_by(.score)</b>、大きい順は後ろに <b>reverse</b> を足します。最大の1件だけなら <b>max_by(.score)</b> です。</div>
+<h2>練習用の JSON</h2>
+<p class="pl">score.json の中身</p><pre class="out">&#91;&#123;"name": "A", "score": 70&#125;, &#123;"name": "B", "score": 90&#125;, &#123;"name": "C", "score": 80&#125;&#93;</pre>
+<h2>点数の低い順</h2>
+<p class="pl">コマンド</p><pre class="code">jq -r 'sort_by(.score) | .&#91;&#93;.name' score.json</pre><p class="pl">出力の例</p><pre class="out">A&#10;C&#10;B</pre>
+<h2>いちばん高い人</h2>
+<p class="pl">コマンド</p><pre class="code">jq -r 'sort_by(.score) | reverse | .&#91;0&#93;.name' score.json</pre><p class="pl">出力の例</p><pre class="out">B</pre>
+<h2>最大の要素を丸ごと</h2>
+<p class="pl">コマンド</p><pre class="code">jq -c 'max_by(.score)' score.json</pre><p class="pl">出力の例</p><pre class="out">&#123;"name":"B","score":90&#125;</pre>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>順位を紙に書き出して確かめる人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%AB%E3%83%BC%E3%82%BA%E3%83%AA%E3%83%BC%E3%83%95%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでルーズリーフを探す</a></li><li><small>並べ替えの仕組みも知りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%A2%E3%83%AB%E3%82%B4%E3%83%AA%E3%82%BA%E3%83%A0%E5%9B%B3%E9%91%91%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでアルゴリズム図鑑を探す</a></li></ul></aside>
+<h2>上位2人の名前</h2>
+<p class="pl">コマンド</p><pre class="code">jq -c 'sort_by(-.score) | .&#91;:2&#93; | map(.name)' score.json</pre><p class="pl">出力の例</p><pre class="out">&#91;"B","C"&#93;</pre>
+<div class="k-warn"><b>-.score は数だけ</b>文字列の値は符号を付けられません。文字列を大きい順にするときは reverse を使います。</div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">sort_by はファイルの中身も並べ替えるの？</div></div><div class="k-say"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">出力の順が変わるだけじゃ。ファイルは元のままじゃ。</div></div></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/jq-gyakubiki/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="sort-max-1"><div class="k-q">問1　入力が [3,null,&quot;a&quot;,1] のとき、jq -c &#x27;sort&#x27; の出力は？</div><button type="button" data-ok>[null,1,3,&quot;a&quot;]</button><button type="button">[1,3,&quot;a&quot;,null]</button><button type="button">[&quot;a&quot;,1,3,null]</button><button type="button">[1,3,null,&quot;a&quot;]</button><div class="k-exp" hidden>順番は null、真偽値、数、文字列、配列、オブジェクトの順です。</div></div>
+<div class="k-quiz" data-id="sort-max-2"><div class="k-q">問2　いちばん小さい score を持つ要素を1件取る式は？</div><button type="button" data-ok>min_by(.score)</button><button type="button">.score | min</button><button type="button">min(.score)</button><button type="button">sort_by(.score) | .[-1]</button><div class="k-exp" hidden>min_by は指定した値が最小の要素を返します。</div></div>
+<div class="k-quiz" data-id="sort-max-3"><div class="k-q">問3　sort_by(.team, .score) の並び方は？</div><button type="button" data-ok>team の順に並べ、同じ team の中は score の順</button><button type="button">team だけで並び score は無視</button><button type="button">score の順に並べ、同じ score は team の順</button><button type="button">team と score を足した順</button><div class="k-exp" hidden>最初の値が同じときに次の値で比べます。</div></div>
+<div class="k-quiz" data-id="sort-max-4"><div class="k-q">問4　sort_by(.d) | .[:3] が返すのは？</div><button type="button">d の大きい方から3件</button><button type="button">d が3の要素</button><button type="button">元の先頭3件を d 順にしたもの</button><button type="button" data-ok>d の小さい方から3件</button><div class="k-exp" hidden>並べてから先頭を切り出します。</div></div>
+<div class="k-quiz" data-id="sort-max-5"><div class="k-q">問5　並べ替えをせずに配列の順だけを逆にする関数は？</div><button type="button">unique</button><button type="button">sort</button><button type="button" data-ok>reverse</button><button type="button">flatten</button><div class="k-exp" hidden>sort と unique は値の順に並べ直します。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>長い一覧を見比べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2027%E3%82%A4%E3%83%B3%E3%83%81%20WQHD&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けモニターを探す</a></li><li><small>手元で試す時間を区切りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%AD%A6%E7%BF%92%E3%82%BF%E3%82%A4%E3%83%9E%E3%83%BC%20%E6%B6%88%E9%9F%B3&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで学習タイマーを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/jq-gyakubiki/index-slice/"><b>先頭・末尾・範囲</b></a><a class="k-card" href="/jq-gyakubiki/number-string/"><b>文字列を数にする</b></a></div>
+<div class="k-pager"><a href="/jq-gyakubiki/sum-average/">← 前: 合計と平均</a><a href="/jq-gyakubiki/group-by/">次: まとめて集計 group_by →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://jqlang.org/manual/" rel="noopener">jq Manual (jqlang.org)</a> (2026年12月24日に確認)</li><li>説明は jq の公式の説明書 (jq 1.8 Manual) をもとにしています。出力の例は説明書の決まりに沿って示したもので、jq 本体で実行した結果ではありません。版や作り方の違う jq では表示が異なることがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/jq-gyakubiki/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/jq-gyakubiki/about/">このサイトについて</a></div></div></footer>
+<script src="/jq-gyakubiki/assets/app.js" defer></script>
+</body>
+</html>

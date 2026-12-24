@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>名前が英数字の長いボリュームは何？匿名ボリュームの扱い | Dockerで困ったときノート</title>
+<meta name="description" content="匿名ボリュームは、ランダムな名前が付くボリュームです。--rm を使わないコンテナでは、コンテナを消しても残ります。docker rm -v なら、コンテナと一緒に削除できます。">
+<link rel="canonical" href="https://shoujikireview.com/docker-komatta/anonymous-volume/">
+<meta property="og:title" content="名前が英数字の長いボリュームは何？匿名ボリュームの扱い | Dockerで困ったときノート"><meta property="og:description" content="匿名ボリュームは、ランダムな名前が付くボリュームです。--rm を使わないコンテナでは、コンテナを消しても残ります。docker rm -v なら、コンテナと一緒に削除できます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/docker-komatta/anonymous-volume/">
+<link rel="icon" href="/docker-komatta/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/docker-komatta/_kit/kit.css">
+<link rel="stylesheet" href="/docker-komatta/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"名前が英数字の長いボリュームは何？匿名ボリュームの扱い","description":"匿名ボリュームは、ランダムな名前が付くボリュームです。--rm を使わないコンテナでは、コンテナを消しても残ります。docker rm -v なら、コンテナと一緒に削除できます。","url":"https://shoujikireview.com/docker-komatta/anonymous-volume/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Dockerで困ったときノート","url":"https://shoujikireview.com/docker-komatta/","description":"「ポートが使用中」「イメージが消せない」「ログを見たい」など、Docker で手が止まる場面を1ページに1つずつまとめました。データが消える操作には、何が消えるかを書いています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"匿名ボリューム 確認クイズ","url":"https://shoujikireview.com/docker-komatta/anonymous-volume/#drill","hasPart":[{"@type":"Question","name":"-v /data のように、コンテナ側のパスだけを指定すると作られるのは？","acceptedAnswer":{"@type":"Answer","text":"匿名ボリューム"}},{"@type":"Question","name":"コンテナの削除と同時に匿名ボリュームも消すのは？","acceptedAnswer":{"@type":"Answer","text":"docker rm -v"}},{"@type":"Question","name":"--rm なしで作ったコンテナを docker rm (オプションなし) した。匿名ボリュームは？","acceptedAnswer":{"@type":"Answer","text":"残る"}},{"@type":"Question","name":"名前付きボリュームをつないだコンテナを docker rm -v した。名前付きボリュームは？","acceptedAnswer":{"@type":"Answer","text":"残る"}},{"@type":"Question","name":"匿名ボリュームを消す前に確かめることは？","acceptedAnswer":{"@type":"Answer","text":"中に必要なデータがないか"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/docker-komatta/"},{"@type":"ListItem","position":2,"name":"データと構築","item":"https://shoujikireview.com/docker-komatta/data/"},{"@type":"ListItem","position":3,"name":"匿名ボリューム","item":"https://shoujikireview.com/docker-komatta/anonymous-volume/"}]}</script>
+</head>
+<body data-base="/docker-komatta/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/docker-komatta/"><img src="/docker-komatta/_kit/chars/owl.svg" alt="">Dockerで困ったときノート</a>
+  <nav class="k-nav"><a href="/docker-komatta/run/">起動とポート</a><a href="/docker-komatta/look/">中を調べる</a><a href="/docker-komatta/clean/">削除と容量</a><a href="/docker-komatta/data/">データと構築</a><a href="/docker-komatta/ichiran/">索引</a><a href="/docker-komatta/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/docker-komatta/">トップ</a> › <a href="/docker-komatta/data/">データと構築</a> › 匿名ボリューム</div>
+<span class="k-tag">データと構築</span>
+<h1>名前が英数字の長いボリュームは何？匿名ボリュームの扱い</h1>
+<div class="k-meta"><span>公式の案内で確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/docker-komatta/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">volume ls に、長い英数字の名前がいくつもあるの。</div></div><div class="k-say"><div class="k-who"><img src="/docker-komatta/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">名前を付けずに作られた匿名ボリュームじゃ。コンテナを消しても残ることがあるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>匿名ボリュームは、ランダムな名前が付くボリュームです。<b>--rm を使わないコンテナでは、コンテナを消しても残ります</b>。<b>docker rm -v</b> なら、コンテナと一緒に削除できます。</div>
+<div class="k-table"><table><tr><th>コマンド</th><th>すること</th></tr><tr><td>docker run -d -v /data redis</td><td>名前を指定せず /data に匿名ボリュームを作る</td></tr><tr><td>docker rm -v db</td><td>コンテナ db と、その匿名ボリュームを削除する</td></tr><tr><td>docker volume prune</td><td>使われていない匿名ボリュームを削除する</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/docker-komatta/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">名前が変な物は、全部ごみだよね？</div></div><div class="k-say"><div class="k-who"><img src="/docker-komatta/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">データベースの中身が入っておることもある。確かめてから消すのじゃ。</div></div></div>
+<div class="k-warn"><b>消えるもの</b>rm -v や volume prune で消えた匿名ボリュームの中身は戻せません。prune の対象は版で違うことがあるので、実行前の確認の表示を読みます。</div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>データの控えを別の場所に置きたい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91SSD%20%E3%83%9D%E3%83%BC%E3%82%BF%E3%83%96%E3%83%AB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けSSDを探す</a></li><li><small>コマンドを順に学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Docker%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでDocker の入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/docker-komatta/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="anonymous-volume-1"><div class="k-q">問1　-v /data のように、コンテナ側のパスだけを指定すると作られるのは？</div><button type="button">公開ポート</button><button type="button">名前付きボリューム data</button><button type="button" data-ok>匿名ボリューム</button><div class="k-exp" hidden>名前がないのでランダムな名前になります。</div></div>
+<div class="k-quiz" data-id="anonymous-volume-2"><div class="k-q">問2　コンテナの削除と同時に匿名ボリュームも消すのは？</div><button type="button">docker stop</button><button type="button">docker rm</button><button type="button" data-ok>docker rm -v</button><div class="k-exp" hidden>-v はコンテナに結び付いた匿名ボリュームを削除します。</div></div>
+<div class="k-quiz" data-id="anonymous-volume-3"><div class="k-q">問3　--rm なしで作ったコンテナを docker rm (オプションなし) した。匿名ボリュームは？</div><button type="button">消える</button><button type="button">名前が付く</button><button type="button" data-ok>残る</button><div class="k-exp" hidden>自動では削除されません。</div></div>
+<div class="k-quiz" data-id="anonymous-volume-4"><div class="k-q">問4　名前付きボリュームをつないだコンテナを docker rm -v した。名前付きボリュームは？</div><button type="button" data-ok>残る</button><button type="button">消える</button><button type="button">匿名に変わる</button><div class="k-exp" hidden>-v が消すのは匿名ボリュームです。</div></div>
+<div class="k-quiz" data-id="anonymous-volume-5"><div class="k-q">問5　匿名ボリュームを消す前に確かめることは？</div><button type="button">端末の色の設定</button><button type="button">ホストの画面の大きさ</button><button type="button" data-ok>中に必要なデータがないか</button><div class="k-exp" hidden>名前から中身は分からないためです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>実行前の確認手順を手元に残したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>端末の操作にまだ慣れていない人に</small><a href="https://www.amazon.co.jp/s?k=Linux%20%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでLinux コマンドの本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/docker-komatta/volume-persist/"><b>データを残す</b></a><a class="k-card" href="/docker-komatta/auto-remove/"><b>終了時に自動削除</b></a><a class="k-card" href="/docker-komatta/volume-in-use/"><b>ボリュームが消せない</b></a></div>
+<div class="k-pager"><a href="/docker-komatta/volume-in-use/">← 前: ボリュームが消せない</a><a href="/docker-komatta/bind-mount/">次: フォルダの共有 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.docker.com/engine/storage/volumes/" rel="noopener">Docker 公式ドキュメント「Volumes」</a> (2026年12月24日に確認)</li><li><a href="https://docs.docker.com/reference/cli/docker/container/rm/" rel="noopener">Docker 公式ドキュメント「docker container rm」</a> (2026年12月24日に確認)</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/docker-komatta/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/docker-komatta/about/">このサイトについて</a></div></div></footer>
+<script src="/docker-komatta/assets/app.js" defer></script>
+</body>
+</html>

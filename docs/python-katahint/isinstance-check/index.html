@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>isinstance(x, list[str]) がTypeErrorになる理由と中身の調べ方 | Python の型ヒント場面帳</title>
+<meta name="description" content="isinstance(items, list) なら調べられます。list[str] を渡すと TypeError です。要素の型は all() と isinstance で確かめます。">
+<link rel="canonical" href="https://shoujikireview.com/python-katahint/isinstance-check/">
+<meta property="og:title" content="isinstance(x, list[str]) がTypeErrorになる理由と中身の調べ方 | Python の型ヒント場面帳"><meta property="og:description" content="isinstance(items, list) なら調べられます。list[str] を渡すと TypeError です。要素の型は all() と isinstance で確かめます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-katahint/isinstance-check/">
+<link rel="icon" href="/python-katahint/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-katahint/_kit/kit.css">
+<link rel="stylesheet" href="/python-katahint/assets/site.css">
+<link rel="stylesheet" href="/python-katahint/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"isinstance(x, list[str]) がTypeErrorになる理由と中身の調べ方","description":"isinstance(items, list) なら調べられます。list[str] を渡すと TypeError です。要素の型は all() と isinstance で確かめます。","url":"https://shoujikireview.com/python-katahint/isinstance-check/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Python の型ヒント場面帳","url":"https://shoujikireview.com/python-katahint/","description":"list や dict の書き方、None がありうる値、関数を受け取る引数、型に別名を付ける方法などを、1場面1ページでまとめたサイトです。版による違いは Python の公式ドキュメントに沿って示し、実行結果は Python 3.12…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"isinstanceと中身の型 確認クイズ","url":"https://shoujikireview.com/python-katahint/isinstance-check/#drill","hasPart":[{"@type":"Question","name":"print(isinstance([1, 2], list)) の表示は？","acceptedAnswer":{"@type":"Answer","text":"True"}},{"@type":"Question","name":"isinstance([1, 2], list[int]) を実行すると起きることは？","acceptedAnswer":{"@type":"Answer","text":"TypeError になる"}},{"@type":"Question","name":"t = list[str] としてから print(t([1, 2])) を実行した表示は？","acceptedAnswer":{"@type":"Answer","text":"[1, 2]"}},{"@type":"Question","name":"値 v が「文字列だけのリスト」かを調べる式は？","acceptedAnswer":{"@type":"Answer","text":"isinstance(v, list) and all(isinstance(s, str) for s in v)"}},{"@type":"Question","name":"all(isinstance(x, str) for x in []) の値は？","acceptedAnswer":{"@type":"Answer","text":"True"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-katahint/"},{"@type":"ListItem","position":2,"name":"書き始めと働き","item":"https://shoujikireview.com/python-katahint/kihon/"},{"@type":"ListItem","position":3,"name":"isinstanceと中身の型","item":"https://shoujikireview.com/python-katahint/isinstance-check/"}]}</script>
+</head>
+<body data-base="/python-katahint/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-katahint/"><img src="/python-katahint/_kit/chars/owl.svg" alt="">Python の型ヒント場面帳</a>
+  <nav class="k-nav"><a href="/python-katahint/kihon/">書き始めと働き</a><a href="/python-katahint/nakami/">入れ物の中身の型</a><a href="/python-katahint/erabu/">None や複数の型</a><a href="/python-katahint/kansuu/">関数・名前・自作の型</a><a href="/python-katahint/ichiran/">索引</a><a href="/python-katahint/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-katahint/">トップ</a> › <a href="/python-katahint/kihon/">書き始めと働き</a> › isinstanceと中身の型</div>
+<span class="k-tag">書き始めと働き</span>
+<h1>isinstance(x, list[str]) がTypeErrorになる理由と中身の調べ方</h1>
+<div class="k-meta"><span>公式の案内で確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-katahint/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">型ヒントと同じ list[str] で調べようとしたら、TypeError で止まったの。</div></div><div class="k-say"><div class="k-who"><img src="/python-katahint/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">isinstance は中身つきの型を受け付けぬ。外側は list で調べ、中身は1つずつ見るのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>isinstance(items, list)</b> なら調べられます。list[str] を渡すと TypeError です。要素の型は all() と isinstance で確かめます。</div>
+<h2>中身つきの型は渡せない</h2>
+<p class="pl">中身の型は isinstance では調べられない</p><pre class="code">items = ["a", "b"&#93;&#10;print(isinstance(items, list))&#10;try:&#10;    print(isinstance(items, list[str&#93;))&#10;except TypeError as e:&#10;    print(e)</pre><p class="pl">実行結果</p><pre class="out">True&#10;isinstance() argument 2 cannot be a parameterized generic</pre>
+<h2>要素を1つずつ見る</h2>
+<p class="pl">中身は1つずつ調べる</p><pre class="code">def all_str(items: list) -&gt; bool:&#10;    return all(isinstance(x, str) for x in items)&#10;&#10;print(all_str(["a", "b"&#93;))&#10;print(all_str(["a", 2&#93;))</pre><p class="pl">実行結果</p><pre class="out">True&#10;False</pre>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-katahint/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">list[str] を呼んで数を入れたら、止まるの？</div></div><div class="k-say"><div class="k-who"><img src="/python-katahint/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">止まらぬ。作るときも中身は照合されず、ふつうの list ができるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>手を動かして覚えたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E6%BC%94%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li><li><small>番号と位置を書き出して確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4%205mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-katahint/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="isinstance-check-1"><div class="k-q">問1　print(isinstance([1, 2], list)) の表示は？</div><button type="button">TypeError</button><button type="button">False</button><button type="button" data-ok>True</button><div class="k-exp" hidden>外側の型だけなら list で調べられます。</div></div>
+<div class="k-quiz" data-id="isinstance-check-2"><div class="k-q">問2　isinstance([1, 2], list[int]) を実行すると起きることは？</div><button type="button">True が返る</button><button type="button">False が返る</button><button type="button" data-ok>TypeError になる</button><div class="k-exp" hidden>中身を指定した総称型は isinstance の2番目に使えません。</div></div>
+<div class="k-quiz" data-id="isinstance-check-3"><div class="k-q">問3　t = list[str] としてから print(t([1, 2])) を実行した表示は？</div><button type="button">TypeError</button><button type="button">文字列2つのリスト</button><button type="button" data-ok>[1, 2]</button><div class="k-exp" hidden>呼ぶと list が作られるだけで、要素は変換も検査もされません。</div></div>
+<div class="k-quiz" data-id="isinstance-check-4"><div class="k-q">問4　値 v が「文字列だけのリスト」かを調べる式は？</div><button type="button" data-ok>isinstance(v, list) and all(isinstance(s, str) for s in v)</button><button type="button">isinstance(v, list[str])</button><button type="button">type(v) == list[str]</button><div class="k-exp" hidden>外側と中身を分けて調べます。</div></div>
+<div class="k-quiz" data-id="isinstance-check-5"><div class="k-q">問5　all(isinstance(x, str) for x in []) の値は？</div><button type="button">TypeError</button><button type="button" data-ok>True</button><button type="button">False</button><div class="k-exp" hidden>調べる要素が無いと all は True を返すので、空を断るなら長さも確かめます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>メソッドの書き方をすぐ引きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li><li><small>ノートPCを長時間のぞき込んでいる人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E9%AB%98%E3%81%95%E8%AA%BF%E6%95%B4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでノートPCスタンドを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-katahint/list-int/"><b>リストの中身の型</b></a><a class="k-card" href="/python-katahint/union-types/"><b>2種類以上の型を許す</b></a></div>
+<div class="k-pager"><a href="/python-katahint/hint-basic/">← 前: 引数と戻り値の書き方</a><a href="/python-katahint/variable-annot/">次: 変数に型を書く →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3/library/stdtypes.html" rel="noopener">Python 公式ドキュメント 組み込み型</a> (2026年12月24日に確認)</li><li>型の書き方は Python の版で変わります。版の違いは 2026年12月24日時点の docs.python.org の説明で確かめ、実行結果は 3.12 のものです。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-katahint/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-katahint/about/">このサイトについて</a></div></div></footer>
+<script src="/python-katahint/assets/app.js" defer></script>
+</body>
+</html>

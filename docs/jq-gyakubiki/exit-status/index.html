@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>jqの結果でシェルの分岐をする -e と終了コード | jqの逆引き帳</title>
+<meta name="description" content="jq -e は、最後の出力が false か null なら 1、それ以外の値なら 0、有効な結果が1つも無ければ 4 で終わります。">
+<link rel="canonical" href="https://shoujikireview.com/jq-gyakubiki/exit-status/">
+<meta property="og:title" content="jqの結果でシェルの分岐をする -e と終了コード | jqの逆引き帳"><meta property="og:description" content="jq -e は、最後の出力が false か null なら 1、それ以外の値なら 0、有効な結果が1つも無ければ 4 で終わります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/jq-gyakubiki/exit-status/">
+<link rel="icon" href="/jq-gyakubiki/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/jq-gyakubiki/_kit/kit.css">
+<link rel="stylesheet" href="/jq-gyakubiki/assets/site.css">
+<link rel="stylesheet" href="/jq-gyakubiki/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"jqの結果でシェルの分岐をする -e と終了コード","description":"jq -e は、最後の出力が false か null なら 1、それ以外の値なら 0、有効な結果が1つも無ければ 4 で終わります。","url":"https://shoujikireview.com/jq-gyakubiki/exit-status/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"jqの逆引き帳","url":"https://shoujikireview.com/jq-gyakubiki/","description":"jq で「配列を1行ずつ出したい」「条件で選びたい」「キーが無いとき」「CSV にしたい」などの場面を、1ページ1つの問いで短い例と出力にしたサイトです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"終了コード -e 確認クイズ","url":"https://shoujikireview.com/jq-gyakubiki/exit-status/#drill","hasPart":[{"@type":"Question","name":"jq -e '.ok' を {\"ok\":false} に使うと終了コードは？","acceptedAnswer":{"@type":"Answer","text":"1"}},{"@type":"Question","name":"jq -e 'select(.n > 9)' を {\"n\":1} に使うと終了コードは？","acceptedAnswer":{"@type":"Answer","text":"4"}},{"@type":"Question","name":"jq -e '.name' を {\"name\":\"\"} に使うと終了コードは？","acceptedAnswer":{"@type":"Answer","text":"0"}},{"@type":"Question","name":"式の文法を書き間違えたときの終了コードは？","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"シェルの if で jq の判定を使うときの形は？","acceptedAnswer":{"@type":"Answer","text":"if jq -e '.ok' a.json >/dev/null; then"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/jq-gyakubiki/"},{"@type":"ListItem","position":2,"name":"シェルと使う","item":"https://shoujikireview.com/jq-gyakubiki/shell/"},{"@type":"ListItem","position":3,"name":"終了コード -e","item":"https://shoujikireview.com/jq-gyakubiki/exit-status/"}]}</script>
+</head>
+<body data-base="/jq-gyakubiki/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/jq-gyakubiki/"><img src="/jq-gyakubiki/_kit/chars/owl.svg" alt="">jqの逆引き帳</a>
+  <nav class="k-nav"><a href="/jq-gyakubiki/toridashi/">取り出す</a><a href="/jq-gyakubiki/joken/">条件で選ぶ</a><a href="/jq-gyakubiki/nai/">無い値と型</a><a href="/jq-gyakubiki/kaeru/">書き換えとキー</a><a href="/jq-gyakubiki/shuukei/">数える・集計</a><a href="/jq-gyakubiki/ichiran/">索引</a><a href="/jq-gyakubiki/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/jq-gyakubiki/">トップ</a> › <a href="/jq-gyakubiki/shell/">シェルと使う</a> › 終了コード -e</div>
+<span class="k-tag">シェルと使う</span>
+<h1>jqの結果でシェルの分岐をする -e と終了コード</h1>
+<div class="k-meta"><span>公式の説明で確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">値が false なら、スクリプトを止めたいの。</div></div><div class="k-say"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">-e を付けると、最後の結果が false か null のときに終了コードが 1 になるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>jq -e</b> は、最後の出力が false か null なら <b>1</b>、それ以外の値なら <b>0</b>、有効な結果が1つも無ければ <b>4</b> で終わります。</div>
+<h2>練習用の JSON</h2>
+<p class="pl">app.json の中身</p><pre class="out">&#123;"name": "app", "token": "xxxx", "debug": true&#125;</pre>
+<h2>true の値</h2>
+<p class="pl">コマンド</p><pre class="code">jq -e '.debug' app.json</pre><p class="pl">出力の例</p><pre class="out">true</pre>
+<h2>キーが無いことを調べる</h2>
+<p class="pl">コマンド</p><pre class="code">jq -e 'has("port")' app.json</pre><p class="pl">出力の例</p><pre class="out">false</pre>
+<h2>終了コードの表</h2>
+<div class="k-table"><table><tr><th>終了コード</th><th>意味 (-e を付けた場合)</th></tr><tr><td>0</td><td>最後の出力が false でも null でもない</td></tr><tr><td>1</td><td>最後の出力が false か null</td></tr><tr><td>2</td><td>使い方の誤りやシステムのエラー</td></tr><tr><td>3</td><td>jq の式の書き間違い</td></tr><tr><td>4</td><td>有効な結果が出なかった</td></tr></table></div>
+<div class="k-warn"><b>出力も出る</b>-e を付けても画面への出力は行われます。要らないときは /dev/null などへ捨てます。</div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">-e を付けなくても false なら失敗扱いだよね？</div></div><div class="k-say"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">違うのじゃ。付けなければ、式が実行できれば 0 で終わるぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>自動処理を組む人に</small><a href="https://www.amazon.co.jp/s?k=%E8%87%AA%E5%8B%95%E5%8C%96%20%E3%82%B7%E3%82%A7%E3%83%AB%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%97%E3%83%88%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでシェルと自動化の本を探す</a></li><li><small>定期実行を手元で試したい人に</small><a href="https://www.amazon.co.jp/s?k=Raspberry%20Pi%204%20%E3%82%B9%E3%82%BF%E3%83%BC%E3%82%BF%E3%83%BC%E3%82%AD%E3%83%83%E3%83%88&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでRaspberry Pi 本体を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/jq-gyakubiki/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="exit-status-1"><div class="k-q">問1　jq -e &#x27;.ok&#x27; を {&quot;ok&quot;:false} に使うと終了コードは？</div><button type="button" data-ok>1</button><button type="button">3</button><button type="button">4</button><button type="button">0</button><div class="k-exp" hidden>最後の出力が false なので 1 です。</div></div>
+<div class="k-quiz" data-id="exit-status-2"><div class="k-q">問2　jq -e &#x27;select(.n &gt; 9)&#x27; を {&quot;n&quot;:1} に使うと終了コードは？</div><button type="button">1</button><button type="button">0</button><button type="button">2</button><button type="button" data-ok>4</button><div class="k-exp" hidden>何も出力されないので、有効な結果が無い扱いです。</div></div>
+<div class="k-quiz" data-id="exit-status-3"><div class="k-q">問3　jq -e &#x27;.name&#x27; を {&quot;name&quot;:&quot;&quot;} に使うと終了コードは？</div><button type="button">4</button><button type="button">3</button><button type="button">1</button><button type="button" data-ok>0</button><div class="k-exp" hidden>空文字列は false でも null でもありません。</div></div>
+<div class="k-quiz" data-id="exit-status-4"><div class="k-q">問4　式の文法を書き間違えたときの終了コードは？</div><button type="button">4</button><button type="button">0</button><button type="button">1</button><button type="button" data-ok>3</button><div class="k-exp" hidden>コンパイルの誤りは 3 です。</div></div>
+<div class="k-quiz" data-id="exit-status-5"><div class="k-q">問5　シェルの if で jq の判定を使うときの形は？</div><button type="button">if jq -r &#x27;.ok&#x27; a.json -c; then</button><button type="button">if [ jq -e ] then .ok</button><button type="button" data-ok>if jq -e &#x27;.ok&#x27; a.json &gt;/dev/null; then</button><button type="button">if jq &#x27;.ok&#x27; a.json == true then</button><div class="k-exp" hidden>if はコマンドの終了コードで分かれます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>夜の監視作業をする人に</small><a href="https://www.amazon.co.jp/s?k=LED%20%E3%83%87%E3%82%B9%E3%82%AF%E3%83%A9%E3%82%A4%E3%83%88%20%E3%82%AF%E3%83%A9%E3%83%B3%E3%83%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでデスクライトを探す</a></li><li><small>作業机の電源を足したい人に</small><a href="https://www.amazon.co.jp/s?k=%E9%9B%BB%E6%BA%90%E3%82%BF%E3%83%83%E3%83%97%20%E9%9B%B7%E3%82%AC%E3%83%BC%E3%83%89&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで電源タップを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/jq-gyakubiki/select/"><b>条件で選ぶ select</b></a><a class="k-card" href="/jq-gyakubiki/has-key/"><b>キーの有無を調べる</b></a></div>
+<div class="k-pager"><a href="/jq-gyakubiki/shell-quote/">← 前: 引用符の書き分け</a><span></span></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://jqlang.org/manual/" rel="noopener">jq Manual (jqlang.org)</a> (2026年12月24日に確認)</li><li>説明は jq の公式の説明書 (jq 1.8 Manual) をもとにしています。出力の例は説明書の決まりに沿って示したもので、jq 本体で実行した結果ではありません。版や作り方の違う jq では表示が異なることがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/jq-gyakubiki/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/jq-gyakubiki/about/">このサイトについて</a></div></div></footer>
+<script src="/jq-gyakubiki/assets/app.js" defer></script>
+</body>
+</html>

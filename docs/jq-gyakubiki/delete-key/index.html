@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>jqで特定のキーを消す del() | jqの逆引き帳</title>
+<meta name="description" content="del(.token) でキーを1つ消せます。複数は del(.token, .debug) のように並べます。残すキーを選ぶなら {name, debug} の形です。">
+<link rel="canonical" href="https://shoujikireview.com/jq-gyakubiki/delete-key/">
+<meta property="og:title" content="jqで特定のキーを消す del() | jqの逆引き帳"><meta property="og:description" content="del(.token) でキーを1つ消せます。複数は del(.token, .debug) のように並べます。残すキーを選ぶなら {name, debug} の形です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/jq-gyakubiki/delete-key/">
+<link rel="icon" href="/jq-gyakubiki/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/jq-gyakubiki/_kit/kit.css">
+<link rel="stylesheet" href="/jq-gyakubiki/assets/site.css">
+<link rel="stylesheet" href="/jq-gyakubiki/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"jqで特定のキーを消す del()","description":"del(.token) でキーを1つ消せます。複数は del(.token, .debug) のように並べます。残すキーを選ぶなら {name, debug} の形です。","url":"https://shoujikireview.com/jq-gyakubiki/delete-key/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"jqの逆引き帳","url":"https://shoujikireview.com/jq-gyakubiki/","description":"jq で「配列を1行ずつ出したい」「条件で選びたい」「キーが無いとき」「CSV にしたい」などの場面を、1ページ1つの問いで短い例と出力にしたサイトです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"キーを消す del 確認クイズ","url":"https://shoujikireview.com/jq-gyakubiki/delete-key/#drill","hasPart":[{"@type":"Question","name":"入力が [7,8,9] のとき、jq -c 'del(.[0])' の出力は？","acceptedAnswer":{"@type":"Answer","text":"[8,9]"}},{"@type":"Question","name":"入力が {\"a\":1} のとき、jq -c 'del(.z)' の出力は？","acceptedAnswer":{"@type":"Answer","text":"{\"a\":1}"}},{"@type":"Question","name":"配列の各要素から pw を消して配列のまま残す式は？","acceptedAnswer":{"@type":"Answer","text":"map(del(.pw))"}},{"@type":"Question","name":"入れ子の user.password を消す指定は？","acceptedAnswer":{"@type":"Answer","text":"del(.user.password)"}},{"@type":"Question","name":"後から秘密のキーが追加されるかもしれない出力で、漏れにくいのは？","acceptedAnswer":{"@type":"Answer","text":"出してよいキーだけを指定して作り直す"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/jq-gyakubiki/"},{"@type":"ListItem","position":2,"name":"書き換えとキー","item":"https://shoujikireview.com/jq-gyakubiki/kaeru/"},{"@type":"ListItem","position":3,"name":"キーを消す del","item":"https://shoujikireview.com/jq-gyakubiki/delete-key/"}]}</script>
+</head>
+<body data-base="/jq-gyakubiki/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/jq-gyakubiki/"><img src="/jq-gyakubiki/_kit/chars/owl.svg" alt="">jqの逆引き帳</a>
+  <nav class="k-nav"><a href="/jq-gyakubiki/toridashi/">取り出す</a><a href="/jq-gyakubiki/joken/">条件で選ぶ</a><a href="/jq-gyakubiki/nai/">無い値と型</a><a href="/jq-gyakubiki/kaeru/">書き換えとキー</a><a href="/jq-gyakubiki/shuukei/">数える・集計</a><a href="/jq-gyakubiki/ichiran/">索引</a><a href="/jq-gyakubiki/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/jq-gyakubiki/">トップ</a> › <a href="/jq-gyakubiki/kaeru/">書き換えとキー</a> › キーを消す del</div>
+<span class="k-tag">書き換えとキー</span>
+<h1>jqで特定のキーを消す del()</h1>
+<div class="k-meta"><span>公式の説明で確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">人に見せる前に、token の行を消したいの。</div></div><div class="k-say"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">del(.token) じゃ。指定したキーを除いた全体が出るぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>del(.token)</b> でキーを1つ消せます。複数は <b>del(.token, .debug)</b> のように並べます。残すキーを選ぶなら <b>{name, debug}</b> の形です。</div>
+<h2>練習用の JSON</h2>
+<p class="pl">app.json の中身</p><pre class="out">&#123;"name": "app", "token": "xxxx", "debug": true&#125;</pre>
+<h2>1つ消す</h2>
+<p class="pl">コマンド</p><pre class="code">jq -c 'del(.token)' app.json</pre><p class="pl">出力の例</p><pre class="out">&#123;"name":"app","debug":true&#125;</pre>
+<h2>2つ消す</h2>
+<p class="pl">コマンド</p><pre class="code">jq -c 'del(.token, .debug)' app.json</pre><p class="pl">出力の例</p><pre class="out">&#123;"name":"app"&#125;</pre>
+<h2>残す側を指定する</h2>
+<p class="pl">コマンド</p><pre class="code">jq -c '&#123;name, debug&#125;' app.json</pre><p class="pl">出力の例</p><pre class="out">&#123;"name":"app","debug":true&#125;</pre>
+<div class="k-point"><b>どちらで書くか</b>項目が増えても秘密の値を出したくないときは、残すキーを指定する方が漏れにくくなります。</div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">del した token は、元のファイルからも消えた？</div></div><div class="k-say"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">消えておらぬ。出力に含まれないだけじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>印刷した資料の秘密の部分を隠したい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%80%8B%E4%BA%BA%E6%83%85%E5%A0%B1%E4%BF%9D%E8%AD%B7%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで個人情報保護スタンプを探す</a></li><li><small>情報の扱いを学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%83%85%E5%A0%B1%E3%82%BB%E3%82%AD%E3%83%A5%E3%83%AA%E3%83%86%E3%82%A3%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで情報セキュリティの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/jq-gyakubiki/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="delete-key-1"><div class="k-q">問1　入力が [7,8,9] のとき、jq -c &#x27;del(.[0])&#x27; の出力は？</div><button type="button">[null,8,9]</button><button type="button" data-ok>[8,9]</button><button type="button">[7,8]</button><button type="button">7</button><div class="k-exp" hidden>番号0の要素が取り除かれます。</div></div>
+<div class="k-quiz" data-id="delete-key-2"><div class="k-q">問2　入力が {&quot;a&quot;:1} のとき、jq -c &#x27;del(.z)&#x27; の出力は？</div><button type="button" data-ok>{&quot;a&quot;:1}</button><button type="button">{&quot;a&quot;:1,&quot;z&quot;:null}</button><button type="button">{}</button><button type="button">null</button><div class="k-exp" hidden>無いキーを消しても、入力は変わりません。</div></div>
+<div class="k-quiz" data-id="delete-key-3"><div class="k-q">問3　配列の各要素から pw を消して配列のまま残す式は？</div><button type="button">del(.pw) を配列にそのまま使う</button><button type="button" data-ok>map(del(.pw))</button><button type="button">map(.pw) | del</button><button type="button">.[] | .pw | del</button><div class="k-exp" hidden>要素ごとに del を当てます。</div></div>
+<div class="k-quiz" data-id="delete-key-4"><div class="k-q">問4　入れ子の user.password を消す指定は？</div><button type="button" data-ok>del(.user.password)</button><button type="button">del(.password)</button><button type="button">del(.user)</button><button type="button">.user | del(.password)</button><div class="k-exp" hidden>.user | del(.password) と書くと user の中身だけが出力になり、外側が失われます。</div></div>
+<div class="k-quiz" data-id="delete-key-5"><div class="k-q">問5　後から秘密のキーが追加されるかもしれない出力で、漏れにくいのは？</div><button type="button" data-ok>出してよいキーだけを指定して作り直す</button><button type="button">今ある秘密のキーを del で消す</button><button type="button">-c で1行にする</button><button type="button">キー名を並べ替える</button><div class="k-exp" hidden>残す側の指定なら、新しいキーは自動では含まれません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>画面ののぞき見を防ぎたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%81%AE%E3%81%9E%E3%81%8D%E8%A6%8B%E9%98%B2%E6%AD%A2%E3%83%95%E3%82%A3%E3%83%AB%E3%82%BF%E3%83%BC%20%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでのぞき見防止フィルターを探す</a></li><li><small>紙の控えを処分する人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%B7%E3%83%A5%E3%83%AC%E3%83%83%E3%83%80%E3%83%BC%20%E5%AE%B6%E5%BA%AD%E7%94%A8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでシュレッダーを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/jq-gyakubiki/new-object/"><b>必要なキーだけにする</b></a><a class="k-card" href="/jq-gyakubiki/update/"><b>値を書き換える</b></a></div>
+<div class="k-pager"><a href="/jq-gyakubiki/update/">← 前: 値を書き換える</a><a href="/jq-gyakubiki/keys/">次: キーの一覧 keys →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://jqlang.org/manual/" rel="noopener">jq Manual (jqlang.org)</a> (2026年12月24日に確認)</li><li>説明は jq の公式の説明書 (jq 1.8 Manual) をもとにしています。出力の例は説明書の決まりに沿って示したもので、jq 本体で実行した結果ではありません。版や作り方の違う jq では表示が異なることがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/jq-gyakubiki/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/jq-gyakubiki/about/">このサイトについて</a></div></div></footer>
+<script src="/jq-gyakubiki/assets/app.js" defer></script>
+</body>
+</html>

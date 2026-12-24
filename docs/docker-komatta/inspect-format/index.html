@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>コンテナのIPアドレスや終了コードを調べる｜docker inspect | Dockerで困ったときノート</title>
+<meta name="description" content="docker inspect は詳しい情報を出します。--format (短くは -f) にテンプレートを書くと、必要な値だけを取り出せます。">
+<link rel="canonical" href="https://shoujikireview.com/docker-komatta/inspect-format/">
+<meta property="og:title" content="コンテナのIPアドレスや終了コードを調べる｜docker inspect | Dockerで困ったときノート"><meta property="og:description" content="docker inspect は詳しい情報を出します。--format (短くは -f) にテンプレートを書くと、必要な値だけを取り出せます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/docker-komatta/inspect-format/">
+<link rel="icon" href="/docker-komatta/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/docker-komatta/_kit/kit.css">
+<link rel="stylesheet" href="/docker-komatta/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"コンテナのIPアドレスや終了コードを調べる｜docker inspect","description":"docker inspect は詳しい情報を出します。--format (短くは -f) にテンプレートを書くと、必要な値だけを取り出せます。","url":"https://shoujikireview.com/docker-komatta/inspect-format/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Dockerで困ったときノート","url":"https://shoujikireview.com/docker-komatta/","description":"「ポートが使用中」「イメージが消せない」「ログを見たい」など、Docker で手が止まる場面を1ページに1つずつまとめました。データが消える操作には、何が消えるかを書いています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"設定値を取り出す 確認クイズ","url":"https://shoujikireview.com/docker-komatta/inspect-format/#drill","hasPart":[{"@type":"Question","name":"コンテナの詳しい設定をまとめて表示するコマンドは？","acceptedAnswer":{"@type":"Answer","text":"docker inspect"}},{"@type":"Question","name":"docker inspect で、終了コードだけを出すテンプレートは？","acceptedAnswer":{"@type":"Answer","text":"{{.State.ExitCode}}"}},{"@type":"Question","name":"docker inspect の出力から一部の項目を選んで表示するオプションは？","acceptedAnswer":{"@type":"Answer","text":"--format"}},{"@type":"Question","name":"コンテナのログファイルが置かれた場所を調べるテンプレートは？","acceptedAnswer":{"@type":"Answer","text":"{{.LogPath}}"}},{"@type":"Question","name":"調べる対象をコンテナに限りたいときの指定は？","acceptedAnswer":{"@type":"Answer","text":"--type container"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/docker-komatta/"},{"@type":"ListItem","position":2,"name":"中を調べる","item":"https://shoujikireview.com/docker-komatta/look/"},{"@type":"ListItem","position":3,"name":"設定値を取り出す","item":"https://shoujikireview.com/docker-komatta/inspect-format/"}]}</script>
+</head>
+<body data-base="/docker-komatta/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/docker-komatta/"><img src="/docker-komatta/_kit/chars/owl.svg" alt="">Dockerで困ったときノート</a>
+  <nav class="k-nav"><a href="/docker-komatta/run/">起動とポート</a><a href="/docker-komatta/look/">中を調べる</a><a href="/docker-komatta/clean/">削除と容量</a><a href="/docker-komatta/data/">データと構築</a><a href="/docker-komatta/ichiran/">索引</a><a href="/docker-komatta/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/docker-komatta/">トップ</a> › <a href="/docker-komatta/look/">中を調べる</a> › 設定値を取り出す</div>
+<span class="k-tag">中を調べる</span>
+<h1>コンテナのIPアドレスや終了コードを調べる｜docker inspect</h1>
+<div class="k-meta"><span>公式の案内で確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/docker-komatta/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">inspect の出力が長すぎて、欲しい値が見つからないの。</div></div><div class="k-say"><div class="k-who"><img src="/docker-komatta/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">--format で、欲しい項目だけを指定するのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>docker inspect</b> は詳しい情報を出します。<b>--format</b> (短くは -f) にテンプレートを書くと、必要な値だけを取り出せます。</div>
+<div class="k-table"><table><tr><th>コマンド</th><th>すること</th></tr><tr><td>docker inspect web</td><td>コンテナ web の詳細をすべて表示する</td></tr><tr><td>docker inspect -f &quot;{{.State.ExitCode}}&quot; web</td><td>終了コードだけを表示する</td></tr><tr><td>docker inspect -f &quot;{{range .NetworkSettings.Networks}}{{.IPAddress}}{{ end }}&quot; web</td><td>ネットワーク上のIPアドレスを表示する</td></tr><tr><td>docker inspect -f &quot;{{.LogPath}}&quot; web</td><td>ログファイルの場所を表示する</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/docker-komatta/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">波かっこは1つでいいのかな？</div></div><div class="k-say"><div class="k-who"><img src="/docker-komatta/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">2つ重ねるのじゃ。テンプレートの目印になるぞ。</div></div></div>
+<div class="k-point"><b>同じ名前のものがあるとき</b>--type container のように種類を指定できます。</div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ポートやアドレスの考え方でつまずく人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8D%E3%83%83%E3%83%88%E3%83%AF%E3%83%BC%E3%82%AF%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでネットワークの入門書を探す</a></li><li><small>コマンドを順に学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Docker%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでDocker の入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/docker-komatta/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="inspect-format-1"><div class="k-q">問1　コンテナの詳しい設定をまとめて表示するコマンドは？</div><button type="button">docker stats</button><button type="button">docker history</button><button type="button" data-ok>docker inspect</button><div class="k-exp" hidden>設定や状態が構造化された形で出ます。</div></div>
+<div class="k-quiz" data-id="inspect-format-2"><div class="k-q">問2　docker inspect で、終了コードだけを出すテンプレートは？</div><button type="button" data-ok>{{.State.ExitCode}}</button><button type="button">{{.Config.Image}}</button><button type="button">{{.LogPath}}</button><div class="k-exp" hidden>State の中の ExitCode を指します。</div></div>
+<div class="k-quiz" data-id="inspect-format-3"><div class="k-q">問3　docker inspect の出力から一部の項目を選んで表示するオプションは？</div><button type="button" data-ok>--format</button><button type="button">--size</button><button type="button">--follow</button><div class="k-exp" hidden>-f はその短い形です。</div></div>
+<div class="k-quiz" data-id="inspect-format-4"><div class="k-q">問4　コンテナのログファイルが置かれた場所を調べるテンプレートは？</div><button type="button">{{.IPAddress}}</button><button type="button" data-ok>{{.LogPath}}</button><button type="button">{{.State.ExitCode}}</button><div class="k-exp" hidden>LogPath がログの場所です。</div></div>
+<div class="k-quiz" data-id="inspect-format-5"><div class="k-q">問5　調べる対象をコンテナに限りたいときの指定は？</div><button type="button">--only container</button><button type="button">--kind container</button><button type="button" data-ok>--type container</button><div class="k-exp" hidden>同じ名前のイメージなどと区別できます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ログと編集画面を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li><li><small>コンテナの前提になる仕組みを読みたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%B5%E3%83%BC%E3%83%90%E3%83%BC%20%E3%82%A4%E3%83%B3%E3%83%95%E3%83%A9%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでサーバーとインフラの本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/docker-komatta/exit-code/"><b>終了コードとメモリ不足</b></a><a class="k-card" href="/docker-komatta/logs/"><b>ログを見る</b></a><a class="k-card" href="/docker-komatta/stats/"><b>使用量を見る</b></a></div>
+<div class="k-pager"><a href="/docker-komatta/cp-files/">← 前: ファイルのコピー</a><a href="/docker-komatta/exit-code/">次: 終了コードとメモリ不足 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.docker.com/reference/cli/docker/inspect/" rel="noopener">Docker 公式ドキュメント「docker inspect」</a> (2026年12月24日に確認)</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/docker-komatta/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/docker-komatta/about/">このサイトについて</a></div></div></footer>
+<script src="/docker-komatta/assets/app.js" defer></script>
+</body>
+</html>

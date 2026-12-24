@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vimで日本語が文字化けする：:e ++enc=cp932 で開き直す | Vimの操作 逆引き帳</title>
+<meta name="description" content="Shift_JIS 系のファイルは :e ++enc=cp932 で開き直します。EUC-JP は ++enc=euc-jp、UTF-8 は ++enc=utf-8 です。文字化けしたまま保存しないでください。">
+<link rel="canonical" href="https://shoujikireview.com/vim-gyakubiki/encoding/">
+<meta property="og:title" content="Vimで日本語が文字化けする：:e ++enc=cp932 で開き直す | Vimの操作 逆引き帳"><meta property="og:description" content="Shift_JIS 系のファイルは :e ++enc=cp932 で開き直します。EUC-JP は ++enc=euc-jp、UTF-8 は ++enc=utf-8 です。文字化けしたまま保存しないでください。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/vim-gyakubiki/encoding/">
+<link rel="icon" href="/vim-gyakubiki/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/vim-gyakubiki/_kit/kit.css">
+<link rel="stylesheet" href="/vim-gyakubiki/assets/site.css">
+<link rel="stylesheet" href="/vim-gyakubiki/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Vimで日本語が文字化けする：:e ++enc=cp932 で開き直す","description":"Shift_JIS 系のファイルは :e ++enc=cp932 で開き直します。EUC-JP は ++enc=euc-jp、UTF-8 は ++enc=utf-8 です。文字化けしたまま保存しないでください。","url":"https://shoujikireview.com/vim-gyakubiki/encoding/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Vimの操作 逆引き帳","url":"https://shoujikireview.com/vim-gyakubiki/","description":"Vim の「終われない」「保存できない」「置換したい」「文字化けした」などの場面を、1ページ1つの問いで、打つキーと前後の中身にしたサイトです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"文字化けを直して開く 確認クイズ","url":"https://shoujikireview.com/vim-gyakubiki/encoding/#drill","hasPart":[{"@type":"Question","name":"Windows で作った Shift_JIS 系の日本語ファイルを Vim で開き直す命令は？","acceptedAnswer":{"@type":"Answer","text":":e ++enc=cp932"}},{"@type":"Question","name":"Vim が今のファイルをどの文字コードと判断したかを表示するのは？","acceptedAnswer":{"@type":"Answer","text":":set fileencoding?"}},{"@type":"Question","name":"Vim で文字化けしたファイルを、化けたまま保存してはいけないのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"読み違えた文字のまま書き込み、元の内容が失われることがあるから"}},{"@type":"Question","name":"Vim の fileencodings の設定は何に使う？","acceptedAnswer":{"@type":"Answer","text":"ファイルを開くとき、文字コードを順に試すため"}},{"@type":"Question","name":"Vim で UTF-8 のファイルを cp932 と指定して開いて化けた。最初にすることは？","acceptedAnswer":{"@type":"Answer","text":"保存せずに :e ++enc=utf-8 で開き直す"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/vim-gyakubiki/"},{"@type":"ListItem","position":2,"name":"文字コードと改行","item":"https://shoujikireview.com/vim-gyakubiki/file/"},{"@type":"ListItem","position":3,"name":"文字化けを直して開く","item":"https://shoujikireview.com/vim-gyakubiki/encoding/"}]}</script>
+</head>
+<body data-base="/vim-gyakubiki/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/vim-gyakubiki/"><img src="/vim-gyakubiki/_kit/chars/owl.svg" alt="">Vimの操作 逆引き帳</a>
+  <nav class="k-nav"><a href="/vim-gyakubiki/owari/">終了と保存</a><a href="/vim-gyakubiki/henshuu/">行と単語の編集</a><a href="/vim-gyakubiki/kensaku/">検索と置換</a><a href="/vim-gyakubiki/sousa/">移動とまとめ操作</a><a href="/vim-gyakubiki/file/">文字コードと改行</a><a href="/vim-gyakubiki/ichiran/">索引</a><a href="/vim-gyakubiki/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/vim-gyakubiki/">トップ</a> › <a href="/vim-gyakubiki/file/">文字コードと改行</a> › 文字化けを直して開く</div>
+<span class="k-tag">文字コードと改行</span>
+<h1>Vimで日本語が文字化けする：:e ++enc=cp932 で開き直す</h1>
+<div class="k-meta"><span>Vim 9.2 で例の動きを確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/vim-gyakubiki/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">もらったファイルを開いたら、日本語が記号だらけなの。</div></div><div class="k-say"><div class="k-who"><img src="/vim-gyakubiki/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">読み込みの文字コードが違うのじゃ。指定して開き直すのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>Shift_JIS 系のファイルは <b>:e ++enc=cp932</b> で開き直します。EUC-JP は <b>++enc=euc-jp</b>、UTF-8 は <b>++enc=utf-8</b> です。文字化けしたまま保存しないでください。</div>
+<h2>指定せずに開いた場合</h2>
+<p class="pl">開く前のファイル（cp932 で保存）</p><pre class="out">日本語</pre><p class="pl">打つキー（開いた直後はカーソルが1行目の先頭）</p><pre class="code">（何も打たない）</pre><p class="pl">画面の中身</p><pre class="out">&lt;93&gt;ú&lt;96&gt;&#123;&lt;8c&gt;ê</pre>
+<h2>cp932 を指定して開き直す</h2>
+<p class="pl">開く前のファイル（cp932 で保存）</p><pre class="out">日本語</pre><p class="pl">打つキー（開いた直後はカーソルが1行目の先頭）</p><pre class="code">:e ++enc=cp932〔Enter〕</pre><p class="pl">画面の中身</p><pre class="out">日本語</pre>
+<h2>今どう読んだかを見る</h2>
+<p><b>:set fileencoding?</b> で、Vim がそのファイルの文字コードをどう判断したかを確かめます。</p>
+<h2>自動判定の順番</h2>
+<p><b>fileencodings</b> の設定に並べた順に試します。日本語をよく扱うなら、設定ファイルで ucs-bom,utf-8,cp932 の順などにします。順番の後ろほど、取り違えが起こりやすくなります。</p>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>文字コードの仕組みから知りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%87%E5%AD%97%E3%82%B3%E3%83%BC%E3%83%89%20%E6%8A%80%E8%A1%93%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで文字コードの本を探す</a></li><li><small>Vim の操作を順に覚えたい人に</small><a href="https://www.amazon.co.jp/s?k=Vim%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでVim の入門書を探す</a></li></ul></aside>
+<h2>画面側の設定</h2>
+<p>Vim の中の文字コードは <b>encoding</b>、端末の表示の文字コードは端末の設定です。どれか一つが違うと化けて見えます。</p>
+<div class="k-warn"><b>直す前に :w しない</b>読み違えた状態で編集して保存すると、元の文字が壊れることがあります。先に正しい指定で開き直します。</div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/vim-gyakubiki/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">文字化けしたら、ファイルは壊れているんだよね？</div></div><div class="k-say"><div class="k-who"><img src="/vim-gyakubiki/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">読み方が違うだけのことが多いのじゃ。開き直して確かめるのじゃ。</div></div></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/vim-gyakubiki/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="encoding-1"><div class="k-q">問1　Windows で作った Shift_JIS 系の日本語ファイルを Vim で開き直す命令は？</div><button type="button">:e ++ff=cp932</button><button type="button">:e ++enc=utf-8</button><button type="button">:set ff=cp932</button><button type="button" data-ok>:e ++enc=cp932</button><div class="k-exp" hidden>++enc が読み込みの文字コード、++ff は改行の形式です。</div></div>
+<div class="k-quiz" data-id="encoding-2"><div class="k-q">問2　Vim が今のファイルをどの文字コードと判断したかを表示するのは？</div><button type="button">:set number?</button><button type="button">:set fileformat?</button><button type="button">:set filetype?</button><button type="button" data-ok>:set fileencoding?</button><div class="k-exp" hidden>末尾の ? は今の値を表示します。</div></div>
+<div class="k-quiz" data-id="encoding-3"><div class="k-q">問3　Vim で文字化けしたファイルを、化けたまま保存してはいけないのはなぜ？</div><button type="button" data-ok>読み違えた文字のまま書き込み、元の内容が失われることがあるから</button><button type="button">Vim が必ず終了するから</button><button type="button">保存すると swap が消えるから</button><button type="button">ファイル名が変わるから</button><div class="k-exp" hidden>先に正しい ++enc で開き直します。</div></div>
+<div class="k-quiz" data-id="encoding-4"><div class="k-q">問4　Vim の fileencodings の設定は何に使う？</div><button type="button">保存先のフォルダを順に探すため</button><button type="button" data-ok>ファイルを開くとき、文字コードを順に試すため</button><button type="button">画面の色を順に試すため</button><button type="button">改行の形式を順に試すため</button><div class="k-exp" hidden>並べた順に判定します。改行の方は fileformats です。</div></div>
+<div class="k-quiz" data-id="encoding-5"><div class="k-q">問5　Vim で UTF-8 のファイルを cp932 と指定して開いて化けた。最初にすることは？</div><button type="button" data-ok>保存せずに :e ++enc=utf-8 で開き直す</button><button type="button">:w! で上書きする</button><button type="button">swap ファイルを消す</button><button type="button">:%s で化けた文字を消す</button><div class="k-exp" hidden>ファイル自体はまだ変わっていません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>端末の操作もあわせて覚えたい人に</small><a href="https://www.amazon.co.jp/s?k=Linux%20%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでLinux コマンドの本を探す</a></li><li><small>編集前のファイルの控えを分けて残したい人に</small><a href="https://www.amazon.co.jp/s?k=USB%E3%83%A1%E3%83%A2%E3%83%AA%2064GB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでUSBメモリを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/vim-gyakubiki/encoding-save/"><b>文字コードの変換</b></a><a class="k-card" href="/vim-gyakubiki/line-ending/"><b>改行コード</b></a><a class="k-card" href="/linux-command/"><b>Linux コマンドの基本</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/vim-gyakubiki/line-number/">← 前: 行番号</a><a href="/vim-gyakubiki/encoding-save/">次: 文字コードの変換 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://raw.githubusercontent.com/vim/vim/master/runtime/doc/editing.txt" rel="noopener">Vim 公式ヘルプ editing.txt</a> (2026年12月24日に確認)</li><li>例は Windows の Git Bash に入っている Vim 9.2 を、設定ファイルを読み込まない状態 (-u NONE、nocompatible) で、画面を開かずに実行したものです。お使いの設定や版、OS によって動きや表示が違うことがあります。</li><li>画面の中身で〈空白2〉と書いた所は、行の先頭に空白が2個あることを示します。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/vim-gyakubiki/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/vim-gyakubiki/about/">このサイトについて</a></div></div></footer>
+<script src="/vim-gyakubiki/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>jqで選んだ結果を配列のまま残す map(select()) | jqの逆引き帳</title>
+<meta name="description" content="map(select(条件)) は、条件に合う要素だけの配列を返します。[.[] | select(条件)] と書いても同じです。1件も無ければ [] です。">
+<link rel="canonical" href="https://shoujikireview.com/jq-gyakubiki/map-select/">
+<meta property="og:title" content="jqで選んだ結果を配列のまま残す map(select()) | jqの逆引き帳"><meta property="og:description" content="map(select(条件)) は、条件に合う要素だけの配列を返します。[.[] | select(条件)] と書いても同じです。1件も無ければ [] です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/jq-gyakubiki/map-select/">
+<link rel="icon" href="/jq-gyakubiki/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/jq-gyakubiki/_kit/kit.css">
+<link rel="stylesheet" href="/jq-gyakubiki/assets/site.css">
+<link rel="stylesheet" href="/jq-gyakubiki/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"jqで選んだ結果を配列のまま残す map(select())","description":"map(select(条件)) は、条件に合う要素だけの配列を返します。[.[] | select(条件)] と書いても同じです。1件も無ければ [] です。","url":"https://shoujikireview.com/jq-gyakubiki/map-select/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"jqの逆引き帳","url":"https://shoujikireview.com/jq-gyakubiki/","description":"jq で「配列を1行ずつ出したい」「条件で選びたい」「キーが無いとき」「CSV にしたい」などの場面を、1ページ1つの問いで短い例と出力にしたサイトです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"配列のまま絞る 確認クイズ","url":"https://shoujikireview.com/jq-gyakubiki/map-select/#drill","hasPart":[{"@type":"Question","name":"入力が [-1,4,-6] のとき、jq -c 'map(select(. < 0))' の出力は？","acceptedAnswer":{"@type":"Answer","text":"[-1,-6]"}},{"@type":"Question","name":"入力が [-1,4] のとき、jq -c 'map(. < 0)' の出力は？","acceptedAnswer":{"@type":"Answer","text":"[true,false]"}},{"@type":"Question","name":"絞り込んだ件数を数えたいとき、正しい書き方は？","acceptedAnswer":{"@type":"Answer","text":"map(select(.ok)) | length"}},{"@type":"Question","name":"絞り込んだ結果を次の処理で配列として読むとき、.[] | select(.ok) だけだと困る理由は？","acceptedAnswer":{"@type":"Answer","text":"結果がばらばらの値で、1つの配列になっていないから"}},{"@type":"Question","name":"map(.price) | map(select(. > 100)) の結果に含まれるのは？","acceptedAnswer":{"@type":"Answer","text":"100 より大きい値段の値だけ"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/jq-gyakubiki/"},{"@type":"ListItem","position":2,"name":"条件で選ぶ","item":"https://shoujikireview.com/jq-gyakubiki/joken/"},{"@type":"ListItem","position":3,"name":"配列のまま絞る","item":"https://shoujikireview.com/jq-gyakubiki/map-select/"}]}</script>
+</head>
+<body data-base="/jq-gyakubiki/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/jq-gyakubiki/"><img src="/jq-gyakubiki/_kit/chars/owl.svg" alt="">jqの逆引き帳</a>
+  <nav class="k-nav"><a href="/jq-gyakubiki/toridashi/">取り出す</a><a href="/jq-gyakubiki/joken/">条件で選ぶ</a><a href="/jq-gyakubiki/nai/">無い値と型</a><a href="/jq-gyakubiki/kaeru/">書き換えとキー</a><a href="/jq-gyakubiki/shuukei/">数える・集計</a><a href="/jq-gyakubiki/ichiran/">索引</a><a href="/jq-gyakubiki/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/jq-gyakubiki/">トップ</a> › <a href="/jq-gyakubiki/joken/">条件で選ぶ</a> › 配列のまま絞る</div>
+<span class="k-tag">条件で選ぶ</span>
+<h1>jqで選んだ結果を配列のまま残す map(select())</h1>
+<div class="k-meta"><span>公式の説明で確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">絞り込んだあとも、配列の形で保存したいの。</div></div><div class="k-say"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">map(select(条件)) を使うのじゃ。結果は必ず1つの配列になるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>map(select(条件))</b> は、条件に合う要素だけの配列を返します。<b>[.[] | select(条件)]</b> と書いても同じです。1件も無ければ <b>[]</b> です。</div>
+<h2>練習用の JSON</h2>
+<p class="pl">items.json の中身</p><pre class="out">&#91;&#10;  &#123;"id": 1, "name": "ペン", "price": 120, "tag": "文具"&#125;,&#10;  &#123;"id": 2, "name": "ノート", "price": 200, "tag": "文具"&#125;,&#10;  &#123;"id": 3, "name": "お茶", "price": 150, "tag": "飲料"&#125;&#10;&#93;</pre>
+<h2>配列のまま絞る</h2>
+<p class="pl">コマンド</p><pre class="code">jq -c 'map(select(.price &gt; 130))' items.json</pre><p class="pl">出力の例</p><pre class="out">&#91;&#123;"id":2,"name":"ノート","price":200,"tag":"文具"&#125;,&#123;"id":3,"name":"お茶","price":150,"tag":"飲料"&#125;&#93;</pre>
+<h2>絞ってから名前だけにする</h2>
+<p class="pl">コマンド</p><pre class="code">jq -c '&#91;.&#91;&#93; | select(.price &gt; 130) | .name&#93;' items.json</pre><p class="pl">出力の例</p><pre class="out">&#91;"ノート","お茶"&#93;</pre>
+<h2>1件も無いとき</h2>
+<p class="pl">コマンド</p><pre class="code">jq -c 'map(select(.price &gt; 999))' items.json</pre><p class="pl">出力の例</p><pre class="out">&#91;&#93;</pre>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>データの絞り込みを表でも考えたい人に</small><a href="https://www.amazon.co.jp/s?k=Excel%20%E9%96%A2%E6%95%B0%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで表計算の本を探す</a></li><li><small>長時間の作業で腰が気になる人に</small><a href="https://www.amazon.co.jp/s?k=%E6%A4%85%E5%AD%90%20%E3%82%AF%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3%20%E8%85%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでクッションを探す</a></li></ul></aside>
+<h2>書き方の違い</h2>
+<div class="k-table"><table><tr><th>書き方</th><th>結果の形</th></tr><tr><td>.[] | select(条件)</td><td>要素が別々に出る</td></tr><tr><td>map(select(条件))</td><td>1つの配列</td></tr><tr><td>[.[] | select(条件)]</td><td>1つの配列</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">map(条件) でも絞り込めるよね？</div></div><div class="k-say"><div class="k-who"><img src="/jq-gyakubiki/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">できないのじゃ。true と false の並びになるだけじゃ。</div></div></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/jq-gyakubiki/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="map-select-1"><div class="k-q">問1　入力が [-1,4,-6] のとき、jq -c &#x27;map(select(. &lt; 0))&#x27; の出力は？</div><button type="button" data-ok>[-1,-6]</button><button type="button">-7</button><button type="button">[4]</button><button type="button">[true,false,true]</button><div class="k-exp" hidden>負の数だけが配列に残ります。</div></div>
+<div class="k-quiz" data-id="map-select-2"><div class="k-q">問2　入力が [-1,4] のとき、jq -c &#x27;map(. &lt; 0)&#x27; の出力は？</div><button type="button" data-ok>[true,false]</button><button type="button">[-1,4]</button><button type="button">[-1]</button><button type="button">[false,true]</button><div class="k-exp" hidden>map は各要素を式の結果に置き換えます。</div></div>
+<div class="k-quiz" data-id="map-select-3"><div class="k-q">問3　絞り込んだ件数を数えたいとき、正しい書き方は？</div><button type="button">map(.ok) | length</button><button type="button">.[] | select(.ok) | length</button><button type="button" data-ok>map(select(.ok)) | length</button><button type="button">map(select(.ok)) | add</button><div class="k-exp" hidden>配列にしてから長さを取ります。.[] のあとの length は要素ごとの長さになります。</div></div>
+<div class="k-quiz" data-id="map-select-4"><div class="k-q">問4　絞り込んだ結果を次の処理で配列として読むとき、.[] | select(.ok) だけだと困る理由は？</div><button type="button">条件が反対になるから</button><button type="button" data-ok>結果がばらばらの値で、1つの配列になっていないから</button><button type="button">キーが消えるから</button><button type="button">要素の順番が並べ替えられるから</button><div class="k-exp" hidden>配列が必要なら map か [ ] で集めます。</div></div>
+<div class="k-quiz" data-id="map-select-5"><div class="k-q">問5　map(.price) | map(select(. &gt; 100)) の結果に含まれるのは？</div><button type="button" data-ok>100 より大きい値段の値だけ</button><button type="button">すべての値段</button><button type="button">100 より高い品のオブジェクト</button><button type="button">true と false</button><div class="k-exp" hidden>先に値段だけにしたので、残るのは数です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>コマンドを打つ机を整えたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%87%E3%82%B9%E3%82%AF%E3%83%9E%E3%83%83%E3%83%88%20%E5%A4%A7%E5%9E%8B&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでデスクマットを探す</a></li><li><small>JSON を扱うプログラムも書きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/jq-gyakubiki/select/"><b>条件で選ぶ select</b></a><a class="k-card" href="/jq-gyakubiki/count/"><b>件数を数える</b></a></div>
+<div class="k-pager"><a href="/jq-gyakubiki/select-string/">← 前: 文字列と複数条件</a><a href="/jq-gyakubiki/if-then/">次: 値で表示を分ける →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://jqlang.org/manual/" rel="noopener">jq Manual (jqlang.org)</a> (2026年12月24日に確認)</li><li>説明は jq の公式の説明書 (jq 1.8 Manual) をもとにしています。出力の例は説明書の決まりに沿って示したもので、jq 本体で実行した結果ではありません。版や作り方の違う jq では表示が異なることがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/jq-gyakubiki/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/jq-gyakubiki/about/">このサイトについて</a></div></div></footer>
+<script src="/jq-gyakubiki/assets/app.js" defer></script>
+</body>
+</html>

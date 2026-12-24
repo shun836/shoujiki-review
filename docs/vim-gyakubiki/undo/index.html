@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vimで取り消し（元に戻す）とやり直し：u と Ctrl+r | Vimの操作 逆引き帳</title>
+<meta name="description" content="u で直前の変更を取り消し、Ctrl+r で取り消したものをやり直します。続けて押せば、さらに前へ戻れます。">
+<link rel="canonical" href="https://shoujikireview.com/vim-gyakubiki/undo/">
+<meta property="og:title" content="Vimで取り消し（元に戻す）とやり直し：u と Ctrl+r | Vimの操作 逆引き帳"><meta property="og:description" content="u で直前の変更を取り消し、Ctrl+r で取り消したものをやり直します。続けて押せば、さらに前へ戻れます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/vim-gyakubiki/undo/">
+<link rel="icon" href="/vim-gyakubiki/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/vim-gyakubiki/_kit/kit.css">
+<link rel="stylesheet" href="/vim-gyakubiki/assets/site.css">
+<link rel="stylesheet" href="/vim-gyakubiki/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Vimで取り消し（元に戻す）とやり直し：u と Ctrl+r","description":"u で直前の変更を取り消し、Ctrl+r で取り消したものをやり直します。続けて押せば、さらに前へ戻れます。","url":"https://shoujikireview.com/vim-gyakubiki/undo/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Vimの操作 逆引き帳","url":"https://shoujikireview.com/vim-gyakubiki/","description":"Vim の「終われない」「保存できない」「置換したい」「文字化けした」などの場面を、1ページ1つの問いで、打つキーと前後の中身にしたサイトです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"取り消しとやり直し 確認クイズ","url":"https://shoujikireview.com/vim-gyakubiki/undo/#drill","hasPart":[{"@type":"Question","name":"中身が「12345」のファイルを Vim で開いた直後（カーソルは1行目の先頭）に「xxxu」と打つと、画面の中身は？","acceptedAnswer":{"@type":"Answer","text":"「345」"}},{"@type":"Question","name":"中身が2行 「top」「end」のファイルを Vim で開いた直後（カーソルは1行目の先頭）に「Aa〔Esc〕Ab〔Esc〕uu」と打つと、画面の中身は？","acceptedAnswer":{"@type":"Answer","text":"2行 「top」「end」"}},{"@type":"Question","name":"中身が2行 「k」「l」のファイルを Vim で開いた直後（カーソルは1行目の先頭）。dd で消した行を戻した後、やはり消した状態にしたい。打つ操作はどれ？","acceptedAnswer":{"@type":"Answer","text":"ddu〔Ctrl+r〕"}},{"@type":"Question","name":"Vim の入力モードで3語を打ち、Esc で戻って u を1回押すと？","acceptedAnswer":{"@type":"Answer","text":"3語がまとめて消える"}},{"@type":"Question","name":"端末の Vim で Ctrl+z を押して画面が消えた。戻る操作は？","acceptedAnswer":{"@type":"Answer","text":"端末で fg と打つ"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/vim-gyakubiki/"},{"@type":"ListItem","position":2,"name":"行と単語の編集","item":"https://shoujikireview.com/vim-gyakubiki/henshuu/"},{"@type":"ListItem","position":3,"name":"取り消しとやり直し","item":"https://shoujikireview.com/vim-gyakubiki/undo/"}]}</script>
+</head>
+<body data-base="/vim-gyakubiki/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/vim-gyakubiki/"><img src="/vim-gyakubiki/_kit/chars/owl.svg" alt="">Vimの操作 逆引き帳</a>
+  <nav class="k-nav"><a href="/vim-gyakubiki/owari/">終了と保存</a><a href="/vim-gyakubiki/henshuu/">行と単語の編集</a><a href="/vim-gyakubiki/kensaku/">検索と置換</a><a href="/vim-gyakubiki/sousa/">移動とまとめ操作</a><a href="/vim-gyakubiki/file/">文字コードと改行</a><a href="/vim-gyakubiki/ichiran/">索引</a><a href="/vim-gyakubiki/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/vim-gyakubiki/">トップ</a> › <a href="/vim-gyakubiki/henshuu/">行と単語の編集</a> › 取り消しとやり直し</div>
+<span class="k-tag">行と単語の編集</span>
+<h1>Vimで取り消し（元に戻す）とやり直し：u と Ctrl+r</h1>
+<div class="k-meta"><span>Vim 9.2 で例の動きを確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/vim-gyakubiki/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">間違えて消しちゃった！元に戻すにはどうするの？</div></div><div class="k-say"><div class="k-who"><img src="/vim-gyakubiki/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">ノーマルモードで u じゃ。戻しすぎたら Ctrl+r でやり直せるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>u</b> で直前の変更を取り消し、<b>Ctrl+r</b> で取り消したものをやり直します。続けて押せば、さらに前へ戻れます。</div>
+<h2>2回消して1回戻す</h2>
+<p class="pl">開く前のファイル</p><pre class="out">a&#10;b&#10;c</pre><p class="pl">打つキー（開いた直後はカーソルが1行目の先頭）</p><pre class="code">ddddu</pre><p class="pl">画面の中身</p><pre class="out">b&#10;c</pre>
+<h2>戻しすぎをやり直す</h2>
+<p class="pl">開く前のファイル</p><pre class="out">a&#10;b&#10;c</pre><p class="pl">打つキー（開いた直後はカーソルが1行目の先頭）</p><pre class="code">ddu〔Ctrl+r〕</pre><p class="pl">画面の中身</p><pre class="out">b&#10;c</pre>
+<h2>1回の単位</h2>
+<p>i で入って Esc で抜けるまでに打った文字は、u の1回でまとめて消えます。</p>
+<h2>Ctrl+z は取り消しではない</h2>
+<p>端末の Vim で Ctrl+z を押すと、多くの環境では Vim が一時停止して端末に戻ります。fg で再開できます。</p>
+<div class="k-warn"><b>大文字の U は別もの</b>U は、直前に変えた1行の変更をまとめて戻す命令です。普段の取り消しは小文字の u を使います。</div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/vim-gyakubiki/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">Ctrl+z で戻せるよね？</div></div><div class="k-say"><div class="k-who"><img src="/vim-gyakubiki/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">Vim では違うのじゃ。u を使うのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>仕事で使う編集の技を引きたい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%AE%9F%E8%B7%B5Vim%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでVim の実践的な本を探す</a></li><li><small>Vim の操作を順に覚えたい人に</small><a href="https://www.amazon.co.jp/s?k=Vim%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでVim の入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/vim-gyakubiki/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="undo-1"><div class="k-q">問1　中身が「12345」のファイルを Vim で開いた直後（カーソルは1行目の先頭）に「xxxu」と打つと、画面の中身は？</div><button type="button">「2345」</button><button type="button">「12345」</button><button type="button" data-ok>「345」</button><button type="button">「45」</button><div class="k-exp" hidden>3回消したうち、最後の1回だけが戻ります。</div></div>
+<div class="k-quiz" data-id="undo-2"><div class="k-q">問2　中身が2行 「top」「end」のファイルを Vim で開いた直後（カーソルは1行目の先頭）に「Aa〔Esc〕Ab〔Esc〕uu」と打つと、画面の中身は？</div><button type="button">2行 「topa」「end」</button><button type="button">2行 「topab」「end」</button><button type="button">2行 「to」「end」</button><button type="button" data-ok>2行 「top」「end」</button><div class="k-exp" hidden>入力を2回に分けたので、u を2回で両方が戻ります。</div></div>
+<div class="k-quiz" data-id="undo-3"><div class="k-q">問3　中身が2行 「k」「l」のファイルを Vim で開いた直後（カーソルは1行目の先頭）。dd で消した行を戻した後、やはり消した状態にしたい。打つ操作はどれ？</div><button type="button">dduu</button><button type="button">ddup</button><button type="button">ddu</button><button type="button" data-ok>ddu〔Ctrl+r〕</button><div class="k-exp" hidden>Ctrl+r は取り消しのやり直しです。</div></div>
+<div class="k-quiz" data-id="undo-4"><div class="k-q">問4　Vim の入力モードで3語を打ち、Esc で戻って u を1回押すと？</div><button type="button" data-ok>3語がまとめて消える</button><button type="button">最後の1文字だけ消える</button><button type="button">最後の1語だけ消える</button><button type="button">ファイルが閉じる</button><div class="k-exp" hidden>1回の入力がひとまとまりの変更になります。</div></div>
+<div class="k-quiz" data-id="undo-5"><div class="k-q">問5　端末の Vim で Ctrl+z を押して画面が消えた。戻る操作は？</div><button type="button">u を押す</button><button type="button">:wq と打つ</button><button type="button">Ctrl+r を押す</button><button type="button" data-ok>端末で fg と打つ</button><div class="k-exp" hidden>Vim は一時停止しているだけです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>Esc や記号のキーを打ち間違えやすい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li><li><small>手順書とVimの画面を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/vim-gyakubiki/repeat-dot/"><b>操作の繰り返し</b></a><a class="k-card" href="/vim-gyakubiki/delete-line/"><b>行の削除</b></a></div>
+<div class="k-pager"><a href="/vim-gyakubiki/quote-inside/">← 前: 引用符・かっこの中</a><a href="/vim-gyakubiki/repeat-dot/">次: 操作の繰り返し →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://raw.githubusercontent.com/vim/vim/master/runtime/doc/undo.txt" rel="noopener">Vim 公式ヘルプ undo.txt</a> (2026年12月24日に確認)</li><li>例は Windows の Git Bash に入っている Vim 9.2 を、設定ファイルを読み込まない状態 (-u NONE、nocompatible) で、画面を開かずに実行したものです。お使いの設定や版、OS によって動きや表示が違うことがあります。</li><li>画面の中身で〈空白2〉と書いた所は、行の先頭に空白が2個あることを示します。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/vim-gyakubiki/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/vim-gyakubiki/about/">このサイトについて</a></div></div></footer>
+<script src="/vim-gyakubiki/assets/app.js" defer></script>
+</body>
+</html>

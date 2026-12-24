@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>yield する関数の型ヒント。Iterator[int] と Generator の書き分け | Python の型ヒント場面帳</title>
+<meta name="description" content="値を順に出すだけなら -&gt; Iterator[int] で書けます。send や return の値も示すときは Generator[出す型, 受け取る型, 戻る型] です。">
+<link rel="canonical" href="https://shoujikireview.com/python-katahint/generator-return/">
+<meta property="og:title" content="yield する関数の型ヒント。Iterator[int] と Generator の書き分け | Python の型ヒント場面帳"><meta property="og:description" content="値を順に出すだけなら -&gt; Iterator[int] で書けます。send や return の値も示すときは Generator[出す型, 受け取る型, 戻る型] です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-katahint/generator-return/">
+<link rel="icon" href="/python-katahint/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-katahint/_kit/kit.css">
+<link rel="stylesheet" href="/python-katahint/assets/site.css">
+<link rel="stylesheet" href="/python-katahint/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"yield する関数の型ヒント。Iterator[int] と Generator の書き分け","description":"値を順に出すだけなら -> Iterator[int] で書けます。send や return の値も示すときは Generator[出す型, 受け取る型, 戻る型] です。","url":"https://shoujikireview.com/python-katahint/generator-return/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Python の型ヒント場面帳","url":"https://shoujikireview.com/python-katahint/","description":"list や dict の書き方、None がありうる値、関数を受け取る引数、型に別名を付ける方法などを、1場面1ページでまとめたサイトです。版による違いは Python の公式ドキュメントに沿って示し、実行結果は Python 3.12…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"ジェネレーターの戻り値 確認クイズ","url":"https://shoujikireview.com/python-katahint/generator-return/#drill","hasPart":[{"@type":"Question","name":"def f(): yield 1 を定義して print(type(f()).__name__) を実行した表示は？","acceptedAnswer":{"@type":"Answer","text":"generator"}},{"@type":"Question","name":"def g(n): yield from range(n) を定義して print(list(g(3))) を実行した表示は？","acceptedAnswer":{"@type":"Answer","text":"[0, 1, 2]"}},{"@type":"Question","name":"文字列を1行ずつ yield するだけの関数の戻り値の注記は？","acceptedAnswer":{"@type":"Answer","text":"Iterator[str]"}},{"@type":"Question","name":"Generator[int, None, str] の str が表すのは？","acceptedAnswer":{"@type":"Answer","text":"return で返す値の型"}},{"@type":"Question","name":"Generator[float, int, None] で、yield で外に出る値の型は？","acceptedAnswer":{"@type":"Answer","text":"float"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-katahint/"},{"@type":"ListItem","position":2,"name":"入れ物の中身の型","item":"https://shoujikireview.com/python-katahint/nakami/"},{"@type":"ListItem","position":3,"name":"ジェネレーターの戻り値","item":"https://shoujikireview.com/python-katahint/generator-return/"}]}</script>
+</head>
+<body data-base="/python-katahint/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-katahint/"><img src="/python-katahint/_kit/chars/owl.svg" alt="">Python の型ヒント場面帳</a>
+  <nav class="k-nav"><a href="/python-katahint/kihon/">書き始めと働き</a><a href="/python-katahint/nakami/">入れ物の中身の型</a><a href="/python-katahint/erabu/">None や複数の型</a><a href="/python-katahint/kansuu/">関数・名前・自作の型</a><a href="/python-katahint/ichiran/">索引</a><a href="/python-katahint/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-katahint/">トップ</a> › <a href="/python-katahint/nakami/">入れ物の中身の型</a> › ジェネレーターの戻り値</div>
+<span class="k-tag">入れ物の中身の型</span>
+<h1>yield する関数の型ヒント。Iterator[int] と Generator の書き分け</h1>
+<div class="k-meta"><span>公式の案内で確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-katahint/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">yield で数を返す関数の戻り値に -&gt; int と書いていいの？</div></div><div class="k-say"><div class="k-who"><img src="/python-katahint/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">呼んで返るのは数ではなくジェネレーターじゃ。Iterator[int] と書くのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>値を順に出すだけなら <b>-&gt; Iterator[int]</b> で書けます。send や return の値も示すときは Generator[出す型, 受け取る型, 戻る型] です。</div>
+<h2>Iterator で書く</h2>
+<p class="pl">yield する関数は Iterator で書ける</p><pre class="code">from collections.abc import Iterator&#10;&#10;def countdown(n: int) -&gt; Iterator[int&#93;:&#10;    while n &gt; 0:&#10;        yield n&#10;        n -= 1&#10;&#10;print(list(countdown(3)))</pre><p class="pl">実行結果</p><pre class="out">[3, 2, 1&#93;</pre>
+<h2>3つを書き分ける</h2>
+<p class="pl">Generator で3つを書き分ける</p><pre class="code">from collections.abc import Generator&#10;&#10;def pick() -&gt; Generator[int, None, str&#93;:&#10;    yield 1&#10;    return "終わり"&#10;&#10;g = pick()&#10;print(next(g))&#10;try:&#10;    next(g)&#10;except StopIteration as e:&#10;    print(e.value)</pre><p class="pl">実行結果</p><pre class="out">1&#10;終わり</pre>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-katahint/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">return の文字列はどこへ行くの？</div></div><div class="k-say"><div class="k-who"><img src="/python-katahint/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">出し終えたときの StopIteration に入って届くのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>CSVやファイル名の整理を自動にしたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 自動化の本を探す</a></li><li><small>番号と位置を書き出して確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4%205mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-katahint/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="generator-return-1"><div class="k-q">問1　def f(): yield 1 を定義して print(type(f()).__name__) を実行した表示は？</div><button type="button" data-ok>generator</button><button type="button">int</button><button type="button">list</button><div class="k-exp" hidden>yield を含む関数を呼ぶと、ジェネレーターが返ります。</div></div>
+<div class="k-quiz" data-id="generator-return-2"><div class="k-q">問2　def g(n): yield from range(n) を定義して print(list(g(3))) を実行した表示は？</div><button type="button">[3]</button><button type="button">[1, 2, 3]</button><button type="button" data-ok>[0, 1, 2]</button><div class="k-exp" hidden>range(3) の値を順に出します。</div></div>
+<div class="k-quiz" data-id="generator-return-3"><div class="k-q">問3　文字列を1行ずつ yield するだけの関数の戻り値の注記は？</div><button type="button" data-ok>Iterator[str]</button><button type="button">list[str]</button><button type="button">str</button><div class="k-exp" hidden>返るのは、str を順に出すものです。</div></div>
+<div class="k-quiz" data-id="generator-return-4"><div class="k-q">問4　Generator[int, None, str] の str が表すのは？</div><button type="button">yield で出す値の型</button><button type="button">send で受け取る値の型</button><button type="button" data-ok>return で返す値の型</button><div class="k-exp" hidden>並びは「出す・受け取る・戻る」の順です。</div></div>
+<div class="k-quiz" data-id="generator-return-5"><div class="k-q">問5　Generator[float, int, None] で、yield で外に出る値の型は？</div><button type="button">None</button><button type="button" data-ok>float</button><button type="button">int</button><div class="k-exp" hidden>最初の指定が yield する値の型です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>手を動かして覚えたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E6%BC%94%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li><li><small>ノートPCを長時間のぞき込んでいる人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E9%AB%98%E3%81%95%E8%AA%BF%E6%95%B4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでノートPCスタンドを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-katahint/iterable-arg/"><b>広く受け取る引数の型</b></a><a class="k-card" href="/python-katahint/noreturn/"><b>None と NoReturn</b></a></div>
+<div class="k-pager"><a href="/python-katahint/iterable-arg/">← 前: 広く受け取る引数の型</a><a href="/python-katahint/none-union/">次: None がありうる値 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3/library/typing.html" rel="noopener">Python 公式ドキュメント typing</a> (2026年12月24日に確認)</li><li>型の書き方は Python の版で変わります。版の違いは 2026年12月24日時点の docs.python.org の説明で確かめ、実行結果は 3.12 のものです。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-katahint/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-katahint/about/">このサイトについて</a></div></div></footer>
+<script src="/python-katahint/assets/app.js" defer></script>
+</body>
+</html>
