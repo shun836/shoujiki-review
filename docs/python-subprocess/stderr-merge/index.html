@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>subprocessでエラー出力を標準出力にまとめる (stderr=subprocess.STDOUT) | Pythonのsubprocessで命令を動かす 1場面1ページ</title>
+<meta name="description" content="stderr=subprocess.STDOUT を指定すると、エラー出力が標準出力と同じ所に流れ、r.stderr は None になります。">
+<link rel="canonical" href="https://shoujikireview.com/python-subprocess/stderr-merge/">
+<meta property="og:title" content="subprocessでエラー出力を標準出力にまとめる (stderr=subprocess.STDOUT) | Pythonのsubprocessで命令を動かす 1場面1ページ"><meta property="og:description" content="stderr=subprocess.STDOUT を指定すると、エラー出力が標準出力と同じ所に流れ、r.stderr は None になります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-subprocess/stderr-merge/">
+<link rel="icon" href="/python-subprocess/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-subprocess/_kit/kit.css">
+<link rel="stylesheet" href="/python-subprocess/assets/site.css">
+<link rel="stylesheet" href="/python-subprocess/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"subprocessでエラー出力を標準出力にまとめる (stderr=subprocess.STDOUT)","description":"stderr=subprocess.STDOUT を指定すると、エラー出力が標準出力と同じ所に流れ、r.stderr は None になります。","url":"https://shoujikireview.com/python-subprocess/stderr-merge/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのsubprocessで命令を動かす 1場面1ページ","url":"https://shoujikireview.com/python-subprocess/","description":"別の命令の出力を受け取る、日本語が文字化けする、終了コードを調べる、時間切れにする、文字を入力として渡すなど、subprocess でつまずく場面を1ページずつ説明します。例は Python 自身を呼び出す形で実際に動かして、出力を確かめ…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"2つの出力をまとめる 確認クイズ","url":"https://shoujikireview.com/python-subprocess/stderr-merge/#drill","hasPart":[{"@type":"Question","name":"stdout=subprocess.PIPE と stderr=subprocess.STDOUT と text=True を指定し、子が stderr に e と出したとき、r.stdout.strip() と r.stderr を並べて print すると？","acceptedAnswer":{"@type":"Answer","text":"e None"}},{"@type":"Question","name":"2つの出力を同じ PIPE にまとめ、子が print('A') の後に print('B', file=sys.stderr, flush=True) を実行した。親が受けた内容を split した結果は？","acceptedAnswer":{"@type":"Answer","text":"['B', 'A']"}},{"@type":"Question","name":"まとめた出力を書いた順に近づけたいとき、子が Python なら何をする？","acceptedAnswer":{"@type":"Answer","text":"print に flush=True を付ける"}},{"@type":"Question","name":"警告だけを後で数えたい場合、2つの出力の受け方は？","acceptedAnswer":{"@type":"Answer","text":"別々に受け取る"}},{"@type":"Question","name":"stderr=subprocess.STDOUT の STDOUT が指すのは？","acceptedAnswer":{"@type":"Answer","text":"子の標準出力の行き先"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-subprocess/"},{"@type":"ListItem","position":2,"name":"出力を受け取る","item":"https://shoujikireview.com/python-subprocess/output/"},{"@type":"ListItem","position":3,"name":"2つの出力をまとめる","item":"https://shoujikireview.com/python-subprocess/stderr-merge/"}]}</script>
+</head>
+<body data-base="/python-subprocess/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-subprocess/"><img src="/python-subprocess/_kit/chars/owl.svg" alt="">Pythonのsubprocessで命令を動かす 1場面1ページ</a>
+  <nav class="k-nav"><a href="/python-subprocess/output/">出力を受け取る</a><a href="/python-subprocess/encoding/">日本語と文字化け</a><a href="/python-subprocess/status/">成功と失敗の確かめ方</a><a href="/python-subprocess/args/">引数・入力・実行場所</a><a href="/python-subprocess/ichiran/">索引</a><a href="/python-subprocess/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-subprocess/">トップ</a> › <a href="/python-subprocess/output/">出力を受け取る</a> › 2つの出力をまとめる</div>
+<span class="k-tag">出力を受け取る</span>
+<h1>subprocessでエラー出力を標準出力にまとめる (stderr=subprocess.STDOUT)</h1>
+<div class="k-meta"><span>Python 3.12 (Windows) で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-subprocess/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">ログに残すので、警告もふつうの出力も1本にまとめたいの。</div></div><div class="k-say"><div class="k-who"><img src="/python-subprocess/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">stdout=subprocess.PIPE と stderr=subprocess.STDOUT を組にするのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>stderr=subprocess.STDOUT</b> を指定すると、エラー出力が標準出力と同じ所に流れ、r.stderr は <b>None</b> になります。</div>
+<h2>まとめて1つの文字列にする</h2>
+<p class="pl">エラー出力を同じ流れにまとめるコード</p><pre class="code">import subprocess&#10;import sys&#10;&#10;&#10;code = "import sys; print('1', flush=True); print('2', file=sys.stderr, flush=True); print('3')"&#10;r = subprocess.run([sys.executable, "-c", code&#93;, stdout=subprocess.PIPE,&#10;                   stderr=subprocess.STDOUT, text=True)&#10;print(r.stdout.split())&#10;print(r.stderr)</pre><p class="pl">画面の出力</p><pre class="out">['1', '2', '3'&#93;&#10;None</pre>
+<p>この例では子の print に flush=True を付けて、書いた順に届くようにしています。付けないと、ためてから出す側の行が後ろに回ることがあります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-subprocess/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">まとめても r.stderr で警告だけ取り出せるの？</div></div><div class="k-say"><div class="k-who"><img src="/python-subprocess/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">取り出せぬ。同じ流れに入れたので、もう区別は残らないのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>コードと実行画面を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li><li><small>失敗したときのメッセージを書き留めたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-subprocess/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="stderr-merge-1"><div class="k-q">問1　stdout=subprocess.PIPE と stderr=subprocess.STDOUT と text=True を指定し、子が stderr に e と出したとき、r.stdout.strip() と r.stderr を並べて print すると？</div><button type="button">e e</button><button type="button" data-ok>e None</button><button type="button">None e</button><div class="k-exp" hidden>エラー出力は stdout 側に入り、stderr の欄は使われません。</div></div>
+<div class="k-quiz" data-id="stderr-merge-2"><div class="k-q">問2　2つの出力を同じ PIPE にまとめ、子が print(&#x27;A&#x27;) の後に print(&#x27;B&#x27;, file=sys.stderr, flush=True) を実行した。親が受けた内容を split した結果は？</div><button type="button">[&#x27;A&#x27;]</button><button type="button">[&#x27;A&#x27;, &#x27;B&#x27;]</button><button type="button" data-ok>[&#x27;B&#x27;, &#x27;A&#x27;]</button><div class="k-exp" hidden>パイプ向けの stdout はためてから出るため、すぐ送った B が先に届きます。</div></div>
+<div class="k-quiz" data-id="stderr-merge-3"><div class="k-q">問3　まとめた出力を書いた順に近づけたいとき、子が Python なら何をする？</div><button type="button">親で check=True を付ける</button><button type="button">親で text=True を外す</button><button type="button" data-ok>print に flush=True を付ける</button><div class="k-exp" hidden>ためずにすぐ送る指定です。-u を付けて起動する方法もあります。</div></div>
+<div class="k-quiz" data-id="stderr-merge-4"><div class="k-q">問4　警告だけを後で数えたい場合、2つの出力の受け方は？</div><button type="button">STDOUT にまとめる</button><button type="button">両方とも捨てる</button><button type="button" data-ok>別々に受け取る</button><div class="k-exp" hidden>まとめると、どの行がエラー出力だったか分からなくなります。</div></div>
+<div class="k-quiz" data-id="stderr-merge-5"><div class="k-q">問5　stderr=subprocess.STDOUT の STDOUT が指すのは？</div><button type="button" data-ok>子の標準出力の行き先</button><button type="button">名前が STDOUT のファイル</button><button type="button">親の画面に固定</button><div class="k-exp" hidden>子の stdout が PIPE なら、エラー出力も同じ PIPE に入ります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>書き方をすぐ引きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li><li><small>ノートPCで長くコードを書く人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E6%8A%98%E3%82%8A%E3%81%9F%E3%81%9F%E3%81%BF&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでノートPCスタンドを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-subprocess/stderr-split/"><b>stdout と stderr</b></a><a class="k-card" href="/python-subprocess/devnull/"><b>出力を捨てる</b></a></div>
+<div class="k-pager"><a href="/python-subprocess/stderr-split/">← 前: stdout と stderr</a><a href="/python-subprocess/devnull/">次: 出力を捨てる →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/ja/3.12/library/subprocess.html" rel="noopener">Python 3.12 ドキュメント subprocess</a> (2026年12月24日に確認)</li><li>出力は Windows の Python 3.12 (日本語の設定、既定の文字コードは cp932、UTF-8 モードは使わない) で実行した結果です。Linux と Mac の実機では実行していません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-subprocess/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-subprocess/about/">このサイトについて</a></div></div></footer>
+<script src="/python-subprocess/assets/app.js" defer></script>
+</body>
+</html>

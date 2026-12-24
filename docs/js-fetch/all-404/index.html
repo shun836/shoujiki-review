@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Promise.all で404が混ざっても失敗にならない｜各返事を確かめる | JavaScriptのfetchの使い方ノート</title>
+<meta name="description" content="404を含んでも Promise.all は成功します。1件ごとに ok を確かめて throw する関数を作り、それを並べます。">
+<link rel="canonical" href="https://shoujikireview.com/js-fetch/all-404/">
+<meta property="og:title" content="Promise.all で404が混ざっても失敗にならない｜各返事を確かめる | JavaScriptのfetchの使い方ノート"><meta property="og:description" content="404を含んでも Promise.all は成功します。1件ごとに ok を確かめて throw する関数を作り、それを並べます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-fetch/all-404/">
+<link rel="icon" href="/js-fetch/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-fetch/_kit/kit.css">
+<link rel="stylesheet" href="/js-fetch/assets/site.css">
+<link rel="stylesheet" href="/js-fetch/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Promise.all で404が混ざっても失敗にならない｜各返事を確かめる","description":"404を含んでも Promise.all は成功します。1件ごとに ok を確かめて throw する関数を作り、それを並べます。","url":"https://shoujikireview.com/js-fetch/all-404/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのfetchの使い方ノート","url":"https://shoujikireview.com/js-fetch/","description":"fetch を使っていてつまずく場面を、1ページに1つずつ確かめるサイトです。404の扱い、json() の待ち方、POST の形、取り消し、時間切れ、複数の通信を、短いコードと表示の結果で説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"allと404 確認クイズ","url":"https://shoujikireview.com/js-fetch/all-404/#drill","hasPart":[{"@type":"Question","name":"/api/missing は 404 を返すとする。次のコードで表示されるのは？　Promise.all([fetch('/api/missing')]).then(() => console.log('then')).catch(() => console.log('catch'));","acceptedAnswer":{"@type":"Answer","text":"then"}},{"@type":"Question","name":"fetch を並べた Promise.all が、404 でも成功するのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"各 fetch が失敗していないから"}},{"@type":"Question","name":"全部の返事が200番台かを調べる書き方は？","acceptedAnswer":{"@type":"Answer","text":"list.every(r => r.ok)"}},{"@type":"Question","name":"/api/missing は 404 を返すとする。次のコードで表示されるのは？　const g = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u); return r; }; try { await Promise.all([g('/api/user'), g('/api/missing')]); } catch (e) { console.log(e.message); }","acceptedAnswer":{"@type":"Answer","text":"/api/missing"}},{"@type":"Question","name":"どの URL が失敗したかを知るには？","acceptedAnswer":{"@type":"Answer","text":"投げるエラーに URL を入れる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-fetch/"},{"@type":"ListItem","position":2,"name":"まとめて取る","item":"https://shoujikireview.com/js-fetch/matome/"},{"@type":"ListItem","position":3,"name":"allと404","item":"https://shoujikireview.com/js-fetch/all-404/"}]}</script>
+</head>
+<body data-base="/js-fetch/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-fetch/"><img src="/js-fetch/_kit/chars/owl.svg" alt="">JavaScriptのfetchの使い方ノート</a>
+  <nav class="k-nav"><a href="/js-fetch/uke/">返事の受け取り</a><a href="/js-fetch/shippai/">失敗の見分け</a><a href="/js-fetch/okuru/">データを送る</a><a href="/js-fetch/tomeru/">取り消しと時間切れ</a><a href="/js-fetch/matome/">まとめて取る</a><a href="/js-fetch/ichiran/">索引</a><a href="/js-fetch/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-fetch/">トップ</a> › <a href="/js-fetch/matome/">まとめて取る</a> › allと404</div>
+<span class="k-tag">まとめて取る</span>
+<h1>Promise.all で404が混ざっても失敗にならない｜各返事を確かめる</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-fetch/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">まとめて取ったら1つが404なのに、そのまま成功したことになったよ。</div></div><div class="k-say"><div class="k-who"><img src="/js-fetch/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">all が失敗とみなすのは Promise の失敗だけじゃ。404 は成功した fetch なのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>404を含んでも <b>Promise.all は成功</b>します。1件ごとに ok を確かめて throw する関数を作り、それを並べます。</div>
+<h2>動かして確かめるコード</h2>
+<p>通信の相手: /api/user は200 の JSON (name は ミミ)、/api/missing は404 の JSON (message は 見つかりません)。</p>
+<p class="pl">コード (async 関数の中かモジュールで実行)</p><pre class="code">const list = await Promise.all([&#10;  fetch('/api/user'),&#10;  fetch('/api/missing')&#10;&#93;);&#10;console.log(list.map(r =&gt; r.status).join(','));&#10;console.log(list.every(r =&gt; r.ok));</pre><p class="pl">コンソールの表示</p><pre class="out">200,404&#10;false</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>200,404</td><td>両方の返事がそろって成功扱い</td></tr><tr><td>2</td><td>false</td><td>every で調べると失敗が混ざっていると分かる</td></tr></table></div>
+<h2>先に確かめる関数を通す</h2>
+<p>const get = async url =&gt; { const r = await fetch(url); if (!r.ok) throw new Error(url); return r.json(); }; を作って get を並べると、404でも全体が失敗になります。message に URL を入れると、どれが失敗したか分かります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-fetch/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">all の catch があれば、404 も拾えるはず。</div></div><div class="k-say"><div class="k-who"><img src="/js-fetch/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">拾えぬ。先に1件ずつ throw させるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>まとめて取る処理の失敗対応を学びたい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%AE%9F%E5%8B%99%20JavaScript%20%E6%9C%AC%20%E9%9D%9E%E5%90%8C%E6%9C%9F&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで実務向けJavaScriptの本を探す</a></li><li><small>記号やかっこを打ち間違える人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-fetch/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="all-404-1"><div class="k-q">問1　/api/missing は 404 を返すとする。次のコードで表示されるのは？　Promise.all([fetch(&#x27;/api/missing&#x27;)]).then(() =&gt; console.log(&#x27;then&#x27;)).catch(() =&gt; console.log(&#x27;catch&#x27;));</div><button type="button">404</button><button type="button">then → catch</button><button type="button">catch</button><button type="button" data-ok>then</button><div class="k-exp" hidden>404 の fetch は成功した Promise です。</div></div>
+<div class="k-quiz" data-id="all-404-2"><div class="k-q">問2　fetch を並べた Promise.all が、404 でも成功するのはなぜ？</div><button type="button">順番が変わるから</button><button type="button" data-ok>各 fetch が失敗していないから</button><button type="button">404 は無視して消すから</button><button type="button">all が404を書き換えるから</button><div class="k-exp" hidden>返事が届いた fetch は成功です。</div></div>
+<div class="k-quiz" data-id="all-404-3"><div class="k-q">問3　全部の返事が200番台かを調べる書き方は？</div><button type="button">list.some(r =&gt; r.ok)</button><button type="button" data-ok>list.every(r =&gt; r.ok)</button><button type="button">list.length &gt; 0</button><button type="button">list.ok</button><div class="k-exp" hidden>some では1件でも成功なら true になってしまいます。</div></div>
+<div class="k-quiz" data-id="all-404-4"><div class="k-q">問4　/api/missing は 404 を返すとする。次のコードで表示されるのは？　const g = async u =&gt; { const r = await fetch(u); if (!r.ok) throw new Error(u); return r; }; try { await Promise.all([g(&#x27;/api/user&#x27;), g(&#x27;/api/missing&#x27;)]); } catch (e) { console.log(e.message); }</div><button type="button">/api/user</button><button type="button">Error</button><button type="button">404</button><button type="button" data-ok>/api/missing</button><div class="k-exp" hidden>404 の側が投げた Error の message は URL です。</div></div>
+<div class="k-quiz" data-id="all-404-5"><div class="k-q">問5　どの URL が失敗したかを知るには？</div><button type="button" data-ok>投げるエラーに URL を入れる</button><button type="button">all を2回呼ぶ</button><button type="button">finally を消す</button><button type="button">結果を並べ替える</button><div class="k-exp" hidden>message を見れば特定できます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>出力を消して何度も予想したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20A4%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで手元用ホワイトボードを探す</a></li><li><small>コードと通信の記録を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-fetch/all-settled/"><b>allSettledで残す</b></a><a class="k-card" href="/js-fetch/loop-fetch/"><b>繰り返しの fetch</b></a><a class="k-card" href="/javascript-drill/lessons/promise-all/"><b>Promise.all (JavaScriptドリル)</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-fetch/promise-all/">← 前: 同時に取る</a><a href="/js-fetch/all-settled/">次: allSettledで残す →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で、同じパソコン内の確認用サーバーを相手に実行した結果です。Node.js やほかのブラウザでは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-fetch/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-fetch/about/">このサイトについて</a></div></div></footer>
+<script src="/js-fetch/assets/app.js" defer></script>
+</body>
+</html>

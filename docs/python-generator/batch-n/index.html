@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonでn件ずつまとめて出すジェネレーターを作る | Pythonのジェネレータとイテレータ 場面帳</title>
+<meta name="description" content="list(islice(it, n)) を繰り返し、空リストになったら終了する関数で、n件ずつ出せます。3.12以降は itertools.batched もあります。">
+<link rel="canonical" href="https://shoujikireview.com/python-generator/batch-n/">
+<meta property="og:title" content="Pythonでn件ずつまとめて出すジェネレーターを作る | Pythonのジェネレータとイテレータ 場面帳"><meta property="og:description" content="list(islice(it, n)) を繰り返し、空リストになったら終了する関数で、n件ずつ出せます。3.12以降は itertools.batched もあります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-generator/batch-n/">
+<link rel="icon" href="/python-generator/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-generator/_kit/kit.css">
+<link rel="stylesheet" href="/python-generator/assets/site.css">
+<link rel="stylesheet" href="/python-generator/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonでn件ずつまとめて出すジェネレーターを作る","description":"list(islice(it, n)) を繰り返し、空リストになったら終了する関数で、n件ずつ出せます。3.12以降は itertools.batched もあります。","url":"https://shoujikireview.com/python-generator/batch-n/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのジェネレータとイテレータ 場面帳","url":"https://shoujikireview.com/python-generator/","description":"「2回目が空になる」「next で止まる」「大きいファイルを少しずつ読みたい」などの場面を、1ページに1つずつ説明するサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"まとめて出す 確認クイズ","url":"https://shoujikireview.com/python-generator/batch-n/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nfrom itertools import islice\nit = iter([1, 2, 3])\nout = []\nwhile part := list(islice(it, 2)):\n    out.append(part)\nprint(out)","acceptedAnswer":{"@type":"Answer","text":"[[1, 2], [3]]"}},{"@type":"Question","name":"次のコードの表示は？\nfrom itertools import islice\na = [0, 1, 2, 3]\nprint(list(islice(a, 2)), list(islice(a, 2)))","acceptedAnswer":{"@type":"Answer","text":"[0, 1] [0, 1]"}},{"@type":"Question","name":"次のコードの表示は？\nfrom itertools import batched\nprint(sum(1 for _ in batched(range(10), 3)))","acceptedAnswer":{"@type":"Answer","text":"4"}},{"@type":"Question","name":"次のコードの表示は？\nfrom itertools import batched\nprint(list(batched([], 2)))","acceptedAnswer":{"@type":"Answer","text":"[]"}},{"@type":"Question","name":"まとめる件数 n に 0 を batched へ渡すと？","acceptedAnswer":{"@type":"Answer","text":"ValueError になる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-generator/"},{"@type":"ListItem","position":2,"name":"大きいデータを流す","item":"https://shoujikireview.com/python-generator/nagasu/"},{"@type":"ListItem","position":3,"name":"まとめて出す","item":"https://shoujikireview.com/python-generator/batch-n/"}]}</script>
+</head>
+<body data-base="/python-generator/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-generator/"><img src="/python-generator/_kit/chars/owl.svg" alt="">Pythonのジェネレータとイテレータ 場面帳</a>
+  <nav class="k-nav"><a href="/python-generator/shikumi/">取り出しの仕組み</a><a href="/python-generator/kara/">使い切りと読み進み</a><a href="/python-generator/owari/">終わりと状態</a><a href="/python-generator/nagasu/">大きいデータを流す</a><a href="/python-generator/ichiran/">索引</a><a href="/python-generator/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-generator/">トップ</a> › <a href="/python-generator/nagasu/">大きいデータを流す</a> › まとめて出す</div>
+<span class="k-tag">大きいデータを流す</span>
+<h1>Pythonでn件ずつまとめて出すジェネレーターを作る</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-generator/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">100件ずつまとめて送りたい。全部をリストにしないで分けられる？</div></div><div class="k-say"><div class="k-who"><img src="/python-generator/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">isliceで n 件取り、空になったら終える関数を書けばよい。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>list(islice(it, n))</b> を繰り返し、<b>空リストになったら終了</b>する関数で、n件ずつ出せます。3.12以降は itertools.batched もあります。</div>
+<h2>isliceで分ける</h2>
+<p class="pl">isliceで分ける</p><pre class="code">from itertools import islice&#10;&#10;def batches(src, n):&#10;    it = iter(src)&#10;    while True:&#10;        part = list(islice(it, n))&#10;        if not part:&#10;            return&#10;        yield part&#10;&#10;print(list(batches(range(7), 3)))</pre><p class="pl">実行結果</p><pre class="out">[[0, 1, 2&#93;, [3, 4, 5&#93;, [6&#93;&#93;</pre>
+<h2>batchedはタプルで返す</h2>
+<p class="pl">batchedはタプルで返す</p><pre class="code">from itertools import batched&#10;&#10;for part in batched("abcde", 2):&#10;    print(part)</pre><p class="pl">実行結果</p><pre class="out">('a', 'b')&#10;('c', 'd')&#10;('e',)</pre>
+<h2>まとめ方</h2>
+<div class="k-table"><table><tr><th>方法</th><th>1組の型</th><th>余り</th></tr><tr><td>自作の batches</td><td>list</td><td>短い組で出る</td></tr><tr><td>itertools.batched (3.12から)</td><td>tuple</td><td>短い組で出る</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-generator/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">余った1件は捨てられる？</div></div><div class="k-say"><div class="k-who"><img src="/python-generator/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">捨てられぬ。最後に短い組として出るぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>大量のファイルやログを処理する人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E6%9C%AC%20%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E5%87%A6%E7%90%86&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の業務自動化の本を探す</a></li><li><small>大きいデータを扱い始めた人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%87%E3%83%BC%E3%82%BF%E5%87%A6%E7%90%86%20%E5%8A%B9%E7%8E%87%E5%8C%96%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython のデータ処理の本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-generator/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="batch-n-1"><div class="k-q">問1　次のコードの表示は？
+from itertools import islice
+it = iter([1, 2, 3])
+out = []
+while part := list(islice(it, 2)):
+    out.append(part)
+print(out)</div><button type="button">[[3]]</button><button type="button">[[1, 2]]</button><button type="button" data-ok>[[1, 2], [3]]</button><button type="button">[[1, 2], [3, None]]</button><div class="k-exp" hidden>2件ずつで、余りの1件は別の組になります。</div></div>
+<div class="k-quiz" data-id="batch-n-2"><div class="k-q">問2　次のコードの表示は？
+from itertools import islice
+a = [0, 1, 2, 3]
+print(list(islice(a, 2)), list(islice(a, 2)))</div><button type="button">[0] [1]</button><button type="button">[0, 1] [1, 2]</button><button type="button">[0, 1] [2, 3]</button><button type="button" data-ok>[0, 1] [0, 1]</button><div class="k-exp" hidden>リストに直接 islice を使うと、毎回先頭から取ります。</div></div>
+<div class="k-quiz" data-id="batch-n-3"><div class="k-q">問3　次のコードの表示は？
+from itertools import batched
+print(sum(1 for _ in batched(range(10), 3)))</div><button type="button">3</button><button type="button">10</button><button type="button">5</button><button type="button" data-ok>4</button><div class="k-exp" hidden>10件を3件ずつにすると、3・3・3・1の4組です。</div></div>
+<div class="k-quiz" data-id="batch-n-4"><div class="k-q">問4　次のコードの表示は？
+from itertools import batched
+print(list(batched([], 2)))</div><button type="button" data-ok>[]</button><button type="button">[[]]</button><button type="button">None</button><button type="button">[()]</button><div class="k-exp" hidden>入力が空なら、組は1つもできません。</div></div>
+<div class="k-quiz" data-id="batch-n-5"><div class="k-q">問5　まとめる件数 n に 0 を batched へ渡すと？</div><button type="button">None が返る</button><button type="button" data-ok>ValueError になる</button><button type="button">空の組が延々と出る</button><button type="button">全件が1組になる</button><div class="k-exp" hidden>件数は1以上が必要です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>コードと出力を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li><li><small>記号の入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-generator/pipeline/"><b>段をつなぐ</b></a><a class="k-card" href="/python-generator/paging-until/"><b>空まで取得</b></a><a class="k-card" href="/python-stdlib/lessons/chain-islice-accumulate/"><b>chain・islice・accumulate のドリル</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-generator/pipeline/">← 前: 段をつなぐ</a><a href="/python-generator/memory-size/">次: 大きさの比べ方 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/itertools.html" rel="noopener">Python 公式ドキュメント「itertools」</a> (2026年12月24日に確認)</li><li>動作は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-generator/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-generator/about/">このサイトについて</a></div></div></footer>
+<script src="/python-generator/assets/app.js" defer></script>
+</body>
+</html>

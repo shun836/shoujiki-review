@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>isolation_level=None で自分で BEGIN を書く｜Python に始めさせない | SQLのトランザクション 場面帳</title>
+<meta name="description" content="sqlite3.connect(…, isolation_level=None) にすると、Python は自動でトランザクションを始めません。BEGIN を書かない文は、SQLite のとおり1文ずつ確定します。">
+<link rel="canonical" href="https://shoujikireview.com/sql-transaction/python-autocommit-off/">
+<meta property="og:title" content="isolation_level=None で自分で BEGIN を書く｜Python に始めさせない | SQLのトランザクション 場面帳"><meta property="og:description" content="sqlite3.connect(…, isolation_level=None) にすると、Python は自動でトランザクションを始めません。BEGIN を書かない文は、SQLite のとおり1文ずつ確定します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-transaction/python-autocommit-off/">
+<link rel="icon" href="/sql-transaction/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-transaction/_kit/kit.css">
+<link rel="stylesheet" href="/sql-transaction/assets/site.css">
+<link rel="stylesheet" href="/sql-transaction/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"isolation_level=None で自分で BEGIN を書く｜Python に始めさせない","description":"sqlite3.connect(…, isolation_level=None) にすると、Python は自動でトランザクションを始めません。BEGIN を書かない文は、SQLite のとおり1文ずつ確定します。","url":"https://shoujikireview.com/sql-transaction/python-autocommit-off/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLのトランザクション 場面帳","url":"https://shoujikireview.com/sql-transaction/","description":"送金が片方だけ残った、ROLLBACK できない、database is locked が出た。SQLite のトランザクションでつまずく場面を、1ページに1つずつ実行例で確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"isolation_level=None で自分で BEGIN を書く 確認クイズ","url":"https://shoujikireview.com/sql-transaction/python-autocommit-off/#drill","hasPart":[{"@type":"Question","name":"Python の sqlite3 で isolation_level=None の接続を開き、INSERT だけ実行して close() しました。行は？","acceptedAnswer":{"@type":"Answer","text":"残る"}},{"@type":"Question","name":"Python の sqlite3 で isolation_level=None の接続で BEGIN を実行し、INSERT してから commit も COMMIT もせず close() しました。行は？","acceptedAnswer":{"@type":"Answer","text":"残らない"}},{"@type":"Question","name":"Python の sqlite3 (3.12) で isolation_level=None の接続で execute('BEGIN') した後、commit() メソッドを呼ぶと？","acceptedAnswer":{"@type":"Answer","text":"確定する"}},{"@type":"Question","name":"Python の sqlite3 (3.12 の初期設定) で、INSERT の後に execute('BEGIN') を呼ぶと？","acceptedAnswer":{"@type":"Answer","text":"トランザクションの中で BEGIN したというエラーになる"}},{"@type":"Question","name":"Python の sqlite3 で、SAVEPOINT や BEGIN IMMEDIATE を自分の思う位置で使いたいときに向く開き方は？","acceptedAnswer":{"@type":"Answer","text":"isolation_level=None を指定する"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-transaction/"},{"@type":"ListItem","position":2,"name":"Python の sqlite3","item":"https://shoujikireview.com/sql-transaction/py/"},{"@type":"ListItem","position":3,"name":"isolation_level=None で自分で BEGIN を書く","item":"https://shoujikireview.com/sql-transaction/python-autocommit-off/"}]}</script>
+</head>
+<body data-base="/sql-transaction/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-transaction/"><img src="/sql-transaction/_kit/chars/owl.svg" alt="">SQLのトランザクション 場面帳</a>
+  <nav class="k-nav"><a href="/sql-transaction/begin/">始め方と確定</a><a href="/sql-transaction/fail/">失敗したとき</a><a href="/sql-transaction/save/">途中の印</a><a href="/sql-transaction/py/">Python の sqlite3</a><a href="/sql-transaction/lock/">2つの接続</a><a href="/sql-transaction/ichiran/">索引</a><a href="/sql-transaction/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-transaction/">トップ</a> › <a href="/sql-transaction/py/">Python の sqlite3</a> › isolation_level=None で自分で BEGIN を書く</div>
+<span class="k-tag">Python の sqlite3</span>
+<h1>isolation_level=None で自分で BEGIN を書く｜Python に始めさせない</h1>
+<div class="k-meta"><span>SQLite 3.49.1 の実行例つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-transaction/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">SQL に書いたとおりの場所で始めたいのに、Python が先に BEGIN するの。</div></div><div class="k-say"><div class="k-who"><img src="/sql-transaction/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">接続を開くときに isolation_level=None を渡すと、Python は BEGIN を足さぬぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>sqlite3.connect(…, isolation_level=None)</b> にすると、Python は自動でトランザクションを始めません。BEGIN を書かない文は、SQLite のとおり1文ずつ確定します。</div>
+<h2>Python で動かすと</h2>
+<p class="pl">準備の表</p><pre class="code">CREATE TABLE t(v INTEGER UNIQUE);&#10;INSERT INTO t VALUES(1);</pre><p class="pl">Python のコード (DB は上の表を作ったファイルの場所)</p><pre class="code">import sqlite3&#10;c = sqlite3.connect(DB, isolation_level=None)&#10;c.execute('INSERT INTO t VALUES(2)')&#10;print(c.in_transaction)&#10;c.execute('BEGIN')&#10;c.execute('DELETE FROM t')&#10;print(c.in_transaction)&#10;c.execute('ROLLBACK')&#10;print(c.execute('SELECT v FROM t').fetchall())</pre><p class="pl">出力</p><pre class="out">False&#10;True&#10;[(1,), (2,)&#93;</pre>
+<h2>設定ごとの違い</h2>
+<div class="k-table"><table><tr><th>接続の開き方</th><th>INSERT の前の BEGIN</th></tr><tr><td>何も指定しない</td><td>Python が実行する</td></tr><tr><td>isolation_level=None</td><td>実行しない。必要なら自分で書く</td></tr></table></div>
+<p>Python 3.12 には autocommit という引数もあります。このページの例は isolation_level の指定だけを使っています。</p>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>Python からデータベースを使う人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%87%E3%83%BC%E3%82%BF%E3%83%99%E3%83%BC%E3%82%B9%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の DB の本を探す</a></li><li><small>2つの接続の画面を並べて試す人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-transaction/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="python-autocommit-off-1"><div class="k-q">問1　Python の sqlite3 で isolation_level=None の接続を開き、INSERT だけ実行して close() しました。行は？</div><button type="button">commit() がない例外になる</button><button type="button">残らない</button><button type="button" data-ok>残る</button><div class="k-exp" hidden>BEGIN していないので、INSERT の時点で確定しています。</div></div>
+<div class="k-quiz" data-id="python-autocommit-off-2"><div class="k-q">問2　Python の sqlite3 で isolation_level=None の接続で BEGIN を実行し、INSERT してから commit も COMMIT もせず close() しました。行は？</div><button type="button" data-ok>残らない</button><button type="button">次に開いたときに確定する</button><button type="button">残る</button><div class="k-exp" hidden>開いたまま閉じた変更は確定しません。</div></div>
+<div class="k-quiz" data-id="python-autocommit-off-3"><div class="k-q">問3　Python の sqlite3 (3.12) で isolation_level=None の接続で execute(&#x27;BEGIN&#x27;) した後、commit() メソッドを呼ぶと？</div><button type="button">取り消される</button><button type="button" data-ok>確定する</button><button type="button">何も起きず開いたまま</button><div class="k-exp" hidden>自分で BEGIN した場合も commit() で閉じられます。</div></div>
+<div class="k-quiz" data-id="python-autocommit-off-4"><div class="k-q">問4　Python の sqlite3 (3.12 の初期設定) で、INSERT の後に execute(&#x27;BEGIN&#x27;) を呼ぶと？</div><button type="button">2段目のトランザクションが始まる</button><button type="button" data-ok>トランザクションの中で BEGIN したというエラーになる</button><button type="button">先の INSERT が確定してから始まる</button><div class="k-exp" hidden>Python がすでに始めているためです。</div></div>
+<div class="k-quiz" data-id="python-autocommit-off-5"><div class="k-q">問5　Python の sqlite3 で、SAVEPOINT や BEGIN IMMEDIATE を自分の思う位置で使いたいときに向く開き方は？</div><button type="button">check_same_thread=False を指定する</button><button type="button">timeout=0 を指定する</button><button type="button" data-ok>isolation_level=None を指定する</button><div class="k-exp" hidden>Python が勝手に始めないので、始まりの位置を自分で決められます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>SQLite の仕様を手元で調べたい人に</small><a href="https://www.amazon.co.jp/s?k=SQLite%20%E8%A7%A3%E8%AA%AC%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQLite の解説書を探す</a></li><li><small>本を開いたまま入力したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%9B%B8%E8%A6%8B%E5%8F%B0%20%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで書見台を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-transaction/python-implicit/"><b>Python の sqlite3 で INSERT が保存されない</b></a><a class="k-card" href="/sql-transaction/deferred-immediate/"><b>BEGIN と BEGIN IMMEDIATE の違い</b></a><a class="k-card" href="/sql-nyumon/lessons/select-basic/"><b>SELECT 文の基本</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-transaction/python-executescript/">← 前: executescript() を呼んだら rollback できない</a><a href="/sql-transaction/dirty-read/">次: 確定前の値は別の接続に見える？ →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と答えは SQLite 3.49.1 で実行して確かめました。</li><li>動きは SQLite 3.49.1 と Python 3.12 の sqlite3 で確かめたものです。ほかのデータベース製品の動きは扱っていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-transaction/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-transaction/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-transaction/assets/app.js" defer></script>
+</body>
+</html>

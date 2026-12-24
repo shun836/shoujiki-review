@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonで2つのジェネレーターを交互にnextして順番に進める | Pythonのジェネレータとイテレータ 場面帳</title>
+<meta name="description" content="ジェネレーターはyield で止まって位置を覚えるので、呼ぶ側が next の順を決めると交互に進められます。">
+<link rel="canonical" href="https://shoujikireview.com/python-generator/yield-twoway/">
+<meta property="og:title" content="Pythonで2つのジェネレーターを交互にnextして順番に進める | Pythonのジェネレータとイテレータ 場面帳"><meta property="og:description" content="ジェネレーターはyield で止まって位置を覚えるので、呼ぶ側が next の順を決めると交互に進められます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-generator/yield-twoway/">
+<link rel="icon" href="/python-generator/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-generator/_kit/kit.css">
+<link rel="stylesheet" href="/python-generator/assets/site.css">
+<link rel="stylesheet" href="/python-generator/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonで2つのジェネレーターを交互にnextして順番に進める","description":"ジェネレーターはyield で止まって位置を覚えるので、呼ぶ側が next の順を決めると交互に進められます。","url":"https://shoujikireview.com/python-generator/yield-twoway/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのジェネレータとイテレータ 場面帳","url":"https://shoujikireview.com/python-generator/","description":"「2回目が空になる」「next で止まる」「大きいファイルを少しずつ読みたい」などの場面を、1ページに1つずつ説明するサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"交互に進める 確認クイズ","url":"https://shoujikireview.com/python-generator/yield-twoway/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\ndef f(c):\n    yield c\n    yield c\np, q = f(\"x\"), f(\"y\")\nprint(next(p), next(q), next(p), next(q))","acceptedAnswer":{"@type":"Answer","text":"x y x y"}},{"@type":"Question","name":"次のコードの表示は？\ndef f(c):\n    print(c.upper(), end=\" \")\n    yield\n    print(c, end=\" \")\n    yield\na, b = f(\"a\"), f(\"b\")\nfor g in (a, b, a, b):\n    next(g)","acceptedAnswer":{"@type":"Answer","text":"A B a b"}},{"@type":"Question","name":"次のコードの表示は？\ndef f(a, b):\n    yield a\n    yield b\nprint(list(zip(f(1, 2), f(3, 4))))","acceptedAnswer":{"@type":"Answer","text":"[(1, 3), (2, 4)]"}},{"@type":"Question","name":"次のコードの表示は？\ndef f():\n    yield 0\n    yield 1\ndef g():\n    yield 9\na, b = f(), g()\nprint([next(a), next(b), next(a)])","acceptedAnswer":{"@type":"Answer","text":"[0, 9, 1]"}},{"@type":"Question","name":"作業が尽きた物を順番待ちから外すため、next で使うと便利な形は？","acceptedAnswer":{"@type":"Answer","text":"next(g, 目印) にして、目印なら列に戻さない"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-generator/"},{"@type":"ListItem","position":2,"name":"終わりと状態","item":"https://shoujikireview.com/python-generator/owari/"},{"@type":"ListItem","position":3,"name":"交互に進める","item":"https://shoujikireview.com/python-generator/yield-twoway/"}]}</script>
+</head>
+<body data-base="/python-generator/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-generator/"><img src="/python-generator/_kit/chars/owl.svg" alt="">Pythonのジェネレータとイテレータ 場面帳</a>
+  <nav class="k-nav"><a href="/python-generator/shikumi/">取り出しの仕組み</a><a href="/python-generator/kara/">使い切りと読み進み</a><a href="/python-generator/owari/">終わりと状態</a><a href="/python-generator/nagasu/">大きいデータを流す</a><a href="/python-generator/ichiran/">索引</a><a href="/python-generator/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-generator/">トップ</a> › <a href="/python-generator/owari/">終わりと状態</a> › 交互に進める</div>
+<span class="k-tag">終わりと状態</span>
+<h1>Pythonで2つのジェネレーターを交互にnextして順番に進める</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-generator/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">2つの作業を少しずつ順番に進めたいの。</div></div><div class="k-say"><div class="k-who"><img src="/python-generator/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">どちらも yield で区切れば、呼ぶ側が next を交互に呼ぶだけで順番を決められる。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>ジェネレーターは<b>yield で止まって位置を覚える</b>ので、<b>呼ぶ側が next の順を決める</b>と交互に進められます。</div>
+<h2>2つを交互に</h2>
+<p class="pl">2つを交互に</p><pre class="code">def job(name):&#10;    for i in (1, 2):&#10;        yield f"&#123;name&#125;&#123;i&#125;"&#10;&#10;a, b = job("A"), job("B")&#10;for g in (a, b, a, b):&#10;    print(next(g))</pre><p class="pl">実行結果</p><pre class="out">A1&#10;B1&#10;A2&#10;B2</pre>
+<h2>長さが違う作業を順番に回す</h2>
+<p class="pl">長さが違う作業を順番に回す</p><pre class="code">from collections import deque&#10;&#10;def job(name, n):&#10;    for i in range(n):&#10;        yield f"&#123;name&#125;&#123;i&#125;"&#10;&#10;q = deque([job("x", 1), job("y", 3)&#93;)&#10;while q:&#10;    g = q.popleft()&#10;    v = next(g, None)&#10;    if v is not None:&#10;        print(v)&#10;        q.append(g)</pre><p class="pl">実行結果</p><pre class="out">x0&#10;y0&#10;y1&#10;y2</pre>
+<h2>順番の決め方</h2>
+<div class="k-table"><table><tr><th>呼び方</th><th>進み方</th></tr><tr><td>next(a), next(b)</td><td>1件ずつ交互</td></tr><tr><td>list(a) してから list(b)</td><td>片方を終えてから次</td></tr><tr><td>zip(a, b)</td><td>組にして同時に進む</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-generator/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">yield があるだけで、2つが同時に並行して動くの？</div></div><div class="k-say"><div class="k-who"><img src="/python-generator/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">動かぬ。next を呼んだ方だけが、次の yield まで進むのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>取り出しの仕組みまで理解したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC%20%E3%82%A4%E3%83%86%E3%83%AC%E3%83%BC%E3%82%BF%20%E3%82%B8%E3%82%A7%E3%83%8D%E3%83%AC%E3%83%BC%E3%82%BF&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の中級者向けの本を探す</a></li><li><small>仕事で書き方を引きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-generator/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="yield-twoway-1"><div class="k-q">問1　次のコードの表示は？
+def f(c):
+    yield c
+    yield c
+p, q = f(&quot;x&quot;), f(&quot;y&quot;)
+print(next(p), next(q), next(p), next(q))</div><button type="button">x x y y</button><button type="button">y x y x</button><button type="button">x y y x</button><button type="button" data-ok>x y x y</button><div class="k-exp" hidden>next を呼んだ順にそのまま1件ずつ出ます。</div></div>
+<div class="k-quiz" data-id="yield-twoway-2"><div class="k-q">問2　次のコードの表示は？
+def f(c):
+    print(c.upper(), end=&quot; &quot;)
+    yield
+    print(c, end=&quot; &quot;)
+    yield
+a, b = f(&quot;a&quot;), f(&quot;b&quot;)
+for g in (a, b, a, b):
+    next(g)</div><button type="button">A B</button><button type="button">A a B b</button><button type="button" data-ok>A B a b</button><button type="button">a b A B</button><div class="k-exp" hidden>先に両方の print まで進んでから、後半が動きます。</div></div>
+<div class="k-quiz" data-id="yield-twoway-3"><div class="k-q">問3　次のコードの表示は？
+def f(a, b):
+    yield a
+    yield b
+print(list(zip(f(1, 2), f(3, 4))))</div><button type="button">[(1, 2), (3, 4)]</button><button type="button">[(1, 4), (2, 3)]</button><button type="button" data-ok>[(1, 3), (2, 4)]</button><button type="button">[(1, 3)]</button><div class="k-exp" hidden>zip は2つから1件ずつ取って組にします。</div></div>
+<div class="k-quiz" data-id="yield-twoway-4"><div class="k-q">問4　次のコードの表示は？
+def f():
+    yield 0
+    yield 1
+def g():
+    yield 9
+a, b = f(), g()
+print([next(a), next(b), next(a)])</div><button type="button" data-ok>[0, 9, 1]</button><button type="button">[0, 1]</button><button type="button">[9, 0, 1]</button><button type="button">[0, 1, 9]</button><div class="k-exp" hidden>別の物に切り替えた間も、元の位置は保たれます。</div></div>
+<div class="k-quiz" data-id="yield-twoway-5"><div class="k-q">問5　作業が尽きた物を順番待ちから外すため、next で使うと便利な形は？</div><button type="button">毎回 list(g) で全部取り出す</button><button type="button" data-ok>next(g, 目印) にして、目印なら列に戻さない</button><button type="button">g が False かを調べる</button><button type="button">len(g) が0かを調べる</button><div class="k-exp" hidden>ジェネレーターは長さも真偽でも空を教えてくれません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>値の動きを手で追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>記号の入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-generator/send-value/"><b>値を送る</b></a><a class="k-card" href="/python-generator/pipeline/"><b>段をつなぐ</b></a><a class="k-card" href="/python-basic/lessons/exceptions/"><b>例外処理の基本ドリル</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-generator/send-value/">← 前: 値を送る</a><a href="/python-generator/state-four/">次: 4つの状態 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題は Python 3.12.10 で実行して確かめました。</li><li>動作は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-generator/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-generator/about/">このサイトについて</a></div></div></footer>
+<script src="/python-generator/assets/app.js" defer></script>
+</body>
+</html>

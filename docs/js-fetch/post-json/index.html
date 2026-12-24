@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>fetch で JSON を POST する書き方｜method・headers・body の3点 | JavaScriptのfetchの使い方ノート</title>
+<meta name="description" content="JSON の送信は method: &#x27;POST&#x27;、Content-Type: application/json、body: JSON.stringify(値) の3点です。">
+<link rel="canonical" href="https://shoujikireview.com/js-fetch/post-json/">
+<meta property="og:title" content="fetch で JSON を POST する書き方｜method・headers・body の3点 | JavaScriptのfetchの使い方ノート"><meta property="og:description" content="JSON の送信は method: &#x27;POST&#x27;、Content-Type: application/json、body: JSON.stringify(値) の3点です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-fetch/post-json/">
+<link rel="icon" href="/js-fetch/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-fetch/_kit/kit.css">
+<link rel="stylesheet" href="/js-fetch/assets/site.css">
+<link rel="stylesheet" href="/js-fetch/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"fetch で JSON を POST する書き方｜method・headers・body の3点","description":"JSON の送信は method: 'POST'、Content-Type: application/json、body: JSON.stringify(値) の3点です。","url":"https://shoujikireview.com/js-fetch/post-json/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのfetchの使い方ノート","url":"https://shoujikireview.com/js-fetch/","description":"fetch を使っていてつまずく場面を、1ページに1つずつ確かめるサイトです。404の扱い、json() の待ち方、POST の形、取り消し、時間切れ、複数の通信を、短いコードと表示の結果で説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"JSONをPOSTする 確認クイズ","url":"https://shoujikireview.com/js-fetch/post-json/#drill","hasPart":[{"@type":"Question","name":"/api/echo は受け取ったメソッドを method に入れて返すとする。次のコードで表示されるのは？　const r = await fetch('/api/echo'); console.log((await r.json()).method);","acceptedAnswer":{"@type":"Answer","text":"GET"}},{"@type":"Question","name":"JSON を POST するとき、fetch の第2引数に書く基本の3つは？","acceptedAnswer":{"@type":"Answer","text":"method・headers・body"}},{"@type":"Question","name":"body に JSON を入れるとき、値をどうする？","acceptedAnswer":{"@type":"Answer","text":"JSON.stringify で文字列にする"}},{"@type":"Question","name":"/api/echo は受け取った本文を body に文字列で返すとする。次のコードで表示されるのは？　const r = await fetch('/api/echo', { method: 'POST', body: JSON.stringify([1, 2]) }); console.log((await r.json()).body);","acceptedAnswer":{"@type":"Answer","text":"[1,2]"}},{"@type":"Question","name":"Content-Type: application/json は何を伝える？","acceptedAnswer":{"@type":"Answer","text":"送る本文の形式"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-fetch/"},{"@type":"ListItem","position":2,"name":"データを送る","item":"https://shoujikireview.com/js-fetch/okuru/"},{"@type":"ListItem","position":3,"name":"JSONをPOSTする","item":"https://shoujikireview.com/js-fetch/post-json/"}]}</script>
+</head>
+<body data-base="/js-fetch/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-fetch/"><img src="/js-fetch/_kit/chars/owl.svg" alt="">JavaScriptのfetchの使い方ノート</a>
+  <nav class="k-nav"><a href="/js-fetch/uke/">返事の受け取り</a><a href="/js-fetch/shippai/">失敗の見分け</a><a href="/js-fetch/okuru/">データを送る</a><a href="/js-fetch/tomeru/">取り消しと時間切れ</a><a href="/js-fetch/matome/">まとめて取る</a><a href="/js-fetch/ichiran/">索引</a><a href="/js-fetch/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-fetch/">トップ</a> › <a href="/js-fetch/okuru/">データを送る</a> › JSONをPOSTする</div>
+<span class="k-tag">データを送る</span>
+<h1>fetch で JSON を POST する書き方｜method・headers・body の3点</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-fetch/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">fetch で登録データを送りたいけど、何を書き足せばいいの？</div></div><div class="k-say"><div class="k-who"><img src="/js-fetch/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">第2引数に3つじゃ。method と、形式を伝える headers と、文字列にした body じゃよ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>JSON の送信は <b>method: &#x27;POST&#x27;、Content-Type: application/json、body: JSON.stringify(値)</b> の3点です。</div>
+<h2>動かして確かめるコード</h2>
+<p>通信の相手: /api/echo は受け取ったメソッド・形式・本文をそのまま返す。</p>
+<p class="pl">コード (async 関数の中かモジュールで実行)</p><pre class="code">const res = await fetch('/api/echo', &#123;&#10;  method: 'POST',&#10;  headers: &#123; 'Content-Type': 'application/json' &#125;,&#10;  body: JSON.stringify(&#123; name: 'ミミ' &#125;)&#10;&#125;);&#10;const got = await res.json();&#10;console.log(got.method);&#10;console.log(got.type);&#10;console.log(JSON.parse(got.body).name);</pre><p class="pl">コンソールの表示</p><pre class="out">POST&#10;application/json&#10;ミミ</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>POST</td><td>指定したメソッドが届く</td></tr><tr><td>2</td><td>application/json</td><td>本文の形式として伝わる</td></tr><tr><td>3</td><td>ミミ</td><td>届いた文字列を解析すると元の値が取り出せる</td></tr></table></div>
+<h2>送る側と受ける側で形を合わせる</h2>
+<p>この例の /api/echo は、受け取った内容をそのまま返す確認用の相手です。本物の API では、項目名や必要なヘッダーが決められているので、相手の説明書に合わせます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-fetch/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">method を書かなくても body があれば POST になる？</div></div><div class="k-say"><div class="k-who"><img src="/js-fetch/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">ならぬ。指定しなければ GET じゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>API に送る処理を作ってみたい人に</small><a href="https://www.amazon.co.jp/s?k=Web%20API%20%E5%85%A5%E9%96%80%20%E6%9C%AC%20JavaScript&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWeb API入門の本を探す</a></li><li><small>本を開いたままコードを打ちたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E6%9B%B8%E8%A6%8B%E5%8F%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでブックスタンドを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-fetch/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="post-json-1"><div class="k-q">問1　/api/echo は受け取ったメソッドを method に入れて返すとする。次のコードで表示されるのは？　const r = await fetch(&#x27;/api/echo&#x27;); console.log((await r.json()).method);</div><button type="button">HEAD</button><button type="button">POST</button><button type="button" data-ok>GET</button><button type="button">&#117;ndefined</button><div class="k-exp" hidden>method を省くと GET です。</div></div>
+<div class="k-quiz" data-id="post-json-2"><div class="k-q">問2　JSON を POST するとき、fetch の第2引数に書く基本の3つは？</div><button type="button">signal・mode・cache</button><button type="button">then・catch・finally</button><button type="button" data-ok>method・headers・body</button><button type="button">url・status・ok</button><div class="k-exp" hidden>メソッド、形式の指定、本文の3点です。</div></div>
+<div class="k-quiz" data-id="post-json-3"><div class="k-q">問3　body に JSON を入れるとき、値をどうする？</div><button type="button">そのままオブジェクトで渡す</button><button type="button">JSON.parse に通す</button><button type="button" data-ok>JSON.stringify で文字列にする</button><button type="button">配列で包む</button><div class="k-exp" hidden>body はオブジェクトを JSON に自動変換しません。</div></div>
+<div class="k-quiz" data-id="post-json-4"><div class="k-q">問4　/api/echo は受け取った本文を body に文字列で返すとする。次のコードで表示されるのは？　const r = await fetch(&#x27;/api/echo&#x27;, { method: &#x27;POST&#x27;, body: JSON.stringify([1, 2]) }); console.log((await r.json()).body);</div><button type="button" data-ok>[1,2]</button><button type="button">[object Object]</button><button type="button">2</button><button type="button">null</button><div class="k-exp" hidden>配列は角かっこを含む JSON の文字列になって届きます。</div></div>
+<div class="k-quiz" data-id="post-json-5"><div class="k-q">問5　Content-Type: application/json は何を伝える？</div><button type="button">受け取りたい回数</button><button type="button">送り先の URL</button><button type="button" data-ok>送る本文の形式</button><button type="button">通信の時間制限</button><div class="k-exp" hidden>受ける側はこの値で読み方を決めます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>成功と失敗の道を付せんで並べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E6%AD%A3%E6%96%B9%E5%BD%A2%2075mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正方形の付せんを探す</a></li><li><small>コードと通信の記録を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-fetch/body-object/"><b>[object Object] が届く</b></a><a class="k-card" href="/js-fetch/content-type/"><b>Content-Type の指定忘れ</b></a><a class="k-card" href="/javascript-drill/lessons/json/"><b>JSON の変換 (JavaScriptドリル)</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-fetch/error-kinds/">← 前: エラーの分け方</a><a href="/js-fetch/body-object/">次: [object Object] が届く →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で、同じパソコン内の確認用サーバーを相手に実行した結果です。Node.js やほかのブラウザでは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-fetch/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-fetch/about/">このサイトについて</a></div></div></footer>
+<script src="/js-fetch/assets/app.js" defer></script>
+</body>
+</html>

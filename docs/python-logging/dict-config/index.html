@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python logging.config.dictConfigで設定をまとめる | Python loggingの場面帳</title>
+<meta name="description" content="dictConfig は formatters・handlers・root などを1つの辞書に書いて設定します。version は 1 を指定します。">
+<link rel="canonical" href="https://shoujikireview.com/python-logging/dict-config/">
+<meta property="og:title" content="Python logging.config.dictConfigで設定をまとめる | Python loggingの場面帳"><meta property="og:description" content="dictConfig は formatters・handlers・root などを1つの辞書に書いて設定します。version は 1 を指定します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-logging/dict-config/">
+<link rel="icon" href="/python-logging/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-logging/_kit/kit.css">
+<link rel="stylesheet" href="/python-logging/assets/site.css">
+<link rel="stylesheet" href="/python-logging/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Python logging.config.dictConfigで設定をまとめる","description":"dictConfig は formatters・handlers・root などを1つの辞書に書いて設定します。version は 1 を指定します。","url":"https://shoujikireview.com/python-logging/dict-config/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Python loggingの場面帳","url":"https://shoujikireview.com/python-logging/","description":"Python の logging でつまずく場面を、「info が出ない」「2回出る」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"dictConfig 確認クイズ","url":"https://shoujikireview.com/python-logging/dict-config/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nimport logging, logging.config\nlog = logging.getLogger(\"e\")\nlogging.config.dictConfig({\"version\": 1, \"disable_existing_loggers\": False})\nlog.error(\"x\")","acceptedAnswer":{"@type":"Answer","text":"x"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\nimport logging.config\nlogging.config.dictConfig({\"root\": {\"level\": \"INFO\"}})","acceptedAnswer":{"@type":"Answer","text":"ValueError"}},{"@type":"Question","name":"dictConfig の辞書に必ず書くキーは？","acceptedAnswer":{"@type":"Answer","text":"version"}},{"@type":"Question","name":"設定の後も、先に作ったロガーを使いたい。書く指定は？","acceptedAnswer":{"@type":"Answer","text":"\"disable_existing_loggers\": False"}},{"@type":"Question","name":"dictConfig を使うための import は？","acceptedAnswer":{"@type":"Answer","text":"import logging.config"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-logging/"},{"@type":"ListItem","position":2,"name":"設定の置き場","item":"https://shoujikireview.com/python-logging/settei/"},{"@type":"ListItem","position":3,"name":"dictConfig","item":"https://shoujikireview.com/python-logging/dict-config/"}]}</script>
+</head>
+<body data-base="/python-logging/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-logging/"><img src="/python-logging/_kit/chars/owl.svg" alt="">Python loggingの場面帳</a>
+  <nav class="k-nav"><a href="/python-logging/kihon/">基本</a><a href="/python-logging/mienai/">表示されない</a><a href="/python-logging/nijuu/">二重に出る</a><a href="/python-logging/katachi/">行の形</a><a href="/python-logging/file/">ファイル</a><a href="/python-logging/ichiran/">索引</a><a href="/python-logging/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-logging/">トップ</a> › <a href="/python-logging/settei/">設定の置き場</a> › dictConfig</div>
+<span class="k-tag">設定の置き場</span>
+<h1>Python logging.config.dictConfigで設定をまとめる</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-logging/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">出し口が増えて、設定のコードが長くなってきたの。</div></div><div class="k-say"><div class="k-who"><img src="/python-logging/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">辞書にまとめて dictConfig に渡す方法があるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>dictConfig は formatters・handlers・root などを1つの辞書に書いて設定します</b>。version は 1 を指定します。</div>
+<h2>辞書で設定する</h2>
+<p class="pl">辞書で設定する</p><pre class="code">import logging&#10;import logging.config&#10;&#10;logging.config.dictConfig(&#123;&#10;    "version": 1,&#10;    "formatters": &#123;"short": &#123;"format": "%(levelname)s %(message)s"&#125;&#125;,&#10;    "handlers": &#123;"screen": &#123;"class": "logging.StreamHandler", "formatter": "short"&#125;&#125;,&#10;    "root": &#123;"level": "INFO", "handlers": ["screen"&#93;&#125;,&#10;&#125;)&#10;logging.info("辞書で設定した")</pre><p class="pl">実行結果</p><pre class="out">INFO 辞書で設定した</pre>
+<h2>先に作ったロガーが止まる場合</h2>
+<p class="pl">先に作ったロガーが止まる場合</p><pre class="code">import logging&#10;import logging.config&#10;&#10;log = logging.getLogger("early")&#10;logging.config.dictConfig(&#123;"version": 1&#125;)&#10;log.error("出るかな")&#10;print("disabled:", log.disabled)</pre><p class="pl">実行結果</p><pre class="out">disabled: True</pre>
+<h2>主なキー</h2>
+<div class="k-table"><table><tr><th>キー</th><th>内容</th></tr><tr><td>version</td><td>1 を指定</td></tr><tr><td>formatters</td><td>書式の一覧</td></tr><tr><td>handlers</td><td>出し口の一覧</td></tr><tr><td>root</td><td>root のレベルと出し口</td></tr><tr><td>disable_existing_loggers</td><td>既存のロガーを止めるか</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-logging/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">先に作ったロガーが急に黙ったのは、故障なの？</div></div><div class="k-say"><div class="k-who"><img src="/python-logging/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">disable_existing_loggers の初期値が真だからじゃ。False にすれば残るぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>モジュールや設定の仕組みまで知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%E5%85%A5%E9%96%80%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 中級者向けの本を探す</a></li><li><small>何を記録に残すかの考え方を知りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%AA%E3%83%BC%E3%83%80%E3%83%96%E3%83%AB%E3%82%B3%E3%83%BC%E3%83%89%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで読みやすいコードの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-logging/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="dict-config-1"><div class="k-q">問1　次のコードの表示は？
+import logging, logging.config
+log = logging.getLogger(&quot;e&quot;)
+logging.config.dictConfig({&quot;version&quot;: 1, &quot;disable_existing_loggers&quot;: False})
+log.error(&quot;x&quot;)</div><button type="button" data-ok>x</button><button type="button">ERROR:e:x</button><button type="button">ERROR:root:x</button><button type="button">何も表示されない</button><div class="k-exp" hidden>既存のロガーは残り、出し口が無いので予備の出力で本文だけが出ます。</div></div>
+<div class="k-quiz" data-id="dict-config-2"><div class="k-q">問2　次のコードを実行するとどうなる？
+import logging.config
+logging.config.dictConfig({&quot;root&quot;: {&quot;level&quot;: &quot;INFO&quot;}})</div><button type="button">TypeError</button><button type="button" data-ok>ValueError</button><button type="button">AttributeError</button><button type="button">KeyError</button><div class="k-exp" hidden>version のキーが無い辞書は受け付けられません。</div></div>
+<div class="k-quiz" data-id="dict-config-3"><div class="k-q">問3　dictConfig の辞書に必ず書くキーは？</div><button type="button">formatters</button><button type="button">root</button><button type="button">handlers</button><button type="button" data-ok>version</button><div class="k-exp" hidden>省略できないのは version で、指定する値は 1 です。</div></div>
+<div class="k-quiz" data-id="dict-config-4"><div class="k-q">問4　設定の後も、先に作ったロガーを使いたい。書く指定は？</div><button type="button">&quot;propagate_all&quot;: True</button><button type="button">&quot;version&quot;: 2</button><button type="button">&quot;keep&quot;: True</button><button type="button" data-ok>&quot;disable_existing_loggers&quot;: False</button><div class="k-exp" hidden>初期値は True で、既存のロガーが無効になることがあります。</div></div>
+<div class="k-quiz" data-id="dict-config-5"><div class="k-q">問5　dictConfig を使うための import は？</div><button type="button">import logging.dict</button><button type="button">from logging import dictconfig</button><button type="button" data-ok>import logging.config</button><button type="button">import config</button><div class="k-exp" hidden>設定の機能は logging.config モジュールにあります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ログとコードを並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li><li><small>ロガーの親子関係を書いて整理したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-logging/basic-config/"><b>basicConfigは1回</b></a><a class="k-card" href="/python-logging/two-outputs/"><b>画面とファイル両方</b></a><a class="k-card" href="/python-logging/library-logger/"><b>部品側の書き方</b></a></div>
+<div class="k-pager"><a href="/python-logging/library-logger/">← 前: 部品側の書き方</a><span></span></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/logging.config.html" rel="noopener">Python 公式ドキュメント「logging.config」</a> (2026年12月24日に確認)</li><li>表示は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。トレースバックのファイル名と行番号は実行のしかたで変わります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-logging/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-logging/about/">このサイトについて</a></div></div></footer>
+<script src="/python-logging/assets/app.js" defer></script>
+</body>
+</html>

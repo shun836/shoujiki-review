@@ -1,0 +1,14 @@
+# SQLのトランザクション 場面帳
+
+送金が片方だけ残った、ROLLBACK できない、database is locked が出た。SQLite のトランザクションでつまずく場面を、1ページに1つずつ実行例で確かめます。
+
+- [送金の2つの UPDATE が片方だけ残る｜BEGIN でひと組にする](https://shoujikireview.com/sql-transaction/half-transfer/): SQLite は BEGIN を書かないと1文ごとに確定します。2文をそろえて反映したいときは BEGIN で囲み、途中で失敗したら ROLLBACK します。
+- [残高不足なら送金しない｜条件つき UPDATE と行数の確認](https://shoujikireview.com/sql-transaction/changes-check/): UPDATE … WHERE name = 相手 AND bal >= 金額 を実行し、changes() が 0 なら ROLLBACK します。0行の更新はエラーにならないので、行数を見て判断します。
+- [DROP TABLE を間違えても ROLLBACK で戻る？｜表の作成と削除も取り消せる](https://shoujikireview.com/sql-transaction/ddl-rollback/): SQLite では、トランザクションの中のCREATE TABLE・DROP TABLE・ALTER TABLE も、ROLLBACK で取り消せます。COMMIT した後は戻りません。
+- [cannot VACUUM from within a transaction の意味｜COMMIT してから実行する](https://shoujikireview.com/sql-transaction/vacuum/): SQLite の VACUUM はトランザクションの中では実行できません。COMMIT か ROLLBACK で閉じてから、VACUUM を単独で実行します。
+- [1文で複数行を書いて途中で失敗したら？｜OR ABORT と OR FAIL の違い](https://shoujikireview.com/sql-transaction/or-fail/): SQLite の制約違反の初期の扱いは ABORT (その文の変更をすべて戻す) です。OR FAIL はそこで止まるだけで、同じ文が先に書いた行は残ります。どちらもトランザクションは開いたままです。
+- [OR ROLLBACK の後の文が勝手に確定する｜トランザクションはもう閉じている](https://shoujikireview.com/sql-transaction/or-rollback/): SQLite の OR ROLLBACK は失敗するとトランザクション全体を取り消して終了します。続けて流した文は自動で確定する状態で実行され、最後の COMMIT は cannot commit になります。
+- [トリガーの RAISE で全部戻る？｜ABORT と ROLLBACK の違い](https://shoujikireview.com/sql-transaction/trigger-raise/): SQLite のトリガーで RAISE(ABORT, …) はその文の分だけを戻し、RAISE(ROLLBACK, …) はトランザクション全体を取り消して閉じます。
+- [COMMIT で FOREIGN KEY constraint failed｜後回しの外部キーは直してもう一度](https://shoujikireview.com/sql-transaction/deferred-fk/): SQLite で DEFERRABLE INITIALLY DEFERRED の外部キーは、COMMIT のときに確かめます。違反が残っていると COMMIT が失敗し、トランザクションは開いたままです。直して COMMIT し直すか R…
+
+全ページの一覧: https://shoujikireview.com/sql-transaction/sitemap.xml

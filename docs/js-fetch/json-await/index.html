@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>res.json() の結果が使えない？もう1回 await する | JavaScriptのfetchの使い方ノート</title>
+<meta name="description" content="res.json() にも await が必要です。付けないと、中身の入ったオブジェクトではなく Promise が変数に入ります。">
+<link rel="canonical" href="https://shoujikireview.com/js-fetch/json-await/">
+<meta property="og:title" content="res.json() の結果が使えない？もう1回 await する | JavaScriptのfetchの使い方ノート"><meta property="og:description" content="res.json() にも await が必要です。付けないと、中身の入ったオブジェクトではなく Promise が変数に入ります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-fetch/json-await/">
+<link rel="icon" href="/js-fetch/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-fetch/_kit/kit.css">
+<link rel="stylesheet" href="/js-fetch/assets/site.css">
+<link rel="stylesheet" href="/js-fetch/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"res.json() の結果が使えない？もう1回 await する","description":"res.json() にも await が必要です。付けないと、中身の入ったオブジェクトではなく Promise が変数に入ります。","url":"https://shoujikireview.com/js-fetch/json-await/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのfetchの使い方ノート","url":"https://shoujikireview.com/js-fetch/","description":"fetch を使っていてつまずく場面を、1ページに1つずつ確かめるサイトです。404の扱い、json() の待ち方、POST の形、取り消し、時間切れ、複数の通信を、短いコードと表示の結果で説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"json() にも await 確認クイズ","url":"https://shoujikireview.com/js-fetch/json-await/#drill","hasPart":[{"@type":"Question","name":"/api/user の本文は name が ミミ の JSON とする。次のコードで表示されるのは？　const res = await fetch('/api/user'); const d = await res.json(); console.log(typeof d);","acceptedAnswer":{"@type":"Answer","text":"object"}},{"@type":"Question","name":"fetch と json() を使って本文の値を読むとき、await が必要なのは？","acceptedAnswer":{"@type":"Answer","text":"fetch と json() の両方"}},{"@type":"Question","name":"res.json() が返す Promise を待つと何が得られる？","acceptedAnswer":{"@type":"Answer","text":"本文の JSON を解析した値"}},{"@type":"Question","name":"/api/user の本文は JSON とする。次のコードで表示されるのは？　const res = await fetch('/api/user'); console.log(res.json() instanceof Promise);","acceptedAnswer":{"@type":"Answer","text":"true"}},{"@type":"Question","name":"本文を解析する前の文字列そのものを確かめたい。呼ぶメソッドは？","acceptedAnswer":{"@type":"Answer","text":"res.text()"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-fetch/"},{"@type":"ListItem","position":2,"name":"返事の受け取り","item":"https://shoujikireview.com/js-fetch/uke/"},{"@type":"ListItem","position":3,"name":"json() にも await","item":"https://shoujikireview.com/js-fetch/json-await/"}]}</script>
+</head>
+<body data-base="/js-fetch/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-fetch/"><img src="/js-fetch/_kit/chars/owl.svg" alt="">JavaScriptのfetchの使い方ノート</a>
+  <nav class="k-nav"><a href="/js-fetch/uke/">返事の受け取り</a><a href="/js-fetch/shippai/">失敗の見分け</a><a href="/js-fetch/okuru/">データを送る</a><a href="/js-fetch/tomeru/">取り消しと時間切れ</a><a href="/js-fetch/matome/">まとめて取る</a><a href="/js-fetch/ichiran/">索引</a><a href="/js-fetch/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-fetch/">トップ</a> › <a href="/js-fetch/uke/">返事の受け取り</a> › json() にも await</div>
+<span class="k-tag">返事の受け取り</span>
+<h1>res.json() の結果が使えない？もう1回 await する</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-fetch/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">res まで await したのに、data.name が &#117;ndefined になるの。</div></div><div class="k-say"><div class="k-who"><img src="/js-fetch/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">res.json() も待つ処理じゃ。本文を読み終えるまでは Promise のままなのじゃよ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>res.json() にも await が必要</b>です。付けないと、中身の入ったオブジェクトではなく Promise が変数に入ります。</div>
+<h2>動かして確かめるコード</h2>
+<p>通信の相手: /api/user は200 の JSON (name は ミミ)。</p>
+<p class="pl">コード (async 関数の中かモジュールで実行)</p><pre class="code">const res = await fetch('/api/user');&#10;const wrong = res.json();&#10;console.log(wrong.name);&#10;const data = await wrong;&#10;console.log(data.name);</pre><p class="pl">コンソールの表示</p><pre class="out">&#117;ndefined&#10;ミミ</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>&#117;ndefined</td><td>Promise に name という項目は無い</td></tr><tr><td>2</td><td>ミミ</td><td>待つと本文の JSON がオブジェクトになる</td></tr></table></div>
+<h2>await は2段階</h2>
+<p>1段目で返事の先頭を受け取り、2段目で本文を読み切ります。const data = await (await fetch(url)).json(); と1行にしても、await は2つ要ります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-fetch/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">1段目の await で本文も全部届くと思ってた。</div></div><div class="k-say"><div class="k-who"><img src="/js-fetch/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">届くのは番号とヘッダーまでじゃ。本文は読み取りを頼んで、もう一度待つのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>JSON とオブジェクトの扱いを整理したい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E3%82%AA%E3%83%96%E3%82%B8%E3%82%A7%E3%82%AF%E3%83%88%20%E9%85%8D%E5%88%97%20%E8%A7%A3%E8%AA%AC%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでオブジェクトと配列の解説本を探す</a></li><li><small>成功と失敗の道を付せんで並べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E6%AD%A3%E6%96%B9%E5%BD%A2%2075mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正方形の付せんを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-fetch/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="json-await-1"><div class="k-q">問1　/api/user の本文は name が ミミ の JSON とする。次のコードで表示されるのは？　const res = await fetch(&#x27;/api/user&#x27;); const d = await res.json(); console.log(typeof d);</div><button type="button">&#117;ndefined</button><button type="button">string</button><button type="button" data-ok>object</button><button type="button">function</button><div class="k-exp" hidden>json() は本文を解析した値を返すので、波かっこの JSON はオブジェクトになります。</div></div>
+<div class="k-quiz" data-id="json-await-2"><div class="k-q">問2　fetch と json() を使って本文の値を読むとき、await が必要なのは？</div><button type="button">fetch だけ</button><button type="button">値を表示する行だけ</button><button type="button">json() だけ</button><button type="button" data-ok>fetch と json() の両方</button><div class="k-exp" hidden>返事の受け取りと本文の読み取りは別々の非同期処理です。</div></div>
+<div class="k-quiz" data-id="json-await-3"><div class="k-q">問3　res.json() が返す Promise を待つと何が得られる？</div><button type="button">ステータス番号</button><button type="button" data-ok>本文の JSON を解析した値</button><button type="button">本文の生の文字列</button><button type="button">ヘッダーの一覧</button><div class="k-exp" hidden>生の文字列がほしいときは res.text() を使います。</div></div>
+<div class="k-quiz" data-id="json-await-4"><div class="k-q">問4　/api/user の本文は JSON とする。次のコードで表示されるのは？　const res = await fetch(&#x27;/api/user&#x27;); console.log(res.json() instanceof Promise);</div><button type="button">object</button><button type="button" data-ok>true</button><button type="button">&#117;ndefined</button><button type="button">false</button><div class="k-exp" hidden>await していない json() の戻り値は Promise です。</div></div>
+<div class="k-quiz" data-id="json-await-5"><div class="k-q">問5　本文を解析する前の文字列そのものを確かめたい。呼ぶメソッドは？</div><button type="button" data-ok>res.text()</button><button type="button">res.toString()</button><button type="button">res.json()</button><button type="button">res.status()</button><div class="k-exp" hidden>text() は本文を文字列のまま返します。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>出力を消して何度も予想したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20A4%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで手元用ホワイトボードを探す</a></li><li><small>記号やかっこを打ち間違える人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-fetch/body-once/"><b>本文は1回だけ</b></a><a class="k-card" href="/js-fetch/empty-body/"><b>空の本文と json()</b></a><a class="k-card" href="/javascript-drill/lessons/json/"><b>JSON の変換 (JavaScriptドリル)</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-fetch/fetch-promise/">← 前: fetch の戻り値</a><a href="/js-fetch/body-once/">次: 本文は1回だけ →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で、同じパソコン内の確認用サーバーを相手に実行した結果です。Node.js やほかのブラウザでは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-fetch/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-fetch/about/">このサイトについて</a></div></div></footer>
+<script src="/js-fetch/assets/app.js" defer></script>
+</body>
+</html>

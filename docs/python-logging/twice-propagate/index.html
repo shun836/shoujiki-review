@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python loggingが2回出力される原因2 親への伝わり（propagate） | Python loggingの場面帳</title>
+<meta name="description" content="子ロガーのログは親の出し口にも渡ります。自分の出し口と root の出し口が両方あると二重になるので、どちらかを外すか propagate = False にします。">
+<link rel="canonical" href="https://shoujikireview.com/python-logging/twice-propagate/">
+<meta property="og:title" content="Python loggingが2回出力される原因2 親への伝わり（propagate） | Python loggingの場面帳"><meta property="og:description" content="子ロガーのログは親の出し口にも渡ります。自分の出し口と root の出し口が両方あると二重になるので、どちらかを外すか propagate = False にします。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-logging/twice-propagate/">
+<link rel="icon" href="/python-logging/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-logging/_kit/kit.css">
+<link rel="stylesheet" href="/python-logging/assets/site.css">
+<link rel="stylesheet" href="/python-logging/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Python loggingが2回出力される原因2 親への伝わり（propagate）","description":"子ロガーのログは親の出し口にも渡ります。自分の出し口と root の出し口が両方あると二重になるので、どちらかを外すか propagate = False にします。","url":"https://shoujikireview.com/python-logging/twice-propagate/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Python loggingの場面帳","url":"https://shoujikireview.com/python-logging/","description":"Python の logging でつまずく場面を、「info が出ない」「2回出る」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"propagateで二重 確認クイズ","url":"https://shoujikireview.com/python-logging/twice-propagate/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nimport logging\nlogging.basicConfig(level=logging.ERROR)\nlog = logging.getLogger(\"c\")\nlog.setLevel(logging.DEBUG)\nlog.debug(\"d\")","acceptedAnswer":{"@type":"Answer","text":"DEBUG:c:d"}},{"@type":"Question","name":"次のコードの表示は？\nimport logging\nlogging.basicConfig()\nlog = logging.getLogger(\"c\")\nlog.propagate = False\nlog.addHandler(logging.StreamHandler())\nlog.error(\"x\")","acceptedAnswer":{"@type":"Answer","text":"x"}},{"@type":"Question","name":"子ロガーのログを root の出し口に渡さない設定は？","acceptedAnswer":{"@type":"Answer","text":"log.propagate = False"}},{"@type":"Question","name":"出し口を root だけに付けた場合、子ロガーのログは？","acceptedAnswer":{"@type":"Answer","text":"root の出し口から1回出る"}},{"@type":"Question","name":"二重に出た2行の書式が違う。まず考えることは？","acceptedAnswer":{"@type":"Answer","text":"別々の場所の出し口が両方働いている"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-logging/"},{"@type":"ListItem","position":2,"name":"二重に出る","item":"https://shoujikireview.com/python-logging/nijuu/"},{"@type":"ListItem","position":3,"name":"propagateで二重","item":"https://shoujikireview.com/python-logging/twice-propagate/"}]}</script>
+</head>
+<body data-base="/python-logging/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-logging/"><img src="/python-logging/_kit/chars/owl.svg" alt="">Python loggingの場面帳</a>
+  <nav class="k-nav"><a href="/python-logging/kihon/">基本</a><a href="/python-logging/mienai/">表示されない</a><a href="/python-logging/nijuu/">二重に出る</a><a href="/python-logging/katachi/">行の形</a><a href="/python-logging/file/">ファイル</a><a href="/python-logging/ichiran/">索引</a><a href="/python-logging/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-logging/">トップ</a> › <a href="/python-logging/nijuu/">二重に出る</a> › propagateで二重</div>
+<span class="k-tag">二重に出る</span>
+<h1>Python loggingが2回出力される原因2 親への伝わり（propagate）</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-logging/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">出し口は1つしか付けていないのに、2行出るの。</div></div><div class="k-say"><div class="k-who"><img src="/python-logging/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">root にも出し口があれば、子のログはそこにも伝わるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>子ロガーのログは親の出し口にも渡ります</b>。自分の出し口と root の出し口が両方あると二重になるので、どちらかを外すか propagate = False にします。</div>
+<h2>自分とrootの両方から出る</h2>
+<p class="pl">自分とrootの両方から出る</p><pre class="code">import logging&#10;&#10;logging.basicConfig(format="root: %(message)s")&#10;log = logging.getLogger("job")&#10;h = logging.StreamHandler()&#10;h.setFormatter(logging.Formatter("job: %(message)s"))&#10;log.addHandler(h)&#10;log.warning("開始")</pre><p class="pl">実行結果</p><pre class="out">job: 開始&#10;root: 開始</pre>
+<h2>propagateを切る</h2>
+<p class="pl">propagateを切る</p><pre class="code">import logging&#10;&#10;logging.basicConfig(format="root: %(message)s")&#10;log = logging.getLogger("job")&#10;h = logging.StreamHandler()&#10;h.setFormatter(logging.Formatter("job: %(message)s"))&#10;log.addHandler(h)&#10;log.propagate = False&#10;log.warning("開始")</pre><p class="pl">実行結果</p><pre class="out">job: 開始</pre>
+<h2>ログが通る道</h2>
+<div class="k-table"><table><tr><th>順番</th><th>行き先</th></tr><tr><td>1</td><td>自分のロガーの出し口</td></tr><tr><td>2</td><td>親の出し口</td></tr><tr><td>3</td><td>root の出し口</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-logging/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">root のレベルを ERROR にすれば、子の warning は root の出し口に出ないの？</div></div><div class="k-say"><div class="k-who"><img src="/python-logging/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">出るのじゃ。親へ渡るときは、親ロガーのレベルは調べないぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ログから原因を追う手順を身につけたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%87%E3%83%90%E3%83%83%E3%82%B0%20%E6%8A%80%E8%A1%93%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでデバッグの本を探す</a></li><li><small>モジュールや設定の仕組みまで知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%E5%85%A5%E9%96%80%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 中級者向けの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-logging/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="twice-propagate-1"><div class="k-q">問1　次のコードの表示は？
+import logging
+logging.basicConfig(level=logging.ERROR)
+log = logging.getLogger(&quot;c&quot;)
+log.setLevel(logging.DEBUG)
+log.debug(&quot;d&quot;)</div><button type="button">何も表示されない</button><button type="button" data-ok>DEBUG:c:d</button><button type="button">d</button><button type="button">DEBUG:root:d</button><div class="k-exp" hidden>子の線を通った行は、root ロガーの ERROR に関係なく root の出し口へ渡ります。</div></div>
+<div class="k-quiz" data-id="twice-propagate-2"><div class="k-q">問2　次のコードの表示は？
+import logging
+logging.basicConfig()
+log = logging.getLogger(&quot;c&quot;)
+log.propagate = False
+log.addHandler(logging.StreamHandler())
+log.error(&quot;x&quot;)</div><button type="button">x / ERROR:c:x</button><button type="button">何も表示されない</button><button type="button" data-ok>x</button><button type="button">ERROR:c:x</button><div class="k-exp" hidden>親へ渡らないので自分の出し口だけが働き、書式が無いので本文だけです。</div></div>
+<div class="k-quiz" data-id="twice-propagate-3"><div class="k-q">問3　子ロガーのログを root の出し口に渡さない設定は？</div><button type="button">log.handlers = None</button><button type="button">log.level = 0</button><button type="button" data-ok>log.propagate = False</button><button type="button">log.name = &quot;root&quot;</button><div class="k-exp" hidden>propagate を偽にすると、そのロガーより上へは渡りません。</div></div>
+<div class="k-quiz" data-id="twice-propagate-4"><div class="k-q">問4　出し口を root だけに付けた場合、子ロガーのログは？</div><button type="button">どこにも出ない</button><button type="button">例外になる</button><button type="button" data-ok>root の出し口から1回出る</button><button type="button">2回出る</button><div class="k-exp" hidden>伝わりで root に届くので、子に出し口が無くても出力されます。</div></div>
+<div class="k-quiz" data-id="twice-propagate-5"><div class="k-q">問5　二重に出た2行の書式が違う。まず考えることは？</div><button type="button">画面の表示の不具合</button><button type="button">レベルが低すぎる</button><button type="button">同じ行を2回書いた</button><button type="button" data-ok>別々の場所の出し口が両方働いている</button><div class="k-exp" hidden>書式は出し口ごとなので、形が違えば出し口が2つあると分かります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ログとコードを並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li><li><small>ロガーの親子関係を書いて整理したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-logging/twice-addhandler/"><b>重ねがけで二重</b></a><a class="k-card" href="/python-logging/logger-level/"><b>親のレベルを使う</b></a><a class="k-card" href="/python-logging/module-name/"><b>__name__のロガー</b></a></div>
+<div class="k-pager"><a href="/python-logging/twice-addhandler/">← 前: 重ねがけで二重</a><a href="/python-logging/format/">次: formatの項目 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/logging.html" rel="noopener">Python 公式ドキュメント「logging」</a> (2026年12月24日に確認)</li><li>表示は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。トレースバックのファイル名と行番号は実行のしかたで変わります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-logging/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-logging/about/">このサイトについて</a></div></div></footer>
+<script src="/python-logging/assets/app.js" defer></script>
+</body>
+</html>

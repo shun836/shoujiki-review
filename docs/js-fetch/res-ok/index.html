@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>res.ok とは？fetch の成功判定は200番台だけ true | JavaScriptのfetchの使い方ノート</title>
+<meta name="description" content="res.ok は status が200から299なら true です。200 と一致するかで判定すると、201 や 204 を失敗扱いにしてしまいます。">
+<link rel="canonical" href="https://shoujikireview.com/js-fetch/res-ok/">
+<meta property="og:title" content="res.ok とは？fetch の成功判定は200番台だけ true | JavaScriptのfetchの使い方ノート"><meta property="og:description" content="res.ok は status が200から299なら true です。200 と一致するかで判定すると、201 や 204 を失敗扱いにしてしまいます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-fetch/res-ok/">
+<link rel="icon" href="/js-fetch/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-fetch/_kit/kit.css">
+<link rel="stylesheet" href="/js-fetch/assets/site.css">
+<link rel="stylesheet" href="/js-fetch/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"res.ok とは？fetch の成功判定は200番台だけ true","description":"res.ok は status が200から299なら true です。200 と一致するかで判定すると、201 や 204 を失敗扱いにしてしまいます。","url":"https://shoujikireview.com/js-fetch/res-ok/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのfetchの使い方ノート","url":"https://shoujikireview.com/js-fetch/","description":"fetch を使っていてつまずく場面を、1ページに1つずつ確かめるサイトです。404の扱い、json() の待ち方、POST の形、取り消し、時間切れ、複数の通信を、短いコードと表示の結果で説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"res.ok の範囲 確認クイズ","url":"https://shoujikireview.com/js-fetch/res-ok/#drill","hasPart":[{"@type":"Question","name":"/api/created は 201 を返すとする。次のコードの表示の順は？　const res = await fetch('/api/created'); console.log(res.status === 200); console.log(res.ok);","acceptedAnswer":{"@type":"Answer","text":"false → true"}},{"@type":"Question","name":"res.ok が true になる status の範囲は？","acceptedAnswer":{"@type":"Answer","text":"200から299"}},{"@type":"Question","name":"204 が返る削除処理で、status === 200 を成功条件にすると？","acceptedAnswer":{"@type":"Answer","text":"成功なのに失敗と判定する"}},{"@type":"Question","name":"/api/error は 500 を返すとする。次のコードで表示されるのは？　const res = await fetch('/api/error'); console.log(res.ok ? '成功' : '失敗');","acceptedAnswer":{"@type":"Answer","text":"失敗"}},{"@type":"Question","name":"res.ok を調べる行は、どこに置くのがよい？","acceptedAnswer":{"@type":"Answer","text":"本文を使う前"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-fetch/"},{"@type":"ListItem","position":2,"name":"失敗の見分け","item":"https://shoujikireview.com/js-fetch/shippai/"},{"@type":"ListItem","position":3,"name":"res.ok の範囲","item":"https://shoujikireview.com/js-fetch/res-ok/"}]}</script>
+</head>
+<body data-base="/js-fetch/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-fetch/"><img src="/js-fetch/_kit/chars/owl.svg" alt="">JavaScriptのfetchの使い方ノート</a>
+  <nav class="k-nav"><a href="/js-fetch/uke/">返事の受け取り</a><a href="/js-fetch/shippai/">失敗の見分け</a><a href="/js-fetch/okuru/">データを送る</a><a href="/js-fetch/tomeru/">取り消しと時間切れ</a><a href="/js-fetch/matome/">まとめて取る</a><a href="/js-fetch/ichiran/">索引</a><a href="/js-fetch/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-fetch/">トップ</a> › <a href="/js-fetch/shippai/">失敗の見分け</a> › res.ok の範囲</div>
+<span class="k-tag">失敗の見分け</span>
+<h1>res.ok とは？fetch の成功判定は200番台だけ true</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-fetch/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">201 が返ったの。200 じゃないから失敗にしたほうがいい？</div></div><div class="k-say"><div class="k-who"><img src="/js-fetch/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">201 も成功の仲間じゃ。ok は200番台なら true になるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>res.ok は status が200から299なら true</b> です。200 と一致するかで判定すると、201 や 204 を失敗扱いにしてしまいます。</div>
+<h2>動かして確かめるコード</h2>
+<p>通信の相手: /api/user は200 の JSON (name は ミミ)、/api/created は201 の JSON、/api/missing は404 の JSON (message は 見つかりません)。</p>
+<p class="pl">コード (async 関数の中かモジュールで実行)</p><pre class="code">for (const url of ['/api/user', '/api/created', '/api/missing'&#93;) &#123;&#10;  const res = await fetch(url);&#10;  console.log(res.status + ' ' + res.ok);&#10;&#125;</pre><p class="pl">コンソールの表示</p><pre class="out">200 true&#10;201 true&#10;404 false</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>200 true</td><td>200番台</td></tr><tr><td>2</td><td>201 true</td><td>201 も200番台</td></tr><tr><td>3</td><td>404 false</td><td>400番台は false</td></tr></table></div>
+<h2>=== 200 との違い</h2>
+<p>相手が作成に201、削除に204を返すことはよくあります。成功かどうかは ok に任せ、番号ごとに処理を変えたいときだけ status を比べます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-fetch/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">ok が false なら、例外が自動で出るの？</div></div><div class="k-say"><div class="k-who"><img src="/js-fetch/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">出ぬ。ok は true か false を持つだけの項目じゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>成功と失敗の番号を整理したい人に</small><a href="https://www.amazon.co.jp/s?k=Web%E6%8A%80%E8%A1%93%20%E5%9F%BA%E6%9C%AC%20%E6%9C%AC%20HTTP&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWeb技術の基本の本を探す</a></li><li><small>通信の流れを紙に図で書きたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでA4の方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-fetch/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="res-ok-1"><div class="k-q">問1　/api/created は 201 を返すとする。次のコードの表示の順は？　const res = await fetch(&#x27;/api/created&#x27;); console.log(res.status === 200); console.log(res.ok);</div><button type="button">false → false</button><button type="button">true → false</button><button type="button" data-ok>false → true</button><button type="button">true → true</button><div class="k-exp" hidden>201 は200と一致しませんが、200番台です。</div></div>
+<div class="k-quiz" data-id="res-ok-2"><div class="k-q">問2　res.ok が true になる status の範囲は？</div><button type="button">200だけ</button><button type="button">100から399</button><button type="button">200から399</button><button type="button" data-ok>200から299</button><div class="k-exp" hidden>300番台は含まれません。</div></div>
+<div class="k-quiz" data-id="res-ok-3"><div class="k-q">問3　204 が返る削除処理で、status === 200 を成功条件にすると？</div><button type="button" data-ok>成功なのに失敗と判定する</button><button type="button">常に例外になる</button><button type="button">失敗なのに成功と判定する</button><button type="button">本文が2回読まれる</button><div class="k-exp" hidden>204 は200ではありませんが成功の番号です。</div></div>
+<div class="k-quiz" data-id="res-ok-4"><div class="k-q">問4　/api/error は 500 を返すとする。次のコードで表示されるのは？　const res = await fetch(&#x27;/api/error&#x27;); console.log(res.ok ? &#x27;成功&#x27; : &#x27;失敗&#x27;);</div><button type="button">成功</button><button type="button" data-ok>失敗</button><button type="button">false</button><button type="button">500</button><div class="k-exp" hidden>500 は200番台の外なので ok は false です。</div></div>
+<div class="k-quiz" data-id="res-ok-5"><div class="k-q">問5　res.ok を調べる行は、どこに置くのがよい？</div><button type="button" data-ok>本文を使う前</button><button type="button">catch の後ろだけ</button><button type="button">本文を画面に出した後</button><button type="button">fetch を呼ぶ前</button><div class="k-exp" hidden>失敗の返事を正常なデータとして扱わないためです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>出力を消して何度も予想したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20A4%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで手元用ホワイトボードを探す</a></li><li><small>記号やかっこを打ち間違える人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-fetch/throw-on-error/"><b>404をエラーにする</b></a><a class="k-card" href="/js-fetch/error-body/"><b>失敗の本文を読む</b></a><a class="k-card" href="/http-status/"><b>HTTPステータスコードの一覧</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-fetch/404-not-catch/">← 前: 404は catch に来ない</a><a href="/js-fetch/throw-on-error/">次: 404をエラーにする →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で、同じパソコン内の確認用サーバーを相手に実行した結果です。Node.js やほかのブラウザでは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-fetch/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-fetch/about/">このサイトについて</a></div></div></footer>
+<script src="/js-fetch/assets/app.js" defer></script>
+</body>
+</html>

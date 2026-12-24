@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>重ねたデコレータの前後の処理はどの順に表示される？ | Pythonデコレータの場面帳</title>
+<meta name="description" content="呼び出すと外側の wrapper の前処理から始まり、本体の後は内側の後処理から順に戻ります。">
+<link rel="canonical" href="https://shoujikireview.com/python-decorator/run-order/">
+<meta property="og:title" content="重ねたデコレータの前後の処理はどの順に表示される？ | Pythonデコレータの場面帳"><meta property="og:description" content="呼び出すと外側の wrapper の前処理から始まり、本体の後は内側の後処理から順に戻ります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-decorator/run-order/">
+<link rel="icon" href="/python-decorator/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-decorator/_kit/kit.css">
+<link rel="stylesheet" href="/python-decorator/assets/site.css">
+<link rel="stylesheet" href="/python-decorator/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"重ねたデコレータの前後の処理はどの順に表示される？","description":"呼び出すと外側の wrapper の前処理から始まり、本体の後は内側の後処理から順に戻ります。","url":"https://shoujikireview.com/python-decorator/run-order/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonデコレータの場面帳","url":"https://shoujikireview.com/python-decorator/","description":"Python のデコレータでつまずく場面を、「戻り値が None になる」「関数の名前が wrapper になる」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"実行される順 確認クイズ","url":"https://shoujikireview.com/python-decorator/run-order/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\ndef d(c):\n    def dec(f):\n        def w():\n            print(c, end=\"\")\n            f()\n            print(c, end=\"\")\n        return w\n    return dec\n@d(\"1\")\n@d(\"2\")\ndef g():\n    print(\"g\", end=\"\")\ng()","acceptedAnswer":{"@type":"Answer","text":"12g21"}},{"@type":"Question","name":"次のコードの表示は？\ndef stop(f):\n    def w():\n        print(\"stop\", end=\" \")\n    return w\ndef say(f):\n    def w():\n        print(\"say\", end=\" \")\n        f()\n    return w\n@say\n@stop\ndef g():\n    print(\"g\")\ng()","acceptedAnswer":{"@type":"Answer","text":"say stop"}},{"@type":"Question","name":"次のコードの表示は？\ndef stop(f):\n    def w():\n        print(\"stop\", end=\" \")\n    return w\ndef say(f):\n    def w():\n        print(\"say\", end=\" \")\n        f()\n    return w\n@stop\n@say\ndef g():\n    print(\"g\")\ng()","acceptedAnswer":{"@type":"Answer","text":"stop"}},{"@type":"Question","name":"次のコードの表示は？\ndef a(f):\n    def w():\n        try:\n            f()\n        finally:\n            print(\"after\")\n    return w\n@a\ndef g():\n    1 / 0\ntry:\n    g()\nexcept ZeroDivisionError:\n    print(\"caught\")","acceptedAnswer":{"@type":"Answer","text":"after / caught"}},{"@type":"Question","name":"ログイン確認と実行時間の記録を重ね、拒否した呼び出しは計らないなら、外側は？","acceptedAnswer":{"@type":"Answer","text":"ログイン確認"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-decorator/"},{"@type":"ListItem","position":2,"name":"重ねる順番","item":"https://shoujikireview.com/python-decorator/kasane/"},{"@type":"ListItem","position":3,"name":"実行される順","item":"https://shoujikireview.com/python-decorator/run-order/"}]}</script>
+</head>
+<body data-base="/python-decorator/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-decorator/"><img src="/python-decorator/_kit/chars/owl.svg" alt="">Pythonデコレータの場面帳</a>
+  <nav class="k-nav"><a href="/python-decorator/ugoki/">付けたら壊れた</a><a href="/python-decorator/wraps/">名前と説明の引き継ぎ</a><a href="/python-decorator/hikisu/">引数つきデコレータ</a><a href="/python-decorator/kasane/">重ねる順番</a><a href="/python-decorator/oboe/">回数や結果を覚える</a><a href="/python-decorator/ichiran/">索引</a><a href="/python-decorator/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-decorator/">トップ</a> › <a href="/python-decorator/kasane/">重ねる順番</a> › 実行される順</div>
+<span class="k-tag">重ねる順番</span>
+<h1>重ねたデコレータの前後の処理はどの順に表示される？</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-decorator/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">前と後の print があるデコレータを2つ重ねると、表示はどう並ぶの？</div></div><div class="k-say"><div class="k-who"><img src="/python-decorator/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble"><b>前は外から内へ、後ろは内から外へ</b>じゃ。箱を開けて、閉じる順になる。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>呼び出すと外側の wrapper の前処理から始まり、本体の後は<b>内側の後処理から</b>順に戻ります。</div>
+<h2>表示を追う</h2>
+<p class="pl">外と内の順</p><pre class="code">def around(name):&#10;    def decorate(func):&#10;        def wrapper():&#10;            print(name, "前")&#10;            func()&#10;            print(name, "後")&#10;        return wrapper&#10;    return decorate&#10;&#10;@around("外")&#10;@around("内")&#10;def work():&#10;    print("本体")&#10;&#10;work()</pre><p class="pl">実行結果</p><pre class="out">外 前&#10;内 前&#10;本体&#10;内 後&#10;外 後</pre>
+<div class="k-table"><table><tr><th>順</th><th>どの行か</th></tr><tr><td>1</td><td>外の前</td></tr><tr><td>2</td><td>内の前</td></tr><tr><td>3</td><td>本体</td></tr><tr><td>4</td><td>内の後</td></tr><tr><td>5</td><td>外の後</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-decorator/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">下から包むなら、表示も下の「内」が先だよね？</div></div><div class="k-say"><div class="k-who"><img src="/python-decorator/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">包む順と動く順は別じゃ。呼ぶと、まず外側の wrapper に入る。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>呼び出しの順番を紙に書いて追う人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>包む順を図に描いて確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20%E5%8D%93%E4%B8%8A%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで卓上ホワイトボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-decorator/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="run-order-1"><div class="k-q">問1　次のコードの表示は？
+def d(c):
+    def dec(f):
+        def w():
+            print(c, end=&quot;&quot;)
+            f()
+            print(c, end=&quot;&quot;)
+        return w
+    return dec
+@d(&quot;1&quot;)
+@d(&quot;2&quot;)
+def g():
+    print(&quot;g&quot;, end=&quot;&quot;)
+g()</div><button type="button">21g12</button><button type="button" data-ok>12g21</button><button type="button">12g12</button><div class="k-exp" hidden>入った順の逆に抜けます。</div></div>
+<div class="k-quiz" data-id="run-order-2"><div class="k-q">問2　次のコードの表示は？
+def stop(f):
+    def w():
+        print(&quot;stop&quot;, end=&quot; &quot;)
+    return w
+def say(f):
+    def w():
+        print(&quot;say&quot;, end=&quot; &quot;)
+        f()
+    return w
+@say
+@stop
+def g():
+    print(&quot;g&quot;)
+g()</div><button type="button" data-ok>say stop</button><button type="button">stop say</button><button type="button">say stop g</button><div class="k-exp" hidden>内側の stop が f を呼ばないので、本体に届きません。</div></div>
+<div class="k-quiz" data-id="run-order-3"><div class="k-q">問3　次のコードの表示は？
+def stop(f):
+    def w():
+        print(&quot;stop&quot;, end=&quot; &quot;)
+    return w
+def say(f):
+    def w():
+        print(&quot;say&quot;, end=&quot; &quot;)
+        f()
+    return w
+@stop
+@say
+def g():
+    print(&quot;g&quot;)
+g()</div><button type="button">say stop</button><button type="button" data-ok>stop</button><button type="button">stop say g</button><div class="k-exp" hidden>外側の stop が先に止め、内側は一度も動きません。</div></div>
+<div class="k-quiz" data-id="run-order-4"><div class="k-q">問4　次のコードの表示は？
+def a(f):
+    def w():
+        try:
+            f()
+        finally:
+            print(&quot;after&quot;)
+    return w
+@a
+def g():
+    1 / 0
+try:
+    g()
+except ZeroDivisionError:
+    print(&quot;caught&quot;)</div><button type="button">after</button><button type="button" data-ok>after / caught</button><button type="button">caught / after</button><div class="k-exp" hidden>finally が先に動き、例外はその後で外の except に届きます。</div></div>
+<div class="k-quiz" data-id="run-order-5"><div class="k-q">問5　ログイン確認と実行時間の記録を重ね、拒否した呼び出しは計らないなら、外側は？</div><button type="button" data-ok>ログイン確認</button><button type="button">どちらでも同じ</button><button type="button">実行時間の記録</button><div class="k-exp" hidden>外側で止めれば、内側の計測には入りません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>Web アプリの @ の行が気になる人に</small><a href="https://www.amazon.co.jp/s?k=Flask%20Python%20Web%20%E3%82%A2%E3%83%97%E3%83%AA%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでFlask の入門書を探す</a></li><li><small>Django でログイン必須などを付ける人に</small><a href="https://www.amazon.co.jp/s?k=Django%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでDjango の入門書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-decorator/stack-order/"><b>重ねる順番</b></a><a class="k-card" href="/python-decorator/catch-error/"><b>例外を既定値にする</b></a><a class="k-card" href="/python-kansuu/decorator-basic/"><b>デコレータの基本の形</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-decorator/stack-order/">← 前: 重ねる順番</a><a href="/python-decorator/builtin-order/">次: propertyと重ねる →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12.10 で実行して確かめました。</li><li>エラー文や表示は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-decorator/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-decorator/about/">このサイトについて</a></div></div></footer>
+<script src="/python-decorator/assets/app.js" defer></script>
+</body>
+</html>

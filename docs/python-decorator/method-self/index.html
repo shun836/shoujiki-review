@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>クラスのメソッドにデコレータを付けるとselfはどうなる？ | Pythonデコレータの場面帳</title>
+<meta name="description" content="メソッドに付けた wrapper は args の先頭が self です。*args で受けて渡せば、関数にもメソッドにも使えます。">
+<link rel="canonical" href="https://shoujikireview.com/python-decorator/method-self/">
+<meta property="og:title" content="クラスのメソッドにデコレータを付けるとselfはどうなる？ | Pythonデコレータの場面帳"><meta property="og:description" content="メソッドに付けた wrapper は args の先頭が self です。*args で受けて渡せば、関数にもメソッドにも使えます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-decorator/method-self/">
+<link rel="icon" href="/python-decorator/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-decorator/_kit/kit.css">
+<link rel="stylesheet" href="/python-decorator/assets/site.css">
+<link rel="stylesheet" href="/python-decorator/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"クラスのメソッドにデコレータを付けるとselfはどうなる？","description":"メソッドに付けた wrapper は args の先頭が self です。*args で受けて渡せば、関数にもメソッドにも使えます。","url":"https://shoujikireview.com/python-decorator/method-self/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonデコレータの場面帳","url":"https://shoujikireview.com/python-decorator/","description":"Python のデコレータでつまずく場面を、「戻り値が None になる」「関数の名前が wrapper になる」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"メソッドとself 確認クイズ","url":"https://shoujikireview.com/python-decorator/method-self/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\ndef d(f):\n    def w(*a):\n        print(len(a), end=\" \")\n        return f(*a)\n    return w\nclass C:\n    @d\n    def m(self, x):\n        return x\nprint(C().m(8))","acceptedAnswer":{"@type":"Answer","text":"2 8"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\ndef d(f):\n    def w(x):\n        return f(x)\n    return w\nclass C:\n    @d\n    def m(self, x):\n        return x\nC().m(1)","acceptedAnswer":{"@type":"Answer","text":"TypeError"}},{"@type":"Question","name":"次のコードの表示は？\ndef d(f):\n    def w(self):\n        return self.n + f(self)\n    return w\nclass C:\n    n = 100\n    @d\n    def m(self):\n        return 1\nprint(C().m())","acceptedAnswer":{"@type":"Answer","text":"101"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\ndef d(f):\n    def w(self):\n        return f(self)\n    return w\n@d\ndef g():\n    return 1\ng()","acceptedAnswer":{"@type":"Answer","text":"TypeError"}},{"@type":"Question","name":"関数にもメソッドにも付けたい wrapper の受け口は？","acceptedAnswer":{"@type":"Answer","text":"*args, **kwargs"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-decorator/"},{"@type":"ListItem","position":2,"name":"付けたら壊れた","item":"https://shoujikireview.com/python-decorator/ugoki/"},{"@type":"ListItem","position":3,"name":"メソッドとself","item":"https://shoujikireview.com/python-decorator/method-self/"}]}</script>
+</head>
+<body data-base="/python-decorator/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-decorator/"><img src="/python-decorator/_kit/chars/owl.svg" alt="">Pythonデコレータの場面帳</a>
+  <nav class="k-nav"><a href="/python-decorator/ugoki/">付けたら壊れた</a><a href="/python-decorator/wraps/">名前と説明の引き継ぎ</a><a href="/python-decorator/hikisu/">引数つきデコレータ</a><a href="/python-decorator/kasane/">重ねる順番</a><a href="/python-decorator/oboe/">回数や結果を覚える</a><a href="/python-decorator/ichiran/">索引</a><a href="/python-decorator/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-decorator/">トップ</a> › <a href="/python-decorator/ugoki/">付けたら壊れた</a> › メソッドとself</div>
+<span class="k-tag">付けたら壊れた</span>
+<h1>クラスのメソッドにデコレータを付けるとselfはどうなる？</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-decorator/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">クラスの中の関数に @ を付けたら、self はどこへ行くの？</div></div><div class="k-say"><div class="k-who"><img src="/python-decorator/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">self は <b>引数の1番目として wrapper に届く</b>のじゃ。そのまま func に渡せばよい。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>メソッドに付けた wrapper は <b>args の先頭が self</b> です。*args で受けて渡せば、関数にもメソッドにも使えます。</div>
+<h2>args の先頭を見る</h2>
+<p class="pl">self は先頭に入る</p><pre class="code">def show_args(func):&#10;    def wrapper(&#42;args):&#10;        print(type(args[0&#93;).__name__, args[1:&#93;)&#10;        return func(&#42;args)&#10;    return wrapper&#10;&#10;class Cart:&#10;    def __init__(self):&#10;        self.items = [&#93;&#10;&#10;    @show_args&#10;    def add(self, name):&#10;        self.items.append(name)&#10;        return len(self.items)&#10;&#10;c = Cart()&#10;print(c.add("pen"))</pre><p class="pl">実行結果</p><pre class="out">Cart ('pen',)&#10;1</pre>
+<h2>self の中身を使うデコレータ</h2>
+<p class="pl">閉じた後の操作を止める</p><pre class="code">def need_open(method):&#10;    def wrapper(self, &#42;args):&#10;        if not self.opened:&#10;            return "閉じています"&#10;        return method(self, &#42;args)&#10;    return wrapper&#10;&#10;class Box:&#10;    opened = False&#10;&#10;    @need_open&#10;    def put(self, item):&#10;        return item + "を入れました"&#10;&#10;b = Box()&#10;print(b.put("本"))&#10;b.opened = True&#10;print(b.put("本"))</pre><p class="pl">実行結果</p><pre class="out">閉じています&#10;本を入れました</pre>
+<div class="k-table"><table><tr><th>wrapper の書き方</th><th>向く使い方</th></tr><tr><td>wrapper(*args)</td><td>関数とメソッドの両方</td></tr><tr><td>wrapper(self, *args)</td><td>self の属性を見るメソッド専用</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-decorator/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">メソッドには self を消して渡すの？</div></div><div class="k-say"><div class="k-who"><img src="/python-decorator/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">消してはならぬ。元のメソッドも self を受け取るのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>仕組みの理由まで読んで理解したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%E5%85%A5%E9%96%80%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 中級者向けの本を探す</a></li><li><small>関数やクラスの内側を深く知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Fluent%20Python%20%E6%97%A5%E6%9C%AC%E8%AA%9E&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の上級者向けの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-decorator/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="method-self-1"><div class="k-q">問1　次のコードの表示は？
+def d(f):
+    def w(*a):
+        print(len(a), end=&quot; &quot;)
+        return f(*a)
+    return w
+class C:
+    @d
+    def m(self, x):
+        return x
+print(C().m(8))</div><button type="button" data-ok>2 8</button><button type="button">1 8</button><button type="button">0 8</button><div class="k-exp" hidden>a には self と 8 の2つが入ります。</div></div>
+<div class="k-quiz" data-id="method-self-2"><div class="k-q">問2　次のコードを実行するとどうなる？
+def d(f):
+    def w(x):
+        return f(x)
+    return w
+class C:
+    @d
+    def m(self, x):
+        return x
+C().m(1)</div><button type="button" data-ok>TypeError</button><button type="button">AttributeError</button><button type="button">NameError</button><div class="k-exp" hidden>wrapper は1個しか受けないのに、self と 1 の2個が来ます。</div></div>
+<div class="k-quiz" data-id="method-self-3"><div class="k-q">問3　次のコードの表示は？
+def d(f):
+    def w(self):
+        return self.n + f(self)
+    return w
+class C:
+    n = 100
+    @d
+    def m(self):
+        return 1
+print(C().m())</div><button type="button">1</button><button type="button" data-ok>101</button><button type="button">100</button><div class="k-exp" hidden>wrapper でも self の属性 n を読めます。</div></div>
+<div class="k-quiz" data-id="method-self-4"><div class="k-q">問4　次のコードを実行するとどうなる？
+def d(f):
+    def w(self):
+        return f(self)
+    return w
+@d
+def g():
+    return 1
+g()</div><button type="button">AttributeError</button><button type="button" data-ok>TypeError</button><button type="button">NameError</button><div class="k-exp" hidden>self を必ず受ける形は、引数なしの普通の関数には合いません。</div></div>
+<div class="k-quiz" data-id="method-self-5"><div class="k-q">問5　関数にもメソッドにも付けたい wrapper の受け口は？</div><button type="button" data-ok>*args, &#42;&#42;kwargs</button><button type="button">引数なし</button><button type="button">self だけ</button><div class="k-exp" hidden>self も args の一部として通せます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>Web アプリの @ の行が気になる人に</small><a href="https://www.amazon.co.jp/s?k=Flask%20Python%20Web%20%E3%82%A2%E3%83%97%E3%83%AA%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでFlask の入門書を探す</a></li><li><small>呼び出しの順番を紙に書いて追う人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-decorator/pass-args/"><b>引数でTypeError</b></a><a class="k-card" href="/python-decorator/builtin-order/"><b>propertyと重ねる</b></a><a class="k-card" href="/python-kansuu/forward-arguments/"><b>引数を別の関数にそのまま渡す</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-decorator/pass-args/">← 前: 引数でTypeError</a><a href="/python-decorator/register/">次: 関数を登録する →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題は Python 3.12.10 で実行して確かめました。</li><li>エラー文や表示は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-decorator/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-decorator/about/">このサイトについて</a></div></div></footer>
+<script src="/python-decorator/assets/app.js" defer></script>
+</body>
+</html>

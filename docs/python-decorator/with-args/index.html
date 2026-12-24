@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>引数つきデコレータ @repeat(3) の書き方 (3段になる理由) | Pythonデコレータの場面帳</title>
+<meta name="description" content="@repeat(3) は repeat(3) を先に呼び、返ってきた物を関数に適用します。そのため関数が3段になります。">
+<link rel="canonical" href="https://shoujikireview.com/python-decorator/with-args/">
+<meta property="og:title" content="引数つきデコレータ @repeat(3) の書き方 (3段になる理由) | Pythonデコレータの場面帳"><meta property="og:description" content="@repeat(3) は repeat(3) を先に呼び、返ってきた物を関数に適用します。そのため関数が3段になります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-decorator/with-args/">
+<link rel="icon" href="/python-decorator/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-decorator/_kit/kit.css">
+<link rel="stylesheet" href="/python-decorator/assets/site.css">
+<link rel="stylesheet" href="/python-decorator/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"引数つきデコレータ @repeat(3) の書き方 (3段になる理由)","description":"@repeat(3) は repeat(3) を先に呼び、返ってきた物を関数に適用します。そのため関数が3段になります。","url":"https://shoujikireview.com/python-decorator/with-args/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonデコレータの場面帳","url":"https://shoujikireview.com/python-decorator/","description":"Python のデコレータでつまずく場面を、「戻り値が None になる」「関数の名前が wrapper になる」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"引数つきの書き方 確認クイズ","url":"https://shoujikireview.com/python-decorator/with-args/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\ndef add(n):\n    def dec(f):\n        def w():\n            return f() + n\n        return w\n    return dec\n@add(10)\ndef g():\n    return 1\nprint(g())","acceptedAnswer":{"@type":"Answer","text":"11"}},{"@type":"Question","name":"次のコードの表示は？\ndef tag(t):\n    print(\"tag\", end=\" \")\n    def dec(f):\n        print(\"dec\", end=\" \")\n        return f\n    return dec\n@tag(\"a\")\ndef g():\n    pass\nprint(\"end\")","acceptedAnswer":{"@type":"Answer","text":"tag dec end"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\ndef add(n):\n    def dec(f):\n        def w():\n            return f() + n\n        return w\n@add(1)\ndef g():\n    return 1","acceptedAnswer":{"@type":"Answer","text":"TypeError"}},{"@type":"Question","name":"次のコードの表示は？\ndef wrap(ch):\n    def dec(f):\n        def w(s):\n            return ch + f(s) + ch\n        return w\n    return dec\nup = wrap(\"x\")(str.upper)\nprint(up(\"ok\"))","acceptedAnswer":{"@type":"Answer","text":"xOKx"}},{"@type":"Question","name":"def repeat(times) の中に decorate、その中に wrapper を書くとき、times を読めるのは？","acceptedAnswer":{"@type":"Answer","text":"decorate と wrapper の両方"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-decorator/"},{"@type":"ListItem","position":2,"name":"引数つきデコレータ","item":"https://shoujikireview.com/python-decorator/hikisu/"},{"@type":"ListItem","position":3,"name":"引数つきの書き方","item":"https://shoujikireview.com/python-decorator/with-args/"}]}</script>
+</head>
+<body data-base="/python-decorator/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-decorator/"><img src="/python-decorator/_kit/chars/owl.svg" alt="">Pythonデコレータの場面帳</a>
+  <nav class="k-nav"><a href="/python-decorator/ugoki/">付けたら壊れた</a><a href="/python-decorator/wraps/">名前と説明の引き継ぎ</a><a href="/python-decorator/hikisu/">引数つきデコレータ</a><a href="/python-decorator/kasane/">重ねる順番</a><a href="/python-decorator/oboe/">回数や結果を覚える</a><a href="/python-decorator/ichiran/">索引</a><a href="/python-decorator/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-decorator/">トップ</a> › <a href="/python-decorator/hikisu/">引数つきデコレータ</a> › 引数つきの書き方</div>
+<span class="k-tag">引数つきデコレータ</span>
+<h1>引数つきデコレータ @repeat(3) の書き方 (3段になる理由)</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-decorator/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">@repeat(3) みたいに、かっこに数を書けるデコレータはどう作るの？</div></div><div class="k-say"><div class="k-who"><img src="/python-decorator/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble"><b>数を受ける関数を外にもう1段</b>足すのじゃ。その中で普通のデコレータを返す。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>@repeat(3) は <b>repeat(3) を先に呼び、返ってきた物を関数に適用</b>します。そのため関数が3段になります。</div>
+<h2>3段の形</h2>
+<p class="pl">3回くり返す</p><pre class="code">def repeat(times):&#10;    def decorate(func):&#10;        def wrapper(name):&#10;            for _ in range(times):&#10;                func(name)&#10;        return wrapper&#10;    return decorate&#10;&#10;@repeat(3)&#10;def hello(name):&#10;    print("やあ", name)&#10;&#10;hello("ミミ")</pre><p class="pl">実行結果</p><pre class="out">やあ ミミ&#10;やあ ミミ&#10;やあ ミミ</pre>
+<h2>手で書き直すと</h2>
+<div class="k-table"><table><tr><th>段</th><th>受け取る物</th><th>返す物</th></tr><tr><td>repeat</td><td>3</td><td>decorate</td></tr><tr><td>decorate</td><td>hello</td><td>wrapper</td></tr><tr><td>wrapper</td><td>&quot;ミミ&quot;</td><td>この例では無し</td></tr><tr><td>手書き</td><td>hello = repeat(3)(hello)</td><td>同じ結果</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-decorator/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">2段のまま def repeat(func, times) にすればよいのでは？</div></div><div class="k-say"><div class="k-who"><img src="/python-decorator/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">@repeat(3) はまず 3 だけを渡して呼ぶ。func はまだ来ておらぬのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>仕組みの理由まで読んで理解したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%E5%85%A5%E9%96%80%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 中級者向けの本を探す</a></li><li><small>仕事で書き方を何度も引く人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引きレシピ本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-decorator/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="with-args-1"><div class="k-q">問1　次のコードの表示は？
+def add(n):
+    def dec(f):
+        def w():
+            return f() + n
+        return w
+    return dec
+@add(10)
+def g():
+    return 1
+print(g())</div><button type="button">10</button><button type="button" data-ok>11</button><button type="button">1</button><div class="k-exp" hidden>n に 10 が覚えられ、本体の 1 に足されます。</div></div>
+<div class="k-quiz" data-id="with-args-2"><div class="k-q">問2　次のコードの表示は？
+def tag(t):
+    print(&quot;tag&quot;, end=&quot; &quot;)
+    def dec(f):
+        print(&quot;dec&quot;, end=&quot; &quot;)
+        return f
+    return dec
+@tag(&quot;a&quot;)
+def g():
+    pass
+print(&quot;end&quot;)</div><button type="button">dec tag end</button><button type="button" data-ok>tag dec end</button><button type="button">end</button><div class="k-exp" hidden>定義の時に tag を呼び、続けて dec を適用します。</div></div>
+<div class="k-quiz" data-id="with-args-3"><div class="k-q">問3　次のコードを実行するとどうなる？
+def add(n):
+    def dec(f):
+        def w():
+            return f() + n
+        return w
+@add(1)
+def g():
+    return 1</div><button type="button" data-ok>TypeError</button><button type="button">SyntaxError</button><button type="button">NameError</button><div class="k-exp" hidden>return dec が無いので add(1) は None になり、None を関数に適用できません。</div></div>
+<div class="k-quiz" data-id="with-args-4"><div class="k-q">問4　次のコードの表示は？
+def wrap(ch):
+    def dec(f):
+        def w(s):
+            return ch + f(s) + ch
+        return w
+    return dec
+up = wrap(&quot;x&quot;)(str.upper)
+print(up(&quot;ok&quot;))</div><button type="button">OK</button><button type="button" data-ok>xOKx</button><button type="button">xokx</button><div class="k-exp" hidden>@ を使わず2回呼んでも同じ形になります。</div></div>
+<div class="k-quiz" data-id="with-args-5"><div class="k-q">問5　def repeat(times) の中に decorate、その中に wrapper を書くとき、times を読めるのは？</div><button type="button">repeat の直下の行だけ</button><button type="button" data-ok>decorate と wrapper の両方</button><button type="button">decorate だけ</button><div class="k-exp" hidden>内側の関数は、外側の関数の変数を読めます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>包む順を図に描いて確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20%E5%8D%93%E4%B8%8A%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで卓上ホワイトボードを探す</a></li><li><small>呼び出しの順番を紙に書いて追う人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-decorator/no-parens/"><b>()を忘れた時</b></a><a class="k-card" href="/python-decorator/both-forms/"><b>かっこ有り無し両対応</b></a><a class="k-card" href="/python-kansuu/closure-factory/"><b>設定を覚えた関数を作る</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-decorator/same-name/">← 前: 登録が1件になる</a><a href="/python-decorator/no-parens/">次: ()を忘れた時 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/reference/compound_stmts.html" rel="noopener">Python 公式ドキュメント「Compound statements」</a> (2026年12月24日に確認)</li><li>エラー文や表示は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-decorator/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-decorator/about/">このサイトについて</a></div></div></footer>
+<script src="/python-decorator/assets/app.js" defer></script>
+</body>
+</html>

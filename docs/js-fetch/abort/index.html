@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>fetch を取り消す AbortController の使い方と AbortError | JavaScriptのfetchの使い方ノート</title>
+<meta name="description" content="AbortController の signal を fetch に渡し、abort() を呼ぶと取り消せます。fetch は AbortError で失敗します。">
+<link rel="canonical" href="https://shoujikireview.com/js-fetch/abort/">
+<meta property="og:title" content="fetch を取り消す AbortController の使い方と AbortError | JavaScriptのfetchの使い方ノート"><meta property="og:description" content="AbortController の signal を fetch に渡し、abort() を呼ぶと取り消せます。fetch は AbortError で失敗します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-fetch/abort/">
+<link rel="icon" href="/js-fetch/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-fetch/_kit/kit.css">
+<link rel="stylesheet" href="/js-fetch/assets/site.css">
+<link rel="stylesheet" href="/js-fetch/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"fetch を取り消す AbortController の使い方と AbortError","description":"AbortController の signal を fetch に渡し、abort() を呼ぶと取り消せます。fetch は AbortError で失敗します。","url":"https://shoujikireview.com/js-fetch/abort/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのfetchの使い方ノート","url":"https://shoujikireview.com/js-fetch/","description":"fetch を使っていてつまずく場面を、1ページに1つずつ確かめるサイトです。404の扱い、json() の待ち方、POST の形、取り消し、時間切れ、複数の通信を、短いコードと表示の結果で説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"通信の取り消し 確認クイズ","url":"https://shoujikireview.com/js-fetch/abort/#drill","hasPart":[{"@type":"Question","name":"/api/slow は少し遅れて返事をするとする。次のコードで表示されるのは？　const c = new AbortController(); fetch('/api/slow', { signal: c.signal }).then(() => console.log('届いた')).catch(e => console.log(e.name)); c.abort();","acceptedAnswer":{"@type":"Answer","text":"AbortError"}},{"@type":"Question","name":"fetch を取り消せるようにするには何を渡す？","acceptedAnswer":{"@type":"Answer","text":"AbortController の signal"}},{"@type":"Question","name":"abort() した fetch を await すると？","acceptedAnswer":{"@type":"Answer","text":"AbortError が投げられる"}},{"@type":"Question","name":"取り消しの印を見る。次のコードの表示の順は？　const c = new AbortController(); console.log(c.signal.aborted); c.abort(); console.log(c.signal.aborted);","acceptedAnswer":{"@type":"Answer","text":"false → true"}},{"@type":"Question","name":"登録の POST を abort() した。サーバー側について言えるのは？","acceptedAnswer":{"@type":"Answer","text":"処理が進んだ可能性がある"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-fetch/"},{"@type":"ListItem","position":2,"name":"取り消しと時間切れ","item":"https://shoujikireview.com/js-fetch/tomeru/"},{"@type":"ListItem","position":3,"name":"通信の取り消し","item":"https://shoujikireview.com/js-fetch/abort/"}]}</script>
+</head>
+<body data-base="/js-fetch/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-fetch/"><img src="/js-fetch/_kit/chars/owl.svg" alt="">JavaScriptのfetchの使い方ノート</a>
+  <nav class="k-nav"><a href="/js-fetch/uke/">返事の受け取り</a><a href="/js-fetch/shippai/">失敗の見分け</a><a href="/js-fetch/okuru/">データを送る</a><a href="/js-fetch/tomeru/">取り消しと時間切れ</a><a href="/js-fetch/matome/">まとめて取る</a><a href="/js-fetch/ichiran/">索引</a><a href="/js-fetch/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-fetch/">トップ</a> › <a href="/js-fetch/tomeru/">取り消しと時間切れ</a> › 通信の取り消し</div>
+<span class="k-tag">取り消しと時間切れ</span>
+<h1>fetch を取り消す AbortController の使い方と AbortError</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-fetch/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">キャンセルボタンで、待っている通信を止めたいの。</div></div><div class="k-say"><div class="k-who"><img src="/js-fetch/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">AbortController を作り、signal を fetch に渡すのじゃ。abort() を呼べば止まる。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>AbortController の signal を fetch に渡し、abort() を呼ぶ</b>と取り消せます。fetch は AbortError で失敗します。</div>
+<h2>動かして確かめるコード</h2>
+<p>通信の相手: /api/slow は約0.3秒後に 200 の JSON (name は ゆっくり)。</p>
+<p class="pl">コード (async 関数の中かモジュールで実行)</p><pre class="code">const ctl = new AbortController();&#10;const p = fetch('/api/slow', &#123; signal: ctl.signal &#125;);&#10;ctl.abort();&#10;try &#123;&#10;  await p;&#10;&#125; catch (e) &#123;&#10;  console.log(e.name);&#10;&#125;&#10;console.log(ctl.signal.aborted);</pre><p class="pl">コンソールの表示</p><pre class="out">AbortError&#10;true</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>AbortError</td><td>取り消された fetch は失敗になる</td></tr><tr><td>2</td><td>true</td><td>signal に取り消し済みの印が残る</td></tr></table></div>
+<h2>取り消しは失敗と分けて扱う</h2>
+<p>利用者が自分で止めたのにエラー画面を出すと驚かせます。catch の中で e.name === &#x27;AbortError&#x27; なら何も出さない、と分けます。サーバー側の処理が取り消されるとは限りません。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-fetch/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">abort() すれば、送った登録もなかったことになるよね？</div></div><div class="k-say"><div class="k-who"><img src="/js-fetch/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">そうとは限らぬ。こちらが返事を待つのをやめるだけの場合があるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>画面の操作と通信を組み合わせたい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20Web%E3%82%A2%E3%83%97%E3%83%AA%20%E4%BD%9C%E6%88%90%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScriptでつくるWebアプリの本を探す</a></li><li><small>本を開いたままコードを打ちたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E6%9B%B8%E8%A6%8B%E5%8F%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでブックスタンドを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-fetch/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="abort-1"><div class="k-q">問1　/api/slow は少し遅れて返事をするとする。次のコードで表示されるのは？　const c = new AbortController(); fetch(&#x27;/api/slow&#x27;, { signal: c.signal }).then(() =&gt; console.log(&#x27;届いた&#x27;)).catch(e =&gt; console.log(e.name)); c.abort();</div><button type="button" data-ok>AbortError</button><button type="button">届いた</button><button type="button">TimeoutError</button><button type="button">TypeError</button><div class="k-exp" hidden>返事の前に取り消したので catch に移ります。</div></div>
+<div class="k-quiz" data-id="abort-2"><div class="k-q">問2　fetch を取り消せるようにするには何を渡す？</div><button type="button">AbortController 本体を body に</button><button type="button">取り消し用の URL</button><button type="button" data-ok>AbortController の signal</button><button type="button">res.ok の値</button><div class="k-exp" hidden>第2引数の signal に指定します。</div></div>
+<div class="k-quiz" data-id="abort-3"><div class="k-q">問3　abort() した fetch を await すると？</div><button type="button">404 の Response が返る</button><button type="button" data-ok>AbortError が投げられる</button><button type="button">いつまでも待つ</button><button type="button">&#117;ndefined が返る</button><div class="k-exp" hidden>引数なしの abort() では AbortError になります。</div></div>
+<div class="k-quiz" data-id="abort-4"><div class="k-q">問4　取り消しの印を見る。次のコードの表示の順は？　const c = new AbortController(); console.log(c.signal.aborted); c.abort(); console.log(c.signal.aborted);</div><button type="button">false → false</button><button type="button" data-ok>false → true</button><button type="button">true → true</button><button type="button">true → false</button><div class="k-exp" hidden>abort() を呼んだ時点で印が true に変わります。</div></div>
+<div class="k-quiz" data-id="abort-5"><div class="k-q">問5　登録の POST を abort() した。サーバー側について言えるのは？</div><button type="button" data-ok>処理が進んだ可能性がある</button><button type="button">必ず2回登録される</button><button type="button">必ず取り消される</button><button type="button">必ず500になる</button><div class="k-exp" hidden>取り消しは自分の側の待ちを打ち切る操作です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>出力を消して何度も予想したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20A4%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで手元用ホワイトボードを探す</a></li><li><small>記号やかっこを打ち間違える人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-fetch/timeout/"><b>時間切れを付ける</b></a><a class="k-card" href="/js-fetch/signal-reuse/"><b>使い回しの失敗</b></a><a class="k-card" href="/javascript-drill/lessons/try-catch/"><b>try と catch (JavaScriptドリル)</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-fetch/get-body/">← 前: GETにbodyは不可</a><a href="/js-fetch/timeout/">次: 時間切れを付ける →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で、同じパソコン内の確認用サーバーを相手に実行した結果です。Node.js やほかのブラウザでは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-fetch/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-fetch/about/">このサイトについて</a></div></div></footer>
+<script src="/js-fetch/assets/app.js" defer></script>
+</body>
+</html>

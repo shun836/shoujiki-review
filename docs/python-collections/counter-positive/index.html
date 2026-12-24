@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PythonのCounterから0以下の項目をまとめて取り除く方法 (+c) | Pythonのcollections 使い分け帳</title>
+<meta name="description" content="+c は個数が1以上の項目だけを持つ新しい Counter を返します。元の c は変わらず、-c は負の項目を符号を反対にして取り出します。">
+<link rel="canonical" href="https://shoujikireview.com/python-collections/counter-positive/">
+<meta property="og:title" content="PythonのCounterから0以下の項目をまとめて取り除く方法 (+c) | Pythonのcollections 使い分け帳"><meta property="og:description" content="+c は個数が1以上の項目だけを持つ新しい Counter を返します。元の c は変わらず、-c は負の項目を符号を反対にして取り出します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-collections/counter-positive/">
+<link rel="icon" href="/python-collections/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-collections/_kit/kit.css">
+<link rel="stylesheet" href="/python-collections/assets/site.css">
+<link rel="stylesheet" href="/python-collections/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"PythonのCounterから0以下の項目をまとめて取り除く方法 (+c)","description":"+c は個数が1以上の項目だけを持つ新しい Counter を返します。元の c は変わらず、-c は負の項目を符号を反対にして取り出します。","url":"https://shoujikireview.com/python-collections/counter-positive/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのcollections 使い分け帳","url":"https://shoujikireview.com/python-collections/","description":"Counter、defaultdict、deque、namedtuple、ChainMap を「回数を数えたい」「列の先頭から取り出したい」などの場面ごとに1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 …","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"0以下を取り除く 確認クイズ","url":"https://shoujikireview.com/python-collections/counter-positive/#drill","hasPart":[{"@type":"Question","name":"from collections import Counter; print(len(+Counter(a=0, b=-1, d=1))) の表示は？","acceptedAnswer":{"@type":"Answer","text":"1"}},{"@type":"Question","name":"from collections import Counter; c = Counter(a=0); +c; print(len(c)) の表示は？","acceptedAnswer":{"@type":"Answer","text":"1"}},{"@type":"Question","name":"from collections import Counter; print(dict(-Counter(a=2, b=-5))) の表示は？","acceptedAnswer":{"@type":"Answer","text":"{'b': 5}"}},{"@type":"Question","name":"引き算の後の Counter c で、個数が0の品を一覧から消して c という名前で使い続ける書き方は？","acceptedAnswer":{"@type":"Answer","text":"c = +c"}},{"@type":"Question","name":"c.subtract() の後に負の個数が残る理由として正しいのは？","acceptedAnswer":{"@type":"Answer","text":"subtract は0以下でも項目を捨てないから"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-collections/"},{"@type":"ListItem","position":2,"name":"Counterで数える","item":"https://shoujikireview.com/python-collections/counter/"},{"@type":"ListItem","position":3,"name":"0以下を取り除く","item":"https://shoujikireview.com/python-collections/counter-positive/"}]}</script>
+</head>
+<body data-base="/python-collections/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-collections/"><img src="/python-collections/_kit/chars/owl.svg" alt="">Pythonのcollections 使い分け帳</a>
+  <nav class="k-nav"><a href="/python-collections/counter/">Counterで数える</a><a href="/python-collections/defaultdict/">defaultdictで集める</a><a href="/python-collections/deque/">dequeの列</a><a href="/python-collections/named/">namedtupleの項目</a><a href="/python-collections/chain/">ChainMapとOrderedDict</a><a href="/python-collections/ichiran/">索引</a><a href="/python-collections/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-collections/">トップ</a> › <a href="/python-collections/counter/">Counterで数える</a> › 0以下を取り除く</div>
+<span class="k-tag">Counterで数える</span>
+<h1>PythonのCounterから0以下の項目をまとめて取り除く方法 (+c)</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-collections/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">返品を引いたら、在庫の一覧に 0 や -1 が残ってしまったの。</div></div><div class="k-say"><div class="k-who"><img src="/python-collections/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">Counter の前に + を付けると、1以上の項目だけの新しい Counter になるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>+c</b> は個数が<b>1以上の項目だけ</b>を持つ新しい Counter を返します。元の c は変わらず、<b>-c</b> は負の項目を符号を反対にして取り出します。</div>
+<h2>在庫のある品だけにする</h2>
+<p class="pl">在庫のある品だけにする</p><pre class="code">from collections import Counter&#10;stock = Counter(pen=2, clip=1)&#10;stock.subtract(clip=2, pen=2, tape=-3)&#10;print(dict(stock))&#10;print(dict(+stock))</pre><p class="pl">実行結果</p><pre class="out">&#123;'pen': 0, 'clip': -1, 'tape': 3&#125;&#10;&#123;'tape': 3&#125;</pre>
+<h2>不足分は -c で取り出す</h2>
+<p class="pl">不足分は -c で取り出す</p><pre class="code">from collections import Counter&#10;stock = Counter(pen=4, clip=-2, tape=0)&#10;print(dict(-stock))&#10;print(dict(stock))</pre><p class="pl">実行結果</p><pre class="out">&#123;'clip': 2&#125;&#10;&#123;'pen': 4, 'clip': -2, 'tape': 0&#125;</pre>
+<h2>まとめて確かめる</h2>
+<div class="k-table"><table><tr><th>式</th><th>残る項目</th><th>値</th></tr><tr><td>+c</td><td>個数が1以上</td><td>そのまま</td></tr><tr><td>-c</td><td>個数が負</td><td>符号を反対にした数</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-collections/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">+ を付けるだけで中身が変わるの？</div></div><div class="k-say"><div class="k-who"><img src="/python-collections/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">元は変わらぬ。結果を使うには stock = +stock のように受け取るのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>記録した数値を集計・分析したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%87%E3%83%BC%E3%82%BF%E5%88%86%E6%9E%90%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython データ分析の本を探す</a></li><li><small>分岐やくり返しを紙に書いて整理する人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4%205mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-collections/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="counter-positive-1"><div class="k-q">問1　from collections import Counter; print(len(+Counter(a=0, b=-1, d=1))) の表示は？</div><button type="button">0</button><button type="button">2</button><button type="button" data-ok>1</button><button type="button">3</button><div class="k-exp" hidden>1以上の d だけが残ります。0も取り除かれます。</div></div>
+<div class="k-quiz" data-id="counter-positive-2"><div class="k-q">問2　from collections import Counter; c = Counter(a=0); +c; print(len(c)) の表示は？</div><button type="button">2</button><button type="button">None</button><button type="button">0</button><button type="button" data-ok>1</button><div class="k-exp" hidden>+c の結果を受け取っていないので、元の c には a が残っています。</div></div>
+<div class="k-quiz" data-id="counter-positive-3"><div class="k-q">問3　from collections import Counter; print(dict(-Counter(a=2, b=-5))) の表示は？</div><button type="button">{&#x27;b&#x27;: -5}</button><button type="button">{&#x27;a&#x27;: 2}</button><button type="button">{&#x27;a&#x27;: -2, &#x27;b&#x27;: 5}</button><button type="button" data-ok>{&#x27;b&#x27;: 5}</button><div class="k-exp" hidden>負だった b だけが、正の数になって出てきます。</div></div>
+<div class="k-quiz" data-id="counter-positive-4"><div class="k-q">問4　引き算の後の Counter c で、個数が0の品を一覧から消して c という名前で使い続ける書き方は？</div><button type="button">c = -c</button><button type="button">c.clear()</button><button type="button" data-ok>c = +c</button><button type="button">c.positive()</button><div class="k-exp" hidden>+c は新しい Counter なので、代入して受け取ります。</div></div>
+<div class="k-quiz" data-id="counter-positive-5"><div class="k-q">問5　c.subtract() の後に負の個数が残る理由として正しいのは？</div><button type="button" data-ok>subtract は0以下でも項目を捨てないから</button><button type="button">Counter は負の数を0に直せないから</button><button type="button">subtract が足し算をしているから</button><button type="button">負の数は文字列になるから</button><div class="k-exp" hidden>不足数を知る用途のために残ります。要らなければ +c で除けます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>かっこや記号の入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li><li><small>Python を基礎から学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8%20%E3%83%AA%E3%82%B9%E3%83%88%20%E8%BE%9E%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-collections/counter-total/"><b>件数の合計</b></a><a class="k-card" href="/python-collections/counter-least/"><b>少ない順</b></a><a class="k-card" href="/python-jisho/counter-calc/"><b>Counterの引き算と足し算</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-collections/counter-update/">← 前: updateは足し算</a><a href="/python-collections/counter-total/">次: 件数の合計 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/collections.html" rel="noopener">Python 公式ドキュメント「collections」</a> (2026年12月24日に確認)</li><li>動作は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-collections/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-collections/about/">このサイトについて</a></div></div></footer>
+<script src="/python-collections/assets/app.js" defer></script>
+</body>
+</html>

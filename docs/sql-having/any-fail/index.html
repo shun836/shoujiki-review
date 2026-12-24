@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1件でも不合格がある組の全件数を出す｜WHERE ではなく HAVING SUM | SQLのGROUP BYとHAVING</title>
+<meta name="description" content="組の全体を残したいときは、WHERE を使わず HAVING SUM(条件) &gt;= 1 で組を選びます。">
+<link rel="canonical" href="https://shoujikireview.com/sql-having/any-fail/">
+<meta property="og:title" content="1件でも不合格がある組の全件数を出す｜WHERE ではなく HAVING SUM | SQLのGROUP BYとHAVING"><meta property="og:description" content="組の全体を残したいときは、WHERE を使わず HAVING SUM(条件) &gt;= 1 で組を選びます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-having/any-fail/">
+<link rel="icon" href="/sql-having/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-having/_kit/kit.css">
+<link rel="stylesheet" href="/sql-having/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"1件でも不合格がある組の全件数を出す｜WHERE ではなく HAVING SUM","description":"組の全体を残したいときは、WHERE を使わず HAVING SUM(条件) >= 1 で組を選びます。","url":"https://shoujikireview.com/sql-having/any-fail/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLのGROUP BYとHAVING","url":"https://shoujikireview.com/sql-having/","description":"組がうまく分かれない、HAVING で絞ったら違う人が出る、0件が表に出ない。そんな場面の原因と直し方を、1ページに1つずつ実行した結果で確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"1件でもある組 確認クイズ","url":"https://shoujikireview.com/sql-having/any-fail/#drill","hasPart":[{"@type":"Question","name":"SQLite では、表 t(g, v) の行が ('a', 1)、('a', 9)、('b', 8) のとき、SELECT g, COUNT(*) FROM t GROUP BY g HAVING MIN(v) < 5; の結果は？","acceptedAnswer":{"@type":"Answer","text":"(a, 2)"}},{"@type":"Question","name":"SQLite では、表 t(g, v) の行が ('a', 1)、('a', 9)、('b', 8) のとき、SELECT g, COUNT(*) FROM t WHERE v < 5 GROUP BY g; の結果は？","acceptedAnswer":{"@type":"Answer","text":"(a, 1)"}},{"@type":"Question","name":"SQLite では、表 t(g, v) の行が ('a', 1)、('a', 9)、('b', 2)、('b', 3) のとき、SELECT g FROM t GROUP BY g HAVING SUM(v < 5) = COUNT(*); の結果は？","acceptedAnswer":{"@type":"Answer","text":"b"}},{"@type":"Question","name":"「80点以上が1回でもある人」を残す条件は？","acceptedAnswer":{"@type":"Answer","text":"HAVING MAX(score) >= 80"}},{"@type":"Question","name":"組の行数を変えずに、組だけを選ぶ句はどれ？","acceptedAnswer":{"@type":"Answer","text":"HAVING"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-having/"},{"@type":"ListItem","position":2,"name":"HAVING で絞る","item":"https://shoujikireview.com/sql-having/shibori/"},{"@type":"ListItem","position":3,"name":"1件でもある組","item":"https://shoujikireview.com/sql-having/any-fail/"}]}</script>
+</head>
+<body data-base="/sql-having/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-having/"><img src="/sql-having/_kit/chars/owl.svg" alt="">SQLのGROUP BYとHAVING</a>
+  <nav class="k-nav"><a href="/sql-having/wake/">組の作り方</a><a href="/sql-having/shibori/">HAVING で絞る</a><a href="/sql-having/matome/">数えてまとめる</a><a href="/sql-having/ichiran/">索引</a><a href="/sql-having/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-having/">トップ</a> › <a href="/sql-having/shibori/">HAVING で絞る</a> › 1件でもある組</div>
+<span class="k-tag">HAVING で絞る</span>
+<h1>1件でも不合格がある組の全件数を出す｜WHERE ではなく HAVING SUM</h1>
+<div class="k-meta"><span>SQLite で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-having/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">赤点がある生徒を探して科目数も出したら、数が赤点の分だけになったの。</div></div><div class="k-say"><div class="k-who"><img src="/sql-having/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">WHERE で赤点の行だけにしたからじゃ。数える前に、ほかの科目が消えておるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>組の全体を残したいときは、<b>WHERE を使わず HAVING SUM(条件) &gt;= 1</b> で組を選びます。</div>
+<h2>思ったとおりにならない SQL</h2>
+<p class="pl"><b>準備の表</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">CREATE TABLE test(who, score);&#10;INSERT INTO test VALUES ('青木', 30), ('青木', 80), ('青木', 90), ('上田', 70);</pre><p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT who, COUNT(&#42;) FROM test WHERE score &lt; 40 GROUP BY who ORDER BY who;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">青木 | 1</pre>
+<h2>書き直した SQL</h2>
+<p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT who, COUNT(&#42;), SUM(score &lt; 40) AS red FROM test GROUP BY who HAVING red &gt;= 1 ORDER BY who;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">青木 | 3 | 1</pre>
+<h2>1件でもある組で気をつけること</h2>
+<p>WHERE は行を選び、HAVING は組を選びます。条件に当たる行の数と組の全行数を同時に出したい場面では、条件を SUM の中に入れます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-having/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">最低点で調べる方法は？</div></div><div class="k-say"><div class="k-who"><img src="/sql-having/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">HAVING MIN(score) &lt; 40 でも同じ組が選べるぞ。赤点の数も要るなら SUM じゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>集計の問題を解いて身に付けたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>どう組に分けるかを紙に書き出して考えたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-having/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="any-fail-1"><div class="k-q">問1　SQLite では、表 t(g, v) の行が (&#x27;a&#x27;, 1)、(&#x27;a&#x27;, 9)、(&#x27;b&#x27;, 8) のとき、SELECT g, COUNT(*) FROM t GROUP BY g HAVING MIN(v) &lt; 5; の結果は？</div><button type="button" data-ok>(a, 2)</button><button type="button">(a, 1)</button><button type="button">(a, 2)、(b, 1)</button><div class="k-exp" hidden>a の組が残り、COUNT は a の全2行です。</div></div>
+<div class="k-quiz" data-id="any-fail-2"><div class="k-q">問2　SQLite では、表 t(g, v) の行が (&#x27;a&#x27;, 1)、(&#x27;a&#x27;, 9)、(&#x27;b&#x27;, 8) のとき、SELECT g, COUNT(*) FROM t WHERE v &lt; 5 GROUP BY g; の結果は？</div><button type="button">(a, 2)</button><button type="button">(a, 1)、(b, 0)</button><button type="button" data-ok>(a, 1)</button><div class="k-exp" hidden>WHERE で1行になった後で数えます。b の組はできません。</div></div>
+<div class="k-quiz" data-id="any-fail-3"><div class="k-q">問3　SQLite では、表 t(g, v) の行が (&#x27;a&#x27;, 1)、(&#x27;a&#x27;, 9)、(&#x27;b&#x27;, 2)、(&#x27;b&#x27;, 3) のとき、SELECT g FROM t GROUP BY g HAVING SUM(v &lt; 5) = COUNT(*); の結果は？</div><button type="button">a、b</button><button type="button" data-ok>b</button><button type="button">a</button><div class="k-exp" hidden>全行が5未満なのは b だけです。</div></div>
+<div class="k-quiz" data-id="any-fail-4"><div class="k-q">問4　「80点以上が1回でもある人」を残す条件は？</div><button type="button">HAVING AVG(score) &gt;= 80</button><button type="button" data-ok>HAVING MAX(score) &gt;= 80</button><button type="button">HAVING MIN(score) &gt;= 80</button><div class="k-exp" hidden>最大値が基準以上なら、少なくとも1回あります。</div></div>
+<div class="k-quiz" data-id="any-fail-5"><div class="k-q">問5　組の行数を変えずに、組だけを選ぶ句はどれ？</div><button type="button">LIMIT</button><button type="button">WHERE</button><button type="button" data-ok>HAVING</button><div class="k-exp" hidden>HAVING は集計した後の組に条件を当てます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>売上やアンケートを業務で集計する人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E3%83%87%E3%83%BC%E3%82%BF%E5%88%86%E6%9E%90%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL データ分析の本を探す</a></li><li><small>SQL を基本の構文から学び直す人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL 入門書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-having/all-pass/"><b>全部が条件を満たす組</b></a><a class="k-card" href="/sql-having/filter-total/"><b>FILTER で条件つき集計</b></a><a class="k-card" href="/sql-shukei/lessons/conditional-agg/"><b>SUM(CASE) の条件つき集計</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-having/only-item/">← 前: それだけを含む組</a><a href="/sql-having/all-pass/">次: 全部が条件を満たす組 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/lang_aggfunc.html" rel="noopener">SQLite「Built-in Aggregate Functions」</a> (2026年12月24日に確認)</li><li>例と問題の結果は SQLite のものです。ほかのデータベース製品では結果が変わる場合があります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-having/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-having/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-having/assets/app.js" defer></script>
+</body>
+</html>

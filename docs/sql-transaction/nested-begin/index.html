@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>cannot start a transaction within a transaction｜入れ子にしたいときは SAVEPOINT | SQLのトランザクション 場面帳</title>
+<meta name="description" content="SQLite では開いている間に BEGIN をもう一度実行するとエラーです。内側のまとまりは SAVEPOINT 名前 … RELEASE 名前 で作ります。">
+<link rel="canonical" href="https://shoujikireview.com/sql-transaction/nested-begin/">
+<meta property="og:title" content="cannot start a transaction within a transaction｜入れ子にしたいときは SAVEPOINT | SQLのトランザクション 場面帳"><meta property="og:description" content="SQLite では開いている間に BEGIN をもう一度実行するとエラーです。内側のまとまりは SAVEPOINT 名前 … RELEASE 名前 で作ります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-transaction/nested-begin/">
+<link rel="icon" href="/sql-transaction/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-transaction/_kit/kit.css">
+<link rel="stylesheet" href="/sql-transaction/assets/site.css">
+<link rel="stylesheet" href="/sql-transaction/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"cannot start a transaction within a transaction｜入れ子にしたいときは SAVEPOINT","description":"SQLite では開いている間に BEGIN をもう一度実行するとエラーです。内側のまとまりは SAVEPOINT 名前 … RELEASE 名前 で作ります。","url":"https://shoujikireview.com/sql-transaction/nested-begin/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLのトランザクション 場面帳","url":"https://shoujikireview.com/sql-transaction/","description":"送金が片方だけ残った、ROLLBACK できない、database is locked が出た。SQLite のトランザクションでつまずく場面を、1ページに1つずつ実行例で確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"cannot start a transaction within a transaction 確認クイズ","url":"https://shoujikireview.com/sql-transaction/nested-begin/#drill","hasPart":[{"@type":"Question","name":"SQLite で BEGIN の後の2回目の BEGIN がエラーになりました。1回目のトランザクションは？","acceptedAnswer":{"@type":"Answer","text":"開いたまま続いている"}},{"@type":"Question","name":"SQLite で SAVEPOINT a の中にさらに SAVEPOINT b を置くことはできる？","acceptedAnswer":{"@type":"Answer","text":"できる"}},{"@type":"Question","name":"SQLite で、部品の処理を呼び出し元が BEGIN 中かどうかに関係なく使いたいとき、部品の最初に書くのに向く文は？","acceptedAnswer":{"@type":"Answer","text":"SAVEPOINT 名前"}},{"@type":"Question","name":"SQLite で、部品の中の COMMIT はどんな危険がある？","acceptedAnswer":{"@type":"Answer","text":"呼び出し元が始めた作業も、まとめて確定してしまう"}},{"@type":"Question","name":"SQLite で表 t の行が1つあります。BEGIN、SAVEPOINT p、INSERT、RELEASE p、ROLLBACK の後の行数は？","acceptedAnswer":{"@type":"Answer","text":"1"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-transaction/"},{"@type":"ListItem","position":2,"name":"途中の印","item":"https://shoujikireview.com/sql-transaction/save/"},{"@type":"ListItem","position":3,"name":"cannot start a transaction within a transaction","item":"https://shoujikireview.com/sql-transaction/nested-begin/"}]}</script>
+</head>
+<body data-base="/sql-transaction/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-transaction/"><img src="/sql-transaction/_kit/chars/owl.svg" alt="">SQLのトランザクション 場面帳</a>
+  <nav class="k-nav"><a href="/sql-transaction/begin/">始め方と確定</a><a href="/sql-transaction/fail/">失敗したとき</a><a href="/sql-transaction/save/">途中の印</a><a href="/sql-transaction/py/">Python の sqlite3</a><a href="/sql-transaction/lock/">2つの接続</a><a href="/sql-transaction/ichiran/">索引</a><a href="/sql-transaction/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-transaction/">トップ</a> › <a href="/sql-transaction/save/">途中の印</a> › cannot start a transaction within a transaction</div>
+<span class="k-tag">途中の印</span>
+<h1>cannot start a transaction within a transaction｜入れ子にしたいときは SAVEPOINT</h1>
+<div class="k-meta"><span>SQLite 3.49.1 の実行例つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-transaction/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">部品ごとに BEGIN を書いたら、2回目の BEGIN で止まったの。</div></div><div class="k-say"><div class="k-who"><img src="/sql-transaction/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">SQLite の BEGIN は重ねられぬ。内側は SAVEPOINT にすれば、何段でも重ねられるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>SQLite では開いている間に BEGIN をもう一度実行するとエラーです。<b>内側のまとまりは SAVEPOINT 名前 … RELEASE 名前</b> で作ります。</div>
+<h2>実際に動かすと</h2>
+<p class="pl">準備の表</p><pre class="code">CREATE TABLE t(v INTEGER UNIQUE);&#10;INSERT INTO t VALUES(1);</pre><div class="k-table"><table class="run"><tr><th>順</th><th>実行した文</th><th>結果</th></tr><tr><td>1</td><td><code>BEGIN</code></td><td>OK</td></tr><tr><td>2</td><td><code>BEGIN</code></td><td>エラー: cannot start a transaction within a transaction</td></tr><tr><td>3</td><td><code>SAVEPOINT inner1</code></td><td>OK</td></tr><tr><td>4</td><td><code>INSERT INTO t VALUES(2)</code></td><td>OK</td></tr><tr><td>5</td><td><code>RELEASE inner1</code></td><td>OK</td></tr><tr><td>6</td><td><code>COMMIT</code></td><td>OK</td></tr><tr><td>7</td><td><code>SELECT v FROM t</code></td><td>1、2</td></tr></table></div>
+<h2>呼ばれ方を選ばない部品にする</h2>
+<p>SAVEPOINT は、BEGIN の中でも外でも使えます。外で使うとそれがトランザクションの始まりになり、RELEASE で確定します。部品の中では BEGIN の代わりに SAVEPOINT を使うと、呼び出し元が BEGIN していても止まりません。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-transaction/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">内側で RELEASE したら、もう確定だよね？</div></div><div class="k-say"><div class="k-who"><img src="/sql-transaction/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">外側があるうちは未確定じゃ。外で ROLLBACK すれば消える。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>SQL を基礎から確かめ直す人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL 入門書を探す</a></li><li><small>長い SQL を打ち直すことが多い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでキーボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-transaction/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="nested-begin-1"><div class="k-q">問1　SQLite で BEGIN の後の2回目の BEGIN がエラーになりました。1回目のトランザクションは？</div><button type="button">エラーで閉じられた</button><button type="button">自動で確定された</button><button type="button" data-ok>開いたまま続いている</button><div class="k-exp" hidden>エラーになったのは2回目の文だけです。</div></div>
+<div class="k-quiz" data-id="nested-begin-2"><div class="k-q">問2　SQLite で SAVEPOINT a の中にさらに SAVEPOINT b を置くことはできる？</div><button type="button">a を RELEASE してからでないとできない</button><button type="button" data-ok>できる</button><button type="button">できない (BEGIN と同じエラーになる)</button><div class="k-exp" hidden>SAVEPOINT は重ねて使えます。</div></div>
+<div class="k-quiz" data-id="nested-begin-3"><div class="k-q">問3　SQLite で、部品の処理を呼び出し元が BEGIN 中かどうかに関係なく使いたいとき、部品の最初に書くのに向く文は？</div><button type="button">BEGIN</button><button type="button" data-ok>SAVEPOINT 名前</button><button type="button">COMMIT</button><div class="k-exp" hidden>BEGIN は開いている最中だと失敗し、COMMIT は呼び出し元の作業まで確定します。</div></div>
+<div class="k-quiz" data-id="nested-begin-4"><div class="k-q">問4　SQLite で、部品の中の COMMIT はどんな危険がある？</div><button type="button">データベースが閉じる</button><button type="button" data-ok>呼び出し元が始めた作業も、まとめて確定してしまう</button><button type="button">部品の中の変更だけが取り消される</button><div class="k-exp" hidden>トランザクションは接続に1つなので、COMMIT は全体を閉じます。</div></div>
+<div class="k-quiz" data-id="nested-begin-5"><div class="k-q">問5　SQLite で表 t の行が1つあります。BEGIN、SAVEPOINT p、INSERT、RELEASE p、ROLLBACK の後の行数は？</div><button type="button" data-ok>1</button><button type="button">0</button><button type="button">2</button><div class="k-exp" hidden>RELEASE は内側の印を外すだけで、外の ROLLBACK で追加は消えます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>問題を解いて身につけたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>本を開いたまま入力したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%9B%B8%E8%A6%8B%E5%8F%B0%20%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで書見台を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-transaction/savepoint-release/"><b>BEGIN なしの SAVEPOINT は RELEASE で確定する</b></a><a class="k-card" href="/sql-transaction/savepoint-outer/"><b>no such savepoint が出る</b></a><a class="k-card" href="/sql-error/already-exists/"><b>already exists のエラー</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-transaction/pragma-fk/">← 前: PRAGMA foreign_keys = ON が効かない</a><a href="/sql-transaction/savepoint-release/">次: BEGIN なしの SAVEPOINT は RELEASE で確定する →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と答えは SQLite 3.49.1 で実行して確かめました。</li><li>動きは SQLite 3.49.1 と Python 3.12 の sqlite3 で確かめたものです。ほかのデータベース製品の動きは扱っていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-transaction/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-transaction/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-transaction/assets/app.js" defer></script>
+</body>
+</html>

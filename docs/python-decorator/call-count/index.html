@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>デコレータで関数が呼ばれた回数を数える (nonlocalと属性) | Pythonデコレータの場面帳</title>
+<meta name="description" content="wrapper.count = 0 を用意し、呼ぶたびに1足します。関数名.count で回数を読めます。">
+<link rel="canonical" href="https://shoujikireview.com/python-decorator/call-count/">
+<meta property="og:title" content="デコレータで関数が呼ばれた回数を数える (nonlocalと属性) | Pythonデコレータの場面帳"><meta property="og:description" content="wrapper.count = 0 を用意し、呼ぶたびに1足します。関数名.count で回数を読めます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-decorator/call-count/">
+<link rel="icon" href="/python-decorator/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-decorator/_kit/kit.css">
+<link rel="stylesheet" href="/python-decorator/assets/site.css">
+<link rel="stylesheet" href="/python-decorator/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"デコレータで関数が呼ばれた回数を数える (nonlocalと属性)","description":"wrapper.count = 0 を用意し、呼ぶたびに1足します。関数名.count で回数を読めます。","url":"https://shoujikireview.com/python-decorator/call-count/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonデコレータの場面帳","url":"https://shoujikireview.com/python-decorator/","description":"Python のデコレータでつまずく場面を、「戻り値が None になる」「関数の名前が wrapper になる」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"呼んだ回数を数える 確認クイズ","url":"https://shoujikireview.com/python-decorator/call-count/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\ndef c(f):\n    def w():\n        w.n += 1\n        return f()\n    w.n = 0\n    return w\n@c\ndef a():\n    pass\n@c\ndef b():\n    pass\na()\na()\nb()\nprint(a.n, b.n)","acceptedAnswer":{"@type":"Answer","text":"2 1"}},{"@type":"Question","name":"次のコードの表示は？\ndef c(f):\n    n = 0\n    def w():\n        nonlocal n\n        n += 1\n        return n\n    return w\n@c\ndef g():\n    pass\ng()\ng()\nprint(g())","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\ndef c(f):\n    def w():\n        w.n += 1\n        return f()\n    return w\n@c\ndef g():\n    pass\ng()","acceptedAnswer":{"@type":"Answer","text":"AttributeError"}},{"@type":"Question","name":"次のコードの表示は？\ndef c(f):\n    def w():\n        w.n += 1\n    w.n = 0\n    return w\n@c\ndef g():\n    pass\nx = g\nx()\ng()\nprint(x.n)","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"数えるのを「成功した呼び出しだけ」にするには？","acceptedAnswer":{"@type":"Answer","text":"func が返った後で足す"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-decorator/"},{"@type":"ListItem","position":2,"name":"回数や結果を覚える","item":"https://shoujikireview.com/python-decorator/oboe/"},{"@type":"ListItem","position":3,"name":"呼んだ回数を数える","item":"https://shoujikireview.com/python-decorator/call-count/"}]}</script>
+</head>
+<body data-base="/python-decorator/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-decorator/"><img src="/python-decorator/_kit/chars/owl.svg" alt="">Pythonデコレータの場面帳</a>
+  <nav class="k-nav"><a href="/python-decorator/ugoki/">付けたら壊れた</a><a href="/python-decorator/wraps/">名前と説明の引き継ぎ</a><a href="/python-decorator/hikisu/">引数つきデコレータ</a><a href="/python-decorator/kasane/">重ねる順番</a><a href="/python-decorator/oboe/">回数や結果を覚える</a><a href="/python-decorator/ichiran/">索引</a><a href="/python-decorator/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-decorator/">トップ</a> › <a href="/python-decorator/oboe/">回数や結果を覚える</a> › 呼んだ回数を数える</div>
+<span class="k-tag">回数や結果を覚える</span>
+<h1>デコレータで関数が呼ばれた回数を数える (nonlocalと属性)</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-decorator/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">関数が何回呼ばれたか数えたい。中身は変えずにできる？</div></div><div class="k-say"><div class="k-who"><img src="/python-decorator/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">wrapper の<b>属性に回数を持たせる</b>と、外からも読めるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>wrapper.count = 0</b> を用意し、呼ぶたびに1足します。関数名.count で回数を読めます。</div>
+<h2>属性に数える</h2>
+<p class="pl">外から回数を読む</p><pre class="code">def counted(func):&#10;    def wrapper(&#42;args):&#10;        wrapper.count += 1&#10;        return func(&#42;args)&#10;    wrapper.count = 0&#10;    return wrapper&#10;&#10;@counted&#10;def ping():&#10;    return "pong"&#10;&#10;ping()&#10;ping()&#10;print(ping.count)</pre><p class="pl">実行結果</p><pre class="out">2</pre>
+<h2>ローカル変数なら nonlocal</h2>
+<p class="pl">nonlocal が無いと足せない</p><pre class="code">def counted(func):&#10;    n = 0&#10;    def wrapper():&#10;        n += 1&#10;        return func()&#10;    return wrapper&#10;&#10;@counted&#10;def ping():&#10;    return "pong"&#10;&#10;ping()</pre><p class="pl">実行結果</p><pre class="out">UnboundLocalError: cannot access local variable 'n' where it is not associated with a value</pre>
+<div class="k-table"><table><tr><th>持ち方</th><th>外から読む</th><th>必要な書き方</th></tr><tr><td>wrapper.count</td><td>読める</td><td>属性を初期化</td></tr><tr><td>変数 n</td><td>直接は読めない</td><td>nonlocal n</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-decorator/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">count は全部の関数で共有されるの？</div></div><div class="k-say"><div class="k-who"><img src="/python-decorator/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">付けるたびに新しい wrapper ができる。回数は関数ごとに別じゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>本番の記録の残し方を整えたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E5%8B%99%20%E3%83%AD%E3%82%B0%20%E4%BE%8B%E5%A4%96%E5%87%A6%E7%90%86%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の実務向けの本を探す</a></li><li><small>直した後に壊れていないか確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%86%E3%82%B9%E3%83%88%20pytest%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでpytest などテストの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-decorator/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="call-count-1"><div class="k-q">問1　次のコードの表示は？
+def c(f):
+    def w():
+        w.n += 1
+        return f()
+    w.n = 0
+    return w
+@c
+def a():
+    pass
+@c
+def b():
+    pass
+a()
+a()
+b()
+print(a.n, b.n)</div><button type="button">3 3</button><button type="button">1 2</button><button type="button" data-ok>2 1</button><div class="k-exp" hidden>wrapper は関数ごとに作られます。</div></div>
+<div class="k-quiz" data-id="call-count-2"><div class="k-q">問2　次のコードの表示は？
+def c(f):
+    n = 0
+    def w():
+        nonlocal n
+        n += 1
+        return n
+    return w
+@c
+def g():
+    pass
+g()
+g()
+print(g())</div><button type="button">1</button><button type="button">None</button><button type="button" data-ok>3</button><div class="k-exp" hidden>n は呼び出しをまたいで残ります。</div></div>
+<div class="k-quiz" data-id="call-count-3"><div class="k-q">問3　次のコードを実行するとどうなる？
+def c(f):
+    def w():
+        w.n += 1
+        return f()
+    return w
+@c
+def g():
+    pass
+g()</div><button type="button">TypeError</button><button type="button">NameError</button><button type="button" data-ok>AttributeError</button><div class="k-exp" hidden>w.n の初期化が無いので、足す相手がありません。</div></div>
+<div class="k-quiz" data-id="call-count-4"><div class="k-q">問4　次のコードの表示は？
+def c(f):
+    def w():
+        w.n += 1
+    w.n = 0
+    return w
+@c
+def g():
+    pass
+x = g
+x()
+g()
+print(x.n)</div><button type="button">1</button><button type="button" data-ok>2</button><button type="button">0</button><div class="k-exp" hidden>x と g は同じ wrapper を指しています。</div></div>
+<div class="k-quiz" data-id="call-count-5"><div class="k-q">問5　数えるのを「成功した呼び出しだけ」にするには？</div><button type="button">func を呼ぶ前に足す</button><button type="button">デコレータの本体で足す</button><button type="button" data-ok>func が返った後で足す</button><div class="k-exp" hidden>例外が出ると、その後ろの行は実行されません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>def や return から学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8%20%E9%96%A2%E6%95%B0%20%E5%9F%BA%E7%A4%8E&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li><li><small>呼び出しの順番を紙に書いて追う人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-decorator/once/"><b>1回だけ実行する</b></a><a class="k-card" href="/python-decorator/cache-own/"><b>結果を覚えておく</b></a><a class="k-card" href="/python-kansuu/nonlocal-counter/"><b>外側の関数の変数を増やす</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-decorator/builtin-order/">← 前: propertyと重ねる</a><a href="/python-decorator/cache-own/">次: 結果を覚えておく →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題は Python 3.12.10 で実行して確かめました。</li><li>エラー文や表示は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-decorator/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-decorator/about/">このサイトについて</a></div></div></footer>
+<script src="/python-decorator/assets/app.js" defer></script>
+</body>
+</html>

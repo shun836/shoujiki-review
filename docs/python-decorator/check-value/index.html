@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>デコレータで引数の値を確かめる (0以下や型違いを先に止める) | Pythonデコレータの場面帳</title>
+<meta name="description" content="条件に合わなければ wrapper の中で raise して、本体を呼ばない形にします。同じ確認を何個の関数にも付けられます。">
+<link rel="canonical" href="https://shoujikireview.com/python-decorator/check-value/">
+<meta property="og:title" content="デコレータで引数の値を確かめる (0以下や型違いを先に止める) | Pythonデコレータの場面帳"><meta property="og:description" content="条件に合わなければ wrapper の中で raise して、本体を呼ばない形にします。同じ確認を何個の関数にも付けられます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-decorator/check-value/">
+<link rel="icon" href="/python-decorator/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-decorator/_kit/kit.css">
+<link rel="stylesheet" href="/python-decorator/assets/site.css">
+<link rel="stylesheet" href="/python-decorator/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"デコレータで引数の値を確かめる (0以下や型違いを先に止める)","description":"条件に合わなければ wrapper の中で raise して、本体を呼ばない形にします。同じ確認を何個の関数にも付けられます。","url":"https://shoujikireview.com/python-decorator/check-value/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonデコレータの場面帳","url":"https://shoujikireview.com/python-decorator/","description":"Python のデコレータでつまずく場面を、「戻り値が None になる」「関数の名前が wrapper になる」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"引数を先に確かめる 確認クイズ","url":"https://shoujikireview.com/python-decorator/check-value/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\ndef pos(f):\n    def w(x):\n        if x <= 0:\n            return None\n        return f(x)\n    return w\n@pos\ndef inv(x):\n    return 1 / x\nprint(inv(0), inv(4))","acceptedAnswer":{"@type":"Answer","text":"None 0.25"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\ndef pos(f):\n    def w(x):\n        if x <= 0:\n            raise ValueError(\"正の数\")\n        return f(x)\n    return w\n@pos\ndef root(x):\n    return x ** 0.5\nroot(-4)","acceptedAnswer":{"@type":"Answer","text":"ValueError"}},{"@type":"Question","name":"次のコードの表示は？\ndef req(k):\n    def dec(f):\n        def w(v):\n            return f(v) if isinstance(v, k) else \"NG\"\n        return w\n    return dec\n@req(int)\ndef g(v):\n    return v + 1\nprint(g(True), g(1.0))","acceptedAnswer":{"@type":"Answer","text":"2 NG"}},{"@type":"Question","name":"isinstance で int を指定しても通る値は？","acceptedAnswer":{"@type":"Answer","text":"True"}},{"@type":"Question","name":"確認の条件が名前つき引数にも効くようにするには？","acceptedAnswer":{"@type":"Answer","text":"wrapper で kwargs も受けて確かめる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-decorator/"},{"@type":"ListItem","position":2,"name":"引数つきデコレータ","item":"https://shoujikireview.com/python-decorator/hikisu/"},{"@type":"ListItem","position":3,"name":"引数を先に確かめる","item":"https://shoujikireview.com/python-decorator/check-value/"}]}</script>
+</head>
+<body data-base="/python-decorator/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-decorator/"><img src="/python-decorator/_kit/chars/owl.svg" alt="">Pythonデコレータの場面帳</a>
+  <nav class="k-nav"><a href="/python-decorator/ugoki/">付けたら壊れた</a><a href="/python-decorator/wraps/">名前と説明の引き継ぎ</a><a href="/python-decorator/hikisu/">引数つきデコレータ</a><a href="/python-decorator/kasane/">重ねる順番</a><a href="/python-decorator/oboe/">回数や結果を覚える</a><a href="/python-decorator/ichiran/">索引</a><a href="/python-decorator/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-decorator/">トップ</a> › <a href="/python-decorator/hikisu/">引数つきデコレータ</a> › 引数を先に確かめる</div>
+<span class="k-tag">引数つきデコレータ</span>
+<h1>デコレータで引数の値を確かめる (0以下や型違いを先に止める)</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-decorator/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">どの関数でも最初に同じ if を書いているの。まとめられる？</div></div><div class="k-say"><div class="k-who"><img src="/python-decorator/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble"><b>確かめてから本体を呼ぶデコレータ</b>にすればよい。条件も引数で渡せる。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>条件に合わなければ <b>wrapper の中で raise して、本体を呼ばない</b>形にします。同じ確認を何個の関数にも付けられます。</div>
+<h2>型を指定して止める</h2>
+<p class="pl">int 以外は本体に入れない</p><pre class="code">def require(kind):&#10;    def decorate(func):&#10;        def wrapper(value):&#10;            if not isinstance(value, kind):&#10;                raise TypeError(kind.__name__ + " が必要です")&#10;            return func(value)&#10;        return wrapper&#10;    return decorate&#10;&#10;@require(int)&#10;def half(n):&#10;    return n // 2&#10;&#10;print(half(10))&#10;print(half("10"))</pre><p class="pl">実行結果</p><pre class="out">5&#10;TypeError: int が必要です</pre>
+<h2>確かめる場所</h2>
+<div class="k-table"><table><tr><th>場所</th><th>値を確かめる時</th></tr><tr><td>デコレータの本体</td><td>定義の時 (引数はまだ無い)</td></tr><tr><td>wrapper の中</td><td>呼ぶたび</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-decorator/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">型ヒントを書けば、自動で止まるよね？</div></div><div class="k-say"><div class="k-who"><img src="/python-decorator/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">型ヒントだけでは実行は止まらぬ。確かめる処理を自分で書くのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>コードの組み立て方を見直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%82%AF%E3%83%AA%E3%83%BC%E3%83%B3%E3%82%B3%E3%83%BC%E3%83%89%20%E8%A8%AD%E8%A8%88%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonできれいなコードの書き方の本を探す</a></li><li><small>直した後に壊れていないか確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%86%E3%82%B9%E3%83%88%20pytest%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでpytest などテストの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-decorator/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="check-value-1"><div class="k-q">問1　次のコードの表示は？
+def pos(f):
+    def w(x):
+        if x &lt;= 0:
+            return None
+        return f(x)
+    return w
+@pos
+def inv(x):
+    return 1 / x
+print(inv(0), inv(4))</div><button type="button">None 4</button><button type="button">0 0.25</button><button type="button" data-ok>None 0.25</button><div class="k-exp" hidden>0 は本体に入る前に返し、割り算は起きません。</div></div>
+<div class="k-quiz" data-id="check-value-2"><div class="k-q">問2　次のコードを実行するとどうなる？
+def pos(f):
+    def w(x):
+        if x &lt;= 0:
+            raise ValueError(&quot;正の数&quot;)
+        return f(x)
+    return w
+@pos
+def root(x):
+    return x &#42;&#42; 0.5
+root(-4)</div><button type="button">TypeError</button><button type="button" data-ok>ValueError</button><button type="button">ZeroDivisionError</button><div class="k-exp" hidden>本体より前の if で raise します。</div></div>
+<div class="k-quiz" data-id="check-value-3"><div class="k-q">問3　次のコードの表示は？
+def req(k):
+    def dec(f):
+        def w(v):
+            return f(v) if isinstance(v, k) else &quot;NG&quot;
+        return w
+    return dec
+@req(int)
+def g(v):
+    return v + 1
+print(g(True), g(1.0))</div><button type="button">2 2.0</button><button type="button">NG NG</button><button type="button" data-ok>2 NG</button><div class="k-exp" hidden>True は int の一種なので通ります。</div></div>
+<div class="k-quiz" data-id="check-value-4"><div class="k-q">問4　isinstance で int を指定しても通る値は？</div><button type="button">3.0</button><button type="button" data-ok>True</button><button type="button">&quot;3&quot;</button><div class="k-exp" hidden>bool は int を継承しています。</div></div>
+<div class="k-quiz" data-id="check-value-5"><div class="k-q">問5　確認の条件が名前つき引数にも効くようにするには？</div><button type="button" data-ok>wrapper で kwargs も受けて確かめる</button><button type="button">関数名を長くする</button><button type="button">return を2つ書く</button><div class="k-exp" hidden>受け口が value だけだと、別の渡し方に対応できません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>外部の API を呼ぶ処理を書く人に</small><a href="https://www.amazon.co.jp/s?k=Python%20Web%20API%20%E3%82%B9%E3%82%AF%E3%83%AC%E3%82%A4%E3%83%94%E3%83%B3%E3%82%B0%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWeb API 利用の本を探す</a></li><li><small>仕組みの理由まで読んで理解したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%E5%85%A5%E9%96%80%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 中級者向けの本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-decorator/with-args/"><b>引数つきの書き方</b></a><a class="k-card" href="/python-decorator/catch-error/"><b>例外を既定値にする</b></a><a class="k-card" href="/python-kansuu/forward-arguments/"><b>引数を別の関数にそのまま渡す</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-decorator/both-forms/">← 前: かっこ有り無し両対応</a><a href="/python-decorator/retry/">次: 失敗したらやり直す →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題は Python 3.12.10 で実行して確かめました。</li><li>エラー文や表示は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-decorator/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-decorator/about/">このサイトについて</a></div></div></footer>
+<script src="/python-decorator/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>同じIDに違う名前が登録されている行を探す｜HAVING COUNT(DISTINCT) &gt; 1 | SQLのGROUP BYとHAVING</title>
+<meta name="description" content="GROUP BY id HAVING COUNT(DISTINCT name) &gt; 1 で、同じ番号に違う値がある組だけが残ります。">
+<link rel="canonical" href="https://shoujikireview.com/sql-having/mixed-values/">
+<meta property="og:title" content="同じIDに違う名前が登録されている行を探す｜HAVING COUNT(DISTINCT) &gt; 1 | SQLのGROUP BYとHAVING"><meta property="og:description" content="GROUP BY id HAVING COUNT(DISTINCT name) &gt; 1 で、同じ番号に違う値がある組だけが残ります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-having/mixed-values/">
+<link rel="icon" href="/sql-having/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-having/_kit/kit.css">
+<link rel="stylesheet" href="/sql-having/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"同じIDに違う名前が登録されている行を探す｜HAVING COUNT(DISTINCT) > 1","description":"GROUP BY id HAVING COUNT(DISTINCT name) > 1 で、同じ番号に違う値がある組だけが残ります。","url":"https://shoujikireview.com/sql-having/mixed-values/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLのGROUP BYとHAVING","url":"https://shoujikireview.com/sql-having/","description":"組がうまく分かれない、HAVING で絞ったら違う人が出る、0件が表に出ない。そんな場面の原因と直し方を、1ページに1つずつ実行した結果で確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"値が食い違う組 確認クイズ","url":"https://shoujikireview.com/sql-having/mixed-values/#drill","hasPart":[{"@type":"Question","name":"SQLite では、表 t(k, v) の行が (1, 'a')、(1, 'a')、(2, 'a')、(2, 'b') のとき、SELECT k FROM t GROUP BY k HAVING COUNT(DISTINCT v) > 1; の結果は？","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"SQLite では、表 t(k, v) の行が (1, 'a')、(1, NULL)、(2, 'b')、(2, 'c') のとき、SELECT k FROM t GROUP BY k HAVING COUNT(DISTINCT v) > 1; の結果は？","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"組の中に NULL と値が混ざるかを調べる条件は？","acceptedAnswer":{"@type":"Answer","text":"COUNT(v) > 0 AND COUNT(v) < COUNT(*)"}},{"@type":"Question","name":"値がすべて同じ組 (NULL なし) を表す条件はどれ？","acceptedAnswer":{"@type":"Answer","text":"MIN(v) = MAX(v)"}},{"@type":"Question","name":"COUNT(*) > 1 で重複を探すと、同じ内容の2行と食い違う2行はどう見える？","acceptedAnswer":{"@type":"Answer","text":"どちらも同じように出る"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-having/"},{"@type":"ListItem","position":2,"name":"HAVING で絞る","item":"https://shoujikireview.com/sql-having/shibori/"},{"@type":"ListItem","position":3,"name":"値が食い違う組","item":"https://shoujikireview.com/sql-having/mixed-values/"}]}</script>
+</head>
+<body data-base="/sql-having/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-having/"><img src="/sql-having/_kit/chars/owl.svg" alt="">SQLのGROUP BYとHAVING</a>
+  <nav class="k-nav"><a href="/sql-having/wake/">組の作り方</a><a href="/sql-having/shibori/">HAVING で絞る</a><a href="/sql-having/matome/">数えてまとめる</a><a href="/sql-having/ichiran/">索引</a><a href="/sql-having/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-having/">トップ</a> › <a href="/sql-having/shibori/">HAVING で絞る</a> › 値が食い違う組</div>
+<span class="k-tag">HAVING で絞る</span>
+<h1>同じIDに違う名前が登録されている行を探す｜HAVING COUNT(DISTINCT) &gt; 1</h1>
+<div class="k-meta"><span>SQLite で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-having/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">顧客番号が同じなのに名前が違うものを探したいの。</div></div><div class="k-say"><div class="k-who"><img src="/sql-having/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">番号で組にして、名前が何種類あるかを数えればよいのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>GROUP BY id HAVING COUNT(DISTINCT name) &gt; 1</b> で、同じ番号に違う値がある組だけが残ります。</div>
+<h2>思ったとおりにならない SQL</h2>
+<p class="pl"><b>準備の表</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">CREATE TABLE cust(id, name);&#10;INSERT INTO cust VALUES (1, '川口'), (1, '川口'), (2, '西村'), (2, '西邑');</pre><p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT id FROM cust GROUP BY id HAVING COUNT(&#42;) &gt; 1 ORDER BY id;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">1&#10;2</pre>
+<h2>書き直した SQL</h2>
+<p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT id, group_concat(DISTINCT name) AS names FROM cust GROUP BY id HAVING COUNT(DISTINCT name) &gt; 1;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">2 | 西村,西邑</pre>
+<h2>値が食い違う組で気をつけること</h2>
+<p>COUNT(*) &gt; 1 は行が複数ある組をすべて拾うので、同じ名前が2回あるだけの番号も出ます。COUNT(DISTINCT) は NULL を数えないため、名前ありと未入力の混在は別の条件で調べます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-having/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">どんな名前があるかも一緒に見たいな。</div></div><div class="k-say"><div class="k-who"><img src="/sql-having/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">group_concat(DISTINCT name) を SELECT に足せば、同じ行に並ぶぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>集計の問題を解いて身に付けたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>どう組に分けるかを紙に書き出して考えたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-having/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="mixed-values-1"><div class="k-q">問1　SQLite では、表 t(k, v) の行が (1, &#x27;a&#x27;)、(1, &#x27;a&#x27;)、(2, &#x27;a&#x27;)、(2, &#x27;b&#x27;) のとき、SELECT k FROM t GROUP BY k HAVING COUNT(DISTINCT v) &gt; 1; の結果は？</div><button type="button" data-ok>2</button><button type="button">1</button><button type="button">1、2</button><div class="k-exp" hidden>k が1の組の値は a の1種類です。</div></div>
+<div class="k-quiz" data-id="mixed-values-2"><div class="k-q">問2　SQLite では、表 t(k, v) の行が (1, &#x27;a&#x27;)、(1, NULL)、(2, &#x27;b&#x27;)、(2, &#x27;c&#x27;) のとき、SELECT k FROM t GROUP BY k HAVING COUNT(DISTINCT v) &gt; 1; の結果は？</div><button type="button">1、2</button><button type="button" data-ok>2</button><button type="button">0行</button><div class="k-exp" hidden>NULL は種類に数えないため、k が1は1種類です。</div></div>
+<div class="k-quiz" data-id="mixed-values-3"><div class="k-q">問3　組の中に NULL と値が混ざるかを調べる条件は？</div><button type="button" data-ok>COUNT(v) &gt; 0 AND COUNT(v) &lt; COUNT(*)</button><button type="button">COUNT(DISTINCT v) = 0</button><button type="button">v = NULL</button><div class="k-exp" hidden>値のある行があり、全行よりは少ない状態です。</div></div>
+<div class="k-quiz" data-id="mixed-values-4"><div class="k-q">問4　値がすべて同じ組 (NULL なし) を表す条件はどれ？</div><button type="button">SUM(v) = MIN(v)</button><button type="button" data-ok>MIN(v) = MAX(v)</button><button type="button">COUNT(v) = 1</button><div class="k-exp" hidden>最小と最大が同じなら、値は1種類です。</div></div>
+<div class="k-quiz" data-id="mixed-values-5"><div class="k-q">問5　COUNT(*) &gt; 1 で重複を探すと、同じ内容の2行と食い違う2行はどう見える？</div><button type="button">食い違う方だけが出る</button><button type="button" data-ok>どちらも同じように出る</button><button type="button">どちらも出ない</button><div class="k-exp" hidden>行の数だけでは内容の違いは分かりません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>売上やアンケートを業務で集計する人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E3%83%87%E3%83%BC%E3%82%BF%E5%88%86%E6%9E%90%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL データ分析の本を探す</a></li><li><small>SQL を基本の構文から学び直す人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL 入門書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-having/both-items/"><b>両方を含む組</b></a><a class="k-card" href="/sql-having/concat-distinct/"><b>重複を消して連結</b></a><a class="k-card" href="/sql-shukei/lessons/find-duplicates/"><b>重複データを見つける</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-having/all-pass/">← 前: 全部が条件を満たす組</a><a href="/sql-having/ratio-filter/">次: 割合で絞る →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/lang_aggfunc.html" rel="noopener">SQLite「Built-in Aggregate Functions」</a> (2026年12月24日に確認)</li><li>例と問題の結果は SQLite のものです。ほかのデータベース製品では結果が変わる場合があります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-having/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-having/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-having/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonのnextで終わりを越えるとStopIteration、第2引数で避ける | Pythonのジェネレータとイテレータ 場面帳</title>
+<meta name="description" content="next(it) は値が尽きると StopIteration、next(it, 代わりの値) はエラーにせず代わりの値を返します。">
+<link rel="canonical" href="https://shoujikireview.com/python-generator/next-end/">
+<meta property="og:title" content="Pythonのnextで終わりを越えるとStopIteration、第2引数で避ける | Pythonのジェネレータとイテレータ 場面帳"><meta property="og:description" content="next(it) は値が尽きると StopIteration、next(it, 代わりの値) はエラーにせず代わりの値を返します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-generator/next-end/">
+<link rel="icon" href="/python-generator/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-generator/_kit/kit.css">
+<link rel="stylesheet" href="/python-generator/assets/site.css">
+<link rel="stylesheet" href="/python-generator/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonのnextで終わりを越えるとStopIteration、第2引数で避ける","description":"next(it) は値が尽きると StopIteration、next(it, 代わりの値) はエラーにせず代わりの値を返します。","url":"https://shoujikireview.com/python-generator/next-end/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのジェネレータとイテレータ 場面帳","url":"https://shoujikireview.com/python-generator/","description":"「2回目が空になる」「next で止まる」「大きいファイルを少しずつ読みたい」などの場面を、1ページに1つずつ説明するサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"終わりの扱い 確認クイズ","url":"https://shoujikireview.com/python-generator/next-end/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nit = iter(\"ab\")\nprint(next(it, \"-\"), next(it, \"-\"), next(it, \"-\"))","acceptedAnswer":{"@type":"Answer","text":"a b -"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\nnext(iter(set()))","acceptedAnswer":{"@type":"Answer","text":"StopIteration"}},{"@type":"Question","name":"次のコードの表示は？\nprint(next(iter([10, 20]), None))","acceptedAnswer":{"@type":"Answer","text":"10"}},{"@type":"Question","name":"次のコードの表示は？\ng = (n for n in [1, 3, 5, 6, 9] if n % 6 == 0 or n == 9)\nnext(g)\nprint(next(g, None))","acceptedAnswer":{"@type":"Answer","text":"9"}},{"@type":"Question","name":"条件に合う最初の要素を1つだけ欲しく、無いときは None にしたい。どう書く？","acceptedAnswer":{"@type":"Answer","text":"next((x for x in a if 条件), None) と書く"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-generator/"},{"@type":"ListItem","position":2,"name":"終わりと状態","item":"https://shoujikireview.com/python-generator/owari/"},{"@type":"ListItem","position":3,"name":"終わりの扱い","item":"https://shoujikireview.com/python-generator/next-end/"}]}</script>
+</head>
+<body data-base="/python-generator/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-generator/"><img src="/python-generator/_kit/chars/owl.svg" alt="">Pythonのジェネレータとイテレータ 場面帳</a>
+  <nav class="k-nav"><a href="/python-generator/shikumi/">取り出しの仕組み</a><a href="/python-generator/kara/">使い切りと読み進み</a><a href="/python-generator/owari/">終わりと状態</a><a href="/python-generator/nagasu/">大きいデータを流す</a><a href="/python-generator/ichiran/">索引</a><a href="/python-generator/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-generator/">トップ</a> › <a href="/python-generator/owari/">終わりと状態</a> › 終わりの扱い</div>
+<span class="k-tag">終わりと状態</span>
+<h1>Pythonのnextで終わりを越えるとStopIteration、第2引数で避ける</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-generator/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">next を呼びすぎたら StopIteration が出て止まったの。</div></div><div class="k-say"><div class="k-who"><img src="/python-generator/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">もう値が無いという合図じゃ。第2引数を付ければ、代わりの値が返るぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>next(it)</b> は値が尽きると StopIteration、<b>next(it, 代わりの値)</b> はエラーにせず代わりの値を返します。</div>
+<h2>尽きたときの違い</h2>
+<p class="pl">尽きたときの違い</p><pre class="code">it = iter([1&#93;)&#10;print(next(it))&#10;print(next(it, "end"))&#10;try:&#10;    next(it)&#10;except StopIteration:&#10;    print("StopIteration")</pre><p class="pl">実行結果</p><pre class="out">1&#10;end&#10;StopIteration</pre>
+<h2>一度尽きたら戻らない</h2>
+<p class="pl">一度尽きたら戻らない</p><pre class="code">g = (n for n in [1&#93;)&#10;print(list(g))&#10;for _ in range(2):&#10;    print(next(g, "none"))</pre><p class="pl">実行結果</p><pre class="out">[1&#93;&#10;none&#10;none</pre>
+<h2>nextの2つの形</h2>
+<div class="k-table"><table><tr><th>書き方</th><th>尽きたとき</th></tr><tr><td>next(it)</td><td>StopIteration</td></tr><tr><td>next(it, d)</td><td>d を返す</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-generator/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">一度 StopIteration が出ても、少し待てば次の値が出る？</div></div><div class="k-say"><div class="k-who"><img src="/python-generator/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">出ぬ。尽きた取り出し役は、次も終わりを返すのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>取り出しの仕組みまで理解したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC%20%E3%82%A4%E3%83%86%E3%83%AC%E3%83%BC%E3%82%BF%20%E3%82%B8%E3%82%A7%E3%83%8D%E3%83%AC%E3%83%BC%E3%82%BF&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の中級者向けの本を探す</a></li><li><small>仕事で書き方を引きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-generator/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="next-end-1"><div class="k-q">問1　次のコードの表示は？
+it = iter(&quot;ab&quot;)
+print(next(it, &quot;-&quot;), next(it, &quot;-&quot;), next(it, &quot;-&quot;))</div><button type="button">a b b</button><button type="button">a b a</button><button type="button">a - -</button><button type="button" data-ok>a b -</button><div class="k-exp" hidden>2件を出した後は、代わりの文字が返ります。</div></div>
+<div class="k-quiz" data-id="next-end-2"><div class="k-q">問2　次のコードを実行するとどうなる？
+next(iter(set()))</div><button type="button">IndexError</button><button type="button">KeyError</button><button type="button" data-ok>StopIteration</button><button type="button">ValueError</button><div class="k-exp" hidden>空の集合は最初の next で尽きています。</div></div>
+<div class="k-quiz" data-id="next-end-3"><div class="k-q">問3　次のコードの表示は？
+print(next(iter([10, 20]), None))</div><button type="button">None</button><button type="button">StopIteration</button><button type="button">0</button><button type="button" data-ok>10</button><div class="k-exp" hidden>1件目は残っているので、第2引数は使われません。</div></div>
+<div class="k-quiz" data-id="next-end-4"><div class="k-q">問4　次のコードの表示は？
+g = (n for n in [1, 3, 5, 6, 9] if n % 6 == 0 or n == 9)
+next(g)
+print(next(g, None))</div><button type="button">None</button><button type="button">6</button><button type="button">3</button><button type="button" data-ok>9</button><div class="k-exp" hidden>1回目の next が 6 を取るので、次に合う値は 9 です。</div></div>
+<div class="k-quiz" data-id="next-end-5"><div class="k-q">問5　条件に合う最初の要素を1つだけ欲しく、無いときは None にしたい。どう書く？</div><button type="button" data-ok>next((x for x in a if 条件), None) と書く</button><button type="button">list(a)[0] に条件を付ける</button><button type="button">iter(a)[0] と書く</button><button type="button">next([x for x in a if 条件]) と書く</button><div class="k-exp" hidden>見つかった所で止まり、無ければ第2引数が返ります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>値の動きを手で追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>記号の入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-generator/for-inside/"><b>forの中身</b></a><a class="k-card" href="/python-generator/exception-ends/"><b>例外で終了</b></a><a class="k-card" href="/python-basic/lessons/exceptions/"><b>例外処理の基本ドリル</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-generator/unpack-gen/">← 前: 展開で読み切る</a><a href="/python-generator/exception-ends/">次: 例外で終了 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/functions.html" rel="noopener">Python 公式ドキュメント「Built-in Functions」</a> (2026年12月24日に確認)</li><li>動作は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-generator/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-generator/about/">このサイトについて</a></div></div></footer>
+<script src="/python-generator/assets/app.js" defer></script>
+</body>
+</html>

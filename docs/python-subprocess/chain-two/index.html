@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>subprocessで1つ目の出力を2つ目の命令に渡す (パイプの代わり) | Pythonのsubprocessで命令を動かす 1場面1ページ</title>
+<meta name="description" content="first.stdout を second の input= に指定します。 シェルを使わずに、順番に実行できます。">
+<link rel="canonical" href="https://shoujikireview.com/python-subprocess/chain-two/">
+<meta property="og:title" content="subprocessで1つ目の出力を2つ目の命令に渡す (パイプの代わり) | Pythonのsubprocessで命令を動かす 1場面1ページ"><meta property="og:description" content="first.stdout を second の input= に指定します。 シェルを使わずに、順番に実行できます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-subprocess/chain-two/">
+<link rel="icon" href="/python-subprocess/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-subprocess/_kit/kit.css">
+<link rel="stylesheet" href="/python-subprocess/assets/site.css">
+<link rel="stylesheet" href="/python-subprocess/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"subprocessで1つ目の出力を2つ目の命令に渡す (パイプの代わり)","description":"first.stdout を second の input= に指定します。 シェルを使わずに、順番に実行できます。","url":"https://shoujikireview.com/python-subprocess/chain-two/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのsubprocessで命令を動かす 1場面1ページ","url":"https://shoujikireview.com/python-subprocess/","description":"別の命令の出力を受け取る、日本語が文字化けする、終了コードを調べる、時間切れにする、文字を入力として渡すなど、subprocess でつまずく場面を1ページずつ説明します。例は Python 自身を呼び出す形で実際に動かして、出力を確かめ…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"出力を次に渡す 確認クイズ","url":"https://shoujikireview.com/python-subprocess/chain-two/#drill","hasPart":[{"@type":"Question","name":"1つ目の子が 3 と 4 を2行で出し、2つ目の子が入力の数の合計を表示する。結果は？","acceptedAnswer":{"@type":"Answer","text":"7"}},{"@type":"Question","name":"1つ目が何も出さずに終了コード1で終わり、check なしでその stdout を2つ目に渡した。2つ目が入力の長さを表示すると？","acceptedAnswer":{"@type":"Answer","text":"0"}},{"@type":"Question","name":"途中の失敗に気づくために、各段に付ける指定は？","acceptedAnswer":{"@type":"Answer","text":"check=True"}},{"@type":"Question","name":"1つ目を text=True で受けた場合、2つ目の run で input に渡すための指定は？","acceptedAnswer":{"@type":"Answer","text":"2つ目にも text=True を付ける"}},{"@type":"Question","name":"中間の結果を保存して調べられるのは、どちらの書き方？","acceptedAnswer":{"@type":"Answer","text":"run を2回に分ける形"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-subprocess/"},{"@type":"ListItem","position":2,"name":"引数・入力・実行場所","item":"https://shoujikireview.com/python-subprocess/args/"},{"@type":"ListItem","position":3,"name":"出力を次に渡す","item":"https://shoujikireview.com/python-subprocess/chain-two/"}]}</script>
+</head>
+<body data-base="/python-subprocess/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-subprocess/"><img src="/python-subprocess/_kit/chars/owl.svg" alt="">Pythonのsubprocessで命令を動かす 1場面1ページ</a>
+  <nav class="k-nav"><a href="/python-subprocess/output/">出力を受け取る</a><a href="/python-subprocess/encoding/">日本語と文字化け</a><a href="/python-subprocess/status/">成功と失敗の確かめ方</a><a href="/python-subprocess/args/">引数・入力・実行場所</a><a href="/python-subprocess/ichiran/">索引</a><a href="/python-subprocess/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-subprocess/">トップ</a> › <a href="/python-subprocess/args/">引数・入力・実行場所</a> › 出力を次に渡す</div>
+<span class="k-tag">引数・入力・実行場所</span>
+<h1>subprocessで1つ目の出力を2つ目の命令に渡す (パイプの代わり)</h1>
+<div class="k-meta"><span>Python 3.12 (Windows) で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-subprocess/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">端末の | みたいに、1つ目の結果を2つ目に流したいの。</div></div><div class="k-say"><div class="k-who"><img src="/python-subprocess/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">1つ目の stdout を受け取り、2つ目の input に渡せばよいのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>first.stdout を second の input= に指定します。</b> シェルを使わずに、順番に実行できます。</div>
+<h2>並べ替える子へ渡す</h2>
+<p class="pl">1つ目の出力を2つ目の入力にするコード</p><pre class="code">import subprocess&#10;import sys&#10;&#10;&#10;first = subprocess.run([sys.executable, "-c", "print('b'); print('a'); print('c')"&#93;,&#10;                       capture_output=True, text=True, check=True)&#10;second = subprocess.run(&#10;    [sys.executable, "-c", "import sys; print(''.join(sorted(sys.stdin.read().split())))"&#93;,&#10;    input=first.stdout, capture_output=True, text=True, check=True)&#10;print(second.stdout.strip())</pre><p class="pl">画面の出力</p><pre class="out">abc</pre>
+<p>1つ目が終わってから2つ目を始めるので、途中の内容を確認できます。出力がとても大きい場合や流しながら処理する場合は、Popen でつなぐ方法があります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-subprocess/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">1つ目が失敗しても、2つ目に渡せば気づけるよね？</div></div><div class="k-say"><div class="k-who"><img src="/python-subprocess/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">空の入力でも2つ目は成功しうるのじゃ。1つ目に check=True を付けるぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>毎日の決まった作業を自動にしたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 自動化の本を探す</a></li><li><small>書き方をすぐ引きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-subprocess/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="chain-two-1"><div class="k-q">問1　1つ目の子が 3 と 4 を2行で出し、2つ目の子が入力の数の合計を表示する。結果は？</div><button type="button">34</button><button type="button" data-ok>7</button><button type="button">3</button><div class="k-exp" hidden>2つ目は文字を数に直して足しています。</div></div>
+<div class="k-quiz" data-id="chain-two-2"><div class="k-q">問2　1つ目が何も出さずに終了コード1で終わり、check なしでその stdout を2つ目に渡した。2つ目が入力の長さを表示すると？</div><button type="button" data-ok>0</button><button type="button">例外になる</button><button type="button">1</button><div class="k-exp" hidden>失敗は自動では伝わらず、空の入力になります。</div></div>
+<div class="k-quiz" data-id="chain-two-3"><div class="k-q">問3　途中の失敗に気づくために、各段に付ける指定は？</div><button type="button">input=&quot;&quot;</button><button type="button">timeout=None</button><button type="button" data-ok>check=True</button><div class="k-exp" hidden>0以外で終わった段で例外になります。</div></div>
+<div class="k-quiz" data-id="chain-two-4"><div class="k-q">問4　1つ目を text=True で受けた場合、2つ目の run で input に渡すための指定は？</div><button type="button" data-ok>2つ目にも text=True を付ける</button><button type="button">出力を int に変える</button><button type="button">2つ目は stdin=PIPE を付ける</button><div class="k-exp" hidden>str の input には、文字列扱いの指定が要ります。</div></div>
+<div class="k-quiz" data-id="chain-two-5"><div class="k-q">問5　中間の結果を保存して調べられるのは、どちらの書き方？</div><button type="button" data-ok>run を2回に分ける形</button><button type="button">どちらも調べられない</button><button type="button">shell=True の1行でパイプをつなぐ形</button><div class="k-exp" hidden>変数 first.stdout を表示したり書き出したりできます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>問題を解いて覚えたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E6%BC%94%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li><li><small>失敗したときのメッセージを書き留めたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-subprocess/input-stdin/"><b>入力を渡す</b></a><a class="k-card" href="/python-subprocess/lines-split/"><b>行に分ける</b></a></div>
+<div class="k-pager"><a href="/python-subprocess/sys-executable/">← 前: 同じ Python を呼ぶ</a><span></span></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/ja/3.12/library/subprocess.html" rel="noopener">Python 3.12 ドキュメント subprocess</a> (2026年12月24日に確認)</li><li>出力は Windows の Python 3.12 (日本語の設定、既定の文字コードは cp932、UTF-8 モードは使わない) で実行した結果です。Linux と Mac の実機では実行していません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-subprocess/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-subprocess/about/">このサイトについて</a></div></div></footer>
+<script src="/python-subprocess/assets/app.js" defer></script>
+</body>
+</html>

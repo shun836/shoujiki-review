@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>no such savepoint が出る｜外側の印へ戻すと内側の印は消える | SQLのトランザクション 場面帳</title>
+<meta name="description" content="ROLLBACK TO a は a より後の変更と印をまとめて取り除きます。a 自体は残ります。消えた印を指定すると no such savepoint になります。">
+<link rel="canonical" href="https://shoujikireview.com/sql-transaction/savepoint-outer/">
+<meta property="og:title" content="no such savepoint が出る｜外側の印へ戻すと内側の印は消える | SQLのトランザクション 場面帳"><meta property="og:description" content="ROLLBACK TO a は a より後の変更と印をまとめて取り除きます。a 自体は残ります。消えた印を指定すると no such savepoint になります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-transaction/savepoint-outer/">
+<link rel="icon" href="/sql-transaction/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-transaction/_kit/kit.css">
+<link rel="stylesheet" href="/sql-transaction/assets/site.css">
+<link rel="stylesheet" href="/sql-transaction/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"no such savepoint が出る｜外側の印へ戻すと内側の印は消える","description":"ROLLBACK TO a は a より後の変更と印をまとめて取り除きます。a 自体は残ります。消えた印を指定すると no such savepoint になります。","url":"https://shoujikireview.com/sql-transaction/savepoint-outer/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLのトランザクション 場面帳","url":"https://shoujikireview.com/sql-transaction/","description":"送金が片方だけ残った、ROLLBACK できない、database is locked が出た。SQLite のトランザクションでつまずく場面を、1ページに1つずつ実行例で確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"no such savepoint が出る 確認クイズ","url":"https://shoujikireview.com/sql-transaction/savepoint-outer/#drill","hasPart":[{"@type":"Question","name":"SQLite で BEGIN、SAVEPOINT a、SAVEPOINT b の後に RELEASE a を実行しました。続く ROLLBACK TO b の結果は？","acceptedAnswer":{"@type":"Answer","text":"no such savepoint: b"}},{"@type":"Question","name":"SQLite で BEGIN、SAVEPOINT a、2を追加、SAVEPOINT b、3を追加、ROLLBACK TO b、COMMIT の順です。表 (初めは1だけ) に残る値は？","acceptedAnswer":{"@type":"Answer","text":"1と2"}},{"@type":"Question","name":"SQLite で、ROLLBACK TO a を実行した直後の印 a は？","acceptedAnswer":{"@type":"Answer","text":"残っていて、もう一度 a へ戻せる"}},{"@type":"Question","name":"SQLite で、置いていない名前を指定して RELEASE zz を実行するとどうなる？ (BEGIN の中)","acceptedAnswer":{"@type":"Answer","text":"no such savepoint のエラーになり、トランザクションは続く"}},{"@type":"Question","name":"SQLite で2つの印を置いて、内側だけ取り消して外側は使い続けたいとき、指定する名前は？","acceptedAnswer":{"@type":"Answer","text":"内側の印の名前"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-transaction/"},{"@type":"ListItem","position":2,"name":"途中の印","item":"https://shoujikireview.com/sql-transaction/save/"},{"@type":"ListItem","position":3,"name":"no such savepoint が出る","item":"https://shoujikireview.com/sql-transaction/savepoint-outer/"}]}</script>
+</head>
+<body data-base="/sql-transaction/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-transaction/"><img src="/sql-transaction/_kit/chars/owl.svg" alt="">SQLのトランザクション 場面帳</a>
+  <nav class="k-nav"><a href="/sql-transaction/begin/">始め方と確定</a><a href="/sql-transaction/fail/">失敗したとき</a><a href="/sql-transaction/save/">途中の印</a><a href="/sql-transaction/py/">Python の sqlite3</a><a href="/sql-transaction/lock/">2つの接続</a><a href="/sql-transaction/ichiran/">索引</a><a href="/sql-transaction/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-transaction/">トップ</a> › <a href="/sql-transaction/save/">途中の印</a> › no such savepoint が出る</div>
+<span class="k-tag">途中の印</span>
+<h1>no such savepoint が出る｜外側の印へ戻すと内側の印は消える</h1>
+<div class="k-meta"><span>SQLite 3.49.1 の実行例つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-transaction/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">印を a、b の順に置いて a まで戻したら、b に戻れなくなったの。</div></div><div class="k-say"><div class="k-who"><img src="/sql-transaction/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">a より後に置いた印は、a まで戻すと一緒になくなるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>ROLLBACK TO a</b> は a より後の変更と印をまとめて取り除きます。a 自体は残ります。消えた印を指定すると no such savepoint になります。</div>
+<h2>実際に動かすと</h2>
+<p class="pl">準備の表</p><pre class="code">CREATE TABLE t(v INTEGER UNIQUE);&#10;INSERT INTO t VALUES(1);</pre><div class="k-table"><table class="run"><tr><th>順</th><th>実行した文</th><th>結果</th></tr><tr><td>1</td><td><code>BEGIN</code></td><td>OK</td></tr><tr><td>2</td><td><code>SAVEPOINT a</code></td><td>OK</td></tr><tr><td>3</td><td><code>INSERT INTO t VALUES(2)</code></td><td>OK</td></tr><tr><td>4</td><td><code>SAVEPOINT b</code></td><td>OK</td></tr><tr><td>5</td><td><code>ROLLBACK TO a</code></td><td>OK</td></tr><tr><td>6</td><td><code>ROLLBACK TO b</code></td><td>エラー: no such savepoint: b</td></tr><tr><td>7</td><td><code>SELECT v FROM t</code></td><td>1</td></tr></table></div>
+<h2>印の残り方</h2>
+<div class="k-table"><table><tr><th>実行した文</th><th>直後に残る印</th></tr><tr><td>SAVEPOINT a → SAVEPOINT b</td><td>a と b</td></tr><tr><td>ROLLBACK TO a</td><td>a</td></tr><tr><td>RELEASE a</td><td>なし (内側の b も一緒に外れる)</td></tr></table></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>実行した順と結果を書き分けたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>SQL を基礎から確かめ直す人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL 入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-transaction/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="savepoint-outer-1"><div class="k-q">問1　SQLite で BEGIN、SAVEPOINT a、SAVEPOINT b の後に RELEASE a を実行しました。続く ROLLBACK TO b の結果は？</div><button type="button" data-ok>no such savepoint: b</button><button type="button">a の位置に戻る</button><button type="button">b の位置に戻る</button><div class="k-exp" hidden>外側の a を外すと、内側の b も一緒に外れます。</div></div>
+<div class="k-quiz" data-id="savepoint-outer-2"><div class="k-q">問2　SQLite で BEGIN、SAVEPOINT a、2を追加、SAVEPOINT b、3を追加、ROLLBACK TO b、COMMIT の順です。表 (初めは1だけ) に残る値は？</div><button type="button">1と2と3</button><button type="button" data-ok>1と2</button><button type="button">1だけ</button><div class="k-exp" hidden>b より後の3だけが戻ります。</div></div>
+<div class="k-quiz" data-id="savepoint-outer-3"><div class="k-q">問3　SQLite で、ROLLBACK TO a を実行した直後の印 a は？</div><button type="button">b という名前に変わる</button><button type="button">消えるので置き直しが要る</button><button type="button" data-ok>残っていて、もう一度 a へ戻せる</button><div class="k-exp" hidden>戻る先の印そのものは外れません。</div></div>
+<div class="k-quiz" data-id="savepoint-outer-4"><div class="k-q">問4　SQLite で、置いていない名前を指定して RELEASE zz を実行するとどうなる？ (BEGIN の中)</div><button type="button" data-ok>no such savepoint のエラーになり、トランザクションは続く</button><button type="button">全体が確定する</button><button type="button">全体が取り消される</button><div class="k-exp" hidden>失敗するのはその文だけです。</div></div>
+<div class="k-quiz" data-id="savepoint-outer-5"><div class="k-q">問5　SQLite で2つの印を置いて、内側だけ取り消して外側は使い続けたいとき、指定する名前は？</div><button type="button">名前を付けない ROLLBACK</button><button type="button" data-ok>内側の印の名前</button><button type="button">外側の印の名前</button><div class="k-exp" hidden>外側を指定すると、その間の変更まで戻ります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>問題を解いて身につけたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>本を開いたまま入力したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%9B%B8%E8%A6%8B%E5%8F%B0%20%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで書見台を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-transaction/nested-begin/"><b>cannot start a transaction within a transaction</b></a><a class="k-card" href="/sql-transaction/savepoint-same-name/"><b>同じ名前の SAVEPOINT を2回置くと、どこへ戻る？</b></a><a class="k-card" href="/sql-error/no-such-table/"><b>no such table の原因</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-transaction/savepoint-release/">← 前: BEGIN なしの SAVEPOINT は RELEASE で確定する</a><a href="/sql-transaction/savepoint-same-name/">次: 同じ名前の SAVEPOINT を2回置くと、どこへ戻る？ →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と答えは SQLite 3.49.1 で実行して確かめました。</li><li>動きは SQLite 3.49.1 と Python 3.12 の sqlite3 で確かめたものです。ほかのデータベース製品の動きは扱っていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-transaction/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-transaction/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-transaction/assets/app.js" defer></script>
+</body>
+</html>

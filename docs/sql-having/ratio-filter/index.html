@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>出席率8割以上の組が出ない｜HAVING の割り算が整数になる | SQLのGROUP BYとHAVING</title>
+<meta name="description" content="SUM(flag) * 1.0 / COUNT(*) &gt;= 0.8 のように小数を掛けるか、AVG(flag) を使います。">
+<link rel="canonical" href="https://shoujikireview.com/sql-having/ratio-filter/">
+<meta property="og:title" content="出席率8割以上の組が出ない｜HAVING の割り算が整数になる | SQLのGROUP BYとHAVING"><meta property="og:description" content="SUM(flag) * 1.0 / COUNT(*) &gt;= 0.8 のように小数を掛けるか、AVG(flag) を使います。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-having/ratio-filter/">
+<link rel="icon" href="/sql-having/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-having/_kit/kit.css">
+<link rel="stylesheet" href="/sql-having/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"出席率8割以上の組が出ない｜HAVING の割り算が整数になる","description":"SUM(flag) * 1.0 / COUNT(*) >= 0.8 のように小数を掛けるか、AVG(flag) を使います。","url":"https://shoujikireview.com/sql-having/ratio-filter/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLのGROUP BYとHAVING","url":"https://shoujikireview.com/sql-having/","description":"組がうまく分かれない、HAVING で絞ったら違う人が出る、0件が表に出ない。そんな場面の原因と直し方を、1ページに1つずつ実行した結果で確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"割合で絞る 確認クイズ","url":"https://shoujikireview.com/sql-having/ratio-filter/#drill","hasPart":[{"@type":"Question","name":"SQLite では、表 t(f) の行が (1)、(1)、(0) のとき、SELECT SUM(f) / COUNT(*), AVG(f) > 0.6 FROM t; の結果は？","acceptedAnswer":{"@type":"Answer","text":"(0, 1)"}},{"@type":"Question","name":"SQLite では、表 t(f) の行が (1)、(1)、(0)、(0) のとき、SELECT SUM(f) * 100 / COUNT(*) FROM t; の結果は？","acceptedAnswer":{"@type":"Answer","text":"50"}},{"@type":"Question","name":"SQLite では、表 t(f) の行が (1)、(NULL)、(1)、(0) のとき、SELECT round(AVG(f), 2) FROM t; の結果は？","acceptedAnswer":{"@type":"Answer","text":"0.67"}},{"@type":"Question","name":"「未入力も欠席に数える」出席率の分子と分母は？","acceptedAnswer":{"@type":"Answer","text":"SUM(came) と COUNT(*)"}},{"@type":"Question","name":"f の値が 1 か 0 の列のとき、HAVING SUM(f) * 10 >= COUNT(*) * 8 が残すのはどんな組？","acceptedAnswer":{"@type":"Answer","text":"f が1の行が8割以上"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-having/"},{"@type":"ListItem","position":2,"name":"HAVING で絞る","item":"https://shoujikireview.com/sql-having/shibori/"},{"@type":"ListItem","position":3,"name":"割合で絞る","item":"https://shoujikireview.com/sql-having/ratio-filter/"}]}</script>
+</head>
+<body data-base="/sql-having/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-having/"><img src="/sql-having/_kit/chars/owl.svg" alt="">SQLのGROUP BYとHAVING</a>
+  <nav class="k-nav"><a href="/sql-having/wake/">組の作り方</a><a href="/sql-having/shibori/">HAVING で絞る</a><a href="/sql-having/matome/">数えてまとめる</a><a href="/sql-having/ichiran/">索引</a><a href="/sql-having/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-having/">トップ</a> › <a href="/sql-having/shibori/">HAVING で絞る</a> › 割合で絞る</div>
+<span class="k-tag">HAVING で絞る</span>
+<h1>出席率8割以上の組が出ない｜HAVING の割り算が整数になる</h1>
+<div class="k-meta"><span>SQLite で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-having/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">出席率が8割以上の人を出したいのに、全部出席した人しか残らないの。</div></div><div class="k-say"><div class="k-who"><img src="/sql-having/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">整数どうしの割り算は、小数の部分を捨てるのじゃ。0.8 は 0 になってしまうぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>SUM(flag) * 1.0 / COUNT(*) &gt;= 0.8</b> のように小数を掛けるか、AVG(flag) を使います。</div>
+<h2>思ったとおりにならない SQL</h2>
+<p class="pl"><b>準備の表</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">CREATE TABLE att(who, came);&#10;INSERT INTO att VALUES ('A', 1), ('A', 1), ('A', 1), ('A', 1), ('A', 0), ('B', 1), ('B', 1);</pre><p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT who FROM att GROUP BY who HAVING SUM(came) / COUNT(&#42;) &gt;= 0.8 ORDER BY who;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">B</pre>
+<h2>書き直した SQL</h2>
+<p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT who FROM att GROUP BY who HAVING AVG(came) &gt;= 0.8 ORDER BY who;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">A&#10;B</pre>
+<h2>割合で絞るで気をつけること</h2>
+<p>came が 1 か 0 なら、AVG(came) は出席した割合そのものです。欠席の行がなく未入力 (NULL) になっている表では、AVG は未入力を分母から外すので、分母の決め方を確かめます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-having/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">1.0 はどこに掛けてもいい？</div></div><div class="k-say"><div class="k-who"><img src="/sql-having/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">割る前に掛けるのじゃ。割った後に掛けても、捨てられた小数は戻らぬ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>集計の問題を解いて身に付けたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>どう組に分けるかを紙に書き出して考えたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-having/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="ratio-filter-1"><div class="k-q">問1　SQLite では、表 t(f) の行が (1)、(1)、(0) のとき、SELECT SUM(f) / COUNT(*), AVG(f) &gt; 0.6 FROM t; の結果は？</div><button type="button">(1, 1)</button><button type="button">(0.6666666666666666, 1)</button><button type="button" data-ok>(0, 1)</button><div class="k-exp" hidden>2 ÷ 3 は整数の割り算で 0 です。AVG は約0.67で条件は真です。</div></div>
+<div class="k-quiz" data-id="ratio-filter-2"><div class="k-q">問2　SQLite では、表 t(f) の行が (1)、(1)、(0)、(0) のとき、SELECT SUM(f) * 100 / COUNT(*) FROM t; の結果は？</div><button type="button">0</button><button type="button">0.5</button><button type="button" data-ok>50</button><div class="k-exp" hidden>先に100を掛けるので 200 ÷ 4 = 50 です。</div></div>
+<div class="k-quiz" data-id="ratio-filter-3"><div class="k-q">問3　SQLite では、表 t(f) の行が (1)、(NULL)、(1)、(0) のとき、SELECT round(AVG(f), 2) FROM t; の結果は？</div><button type="button">1.0</button><button type="button" data-ok>0.67</button><button type="button">0.5</button><div class="k-exp" hidden>NULL を除く3行の平均 2 ÷ 3 を丸めます。</div></div>
+<div class="k-quiz" data-id="ratio-filter-4"><div class="k-q">問4　「未入力も欠席に数える」出席率の分子と分母は？</div><button type="button">COUNT(came) と SUM(came)</button><button type="button" data-ok>SUM(came) と COUNT(*)</button><button type="button">SUM(came) と COUNT(came)</button><div class="k-exp" hidden>全行を分母にします。</div></div>
+<div class="k-quiz" data-id="ratio-filter-5"><div class="k-q">問5　f の値が 1 か 0 の列のとき、HAVING SUM(f) * 10 &gt;= COUNT(*) * 8 が残すのはどんな組？</div><button type="button">f が1の行が8行以上</button><button type="button" data-ok>f が1の行が8割以上</button><button type="button">行が10以上</button><div class="k-exp" hidden>両辺を整数のまま比べられます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>売上やアンケートを業務で集計する人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E3%83%87%E3%83%BC%E3%82%BF%E5%88%86%E6%9E%90%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL データ分析の本を探す</a></li><li><small>SQL を基本の構文から学び直す人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL 入門書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-having/min-members/"><b>件数の下限</b></a><a class="k-card" href="/sql-having/above-overall/"><b>全体平均との比較</b></a><a class="k-card" href="/sql-nyumon/lessons/select-calc/"><b>整数の割り算</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-having/mixed-values/">← 前: 値が食い違う組</a><a href="/sql-having/min-members/">次: 件数の下限 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/lang_aggfunc.html" rel="noopener">SQLite「Built-in Aggregate Functions」</a> (2026年12月24日に確認)</li><li>例と問題の結果は SQLite のものです。ほかのデータベース製品では結果が変わる場合があります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-having/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-having/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-having/assets/app.js" defer></script>
+</body>
+</html>

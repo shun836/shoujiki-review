@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>staticmethodやpropertyと自作デコレータを重ねる順番 | Pythonデコレータの場面帳</title>
+<meta name="description" content="@property や @staticmethod を一番上に、自作のデコレータをその下に書きます。自作が先に普通の関数を受け取れます。">
+<link rel="canonical" href="https://shoujikireview.com/python-decorator/builtin-order/">
+<meta property="og:title" content="staticmethodやpropertyと自作デコレータを重ねる順番 | Pythonデコレータの場面帳"><meta property="og:description" content="@property や @staticmethod を一番上に、自作のデコレータをその下に書きます。自作が先に普通の関数を受け取れます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-decorator/builtin-order/">
+<link rel="icon" href="/python-decorator/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-decorator/_kit/kit.css">
+<link rel="stylesheet" href="/python-decorator/assets/site.css">
+<link rel="stylesheet" href="/python-decorator/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"staticmethodやpropertyと自作デコレータを重ねる順番","description":"@property や @staticmethod を一番上に、自作のデコレータをその下に書きます。自作が先に普通の関数を受け取れます。","url":"https://shoujikireview.com/python-decorator/builtin-order/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonデコレータの場面帳","url":"https://shoujikireview.com/python-decorator/","description":"Python のデコレータでつまずく場面を、「戻り値が None になる」「関数の名前が wrapper になる」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"propertyと重ねる 確認クイズ","url":"https://shoujikireview.com/python-decorator/builtin-order/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\ndef kind(f):\n    print(type(f).__name__)\n    return f\nclass C:\n    @kind\n    @property\n    def v(self):\n        return 1","acceptedAnswer":{"@type":"Answer","text":"property"}},{"@type":"Question","name":"次のコードの表示は？\ndef kind(f):\n    print(type(f).__name__)\n    return f\nclass C:\n    @property\n    @kind\n    def v(self):\n        return 1","acceptedAnswer":{"@type":"Answer","text":"function"}},{"@type":"Question","name":"次のコードの表示は？\ndef twice(f):\n    return lambda x: f(f(x))\nclass C:\n    @staticmethod\n    @twice\n    def inc(x):\n        return x + 1\nprint(C.inc(5), C().inc(5))","acceptedAnswer":{"@type":"Answer","text":"7 7"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\ndef d(f):\n    def w(*a):\n        return f(*a)\n    return w\nclass C:\n    @d\n    @property\n    def v(self):\n        return 1\nC().v()","acceptedAnswer":{"@type":"Answer","text":"TypeError"}},{"@type":"Question","name":"@classmethod と自作を重ねるとき、wrapper が先頭で受け取る値は？ (自作を下に書いた場合)","acceptedAnswer":{"@type":"Answer","text":"クラス"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-decorator/"},{"@type":"ListItem","position":2,"name":"重ねる順番","item":"https://shoujikireview.com/python-decorator/kasane/"},{"@type":"ListItem","position":3,"name":"propertyと重ねる","item":"https://shoujikireview.com/python-decorator/builtin-order/"}]}</script>
+</head>
+<body data-base="/python-decorator/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-decorator/"><img src="/python-decorator/_kit/chars/owl.svg" alt="">Pythonデコレータの場面帳</a>
+  <nav class="k-nav"><a href="/python-decorator/ugoki/">付けたら壊れた</a><a href="/python-decorator/wraps/">名前と説明の引き継ぎ</a><a href="/python-decorator/hikisu/">引数つきデコレータ</a><a href="/python-decorator/kasane/">重ねる順番</a><a href="/python-decorator/oboe/">回数や結果を覚える</a><a href="/python-decorator/ichiran/">索引</a><a href="/python-decorator/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-decorator/">トップ</a> › <a href="/python-decorator/kasane/">重ねる順番</a> › propertyと重ねる</div>
+<span class="k-tag">重ねる順番</span>
+<h1>staticmethodやpropertyと自作デコレータを重ねる順番</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-decorator/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">@property の上に自分のデコレータを書いたら、エラーになったの。</div></div><div class="k-say"><div class="k-who"><img src="/python-decorator/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">property が返すのは <b>関数ではない物</b>じゃ。自作は下 (内側) に書く。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>@property や @staticmethod を一番上</b>に、自作のデコレータをその下に書きます。自作が先に普通の関数を受け取れます。</div>
+<h2>上に書くと呼べない</h2>
+<p class="pl">property を包んでしまう</p><pre class="code">def log(f):&#10;    def wrapper(self):&#10;        return f(self)&#10;    return wrapper&#10;&#10;class User:&#10;    @log&#10;    @property&#10;    def name(self):&#10;        return "mimi"&#10;&#10;print(User().name())</pre><p class="pl">実行結果</p><pre class="out">TypeError: 'property' object is not callable</pre>
+<h2>下に書くと動く</h2>
+<p class="pl">先に関数を包んでから property にする</p><pre class="code">def log(f):&#10;    def wrapper(self):&#10;        print("読み出し")&#10;        return f(self)&#10;    return wrapper&#10;&#10;class User:&#10;    @property&#10;    @log&#10;    def name(self):&#10;        return "mimi"&#10;&#10;print(User().name)</pre><p class="pl">実行結果</p><pre class="out">読み出し&#10;mimi</pre>
+<div class="k-table"><table><tr><th>上の行</th><th>下の行</th><th>自作が受け取る物</th></tr><tr><td>@property</td><td>@log</td><td>関数</td></tr><tr><td>@log</td><td>@property</td><td>property オブジェクト</td></tr><tr><td>@staticmethod</td><td>@log</td><td>関数</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-decorator/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">property の値を読むのに () は要る？</div></div><div class="k-say"><div class="k-who"><img src="/python-decorator/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">要らぬ。User().name と書けば本体が動くのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>関数やクラスの内側を深く知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Fluent%20Python%20%E6%97%A5%E6%9C%AC%E8%AA%9E&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の上級者向けの本を探す</a></li><li><small>仕組みの理由まで読んで理解したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%E5%85%A5%E9%96%80%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 中級者向けの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-decorator/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="builtin-order-1"><div class="k-q">問1　次のコードの表示は？
+def kind(f):
+    print(type(f).__name__)
+    return f
+class C:
+    @kind
+    @property
+    def v(self):
+        return 1</div><button type="button" data-ok>property</button><button type="button">int</button><button type="button">function</button><div class="k-exp" hidden>下の property が先に適用されています。</div></div>
+<div class="k-quiz" data-id="builtin-order-2"><div class="k-q">問2　次のコードの表示は？
+def kind(f):
+    print(type(f).__name__)
+    return f
+class C:
+    @property
+    @kind
+    def v(self):
+        return 1</div><button type="button">method</button><button type="button">property</button><button type="button" data-ok>function</button><div class="k-exp" hidden>kind は元の関数を受け取ります。</div></div>
+<div class="k-quiz" data-id="builtin-order-3"><div class="k-q">問3　次のコードの表示は？
+def twice(f):
+    return lambda x: f(f(x))
+class C:
+    @staticmethod
+    @twice
+    def inc(x):
+        return x + 1
+print(C.inc(5), C().inc(5))</div><button type="button" data-ok>7 7</button><button type="button">6 6</button><button type="button">7 6</button><div class="k-exp" hidden>下の twice が2回適用し、staticmethod なので self は渡りません。</div></div>
+<div class="k-quiz" data-id="builtin-order-4"><div class="k-q">問4　次のコードを実行するとどうなる？
+def d(f):
+    def w(*a):
+        return f(*a)
+    return w
+class C:
+    @d
+    @property
+    def v(self):
+        return 1
+C().v()</div><button type="button" data-ok>TypeError</button><button type="button">AttributeError</button><button type="button">NameError</button><div class="k-exp" hidden>wrapper の中で property オブジェクトを呼び出せません。</div></div>
+<div class="k-quiz" data-id="builtin-order-5"><div class="k-q">問5　@classmethod と自作を重ねるとき、wrapper が先頭で受け取る値は？ (自作を下に書いた場合)</div><button type="button">何も受け取らない</button><button type="button" data-ok>クラス</button><button type="button">インスタンス</button><div class="k-exp" hidden>内側の wrapper には、元の関数と同じく cls が渡ります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>Django でログイン必須などを付ける人に</small><a href="https://www.amazon.co.jp/s?k=Django%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでDjango の入門書を探す</a></li><li><small>包む順を図に描いて確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20%E5%8D%93%E4%B8%8A%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで卓上ホワイトボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-decorator/stack-order/"><b>重ねる順番</b></a><a class="k-card" href="/python-decorator/method-self/"><b>メソッドとself</b></a><a class="k-card" href="/python-kansuu/decorator-basic/"><b>デコレータの基本の形</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-decorator/run-order/">← 前: 実行される順</a><a href="/python-decorator/call-count/">次: 呼んだ回数を数える →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/reference/compound_stmts.html" rel="noopener">Python 公式ドキュメント「Compound statements」</a> (2026年12月24日に確認)</li><li>エラー文や表示は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-decorator/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-decorator/about/">このサイトについて</a></div></div></footer>
+<script src="/python-decorator/assets/app.js" defer></script>
+</body>
+</html>

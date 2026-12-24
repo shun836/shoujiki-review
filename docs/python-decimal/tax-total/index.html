@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1品ごとの丸めと合計してからの丸めで税込金額が違う | Pythonのdecimalと分数の場面帳</title>
+<meta name="description" content="98円×3個、税率10%、切り捨ての例では、1個ごとだと 321円、合計後だと 323円です。どこで丸めるかを先に決めます。">
+<link rel="canonical" href="https://shoujikireview.com/python-decimal/tax-total/">
+<meta property="og:title" content="1品ごとの丸めと合計してからの丸めで税込金額が違う | Pythonのdecimalと分数の場面帳"><meta property="og:description" content="98円×3個、税率10%、切り捨ての例では、1個ごとだと 321円、合計後だと 323円です。どこで丸めるかを先に決めます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-decimal/tax-total/">
+<link rel="icon" href="/python-decimal/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-decimal/_kit/kit.css">
+<link rel="stylesheet" href="/python-decimal/assets/site.css">
+<link rel="stylesheet" href="/python-decimal/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"1品ごとの丸めと合計してからの丸めで税込金額が違う","description":"98円×3個、税率10%、切り捨ての例では、1個ごとだと 321円、合計後だと 323円です。どこで丸めるかを先に決めます。","url":"https://shoujikireview.com/python-decimal/tax-total/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのdecimalと分数の場面帳","url":"https://shoujikireview.com/python-decimal/","description":"Python の decimal と fractions を使うときに困る場面を、「InvalidOperation が出る」「税込の合計が1円合わない」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"丸める順番 確認クイズ","url":"https://shoujikireview.com/python-decimal/tax-total/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nfrom decimal import Decimal, ROUND_DOWN\na = (15 * Decimal(\"1.1\")).quantize(Decimal(1), rounding=ROUND_DOWN)\nprint(a * 4)","acceptedAnswer":{"@type":"Answer","text":"64"}},{"@type":"Question","name":"次のコードの表示は？\nfrom decimal import Decimal\nprint((15 * 4 * Decimal(\"1.1\")).quantize(Decimal(1)))","acceptedAnswer":{"@type":"Answer","text":"66"}},{"@type":"Question","name":"次のコードの表示は？\nfrom decimal import Decimal, ROUND_UP\na = (15 * Decimal(\"1.1\")).quantize(Decimal(1), rounding=ROUND_UP)\nprint(a * 4)","acceptedAnswer":{"@type":"Answer","text":"68"}},{"@type":"Question","name":"1個ごとに切り上げた合計は、合計してから切り上げた金額と比べてどうなる？","acceptedAnswer":{"@type":"Answer","text":"同じか大きい"}},{"@type":"Question","name":"ずれを防ぐためにコードで決めておくことは？","acceptedAnswer":{"@type":"Answer","text":"丸める段階を1か所にする"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-decimal/"},{"@type":"ListItem","position":2,"name":"税の端数","item":"https://shoujikireview.com/python-decimal/zei/"},{"@type":"ListItem","position":3,"name":"丸める順番","item":"https://shoujikireview.com/python-decimal/tax-total/"}]}</script>
+</head>
+<body data-base="/python-decimal/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-decimal/"><img src="/python-decimal/_kit/chars/owl.svg" alt="">Pythonのdecimalと分数の場面帳</a>
+  <nav class="k-nav"><a href="/python-decimal/tsukuru/">作る・受け取る</a><a href="/python-decimal/keta/">桁と丸め</a><a href="/python-decimal/warizan/">割り算と端数</a><a href="/python-decimal/zei/">税の端数</a><a href="/python-decimal/bunsuu/">分数 Fraction</a><a href="/python-decimal/ichiran/">索引</a><a href="/python-decimal/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-decimal/">トップ</a> › <a href="/python-decimal/zei/">税の端数</a> › 丸める順番</div>
+<span class="k-tag">税の端数</span>
+<h1>1品ごとの丸めと合計してからの丸めで税込金額が違う</h1>
+<div class="k-meta"><span>Python 3.12.10 で確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-decimal/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">同じ98円を3個なのに、レシートと計算が2円ずれたの。</div></div><div class="k-say"><div class="k-who"><img src="/python-decimal/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">丸める場所が違うのじゃ。<b>1個ごとに丸めて足す</b>のと、<b>足してから丸める</b>のは別じゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>98円×3個、税率10%、切り捨ての例では、1個ごとだと <b>321円</b>、合計後だと <b>323円</b>です。どこで丸めるかを先に決めます。</div>
+<h2>2通りを並べる</h2>
+<p class="pl">切り捨てで比べる</p><pre class="code">from decimal import Decimal, ROUND_DOWN&#10;&#10;prices = [Decimal(98)&#93; &#42; 3&#10;rate = Decimal("1.1")&#10;one = Decimal("1")&#10;each = sum((p &#42; rate).quantize(one, rounding=ROUND_DOWN) for p in prices)&#10;whole = (sum(prices) &#42; rate).quantize(one, rounding=ROUND_DOWN)&#10;print(each, whole)</pre><p class="pl">実行結果</p><pre class="out">321 323</pre>
+<div class="k-table"><table><tr><th>丸める場所</th><th>途中の値</th><th>税込の合計</th></tr><tr><td>1個ごと</td><td>107.8 を 107 にして3回足す</td><td>321</td></tr><tr><td>合計してから</td><td>294×1.1＝323.4</td><td>323</td></tr></table></div>
+<div class="k-warn"><b>書類の決まりは別に確かめる</b>請求書などの端数の扱いには制度上の決まりがある場合があります。実務では公的な案内を確かめてください。</div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-decimal/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">品数が多いほど、差は小さくなるよね？</div></div><div class="k-say"><div class="k-who"><img src="/python-decimal/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">切り捨てを毎回行うと、差は積み重なることがあるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>丸め方を切り替えて検算したい人に</small><a href="https://www.amazon.co.jp/s?k=%E9%9B%BB%E5%8D%93%2012%E6%A1%81%20%E3%83%A9%E3%82%A6%E3%83%B3%E3%83%89%E3%82%BB%E3%83%AC%E3%82%AF%E3%82%BF%E3%83%BC%20%E7%A8%8E%E8%A8%88%E7%AE%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで端数処理の切り替えがある電卓を探す</a></li><li><small>画面の金額を手元でも確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E9%9B%BB%E5%8D%93%2012%E6%A1%81%20%E5%AE%9F%E5%8B%99%E7%94%A8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで12桁の電卓を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-decimal/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="tax-total-1"><div class="k-q">問1　次のコードの表示は？
+from decimal import Decimal, ROUND_DOWN
+a = (15 * Decimal(&quot;1.1&quot;)).quantize(Decimal(1), rounding=ROUND_DOWN)
+print(a * 4)</div><button type="button" data-ok>64</button><button type="button">60</button><button type="button">66</button><div class="k-exp" hidden>16.5を16に切り捨ててから4倍します。</div></div>
+<div class="k-quiz" data-id="tax-total-2"><div class="k-q">問2　次のコードの表示は？
+from decimal import Decimal
+print((15 * 4 * Decimal(&quot;1.1&quot;)).quantize(Decimal(1)))</div><button type="button">64</button><button type="button" data-ok>66</button><button type="button">66.0</button><div class="k-exp" hidden>60×1.1＝66.0を整数にそろえます。</div></div>
+<div class="k-quiz" data-id="tax-total-3"><div class="k-q">問3　次のコードの表示は？
+from decimal import Decimal, ROUND_UP
+a = (15 * Decimal(&quot;1.1&quot;)).quantize(Decimal(1), rounding=ROUND_UP)
+print(a * 4)</div><button type="button">66</button><button type="button">64</button><button type="button" data-ok>68</button><div class="k-exp" hidden>16.5を17に上げてから4倍すると、合計後より多くなります。</div></div>
+<div class="k-quiz" data-id="tax-total-4"><div class="k-q">問4　1個ごとに切り上げた合計は、合計してから切り上げた金額と比べてどうなる？</div><button type="button">同じか小さい</button><button type="button" data-ok>同じか大きい</button><button type="button">常に同じ</button><div class="k-exp" hidden>毎回の端数が上に足されるためです。</div></div>
+<div class="k-quiz" data-id="tax-total-5"><div class="k-q">問5　ずれを防ぐためにコードで決めておくことは？</div><button type="button">float で足してから Decimal にする</button><button type="button">prec を2にする</button><button type="button" data-ok>丸める段階を1か所にする</button><div class="k-exp" hidden>丸める場所が複数あると、経路によって結果が変わります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>按分や税の扱いを学びたい経理の人に</small><a href="https://www.amazon.co.jp/s?k=%E7%B0%BF%E8%A8%983%E7%B4%9A%20%E5%85%A5%E9%96%80%20%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで簿記の入門書を探す</a></li><li><small>請求書や集計の作業を自動化したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 業務自動化の本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-decimal/tax-rounding/"><b>税込の丸め方</b></a><a class="k-card" href="/python-decimal/mixed-rate/"><b>税率が混ざる合計</b></a></div>
+<div class="k-pager"><a href="/python-decimal/tax-rounding/">← 前: 税込の丸め方</a><a href="/python-decimal/tax-inclusive/">次: 内税の逆算 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/decimal.html" rel="noopener">Python 公式ドキュメント「decimal」</a> (2026年12月24日に確認)</li><li>表示やエラー文は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-decimal/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-decimal/about/">このサイトについて</a></div></div></footer>
+<script src="/python-decimal/assets/app.js" defer></script>
+</body>
+</html>

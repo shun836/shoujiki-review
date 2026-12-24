@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>同じ引数の結果を覚えておくデコレータを自分で書く | Pythonデコレータの場面帳</title>
+<meta name="description" content="デコレータの中に辞書を作り、キーが無い時だけ func を呼びます。仕組みは functools.cache と同じ考え方です。">
+<link rel="canonical" href="https://shoujikireview.com/python-decorator/cache-own/">
+<meta property="og:title" content="同じ引数の結果を覚えておくデコレータを自分で書く | Pythonデコレータの場面帳"><meta property="og:description" content="デコレータの中に辞書を作り、キーが無い時だけ func を呼びます。仕組みは functools.cache と同じ考え方です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-decorator/cache-own/">
+<link rel="icon" href="/python-decorator/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-decorator/_kit/kit.css">
+<link rel="stylesheet" href="/python-decorator/assets/site.css">
+<link rel="stylesheet" href="/python-decorator/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"同じ引数の結果を覚えておくデコレータを自分で書く","description":"デコレータの中に辞書を作り、キーが無い時だけ func を呼びます。仕組みは functools.cache と同じ考え方です。","url":"https://shoujikireview.com/python-decorator/cache-own/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonデコレータの場面帳","url":"https://shoujikireview.com/python-decorator/","description":"Python のデコレータでつまずく場面を、「戻り値が None になる」「関数の名前が wrapper になる」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"結果を覚えておく 確認クイズ","url":"https://shoujikireview.com/python-decorator/cache-own/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\ndef r(f):\n    m = {}\n    def w(x):\n        if x not in m:\n            m[x] = f(x)\n        return m[x]\n    return w\n@r\ndef g(x):\n    print(\"g\", end=\" \")\n    return x\nprint(g(1) + g(2) + g(1))","acceptedAnswer":{"@type":"Answer","text":"g g 4"}},{"@type":"Question","name":"次のコードの表示は？\nbase = 10\ndef r(f):\n    m = {}\n    def w(x):\n        if x not in m:\n            m[x] = f(x)\n        return m[x]\n    return w\n@r\ndef g(x):\n    return x + base\nprint(g(1))\nbase = 100\nprint(g(1))","acceptedAnswer":{"@type":"Answer","text":"11 / 11"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\ndef r(f):\n    m = {}\n    def w(x):\n        if x not in m:\n            m[x] = f(x)\n        return m[x]\n    return w\n@r\ndef g(x):\n    return sum(x)\ng([1, 2])","acceptedAnswer":{"@type":"Answer","text":"TypeError"}},{"@type":"Question","name":"引数が2つある関数に広げるとき、キーにする物は？","acceptedAnswer":{"@type":"Answer","text":"引数を並べたタプル"}},{"@type":"Question","name":"覚える件数が増え続けて困るときの手は？","acceptedAnswer":{"@type":"Answer","text":"件数の上限を決める"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-decorator/"},{"@type":"ListItem","position":2,"name":"回数や結果を覚える","item":"https://shoujikireview.com/python-decorator/oboe/"},{"@type":"ListItem","position":3,"name":"結果を覚えておく","item":"https://shoujikireview.com/python-decorator/cache-own/"}]}</script>
+</head>
+<body data-base="/python-decorator/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-decorator/"><img src="/python-decorator/_kit/chars/owl.svg" alt="">Pythonデコレータの場面帳</a>
+  <nav class="k-nav"><a href="/python-decorator/ugoki/">付けたら壊れた</a><a href="/python-decorator/wraps/">名前と説明の引き継ぎ</a><a href="/python-decorator/hikisu/">引数つきデコレータ</a><a href="/python-decorator/kasane/">重ねる順番</a><a href="/python-decorator/oboe/">回数や結果を覚える</a><a href="/python-decorator/ichiran/">索引</a><a href="/python-decorator/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-decorator/">トップ</a> › <a href="/python-decorator/oboe/">回数や結果を覚える</a> › 結果を覚えておく</div>
+<span class="k-tag">回数や結果を覚える</span>
+<h1>同じ引数の結果を覚えておくデコレータを自分で書く</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-decorator/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">時間のかかる計算を、同じ値で何度も呼んでいるの。</div></div><div class="k-say"><div class="k-who"><img src="/python-decorator/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble"><b>引数をキーにした辞書</b>を持たせて、2回目は取り出すだけにするのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>デコレータの中に辞書を作り、<b>キーが無い時だけ func を呼びます</b>。仕組みは functools.cache と同じ考え方です。</div>
+<h2>辞書に覚える</h2>
+<p class="pl">2回目は本体が動かない</p><pre class="code">def remember(func):&#10;    memory = &#123;&#125;&#10;    def wrapper(x):&#10;        if x not in memory:&#10;            memory[x&#93; = func(x)&#10;        return memory[x&#93;&#10;    return wrapper&#10;&#10;@remember&#10;def square(x):&#10;    print("計算:", x)&#10;    return x &#42; x&#10;&#10;print(square(4))&#10;print(square(4))</pre><p class="pl">実行結果</p><pre class="out">計算: 4&#10;16&#10;16</pre>
+<h2>向く関数</h2>
+<div class="k-table"><table><tr><th>関数の性質</th><th>覚えてよいか</th></tr><tr><td>引数だけで結果が決まる</td><td>よい</td></tr><tr><td>現在の時刻や残高を読む</td><td>古い値が返る</td></tr><tr><td>表示や保存が目的</td><td>2回目が行われない</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-decorator/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">辞書は関数を呼ぶたびに作り直されるのでは？</div></div><div class="k-say"><div class="k-who"><img src="/python-decorator/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">辞書を作るのは付ける時の1回じゃ。wrapper が覚え続ける。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>処理の遅さを調べて直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%8F%E3%82%A4%E3%83%91%E3%83%95%E3%82%A9%E3%83%BC%E3%83%9E%E3%83%B3%E3%82%B9%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 高速化の本を探す</a></li><li><small>仕事で書き方を何度も引く人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引きレシピ本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-decorator/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="cache-own-1"><div class="k-q">問1　次のコードの表示は？
+def r(f):
+    m = {}
+    def w(x):
+        if x not in m:
+            m[x] = f(x)
+        return m[x]
+    return w
+@r
+def g(x):
+    print(&quot;g&quot;, end=&quot; &quot;)
+    return x
+print(g(1) + g(2) + g(1))</div><button type="button">g 4</button><button type="button">g g g 4</button><button type="button" data-ok>g g 4</button><div class="k-exp" hidden>本体が動くのは、1と2の最初の呼び出しだけです。</div></div>
+<div class="k-quiz" data-id="cache-own-2"><div class="k-q">問2　次のコードの表示は？
+base = 10
+def r(f):
+    m = {}
+    def w(x):
+        if x not in m:
+            m[x] = f(x)
+        return m[x]
+    return w
+@r
+def g(x):
+    return x + base
+print(g(1))
+base = 100
+print(g(1))</div><button type="button">101 / 101</button><button type="button">11 / 101</button><button type="button" data-ok>11 / 11</button><div class="k-exp" hidden>2回目は覚えた値を返し、base の変更を見ません。</div></div>
+<div class="k-quiz" data-id="cache-own-3"><div class="k-q">問3　次のコードを実行するとどうなる？
+def r(f):
+    m = {}
+    def w(x):
+        if x not in m:
+            m[x] = f(x)
+        return m[x]
+    return w
+@r
+def g(x):
+    return sum(x)
+g([1, 2])</div><button type="button">ValueError</button><button type="button">KeyError</button><button type="button" data-ok>TypeError</button><div class="k-exp" hidden>リストは辞書のキーにできません。</div></div>
+<div class="k-quiz" data-id="cache-own-4"><div class="k-q">問4　引数が2つある関数に広げるとき、キーにする物は？</div><button type="button">関数の名前</button><button type="button" data-ok>引数を並べたタプル</button><button type="button">最初の引数だけ</button><div class="k-exp" hidden>全部の引数が結果に関係するので、組にします。</div></div>
+<div class="k-quiz" data-id="cache-own-5"><div class="k-q">問5　覚える件数が増え続けて困るときの手は？</div><button type="button" data-ok>件数の上限を決める</button><button type="button">戻り値を捨てる</button><button type="button">名前を短くする</button><div class="k-exp" hidden>上限が無いと辞書は大きくなり続けます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>仕組みの理由まで読んで理解したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%E5%85%A5%E9%96%80%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 中級者向けの本を探す</a></li><li><small>呼び出しの順番を紙に書いて追う人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-decorator/cache-list/"><b>cacheでunhashable</b></a><a class="k-card" href="/python-decorator/cache-mutable/"><b>cacheの値が変わる</b></a><a class="k-card" href="/python-kansuu/closure-factory/"><b>設定を覚えた関数を作る</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-decorator/call-count/">← 前: 呼んだ回数を数える</a><a href="/python-decorator/cache-list/">次: cacheでunhashable →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12.10 で実行して確かめました。</li><li>エラー文や表示は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-decorator/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-decorator/about/">このサイトについて</a></div></div></footer>
+<script src="/python-decorator/assets/app.js" defer></script>
+</body>
+</html>

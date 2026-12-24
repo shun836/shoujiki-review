@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python basicConfigが効かない（先にログを出していた場合） | Python loggingの場面帳</title>
+<meta name="description" content="logging.warning などの root 用の関数は、出力先が無いと basicConfig() を自動で呼びます。その後の basicConfig は何もしません。">
+<link rel="canonical" href="https://shoujikireview.com/python-logging/config-ignored/">
+<meta property="og:title" content="Python basicConfigが効かない（先にログを出していた場合） | Python loggingの場面帳"><meta property="og:description" content="logging.warning などの root 用の関数は、出力先が無いと basicConfig() を自動で呼びます。その後の basicConfig は何もしません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-logging/config-ignored/">
+<link rel="icon" href="/python-logging/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-logging/_kit/kit.css">
+<link rel="stylesheet" href="/python-logging/assets/site.css">
+<link rel="stylesheet" href="/python-logging/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Python basicConfigが効かない（先にログを出していた場合）","description":"logging.warning などの root 用の関数は、出力先が無いと basicConfig() を自動で呼びます。その後の basicConfig は何もしません。","url":"https://shoujikireview.com/python-logging/config-ignored/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Python loggingの場面帳","url":"https://shoujikireview.com/python-logging/","description":"Python の logging でつまずく場面を、「info が出ない」「2回出る」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"設定が効かない 確認クイズ","url":"https://shoujikireview.com/python-logging/config-ignored/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nimport logging\nlogging.error(\"a\")\nlogging.basicConfig(format=\"%(message)s\")\nlogging.error(\"b\")","acceptedAnswer":{"@type":"Answer","text":"ERROR:root:a / ERROR:root:b"}},{"@type":"Question","name":"次のコードの表示は？\nimport logging\nlogging.info(\"a\")\nlogging.basicConfig(level=logging.INFO)\nlogging.info(\"b\")","acceptedAnswer":{"@type":"Answer","text":"何も表示されない"}},{"@type":"Question","name":"出力先が無い状態で logging.warning(\"x\") を呼ぶと、内部で起きることは？","acceptedAnswer":{"@type":"Answer","text":"basicConfig() が引数なしで呼ばれる"}},{"@type":"Question","name":"別の部品が先に出力先を付けていた。自分の format にする方法は？","acceptedAnswer":{"@type":"Answer","text":"basicConfig に force=True を足す"}},{"@type":"Question","name":"自動の設定がされた後の root の表示の線は？","acceptedAnswer":{"@type":"Answer","text":"WARNING"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-logging/"},{"@type":"ListItem","position":2,"name":"表示されない","item":"https://shoujikireview.com/python-logging/mienai/"},{"@type":"ListItem","position":3,"name":"設定が効かない","item":"https://shoujikireview.com/python-logging/config-ignored/"}]}</script>
+</head>
+<body data-base="/python-logging/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-logging/"><img src="/python-logging/_kit/chars/owl.svg" alt="">Python loggingの場面帳</a>
+  <nav class="k-nav"><a href="/python-logging/kihon/">基本</a><a href="/python-logging/mienai/">表示されない</a><a href="/python-logging/nijuu/">二重に出る</a><a href="/python-logging/katachi/">行の形</a><a href="/python-logging/file/">ファイル</a><a href="/python-logging/ichiran/">索引</a><a href="/python-logging/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-logging/">トップ</a> › <a href="/python-logging/mienai/">表示されない</a> › 設定が効かない</div>
+<span class="k-tag">表示されない</span>
+<h1>Python basicConfigが効かない（先にログを出していた場合）</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-logging/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">basicConfig を書いたのに、level も format も無視されるの。</div></div><div class="k-say"><div class="k-who"><img src="/python-logging/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">その前に logging.warning などを呼んでいないか見るのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>logging.warning などの root 用の関数は、出力先が無いと basicConfig() を自動で呼びます</b>。その後の basicConfig は何もしません。</div>
+<h2>先にwarningを呼んだ場合</h2>
+<p class="pl">先にwarningを呼んだ場合</p><pre class="code">import logging&#10;&#10;logging.warning("読み込み開始")&#10;logging.basicConfig(level=logging.DEBUG, format="%(levelname)s %(message)s")&#10;logging.debug("詳しい値")&#10;logging.warning("注意")</pre><p class="pl">実行結果</p><pre class="out">WARNING:root:読み込み開始&#10;WARNING:root:注意</pre>
+<h2>順番を直した場合</h2>
+<p class="pl">順番を直した場合</p><pre class="code">import logging&#10;&#10;logging.basicConfig(level=logging.DEBUG, format="%(levelname)s %(message)s")&#10;logging.warning("読み込み開始")&#10;logging.debug("詳しい値")</pre><p class="pl">実行結果</p><pre class="out">WARNING 読み込み開始&#10;DEBUG 詳しい値</pre>
+<h2>原因と直し方</h2>
+<div class="k-table"><table><tr><th>原因</th><th>直し方</th></tr><tr><td>先にログを出した</td><td>basicConfig を前へ移す</td></tr><tr><td>別の部品が先に設定した</td><td>force=True を付ける</td></tr><tr><td>2回呼んでいる</td><td>1か所にまとめる</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-logging/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">読み込んだ部品が勝手に設定していたら、お手上げなの？</div></div><div class="k-say"><div class="k-who"><img src="/python-logging/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">force=True を付けて呼べば、置き換えられるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>モジュールや設定の仕組みまで知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%E5%85%A5%E9%96%80%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 中級者向けの本を探す</a></li><li><small>ログから原因を追う手順を身につけたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%87%E3%83%90%E3%83%83%E3%82%B0%20%E6%8A%80%E8%A1%93%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでデバッグの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-logging/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="config-ignored-1"><div class="k-q">問1　次のコードの表示は？
+import logging
+logging.error(&quot;a&quot;)
+logging.basicConfig(format=&quot;%(message)s&quot;)
+logging.error(&quot;b&quot;)</div><button type="button">ERROR:root:a / b</button><button type="button">b</button><button type="button">a / b</button><button type="button" data-ok>ERROR:root:a / ERROR:root:b</button><div class="k-exp" hidden>最初の error が自動の設定を済ませるので、後の format は使われません。</div></div>
+<div class="k-quiz" data-id="config-ignored-2"><div class="k-q">問2　次のコードの表示は？
+import logging
+logging.info(&quot;a&quot;)
+logging.basicConfig(level=logging.INFO)
+logging.info(&quot;b&quot;)</div><button type="button">INFO:root:a / INFO:root:b</button><button type="button">INFO:root:a</button><button type="button" data-ok>何も表示されない</button><button type="button">INFO:root:b</button><div class="k-exp" hidden>最初の info(&quot;a&quot;) は表示されませんが、自動の設定は済ませます。そのため後の level=INFO は使われず、b も出ません。</div></div>
+<div class="k-quiz" data-id="config-ignored-3"><div class="k-q">問3　出力先が無い状態で logging.warning(&quot;x&quot;) を呼ぶと、内部で起きることは？</div><button type="button" data-ok>basicConfig() が引数なしで呼ばれる</button><button type="button">例外が出る</button><button type="button">ログが後回しになる</button><button type="button">ファイルが作られる</button><div class="k-exp" hidden>root 用の関数は、出力先が無ければ自動で基本の設定をします。</div></div>
+<div class="k-quiz" data-id="config-ignored-4"><div class="k-q">問4　別の部品が先に出力先を付けていた。自分の format にする方法は？</div><button type="button">level を CRITICAL にする</button><button type="button" data-ok>basicConfig に force=True を足す</button><button type="button">basicConfig を2回続けて呼ぶ</button><button type="button">import を消さずに print する</button><div class="k-exp" hidden>force=True は今の出力先を外してから設定し直します。</div></div>
+<div class="k-quiz" data-id="config-ignored-5"><div class="k-q">問5　自動の設定がされた後の root の表示の線は？</div><button type="button">DEBUG</button><button type="button">すべて捨てる</button><button type="button">INFO</button><button type="button" data-ok>WARNING</button><div class="k-exp" hidden>引数なしの設定は出力先を付けるだけで、レベルは WARNING のままです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>記号やかっこの入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li><li><small>ログ入りのプログラムを書いて練習したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%20%E7%B7%B4%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-logging/basic-config/"><b>basicConfigは1回</b></a><a class="k-card" href="/python-logging/not-shown/"><b>info・debugが出ない</b></a><a class="k-card" href="/python-logging/library-logger/"><b>部品側の書き方</b></a></div>
+<div class="k-pager"><a href="/python-logging/not-shown/">← 前: info・debugが出ない</a><a href="/python-logging/handler-level/">次: 2段のレベル →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/logging.html" rel="noopener">Python 公式ドキュメント「logging」</a> (2026年12月24日に確認)</li><li>表示は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。トレースバックのファイル名と行番号は実行のしかたで変わります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-logging/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-logging/about/">このサイトについて</a></div></div></footer>
+<script src="/python-logging/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1000円を3人で割ると1円余る｜Decimalで端数を配る | Pythonのdecimalと分数の場面帳</title>
+<meta name="description" content="1人分を // で切り捨て、余り (% の結果) の円数だけ、先頭から1円ずつ足すと合計が一致します。">
+<link rel="canonical" href="https://shoujikireview.com/python-decimal/split-amount/">
+<meta property="og:title" content="1000円を3人で割ると1円余る｜Decimalで端数を配る | Pythonのdecimalと分数の場面帳"><meta property="og:description" content="1人分を // で切り捨て、余り (% の結果) の円数だけ、先頭から1円ずつ足すと合計が一致します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-decimal/split-amount/">
+<link rel="icon" href="/python-decimal/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-decimal/_kit/kit.css">
+<link rel="stylesheet" href="/python-decimal/assets/site.css">
+<link rel="stylesheet" href="/python-decimal/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"1000円を3人で割ると1円余る｜Decimalで端数を配る","description":"1人分を // で切り捨て、余り (% の結果) の円数だけ、先頭から1円ずつ足すと合計が一致します。","url":"https://shoujikireview.com/python-decimal/split-amount/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのdecimalと分数の場面帳","url":"https://shoujikireview.com/python-decimal/","description":"Python の decimal と fractions を使うときに困る場面を、「InvalidOperation が出る」「税込の合計が1円合わない」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"端数を配る 確認クイズ","url":"https://shoujikireview.com/python-decimal/split-amount/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nfrom decimal import Decimal\nprint(Decimal(100) // 7, Decimal(100) % 7)","acceptedAnswer":{"@type":"Answer","text":"14 2"}},{"@type":"Question","name":"次のコードの表示は？\nfrom decimal import Decimal\ntotal, n = Decimal(500), 6\nprint(total // n + 1, int(total % n))","acceptedAnswer":{"@type":"Answer","text":"84 2"}},{"@type":"Question","name":"次のコードの表示は？\nfrom decimal import Decimal\nprint(Decimal(1000) / 3 * 3 == 1000)","acceptedAnswer":{"@type":"Answer","text":"False"}},{"@type":"Question","name":"余りが2円のとき、合計を合わせる配り方は？","acceptedAnswer":{"@type":"Answer","text":"2人に1円ずつ足す"}},{"@type":"Question","name":"1人分を切り捨て、余りを先頭から1円ずつ配ると、1人分どうしの差は最大いくら？ (最小単位が1円のとき)","acceptedAnswer":{"@type":"Answer","text":"1円"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-decimal/"},{"@type":"ListItem","position":2,"name":"割り算と端数","item":"https://shoujikireview.com/python-decimal/warizan/"},{"@type":"ListItem","position":3,"name":"端数を配る","item":"https://shoujikireview.com/python-decimal/split-amount/"}]}</script>
+</head>
+<body data-base="/python-decimal/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-decimal/"><img src="/python-decimal/_kit/chars/owl.svg" alt="">Pythonのdecimalと分数の場面帳</a>
+  <nav class="k-nav"><a href="/python-decimal/tsukuru/">作る・受け取る</a><a href="/python-decimal/keta/">桁と丸め</a><a href="/python-decimal/warizan/">割り算と端数</a><a href="/python-decimal/zei/">税の端数</a><a href="/python-decimal/bunsuu/">分数 Fraction</a><a href="/python-decimal/ichiran/">索引</a><a href="/python-decimal/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-decimal/">トップ</a> › <a href="/python-decimal/warizan/">割り算と端数</a> › 端数を配る</div>
+<span class="k-tag">割り算と端数</span>
+<h1>1000円を3人で割ると1円余る｜Decimalで端数を配る</h1>
+<div class="k-meta"><span>Python 3.12.10 で確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-decimal/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">1000円を3人で分けて丸めたら、合計が999円になったの。</div></div><div class="k-say"><div class="k-who"><img src="/python-decimal/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">切り捨てた分が残るのじゃ。余りを数えて、1円ずつ先頭の人に足すのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>1人分を <b>// で切り捨て</b>、余り (% の結果) の円数だけ、先頭から1円ずつ足すと合計が一致します。</div>
+<h2>余りを1円ずつ配る</h2>
+<p class="pl">合計を確かめるところまで</p><pre class="code">from decimal import Decimal&#10;&#10;total = Decimal("1000")&#10;n = 3&#10;base = total // n&#10;rest = int(total % n)&#10;pay = [base + 1 if i &lt; rest else base for i in range(n)&#93;&#10;print([str(x) for x in pay&#93;)&#10;print(sum(pay) == total)</pre><p class="pl">実行結果</p><pre class="out">['334', '333', '333'&#93;&#10;True</pre>
+<div class="k-table"><table><tr><th>分け方</th><th>3人の金額</th><th>合計</th></tr><tr><td>切り捨てのまま</td><td>333, 333, 333</td><td>999</td></tr><tr><td>切り上げ</td><td>334, 334, 334</td><td>1002</td></tr><tr><td>余りを配る</td><td>334, 333, 333</td><td>1000</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-decimal/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">小数のまま 333.333… にすれば合うよね？</div></div><div class="k-say"><div class="k-who"><img src="/python-decimal/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">円より下は払えぬし、Decimal でも割り切れないのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>画面の金額を手元でも確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E9%9B%BB%E5%8D%93%2012%E6%A1%81%20%E5%AE%9F%E5%8B%99%E7%94%A8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで12桁の電卓を探す</a></li><li><small>按分や税の扱いを学びたい経理の人に</small><a href="https://www.amazon.co.jp/s?k=%E7%B0%BF%E8%A8%983%E7%B4%9A%20%E5%85%A5%E9%96%80%20%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで簿記の入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-decimal/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="split-amount-1"><div class="k-q">問1　次のコードの表示は？
+from decimal import Decimal
+print(Decimal(100) // 7, Decimal(100) % 7)</div><button type="button">15 -5</button><button type="button">14.28 2</button><button type="button" data-ok>14 2</button><div class="k-exp" hidden>7×14＝98で、余りは2です。</div></div>
+<div class="k-quiz" data-id="split-amount-2"><div class="k-q">問2　次のコードの表示は？
+from decimal import Decimal
+total, n = Decimal(500), 6
+print(total // n + 1, int(total % n))</div><button type="button">84 3</button><button type="button">83 2</button><button type="button" data-ok>84 2</button><div class="k-exp" hidden>500＝6×83＋2 なので、多く払う2人は84円です。</div></div>
+<div class="k-quiz" data-id="split-amount-3"><div class="k-q">問3　次のコードの表示は？
+from decimal import Decimal
+print(Decimal(1000) / 3 * 3 == 1000)</div><button type="button" data-ok>False</button><button type="button">True</button><button type="button">None</button><div class="k-exp" hidden>割った時点で28桁に丸められ、3倍しても元に戻りません。</div></div>
+<div class="k-quiz" data-id="split-amount-4"><div class="k-q">問4　余りが2円のとき、合計を合わせる配り方は？</div><button type="button" data-ok>2人に1円ずつ足す</button><button type="button">全員に1円足す</button><button type="button">1人に3円足す</button><div class="k-exp" hidden>足す合計を余りと同じにします。</div></div>
+<div class="k-quiz" data-id="split-amount-5"><div class="k-q">問5　1人分を切り捨て、余りを先頭から1円ずつ配ると、1人分どうしの差は最大いくら？ (最小単位が1円のとき)</div><button type="button">0円</button><button type="button">2円</button><button type="button" data-ok>1円</button><div class="k-exp" hidden>足すのは1人につき多くても1円だからです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>請求書や集計の作業を自動化したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 業務自動化の本を探す</a></li><li><small>桁を紙に書いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-decimal/proportional/"><b>按分の調整</b></a><a class="k-card" href="/python-decimal/divmod-negative/"><b>負の数の//と%</b></a></div>
+<div class="k-pager"><a href="/python-decimal/normalize/">← 前: 0を消すと1E+2</a><a href="/python-decimal/proportional/">次: 按分の調整 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/decimal.html" rel="noopener">Python 公式ドキュメント「decimal」</a> (2026年12月24日に確認)</li><li>表示やエラー文は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-decimal/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-decimal/about/">このサイトについて</a></div></div></footer>
+<script src="/python-decimal/assets/app.js" defer></script>
+</body>
+</html>

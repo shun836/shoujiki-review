@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>subprocessで shell=True を使わずに記号を含む値を渡す | Pythonのsubprocessで命令を動かす 1場面1ページ</title>
+<meta name="description" content="外から来た値を使う命令は、shell=False (初めの設定) のままリストで渡します。shell=True の文字列に値を混ぜると、記号が命令として働くおそれがあります。">
+<link rel="canonical" href="https://shoujikireview.com/python-subprocess/shell-chars/">
+<meta property="og:title" content="subprocessで shell=True を使わずに記号を含む値を渡す | Pythonのsubprocessで命令を動かす 1場面1ページ"><meta property="og:description" content="外から来た値を使う命令は、shell=False (初めの設定) のままリストで渡します。shell=True の文字列に値を混ぜると、記号が命令として働くおそれがあります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-subprocess/shell-chars/">
+<link rel="icon" href="/python-subprocess/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-subprocess/_kit/kit.css">
+<link rel="stylesheet" href="/python-subprocess/assets/site.css">
+<link rel="stylesheet" href="/python-subprocess/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"subprocessで shell=True を使わずに記号を含む値を渡す","description":"外から来た値を使う命令は、shell=False (初めの設定) のままリストで渡します。shell=True の文字列に値を混ぜると、記号が命令として働くおそれがあります。","url":"https://shoujikireview.com/python-subprocess/shell-chars/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのsubprocessで命令を動かす 1場面1ページ","url":"https://shoujikireview.com/python-subprocess/","description":"別の命令の出力を受け取る、日本語が文字化けする、終了コードを調べる、時間切れにする、文字を入力として渡すなど、subprocess でつまずく場面を1ページずつ説明します。例は Python 自身を呼び出す形で実際に動かして、出力を確かめ…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"shell=True と記号 確認クイズ","url":"https://shoujikireview.com/python-subprocess/shell-chars/#drill","hasPart":[{"@type":"Question","name":"shell を指定せず、リストの要素 \"*.py\" を子に渡したとき、子が受け取る文字は？","acceptedAnswer":{"@type":"Answer","text":"*.py"}},{"@type":"Question","name":"shell を指定せず、\"a && b > c\" を1要素で渡したとき、子の len(sys.argv[1:]) は？","acceptedAnswer":{"@type":"Answer","text":"1"}},{"@type":"Question","name":"利用者の入力を命令に含めるとき、避けたい形は？","acceptedAnswer":{"@type":"Answer","text":"文字列に入力を連結して shell=True で実行する"}},{"@type":"Question","name":"シェルのワイルドカードの代わりに、親の Python でファイル名の一覧を作るのに使えるのは？","acceptedAnswer":{"@type":"Answer","text":"glob モジュール"}},{"@type":"Question","name":"shlex.quote が想定しているシェルは？","acceptedAnswer":{"@type":"Answer","text":"Unix 系のシェル"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-subprocess/"},{"@type":"ListItem","position":2,"name":"引数・入力・実行場所","item":"https://shoujikireview.com/python-subprocess/args/"},{"@type":"ListItem","position":3,"name":"shell=True と記号","item":"https://shoujikireview.com/python-subprocess/shell-chars/"}]}</script>
+</head>
+<body data-base="/python-subprocess/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-subprocess/"><img src="/python-subprocess/_kit/chars/owl.svg" alt="">Pythonのsubprocessで命令を動かす 1場面1ページ</a>
+  <nav class="k-nav"><a href="/python-subprocess/output/">出力を受け取る</a><a href="/python-subprocess/encoding/">日本語と文字化け</a><a href="/python-subprocess/status/">成功と失敗の確かめ方</a><a href="/python-subprocess/args/">引数・入力・実行場所</a><a href="/python-subprocess/ichiran/">索引</a><a href="/python-subprocess/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-subprocess/">トップ</a> › <a href="/python-subprocess/args/">引数・入力・実行場所</a> › shell=True と記号</div>
+<span class="k-tag">引数・入力・実行場所</span>
+<h1>subprocessで shell=True を使わずに記号を含む値を渡す</h1>
+<div class="k-meta"><span>Python 3.12 (Windows) で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-subprocess/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">入力された文字に &amp; や &gt; があると、何か起きる？</div></div><div class="k-say"><div class="k-who"><img src="/python-subprocess/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">シェルを通さずリストで渡せば、ただの文字として届くのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>外から来た値を使う命令は、<b>shell=False (初めの設定) のままリストで渡します</b>。shell=True の文字列に値を混ぜると、記号が命令として働くおそれがあります。</div>
+<h2>記号がそのまま届くことを確かめる</h2>
+<p class="pl">記号を含む値をそのまま渡すコード</p><pre class="code">import subprocess&#10;import sys&#10;&#10;&#10;value = "cats &amp; dogs &gt; log.txt"&#10;r = subprocess.run([sys.executable, "-c", "import sys; print(sys.argv[1&#93;)", value&#93;,&#10;                   capture_output=True, text=True)&#10;print(r.stdout.strip())</pre><p class="pl">画面の出力</p><pre class="out">cats &amp; dogs &gt; log.txt</pre>
+<p>log.txt というファイルは作られず、記号を含む全体が1つの引数になりました。shell=True が要るのは、シェル自体の機能を使いたい場面に限られます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-subprocess/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">shell=True のほうが端末と同じで安全なの？</div></div><div class="k-say"><div class="k-who"><img src="/python-subprocess/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">逆じゃ。値の中の記号までシェルが解釈することがあるのじゃ。</div></div></div>
+<div class="k-warn"><b>Windows の bat と cmd</b>公式の説明では、.bat や .cmd のファイルは shell=True を指定しなくてもシェルを通して起動されることがあります。外から来た値を渡すときは注意します。</div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>失敗したときのメッセージを書き留めたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>問題を解いて覚えたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E6%BC%94%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-subprocess/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="shell-chars-1"><div class="k-q">問1　shell を指定せず、リストの要素 &quot;*.py&quot; を子に渡したとき、子が受け取る文字は？</div><button type="button">空の文字列</button><button type="button">一致するファイル名の一覧</button><button type="button" data-ok>*.py</button><div class="k-exp" hidden>ワイルドカードを展開するシェルを通していません。</div></div>
+<div class="k-quiz" data-id="shell-chars-2"><div class="k-q">問2　shell を指定せず、&quot;a &amp;&amp; b &gt; c&quot; を1要素で渡したとき、子の len(sys.argv[1:]) は？</div><button type="button">5</button><button type="button">3</button><button type="button" data-ok>1</button><div class="k-exp" hidden>&amp;&amp; や &gt; は区切りや接続にならず、文字の一部です。</div></div>
+<div class="k-quiz" data-id="shell-chars-3"><div class="k-q">問3　利用者の入力を命令に含めるとき、避けたい形は？</div><button type="button">入力をリストの1要素にして実行する</button><button type="button">入力の長さを調べてから実行する</button><button type="button" data-ok>文字列に入力を連結して shell=True で実行する</button><div class="k-exp" hidden>入力の中の記号が、別の命令として動くおそれがあります。</div></div>
+<div class="k-quiz" data-id="shell-chars-4"><div class="k-q">問4　シェルのワイルドカードの代わりに、親の Python でファイル名の一覧を作るのに使えるのは？</div><button type="button">sys.exit</button><button type="button">shlex.quote</button><button type="button" data-ok>glob モジュール</button><div class="k-exp" hidden>一覧を作ってから、リストの要素として渡します。</div></div>
+<div class="k-quiz" data-id="shell-chars-5"><div class="k-q">問5　shlex.quote が想定しているシェルは？</div><button type="button">どのシェルでも同じ</button><button type="button">Windows の cmd.exe</button><button type="button" data-ok>Unix 系のシェル</button><div class="k-exp" hidden>Windows の cmd に対する安全な引用には使えません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>かっこや引用符をよく打ち間違える人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li><li><small>書き方をすぐ引きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-subprocess/args-space/"><b>空白を含む引数</b></a><a class="k-card" href="/python-subprocess/not-found/"><b>命令が見つからない</b></a></div>
+<div class="k-pager"><a href="/python-subprocess/args-space/">← 前: 空白を含む引数</a><a href="/python-subprocess/split-command/">次: shlex.split →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/ja/3.12/library/subprocess.html" rel="noopener">Python 3.12 ドキュメント subprocess</a> (2026年12月24日に確認)</li><li>出力は Windows の Python 3.12 (日本語の設定、既定の文字コードは cp932、UTF-8 モードは使わない) で実行した結果です。Linux と Mac の実機では実行していません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-subprocess/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-subprocess/about/">このサイトについて</a></div></div></footer>
+<script src="/python-subprocess/assets/app.js" defer></script>
+</body>
+</html>

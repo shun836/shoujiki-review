@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Decimalにround()を使うとどうなる？戻り値の型と丸め方 | Pythonのdecimalと分数の場面帳</title>
+<meta name="description" content="round(d) は int、round(d, 2) は Decimal を返します。四捨五入にしたいときは quantize に ROUND_HALF_UP を指定します。">
+<link rel="canonical" href="https://shoujikireview.com/python-decimal/round-decimal/">
+<meta property="og:title" content="Decimalにround()を使うとどうなる？戻り値の型と丸め方 | Pythonのdecimalと分数の場面帳"><meta property="og:description" content="round(d) は int、round(d, 2) は Decimal を返します。四捨五入にしたいときは quantize に ROUND_HALF_UP を指定します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-decimal/round-decimal/">
+<link rel="icon" href="/python-decimal/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-decimal/_kit/kit.css">
+<link rel="stylesheet" href="/python-decimal/assets/site.css">
+<link rel="stylesheet" href="/python-decimal/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Decimalにround()を使うとどうなる？戻り値の型と丸め方","description":"round(d) は int、round(d, 2) は Decimal を返します。四捨五入にしたいときは quantize に ROUND_HALF_UP を指定します。","url":"https://shoujikireview.com/python-decimal/round-decimal/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのdecimalと分数の場面帳","url":"https://shoujikireview.com/python-decimal/","description":"Python の decimal と fractions を使うときに困る場面を、「InvalidOperation が出る」「税込の合計が1円合わない」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"Decimalのround 確認クイズ","url":"https://shoujikireview.com/python-decimal/round-decimal/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nfrom decimal import Decimal\nprint(round(Decimal(\"2.675\"), 2))","acceptedAnswer":{"@type":"Answer","text":"2.68"}},{"@type":"Question","name":"次のコードの表示は？\nfrom decimal import Decimal\nprint(round(Decimal(\"3.5\")), round(Decimal(\"4.5\")))","acceptedAnswer":{"@type":"Answer","text":"4 4"}},{"@type":"Question","name":"次のコードの表示は？\nfrom decimal import Decimal\nprint(type(round(Decimal(\"7.2\"))).__name__)","acceptedAnswer":{"@type":"Answer","text":"int"}},{"@type":"Question","name":"次のコードの表示は？\nfrom decimal import Decimal\nprint(round(Decimal(\"1.2\"), 3))","acceptedAnswer":{"@type":"Answer","text":"1.200"}},{"@type":"Question","name":"round(d, 0) が返す型は？","acceptedAnswer":{"@type":"Answer","text":"Decimal"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-decimal/"},{"@type":"ListItem","position":2,"name":"桁と丸め","item":"https://shoujikireview.com/python-decimal/keta/"},{"@type":"ListItem","position":3,"name":"Decimalのround","item":"https://shoujikireview.com/python-decimal/round-decimal/"}]}</script>
+</head>
+<body data-base="/python-decimal/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-decimal/"><img src="/python-decimal/_kit/chars/owl.svg" alt="">Pythonのdecimalと分数の場面帳</a>
+  <nav class="k-nav"><a href="/python-decimal/tsukuru/">作る・受け取る</a><a href="/python-decimal/keta/">桁と丸め</a><a href="/python-decimal/warizan/">割り算と端数</a><a href="/python-decimal/zei/">税の端数</a><a href="/python-decimal/bunsuu/">分数 Fraction</a><a href="/python-decimal/ichiran/">索引</a><a href="/python-decimal/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-decimal/">トップ</a> › <a href="/python-decimal/keta/">桁と丸め</a> › Decimalのround</div>
+<span class="k-tag">桁と丸め</span>
+<h1>Decimalにround()を使うとどうなる？戻り値の型と丸め方</h1>
+<div class="k-meta"><span>Python 3.12.10 で確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-decimal/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">Decimal にも round() は使えるの？</div></div><div class="k-say"><div class="k-who"><img src="/python-decimal/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">使えるぞ。桁を書かなければ <b>int</b>、書けば Decimal が返る。中間は偶数の側じゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>round(d) は <b>int</b>、round(d, 2) は <b>Decimal</b> を返します。四捨五入にしたいときは quantize に ROUND_HALF_UP を指定します。</div>
+<h2>型が変わる</h2>
+<p class="pl">桁の指定の有無で比べる</p><pre class="code">from decimal import Decimal&#10;&#10;d = Decimal("2.665")&#10;print(repr(round(d)))&#10;print(repr(round(d, 2)))&#10;print(repr(round(Decimal("2.5"))))</pre><p class="pl">実行結果</p><pre class="out">3&#10;Decimal('2.66')&#10;2</pre>
+<div class="k-table"><table><tr><th>書き方</th><th>戻り値の型</th><th>2.665 の結果</th></tr><tr><td>round(d)</td><td>int</td><td>3</td></tr><tr><td>round(d, 2)</td><td>Decimal</td><td>2.66</td></tr><tr><td>int(d)</td><td>int</td><td>2</td></tr></table></div>
+<h2>float の round との違い</h2>
+<p>Decimal(&quot;2.675&quot;) は値が正確なので、round(d, 2) は 2.68 になります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-decimal/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">Decimal なら round() も四捨五入になるよね？</div></div><div class="k-say"><div class="k-who"><img src="/python-decimal/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">ならぬ。指定がなければ偶数への丸めじゃ。2.665 は 2.66 になる。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>数値型の基本から学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8%20%E6%95%B0%E5%80%A4%20%E5%9F%BA%E7%A4%8E&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li><li><small>仕事で書き方を何度も引く人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引きレシピ本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-decimal/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="round-decimal-1"><div class="k-q">問1　次のコードの表示は？
+from decimal import Decimal
+print(round(Decimal(&quot;2.675&quot;), 2))</div><button type="button" data-ok>2.68</button><button type="button">2.675</button><button type="button">2.67</button><div class="k-exp" hidden>値が正確にちょうど中間で、7は奇数なので偶数の8へ上がります。</div></div>
+<div class="k-quiz" data-id="round-decimal-2"><div class="k-q">問2　次のコードの表示は？
+from decimal import Decimal
+print(round(Decimal(&quot;3.5&quot;)), round(Decimal(&quot;4.5&quot;)))</div><button type="button">3 4</button><button type="button">4 5</button><button type="button" data-ok>4 4</button><div class="k-exp" hidden>どちらも中間の値で、偶数の4が選ばれます。</div></div>
+<div class="k-quiz" data-id="round-decimal-3"><div class="k-q">問3　次のコードの表示は？
+from decimal import Decimal
+print(type(round(Decimal(&quot;7.2&quot;))).__name__)</div><button type="button">float</button><button type="button" data-ok>int</button><button type="button">Decimal</button><div class="k-exp" hidden>桁数を書かない round() は整数型を返します。</div></div>
+<div class="k-quiz" data-id="round-decimal-4"><div class="k-q">問4　次のコードの表示は？
+from decimal import Decimal
+print(round(Decimal(&quot;1.2&quot;), 3))</div><button type="button" data-ok>1.200</button><button type="button">1.2</button><button type="button">1</button><div class="k-exp" hidden>桁数を指定すると、足りない桁は0で埋まります。</div></div>
+<div class="k-quiz" data-id="round-decimal-5"><div class="k-q">問5　round(d, 0) が返す型は？</div><button type="button">float</button><button type="button">int</button><button type="button" data-ok>Decimal</button><div class="k-exp" hidden>0 でも桁数を指定しているので Decimal のままです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>画面の金額を手元でも確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E9%9B%BB%E5%8D%93%2012%E6%A1%81%20%E5%AE%9F%E5%8B%99%E7%94%A8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで12桁の電卓を探す</a></li><li><small>本の丸め方の表に印を付ける人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E3%82%A4%E3%83%B3%E3%83%87%E3%83%83%E3%82%AF%E3%82%B9%20%E7%B4%B0%E3%81%84&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで付せんセットを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-decimal/rounding-modes/"><b>丸め方4つの違い</b></a><a class="k-card" href="/python-decimal/tax-rounding/"><b>税込の丸め方</b></a></div>
+<div class="k-pager"><a href="/python-decimal/quantize-unit/">← 前: 丸め先の指定</a><a href="/python-decimal/rounding-modes/">次: 丸め方4つの違い →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/decimal.html" rel="noopener">Python 公式ドキュメント「decimal」</a> (2026年12月24日に確認)</li><li>表示やエラー文は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-decimal/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-decimal/about/">このサイトについて</a></div></div></footer>
+<script src="/python-decimal/assets/app.js" defer></script>
+</body>
+</html>

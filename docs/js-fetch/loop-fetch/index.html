@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>for と map で fetch を繰り返す｜順番に送る・同時に送る | JavaScriptのfetchの使い方ノート</title>
+<meta name="description" content="同時に送るなら Promise.all と map、1件ずつ送るなら for...of と await です。件数が多いときは同時に送りすぎないようにします。">
+<link rel="canonical" href="https://shoujikireview.com/js-fetch/loop-fetch/">
+<meta property="og:title" content="for と map で fetch を繰り返す｜順番に送る・同時に送る | JavaScriptのfetchの使い方ノート"><meta property="og:description" content="同時に送るなら Promise.all と map、1件ずつ送るなら for...of と await です。件数が多いときは同時に送りすぎないようにします。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-fetch/loop-fetch/">
+<link rel="icon" href="/js-fetch/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-fetch/_kit/kit.css">
+<link rel="stylesheet" href="/js-fetch/assets/site.css">
+<link rel="stylesheet" href="/js-fetch/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"for と map で fetch を繰り返す｜順番に送る・同時に送る","description":"同時に送るなら Promise.all と map、1件ずつ送るなら for...of と await です。件数が多いときは同時に送りすぎないようにします。","url":"https://shoujikireview.com/js-fetch/loop-fetch/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのfetchの使い方ノート","url":"https://shoujikireview.com/js-fetch/","description":"fetch を使っていてつまずく場面を、1ページに1つずつ確かめるサイトです。404の扱い、json() の待ち方、POST の形、取り消し、時間切れ、複数の通信を、短いコードと表示の結果で説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"繰り返しの fetch 確認クイズ","url":"https://shoujikireview.com/js-fetch/loop-fetch/#drill","hasPart":[{"@type":"Question","name":"/api/quick は指定した ms の後に n の値を返すとする。次のコードの表示の順は？　for (const n of [1, 2]) { await fetch('/api/quick?n=' + n + '&ms=' + (n === 1 ? 100 : 10)); console.log(n); }","acceptedAnswer":{"@type":"Answer","text":"1 → 2"}},{"@type":"Question","name":"ids.map(async ...) の戻り値は？","acceptedAnswer":{"@type":"Answer","text":"Promise の配列"}},{"@type":"Question","name":"前の返事の値を次の URL に使う場合に合う書き方は？","acceptedAnswer":{"@type":"Answer","text":"for...of の中で await する"}},{"@type":"Question","name":"/api/quick は指定した ms の後に n の値を返すとする。次のコードの表示の順は？　[1, 2].forEach(async n => { await fetch('/api/quick?n=' + n + '&ms=' + (n === 1 ? 150 : 10)); console.log(n); }); console.log('終');","acceptedAnswer":{"@type":"Answer","text":"終 → 2 → 1"}},{"@type":"Question","name":"500件の取得を一度に送るのを避ける方法は？","acceptedAnswer":{"@type":"Answer","text":"数件ずつに分けて待つ"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-fetch/"},{"@type":"ListItem","position":2,"name":"まとめて取る","item":"https://shoujikireview.com/js-fetch/matome/"},{"@type":"ListItem","position":3,"name":"繰り返しの fetch","item":"https://shoujikireview.com/js-fetch/loop-fetch/"}]}</script>
+</head>
+<body data-base="/js-fetch/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-fetch/"><img src="/js-fetch/_kit/chars/owl.svg" alt="">JavaScriptのfetchの使い方ノート</a>
+  <nav class="k-nav"><a href="/js-fetch/uke/">返事の受け取り</a><a href="/js-fetch/shippai/">失敗の見分け</a><a href="/js-fetch/okuru/">データを送る</a><a href="/js-fetch/tomeru/">取り消しと時間切れ</a><a href="/js-fetch/matome/">まとめて取る</a><a href="/js-fetch/ichiran/">索引</a><a href="/js-fetch/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-fetch/">トップ</a> › <a href="/js-fetch/matome/">まとめて取る</a> › 繰り返しの fetch</div>
+<span class="k-tag">まとめて取る</span>
+<h1>for と map で fetch を繰り返す｜順番に送る・同時に送る</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-fetch/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">URL が配列にたくさんあるの。map に await を書いたら、中身が Promise の配列になったよ。</div></div><div class="k-say"><div class="k-who"><img src="/js-fetch/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">map は待ってくれぬ。同時なら Promise.all で包み、順番なら for...of で1つずつ待つのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>同時に送るなら Promise.all と map、1件ずつ送るなら for...of と await</b> です。件数が多いときは同時に送りすぎないようにします。</div>
+<h2>動かして確かめるコード</h2>
+<p>通信の相手: /api/quick は番号 n を JSON で返す。</p>
+<p class="pl">コード (async 関数の中かモジュールで実行)</p><pre class="code">const ids = [1, 2&#93;;&#10;const a = ids.map(async n =&gt; &#123;&#10;  const r = await fetch('/api/quick?n=' + n);&#10;  return (await r.json()).n;&#10;&#125;);&#10;console.log(a[0&#93; instanceof Promise);&#10;console.log((await Promise.all(a)).join(','));</pre><p class="pl">コンソールの表示</p><pre class="out">true&#10;1,2</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>true</td><td>async の関数を渡した map は Promise の配列を作る</td></tr><tr><td>2</td><td>1,2</td><td>まとめて待つと値の配列になる</td></tr></table></div>
+<h2>相手への負担を考える</h2>
+<p>数百件を一度に送ると、相手に断られたり、ブラウザ側で順番待ちになったりします。1件ずつ送るか、数件ずつの組に分けて Promise.all を繰り返します。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-fetch/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">forEach に async を書けば、順番に待つよね？</div></div><div class="k-say"><div class="k-who"><img src="/js-fetch/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">待たぬ。順に待つなら for...of を使うのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>一覧データを順に処理する練習をしたい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E9%85%8D%E5%88%97%20%E3%83%AB%E3%83%BC%E3%83%97%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScriptの配列操作の本を探す</a></li><li><small>通信の流れを紙に図で書きたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでA4の方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-fetch/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="loop-fetch-1"><div class="k-q">問1　/api/quick は指定した ms の後に n の値を返すとする。次のコードの表示の順は？　for (const n of [1, 2]) { await fetch(&#x27;/api/quick?n=&#x27; + n + &#x27;&amp;ms=&#x27; + (n === 1 ? 100 : 10)); console.log(n); }</div><button type="button">2</button><button type="button">2 → 1</button><button type="button">1</button><button type="button" data-ok>1 → 2</button><div class="k-exp" hidden>1件目を待ち終えてから2件目を送るので、順番は変わりません。</div></div>
+<div class="k-quiz" data-id="loop-fetch-2"><div class="k-q">問2　ids.map(async ...) の戻り値は？</div><button type="button">1つの値</button><button type="button" data-ok>Promise の配列</button><button type="button">値の配列</button><button type="button">&#117;ndefined</button><div class="k-exp" hidden>async 関数は必ず Promise を返します。</div></div>
+<div class="k-quiz" data-id="loop-fetch-3"><div class="k-q">問3　前の返事の値を次の URL に使う場合に合う書き方は？</div><button type="button">全部を同時に送る</button><button type="button">forEach に async を渡す</button><button type="button">map と Promise.all</button><button type="button" data-ok>for...of の中で await する</button><div class="k-exp" hidden>前の結果が出てから次を作る必要があります。</div></div>
+<div class="k-quiz" data-id="loop-fetch-4"><div class="k-q">問4　/api/quick は指定した ms の後に n の値を返すとする。次のコードの表示の順は？　[1, 2].forEach(async n =&gt; { await fetch(&#x27;/api/quick?n=&#x27; + n + &#x27;&amp;ms=&#x27; + (n === 1 ? 150 : 10)); console.log(n); }); console.log(&#x27;終&#x27;);</div><button type="button">1 → 2 → 終</button><button type="button" data-ok>終 → 2 → 1</button><button type="button">2 → 1 → 終</button><button type="button">終 → 1 → 2</button><div class="k-exp" hidden>forEach は待たずに次へ進み、返事は早い2の側から届きます。</div></div>
+<div class="k-quiz" data-id="loop-fetch-5"><div class="k-q">問5　500件の取得を一度に送るのを避ける方法は？</div><button type="button">finally を増やす</button><button type="button">await を外す</button><button type="button">map を2回重ねる</button><button type="button" data-ok>数件ずつに分けて待つ</button><div class="k-exp" hidden>同時に進む数を抑えられます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>本を開いたままコードを打ちたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E6%9B%B8%E8%A6%8B%E5%8F%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでブックスタンドを探す</a></li><li><small>成功と失敗の道を付せんで並べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E6%AD%A3%E6%96%B9%E5%BD%A2%2075mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正方形の付せんを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-fetch/promise-all/"><b>同時に取る</b></a><a class="k-card" href="/js-fetch/all-404/"><b>allと404</b></a><a class="k-card" href="/javascript-drill/lessons/loops/"><b>くり返し (JavaScriptドリル)</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-fetch/all-settled/">← 前: allSettledで残す</a><span></span></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で、同じパソコン内の確認用サーバーを相手に実行した結果です。Node.js やほかのブラウザでは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-fetch/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-fetch/about/">このサイトについて</a></div></div></footer>
+<script src="/js-fetch/assets/app.js" defer></script>
+</body>
+</html>

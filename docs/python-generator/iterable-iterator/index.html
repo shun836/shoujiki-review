@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonのイテラブルとイテレータの違いはiter(x)がx自身かで分かる | Pythonのジェネレータとイテレータ 場面帳</title>
+<meta name="description" content="リストはイテラブルで、iter() すると別のイテレータができます。イテレータは iter() しても自分自身で、next() で1つずつ進みます。">
+<link rel="canonical" href="https://shoujikireview.com/python-generator/iterable-iterator/">
+<meta property="og:title" content="Pythonのイテラブルとイテレータの違いはiter(x)がx自身かで分かる | Pythonのジェネレータとイテレータ 場面帳"><meta property="og:description" content="リストはイテラブルで、iter() すると別のイテレータができます。イテレータは iter() しても自分自身で、next() で1つずつ進みます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-generator/iterable-iterator/">
+<link rel="icon" href="/python-generator/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-generator/_kit/kit.css">
+<link rel="stylesheet" href="/python-generator/assets/site.css">
+<link rel="stylesheet" href="/python-generator/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonのイテラブルとイテレータの違いはiter(x)がx自身かで分かる","description":"リストはイテラブルで、iter() すると別のイテレータができます。イテレータは iter() しても自分自身で、next() で1つずつ進みます。","url":"https://shoujikireview.com/python-generator/iterable-iterator/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのジェネレータとイテレータ 場面帳","url":"https://shoujikireview.com/python-generator/","description":"「2回目が空になる」「next で止まる」「大きいファイルを少しずつ読みたい」などの場面を、1ページに1つずつ説明するサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"2つの違い 確認クイズ","url":"https://shoujikireview.com/python-generator/iterable-iterator/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\ng = (n for n in [1])\nr = range(1)\nprint(iter(g) is g, iter(r) is r)","acceptedAnswer":{"@type":"Answer","text":"True False"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\nnext(\"abc\")","acceptedAnswer":{"@type":"Answer","text":"TypeError"}},{"@type":"Question","name":"次のコードの表示は？\nprint(next(iter(\"hat\")))","acceptedAnswer":{"@type":"Answer","text":"h"}},{"@type":"Question","name":"map() が返す値は、どちらの性質を持つ？","acceptedAnswer":{"@type":"Answer","text":"イテレータなので、next() で直接1つ取り出せる"}},{"@type":"Question","name":"辞書に iter() を使って next() すると、最初に出るのは何？","acceptedAnswer":{"@type":"Answer","text":"最初に登録したキー"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-generator/"},{"@type":"ListItem","position":2,"name":"取り出しの仕組み","item":"https://shoujikireview.com/python-generator/shikumi/"},{"@type":"ListItem","position":3,"name":"2つの違い","item":"https://shoujikireview.com/python-generator/iterable-iterator/"}]}</script>
+</head>
+<body data-base="/python-generator/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-generator/"><img src="/python-generator/_kit/chars/owl.svg" alt="">Pythonのジェネレータとイテレータ 場面帳</a>
+  <nav class="k-nav"><a href="/python-generator/shikumi/">取り出しの仕組み</a><a href="/python-generator/kara/">使い切りと読み進み</a><a href="/python-generator/owari/">終わりと状態</a><a href="/python-generator/nagasu/">大きいデータを流す</a><a href="/python-generator/ichiran/">索引</a><a href="/python-generator/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-generator/">トップ</a> › <a href="/python-generator/shikumi/">取り出しの仕組み</a> › 2つの違い</div>
+<span class="k-tag">取り出しの仕組み</span>
+<h1>Pythonのイテラブルとイテレータの違いはiter(x)がx自身かで分かる</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-generator/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">リストはイテレータなの？ next(リスト) がエラーになったよ。</div></div><div class="k-say"><div class="k-who"><img src="/python-generator/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">リストは取り出し役を作れる物、イテレータは取り出し役そのものじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>リストはイテラブル</b>で、iter() すると別のイテレータができます。<b>イテレータは iter() しても自分自身</b>で、next() で1つずつ進みます。</div>
+<h2>リストとそのイテレータ</h2>
+<p class="pl">リストとそのイテレータ</p><pre class="code">a = [1, 2&#93;&#10;it = iter(a)&#10;print(type(a).__name__, type(it).__name__)&#10;print(iter(a) is a)&#10;print(iter(it) is it)</pre><p class="pl">実行結果</p><pre class="out">list list_iterator&#10;False&#10;True</pre>
+<h2>持っているメソッドで見る</h2>
+<p class="pl">持っているメソッドで見る</p><pre class="code">for obj in ([1&#93;, "ab", iter([1&#93;)):&#10;    print(type(obj).__name__,&#10;          hasattr(obj, "__iter__"),&#10;          hasattr(obj, "__next__"))</pre><p class="pl">実行結果</p><pre class="out">list True False&#10;str True False&#10;list_iterator True True</pre>
+<h2>2つの役割</h2>
+<div class="k-table"><table><tr><th>種類</th><th>iter(x) の結果</th><th>next(x)</th></tr><tr><td>list・str・dict</td><td>新しいイテレータ</td><td>できない</td></tr><tr><td>イテレータ</td><td>x 自身</td><td>できる</td></tr><tr><td>ジェネレーター</td><td>x 自身</td><td>できる</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-generator/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">for に渡せる物は全部 next できるんでしょ？</div></div><div class="k-say"><div class="k-who"><img src="/python-generator/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">できぬ。for は先に iter してから next しておるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>Python を基礎から固めたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8%20%E5%88%9D%E5%BF%83%E8%80%85&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li><li><small>書いて身につけたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%20%E7%B7%B4%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-generator/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="iterable-iterator-1"><div class="k-q">問1　次のコードの表示は？
+g = (n for n in [1])
+r = range(1)
+print(iter(g) is g, iter(r) is r)</div><button type="button">False True</button><button type="button">False False</button><button type="button">True True</button><button type="button" data-ok>True False</button><div class="k-exp" hidden>ジェネレーターは自分自身を返し、range は別の取り出し役を作ります。</div></div>
+<div class="k-quiz" data-id="iterable-iterator-2"><div class="k-q">問2　次のコードを実行するとどうなる？
+next(&quot;abc&quot;)</div><button type="button">StopIteration</button><button type="button">AttributeError</button><button type="button">ValueError</button><button type="button" data-ok>TypeError</button><div class="k-exp" hidden>文字列はイテレータではないので、直接 next できません。</div></div>
+<div class="k-quiz" data-id="iterable-iterator-3"><div class="k-q">問3　次のコードの表示は？
+print(next(iter(&quot;hat&quot;)))</div><button type="button">a</button><button type="button">c</button><button type="button">abc</button><button type="button" data-ok>h</button><div class="k-exp" hidden>文字列を iter に通すと、先頭の文字から順に next できます。</div></div>
+<div class="k-quiz" data-id="iterable-iterator-4"><div class="k-q">問4　map() が返す値は、どちらの性質を持つ？</div><button type="button">リストなので、添字で読める</button><button type="button">集合なので、順番が無い</button><button type="button">タプルなので、何度でも同じ順に読める</button><button type="button" data-ok>イテレータなので、next() で直接1つ取り出せる</button><div class="k-exp" hidden>map の結果は自分自身を返す取り出し役です。</div></div>
+<div class="k-quiz" data-id="iterable-iterator-5"><div class="k-q">問5　辞書に iter() を使って next() すると、最初に出るのは何？</div><button type="button">一番小さいキー</button><button type="button">最初に登録した値</button><button type="button" data-ok>最初に登録したキー</button><button type="button">キーと値の組</button><div class="k-exp" hidden>辞書をそのまま回すとキーが登録順に出ます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>記号の入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li><li><small>ノートPCで長く書く人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E9%AB%98%E3%81%95%E8%AA%BF%E6%95%B4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでノートパソコンスタンドを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-generator/for-inside/"><b>forの中身</b></a><a class="k-card" href="/python-generator/two-iterators/"><b>位置は別</b></a><a class="k-card" href="/python-basic/lessons/for-range/"><b>for 文の基本ドリル</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-generator/for-inside/">← 前: forの中身</a><a href="/python-generator/two-iterators/">次: 位置は別 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/glossary.html" rel="noopener">Python 公式ドキュメント「Glossary」</a> (2026年12月24日に確認)</li><li>動作は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-generator/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-generator/about/">このサイトについて</a></div></div></footer>
+<script src="/python-generator/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>decimal.InvalidOperationの原因と受け止め方｜ConversionSyntaxとは | Pythonのdecimalと分数の場面帳</title>
+<meta name="description" content="ConversionSyntax は「文字列を数に直せない」という意味です。except InvalidOperation で受け止められます。">
+<link rel="canonical" href="https://shoujikireview.com/python-decimal/invalid-operation/">
+<meta property="og:title" content="decimal.InvalidOperationの原因と受け止め方｜ConversionSyntaxとは | Pythonのdecimalと分数の場面帳"><meta property="og:description" content="ConversionSyntax は「文字列を数に直せない」という意味です。except InvalidOperation で受け止められます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-decimal/invalid-operation/">
+<link rel="icon" href="/python-decimal/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-decimal/_kit/kit.css">
+<link rel="stylesheet" href="/python-decimal/assets/site.css">
+<link rel="stylesheet" href="/python-decimal/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"decimal.InvalidOperationの原因と受け止め方｜ConversionSyntaxとは","description":"ConversionSyntax は「文字列を数に直せない」という意味です。except InvalidOperation で受け止められます。","url":"https://shoujikireview.com/python-decimal/invalid-operation/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのdecimalと分数の場面帳","url":"https://shoujikireview.com/python-decimal/","description":"Python の decimal と fractions を使うときに困る場面を、「InvalidOperation が出る」「税込の合計が1円合わない」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"InvalidOperation 確認クイズ","url":"https://shoujikireview.com/python-decimal/invalid-operation/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nfrom decimal import Decimal\nprint(Decimal(\"NaN\").is_finite(), Decimal(\"8\").is_finite())","acceptedAnswer":{"@type":"Answer","text":"False True"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\nfrom decimal import Decimal\nDecimal(\"\")","acceptedAnswer":{"@type":"Answer","text":"InvalidOperation"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\nfrom decimal import Decimal\nDecimal(None)","acceptedAnswer":{"@type":"Answer","text":"TypeError"}},{"@type":"Question","name":"次のコードの表示は？\nfrom decimal import InvalidOperation\nprint(issubclass(InvalidOperation, ValueError))","acceptedAnswer":{"@type":"Answer","text":"False"}},{"@type":"Question","name":"入力の \"Infinity\" を金額として受け付けないために使うのは？","acceptedAnswer":{"@type":"Answer","text":"is_finite()"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-decimal/"},{"@type":"ListItem","position":2,"name":"作る・受け取る","item":"https://shoujikireview.com/python-decimal/tsukuru/"},{"@type":"ListItem","position":3,"name":"InvalidOperation","item":"https://shoujikireview.com/python-decimal/invalid-operation/"}]}</script>
+</head>
+<body data-base="/python-decimal/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-decimal/"><img src="/python-decimal/_kit/chars/owl.svg" alt="">Pythonのdecimalと分数の場面帳</a>
+  <nav class="k-nav"><a href="/python-decimal/tsukuru/">作る・受け取る</a><a href="/python-decimal/keta/">桁と丸め</a><a href="/python-decimal/warizan/">割り算と端数</a><a href="/python-decimal/zei/">税の端数</a><a href="/python-decimal/bunsuu/">分数 Fraction</a><a href="/python-decimal/ichiran/">索引</a><a href="/python-decimal/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-decimal/">トップ</a> › <a href="/python-decimal/tsukuru/">作る・受け取る</a> › InvalidOperation</div>
+<span class="k-tag">作る・受け取る</span>
+<h1>decimal.InvalidOperationの原因と受け止め方｜ConversionSyntaxとは</h1>
+<div class="k-meta"><span>Python 3.12.10 で確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-decimal/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">InvalidOperation と ConversionSyntax って出て、止まっちゃった。</div></div><div class="k-say"><div class="k-who"><img src="/python-decimal/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">数の形でない文字列を渡した合図じゃ。except で受けて、どの値かを見せるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>ConversionSyntax は「文字列を数に直せない」</b>という意味です。except InvalidOperation で受け止められます。</div>
+<h2>except で受け止める</h2>
+<p class="pl">直せない値を飛ばして集める</p><pre class="code">from decimal import Decimal, InvalidOperation&#10;&#10;for s in ["12.5", "", "abc", "7"&#93;:&#10;    try:&#10;        print(Decimal(s))&#10;    except InvalidOperation:&#10;        print("数ではない:", repr(s))</pre><p class="pl">実行結果</p><pre class="out">12.5&#10;数ではない: ''&#10;数ではない: 'abc'&#10;7</pre>
+<div class="k-table"><table><tr><th>渡したもの</th><th>起きること</th></tr><tr><td>空の文字列</td><td>InvalidOperation</td></tr><tr><td>abc などの文字</td><td>InvalidOperation</td></tr><tr><td>NaN</td><td>エラーにならず NaN という値になる</td></tr><tr><td>None</td><td>TypeError</td></tr></table></div>
+<h2>NaN は通ってしまう</h2>
+<p>&quot;NaN&quot; や &quot;Infinity&quot; は Decimal にできます。利用者の入力をそのまま受けるときは <b>is_finite()</b> で確かめます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-decimal/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">except ValueError で受ければいいよね？</div></div><div class="k-say"><div class="k-who"><img src="/python-decimal/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">InvalidOperation は ValueError ではないのじゃ。素通りして止まるぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>仕事で書き方を何度も引く人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引きレシピ本を探す</a></li><li><small>金額の計算が合うかテストで守りたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%86%E3%82%B9%E3%83%88%20pytest%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでpytest などテストの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-decimal/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="invalid-operation-1"><div class="k-q">問1　次のコードの表示は？
+from decimal import Decimal
+print(Decimal(&quot;NaN&quot;).is_finite(), Decimal(&quot;8&quot;).is_finite())</div><button type="button" data-ok>False True</button><button type="button">False False</button><button type="button">True True</button><div class="k-exp" hidden>NaN は有限の数ではないので False、8 は True です。</div></div>
+<div class="k-quiz" data-id="invalid-operation-2"><div class="k-q">問2　次のコードを実行するとどうなる？
+from decimal import Decimal
+Decimal(&quot;&quot;)</div><button type="button">TypeError</button><button type="button">ValueError</button><button type="button" data-ok>InvalidOperation</button><div class="k-exp" hidden>空の文字列も数の形ではありません。</div></div>
+<div class="k-quiz" data-id="invalid-operation-3"><div class="k-q">問3　次のコードを実行するとどうなる？
+from decimal import Decimal
+Decimal(None)</div><button type="button">ValueError</button><button type="button">InvalidOperation</button><button type="button" data-ok>TypeError</button><div class="k-exp" hidden>None は文字列でも数でもないので、型が違うというエラーです。</div></div>
+<div class="k-quiz" data-id="invalid-operation-4"><div class="k-q">問4　次のコードの表示は？
+from decimal import InvalidOperation
+print(issubclass(InvalidOperation, ValueError))</div><button type="button">True</button><button type="button" data-ok>False</button><button type="button">None</button><div class="k-exp" hidden>InvalidOperation は ArithmeticError の仲間で、ValueError では受けられません。</div></div>
+<div class="k-quiz" data-id="invalid-operation-5"><div class="k-q">問5　入力の &quot;Infinity&quot; を金額として受け付けないために使うのは？</div><button type="button">except InvalidOperation</button><button type="button" data-ok>is_finite()</button><button type="button">isdigit()</button><div class="k-exp" hidden>Infinity は Decimal にできてしまうので、例外は出ません。isdigit() は小数点のある正しい金額も False にします。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>数値型の基本から学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8%20%E6%95%B0%E5%80%A4%20%E5%9F%BA%E7%A4%8E&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li><li><small>表とコードを並べて見比べる人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-decimal/str-input/"><b>入力をDecimalに</b></a><a class="k-card" href="/python-decimal/quantize-invalid/"><b>quantizeのエラー</b></a></div>
+<div class="k-pager"><a href="/python-decimal/from-float/">← 前: floatから直す</a><a href="/python-decimal/float-mix/">次: floatと混ぜるとエラー →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/decimal.html" rel="noopener">Python 公式ドキュメント「decimal」</a> (2026年12月24日に確認)</li><li>表示やエラー文は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-decimal/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-decimal/about/">このサイトについて</a></div></div></footer>
+<script src="/python-decimal/assets/app.js" defer></script>
+</body>
+</html>

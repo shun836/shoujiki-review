@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>subprocessで終了コードを調べる (returncode) | Pythonのsubprocessで命令を動かす 1場面1ページ</title>
+<meta name="description" content="r.returncode に子の終了コードが入ります。通常は 0が成功、0以外は失敗や特別な状態を表します。">
+<link rel="canonical" href="https://shoujikireview.com/python-subprocess/returncode/">
+<meta property="og:title" content="subprocessで終了コードを調べる (returncode) | Pythonのsubprocessで命令を動かす 1場面1ページ"><meta property="og:description" content="r.returncode に子の終了コードが入ります。通常は 0が成功、0以外は失敗や特別な状態を表します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-subprocess/returncode/">
+<link rel="icon" href="/python-subprocess/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-subprocess/_kit/kit.css">
+<link rel="stylesheet" href="/python-subprocess/assets/site.css">
+<link rel="stylesheet" href="/python-subprocess/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"subprocessで終了コードを調べる (returncode)","description":"r.returncode に子の終了コードが入ります。通常は 0が成功、0以外は失敗や特別な状態を表します。","url":"https://shoujikireview.com/python-subprocess/returncode/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのsubprocessで命令を動かす 1場面1ページ","url":"https://shoujikireview.com/python-subprocess/","description":"別の命令の出力を受け取る、日本語が文字化けする、終了コードを調べる、時間切れにする、文字を入力として渡すなど、subprocess でつまずく場面を1ページずつ説明します。例は Python 自身を呼び出す形で実際に動かして、出力を確かめ…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"終了コード 確認クイズ","url":"https://shoujikireview.com/python-subprocess/returncode/#drill","hasPart":[{"@type":"Question","name":"Python の子が sys.exit() を引数なしで呼んだときの returncode は？","acceptedAnswer":{"@type":"Answer","text":"0"}},{"@type":"Question","name":"Python の子が sys.exit('stop') と文字列を渡して終わったときの returncode は？","acceptedAnswer":{"@type":"Answer","text":"1"}},{"@type":"Question","name":"子が終了コード7で終わり、親は check を付けずに run した後 print(\"next\", r.returncode) を実行する。表示は？","acceptedAnswer":{"@type":"Answer","text":"next 7"}},{"@type":"Question","name":"検索の道具が「見つからない」を終了コード1で知らせる場合、親の扱いは？","acceptedAnswer":{"@type":"Answer","text":"説明を確かめて、1を想定内として分ける"}},{"@type":"Question","name":"POSIX で子がシグナルに止められたとき、returncode はどんな値になる？","acceptedAnswer":{"@type":"Answer","text":"負の数"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-subprocess/"},{"@type":"ListItem","position":2,"name":"成功と失敗の確かめ方","item":"https://shoujikireview.com/python-subprocess/status/"},{"@type":"ListItem","position":3,"name":"終了コード","item":"https://shoujikireview.com/python-subprocess/returncode/"}]}</script>
+</head>
+<body data-base="/python-subprocess/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-subprocess/"><img src="/python-subprocess/_kit/chars/owl.svg" alt="">Pythonのsubprocessで命令を動かす 1場面1ページ</a>
+  <nav class="k-nav"><a href="/python-subprocess/output/">出力を受け取る</a><a href="/python-subprocess/encoding/">日本語と文字化け</a><a href="/python-subprocess/status/">成功と失敗の確かめ方</a><a href="/python-subprocess/args/">引数・入力・実行場所</a><a href="/python-subprocess/ichiran/">索引</a><a href="/python-subprocess/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-subprocess/">トップ</a> › <a href="/python-subprocess/status/">成功と失敗の確かめ方</a> › 終了コード</div>
+<span class="k-tag">成功と失敗の確かめ方</span>
+<h1>subprocessで終了コードを調べる (returncode)</h1>
+<div class="k-meta"><span>Python 3.12 (Windows) で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-subprocess/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">子がうまくいったかどうかを、プログラムで判断したいの。</div></div><div class="k-say"><div class="k-who"><img src="/python-subprocess/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">r.returncode を見るのじゃ。0 は成功の印として使うのが通例じゃよ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>r.returncode</b> に子の終了コードが入ります。通常は <b>0が成功</b>、0以外は失敗や特別な状態を表します。</div>
+<h2>3通りの終わり方を比べる</h2>
+<p class="pl">終了コードを調べるコード</p><pre class="code">import subprocess&#10;import sys&#10;&#10;&#10;for code in ["pass", "raise SystemExit(3)", "raise ValueError('x')"&#93;:&#10;    r = subprocess.run([sys.executable, "-c", code&#93;, capture_output=True)&#10;    print(r.returncode)</pre><p class="pl">画面の出力</p><pre class="out">0&#10;3&#10;1</pre>
+<p>Python の子は、例外を捕まえずに終わると終了コードが1になります。外部の道具では、数ごとの意味を道具の説明で確かめます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-subprocess/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">画面にエラーが出なければ、成功だよね？</div></div><div class="k-say"><div class="k-who"><img src="/python-subprocess/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">表示だけでは決まらぬ。終了コードを確かめるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>書き方をすぐ引きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li><li><small>失敗したときのメッセージを書き留めたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-subprocess/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="returncode-1"><div class="k-q">問1　Python の子が sys.exit() を引数なしで呼んだときの returncode は？</div><button type="button">None</button><button type="button">1</button><button type="button" data-ok>0</button><div class="k-exp" hidden>引数なしの exit は正常終了です。</div></div>
+<div class="k-quiz" data-id="returncode-2"><div class="k-q">問2　Python の子が sys.exit(&#x27;stop&#x27;) と文字列を渡して終わったときの returncode は？</div><button type="button" data-ok>1</button><button type="button">0</button><button type="button">stop</button><div class="k-exp" hidden>文字列は stderr に表示され、終了コードは1になります。</div></div>
+<div class="k-quiz" data-id="returncode-3"><div class="k-q">問3　子が終了コード7で終わり、親は check を付けずに run した後 print(&quot;next&quot;, r.returncode) を実行する。表示は？</div><button type="button">next 0</button><button type="button" data-ok>next 7</button><button type="button">例外になる</button><div class="k-exp" hidden>check を付けなければ、失敗でも次の行に進みます。</div></div>
+<div class="k-quiz" data-id="returncode-4"><div class="k-q">問4　検索の道具が「見つからない」を終了コード1で知らせる場合、親の扱いは？</div><button type="button">0以外はすべて故障とする</button><button type="button">returncode を見ない</button><button type="button" data-ok>説明を確かめて、1を想定内として分ける</button><div class="k-exp" hidden>0以外の意味は道具ごとに違います。</div></div>
+<div class="k-quiz" data-id="returncode-5"><div class="k-q">問5　POSIX で子がシグナルに止められたとき、returncode はどんな値になる？</div><button type="button">必ず0</button><button type="button" data-ok>負の数</button><button type="button">文字列</button><div class="k-exp" hidden>公式の説明では、-N はシグナル N で終了したことを表します。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ファイル操作を基礎から学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 入門書を探す</a></li><li><small>毎日の決まった作業を自動にしたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 自動化の本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-subprocess/check-true/"><b>check=True</b></a><a class="k-card" href="/python-subprocess/not-found/"><b>命令が見つからない</b></a></div>
+<div class="k-pager"><a href="/python-subprocess/decode-replace/">← 前: 読めないバイト</a><a href="/python-subprocess/check-true/">次: check=True →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/ja/3.12/library/subprocess.html" rel="noopener">Python 3.12 ドキュメント subprocess</a> (2026年12月24日に確認)</li><li>出力は Windows の Python 3.12 (日本語の設定、既定の文字コードは cp932、UTF-8 モードは使わない) で実行した結果です。Linux と Mac の実機では実行していません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-subprocess/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-subprocess/about/">このサイトについて</a></div></div></footer>
+<script src="/python-subprocess/assets/app.js" defer></script>
+</body>
+</html>

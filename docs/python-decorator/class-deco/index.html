@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>クラスをデコレータにする書き方 (__init__と__call__) | Pythonデコレータの場面帳</title>
+<meta name="description" content="@Counter は f = Counter(f) と同じで、f はインスタンスになります。f() を呼ぶと __call__ が動きます。">
+<link rel="canonical" href="https://shoujikireview.com/python-decorator/class-deco/">
+<meta property="og:title" content="クラスをデコレータにする書き方 (__init__と__call__) | Pythonデコレータの場面帳"><meta property="og:description" content="@Counter は f = Counter(f) と同じで、f はインスタンスになります。f() を呼ぶと __call__ が動きます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-decorator/class-deco/">
+<link rel="icon" href="/python-decorator/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-decorator/_kit/kit.css">
+<link rel="stylesheet" href="/python-decorator/assets/site.css">
+<link rel="stylesheet" href="/python-decorator/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"クラスをデコレータにする書き方 (__init__と__call__)","description":"@Counter は f = Counter(f) と同じで、f はインスタンスになります。f() を呼ぶと __call__ が動きます。","url":"https://shoujikireview.com/python-decorator/class-deco/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonデコレータの場面帳","url":"https://shoujikireview.com/python-decorator/","description":"Python のデコレータでつまずく場面を、「戻り値が None になる」「関数の名前が wrapper になる」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"クラスで書く 確認クイズ","url":"https://shoujikireview.com/python-decorator/class-deco/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nclass D:\n    def __init__(self, f):\n        print(\"init\", end=\" \")\n        self.f = f\n    def __call__(self):\n        print(\"call\", end=\" \")\n        return self.f()\n@D\ndef g():\n    return 1\nprint(\"ready\")","acceptedAnswer":{"@type":"Answer","text":"init ready"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\nclass D:\n    def __init__(self, f):\n        self.f = f\n@D\ndef g():\n    return 1\ng()","acceptedAnswer":{"@type":"Answer","text":"TypeError"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\nclass D:\n    def __init__(self, f):\n        self.f = f\n    def __call__(self, *a):\n        return self.f(*a)\nclass C:\n    @D\n    def m(self):\n        return 1\nC().m()","acceptedAnswer":{"@type":"Answer","text":"TypeError"}},{"@type":"Question","name":"次のコードの表示は？\nclass D:\n    def __init__(self, f):\n        self.f = f\n    def __call__(self):\n        return self.f() * 2\n@D\ndef g():\n    return 21\nprint(g(), g.f())","acceptedAnswer":{"@type":"Answer","text":"42 21"}},{"@type":"Question","name":"クラスで書いたデコレータで、元の名前や説明を写す関数は？","acceptedAnswer":{"@type":"Answer","text":"functools.update_wrapper"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-decorator/"},{"@type":"ListItem","position":2,"name":"回数や結果を覚える","item":"https://shoujikireview.com/python-decorator/oboe/"},{"@type":"ListItem","position":3,"name":"クラスで書く","item":"https://shoujikireview.com/python-decorator/class-deco/"}]}</script>
+</head>
+<body data-base="/python-decorator/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-decorator/"><img src="/python-decorator/_kit/chars/owl.svg" alt="">Pythonデコレータの場面帳</a>
+  <nav class="k-nav"><a href="/python-decorator/ugoki/">付けたら壊れた</a><a href="/python-decorator/wraps/">名前と説明の引き継ぎ</a><a href="/python-decorator/hikisu/">引数つきデコレータ</a><a href="/python-decorator/kasane/">重ねる順番</a><a href="/python-decorator/oboe/">回数や結果を覚える</a><a href="/python-decorator/ichiran/">索引</a><a href="/python-decorator/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-decorator/">トップ</a> › <a href="/python-decorator/oboe/">回数や結果を覚える</a> › クラスで書く</div>
+<span class="k-tag">回数や結果を覚える</span>
+<h1>クラスをデコレータにする書き方 (__init__と__call__)</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-decorator/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">デコレータの中で状態が増えてきて読みにくいの。クラスで書ける？</div></div><div class="k-say"><div class="k-who"><img src="/python-decorator/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble"><b>__init__ で関数を受け取り、__call__ で呼ばれた時の処理</b>を書くのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>@Counter は f = Counter(f) と同じで、<b>f はインスタンス</b>になります。f() を呼ぶと __call__ が動きます。</div>
+<h2>2つの特別なメソッド</h2>
+<p class="pl">回数を持つクラス</p><pre class="code">class Counter:&#10;    def __init__(self, func):&#10;        self.func = func&#10;        self.count = 0&#10;&#10;    def __call__(self, &#42;args):&#10;        self.count += 1&#10;        return self.func(&#42;args)&#10;&#10;@Counter&#10;def add(a, b):&#10;    return a + b&#10;&#10;print(add(1, 2), add.count)&#10;print(type(add).__name__)</pre><p class="pl">実行結果</p><pre class="out">3 1&#10;Counter</pre>
+<div class="k-table"><table><tr><th>メソッド</th><th>動く時</th><th>受け取る物</th></tr><tr><td>__init__</td><td>def を読んだ時</td><td>元の関数</td></tr><tr><td>__call__</td><td>f() のたび</td><td>呼び出しの引数</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-decorator/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">クラスの中のメソッドにも、この形のまま付けられる？</div></div><div class="k-say"><div class="k-who"><img src="/python-decorator/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">この形では self が自動で渡らぬ。メソッドには関数で書く方が素直じゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>関数やクラスの内側を深く知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Fluent%20Python%20%E6%97%A5%E6%9C%AC%E8%AA%9E&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の上級者向けの本を探す</a></li><li><small>コードの組み立て方を見直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%82%AF%E3%83%AA%E3%83%BC%E3%83%B3%E3%82%B3%E3%83%BC%E3%83%89%20%E8%A8%AD%E8%A8%88%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonできれいなコードの書き方の本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-decorator/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="class-deco-1"><div class="k-q">問1　次のコードの表示は？
+class D:
+    def __init__(self, f):
+        print(&quot;init&quot;, end=&quot; &quot;)
+        self.f = f
+    def __call__(self):
+        print(&quot;call&quot;, end=&quot; &quot;)
+        return self.f()
+@D
+def g():
+    return 1
+print(&quot;ready&quot;)</div><button type="button">init call ready</button><button type="button">ready</button><button type="button" data-ok>init ready</button><div class="k-exp" hidden>定義の時に動くのは __init__ だけです。</div></div>
+<div class="k-quiz" data-id="class-deco-2"><div class="k-q">問2　次のコードを実行するとどうなる？
+class D:
+    def __init__(self, f):
+        self.f = f
+@D
+def g():
+    return 1
+g()</div><button type="button">AttributeError</button><button type="button">NameError</button><button type="button" data-ok>TypeError</button><div class="k-exp" hidden>__call__ が無いインスタンスは呼び出せません。</div></div>
+<div class="k-quiz" data-id="class-deco-3"><div class="k-q">問3　次のコードを実行するとどうなる？
+class D:
+    def __init__(self, f):
+        self.f = f
+    def __call__(self, *a):
+        return self.f(*a)
+class C:
+    @D
+    def m(self):
+        return 1
+C().m()</div><button type="button">AttributeError</button><button type="button">NameError</button><button type="button" data-ok>TypeError</button><div class="k-exp" hidden>C のインスタンスが渡らず、m の self が足りません。</div></div>
+<div class="k-quiz" data-id="class-deco-4"><div class="k-q">問4　次のコードの表示は？
+class D:
+    def __init__(self, f):
+        self.f = f
+    def __call__(self):
+        return self.f() * 2
+@D
+def g():
+    return 21
+print(g(), g.f())</div><button type="button">21 42</button><button type="button" data-ok>42 21</button><button type="button">42 42</button><div class="k-exp" hidden>g.f には元の関数がそのまま入っています。</div></div>
+<div class="k-quiz" data-id="class-deco-5"><div class="k-q">問5　クラスで書いたデコレータで、元の名前や説明を写す関数は？</div><button type="button">functools.reduce</button><button type="button" data-ok>functools.update_wrapper</button><button type="button">copy.deepcopy</button><div class="k-exp" hidden>インスタンスに対しても属性を写せます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>仕組みの理由まで読んで理解したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%E5%85%A5%E9%96%80%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 中級者向けの本を探す</a></li><li><small>包む順を図に描いて確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20%E5%8D%93%E4%B8%8A%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで卓上ホワイトボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-decorator/call-count/"><b>呼んだ回数を数える</b></a><a class="k-card" href="/python-decorator/method-self/"><b>メソッドとself</b></a><a class="k-card" href="/python-kansuu/closure-factory/"><b>設定を覚えた関数を作る</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-decorator/once/">← 前: 1回だけ実行する</a><a href="/python-decorator/timer/">次: 処理時間を測る →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/functools.html" rel="noopener">Python 公式ドキュメント「functools」</a> (2026年12月24日に確認)</li><li>エラー文や表示は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-decorator/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-decorator/about/">このサイトについて</a></div></div></footer>
+<script src="/python-decorator/assets/app.js" defer></script>
+</body>
+</html>

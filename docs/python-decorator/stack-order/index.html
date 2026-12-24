@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>デコレータを2つ重ねる順番は下から。結果が変わる例 | Pythonデコレータの場面帳</title>
+<meta name="description" content="@a の下に @b を書くと f = a(b(f)) と同じです。入れかえると結果が変わることがあります。">
+<link rel="canonical" href="https://shoujikireview.com/python-decorator/stack-order/">
+<meta property="og:title" content="デコレータを2つ重ねる順番は下から。結果が変わる例 | Pythonデコレータの場面帳"><meta property="og:description" content="@a の下に @b を書くと f = a(b(f)) と同じです。入れかえると結果が変わることがあります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-decorator/stack-order/">
+<link rel="icon" href="/python-decorator/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-decorator/_kit/kit.css">
+<link rel="stylesheet" href="/python-decorator/assets/site.css">
+<link rel="stylesheet" href="/python-decorator/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"デコレータを2つ重ねる順番は下から。結果が変わる例","description":"@a の下に @b を書くと f = a(b(f)) と同じです。入れかえると結果が変わることがあります。","url":"https://shoujikireview.com/python-decorator/stack-order/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonデコレータの場面帳","url":"https://shoujikireview.com/python-decorator/","description":"Python のデコレータでつまずく場面を、「戻り値が None になる」「関数の名前が wrapper になる」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"重ねる順番 確認クイズ","url":"https://shoujikireview.com/python-decorator/stack-order/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\ndef a(f):\n    return lambda: \"a\" + f()\ndef b(f):\n    return lambda: \"b\" + f()\n@a\n@b\ndef g():\n    return \"g\"\nprint(g())","acceptedAnswer":{"@type":"Answer","text":"abg"}},{"@type":"Question","name":"次のコードの表示は？\ndef mark(c):\n    def dec(f):\n        return lambda: c + f() + c\n    return dec\n@mark(\"A\")\n@mark(\"B\")\ndef g():\n    return \"x\"\nprint(g())","acceptedAnswer":{"@type":"Answer","text":"ABxBA"}},{"@type":"Question","name":"次のコードの表示は？\ndef d(tag):\n    def dec(f):\n        print(tag, end=\"\")\n        return f\n    return dec\n@d(\"A\")\n@d(\"B\")\ndef g():\n    pass","acceptedAnswer":{"@type":"Answer","text":"BA"}},{"@type":"Question","name":"次のコードの表示は？\ndef a(f):\n    return lambda x: f(x + 1)\ndef b(f):\n    return lambda x: f(x * 10)\n@a\n@b\ndef g(x):\n    return x\nprint(g(2))","acceptedAnswer":{"@type":"Answer","text":"30"}},{"@type":"Question","name":"@x @y @z の順に上から書いたときの意味は？","acceptedAnswer":{"@type":"Answer","text":"x(y(z(f)))"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-decorator/"},{"@type":"ListItem","position":2,"name":"重ねる順番","item":"https://shoujikireview.com/python-decorator/kasane/"},{"@type":"ListItem","position":3,"name":"重ねる順番","item":"https://shoujikireview.com/python-decorator/stack-order/"}]}</script>
+</head>
+<body data-base="/python-decorator/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-decorator/"><img src="/python-decorator/_kit/chars/owl.svg" alt="">Pythonデコレータの場面帳</a>
+  <nav class="k-nav"><a href="/python-decorator/ugoki/">付けたら壊れた</a><a href="/python-decorator/wraps/">名前と説明の引き継ぎ</a><a href="/python-decorator/hikisu/">引数つきデコレータ</a><a href="/python-decorator/kasane/">重ねる順番</a><a href="/python-decorator/oboe/">回数や結果を覚える</a><a href="/python-decorator/ichiran/">索引</a><a href="/python-decorator/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-decorator/">トップ</a> › <a href="/python-decorator/kasane/">重ねる順番</a> › 重ねる順番</div>
+<span class="k-tag">重ねる順番</span>
+<h1>デコレータを2つ重ねる順番は下から。結果が変わる例</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-decorator/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">@ を2行重ねたら、上と下のどちらが先に使われるの？</div></div><div class="k-say"><div class="k-who"><img src="/python-decorator/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble"><b>関数に近い下の行から包む</b>のじゃ。上の行がいちばん外側になる。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>@a の下に @b を書くと <b>f = a(b(f))</b> と同じです。入れかえると結果が変わることがあります。</div>
+<h2>入れかえると値が変わる</h2>
+<p class="pl">足す・2倍の順</p><pre class="code">def plus1(f):&#10;    return lambda x: f(x) + 1&#10;&#10;def double(f):&#10;    return lambda x: f(x) &#42; 2&#10;&#10;@plus1&#10;@double&#10;def a(x):&#10;    return x&#10;&#10;@double&#10;@plus1&#10;def b(x):&#10;    return x&#10;&#10;print(a(5), b(5))</pre><p class="pl">実行結果</p><pre class="out">11 12</pre>
+<h2>式で書くと</h2>
+<div class="k-table"><table><tr><th>書き方 (上から)</th><th>同じ意味の式</th><th>5 を渡した値</th></tr><tr><td>plus1, double</td><td>plus1(double(a))</td><td>11</td></tr><tr><td>double, plus1</td><td>double(plus1(b))</td><td>12</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-decorator/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">上に書いた方が先に包むんだよね？</div></div><div class="k-say"><div class="k-who"><img src="/python-decorator/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">逆じゃ。下が先に包み、上はその外をさらに包む。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>包む順を図に描いて確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20%E5%8D%93%E4%B8%8A%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで卓上ホワイトボードを探す</a></li><li><small>仕組みの理由まで読んで理解したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%E5%85%A5%E9%96%80%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 中級者向けの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-decorator/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="stack-order-1"><div class="k-q">問1　次のコードの表示は？
+def a(f):
+    return lambda: &quot;a&quot; + f()
+def b(f):
+    return lambda: &quot;b&quot; + f()
+@a
+@b
+def g():
+    return &quot;g&quot;
+print(g())</div><button type="button">bag</button><button type="button" data-ok>abg</button><button type="button">gab</button><div class="k-exp" hidden>a が外側なので、先頭に a が来ます。</div></div>
+<div class="k-quiz" data-id="stack-order-2"><div class="k-q">問2　次のコードの表示は？
+def mark(c):
+    def dec(f):
+        return lambda: c + f() + c
+    return dec
+@mark(&quot;A&quot;)
+@mark(&quot;B&quot;)
+def g():
+    return &quot;x&quot;
+print(g())</div><button type="button">BAxAB</button><button type="button">AxBxA</button><button type="button" data-ok>ABxBA</button><div class="k-exp" hidden>下の B が内側、上の A が外側です。</div></div>
+<div class="k-quiz" data-id="stack-order-3"><div class="k-q">問3　次のコードの表示は？
+def d(tag):
+    def dec(f):
+        print(tag, end=&quot;&quot;)
+        return f
+    return dec
+@d(&quot;A&quot;)
+@d(&quot;B&quot;)
+def g():
+    pass</div><button type="button">AB</button><button type="button" data-ok>BA</button><button type="button">何も表示されない</button><div class="k-exp" hidden>適用は下の B が先です。</div></div>
+<div class="k-quiz" data-id="stack-order-4"><div class="k-q">問4　次のコードの表示は？
+def a(f):
+    return lambda x: f(x + 1)
+def b(f):
+    return lambda x: f(x * 10)
+@a
+@b
+def g(x):
+    return x
+print(g(2))</div><button type="button" data-ok>30</button><button type="button">21</button><button type="button">3</button><div class="k-exp" hidden>引数は外側の a から通り、+1 した後で10倍になります。</div></div>
+<div class="k-quiz" data-id="stack-order-5"><div class="k-q">問5　@x @y @z の順に上から書いたときの意味は？</div><button type="button">y(x(z(f)))</button><button type="button">z(y(x(f)))</button><button type="button" data-ok>x(y(z(f)))</button><div class="k-exp" hidden>近い z から順に包みます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>呼び出しの順番を紙に書いて追う人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>エラー文とコードを並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-decorator/run-order/"><b>実行される順</b></a><a class="k-card" href="/python-decorator/builtin-order/"><b>propertyと重ねる</b></a><a class="k-card" href="/python-kansuu/decorator-basic/"><b>デコレータの基本の形</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-decorator/retry/">← 前: 失敗したらやり直す</a><a href="/python-decorator/run-order/">次: 実行される順 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/reference/compound_stmts.html" rel="noopener">Python 公式ドキュメント「Compound statements」</a> (2026年12月24日に確認)</li><li>エラー文や表示は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-decorator/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-decorator/about/">このサイトについて</a></div></div></footer>
+<script src="/python-decorator/assets/app.js" defer></script>
+</body>
+</html>

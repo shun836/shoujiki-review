@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>fetch のエラーを分ける｜TypeError・SyntaxError・HTTPの失敗 | JavaScriptのfetchの使い方ノート</title>
+<meta name="description" content="通信の失敗は TypeError、本文の解析失敗は SyntaxError です。404などは自分で throw した内容で見分けます。">
+<link rel="canonical" href="https://shoujikireview.com/js-fetch/error-kinds/">
+<meta property="og:title" content="fetch のエラーを分ける｜TypeError・SyntaxError・HTTPの失敗 | JavaScriptのfetchの使い方ノート"><meta property="og:description" content="通信の失敗は TypeError、本文の解析失敗は SyntaxError です。404などは自分で throw した内容で見分けます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-fetch/error-kinds/">
+<link rel="icon" href="/js-fetch/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-fetch/_kit/kit.css">
+<link rel="stylesheet" href="/js-fetch/assets/site.css">
+<link rel="stylesheet" href="/js-fetch/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"fetch のエラーを分ける｜TypeError・SyntaxError・HTTPの失敗","description":"通信の失敗は TypeError、本文の解析失敗は SyntaxError です。404などは自分で throw した内容で見分けます。","url":"https://shoujikireview.com/js-fetch/error-kinds/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのfetchの使い方ノート","url":"https://shoujikireview.com/js-fetch/","description":"fetch を使っていてつまずく場面を、1ページに1つずつ確かめるサイトです。404の扱い、json() の待ち方、POST の形、取り消し、時間切れ、複数の通信を、短いコードと表示の結果で説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"エラーの分け方 確認クイズ","url":"https://shoujikireview.com/js-fetch/error-kinds/#drill","hasPart":[{"@type":"Question","name":"/api/drop は返事をせず接続を切るとする。次のコードで表示されるのは？　try { await fetch('/api/drop'); } catch (e) { console.log(e instanceof TypeError); }","acceptedAnswer":{"@type":"Answer","text":"true"}},{"@type":"Question","name":"fetch が接続できず返事が無かったとき、利用者に確かめてもらうのに合うのは？","acceptedAnswer":{"@type":"Answer","text":"通信の接続状態"}},{"@type":"Question","name":"res.json() が本文を解析できないときの e.name は？","acceptedAnswer":{"@type":"Answer","text":"SyntaxError"}},{"@type":"Question","name":"変数 data は null とする。次のコードで表示されるのは？　const data = null; try { console.log(data.name); } catch (e) { console.log(e.name); }","acceptedAnswer":{"@type":"Answer","text":"TypeError"}},{"@type":"Question","name":"403 の返事を catch 側で見分けられるようにするには？","acceptedAnswer":{"@type":"Answer","text":"番号を持たせて自分で throw する"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-fetch/"},{"@type":"ListItem","position":2,"name":"失敗の見分け","item":"https://shoujikireview.com/js-fetch/shippai/"},{"@type":"ListItem","position":3,"name":"エラーの分け方","item":"https://shoujikireview.com/js-fetch/error-kinds/"}]}</script>
+</head>
+<body data-base="/js-fetch/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-fetch/"><img src="/js-fetch/_kit/chars/owl.svg" alt="">JavaScriptのfetchの使い方ノート</a>
+  <nav class="k-nav"><a href="/js-fetch/uke/">返事の受け取り</a><a href="/js-fetch/shippai/">失敗の見分け</a><a href="/js-fetch/okuru/">データを送る</a><a href="/js-fetch/tomeru/">取り消しと時間切れ</a><a href="/js-fetch/matome/">まとめて取る</a><a href="/js-fetch/ichiran/">索引</a><a href="/js-fetch/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-fetch/">トップ</a> › <a href="/js-fetch/shippai/">失敗の見分け</a> › エラーの分け方</div>
+<span class="k-tag">失敗の見分け</span>
+<h1>fetch のエラーを分ける｜TypeError・SyntaxError・HTTPの失敗</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-fetch/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">catch に来たけれど、通信が悪いのかデータが悪いのか分からないよ。</div></div><div class="k-say"><div class="k-who"><img src="/js-fetch/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">e.name を見るのじゃ。通信できなければ TypeError、JSON が読めなければ SyntaxError じゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>通信の失敗は TypeError、本文の解析失敗は SyntaxError</b> です。404などは自分で throw した内容で見分けます。</div>
+<h2>動かして確かめるコード</h2>
+<p>通信の相手: /api/missing は404 の JSON (message は 見つかりません)、/api/html は200 の HTML、/api/drop は返事をせずに接続を切る。</p>
+<p class="pl">コード (async 関数の中かモジュールで実行)</p><pre class="code">for (const url of ['/api/drop', '/api/html', '/api/missing'&#93;) &#123;&#10;  try &#123;&#10;    const res = await fetch(url);&#10;    if (!res.ok) throw new Error('HTTP ' + res.status);&#10;    await res.json();&#10;  &#125; catch (e) &#123;&#10;    console.log(e.name);&#10;  &#125;&#10;&#125;</pre><p class="pl">コンソールの表示</p><pre class="out">TypeError&#10;SyntaxError&#10;Error</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>TypeError</td><td>返事が無いまま接続が切れた</td></tr><tr><td>2</td><td>SyntaxError</td><td>200 の HTML を JSON として読んだ</td></tr><tr><td>3</td><td>Error</td><td>404 を見て自分で投げた</td></tr></table></div>
+<h2>name ごとに利用者への言葉を変える</h2>
+<p>TypeError は接続の確認を促し、HTTP の失敗は番号を記録し、SyntaxError は URL と返却の形を調べる、と分けられます。ただし TypeError はコードの書き間違いでも出るため、message も残しておきます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-fetch/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">catch に来たら全部「通信エラー」と出せばいいよね。</div></div><div class="k-say"><div class="k-who"><img src="/js-fetch/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">それではデータの不具合を回線のせいにしてしまう。name で分けるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>エラー処理の設計を学びたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%A8%E3%83%A9%E3%83%BC%E5%87%A6%E7%90%86%20%E4%BE%8B%E5%A4%96%20%E8%A8%AD%E8%A8%88%20%E6%9C%AC%20JavaScript&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでプログラムのエラー処理の本を探す</a></li><li><small>記号やかっこを打ち間違える人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-fetch/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="error-kinds-1"><div class="k-q">問1　/api/drop は返事をせず接続を切るとする。次のコードで表示されるのは？　try { await fetch(&#x27;/api/drop&#x27;); } catch (e) { console.log(e instanceof TypeError); }</div><button type="button">&#117;ndefined</button><button type="button">TypeError</button><button type="button">false</button><button type="button" data-ok>true</button><div class="k-exp" hidden>返事を受け取れない失敗は TypeError です。</div></div>
+<div class="k-quiz" data-id="error-kinds-2"><div class="k-q">問2　fetch が接続できず返事が無かったとき、利用者に確かめてもらうのに合うのは？</div><button type="button">画面の明るさ</button><button type="button">JSON のかっこの数</button><button type="button" data-ok>通信の接続状態</button><button type="button">入力欄の文字の大きさ</button><div class="k-exp" hidden>返事が届いていないので、本文ではなく接続を疑います。</div></div>
+<div class="k-quiz" data-id="error-kinds-3"><div class="k-q">問3　res.json() が本文を解析できないときの e.name は？</div><button type="button">URIError</button><button type="button">RangeError</button><button type="button" data-ok>SyntaxError</button><button type="button">TypeError</button><div class="k-exp" hidden>JSON の形が崩れていると文法の失敗になります。</div></div>
+<div class="k-quiz" data-id="error-kinds-4"><div class="k-q">問4　変数 data は null とする。次のコードで表示されるのは？　const data = null; try { console.log(data.name); } catch (e) { console.log(e.name); }</div><button type="button">SyntaxError</button><button type="button">null</button><button type="button" data-ok>TypeError</button><button type="button">ReferenceError</button><div class="k-exp" hidden>通信と無関係な書き方の問題でも TypeError になります。</div></div>
+<div class="k-quiz" data-id="error-kinds-5"><div class="k-q">問5　403 の返事を catch 側で見分けられるようにするには？</div><button type="button">fetch を2回呼ぶ</button><button type="button">json() を省くだけにする</button><button type="button">何もせず待つ</button><button type="button" data-ok>番号を持たせて自分で throw する</button><div class="k-exp" hidden>403 は fetch 自体の失敗ではありません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>通信の流れを紙に図で書きたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでA4の方眼ノートを探す</a></li><li><small>出力を消して何度も予想したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20A4%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで手元用ホワイトボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-fetch/404-not-catch/"><b>404は catch に来ない</b></a><a class="k-card" href="/js-fetch/res-ok/"><b>res.ok の範囲</b></a><a class="k-card" href="/js-error/"><b>JavaScriptのエラー文ノート</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-fetch/html-response/">← 前: HTMLが返る時</a><a href="/js-fetch/post-json/">次: JSONをPOSTする →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で、同じパソコン内の確認用サーバーを相手に実行した結果です。Node.js やほかのブラウザでは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-fetch/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-fetch/about/">このサイトについて</a></div></div></footer>
+<script src="/js-fetch/assets/app.js" defer></script>
+</body>
+</html>

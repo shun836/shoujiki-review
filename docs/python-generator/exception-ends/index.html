@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonのジェネレーターの中で例外が出るとそのジェネレーターは終了する | Pythonのジェネレータとイテレータ 場面帳</title>
+<meta name="description" content="ジェネレーターの中の例外が外へ出ると、そのジェネレーターは終了し、次の next は StopIteration になります。">
+<link rel="canonical" href="https://shoujikireview.com/python-generator/exception-ends/">
+<meta property="og:title" content="Pythonのジェネレーターの中で例外が出るとそのジェネレーターは終了する | Pythonのジェネレータとイテレータ 場面帳"><meta property="og:description" content="ジェネレーターの中の例外が外へ出ると、そのジェネレーターは終了し、次の next は StopIteration になります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-generator/exception-ends/">
+<link rel="icon" href="/python-generator/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-generator/_kit/kit.css">
+<link rel="stylesheet" href="/python-generator/assets/site.css">
+<link rel="stylesheet" href="/python-generator/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonのジェネレーターの中で例外が出るとそのジェネレーターは終了する","description":"ジェネレーターの中の例外が外へ出ると、そのジェネレーターは終了し、次の next は StopIteration になります。","url":"https://shoujikireview.com/python-generator/exception-ends/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのジェネレータとイテレータ 場面帳","url":"https://shoujikireview.com/python-generator/","description":"「2回目が空になる」「next で止まる」「大きいファイルを少しずつ読みたい」などの場面を、1ページに1つずつ説明するサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"例外で終了 確認クイズ","url":"https://shoujikireview.com/python-generator/exception-ends/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\ndef f():\n    for n in [1, 0, 1]:\n        yield 1 // n\ng = f()\nprint(next(g), end=\" \")\ntry:\n    next(g)\nexcept ZeroDivisionError:\n    pass\nprint(next(g, \"end\"))","acceptedAnswer":{"@type":"Answer","text":"1 end"}},{"@type":"Question","name":"次のコードの表示は？\ndef f():\n    for s in [\"1\", \"?\", \"3\"]:\n        try:\n            n = int(s)\n        except ValueError:\n            continue\n        yield n\nprint(list(f()))","acceptedAnswer":{"@type":"Answer","text":"[1, 3]"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\ndef f():\n    yield int(\"2\")\n    yield int(\"two\")\nlist(f())","acceptedAnswer":{"@type":"Answer","text":"ValueError"}},{"@type":"Question","name":"次のコードの表示は？\ndef f():\n    yield 1\n    raise KeyError(\"k\")\ngot = []\ntry:\n    for v in f():\n        got.append(v)\nexcept KeyError:\n    pass\nprint(got)","acceptedAnswer":{"@type":"Answer","text":"[1]"}},{"@type":"Question","name":"中で例外が出たジェネレーターで、もう一度最初から読みたいときは？","acceptedAnswer":{"@type":"Answer","text":"関数を呼び直して新しいジェネレーターを作る"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-generator/"},{"@type":"ListItem","position":2,"name":"終わりと状態","item":"https://shoujikireview.com/python-generator/owari/"},{"@type":"ListItem","position":3,"name":"例外で終了","item":"https://shoujikireview.com/python-generator/exception-ends/"}]}</script>
+</head>
+<body data-base="/python-generator/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-generator/"><img src="/python-generator/_kit/chars/owl.svg" alt="">Pythonのジェネレータとイテレータ 場面帳</a>
+  <nav class="k-nav"><a href="/python-generator/shikumi/">取り出しの仕組み</a><a href="/python-generator/kara/">使い切りと読み進み</a><a href="/python-generator/owari/">終わりと状態</a><a href="/python-generator/nagasu/">大きいデータを流す</a><a href="/python-generator/ichiran/">索引</a><a href="/python-generator/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-generator/">トップ</a> › <a href="/python-generator/owari/">終わりと状態</a> › 例外で終了</div>
+<span class="k-tag">終わりと状態</span>
+<h1>Pythonのジェネレーターの中で例外が出るとそのジェネレーターは終了する</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-generator/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">途中の1件でエラーになったら、残りは続けて取れるの？</div></div><div class="k-say"><div class="k-who"><img src="/python-generator/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">取れぬ。中で例外が外へ出た時点で、そのジェネレーターは終わりじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>ジェネレーターの中の<b>例外が外へ出る</b>と、そのジェネレーターは<b>終了</b>し、次の next は StopIteration になります。</div>
+<h2>失敗の後は続かない</h2>
+<p class="pl">失敗の後は続かない</p><pre class="code">def parse(items):&#10;    for s in items:&#10;        yield int(s)&#10;&#10;g = parse(["1", "x", "3"&#93;)&#10;print(next(g))&#10;try:&#10;    next(g)&#10;except ValueError:&#10;    print("ValueError")&#10;print(next(g, "もう無い"))</pre><p class="pl">実行結果</p><pre class="out">1&#10;ValueError&#10;もう無い</pre>
+<h2>中で捕まえれば続けられる</h2>
+<p class="pl">中で捕まえれば続けられる</p><pre class="code">def parse(items):&#10;    for s in items:&#10;        try:&#10;            yield int(s)&#10;        except ValueError:&#10;            yield None&#10;&#10;print(list(parse(["1", "x", "3"&#93;)))</pre><p class="pl">実行結果</p><pre class="out">[1, None, 3&#93;</pre>
+<h2>どこで捕まえるか</h2>
+<div class="k-table"><table><tr><th>捕まえる場所</th><th>その後</th></tr><tr><td>ジェネレーターの中</td><td>次の要素へ進める</td></tr><tr><td>呼び出し側</td><td>残りは取り出せない</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-generator/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">呼び出し側の try で捕まえれば、for を続けられる？</div></div><div class="k-say"><div class="k-who"><img src="/python-generator/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">続かぬ。取り出し役が終わっておるから、中で捕まえるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>取り出しの仕組みまで理解したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC%20%E3%82%A4%E3%83%86%E3%83%AC%E3%83%BC%E3%82%BF%20%E3%82%B8%E3%82%A7%E3%83%8D%E3%83%AC%E3%83%BC%E3%82%BF&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の中級者向けの本を探す</a></li><li><small>書いて身につけたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%20%E7%B7%B4%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-generator/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="exception-ends-1"><div class="k-q">問1　次のコードの表示は？
+def f():
+    for n in [1, 0, 1]:
+        yield 1 // n
+g = f()
+print(next(g), end=&quot; &quot;)
+try:
+    next(g)
+except ZeroDivisionError:
+    pass
+print(next(g, &quot;end&quot;))</div><button type="button" data-ok>1 end</button><button type="button">1 3</button><button type="button">end end</button><button type="button">1 1</button><div class="k-exp" hidden>2件目で0除算し、その後はもう値が出ません。</div></div>
+<div class="k-quiz" data-id="exception-ends-2"><div class="k-q">問2　次のコードの表示は？
+def f():
+    for s in [&quot;1&quot;, &quot;?&quot;, &quot;3&quot;]:
+        try:
+            n = int(s)
+        except ValueError:
+            continue
+        yield n
+print(list(f()))</div><button type="button">[3]</button><button type="button">[1, 0, 3]</button><button type="button">[1]</button><button type="button" data-ok>[1, 3]</button><div class="k-exp" hidden>中で捕まえて continue するので、失敗した1件だけが飛ばされます。</div></div>
+<div class="k-quiz" data-id="exception-ends-3"><div class="k-q">問3　次のコードを実行するとどうなる？
+def f():
+    yield int(&quot;2&quot;)
+    yield int(&quot;two&quot;)
+list(f())</div><button type="button" data-ok>ValueError</button><button type="button">RuntimeError</button><button type="button">TypeError</button><button type="button">StopIteration</button><div class="k-exp" hidden>list が取り出す途中の変換で失敗し、例外がそのまま外へ出ます。</div></div>
+<div class="k-quiz" data-id="exception-ends-4"><div class="k-q">問4　次のコードの表示は？
+def f():
+    yield 1
+    raise KeyError(&quot;k&quot;)
+got = []
+try:
+    for v in f():
+        got.append(v)
+except KeyError:
+    pass
+print(got)</div><button type="button">[1, 2]</button><button type="button">[]</button><button type="button">[2]</button><button type="button" data-ok>[1]</button><div class="k-exp" hidden>例外の前に受け取った値は、呼び出し側のリストに残ります。</div></div>
+<div class="k-quiz" data-id="exception-ends-5"><div class="k-q">問5　中で例外が出たジェネレーターで、もう一度最初から読みたいときは？</div><button type="button">close() を呼んでから next() する</button><button type="button">同じ物に next() する</button><button type="button" data-ok>関数を呼び直して新しいジェネレーターを作る</button><button type="button">iter() をかけて戻す</button><div class="k-exp" hidden>終了した物は戻せないので、作り直します。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>コードと出力を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li><li><small>ノートPCで長く書く人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E9%AB%98%E3%81%95%E8%AA%BF%E6%95%B4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでノートパソコンスタンドを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-generator/next-end/"><b>終わりの扱い</b></a><a class="k-card" href="/python-generator/state-four/"><b>4つの状態</b></a><a class="k-card" href="/python-basic/lessons/exceptions/"><b>例外処理の基本ドリル</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-generator/next-end/">← 前: 終わりの扱い</a><a href="/python-generator/send-value/">次: 値を送る →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/reference/expressions.html" rel="noopener">Python 言語リファレンス「Expressions」</a> (2026年12月24日に確認)</li><li>動作は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-generator/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-generator/about/">このサイトについて</a></div></div></footer>
+<script src="/python-generator/assets/app.js" defer></script>
+</body>
+</html>

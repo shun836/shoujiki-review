@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>全体平均より高い組だけを出す｜HAVING とサブクエリ | SQLのGROUP BYとHAVING</title>
+<meta name="description" content="HAVING AVG(x) &gt; (SELECT AVG(x) FROM 表) で、組の平均と全行の平均を比べます。">
+<link rel="canonical" href="https://shoujikireview.com/sql-having/above-overall/">
+<meta property="og:title" content="全体平均より高い組だけを出す｜HAVING とサブクエリ | SQLのGROUP BYとHAVING"><meta property="og:description" content="HAVING AVG(x) &gt; (SELECT AVG(x) FROM 表) で、組の平均と全行の平均を比べます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-having/above-overall/">
+<link rel="icon" href="/sql-having/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-having/_kit/kit.css">
+<link rel="stylesheet" href="/sql-having/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"全体平均より高い組だけを出す｜HAVING とサブクエリ","description":"HAVING AVG(x) > (SELECT AVG(x) FROM 表) で、組の平均と全行の平均を比べます。","url":"https://shoujikireview.com/sql-having/above-overall/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLのGROUP BYとHAVING","url":"https://shoujikireview.com/sql-having/","description":"組がうまく分かれない、HAVING で絞ったら違う人が出る、0件が表に出ない。そんな場面の原因と直し方を、1ページに1つずつ実行した結果で確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"全体平均との比較 確認クイズ","url":"https://shoujikireview.com/sql-having/above-overall/#drill","hasPart":[{"@type":"Question","name":"SQLite では、表 t(g, v) の行が ('a', 2)、('b', 4)、('b', 6) のとき、SELECT g FROM t GROUP BY g HAVING AVG(v) > (SELECT AVG(v) FROM t); の結果は？","acceptedAnswer":{"@type":"Answer","text":"b"}},{"@type":"Question","name":"SQLite では、表 t(g, v) の行が ('a', 0)、('b', 6)、('b', 6) のとき、SELECT (SELECT AVG(v) FROM t), AVG(a) FROM (SELECT AVG(v) AS a FROM t GROUP BY g); の結果は？","acceptedAnswer":{"@type":"Answer","text":"(4.0, 3.0)"}},{"@type":"Question","name":"組の合計が、全体の合計の半分を超える組を残す条件は？","acceptedAnswer":{"@type":"Answer","text":"SUM(v) * 2 > (SELECT SUM(v) FROM t)"}},{"@type":"Question","name":"WHERE year = 2026 で絞った集計で、比べる全体平均も2026年だけにするには？","acceptedAnswer":{"@type":"Answer","text":"サブクエリにも同じ WHERE を書く"}},{"@type":"Question","name":"HAVING の中のサブクエリに GROUP BY がないとき、返る行は？ (集計関数だけを選ぶ場合)","acceptedAnswer":{"@type":"Answer","text":"1行"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-having/"},{"@type":"ListItem","position":2,"name":"HAVING で絞る","item":"https://shoujikireview.com/sql-having/shibori/"},{"@type":"ListItem","position":3,"name":"全体平均との比較","item":"https://shoujikireview.com/sql-having/above-overall/"}]}</script>
+</head>
+<body data-base="/sql-having/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-having/"><img src="/sql-having/_kit/chars/owl.svg" alt="">SQLのGROUP BYとHAVING</a>
+  <nav class="k-nav"><a href="/sql-having/wake/">組の作り方</a><a href="/sql-having/shibori/">HAVING で絞る</a><a href="/sql-having/matome/">数えてまとめる</a><a href="/sql-having/ichiran/">索引</a><a href="/sql-having/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-having/">トップ</a> › <a href="/sql-having/shibori/">HAVING で絞る</a> › 全体平均との比較</div>
+<span class="k-tag">HAVING で絞る</span>
+<h1>全体平均より高い組だけを出す｜HAVING とサブクエリ</h1>
+<div class="k-meta"><span>SQLite で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-having/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">全体の平均より高い支店だけほしいのに、AVG(sales) &gt; AVG(sales) じゃ何も出ないの。</div></div><div class="k-say"><div class="k-who"><img src="/sql-having/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">どちらも同じ組の平均になっておる。全体の平均は別の SELECT で求めるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>HAVING AVG(x) &gt; (SELECT AVG(x) FROM 表)</b> で、組の平均と全行の平均を比べます。</div>
+<h2>思ったとおりにならない SQL</h2>
+<p class="pl"><b>準備の表</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">CREATE TABLE sales(branch, x);&#10;INSERT INTO sales VALUES ('北', 10), ('北', 20), ('南', 30), ('南', 50), ('南', 40);</pre><p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT branch FROM sales GROUP BY branch HAVING AVG(x) &gt; AVG(x);</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">(0行)</pre>
+<h2>書き直した SQL</h2>
+<p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT branch, AVG(x) FROM sales GROUP BY branch HAVING AVG(x) &gt; (SELECT AVG(x) FROM sales);</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">南 | 40.0</pre>
+<h2>全体平均との比較で気をつけること</h2>
+<p>かっこの中の SELECT には GROUP BY がないので、全行で1つの値になります。組の平均をさらに平均した値とは、組の行数が違うと一致しません。どちらを「全体」と呼ぶかを決めます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-having/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">WHERE x &gt; (SELECT AVG(x) …) でもいい？</div></div><div class="k-say"><div class="k-who"><img src="/sql-having/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">それは平均より高い行を選ぶ式じゃ。支店を選ぶなら HAVING なのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>集計の問題を解いて身に付けたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>どう組に分けるかを紙に書き出して考えたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-having/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="above-overall-1"><div class="k-q">問1　SQLite では、表 t(g, v) の行が (&#x27;a&#x27;, 2)、(&#x27;b&#x27;, 4)、(&#x27;b&#x27;, 6) のとき、SELECT g FROM t GROUP BY g HAVING AVG(v) &gt; (SELECT AVG(v) FROM t); の結果は？</div><button type="button">a、b</button><button type="button" data-ok>b</button><button type="button">0行</button><div class="k-exp" hidden>全体は4.0、b の平均は5.0です。</div></div>
+<div class="k-quiz" data-id="above-overall-2"><div class="k-q">問2　SQLite では、表 t(g, v) の行が (&#x27;a&#x27;, 0)、(&#x27;b&#x27;, 6)、(&#x27;b&#x27;, 6) のとき、SELECT (SELECT AVG(v) FROM t), AVG(a) FROM (SELECT AVG(v) AS a FROM t GROUP BY g); の結果は？</div><button type="button" data-ok>(4.0, 3.0)</button><button type="button">(4.0, 4.0)</button><button type="button">(3.0, 4.0)</button><div class="k-exp" hidden>行の平均は 12 ÷ 3、組の平均の平均は (0 + 6) ÷ 2 です。</div></div>
+<div class="k-quiz" data-id="above-overall-3"><div class="k-q">問3　組の合計が、全体の合計の半分を超える組を残す条件は？</div><button type="button">v &gt; (SELECT SUM(v) FROM t) / 2</button><button type="button" data-ok>SUM(v) * 2 &gt; (SELECT SUM(v) FROM t)</button><button type="button">SUM(v) &gt; SUM(v) / 2</button><div class="k-exp" hidden>右側の全体の合計は別の SELECT で求めます。</div></div>
+<div class="k-quiz" data-id="above-overall-4"><div class="k-q">問4　WHERE year = 2026 で絞った集計で、比べる全体平均も2026年だけにするには？</div><button type="button">外側の WHERE だけでよい</button><button type="button">HAVING に year を書く</button><button type="button" data-ok>サブクエリにも同じ WHERE を書く</button><div class="k-exp" hidden>サブクエリは外側の WHERE を引き継ぎません。</div></div>
+<div class="k-quiz" data-id="above-overall-5"><div class="k-q">問5　HAVING の中のサブクエリに GROUP BY がないとき、返る行は？ (集計関数だけを選ぶ場合)</div><button type="button">表の全行</button><button type="button">組の数だけ</button><button type="button" data-ok>1行</button><div class="k-exp" hidden>全行が1つの組として集計されます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>売上やアンケートを業務で集計する人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E3%83%87%E3%83%BC%E3%82%BF%E5%88%86%E6%9E%90%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL データ分析の本を探す</a></li><li><small>SQL を基本の構文から学び直す人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL 入門書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-having/ratio-filter/"><b>割合で絞る</b></a><a class="k-card" href="/sql-having/top-ties/"><b>最多の組</b></a><a class="k-card" href="/sql-nyumon/lessons/subquery-scalar/"><b>1つの値を返すサブクエリ</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-having/min-members/">← 前: 件数の下限</a><a href="/sql-having/top-ties/">次: 最多の組 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/lang_select.html" rel="noopener">SQLite「SELECT」</a> (2026年12月24日に確認)</li><li>例と問題の結果は SQLite のものです。ほかのデータベース製品では結果が変わる場合があります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-having/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-having/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-having/assets/app.js" defer></script>
+</body>
+</html>

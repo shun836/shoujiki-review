@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ROUND_UP・ROUND_CEILING・ROUND_FLOOR・ROUND_DOWNの違い | Pythonのdecimalと分数の場面帳</title>
+<meta name="description" content="正の数では CEILING＝UP、FLOOR＝DOWN ですが、負の数では逆になります。">
+<link rel="canonical" href="https://shoujikireview.com/python-decimal/rounding-modes/">
+<meta property="og:title" content="ROUND_UP・ROUND_CEILING・ROUND_FLOOR・ROUND_DOWNの違い | Pythonのdecimalと分数の場面帳"><meta property="og:description" content="正の数では CEILING＝UP、FLOOR＝DOWN ですが、負の数では逆になります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-decimal/rounding-modes/">
+<link rel="icon" href="/python-decimal/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-decimal/_kit/kit.css">
+<link rel="stylesheet" href="/python-decimal/assets/site.css">
+<link rel="stylesheet" href="/python-decimal/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"ROUND_UP・ROUND_CEILING・ROUND_FLOOR・ROUND_DOWNの違い","description":"正の数では CEILING＝UP、FLOOR＝DOWN ですが、負の数では逆になります。","url":"https://shoujikireview.com/python-decimal/rounding-modes/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのdecimalと分数の場面帳","url":"https://shoujikireview.com/python-decimal/","description":"Python の decimal と fractions を使うときに困る場面を、「InvalidOperation が出る」「税込の合計が1円合わない」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"丸め方4つの違い 確認クイズ","url":"https://shoujikireview.com/python-decimal/rounding-modes/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nfrom decimal import Decimal, ROUND_CEILING\nprint(Decimal(\"-7.2\").quantize(Decimal(\"1\"), rounding=ROUND_CEILING))","acceptedAnswer":{"@type":"Answer","text":"-7"}},{"@type":"Question","name":"次のコードの表示は？\nfrom decimal import Decimal, ROUND_UP\nprint(Decimal(\"-7.2\").quantize(Decimal(\"1\"), rounding=ROUND_UP))","acceptedAnswer":{"@type":"Answer","text":"-8"}},{"@type":"Question","name":"次のコードの表示は？\nfrom decimal import Decimal, ROUND_FLOOR\nprint(Decimal(\"19.99\").quantize(Decimal(\"0.1\"), rounding=ROUND_FLOOR))","acceptedAnswer":{"@type":"Answer","text":"19.9"}},{"@type":"Question","name":"次のコードの表示は？\nfrom decimal import Decimal, ROUND_UP\nprint(Decimal(\"5.001\").quantize(Decimal(\"0.01\"), rounding=ROUND_UP))","acceptedAnswer":{"@type":"Answer","text":"5.01"}},{"@type":"Question","name":"正の数でも負の数でも、絶対値が大きくならない指定は？","acceptedAnswer":{"@type":"Answer","text":"ROUND_DOWN"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-decimal/"},{"@type":"ListItem","position":2,"name":"桁と丸め","item":"https://shoujikireview.com/python-decimal/keta/"},{"@type":"ListItem","position":3,"name":"丸め方4つの違い","item":"https://shoujikireview.com/python-decimal/rounding-modes/"}]}</script>
+</head>
+<body data-base="/python-decimal/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-decimal/"><img src="/python-decimal/_kit/chars/owl.svg" alt="">Pythonのdecimalと分数の場面帳</a>
+  <nav class="k-nav"><a href="/python-decimal/tsukuru/">作る・受け取る</a><a href="/python-decimal/keta/">桁と丸め</a><a href="/python-decimal/warizan/">割り算と端数</a><a href="/python-decimal/zei/">税の端数</a><a href="/python-decimal/bunsuu/">分数 Fraction</a><a href="/python-decimal/ichiran/">索引</a><a href="/python-decimal/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-decimal/">トップ</a> › <a href="/python-decimal/keta/">桁と丸め</a> › 丸め方4つの違い</div>
+<span class="k-tag">桁と丸め</span>
+<h1>ROUND_UP・ROUND_CEILING・ROUND_FLOOR・ROUND_DOWNの違い</h1>
+<div class="k-meta"><span>Python 3.12.10 で確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-decimal/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">切り上げのつもりで ROUND_CEILING にしたら、返金のマイナスは額が小さくなったよ。</div></div><div class="k-say"><div class="k-who"><img src="/python-decimal/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">CEILING は<b>大きい方</b>へ、UP は<b>0から離れる方</b>へ動く。負の数で分かれるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>正の数では CEILING＝UP、FLOOR＝DOWN ですが、<b>負の数では逆</b>になります。</div>
+<h2>2.5 と -2.5 を整数にする</h2>
+<p class="pl">4つの指定を並べる</p><pre class="code">from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR, ROUND_UP, ROUND_DOWN&#10;&#10;for mode in [ROUND_CEILING, ROUND_FLOOR, ROUND_UP, ROUND_DOWN&#93;:&#10;    a = Decimal("2.5").quantize(Decimal("1"), rounding=mode)&#10;    b = Decimal("-2.5").quantize(Decimal("1"), rounding=mode)&#10;    print(mode, a, b)</pre><p class="pl">実行結果</p><pre class="out">ROUND_CEILING 3 -2&#10;ROUND_FLOOR 2 -3&#10;ROUND_UP 3 -3&#10;ROUND_DOWN 2 -2</pre>
+<div class="k-table"><table><tr><th>指定</th><th>動く向き</th></tr><tr><td>ROUND_CEILING</td><td>数の大きい方</td></tr><tr><td>ROUND_FLOOR</td><td>数の小さい方</td></tr><tr><td>ROUND_UP</td><td>0から離れる方</td></tr><tr><td>ROUND_DOWN</td><td>0に近い方</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-decimal/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">マイナスの切り捨ては FLOOR でいい？</div></div><div class="k-say"><div class="k-who"><img src="/python-decimal/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">端を落とすだけなら DOWN じゃ。FLOOR はもっと小さい値へ動くぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>仕事で書き方を何度も引く人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引きレシピ本を探す</a></li><li><small>丸め方を切り替えて検算したい人に</small><a href="https://www.amazon.co.jp/s?k=%E9%9B%BB%E5%8D%93%2012%E6%A1%81%20%E3%83%A9%E3%82%A6%E3%83%B3%E3%83%89%E3%82%BB%E3%83%AC%E3%82%AF%E3%82%BF%E3%83%BC%20%E7%A8%8E%E8%A8%88%E7%AE%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで端数処理の切り替えがある電卓を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-decimal/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="rounding-modes-1"><div class="k-q">問1　次のコードの表示は？
+from decimal import Decimal, ROUND_CEILING
+print(Decimal(&quot;-7.2&quot;).quantize(Decimal(&quot;1&quot;), rounding=ROUND_CEILING))</div><button type="button" data-ok>-7</button><button type="button">-8</button><button type="button">-7.2</button><div class="k-exp" hidden>-7.2 より大きい側の整数は -7 です。</div></div>
+<div class="k-quiz" data-id="rounding-modes-2"><div class="k-q">問2　次のコードの表示は？
+from decimal import Decimal, ROUND_UP
+print(Decimal(&quot;-7.2&quot;).quantize(Decimal(&quot;1&quot;), rounding=ROUND_UP))</div><button type="button" data-ok>-8</button><button type="button">-7</button><button type="button">8</button><div class="k-exp" hidden>0から離れる向きなので -8 になります。</div></div>
+<div class="k-quiz" data-id="rounding-modes-3"><div class="k-q">問3　次のコードの表示は？
+from decimal import Decimal, ROUND_FLOOR
+print(Decimal(&quot;19.99&quot;).quantize(Decimal(&quot;0.1&quot;), rounding=ROUND_FLOOR))</div><button type="button">20.0</button><button type="button">19.99</button><button type="button" data-ok>19.9</button><div class="k-exp" hidden>小数第1位で、小さい側に丸めます。</div></div>
+<div class="k-quiz" data-id="rounding-modes-4"><div class="k-q">問4　次のコードの表示は？
+from decimal import Decimal, ROUND_UP
+print(Decimal(&quot;5.001&quot;).quantize(Decimal(&quot;0.01&quot;), rounding=ROUND_UP))</div><button type="button">5.1</button><button type="button">5.00</button><button type="button" data-ok>5.01</button><div class="k-exp" hidden>落とす桁が少しでも0でなければ、0から離れる側へ上げます。</div></div>
+<div class="k-quiz" data-id="rounding-modes-5"><div class="k-q">問5　正の数でも負の数でも、絶対値が大きくならない指定は？</div><button type="button" data-ok>ROUND_DOWN</button><button type="button">ROUND_FLOOR</button><button type="button">ROUND_CEILING</button><div class="k-exp" hidden>FLOOR は負の数、CEILING は正の数で絶対値が大きくなります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>型の違いを理由まで知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%E5%85%A5%E9%96%80%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 中級者向けの本を探す</a></li><li><small>桁を紙に書いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-decimal/round-decimal/"><b>Decimalのround</b></a><a class="k-card" href="/python-decimal/tax-rounding/"><b>税込の丸め方</b></a></div>
+<div class="k-pager"><a href="/python-decimal/round-decimal/">← 前: Decimalのround</a><a href="/python-decimal/quantize-invalid/">次: quantizeのエラー →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/decimal.html" rel="noopener">Python 公式ドキュメント「decimal」</a> (2026年12月24日に確認)</li><li>表示やエラー文は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-decimal/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-decimal/about/">このサイトについて</a></div></div></footer>
+<script src="/python-decimal/assets/app.js" defer></script>
+</body>
+</html>

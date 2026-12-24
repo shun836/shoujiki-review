@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>group_concat の並び順を指定する｜かっこの中に ORDER BY | SQLのGROUP BYとHAVING</title>
+<meta name="description" content="group_concat(name, &#x27;、&#x27; ORDER BY 列) で順を決めます。外側の ORDER BY は組の並びだけを決めます。">
+<link rel="canonical" href="https://shoujikireview.com/sql-having/concat-order/">
+<meta property="og:title" content="group_concat の並び順を指定する｜かっこの中に ORDER BY | SQLのGROUP BYとHAVING"><meta property="og:description" content="group_concat(name, &#x27;、&#x27; ORDER BY 列) で順を決めます。外側の ORDER BY は組の並びだけを決めます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-having/concat-order/">
+<link rel="icon" href="/sql-having/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-having/_kit/kit.css">
+<link rel="stylesheet" href="/sql-having/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"group_concat の並び順を指定する｜かっこの中に ORDER BY","description":"group_concat(name, '、' ORDER BY 列) で順を決めます。外側の ORDER BY は組の並びだけを決めます。","url":"https://shoujikireview.com/sql-having/concat-order/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLのGROUP BYとHAVING","url":"https://shoujikireview.com/sql-having/","description":"組がうまく分かれない、HAVING で絞ったら違う人が出る、0件が表に出ない。そんな場面の原因と直し方を、1ページに1つずつ実行した結果で確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"連結の順番 確認クイズ","url":"https://shoujikireview.com/sql-having/concat-order/#drill","hasPart":[{"@type":"Question","name":"SQLite では、表 t(v) の行が (2)、(3)、(1) のとき、SELECT group_concat(v, '/' ORDER BY v DESC) FROM t; の結果は？","acceptedAnswer":{"@type":"Answer","text":"3/2/1"}},{"@type":"Question","name":"SQLite では、表 t(v) の行が ('a')、(NULL)、('b') のとき、SELECT group_concat(v, '+' ORDER BY v) FROM t; の結果は？","acceptedAnswer":{"@type":"Answer","text":"a+b"}},{"@type":"Question","name":"SQLite では、表 t(n, v) の行が (2, 'x')、(1, 'y') のとき、SELECT group_concat(v, '' ORDER BY n) FROM t; の結果は？","acceptedAnswer":{"@type":"Answer","text":"yx"}},{"@type":"Question","name":"欄の中の順と、組の行の順を両方決めるには？","acceptedAnswer":{"@type":"Answer","text":"かっこ内と文の末尾の2か所に ORDER BY を書く"}},{"@type":"Question","name":"group_concat の対象が全部 NULL の組では、何が返る？","acceptedAnswer":{"@type":"Answer","text":"NULL"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-having/"},{"@type":"ListItem","position":2,"name":"数えてまとめる","item":"https://shoujikireview.com/sql-having/matome/"},{"@type":"ListItem","position":3,"name":"連結の順番","item":"https://shoujikireview.com/sql-having/concat-order/"}]}</script>
+</head>
+<body data-base="/sql-having/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-having/"><img src="/sql-having/_kit/chars/owl.svg" alt="">SQLのGROUP BYとHAVING</a>
+  <nav class="k-nav"><a href="/sql-having/wake/">組の作り方</a><a href="/sql-having/shibori/">HAVING で絞る</a><a href="/sql-having/matome/">数えてまとめる</a><a href="/sql-having/ichiran/">索引</a><a href="/sql-having/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-having/">トップ</a> › <a href="/sql-having/matome/">数えてまとめる</a> › 連結の順番</div>
+<span class="k-tag">数えてまとめる</span>
+<h1>group_concat の並び順を指定する｜かっこの中に ORDER BY</h1>
+<div class="k-meta"><span>SQLite で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-having/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">班ごとに名前をつないだら、五十音順にも登録順にもしたいの。どう決めるの？</div></div><div class="k-say"><div class="k-who"><img src="/sql-having/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">何も書かなければ順番は約束されぬ。かっこの中に ORDER BY を書くのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>group_concat(name, &#x27;、&#x27; ORDER BY 列)</b> で順を決めます。外側の ORDER BY は組の並びだけを決めます。</div>
+<h2>思ったとおりにならない SQL</h2>
+<p class="pl"><b>準備の表</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">CREATE TABLE team(g, no, name);&#10;INSERT INTO team VALUES (1, 3, 'c'), (1, 1, 'a'), (1, 2, 'b');</pre><p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT g, group_concat(name, '-') FROM team GROUP BY g ORDER BY g;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">1 | c-a-b</pre>
+<h2>書き直した SQL</h2>
+<p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT g, group_concat(name, '-' ORDER BY no) FROM team GROUP BY g ORDER BY g;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">1 | a-b-c</pre>
+<h2>連結の順番で気をつけること</h2>
+<p>かっこ内の ORDER BY は SQLite 3.44.0 から使えます。失敗した方の並びは、この実行ではこうなったというだけで、決まりではありません。区切りを省くとカンマでつながります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-having/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">外側の ORDER BY name ではだめ？</div></div><div class="k-say"><div class="k-who"><img src="/sql-having/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">外側は、できあがった組の行を並べる指定じゃ。欄の中の順には使えぬ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>売上やアンケートを業務で集計する人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E3%83%87%E3%83%BC%E3%82%BF%E5%88%86%E6%9E%90%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL データ分析の本を探す</a></li><li><small>SQL と結果の表を並べて見比べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-having/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="concat-order-1"><div class="k-q">問1　SQLite では、表 t(v) の行が (2)、(3)、(1) のとき、SELECT group_concat(v, &#x27;/&#x27; ORDER BY v DESC) FROM t; の結果は？</div><button type="button">2/3/1</button><button type="button">1/2/3</button><button type="button" data-ok>3/2/1</button><div class="k-exp" hidden>DESC なので大きい順です。</div></div>
+<div class="k-quiz" data-id="concat-order-2"><div class="k-q">問2　SQLite では、表 t(v) の行が (&#x27;a&#x27;)、(NULL)、(&#x27;b&#x27;) のとき、SELECT group_concat(v, &#x27;+&#x27; ORDER BY v) FROM t; の結果は？</div><button type="button" data-ok>a+b</button><button type="button">b+a</button><button type="button">NULL</button><div class="k-exp" hidden>NULL は飛ばされ、残る a と b が小さい順に並びます。</div></div>
+<div class="k-quiz" data-id="concat-order-3"><div class="k-q">問3　SQLite では、表 t(n, v) の行が (2, &#x27;x&#x27;)、(1, &#x27;y&#x27;) のとき、SELECT group_concat(v, &#x27;&#x27; ORDER BY n) FROM t; の結果は？</div><button type="button" data-ok>yx</button><button type="button">xy</button><button type="button">NULL</button><div class="k-exp" hidden>n の小さい順で、区切りは空の文字です。</div></div>
+<div class="k-quiz" data-id="concat-order-4"><div class="k-q">問4　欄の中の順と、組の行の順を両方決めるには？</div><button type="button">GROUP BY に DESC を書く</button><button type="button" data-ok>かっこ内と文の末尾の2か所に ORDER BY を書く</button><button type="button">末尾の ORDER BY だけを書く</button><div class="k-exp" hidden>2つは別のものを並べます。</div></div>
+<div class="k-quiz" data-id="concat-order-5"><div class="k-q">問5　group_concat の対象が全部 NULL の組では、何が返る？</div><button type="button">0</button><button type="button" data-ok>NULL</button><button type="button">空文字</button><div class="k-exp" hidden>つなぐ値が1つもないためです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>集計の問題を解いて身に付けたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>書き方を手元で引きながら書きたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AA%E3%83%95%E3%82%A1%E3%83%AC%E3%83%B3%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の逆引き本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-having/concat-distinct/"><b>重複を消して連結</b></a><a class="k-card" href="/sql-having/bare-column/"><b>GROUP BY にない列</b></a><a class="k-card" href="/sql-nyumon/lessons/aggregate/"><b>集計関数の基本</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-having/sum-text/">← 前: 桁区切りの合計</a><a href="/sql-having/concat-distinct/">次: 重複を消して連結 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/lang_aggfunc.html" rel="noopener">SQLite「Built-in Aggregate Functions」</a> (2026年12月24日に確認)</li><li>例と問題の結果は SQLite のものです。ほかのデータベース製品では結果が変わる場合があります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-having/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-having/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-having/assets/app.js" defer></script>
+</body>
+</html>

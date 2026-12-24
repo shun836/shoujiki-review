@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Decimalの//と%は負の数でintと結果が違う | Pythonのdecimalと分数の場面帳</title>
+<meta name="description" content="負の数の割り算で、int は商を下へ、Decimal は0に向かって切り捨てます。余りは int が割る数の符号、Decimal が割られる数の符号です。">
+<link rel="canonical" href="https://shoujikireview.com/python-decimal/divmod-negative/">
+<meta property="og:title" content="Decimalの//と%は負の数でintと結果が違う | Pythonのdecimalと分数の場面帳"><meta property="og:description" content="負の数の割り算で、int は商を下へ、Decimal は0に向かって切り捨てます。余りは int が割る数の符号、Decimal が割られる数の符号です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-decimal/divmod-negative/">
+<link rel="icon" href="/python-decimal/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-decimal/_kit/kit.css">
+<link rel="stylesheet" href="/python-decimal/assets/site.css">
+<link rel="stylesheet" href="/python-decimal/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Decimalの//と%は負の数でintと結果が違う","description":"負の数の割り算で、int は商を下へ、Decimal は0に向かって切り捨てます。余りは int が割る数の符号、Decimal が割られる数の符号です。","url":"https://shoujikireview.com/python-decimal/divmod-negative/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのdecimalと分数の場面帳","url":"https://shoujikireview.com/python-decimal/","description":"Python の decimal と fractions を使うときに困る場面を、「InvalidOperation が出る」「税込の合計が1円合わない」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"負の数の//と% 確認クイズ","url":"https://shoujikireview.com/python-decimal/divmod-negative/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nfrom decimal import Decimal\nprint(Decimal(-9) // 4)","acceptedAnswer":{"@type":"Answer","text":"-2"}},{"@type":"Question","name":"次のコードの表示は？\nfrom decimal import Decimal\nprint(Decimal(-9) % 4)","acceptedAnswer":{"@type":"Answer","text":"-1"}},{"@type":"Question","name":"次のコードの表示は？\nprint(-9 // 4, -9 % 4)","acceptedAnswer":{"@type":"Answer","text":"-3 3"}},{"@type":"Question","name":"次のコードの表示は？\nfrom decimal import Decimal\nq, r = divmod(Decimal(-10), 3)\nprint(q, r)","acceptedAnswer":{"@type":"Answer","text":"-3 -1"}},{"@type":"Question","name":"Decimal の余りの符号はどちらに合う？","acceptedAnswer":{"@type":"Answer","text":"割られる数"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-decimal/"},{"@type":"ListItem","position":2,"name":"割り算と端数","item":"https://shoujikireview.com/python-decimal/warizan/"},{"@type":"ListItem","position":3,"name":"負の数の//と%","item":"https://shoujikireview.com/python-decimal/divmod-negative/"}]}</script>
+</head>
+<body data-base="/python-decimal/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-decimal/"><img src="/python-decimal/_kit/chars/owl.svg" alt="">Pythonのdecimalと分数の場面帳</a>
+  <nav class="k-nav"><a href="/python-decimal/tsukuru/">作る・受け取る</a><a href="/python-decimal/keta/">桁と丸め</a><a href="/python-decimal/warizan/">割り算と端数</a><a href="/python-decimal/zei/">税の端数</a><a href="/python-decimal/bunsuu/">分数 Fraction</a><a href="/python-decimal/ichiran/">索引</a><a href="/python-decimal/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-decimal/">トップ</a> › <a href="/python-decimal/warizan/">割り算と端数</a> › 負の数の//と%</div>
+<span class="k-tag">割り算と端数</span>
+<h1>Decimalの//と%は負の数でintと結果が違う</h1>
+<div class="k-meta"><span>Python 3.12.10 で確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-decimal/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">-7 // 2 は -4 なのに、Decimal にしたら -3 になったの。</div></div><div class="k-say"><div class="k-who"><img src="/python-decimal/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">int は小さい方へ、<b>Decimal は0の方へ</b>切るのじゃ。余りの符号も変わる。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>負の数の割り算で、int は商を<b>下へ</b>、Decimal は<b>0に向かって</b>切り捨てます。余りは int が割る数の符号、Decimal が割られる数の符号です。</div>
+<h2>int と並べて比べる</h2>
+<p class="pl">-7 を 2 で割る</p><pre class="code">from decimal import Decimal&#10;&#10;print(-7 // 2, -7 % 2)&#10;print(Decimal(-7) // 2, Decimal(-7) % 2)</pre><p class="pl">実行結果</p><pre class="out">-4 1&#10;-3 -1</pre>
+<div class="k-table"><table><tr><th>計算</th><th>int</th><th>Decimal</th></tr><tr><td>-7 // 2</td><td>-4</td><td>-3</td></tr><tr><td>-7 % 2</td><td>1</td><td>-1</td></tr><tr><td>7 // -2</td><td>-4</td><td>-3</td></tr><tr><td>7 % -2</td><td>-1</td><td>1</td></tr></table></div>
+<h2>どちらも元に戻る</h2>
+<p>商×割る数＋余り は、どちらの型でも元の値になります。組で使う限り矛盾はありません。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-decimal/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">int から Decimal に替えても、結果は同じはず！</div></div><div class="k-say"><div class="k-who"><img src="/python-decimal/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">返金などの負の数がある処理は、替えた後に確かめるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>型の違いを理由まで知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%E5%85%A5%E9%96%80%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 中級者向けの本を探す</a></li><li><small>金額の計算が合うかテストで守りたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%86%E3%82%B9%E3%83%88%20pytest%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでpytest などテストの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-decimal/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="divmod-negative-1"><div class="k-q">問1　次のコードの表示は？
+from decimal import Decimal
+print(Decimal(-9) // 4)</div><button type="button">-3</button><button type="button">-2.25</button><button type="button" data-ok>-2</button><div class="k-exp" hidden>-2.25 を0の方へ切るので -2 です。</div></div>
+<div class="k-quiz" data-id="divmod-negative-2"><div class="k-q">問2　次のコードの表示は？
+from decimal import Decimal
+print(Decimal(-9) % 4)</div><button type="button">3</button><button type="button">1</button><button type="button" data-ok>-1</button><div class="k-exp" hidden>商が -2 なので、余りは -9−(-8)＝-1 です。</div></div>
+<div class="k-quiz" data-id="divmod-negative-3"><div class="k-q">問3　次のコードの表示は？
+print(-9 // 4, -9 % 4)</div><button type="button">-3 -3</button><button type="button" data-ok>-3 3</button><button type="button">-2 -1</button><div class="k-exp" hidden>int は下へ切って -3、余りは 3 になります。</div></div>
+<div class="k-quiz" data-id="divmod-negative-4"><div class="k-q">問4　次のコードの表示は？
+from decimal import Decimal
+q, r = divmod(Decimal(-10), 3)
+print(q, r)</div><button type="button">-3 1</button><button type="button" data-ok>-3 -1</button><button type="button">-4 2</button><div class="k-exp" hidden>divmod も Decimal では0の方へ切ります。</div></div>
+<div class="k-quiz" data-id="divmod-negative-5"><div class="k-q">問5　Decimal の余りの符号はどちらに合う？</div><button type="button">常に正</button><button type="button">割る数</button><button type="button" data-ok>割られる数</button><div class="k-exp" hidden>int の % が割る数の符号になるのとは違います。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>分数や割り算をおさらいしたい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%B8%AD%E5%AD%A6%E6%95%B0%E5%AD%A6%20%E5%AD%A6%E3%81%B3%E7%9B%B4%E3%81%97%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで数学の学び直しの本を探す</a></li><li><small>桁を紙に書いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-decimal/split-amount/"><b>端数を配る</b></a><a class="k-card" href="/python-decimal/zero-divide/"><b>ゼロで割る</b></a></div>
+<div class="k-pager"><a href="/python-decimal/proportional/">← 前: 按分の調整</a><a href="/python-decimal/zero-divide/">次: ゼロで割る →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/decimal.html" rel="noopener">Python 公式ドキュメント「decimal」</a> (2026年12月24日に確認)</li><li>表示やエラー文は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-decimal/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-decimal/about/">このサイトについて</a></div></div></footer>
+<script src="/python-decimal/assets/app.js" defer></script>
+</body>
+</html>

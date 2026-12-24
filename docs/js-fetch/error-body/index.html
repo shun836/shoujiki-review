@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>fetch でエラー時の本文を読む｜404の JSON メッセージを取り出す | JavaScriptのfetchの使い方ノート</title>
+<meta name="description" content="404や400の返事にも本文があります。throw する前に await res.json() などで読むと、サーバーの説明を使えます。">
+<link rel="canonical" href="https://shoujikireview.com/js-fetch/error-body/">
+<meta property="og:title" content="fetch でエラー時の本文を読む｜404の JSON メッセージを取り出す | JavaScriptのfetchの使い方ノート"><meta property="og:description" content="404や400の返事にも本文があります。throw する前に await res.json() などで読むと、サーバーの説明を使えます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-fetch/error-body/">
+<link rel="icon" href="/js-fetch/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-fetch/_kit/kit.css">
+<link rel="stylesheet" href="/js-fetch/assets/site.css">
+<link rel="stylesheet" href="/js-fetch/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"fetch でエラー時の本文を読む｜404の JSON メッセージを取り出す","description":"404や400の返事にも本文があります。throw する前に await res.json() などで読むと、サーバーの説明を使えます。","url":"https://shoujikireview.com/js-fetch/error-body/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのfetchの使い方ノート","url":"https://shoujikireview.com/js-fetch/","description":"fetch を使っていてつまずく場面を、1ページに1つずつ確かめるサイトです。404の扱い、json() の待ち方、POST の形、取り消し、時間切れ、複数の通信を、短いコードと表示の結果で説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"失敗の本文を読む 確認クイズ","url":"https://shoujikireview.com/js-fetch/error-body/#drill","hasPart":[{"@type":"Question","name":"/api/error は 500 で本文が素の文字列 server error とする。次のコードで表示されるのは？　const res = await fetch('/api/error'); console.log(await res.text());","acceptedAnswer":{"@type":"Answer","text":"server error"}},{"@type":"Question","name":"サーバーの説明文を使いたいとき、本文を読むのはいつ？","acceptedAnswer":{"@type":"Answer","text":"throw する前"}},{"@type":"Question","name":"404 の返事の本文は読める？","acceptedAnswer":{"@type":"Answer","text":"読める"}},{"@type":"Question","name":"/api/error は 500 で本文が素の文字列 server error とする。次のコードで表示されるのは？　const res = await fetch('/api/error'); try { await res.json(); } catch (e) { console.log(e.name); }","acceptedAnswer":{"@type":"Answer","text":"SyntaxError"}},{"@type":"Question","name":"失敗の返事が JSON とは限らないときの安全な読み方は？","acceptedAnswer":{"@type":"Answer","text":"text() で受けてから解析を試みる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-fetch/"},{"@type":"ListItem","position":2,"name":"失敗の見分け","item":"https://shoujikireview.com/js-fetch/shippai/"},{"@type":"ListItem","position":3,"name":"失敗の本文を読む","item":"https://shoujikireview.com/js-fetch/error-body/"}]}</script>
+</head>
+<body data-base="/js-fetch/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-fetch/"><img src="/js-fetch/_kit/chars/owl.svg" alt="">JavaScriptのfetchの使い方ノート</a>
+  <nav class="k-nav"><a href="/js-fetch/uke/">返事の受け取り</a><a href="/js-fetch/shippai/">失敗の見分け</a><a href="/js-fetch/okuru/">データを送る</a><a href="/js-fetch/tomeru/">取り消しと時間切れ</a><a href="/js-fetch/matome/">まとめて取る</a><a href="/js-fetch/ichiran/">索引</a><a href="/js-fetch/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-fetch/">トップ</a> › <a href="/js-fetch/shippai/">失敗の見分け</a> › 失敗の本文を読む</div>
+<span class="k-tag">失敗の見分け</span>
+<h1>fetch でエラー時の本文を読む｜404の JSON メッセージを取り出す</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-fetch/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">ok でなければすぐ throw したら、サーバーの説明文が分からなくなったよ。</div></div><div class="k-say"><div class="k-who"><img src="/js-fetch/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">失敗の返事にも本文はある。投げる前に読んでおくのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>404や400の返事にも本文があります。<b>throw する前に await res.json()</b> などで読むと、サーバーの説明を使えます。</div>
+<h2>動かして確かめるコード</h2>
+<p>通信の相手: /api/missing は404 の JSON (message は 見つかりません)。</p>
+<p class="pl">コード (async 関数の中かモジュールで実行)</p><pre class="code">const res = await fetch('/api/missing');&#10;if (!res.ok) &#123;&#10;  const body = await res.json();&#10;  console.log(res.status);&#10;  console.log(body.message);&#10;&#125;</pre><p class="pl">コンソールの表示</p><pre class="out">404&#10;見つかりません</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>404</td><td>番号は本文を読んでも残る</td></tr><tr><td>2</td><td>見つかりません</td><td>失敗の返事の本文に入っている説明</td></tr></table></div>
+<h2>失敗の本文は形が違うことがある</h2>
+<p>同じサーバーでも、手前の中継機器が返す失敗は HTML や素の文字列のことがあります。Content-Type を確かめるか、text() で受けてから解析すると、説明を読もうとして別のエラーになるのを防げます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-fetch/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">失敗の返事は json() できないと思ってた。</div></div><div class="k-say"><div class="k-who"><img src="/js-fetch/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">番号に関係なく読めるぞ。ただし中身が JSON かは相手しだいじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>失敗の返し方を設計から考えたい人に</small><a href="https://www.amazon.co.jp/s?k=REST%20API%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでREST APIの解説本を探す</a></li><li><small>出力を消して何度も予想したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20A4%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで手元用ホワイトボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-fetch/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="error-body-1"><div class="k-q">問1　/api/error は 500 で本文が素の文字列 server error とする。次のコードで表示されるのは？　const res = await fetch(&#x27;/api/error&#x27;); console.log(await res.text());</div><button type="button">500</button><button type="button">&#117;ndefined</button><button type="button" data-ok>server error</button><button type="button">SyntaxError</button><div class="k-exp" hidden>text() は失敗の返事の本文もそのまま返します。</div></div>
+<div class="k-quiz" data-id="error-body-2"><div class="k-q">問2　サーバーの説明文を使いたいとき、本文を読むのはいつ？</div><button type="button">次の fetch の後</button><button type="button" data-ok>throw する前</button><button type="button">読む必要はない</button><button type="button">throw した直後の行</button><div class="k-exp" hidden>throw の後ろの行は実行されません。</div></div>
+<div class="k-quiz" data-id="error-body-3"><div class="k-q">問3　404 の返事の本文は読める？</div><button type="button">ブラウザが必ず削除する</button><button type="button">ok が true の時だけ読める</button><button type="button">catch の中でだけ読める</button><button type="button" data-ok>読める</button><div class="k-exp" hidden>本文の読み方は成功の返事と同じです。</div></div>
+<div class="k-quiz" data-id="error-body-4"><div class="k-q">問4　/api/error は 500 で本文が素の文字列 server error とする。次のコードで表示されるのは？　const res = await fetch(&#x27;/api/error&#x27;); try { await res.json(); } catch (e) { console.log(e.name); }</div><button type="button">Error</button><button type="button">TypeError</button><button type="button" data-ok>SyntaxError</button><button type="button">500</button><div class="k-exp" hidden>JSON でない文字列を解析しようとして失敗します。</div></div>
+<div class="k-quiz" data-id="error-body-5"><div class="k-q">問5　失敗の返事が JSON とは限らないときの安全な読み方は？</div><button type="button">json() を2回呼ぶ</button><button type="button">status を本文とみなす</button><button type="button">headers を JSON.parse する</button><button type="button" data-ok>text() で受けてから解析を試みる</button><div class="k-exp" hidden>解析に失敗しても文字列が手元に残ります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>記号やかっこを打ち間違える人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li><li><small>通信の流れを紙に図で書きたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでA4の方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-fetch/html-response/"><b>HTMLが返る時</b></a><a class="k-card" href="/js-fetch/error-kinds/"><b>エラーの分け方</b></a><a class="k-card" href="/http-status/"><b>HTTPステータスコードの一覧</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-fetch/throw-on-error/">← 前: 404をエラーにする</a><a href="/js-fetch/html-response/">次: HTMLが返る時 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で、同じパソコン内の確認用サーバーを相手に実行した結果です。Node.js やほかのブラウザでは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-fetch/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-fetch/about/">このサイトについて</a></div></div></footer>
+<script src="/js-fetch/assets/app.js" defer></script>
+</body>
+</html>

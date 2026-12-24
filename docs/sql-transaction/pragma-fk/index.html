@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PRAGMA foreign_keys = ON が効かない｜BEGIN の中では切り替わらない | SQLのトランザクション 場面帳</title>
+<meta name="description" content="SQLite の PRAGMA foreign_keys は、トランザクションの中では変更されません。エラーも出ません。接続した直後、BEGIN の前に実行し、値を読み返して確かめます。">
+<link rel="canonical" href="https://shoujikireview.com/sql-transaction/pragma-fk/">
+<meta property="og:title" content="PRAGMA foreign_keys = ON が効かない｜BEGIN の中では切り替わらない | SQLのトランザクション 場面帳"><meta property="og:description" content="SQLite の PRAGMA foreign_keys は、トランザクションの中では変更されません。エラーも出ません。接続した直後、BEGIN の前に実行し、値を読み返して確かめます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-transaction/pragma-fk/">
+<link rel="icon" href="/sql-transaction/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-transaction/_kit/kit.css">
+<link rel="stylesheet" href="/sql-transaction/assets/site.css">
+<link rel="stylesheet" href="/sql-transaction/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"PRAGMA foreign_keys = ON が効かない｜BEGIN の中では切り替わらない","description":"SQLite の PRAGMA foreign_keys は、トランザクションの中では変更されません。エラーも出ません。接続した直後、BEGIN の前に実行し、値を読み返して確かめます。","url":"https://shoujikireview.com/sql-transaction/pragma-fk/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLのトランザクション 場面帳","url":"https://shoujikireview.com/sql-transaction/","description":"送金が片方だけ残った、ROLLBACK できない、database is locked が出た。SQLite のトランザクションでつまずく場面を、1ページに1つずつ実行例で確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"PRAGMA foreign_keys = ON が効かない 確認クイズ","url":"https://shoujikireview.com/sql-transaction/pragma-fk/#drill","hasPart":[{"@type":"Question","name":"SQLite で BEGIN の中で PRAGMA foreign_keys = ON を実行するとどうなる？ (初めは OFF)","acceptedAnswer":{"@type":"Answer","text":"エラーは出ず、OFF のまま"}},{"@type":"Question","name":"SQLite で BEGIN の前に PRAGMA foreign_keys = ON を実行した後、BEGIN の中で = OFF を実行しました。親のない行の追加は？","acceptedAnswer":{"@type":"Answer","text":"エラーになる (ON のまま)"}},{"@type":"Question","name":"SQLite で外部キーの確認を有効にする文を置くのに向く場所は？","acceptedAnswer":{"@type":"Answer","text":"接続を開いた直後、BEGIN より前"}},{"@type":"Question","name":"SQLite で PRAGMA foreign_keys = ON が効いたかを調べる文は？","acceptedAnswer":{"@type":"Answer","text":"PRAGMA foreign_keys"}},{"@type":"Question","name":"Python の sqlite3 (3.12 の初期設定) で、INSERT の後、commit する前に PRAGMA foreign_keys = ON を実行しました。設定の値は？","acceptedAnswer":{"@type":"Answer","text":"0 のまま"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-transaction/"},{"@type":"ListItem","position":2,"name":"失敗したとき","item":"https://shoujikireview.com/sql-transaction/fail/"},{"@type":"ListItem","position":3,"name":"PRAGMA foreign_keys = ON が効かない","item":"https://shoujikireview.com/sql-transaction/pragma-fk/"}]}</script>
+</head>
+<body data-base="/sql-transaction/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-transaction/"><img src="/sql-transaction/_kit/chars/owl.svg" alt="">SQLのトランザクション 場面帳</a>
+  <nav class="k-nav"><a href="/sql-transaction/begin/">始め方と確定</a><a href="/sql-transaction/fail/">失敗したとき</a><a href="/sql-transaction/save/">途中の印</a><a href="/sql-transaction/py/">Python の sqlite3</a><a href="/sql-transaction/lock/">2つの接続</a><a href="/sql-transaction/ichiran/">索引</a><a href="/sql-transaction/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-transaction/">トップ</a> › <a href="/sql-transaction/fail/">失敗したとき</a> › PRAGMA foreign_keys = ON が効かない</div>
+<span class="k-tag">失敗したとき</span>
+<h1>PRAGMA foreign_keys = ON が効かない｜BEGIN の中では切り替わらない</h1>
+<div class="k-meta"><span>SQLite 3.49.1 の実行例つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-transaction/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">外部キーを有効にする文はエラーも出ないのに、違反の行が入っちゃうの。</div></div><div class="k-say"><div class="k-who"><img src="/sql-transaction/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">BEGIN の後に書いておらぬか？ その場所では、黙って何もしないのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>SQLite の <b>PRAGMA foreign_keys は、トランザクションの中では変更されません</b>。エラーも出ません。接続した直後、BEGIN の前に実行し、値を読み返して確かめます。</div>
+<h2>実際に動かすと</h2>
+<p class="pl">準備の表</p><pre class="code">CREATE TABLE p(id INTEGER PRIMARY KEY);&#10;CREATE TABLE c(pid INTEGER REFERENCES p(id));&#10;INSERT INTO p VALUES(1);</pre><div class="k-table"><table class="run"><tr><th>順</th><th>実行した文</th><th>結果</th></tr><tr><td>1</td><td><code>BEGIN</code></td><td>OK</td></tr><tr><td>2</td><td><code>PRAGMA foreign_keys=ON</code></td><td>OK</td></tr><tr><td>3</td><td><code>PRAGMA foreign_keys</code></td><td>0</td></tr><tr><td>4</td><td><code>INSERT INTO c VALUES(9)</code></td><td>OK</td></tr><tr><td>5</td><td><code>ROLLBACK</code></td><td>OK</td></tr><tr><td>6</td><td><code>PRAGMA foreign_keys=ON</code></td><td>OK</td></tr><tr><td>7</td><td><code>PRAGMA foreign_keys</code></td><td>1</td></tr></table></div>
+<h2>確かめ方</h2>
+<p>PRAGMA foreign_keys と値なしで実行すると、今の設定が 1 か 0 で返ります。</p>
+<p>Python の sqlite3 は、初期設定だと INSERT などの前に自分で BEGIN を実行するので、この PRAGMA は接続してすぐに実行します。</p>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>Python からデータベースを使う人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%87%E3%83%BC%E3%82%BF%E3%83%99%E3%83%BC%E3%82%B9%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の DB の本を探す</a></li><li><small>実行した順と結果を書き分けたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-transaction/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="pragma-fk-1"><div class="k-q">問1　SQLite で BEGIN の中で PRAGMA foreign_keys = ON を実行するとどうなる？ (初めは OFF)</div><button type="button" data-ok>エラーは出ず、OFF のまま</button><button type="button">エラーで止まる</button><button type="button">その場で ON になる</button><div class="k-exp" hidden>実行できたように見えるので、値を読み返します。</div></div>
+<div class="k-quiz" data-id="pragma-fk-2"><div class="k-q">問2　SQLite で BEGIN の前に PRAGMA foreign_keys = ON を実行した後、BEGIN の中で = OFF を実行しました。親のない行の追加は？</div><button type="button" data-ok>エラーになる (ON のまま)</button><button type="button">COMMIT まで保留される</button><button type="button">追加できる (OFF になった)</button><div class="k-exp" hidden>中からは OFF にもできません。</div></div>
+<div class="k-quiz" data-id="pragma-fk-3"><div class="k-q">問3　SQLite で外部キーの確認を有効にする文を置くのに向く場所は？</div><button type="button" data-ok>接続を開いた直後、BEGIN より前</button><button type="button">COMMIT の直前</button><button type="button">最初の INSERT の後</button><div class="k-exp" hidden>トランザクションの外で切り替える必要があります。</div></div>
+<div class="k-quiz" data-id="pragma-fk-4"><div class="k-q">問4　SQLite で PRAGMA foreign_keys = ON が効いたかを調べる文は？</div><button type="button" data-ok>PRAGMA foreign_keys</button><button type="button">PRAGMA table_info(c)</button><button type="button">SELECT changes()</button><div class="k-exp" hidden>値を付けずに実行すると現在の設定が返ります。</div></div>
+<div class="k-quiz" data-id="pragma-fk-5"><div class="k-q">問5　Python の sqlite3 (3.12 の初期設定) で、INSERT の後、commit する前に PRAGMA foreign_keys = ON を実行しました。設定の値は？</div><button type="button">例外が出る</button><button type="button">1 になる</button><button type="button" data-ok>0 のまま</button><div class="k-exp" hidden>INSERT の前に Python が BEGIN を実行しているため、切り替わりません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>問題を解いて身につけたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>本を開いたまま入力したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%9B%B8%E8%A6%8B%E5%8F%B0%20%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで書見台を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-transaction/deferred-fk/"><b>COMMIT で FOREIGN KEY constraint failed</b></a><a class="k-card" href="/sql-transaction/python-implicit/"><b>Python の sqlite3 で INSERT が保存されない</b></a><a class="k-card" href="/sql-error/foreign-key-failed/"><b>FOREIGN KEY constraint failed の原因</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-transaction/deferred-fk/">← 前: COMMIT で FOREIGN KEY constraint failed</a><a href="/sql-transaction/nested-begin/">次: cannot start a transaction within a transaction →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と答えは SQLite 3.49.1 で実行して確かめました。</li><li>動きは SQLite 3.49.1 と Python 3.12 の sqlite3 で確かめたものです。ほかのデータベース製品の動きは扱っていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-transaction/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-transaction/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-transaction/assets/app.js" defer></script>
+</body>
+</html>

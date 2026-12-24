@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonのジェネレーター式とyieldの関数はどちらで書くか | Pythonのジェネレータとイテレータ 場面帳</title>
+<meta name="description" content="1つの式で表せる変換・絞り込みはジェネレーター式、状態を持つ・途中で止める条件がある場合は yield の関数が向きます。">
+<link rel="canonical" href="https://shoujikireview.com/python-generator/genexp-or-func/">
+<meta property="og:title" content="Pythonのジェネレーター式とyieldの関数はどちらで書くか | Pythonのジェネレータとイテレータ 場面帳"><meta property="og:description" content="1つの式で表せる変換・絞り込みはジェネレーター式、状態を持つ・途中で止める条件がある場合は yield の関数が向きます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-generator/genexp-or-func/">
+<link rel="icon" href="/python-generator/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-generator/_kit/kit.css">
+<link rel="stylesheet" href="/python-generator/assets/site.css">
+<link rel="stylesheet" href="/python-generator/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonのジェネレーター式とyieldの関数はどちらで書くか","description":"1つの式で表せる変換・絞り込みはジェネレーター式、状態を持つ・途中で止める条件がある場合は yield の関数が向きます。","url":"https://shoujikireview.com/python-generator/genexp-or-func/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのジェネレータとイテレータ 場面帳","url":"https://shoujikireview.com/python-generator/","description":"「2回目が空になる」「next で止まる」「大きいファイルを少しずつ読みたい」などの場面を、1ページに1つずつ説明するサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"式か関数か 確認クイズ","url":"https://shoujikireview.com/python-generator/genexp-or-func/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\ndef f():\n    yield 1\nprint(type(f()).__name__, type(x for x in []).__name__)","acceptedAnswer":{"@type":"Answer","text":"generator generator"}},{"@type":"Question","name":"次のコードの表示は？\nprint(list(x * x for x in [1, 2, 3, 4] if x % 2 == 0))","acceptedAnswer":{"@type":"Answer","text":"[4, 16]"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\nlist((yield x) for x in [1])","acceptedAnswer":{"@type":"Answer","text":"SyntaxError"}},{"@type":"Question","name":"次のコードの表示は？\ndef f(a):\n    for x in a:\n        if x == 0:\n            return\n        yield x\nprint(list(f([1, 2, 0, 3])))","acceptedAnswer":{"@type":"Answer","text":"[1, 2]"}},{"@type":"Question","name":"結果を2回使うなら、ジェネレーター式の代わりに何を使う？","acceptedAnswer":{"@type":"Answer","text":"リスト内包表記"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-generator/"},{"@type":"ListItem","position":2,"name":"終わりと状態","item":"https://shoujikireview.com/python-generator/owari/"},{"@type":"ListItem","position":3,"name":"式か関数か","item":"https://shoujikireview.com/python-generator/genexp-or-func/"}]}</script>
+</head>
+<body data-base="/python-generator/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-generator/"><img src="/python-generator/_kit/chars/owl.svg" alt="">Pythonのジェネレータとイテレータ 場面帳</a>
+  <nav class="k-nav"><a href="/python-generator/shikumi/">取り出しの仕組み</a><a href="/python-generator/kara/">使い切りと読み進み</a><a href="/python-generator/owari/">終わりと状態</a><a href="/python-generator/nagasu/">大きいデータを流す</a><a href="/python-generator/ichiran/">索引</a><a href="/python-generator/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-generator/">トップ</a> › <a href="/python-generator/owari/">終わりと状態</a> › 式か関数か</div>
+<span class="k-tag">終わりと状態</span>
+<h1>Pythonのジェネレーター式とyieldの関数はどちらで書くか</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-generator/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">丸かっこの式と yield の関数、どちらを使えばいいの？</div></div><div class="k-say"><div class="k-who"><img src="/python-generator/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">1行の変換や絞り込みなら式、途中の状態や複数の yield が要るなら関数じゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>1つの式で表せる変換・絞り込み</b>はジェネレーター式、<b>状態を持つ・途中で止める条件がある</b>場合は yield の関数が向きます。</div>
+<h2>同じ値を2通りで</h2>
+<p class="pl">同じ値を2通りで</p><pre class="code">def doubled(a):&#10;    for x in a:&#10;        yield x &#42; 2&#10;&#10;a = [1, 2, 3&#93;&#10;print(list(doubled(a)))&#10;print(list(x &#42; 2 for x in a))</pre><p class="pl">実行結果</p><pre class="out">[2, 4, 6&#93;&#10;[2, 4, 6&#93;</pre>
+<h2>状態がいる例は関数</h2>
+<p class="pl">状態がいる例は関数</p><pre class="code">def running(a):&#10;    s = 0&#10;    for x in a:&#10;        s += x&#10;        yield s&#10;&#10;print(list(running([3, 1, 4&#93;)))</pre><p class="pl">実行結果</p><pre class="out">[3, 4, 8&#93;</pre>
+<h2>選び方</h2>
+<div class="k-table"><table><tr><th>やりたいこと</th><th>向く書き方</th></tr><tr><td>変換と絞り込みだけ</td><td>ジェネレーター式</td></tr><tr><td>合計などを覚えておく</td><td>yield の関数</td></tr><tr><td>条件で途中終了</td><td>yield の関数か takewhile</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-generator/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">式の中に yield を書けば関数の代わりになる？</div></div><div class="k-say"><div class="k-who"><img src="/python-generator/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">内包表記やジェネレーター式の中の yield は文法エラーじゃ。関数で書くのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>仕事で書き方を引きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li><li><small>Python を基礎から固めたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8%20%E5%88%9D%E5%BF%83%E8%80%85&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-generator/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="genexp-or-func-1"><div class="k-q">問1　次のコードの表示は？
+def f():
+    yield 1
+print(type(f()).__name__, type(x for x in []).__name__)</div><button type="button">list generator</button><button type="button" data-ok>generator generator</button><button type="button">tuple generator</button><button type="button">generator function</button><div class="k-exp" hidden>丸かっこの式も yield の関数の呼び出しも、できる物は同じ型です。</div></div>
+<div class="k-quiz" data-id="genexp-or-func-2"><div class="k-q">問2　次のコードの表示は？
+print(list(x * x for x in [1, 2, 3, 4] if x % 2 == 0))</div><button type="button" data-ok>[4, 16]</button><button type="button">[2, 4]</button><button type="button">[16]</button><button type="button">[1, 4, 9, 16]</button><div class="k-exp" hidden>偶数を選んでから2乗するので、2と4の分だけです。</div></div>
+<div class="k-quiz" data-id="genexp-or-func-3"><div class="k-q">問3　次のコードを実行するとどうなる？
+list((yield x) for x in [1])</div><button type="button">NameError</button><button type="button">RuntimeError</button><button type="button">TypeError</button><button type="button" data-ok>SyntaxError</button><div class="k-exp" hidden>ジェネレーター式の中には yield を書けません。</div></div>
+<div class="k-quiz" data-id="genexp-or-func-4"><div class="k-q">問4　次のコードの表示は？
+def f(a):
+    for x in a:
+        if x == 0:
+            return
+        yield x
+print(list(f([1, 2, 0, 3])))</div><button type="button">[1, 2, 0, 3]</button><button type="button">[1, 2, 3]</button><button type="button" data-ok>[1, 2]</button><button type="button">[0]</button><div class="k-exp" hidden>0 が来たら return で全体を終えます。</div></div>
+<div class="k-quiz" data-id="genexp-or-func-5"><div class="k-q">問5　結果を2回使うなら、ジェネレーター式の代わりに何を使う？</div><button type="button">丸かっこを2重にした式</button><button type="button" data-ok>リスト内包表記</button><button type="button">yield の関数を1回だけ呼んだ結果</button><button type="button">iter() で包んだ式</button><div class="k-exp" hidden>リストは何度でも読めます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>記号の入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li><li><small>コードと出力を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-generator/second-empty/"><b>2回目は空</b></a><a class="k-card" href="/python-generator/memory-size/"><b>大きさの比べ方</b></a><a class="k-card" href="/python-stdlib/lessons/genexp-any-all/"><b>ジェネレーター式と any・all のドリル</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-generator/state-four/">← 前: 4つの状態</a><a href="/python-generator/read-lines/">次: 1行ずつ読む →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/reference/expressions.html" rel="noopener">Python 言語リファレンス「Expressions」</a> (2026年12月24日に確認)</li><li>動作は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-generator/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-generator/about/">このサイトについて</a></div></div></footer>
+<script src="/python-generator/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>何度呼んでも1回だけ実行するデコレータ (初期設定に使う) | Pythonデコレータの場面帳</title>
+<meta name="description" content="最初の呼び出しで 結果と印を保存し、以後は本体を呼ばずに保存した結果を返します。">
+<link rel="canonical" href="https://shoujikireview.com/python-decorator/once/">
+<meta property="og:title" content="何度呼んでも1回だけ実行するデコレータ (初期設定に使う) | Pythonデコレータの場面帳"><meta property="og:description" content="最初の呼び出しで 結果と印を保存し、以後は本体を呼ばずに保存した結果を返します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-decorator/once/">
+<link rel="icon" href="/python-decorator/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-decorator/_kit/kit.css">
+<link rel="stylesheet" href="/python-decorator/assets/site.css">
+<link rel="stylesheet" href="/python-decorator/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"何度呼んでも1回だけ実行するデコレータ (初期設定に使う)","description":"最初の呼び出しで 結果と印を保存し、以後は本体を呼ばずに保存した結果を返します。","url":"https://shoujikireview.com/python-decorator/once/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonデコレータの場面帳","url":"https://shoujikireview.com/python-decorator/","description":"Python のデコレータでつまずく場面を、「戻り値が None になる」「関数の名前が wrapper になる」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"1回だけ実行する 確認クイズ","url":"https://shoujikireview.com/python-decorator/once/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\ndef once(f):\n    s = []\n    def w():\n        if not s:\n            s.append(f())\n        return s[0]\n    return w\nn = []\n@once\ndef g():\n    n.append(1)\n    return 0\ng()\ng()\nprint(len(n))","acceptedAnswer":{"@type":"Answer","text":"1"}},{"@type":"Question","name":"次のコードの表示は？\ndef once(f):\n    def w():\n        if not w.r:\n            w.r = f()\n        return w.r\n    w.r = None\n    return w\nn = []\n@once\ndef g():\n    n.append(1)\n    return 0\ng()\ng()\ng()\nprint(len(n))","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\ndef once(f):\n    s = []\n    def w():\n        if not s:\n            s.append(f())\n        return s[0]\n    return w\n@once\ndef g(x):\n    return x\ng(1)","acceptedAnswer":{"@type":"Answer","text":"TypeError"}},{"@type":"Question","name":"次のコードの表示は？\ndef once(f):\n    s = []\n    def w():\n        if not s:\n            s.append(f())\n        return s[0]\n    return w\nn = []\n@once\ndef g():\n    n.append(1)\n    if len(n) == 1:\n        raise OSError\n    return \"ok\"\ntry:\n    g()\nexcept OSError:\n    pass\nprint(g(), len(n))","acceptedAnswer":{"@type":"Answer","text":"ok 2"}},{"@type":"Question","name":"引数で結果が変わる関数に、引数なしの覚え方を使うと起きることは？","acceptedAnswer":{"@type":"Answer","text":"別の引数でも最初の結果が返る"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-decorator/"},{"@type":"ListItem","position":2,"name":"回数や結果を覚える","item":"https://shoujikireview.com/python-decorator/oboe/"},{"@type":"ListItem","position":3,"name":"1回だけ実行する","item":"https://shoujikireview.com/python-decorator/once/"}]}</script>
+</head>
+<body data-base="/python-decorator/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-decorator/"><img src="/python-decorator/_kit/chars/owl.svg" alt="">Pythonデコレータの場面帳</a>
+  <nav class="k-nav"><a href="/python-decorator/ugoki/">付けたら壊れた</a><a href="/python-decorator/wraps/">名前と説明の引き継ぎ</a><a href="/python-decorator/hikisu/">引数つきデコレータ</a><a href="/python-decorator/kasane/">重ねる順番</a><a href="/python-decorator/oboe/">回数や結果を覚える</a><a href="/python-decorator/ichiran/">索引</a><a href="/python-decorator/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-decorator/">トップ</a> › <a href="/python-decorator/oboe/">回数や結果を覚える</a> › 1回だけ実行する</div>
+<span class="k-tag">回数や結果を覚える</span>
+<h1>何度呼んでも1回だけ実行するデコレータ (初期設定に使う)</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-decorator/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">設定の読み込みが、呼ぶたびに走ってしまうの。</div></div><div class="k-say"><div class="k-who"><img src="/python-decorator/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble"><b>実行したかどうかの印</b>を wrapper に持たせるのじゃ。2回目からは覚えた値を返す。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>最初の呼び出しで <b>結果と印を保存し、以後は本体を呼ばず</b>に保存した結果を返します。</div>
+<h2>印を持つ</h2>
+<p class="pl">読み込みは最初だけ</p><pre class="code">def once(func):&#10;    saved = [&#93;&#10;    def wrapper():&#10;        if not saved:&#10;            saved.append(func())&#10;        return saved[0&#93;&#10;    return wrapper&#10;&#10;@once&#10;def load_config():&#10;    print("読み込み中")&#10;    return &#123;"lang": "ja"&#125;&#10;&#10;print(load_config())&#10;print(load_config())</pre><p class="pl">実行結果</p><pre class="out">読み込み中&#10;&#123;'lang': 'ja'&#125;&#10;&#123;'lang': 'ja'&#125;</pre>
+<h2>印に何を使うか</h2>
+<div class="k-table"><table><tr><th>印の持ち方</th><th>結果が None や 0 の時</th></tr><tr><td>if not result: で判定</td><td>毎回やり直してしまう</td></tr><tr><td>リストが空かで判定</td><td>1回で止まる</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-decorator/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">結果が入っていれば実行済み、でよいよね？</div></div><div class="k-say"><div class="k-who"><img src="/python-decorator/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">0 や空文字が結果なら、未実行と見分けがつかぬ。入れ物があるかで判定するのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>作業の自動化に使いたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 業務自動化の本を探す</a></li><li><small>本番の記録の残し方を整えたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E5%8B%99%20%E3%83%AD%E3%82%B0%20%E4%BE%8B%E5%A4%96%E5%87%A6%E7%90%86%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の実務向けの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-decorator/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="once-1"><div class="k-q">問1　次のコードの表示は？
+def once(f):
+    s = []
+    def w():
+        if not s:
+            s.append(f())
+        return s[0]
+    return w
+n = []
+@once
+def g():
+    n.append(1)
+    return 0
+g()
+g()
+print(len(n))</div><button type="button">2</button><button type="button" data-ok>1</button><button type="button">0</button><div class="k-exp" hidden>0 を入れてもリストは空でなくなります。</div></div>
+<div class="k-quiz" data-id="once-2"><div class="k-q">問2　次のコードの表示は？
+def once(f):
+    def w():
+        if not w.r:
+            w.r = f()
+        return w.r
+    w.r = None
+    return w
+n = []
+@once
+def g():
+    n.append(1)
+    return 0
+g()
+g()
+g()
+print(len(n))</div><button type="button">1</button><button type="button">0</button><button type="button" data-ok>3</button><div class="k-exp" hidden>結果の 0 は偽なので、毎回「未実行」と判定されます。</div></div>
+<div class="k-quiz" data-id="once-3"><div class="k-q">問3　次のコードを実行するとどうなる？
+def once(f):
+    s = []
+    def w():
+        if not s:
+            s.append(f())
+        return s[0]
+    return w
+@once
+def g(x):
+    return x
+g(1)</div><button type="button">NameError</button><button type="button">IndexError</button><button type="button" data-ok>TypeError</button><div class="k-exp" hidden>この wrapper は引数を受け取らない形です。</div></div>
+<div class="k-quiz" data-id="once-4"><div class="k-q">問4　次のコードの表示は？
+def once(f):
+    s = []
+    def w():
+        if not s:
+            s.append(f())
+        return s[0]
+    return w
+n = []
+@once
+def g():
+    n.append(1)
+    if len(n) == 1:
+        raise OSError
+    return &quot;ok&quot;
+try:
+    g()
+except OSError:
+    pass
+print(g(), len(n))</div><button type="button">ok 1</button><button type="button" data-ok>ok 2</button><button type="button">None 1</button><div class="k-exp" hidden>例外の時は append されないので、次の呼び出しでやり直します。</div></div>
+<div class="k-quiz" data-id="once-5"><div class="k-q">問5　引数で結果が変わる関数に、引数なしの覚え方を使うと起きることは？</div><button type="button">毎回実行される</button><button type="button">関数が消える</button><button type="button" data-ok>別の引数でも最初の結果が返る</button><div class="k-exp" hidden>引数をキーにしていないからです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>コードの組み立て方を見直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%82%AF%E3%83%AA%E3%83%BC%E3%83%B3%E3%82%B3%E3%83%BC%E3%83%89%20%E8%A8%AD%E8%A8%88%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonできれいなコードの書き方の本を探す</a></li><li><small>def や return から学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8%20%E9%96%A2%E6%95%B0%20%E5%9F%BA%E7%A4%8E&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-decorator/cache-own/"><b>結果を覚えておく</b></a><a class="k-card" href="/python-decorator/call-count/"><b>呼んだ回数を数える</b></a><a class="k-card" href="/python-kansuu/nonlocal-counter/"><b>外側の関数の変数を増やす</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-decorator/cache-mutable/">← 前: cacheの値が変わる</a><a href="/python-decorator/class-deco/">次: クラスで書く →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題は Python 3.12.10 で実行して確かめました。</li><li>エラー文や表示は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-decorator/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-decorator/about/">このサイトについて</a></div></div></footer>
+<script src="/python-decorator/assets/app.js" defer></script>
+</body>
+</html>

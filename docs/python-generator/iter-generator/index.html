@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonで何度でもforできるクラスは__iter__をジェネレーターで書く | Pythonのジェネレータとイテレータ 場面帳</title>
+<meta name="description" content="__iter__ の中に yield を書くと、for のたびに新しいジェネレーターができ、何度でも先頭から回せます。">
+<link rel="canonical" href="https://shoujikireview.com/python-generator/iter-generator/">
+<meta property="og:title" content="Pythonで何度でもforできるクラスは__iter__をジェネレーターで書く | Pythonのジェネレータとイテレータ 場面帳"><meta property="og:description" content="__iter__ の中に yield を書くと、for のたびに新しいジェネレーターができ、何度でも先頭から回せます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-generator/iter-generator/">
+<link rel="icon" href="/python-generator/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-generator/_kit/kit.css">
+<link rel="stylesheet" href="/python-generator/assets/site.css">
+<link rel="stylesheet" href="/python-generator/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonで何度でもforできるクラスは__iter__をジェネレーターで書く","description":"__iter__ の中に yield を書くと、for のたびに新しいジェネレーターができ、何度でも先頭から回せます。","url":"https://shoujikireview.com/python-generator/iter-generator/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのジェネレータとイテレータ 場面帳","url":"https://shoujikireview.com/python-generator/","description":"「2回目が空になる」「next で止まる」「大きいファイルを少しずつ読みたい」などの場面を、1ページに1つずつ説明するサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"何度でも回る 確認クイズ","url":"https://shoujikireview.com/python-generator/iter-generator/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nclass Double:\n    def __iter__(self):\n        for n in [1, 2]:\n            yield n * 2\nd = Double()\nprint(list(d), list(d))","acceptedAnswer":{"@type":"Answer","text":"[2, 4] [2, 4]"}},{"@type":"Question","name":"次のコードの表示は？\nclass T:\n    def __iter__(self):\n        yield 1\nt = T()\nprint(iter(t) is iter(t))","acceptedAnswer":{"@type":"Answer","text":"False"}},{"@type":"Question","name":"次のコードの表示は？\nclass V:\n    def __iter__(self):\n        print(\"start\", end=\" \")\n        yield 3\n        yield 5\nv = V()\nn = sum(1 for _ in v)\ntotal = sum(v)\nprint(total // 4 if total else n)","acceptedAnswer":{"@type":"Answer","text":"start start 2"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\nclass W:\n    def __iter__(self):\n        yield 1\nlen(W())","acceptedAnswer":{"@type":"Answer","text":"TypeError"}},{"@type":"Question","name":"__iter__ を yield で書いたクラスに in を使うと？","acceptedAnswer":{"@type":"Answer","text":"先頭から順に調べて、True か False になる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-generator/"},{"@type":"ListItem","position":2,"name":"取り出しの仕組み","item":"https://shoujikireview.com/python-generator/shikumi/"},{"@type":"ListItem","position":3,"name":"何度でも回る","item":"https://shoujikireview.com/python-generator/iter-generator/"}]}</script>
+</head>
+<body data-base="/python-generator/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-generator/"><img src="/python-generator/_kit/chars/owl.svg" alt="">Pythonのジェネレータとイテレータ 場面帳</a>
+  <nav class="k-nav"><a href="/python-generator/shikumi/">取り出しの仕組み</a><a href="/python-generator/kara/">使い切りと読み進み</a><a href="/python-generator/owari/">終わりと状態</a><a href="/python-generator/nagasu/">大きいデータを流す</a><a href="/python-generator/ichiran/">索引</a><a href="/python-generator/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-generator/">トップ</a> › <a href="/python-generator/shikumi/">取り出しの仕組み</a> › 何度でも回る</div>
+<span class="k-tag">取り出しの仕組み</span>
+<h1>Pythonで何度でもforできるクラスは__iter__をジェネレーターで書く</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-generator/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">自作のクラスを2回 for したら、2回目が空だったの。</div></div><div class="k-say"><div class="k-who"><img src="/python-generator/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">位置をクラス本体に持たせたからじゃ。__iter__ の中で yield すれば、呼ぶたびに新しくなる。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>__iter__ の中に yield を書く</b>と、for のたびに新しいジェネレーターができ、<b>何度でも先頭から回せます</b>。</div>
+<h2>yieldで書いた__iter__</h2>
+<p class="pl">yieldで書いた__iter__</p><pre class="code">class Team:&#10;    def __init__(self, names):&#10;        self.names = names&#10;&#10;    def __iter__(self):&#10;        for n in self.names:&#10;            yield n.title()&#10;&#10;t = Team(["aoi", "ren"&#93;)&#10;print(list(t))&#10;print(list(t))</pre><p class="pl">実行結果</p><pre class="out">['Aoi', 'Ren'&#93;&#10;['Aoi', 'Ren'&#93;</pre>
+<h2>2つ同時でも混ざらない</h2>
+<p class="pl">2つ同時でも混ざらない</p><pre class="code">class Nums:&#10;    def __iter__(self):&#10;        yield 1&#10;        yield 2&#10;&#10;n = Nums()&#10;print([(a, b) for a in n for b in n&#93;)</pre><p class="pl">実行結果</p><pre class="out">[(1, 1), (1, 2), (2, 1), (2, 2)&#93;</pre>
+<h2>2つの作り方</h2>
+<div class="k-table"><table><tr><th>書き方</th><th>2回目のfor</th></tr><tr><td>__iter__ が self を返す</td><td>空になりやすい</td></tr><tr><td>__iter__ に yield を書く</td><td>先頭から回る</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-generator/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">__next__ も書かないと for できない？</div></div><div class="k-say"><div class="k-who"><img src="/python-generator/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">要らぬ。yield を書いた __iter__ はジェネレーターを返し、それが next を持つのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>Python を基礎から固めたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8%20%E5%88%9D%E5%BF%83%E8%80%85&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li><li><small>書いて身につけたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%20%E7%B7%B4%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-generator/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="iter-generator-1"><div class="k-q">問1　次のコードの表示は？
+class Double:
+    def __iter__(self):
+        for n in [1, 2]:
+            yield n * 2
+d = Double()
+print(list(d), list(d))</div><button type="button">[1, 2] [1, 2]</button><button type="button">[2, 4] []</button><button type="button">[2, 4] [4, 8]</button><button type="button" data-ok>[2, 4] [2, 4]</button><div class="k-exp" hidden>__iter__ が呼ばれるたびに、最初から2倍した値を作ります。</div></div>
+<div class="k-quiz" data-id="iter-generator-2"><div class="k-q">問2　次のコードの表示は？
+class T:
+    def __iter__(self):
+        yield 1
+t = T()
+print(iter(t) is iter(t))</div><button type="button" data-ok>False</button><button type="button">1</button><button type="button">None</button><button type="button">True</button><div class="k-exp" hidden>iter のたびに別のジェネレーターができるので、同じ物ではありません。</div></div>
+<div class="k-quiz" data-id="iter-generator-3"><div class="k-q">問3　次のコードの表示は？
+class V:
+    def __iter__(self):
+        print(&quot;start&quot;, end=&quot; &quot;)
+        yield 3
+        yield 5
+v = V()
+n = sum(1 for _ in v)
+total = sum(v)
+print(total // 4 if total else n)</div><button type="button" data-ok>start start 2</button><button type="button">2 start start</button><button type="button">start 2 start</button><button type="button">start 2</button><div class="k-exp" hidden>合計と件数の2回とも __iter__ の先頭から実行されます。</div></div>
+<div class="k-quiz" data-id="iter-generator-4"><div class="k-q">問4　次のコードを実行するとどうなる？
+class W:
+    def __iter__(self):
+        yield 1
+len(W())</div><button type="button">StopIteration</button><button type="button">AttributeError</button><button type="button" data-ok>TypeError</button><button type="button">KeyError</button><div class="k-exp" hidden>__iter__ はあっても __len__ が無いので、件数は数えられません。</div></div>
+<div class="k-quiz" data-id="iter-generator-5"><div class="k-q">問5　__iter__ を yield で書いたクラスに in を使うと？</div><button type="button">2回目からは False になる</button><button type="button">必ず TypeError になる</button><button type="button" data-ok>先頭から順に調べて、True か False になる</button><button type="button">位置が残って次の in に影響する</button><div class="k-exp" hidden>in も iter() で新しい取り出し役を作ります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>記号の入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li><li><small>ノートPCで長く書く人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E9%AB%98%E3%81%95%E8%AA%BF%E6%95%B4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでノートパソコンスタンドを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-generator/own-iterator/"><b>自作の取り出し役</b></a><a class="k-card" href="/python-generator/function-twice/"><b>2回読む関数</b></a><a class="k-card" href="/python-basic/lessons/class-basics/"><b>クラスの基本ドリル</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-generator/own-iterator/">← 前: 自作の取り出し役</a><a href="/python-generator/iter-sentinel/">次: 2引数のiter →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/stdtypes.html" rel="noopener">Python 公式ドキュメント「Built-in Types」</a> (2026年12月24日に確認)</li><li>動作は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-generator/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-generator/about/">このサイトについて</a></div></div></footer>
+<script src="/python-generator/assets/app.js" defer></script>
+</body>
+</html>

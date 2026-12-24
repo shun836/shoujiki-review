@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>body stream already read の原因｜fetch の本文は1回だけ読める | JavaScriptのfetchの使い方ノート</title>
+<meta name="description" content="Response の本文を読めるのは1回だけです。2回目は TypeError になります。2回使うなら読んだ結果を変数に残します。">
+<link rel="canonical" href="https://shoujikireview.com/js-fetch/body-once/">
+<meta property="og:title" content="body stream already read の原因｜fetch の本文は1回だけ読める | JavaScriptのfetchの使い方ノート"><meta property="og:description" content="Response の本文を読めるのは1回だけです。2回目は TypeError になります。2回使うなら読んだ結果を変数に残します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-fetch/body-once/">
+<link rel="icon" href="/js-fetch/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-fetch/_kit/kit.css">
+<link rel="stylesheet" href="/js-fetch/assets/site.css">
+<link rel="stylesheet" href="/js-fetch/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"body stream already read の原因｜fetch の本文は1回だけ読める","description":"Response の本文を読めるのは1回だけです。2回目は TypeError になります。2回使うなら読んだ結果を変数に残します。","url":"https://shoujikireview.com/js-fetch/body-once/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのfetchの使い方ノート","url":"https://shoujikireview.com/js-fetch/","description":"fetch を使っていてつまずく場面を、1ページに1つずつ確かめるサイトです。404の扱い、json() の待ち方、POST の形、取り消し、時間切れ、複数の通信を、短いコードと表示の結果で説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"本文は1回だけ 確認クイズ","url":"https://shoujikireview.com/js-fetch/body-once/#drill","hasPart":[{"@type":"Question","name":"/api/user の本文は JSON とする。次のコードの表示の順は？　const res = await fetch('/api/user'); console.log(res.bodyUsed); await res.json(); console.log(res.bodyUsed);","acceptedAnswer":{"@type":"Answer","text":"false → true"}},{"@type":"Question","name":"同じ Response の json() を2回呼ぶと、2回目はどうなる？","acceptedAnswer":{"@type":"Answer","text":"TypeError で失敗する"}},{"@type":"Question","name":"res.clone() を呼んでよいのはいつ？","acceptedAnswer":{"@type":"Answer","text":"本文を読み始める前"}},{"@type":"Question","name":"/api/user の本文は name が ミミ の JSON とする。次のコードで表示されるのは？　const res = await fetch('/api/user'); const copy = res.clone(); await res.text(); console.log((await copy.json()).name);","acceptedAnswer":{"@type":"Answer","text":"ミミ"}},{"@type":"Question","name":"本文を表示して確かめ、同じ内容を解析もしたい。通信を増やさない方法は？","acceptedAnswer":{"@type":"Answer","text":"text() の結果を保存して JSON.parse する"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-fetch/"},{"@type":"ListItem","position":2,"name":"返事の受け取り","item":"https://shoujikireview.com/js-fetch/uke/"},{"@type":"ListItem","position":3,"name":"本文は1回だけ","item":"https://shoujikireview.com/js-fetch/body-once/"}]}</script>
+</head>
+<body data-base="/js-fetch/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-fetch/"><img src="/js-fetch/_kit/chars/owl.svg" alt="">JavaScriptのfetchの使い方ノート</a>
+  <nav class="k-nav"><a href="/js-fetch/uke/">返事の受け取り</a><a href="/js-fetch/shippai/">失敗の見分け</a><a href="/js-fetch/okuru/">データを送る</a><a href="/js-fetch/tomeru/">取り消しと時間切れ</a><a href="/js-fetch/matome/">まとめて取る</a><a href="/js-fetch/ichiran/">索引</a><a href="/js-fetch/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-fetch/">トップ</a> › <a href="/js-fetch/uke/">返事の受け取り</a> › 本文は1回だけ</div>
+<span class="k-tag">返事の受け取り</span>
+<h1>body stream already read の原因｜fetch の本文は1回だけ読める</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-fetch/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">中身を確かめようと text() で表示してから json() を呼んだら、エラーになったよ。</div></div><div class="k-say"><div class="k-who"><img src="/js-fetch/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">本文は流れてくる水のようなものじゃ。一度くみ切った後は、もう残っておらぬ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>Response の本文を<b>読めるのは1回だけ</b>です。2回目は TypeError になります。2回使うなら読んだ結果を変数に残します。</div>
+<h2>動かして確かめるコード</h2>
+<p>通信の相手: /api/user は200 の JSON (name は ミミ)。</p>
+<p class="pl">コード (async 関数の中かモジュールで実行)</p><pre class="code">const res = await fetch('/api/user');&#10;await res.text();&#10;console.log(res.bodyUsed);&#10;try &#123;&#10;  await res.json();&#10;&#125; catch (e) &#123;&#10;  console.log(e.name);&#10;&#125;</pre><p class="pl">コンソールの表示</p><pre class="out">true&#10;TypeError</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>true</td><td>読み取った後は bodyUsed が true</td></tr><tr><td>2</td><td>TypeError</td><td>読み終えた本文をもう一度読もうとして失敗する</td></tr></table></div>
+<h2>文字列を残して使い回す</h2>
+<p>const s = await res.text(); と受けておけば、表示したあと JSON.parse(s) で解析できます。どうしても Response を2つ使うなら、読む前に res.clone() で写しを作ります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-fetch/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">変数 res は残っているのに、なぜ読めないの？</div></div><div class="k-say"><div class="k-who"><img src="/js-fetch/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">res という入れ物は残るが、本文の流れは使い切ったのじゃ。bodyUsed を見れば分かるぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>エラー文から原因を追う練習をしたい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E3%83%87%E3%83%90%E3%83%83%E3%82%B0%20%E9%96%8B%E7%99%BA%E8%80%85%E3%83%84%E3%83%BC%E3%83%AB%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScriptのデバッグの本を探す</a></li><li><small>出力を消して何度も予想したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20A4%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで手元用ホワイトボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-fetch/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="body-once-1"><div class="k-q">問1　/api/user の本文は JSON とする。次のコードの表示の順は？　const res = await fetch(&#x27;/api/user&#x27;); console.log(res.bodyUsed); await res.json(); console.log(res.bodyUsed);</div><button type="button" data-ok>false → true</button><button type="button">false → false</button><button type="button">true → true</button><button type="button">true → false</button><div class="k-exp" hidden>読む前は false、json() で読み切ると true になります。</div></div>
+<div class="k-quiz" data-id="body-once-2"><div class="k-q">問2　同じ Response の json() を2回呼ぶと、2回目はどうなる？</div><button type="button">空のオブジェクトが返る</button><button type="button">同じ値がもう一度返る</button><button type="button" data-ok>TypeError で失敗する</button><button type="button">通信がやり直される</button><div class="k-exp" hidden>本文は一度読むと再び読めません。</div></div>
+<div class="k-quiz" data-id="body-once-3"><div class="k-q">問3　res.clone() を呼んでよいのはいつ？</div><button type="button">fetch を呼ぶ前</button><button type="button">本文を読み終えた後</button><button type="button">エラーが出た後だけ</button><button type="button" data-ok>本文を読み始める前</button><div class="k-exp" hidden>使い切った本文は写せないため、clone() も失敗します。</div></div>
+<div class="k-quiz" data-id="body-once-4"><div class="k-q">問4　/api/user の本文は name が ミミ の JSON とする。次のコードで表示されるのは？　const res = await fetch(&#x27;/api/user&#x27;); const copy = res.clone(); await res.text(); console.log((await copy.json()).name);</div><button type="button">&#117;ndefined</button><button type="button">true</button><button type="button" data-ok>ミミ</button><button type="button">TypeError</button><div class="k-exp" hidden>読む前に作った写しには、別に本文が残っています。</div></div>
+<div class="k-quiz" data-id="body-once-5"><div class="k-q">問5　本文を表示して確かめ、同じ内容を解析もしたい。通信を増やさない方法は？</div><button type="button">res をもう一度 await する</button><button type="button">text() の後に json() を呼ぶ</button><button type="button">bodyUsed に false を代入する</button><button type="button" data-ok>text() の結果を保存して JSON.parse する</button><div class="k-exp" hidden>文字列は何度でも使えます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>コードと通信の記録を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li><li><small>本を開いたままコードを打ちたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E6%9B%B8%E8%A6%8B%E5%8F%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでブックスタンドを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-fetch/empty-body/"><b>空の本文と json()</b></a><a class="k-card" href="/js-fetch/headers-get/"><b>ヘッダーを読む</b></a><a class="k-card" href="/javascript-drill/lessons/promise-basics/"><b>Promise の基本 (JavaScriptドリル)</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-fetch/json-await/">← 前: json() にも await</a><a href="/js-fetch/empty-body/">次: 空の本文と json() →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で、同じパソコン内の確認用サーバーを相手に実行した結果です。Node.js やほかのブラウザでは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-fetch/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-fetch/about/">このサイトについて</a></div></div></footer>
+<script src="/js-fetch/assets/app.js" defer></script>
+</body>
+</html>

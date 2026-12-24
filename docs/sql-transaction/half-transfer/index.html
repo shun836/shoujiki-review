@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>送金の2つの UPDATE が片方だけ残る｜BEGIN でひと組にする | SQLのトランザクション 場面帳</title>
+<meta name="description" content="SQLite は BEGIN を書かないと1文ごとに確定します。2文をそろえて反映したいときは BEGIN で囲み、途中で失敗したら ROLLBACK します。">
+<link rel="canonical" href="https://shoujikireview.com/sql-transaction/half-transfer/">
+<meta property="og:title" content="送金の2つの UPDATE が片方だけ残る｜BEGIN でひと組にする | SQLのトランザクション 場面帳"><meta property="og:description" content="SQLite は BEGIN を書かないと1文ごとに確定します。2文をそろえて反映したいときは BEGIN で囲み、途中で失敗したら ROLLBACK します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-transaction/half-transfer/">
+<link rel="icon" href="/sql-transaction/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-transaction/_kit/kit.css">
+<link rel="stylesheet" href="/sql-transaction/assets/site.css">
+<link rel="stylesheet" href="/sql-transaction/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"送金の2つの UPDATE が片方だけ残る｜BEGIN でひと組にする","description":"SQLite は BEGIN を書かないと1文ごとに確定します。2文をそろえて反映したいときは BEGIN で囲み、途中で失敗したら ROLLBACK します。","url":"https://shoujikireview.com/sql-transaction/half-transfer/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLのトランザクション 場面帳","url":"https://shoujikireview.com/sql-transaction/","description":"送金が片方だけ残った、ROLLBACK できない、database is locked が出た。SQLite のトランザクションでつまずく場面を、1ページに1つずつ実行例で確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"送金の2つの UPDATE が片方だけ残る 確認クイズ","url":"https://shoujikireview.com/sql-transaction/half-transfer/#drill","hasPart":[{"@type":"Question","name":"SQLite で、残高が sato 500、ito 300 の表があります。BEGIN を書かずに sato を200減らす文は成功し、ito を増やす文が列名の誤りで失敗しました。残高の合計は？","acceptedAnswer":{"@type":"Answer","text":"600"}},{"@type":"Question","name":"SQLite で BEGIN の後に送金の1文目が成功し、2文目が列名の誤りになりました。合計を元に戻すために次に実行する文は？","acceptedAnswer":{"@type":"Answer","text":"ROLLBACK"}},{"@type":"Question","name":"SQLite で送金を書くとき、1つのトランザクションにまとめるのに向く文の組はどれ？","acceptedAnswer":{"@type":"Answer","text":"出す側の残高を減らす文と、受ける側を増やす文"}},{"@type":"Question","name":"SQLite で BEGIN をして、受け取る側の名前を打ち間違えた UPDATE (該当0行) を実行しました。起きることは？","acceptedAnswer":{"@type":"Answer","text":"エラーは出ず、何も変わらないまま次の文に進める"}},{"@type":"Question","name":"SQLite で残高の確認を足すとします。残高 sato 500 の表に CHECK(bal >= 0) があり、BEGIN の中で sato から600引く文を実行すると？","acceptedAnswer":{"@type":"Answer","text":"その文がエラーになり、残高は 500 のまま"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-transaction/"},{"@type":"ListItem","position":2,"name":"始め方と確定","item":"https://shoujikireview.com/sql-transaction/begin/"},{"@type":"ListItem","position":3,"name":"送金の2つの UPDATE が片方だけ残る","item":"https://shoujikireview.com/sql-transaction/half-transfer/"}]}</script>
+</head>
+<body data-base="/sql-transaction/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-transaction/"><img src="/sql-transaction/_kit/chars/owl.svg" alt="">SQLのトランザクション 場面帳</a>
+  <nav class="k-nav"><a href="/sql-transaction/begin/">始め方と確定</a><a href="/sql-transaction/fail/">失敗したとき</a><a href="/sql-transaction/save/">途中の印</a><a href="/sql-transaction/py/">Python の sqlite3</a><a href="/sql-transaction/lock/">2つの接続</a><a href="/sql-transaction/ichiran/">索引</a><a href="/sql-transaction/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-transaction/">トップ</a> › <a href="/sql-transaction/begin/">始め方と確定</a> › 送金の2つの UPDATE が片方だけ残る</div>
+<span class="k-tag">始め方と確定</span>
+<h1>送金の2つの UPDATE が片方だけ残る｜BEGIN でひと組にする</h1>
+<div class="k-meta"><span>SQLite 3.49.1 の実行例つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-transaction/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">送る側を減らす文は通って、受け取る側の文が失敗したら、お金はどこへ行くの？</div></div><div class="k-say"><div class="k-who"><img src="/sql-transaction/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">BEGIN がなければ、減らした分だけが確定して残るのじゃ。2文をひと組にしておくとよい。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>SQLite は BEGIN を書かないと<b>1文ごとに確定</b>します。2文をそろえて反映したいときは BEGIN で囲み、途中で失敗したら ROLLBACK します。</div>
+<h2>実際に動かすと</h2>
+<p class="pl">準備の表</p><pre class="code">CREATE TABLE acc(name TEXT PRIMARY KEY, bal INTEGER CHECK(bal &gt;= 0));&#10;INSERT INTO acc VALUES('sato',500),('ito',300);</pre><div class="k-table"><table class="run"><tr><th>順</th><th>実行した文</th><th>結果</th></tr><tr><td>1</td><td><code>UPDATE acc SET bal = bal - 200 WHERE name = 'sato'</code></td><td>OK</td></tr><tr><td>2</td><td><code>UPDATE acc SET bal = bal + 200 WHERE nmae = 'ito'</code></td><td>エラー: no such column: nmae</td></tr><tr><td>3</td><td><code>SELECT name, bal FROM acc ORDER BY name</code></td><td>ito:300、sato:300</td></tr></table></div>
+<h2>合計で確かめる</h2>
+<p>送金は、前後で残高の合計が変わらないはずの作業です。上の例は 800 だった合計が 600 に減っています。</p>
+<ol class=steps><li>BEGIN を実行する</li><li>減らす文と増やす文を実行する</li><li>どちらもエラーがなく、変えた行が1行ずつなら COMMIT、違えば ROLLBACK</li></ol>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-transaction/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">2文を続けて速く実行すれば、ひと組と同じだよね？</div></div><div class="k-say"><div class="k-who"><img src="/sql-transaction/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">速さは関係ない。1文目はその時点で確定しておるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>SQL を基礎から確かめ直す人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL 入門書を探す</a></li><li><small>実行した順と結果を書き分けたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-transaction/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="half-transfer-1"><div class="k-q">問1　SQLite で、残高が sato 500、ito 300 の表があります。BEGIN を書かずに sato を200減らす文は成功し、ito を増やす文が列名の誤りで失敗しました。残高の合計は？</div><button type="button">800</button><button type="button">1000</button><button type="button" data-ok>600</button><div class="k-exp" hidden>減らす文だけが確定しているので、300と300です。</div></div>
+<div class="k-quiz" data-id="half-transfer-2"><div class="k-q">問2　SQLite で BEGIN の後に送金の1文目が成功し、2文目が列名の誤りになりました。合計を元に戻すために次に実行する文は？</div><button type="button">BEGIN</button><button type="button" data-ok>ROLLBACK</button><button type="button">COMMIT</button><div class="k-exp" hidden>COMMIT すると1文目の変更が確定してしまいます。</div></div>
+<div class="k-quiz" data-id="half-transfer-3"><div class="k-q">問3　SQLite で送金を書くとき、1つのトランザクションにまとめるのに向く文の組はどれ？</div><button type="button">表を作る文と、1年後にその表を消す文</button><button type="button">今日の残高一覧を見る SELECT と、翌日の同じ SELECT</button><button type="button" data-ok>出す側の残高を減らす文と、受ける側を増やす文</button><div class="k-exp" hidden>片方だけ反映されると合計が合わなくなる組を、まとめます。</div></div>
+<div class="k-quiz" data-id="half-transfer-4"><div class="k-q">問4　SQLite で BEGIN をして、受け取る側の名前を打ち間違えた UPDATE (該当0行) を実行しました。起きることは？</div><button type="button">該当なしのエラーで止まる</button><button type="button" data-ok>エラーは出ず、何も変わらないまま次の文に進める</button><button type="button">自動で ROLLBACK される</button><div class="k-exp" hidden>0行の更新は失敗ではありません。changes() などで行数を確かめます。</div></div>
+<div class="k-quiz" data-id="half-transfer-5"><div class="k-q">問5　SQLite で残高の確認を足すとします。残高 sato 500 の表に CHECK(bal &gt;= 0) があり、BEGIN の中で sato から600引く文を実行すると？</div><button type="button">残高が -100 になる</button><button type="button" data-ok>その文がエラーになり、残高は 500 のまま</button><button type="button">残高が 0 になる</button><div class="k-exp" hidden>CHECK に反する文は、その文の変更が取り消されます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>問題を解いて身につけたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>本を開いたまま入力したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%9B%B8%E8%A6%8B%E5%8F%B0%20%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで書見台を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-transaction/changes-check/"><b>残高不足なら送金しない</b></a><a class="k-card" href="/sql-transaction/python-implicit/"><b>Python の sqlite3 で INSERT が保存されない</b></a><a class="k-card" href="/sql-nyumon/lessons/update/"><b>UPDATE の基本</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><span></span><a href="/sql-transaction/changes-check/">次: 残高不足なら送金しない →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と答えは SQLite 3.49.1 で実行して確かめました。</li><li>動きは SQLite 3.49.1 と Python 3.12 の sqlite3 で確かめたものです。ほかのデータベース製品の動きは扱っていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-transaction/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-transaction/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-transaction/assets/app.js" defer></script>
+</body>
+</html>

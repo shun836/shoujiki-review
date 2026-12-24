@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COMMIT で FOREIGN KEY constraint failed｜後回しの外部キーは直してもう一度 | SQLのトランザクション 場面帳</title>
+<meta name="description" content="SQLite で DEFERRABLE INITIALLY DEFERRED の外部キーは、COMMIT のときに確かめます。違反が残っていると COMMIT が失敗し、トランザクションは開いたままです。直して COMMIT し直すか R…">
+<link rel="canonical" href="https://shoujikireview.com/sql-transaction/deferred-fk/">
+<meta property="og:title" content="COMMIT で FOREIGN KEY constraint failed｜後回しの外部キーは直してもう一度 | SQLのトランザクション 場面帳"><meta property="og:description" content="SQLite で DEFERRABLE INITIALLY DEFERRED の外部キーは、COMMIT のときに確かめます。違反が残っていると COMMIT が失敗し、トランザクションは開いたままです。直して COMMIT し直すか R…"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-transaction/deferred-fk/">
+<link rel="icon" href="/sql-transaction/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-transaction/_kit/kit.css">
+<link rel="stylesheet" href="/sql-transaction/assets/site.css">
+<link rel="stylesheet" href="/sql-transaction/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"COMMIT で FOREIGN KEY constraint failed｜後回しの外部キーは直してもう一度","description":"SQLite で DEFERRABLE INITIALLY DEFERRED の外部キーは、COMMIT のときに確かめます。違反が残っていると COMMIT が失敗し、トランザクションは開いたままです。直して COMMIT し直すか R…","url":"https://shoujikireview.com/sql-transaction/deferred-fk/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLのトランザクション 場面帳","url":"https://shoujikireview.com/sql-transaction/","description":"送金が片方だけ残った、ROLLBACK できない、database is locked が出た。SQLite のトランザクションでつまずく場面を、1ページに1つずつ実行例で確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"COMMIT で FOREIGN KEY constraint failed 確認クイズ","url":"https://shoujikireview.com/sql-transaction/deferred-fk/#drill","hasPart":[{"@type":"Question","name":"SQLite で後回しの外部キーがある子の表に、親のない行を BEGIN の中で追加しました。エラーが出るのはいつ？ (foreign_keys は ON)","acceptedAnswer":{"@type":"Answer","text":"COMMIT を実行したとき"}},{"@type":"Question","name":"SQLite で後回しの外部キーの違反により COMMIT が失敗しました。その直後に ROLLBACK を実行すると？","acceptedAnswer":{"@type":"Answer","text":"成功し、追加した行が消える"}},{"@type":"Question","name":"SQLite で後回しの指定がない外部キーの場合、親のない行の追加はいつ失敗する？ (foreign_keys は ON、BEGIN の中)","acceptedAnswer":{"@type":"Answer","text":"追加した文の時点"}},{"@type":"Question","name":"SQLite で後回しの外部キーの表に、BEGIN なしで親のない行を1つ追加すると？ (foreign_keys は ON)","acceptedAnswer":{"@type":"Answer","text":"その文がエラーになり、行は入らない"}},{"@type":"Question","name":"SQLite で子の行を先に、親の行を後に入れて COMMIT が通るのは、外部キーがどの指定のとき？ (foreign_keys は ON)","acceptedAnswer":{"@type":"Answer","text":"DEFERRABLE INITIALLY DEFERRED"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-transaction/"},{"@type":"ListItem","position":2,"name":"失敗したとき","item":"https://shoujikireview.com/sql-transaction/fail/"},{"@type":"ListItem","position":3,"name":"COMMIT で FOREIGN KEY constraint failed","item":"https://shoujikireview.com/sql-transaction/deferred-fk/"}]}</script>
+</head>
+<body data-base="/sql-transaction/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-transaction/"><img src="/sql-transaction/_kit/chars/owl.svg" alt="">SQLのトランザクション 場面帳</a>
+  <nav class="k-nav"><a href="/sql-transaction/begin/">始め方と確定</a><a href="/sql-transaction/fail/">失敗したとき</a><a href="/sql-transaction/save/">途中の印</a><a href="/sql-transaction/py/">Python の sqlite3</a><a href="/sql-transaction/lock/">2つの接続</a><a href="/sql-transaction/ichiran/">索引</a><a href="/sql-transaction/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-transaction/">トップ</a> › <a href="/sql-transaction/fail/">失敗したとき</a> › COMMIT で FOREIGN KEY constraint failed</div>
+<span class="k-tag">失敗したとき</span>
+<h1>COMMIT で FOREIGN KEY constraint failed｜後回しの外部キーは直してもう一度</h1>
+<div class="k-meta"><span>SQLite 3.49.1 の実行例つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-transaction/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">文は全部通ったのに、最後の COMMIT だけ失敗したの。やり直し？</div></div><div class="k-say"><div class="k-who"><img src="/sql-transaction/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">閉じてはおらぬ。足りない親の行を足して、もう一度 COMMIT すればよいのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>SQLite で DEFERRABLE INITIALLY DEFERRED の外部キーは、<b>COMMIT のときに確かめます</b>。違反が残っていると COMMIT が失敗し、トランザクションは開いたままです。直して COMMIT し直すか ROLLBACK します。</div>
+<h2>実際に動かすと</h2>
+<p class="pl">準備の表</p><pre class="code">CREATE TABLE p(id INTEGER PRIMARY KEY);&#10;CREATE TABLE c(pid INTEGER REFERENCES p(id) DEFERRABLE INITIALLY DEFERRED);</pre><div class="k-table"><table class="run"><tr><th>順</th><th>実行した文</th><th>結果</th></tr><tr><td>1</td><td><code>PRAGMA foreign_keys=ON</code></td><td>OK</td></tr><tr><td>2</td><td><code>BEGIN</code></td><td>OK</td></tr><tr><td>3</td><td><code>INSERT INTO c VALUES(1)</code></td><td>OK</td></tr><tr><td>4</td><td><code>COMMIT</code></td><td>エラー: FOREIGN KEY constraint failed</td></tr><tr><td>5</td><td><code>INSERT INTO p VALUES(1)</code></td><td>OK</td></tr><tr><td>6</td><td><code>COMMIT</code></td><td>OK</td></tr><tr><td>7</td><td><code>SELECT pid FROM c</code></td><td>1</td></tr></table></div>
+<h2>使いどころ</h2>
+<p>親と子をどちらから入れてもよくしたいとき、互いを参照する2つの表に行を入れるときに使います。</p>
+<p>表の定義は REFERENCES p(id) DEFERRABLE INITIALLY DEFERRED の形です。外部キーの確認は、接続ごとに PRAGMA foreign_keys = ON が要ります。</p>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>SQLite の仕様を手元で調べたい人に</small><a href="https://www.amazon.co.jp/s?k=SQLite%20%E8%A7%A3%E8%AA%AC%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQLite の解説書を探す</a></li><li><small>SQL を基礎から確かめ直す人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL 入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-transaction/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="deferred-fk-1"><div class="k-q">問1　SQLite で後回しの外部キーがある子の表に、親のない行を BEGIN の中で追加しました。エラーが出るのはいつ？ (foreign_keys は ON)</div><button type="button" data-ok>COMMIT を実行したとき</button><button type="button">BEGIN を実行したとき</button><button type="button">追加した文を実行したとき</button><div class="k-exp" hidden>後回しの指定では、確認が COMMIT まで延びます。</div></div>
+<div class="k-quiz" data-id="deferred-fk-2"><div class="k-q">問2　SQLite で後回しの外部キーの違反により COMMIT が失敗しました。その直後に ROLLBACK を実行すると？</div><button type="button">追加した行だけが確定する</button><button type="button">開いていないというエラーになる</button><button type="button" data-ok>成功し、追加した行が消える</button><div class="k-exp" hidden>失敗した COMMIT はトランザクションを閉じません。</div></div>
+<div class="k-quiz" data-id="deferred-fk-3"><div class="k-q">問3　SQLite で後回しの指定がない外部キーの場合、親のない行の追加はいつ失敗する？ (foreign_keys は ON、BEGIN の中)</div><button type="button">次に SELECT した時点</button><button type="button" data-ok>追加した文の時点</button><button type="button">COMMIT の時点</button><div class="k-exp" hidden>指定がなければ文ごとに確かめます。</div></div>
+<div class="k-quiz" data-id="deferred-fk-4"><div class="k-q">問4　SQLite で後回しの外部キーの表に、BEGIN なしで親のない行を1つ追加すると？ (foreign_keys は ON)</div><button type="button">行が入り、後で消される</button><button type="button" data-ok>その文がエラーになり、行は入らない</button><button type="button">警告なしでそのまま残る</button><div class="k-exp" hidden>1文だけのトランザクションなので、文の終わりが COMMIT になります。</div></div>
+<div class="k-quiz" data-id="deferred-fk-5"><div class="k-q">問5　SQLite で子の行を先に、親の行を後に入れて COMMIT が通るのは、外部キーがどの指定のとき？ (foreign_keys は ON)</div><button type="button" data-ok>DEFERRABLE INITIALLY DEFERRED</button><button type="button">指定なし</button><button type="button">ON DELETE CASCADE だけ</button><div class="k-exp" hidden>確認を COMMIT まで延ばすので、順番が自由になります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>問題を解いて身につけたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>本を開いたまま入力したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%9B%B8%E8%A6%8B%E5%8F%B0%20%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで書見台を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-transaction/pragma-fk/"><b>PRAGMA foreign_keys = ON が効かない</b></a><a class="k-card" href="/sql-transaction/trigger-raise/"><b>トリガーの RAISE で全部戻る？</b></a><a class="k-card" href="/sql-error/foreign-key-failed/"><b>FOREIGN KEY constraint failed の原因</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-transaction/trigger-raise/">← 前: トリガーの RAISE で全部戻る？</a><a href="/sql-transaction/pragma-fk/">次: PRAGMA foreign_keys = ON が効かない →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と答えは SQLite 3.49.1 で実行して確かめました。</li><li>動きは SQLite 3.49.1 と Python 3.12 の sqlite3 で確かめたものです。ほかのデータベース製品の動きは扱っていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-transaction/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-transaction/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-transaction/assets/app.js" defer></script>
+</body>
+</html>

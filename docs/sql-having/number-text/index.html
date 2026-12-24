@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数の 1 と文字の &#x27;1&#x27; は別の組になる｜CAST でそろえる | SQLのGROUP BYとHAVING</title>
+<meta name="description" content="型を指定していない列には数と文字が混ざることがあり、別々の組になります。CAST(列 AS INTEGER) でそろえます。">
+<link rel="canonical" href="https://shoujikireview.com/sql-having/number-text/">
+<meta property="og:title" content="数の 1 と文字の &#x27;1&#x27; は別の組になる｜CAST でそろえる | SQLのGROUP BYとHAVING"><meta property="og:description" content="型を指定していない列には数と文字が混ざることがあり、別々の組になります。CAST(列 AS INTEGER) でそろえます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-having/number-text/">
+<link rel="icon" href="/sql-having/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-having/_kit/kit.css">
+<link rel="stylesheet" href="/sql-having/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"数の 1 と文字の '1' は別の組になる｜CAST でそろえる","description":"型を指定していない列には数と文字が混ざることがあり、別々の組になります。CAST(列 AS INTEGER) でそろえます。","url":"https://shoujikireview.com/sql-having/number-text/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLのGROUP BYとHAVING","url":"https://shoujikireview.com/sql-having/","description":"組がうまく分かれない、HAVING で絞ったら違う人が出る、0件が表に出ない。そんな場面の原因と直し方を、1ページに1つずつ実行した結果で確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"数と文字が混ざる 確認クイズ","url":"https://shoujikireview.com/sql-having/number-text/#drill","hasPart":[{"@type":"Question","name":"SQLite では、表 t(x) の行が (5)、('5')、(5) のとき、SELECT COUNT(*) FROM t GROUP BY x ORDER BY x; の結果は？","acceptedAnswer":{"@type":"Answer","text":"2、1"}},{"@type":"Question","name":"SQLite では、表 t(x) の行が (2)、(2.0)、(3) のとき、SELECT COUNT(*) FROM t GROUP BY x ORDER BY x; の結果は？","acceptedAnswer":{"@type":"Answer","text":"2、1"}},{"@type":"Question","name":"SQLite では、表 t(x) の行が (5)、('5') のとき、SELECT COUNT(DISTINCT x), COUNT(DISTINCT CAST(x AS INTEGER)) FROM t; の結果は？","acceptedAnswer":{"@type":"Answer","text":"(2, 1)"}},{"@type":"Question","name":"組が重複して見えるとき、値の種類を確かめる関数は？","acceptedAnswer":{"@type":"Answer","text":"typeof"}},{"@type":"Question","name":"CAST('abc' AS INTEGER) の結果を知らずに組をまとめると、起きうることは？","acceptedAnswer":{"@type":"Answer","text":"数でない文字が 0 の組に混ざる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-having/"},{"@type":"ListItem","position":2,"name":"組の作り方","item":"https://shoujikireview.com/sql-having/wake/"},{"@type":"ListItem","position":3,"name":"数と文字が混ざる","item":"https://shoujikireview.com/sql-having/number-text/"}]}</script>
+</head>
+<body data-base="/sql-having/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-having/"><img src="/sql-having/_kit/chars/owl.svg" alt="">SQLのGROUP BYとHAVING</a>
+  <nav class="k-nav"><a href="/sql-having/wake/">組の作り方</a><a href="/sql-having/shibori/">HAVING で絞る</a><a href="/sql-having/matome/">数えてまとめる</a><a href="/sql-having/ichiran/">索引</a><a href="/sql-having/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-having/">トップ</a> › <a href="/sql-having/wake/">組の作り方</a> › 数と文字が混ざる</div>
+<span class="k-tag">組の作り方</span>
+<h1>数の 1 と文字の &#x27;1&#x27; は別の組になる｜CAST でそろえる</h1>
+<div class="k-meta"><span>SQLite で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-having/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">学年ごとに数えたら、「1」が2行出てきたよ。</div></div><div class="k-say"><div class="k-who"><img src="/sql-having/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">片方は数の 1、もう片方は文字の &#x27;1&#x27; じゃな。見た目が同じでも値の種類が違うのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>型を指定していない列には数と文字が混ざることがあり、<b>別々の組</b>になります。CAST(列 AS INTEGER) でそろえます。</div>
+<h2>思ったとおりにならない SQL</h2>
+<p class="pl"><b>準備の表</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">CREATE TABLE kid(grade);&#10;INSERT INTO kid VALUES (1), ('1'), (2), ('2'), (2);</pre><p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT grade, typeof(grade), COUNT(&#42;) FROM kid GROUP BY grade ORDER BY grade;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">1 | integer | 1&#10;2 | integer | 2&#10;1 | text | 1&#10;2 | text | 1</pre>
+<h2>書き直した SQL</h2>
+<p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT CAST(grade AS INTEGER) AS g, COUNT(&#42;) FROM kid GROUP BY g ORDER BY g;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">1 | 2&#10;2 | 3</pre>
+<h2>数と文字が混ざるで気をつけること</h2>
+<p>typeof() を並べると、混ざっているかがすぐ分かります。一方、整数の 2 と小数の 2.0 は数として等しいので、同じ組に入ります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-having/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">列を INTEGER で作っておけば起きない？</div></div><div class="k-say"><div class="k-who"><img src="/sql-having/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">&#x27;1&#x27; のような文字は数に直して入るので起きにくいぞ。ただし数にできない文字は文字のまま入るのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>SQL を基本の構文から学び直す人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL 入門書を探す</a></li><li><small>引用符やかっこを打ち直すことが多い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで打ちやすいキーボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-having/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="number-text-1"><div class="k-q">問1　SQLite では、表 t(x) の行が (5)、(&#x27;5&#x27;)、(5) のとき、SELECT COUNT(*) FROM t GROUP BY x ORDER BY x; の結果は？</div><button type="button" data-ok>2、1</button><button type="button">3</button><button type="button">1、2</button><div class="k-exp" hidden>数の5が2件の組、文字の&#x27;5&#x27;が1件の組です。数が先に並びます。</div></div>
+<div class="k-quiz" data-id="number-text-2"><div class="k-q">問2　SQLite では、表 t(x) の行が (2)、(2.0)、(3) のとき、SELECT COUNT(*) FROM t GROUP BY x ORDER BY x; の結果は？</div><button type="button">1、1、1</button><button type="button">3</button><button type="button" data-ok>2、1</button><div class="k-exp" hidden>2 と 2.0 は等しいので1組です。</div></div>
+<div class="k-quiz" data-id="number-text-3"><div class="k-q">問3　SQLite では、表 t(x) の行が (5)、(&#x27;5&#x27;) のとき、SELECT COUNT(DISTINCT x), COUNT(DISTINCT CAST(x AS INTEGER)) FROM t; の結果は？</div><button type="button">(2, 2)</button><button type="button" data-ok>(2, 1)</button><button type="button">(1, 1)</button><div class="k-exp" hidden>そのままでは2種類、CAST の後は1種類です。</div></div>
+<div class="k-quiz" data-id="number-text-4"><div class="k-q">問4　組が重複して見えるとき、値の種類を確かめる関数は？</div><button type="button">length</button><button type="button" data-ok>typeof</button><button type="button">round</button><div class="k-exp" hidden>typeof は integer や text などを返します。</div></div>
+<div class="k-quiz" data-id="number-text-5"><div class="k-q">問5　CAST(&#x27;abc&#x27; AS INTEGER) の結果を知らずに組をまとめると、起きうることは？</div><button type="button" data-ok>数でない文字が 0 の組に混ざる</button><button type="button">その行が除かれる</button><button type="button">エラーで止まる</button><div class="k-exp" hidden>先頭に数がない文字は 0 になります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>書き方を手元で引きながら書きたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AA%E3%83%95%E3%82%A1%E3%83%AC%E3%83%B3%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の逆引き本を探す</a></li><li><small>SQL と結果の表を並べて見比べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-having/empty-null/"><b>空文字と NULL</b></a><a class="k-card" href="/sql-having/sum-text/"><b>桁区切りの合計</b></a><a class="k-card" href="/sql-nyumon/lessons/cast-round/"><b>CAST と ROUND</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-having/extra-space/">← 前: 前後の空白で分かれる</a><a href="/sql-having/empty-null/">次: 空文字と NULL →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/datatype3.html" rel="noopener">SQLite「Datatypes In SQLite」</a> (2026年12月24日に確認)</li><li>例と問題の結果は SQLite のものです。ほかのデータベース製品では結果が変わる場合があります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-having/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-having/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-having/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DROP TABLE を間違えても ROLLBACK で戻る？｜表の作成と削除も取り消せる | SQLのトランザクション 場面帳</title>
+<meta name="description" content="SQLite では、トランザクションの中のCREATE TABLE・DROP TABLE・ALTER TABLE も、ROLLBACK で取り消せます。COMMIT した後は戻りません。">
+<link rel="canonical" href="https://shoujikireview.com/sql-transaction/ddl-rollback/">
+<meta property="og:title" content="DROP TABLE を間違えても ROLLBACK で戻る？｜表の作成と削除も取り消せる | SQLのトランザクション 場面帳"><meta property="og:description" content="SQLite では、トランザクションの中のCREATE TABLE・DROP TABLE・ALTER TABLE も、ROLLBACK で取り消せます。COMMIT した後は戻りません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-transaction/ddl-rollback/">
+<link rel="icon" href="/sql-transaction/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-transaction/_kit/kit.css">
+<link rel="stylesheet" href="/sql-transaction/assets/site.css">
+<link rel="stylesheet" href="/sql-transaction/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"DROP TABLE を間違えても ROLLBACK で戻る？｜表の作成と削除も取り消せる","description":"SQLite では、トランザクションの中のCREATE TABLE・DROP TABLE・ALTER TABLE も、ROLLBACK で取り消せます。COMMIT した後は戻りません。","url":"https://shoujikireview.com/sql-transaction/ddl-rollback/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLのトランザクション 場面帳","url":"https://shoujikireview.com/sql-transaction/","description":"送金が片方だけ残った、ROLLBACK できない、database is locked が出た。SQLite のトランザクションでつまずく場面を、1ページに1つずつ実行例で確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"DROP TABLE を間違えても ROLLBACK で戻る？ 確認クイズ","url":"https://shoujikireview.com/sql-transaction/ddl-rollback/#drill","hasPart":[{"@type":"Question","name":"SQLite で BEGIN の後に CREATE TABLE memo(x) を実行し、ROLLBACK しました。memo 表はどうなる？","acceptedAnswer":{"@type":"Answer","text":"作られなかったことになる"}},{"@type":"Question","name":"SQLite で2行ある表 acc に、BEGIN の中で ALTER TABLE acc ADD COLUMN memo TEXT を実行して ROLLBACK しました。その後の SELECT memo FROM acc は？","acceptedAnswer":{"@type":"Answer","text":"no such column のエラーになる"}},{"@type":"Question","name":"SQLite で BEGIN、DROP TABLE acc、COMMIT、ROLLBACK の順に実行しました。acc 表は？","acceptedAnswer":{"@type":"Answer","text":"消えたまま (ROLLBACK はエラー)"}},{"@type":"Question","name":"SQLite で表の作り直し (新しい表を作る、行を移す、古い表を消す) を安全にするには？","acceptedAnswer":{"@type":"Answer","text":"3つの作業を BEGIN と COMMIT で囲む"}},{"@type":"Question","name":"SQLite で、同じトランザクションの中で作ったばかりの表に INSERT できる？","acceptedAnswer":{"@type":"Answer","text":"できる (確定前でも同じ接続から使える)"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-transaction/"},{"@type":"ListItem","position":2,"name":"始め方と確定","item":"https://shoujikireview.com/sql-transaction/begin/"},{"@type":"ListItem","position":3,"name":"DROP TABLE を間違えても ROLLBACK で戻る？","item":"https://shoujikireview.com/sql-transaction/ddl-rollback/"}]}</script>
+</head>
+<body data-base="/sql-transaction/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-transaction/"><img src="/sql-transaction/_kit/chars/owl.svg" alt="">SQLのトランザクション 場面帳</a>
+  <nav class="k-nav"><a href="/sql-transaction/begin/">始め方と確定</a><a href="/sql-transaction/fail/">失敗したとき</a><a href="/sql-transaction/save/">途中の印</a><a href="/sql-transaction/py/">Python の sqlite3</a><a href="/sql-transaction/lock/">2つの接続</a><a href="/sql-transaction/ichiran/">索引</a><a href="/sql-transaction/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-transaction/">トップ</a> › <a href="/sql-transaction/begin/">始め方と確定</a> › DROP TABLE を間違えても ROLLBACK で戻る？</div>
+<span class="k-tag">始め方と確定</span>
+<h1>DROP TABLE を間違えても ROLLBACK で戻る？｜表の作成と削除も取り消せる</h1>
+<div class="k-meta"><span>SQLite 3.49.1 の実行例つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-transaction/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">表ごと消しちゃった！でも BEGIN してあったら戻せる？</div></div><div class="k-say"><div class="k-who"><img src="/sql-transaction/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">SQLite では、COMMIT の前なら DROP TABLE も CREATE TABLE も取り消せるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>SQLite では、トランザクションの中の<b>CREATE TABLE・DROP TABLE・ALTER TABLE</b> も、ROLLBACK で取り消せます。COMMIT した後は戻りません。</div>
+<h2>実際に動かすと</h2>
+<p class="pl">準備の表</p><pre class="code">CREATE TABLE acc(name TEXT PRIMARY KEY, bal INTEGER CHECK(bal &gt;= 0));&#10;INSERT INTO acc VALUES('sato',500),('ito',300);</pre><div class="k-table"><table class="run"><tr><th>順</th><th>実行した文</th><th>結果</th></tr><tr><td>1</td><td><code>BEGIN</code></td><td>OK</td></tr><tr><td>2</td><td><code>DROP TABLE acc</code></td><td>OK</td></tr><tr><td>3</td><td><code>SELECT COUNT(&#42;) FROM acc</code></td><td>エラー: no such table: acc</td></tr><tr><td>4</td><td><code>ROLLBACK</code></td><td>OK</td></tr><tr><td>5</td><td><code>SELECT COUNT(&#42;) FROM acc</code></td><td>2</td></tr></table></div>
+<h2>表の形を変える作業での使い方</h2>
+<ul><li>列を足す、表を作り直してデータを移す、といった何段もの作業をひと組にできる</li><li>途中で失敗したら ROLLBACK し、作りかけの表を残さない</li></ul>
+<div class="k-warn"><b>自動で確定する状態に注意</b>BEGIN を打っていなければ、DROP TABLE はその場で確定します。大事なデータベースは、ファイルの控えも取っておきます。</div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>SQLite の仕様を手元で調べたい人に</small><a href="https://www.amazon.co.jp/s?k=SQLite%20%E8%A7%A3%E8%AA%AC%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQLite の解説書を探す</a></li><li><small>データベースの控えを別の場所に置く人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91SSD%201TB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けSSDを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-transaction/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="ddl-rollback-1"><div class="k-q">問1　SQLite で BEGIN の後に CREATE TABLE memo(x) を実行し、ROLLBACK しました。memo 表はどうなる？</div><button type="button">列だけが消えて表は残る</button><button type="button" data-ok>作られなかったことになる</button><button type="button">空の表が残る</button><div class="k-exp" hidden>表の作成も取り消しの対象です。</div></div>
+<div class="k-quiz" data-id="ddl-rollback-2"><div class="k-q">問2　SQLite で2行ある表 acc に、BEGIN の中で ALTER TABLE acc ADD COLUMN memo TEXT を実行して ROLLBACK しました。その後の SELECT memo FROM acc は？</div><button type="button">NULL が2行返る</button><button type="button" data-ok>no such column のエラーになる</button><button type="button">空文字が2行返る</button><div class="k-exp" hidden>列の追加も取り消され、memo 列はありません。</div></div>
+<div class="k-quiz" data-id="ddl-rollback-3"><div class="k-q">問3　SQLite で BEGIN、DROP TABLE acc、COMMIT、ROLLBACK の順に実行しました。acc 表は？</div><button type="button" data-ok>消えたまま (ROLLBACK はエラー)</button><button type="button">ROLLBACK で元に戻る</button><button type="button">空の表として戻る</button><div class="k-exp" hidden>COMMIT で削除が確定し、戻す対象がなくなります。</div></div>
+<div class="k-quiz" data-id="ddl-rollback-4"><div class="k-q">問4　SQLite で表の作り直し (新しい表を作る、行を移す、古い表を消す) を安全にするには？</div><button type="button" data-ok>3つの作業を BEGIN と COMMIT で囲む</button><button type="button">先に古い表を消してから新しい表を作る</button><button type="button">作業ごとに COMMIT する</button><div class="k-exp" hidden>途中で失敗しても ROLLBACK で元の状態に戻せます。</div></div>
+<div class="k-quiz" data-id="ddl-rollback-5"><div class="k-q">問5　SQLite で、同じトランザクションの中で作ったばかりの表に INSERT できる？</div><button type="button">できるが、その行は必ず残る</button><button type="button" data-ok>できる (確定前でも同じ接続から使える)</button><button type="button">できない (COMMIT するまで表が見えない)</button><div class="k-exp" hidden>作った接続からは、未確定の表もそのまま使えます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>問題を解いて身につけたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>本を開いたまま入力したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%9B%B8%E8%A6%8B%E5%8F%B0%20%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで書見台を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-transaction/vacuum/"><b>cannot VACUUM from within a transaction の意味</b></a><a class="k-card" href="/sql-transaction/half-transfer/"><b>送金の2つの UPDATE が片方だけ残る</b></a><a class="k-card" href="/sql-nyumon/lessons/create-table/"><b>CREATE TABLE と制約</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-transaction/changes-check/">← 前: 残高不足なら送金しない</a><a href="/sql-transaction/vacuum/">次: cannot VACUUM from within a transaction の意味 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と答えは SQLite 3.49.1 で実行して確かめました。</li><li>動きは SQLite 3.49.1 と Python 3.12 の sqlite3 で確かめたものです。ほかのデータベース製品の動きは扱っていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-transaction/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-transaction/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-transaction/assets/app.js" defer></script>
+</body>
+</html>

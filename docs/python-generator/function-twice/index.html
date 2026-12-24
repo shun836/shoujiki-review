@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonの関数にジェネレーターを渡すと2回目の集計が空になる | Pythonのジェネレータとイテレータ 場面帳</title>
+<meta name="description" content="引数を2回以上読む関数は、受け取った直後に items = list(items) とすると、どんな入力でも正しく動きます。">
+<link rel="canonical" href="https://shoujikireview.com/python-generator/function-twice/">
+<meta property="og:title" content="Pythonの関数にジェネレーターを渡すと2回目の集計が空になる | Pythonのジェネレータとイテレータ 場面帳"><meta property="og:description" content="引数を2回以上読む関数は、受け取った直後に items = list(items) とすると、どんな入力でも正しく動きます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-generator/function-twice/">
+<link rel="icon" href="/python-generator/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-generator/_kit/kit.css">
+<link rel="stylesheet" href="/python-generator/assets/site.css">
+<link rel="stylesheet" href="/python-generator/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonの関数にジェネレーターを渡すと2回目の集計が空になる","description":"引数を2回以上読む関数は、受け取った直後に items = list(items) とすると、どんな入力でも正しく動きます。","url":"https://shoujikireview.com/python-generator/function-twice/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのジェネレータとイテレータ 場面帳","url":"https://shoujikireview.com/python-generator/","description":"「2回目が空になる」「next で止まる」「大きいファイルを少しずつ読みたい」などの場面を、1ページに1つずつ説明するサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"2回読む関数 確認クイズ","url":"https://shoujikireview.com/python-generator/function-twice/#drill","hasPart":[{"@type":"Question","name":"次のコードを実行するとどうなる？\ndef span(xs):\n    return max(xs) - min(xs)\nspan(n for n in [1, 5])","acceptedAnswer":{"@type":"Answer","text":"ValueError"}},{"@type":"Question","name":"次のコードの表示は？\ndef ratio(xs):\n    n = sum(1 for _ in xs)\n    return sum(xs) / n\nprint(ratio(iter([2, 4])))","acceptedAnswer":{"@type":"Answer","text":"0.0"}},{"@type":"Question","name":"次のコードの表示は？\ndef f(xs):\n    xs = list(xs)\n    print(sum(xs), max(xs))\nf(n for n in [1, 2, 3])","acceptedAnswer":{"@type":"Answer","text":"6 3"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\ndef first(xs):\n    return xs[0]\nfirst(n for n in [1])","acceptedAnswer":{"@type":"Answer","text":"TypeError"}},{"@type":"Question","name":"件数が非常に多い入力を1回の for だけで合計と件数にする書き方は？","acceptedAnswer":{"@type":"Answer","text":"ループの中で合計と件数を同時に足していく"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-generator/"},{"@type":"ListItem","position":2,"name":"使い切りと読み進み","item":"https://shoujikireview.com/python-generator/kara/"},{"@type":"ListItem","position":3,"name":"2回読む関数","item":"https://shoujikireview.com/python-generator/function-twice/"}]}</script>
+</head>
+<body data-base="/python-generator/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-generator/"><img src="/python-generator/_kit/chars/owl.svg" alt="">Pythonのジェネレータとイテレータ 場面帳</a>
+  <nav class="k-nav"><a href="/python-generator/shikumi/">取り出しの仕組み</a><a href="/python-generator/kara/">使い切りと読み進み</a><a href="/python-generator/owari/">終わりと状態</a><a href="/python-generator/nagasu/">大きいデータを流す</a><a href="/python-generator/ichiran/">索引</a><a href="/python-generator/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-generator/">トップ</a> › <a href="/python-generator/kara/">使い切りと読み進み</a> › 2回読む関数</div>
+<span class="k-tag">使い切りと読み進み</span>
+<h1>Pythonの関数にジェネレーターを渡すと2回目の集計が空になる</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-generator/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">平均を出す関数にリストは通るのに、ジェネレーターだと0除算になるの。</div></div><div class="k-say"><div class="k-who"><img src="/python-generator/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">中で sum と件数の2回読んでおる。最初にリストにするのが安全じゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>引数を<b>2回以上読む関数</b>は、受け取った直後に <b>items = list(items)</b> とすると、どんな入力でも正しく動きます。</div>
+<h2>2回読むと失敗する</h2>
+<p class="pl">2回読むと失敗する</p><pre class="code">def average(xs):&#10;    total = sum(xs)&#10;    count = sum(1 for _ in xs)&#10;    return total / count&#10;&#10;print(average([2, 4&#93;))&#10;try:&#10;    print(average(n for n in [2, 4&#93;))&#10;except ZeroDivisionError:&#10;    print("2回目が空で失敗")</pre><p class="pl">実行結果</p><pre class="out">3.0&#10;2回目が空で失敗</pre>
+<h2>最初にリストにする</h2>
+<p class="pl">最初にリストにする</p><pre class="code">def average(xs):&#10;    xs = list(xs)&#10;    return sum(xs) / len(xs)&#10;&#10;print(average(n for n in [2, 4&#93;))</pre><p class="pl">実行結果</p><pre class="out">3.0</pre>
+<h2>読み方と対策</h2>
+<div class="k-table"><table><tr><th>関数の中身</th><th>対策</th></tr><tr><td>1回だけ for で回す</td><td>そのままでよい</td></tr><tr><td>sum と max の両方</td><td>先に list() にする</td></tr><tr><td>len(xs) を使う</td><td>先に list() にする</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-generator/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">2回目の集計が空でも、エラーで気づけるよね？</div></div><div class="k-say"><div class="k-who"><img src="/python-generator/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">気づけぬ事もある。sum は 0 を返して静かに通るのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>仕事で書き方を引きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li><li><small>Python を基礎から固めたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8%20%E5%88%9D%E5%BF%83%E8%80%85&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-generator/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="function-twice-1"><div class="k-q">問1　次のコードを実行するとどうなる？
+def span(xs):
+    return max(xs) - min(xs)
+span(n for n in [1, 5])</div><button type="button" data-ok>ValueError</button><button type="button">TypeError</button><button type="button">ZeroDivisionError</button><button type="button">StopIteration</button><div class="k-exp" hidden>1回目の max で使い切り、次の min は空の入力になります。</div></div>
+<div class="k-quiz" data-id="function-twice-2"><div class="k-q">問2　次のコードの表示は？
+def ratio(xs):
+    n = sum(1 for _ in xs)
+    return sum(xs) / n
+print(ratio(iter([2, 4])))</div><button type="button">1.0</button><button type="button" data-ok>0.0</button><button type="button">3.0</button><button type="button">6.0</button><div class="k-exp" hidden>合計は2回目なので0になり、件数の方は先に数えた2です。</div></div>
+<div class="k-quiz" data-id="function-twice-3"><div class="k-q">問3　次のコードの表示は？
+def f(xs):
+    xs = list(xs)
+    print(sum(xs), max(xs))
+f(n for n in [1, 2, 3])</div><button type="button">6 0</button><button type="button">0 0</button><button type="button">0 3</button><button type="button" data-ok>6 3</button><div class="k-exp" hidden>list にした後は、どちらも同じ中身を読めます。</div></div>
+<div class="k-quiz" data-id="function-twice-4"><div class="k-q">問4　次のコードを実行するとどうなる？
+def first(xs):
+    return xs[0]
+first(n for n in [1])</div><button type="button">ValueError</button><button type="button">AttributeError</button><button type="button" data-ok>TypeError</button><button type="button">IndexError</button><div class="k-exp" hidden>ジェネレーターには添字が使えません。</div></div>
+<div class="k-quiz" data-id="function-twice-5"><div class="k-q">問5　件数が非常に多い入力を1回の for だけで合計と件数にする書き方は？</div><button type="button" data-ok>ループの中で合計と件数を同時に足していく</button><button type="button">reversed() で後ろから読み直す</button><button type="button">先に len() を呼んでから sum() する</button><button type="button">sum() を2回呼ぶ</button><div class="k-exp" hidden>1件ずつ足せば、全部を保存せずに済みます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>記号の入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li><li><small>値の動きを手で追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-generator/second-empty/"><b>2回目は空</b></a><a class="k-card" href="/python-generator/iter-generator/"><b>何度でも回る</b></a><a class="k-card" href="/python-basic/lessons/list/"><b>リストの基本ドリル</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-generator/second-empty/">← 前: 2回目は空</a><a href="/python-generator/for-break/">次: 途中から続き →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題は Python 3.12.10 で実行して確かめました。</li><li>動作は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-generator/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-generator/about/">このサイトについて</a></div></div></footer>
+<script src="/python-generator/assets/app.js" defer></script>
+</body>
+</html>

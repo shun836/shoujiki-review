@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonから別の命令を動かす基本 (subprocess.run にリストで渡す) | Pythonのsubprocessで命令を動かす 1場面1ページ</title>
+<meta name="description" content="命令と引数を並べたリストを subprocess.run に渡すと、その命令が終わるまで待ち、結果をまとめた CompletedProcess が返ります。">
+<link rel="canonical" href="https://shoujikireview.com/python-subprocess/run-list/">
+<meta property="og:title" content="Pythonから別の命令を動かす基本 (subprocess.run にリストで渡す) | Pythonのsubprocessで命令を動かす 1場面1ページ"><meta property="og:description" content="命令と引数を並べたリストを subprocess.run に渡すと、その命令が終わるまで待ち、結果をまとめた CompletedProcess が返ります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-subprocess/run-list/">
+<link rel="icon" href="/python-subprocess/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-subprocess/_kit/kit.css">
+<link rel="stylesheet" href="/python-subprocess/assets/site.css">
+<link rel="stylesheet" href="/python-subprocess/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonから別の命令を動かす基本 (subprocess.run にリストで渡す)","description":"命令と引数を並べたリストを subprocess.run に渡すと、その命令が終わるまで待ち、結果をまとめた CompletedProcess が返ります。","url":"https://shoujikireview.com/python-subprocess/run-list/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのsubprocessで命令を動かす 1場面1ページ","url":"https://shoujikireview.com/python-subprocess/","description":"別の命令の出力を受け取る、日本語が文字化けする、終了コードを調べる、時間切れにする、文字を入力として渡すなど、subprocess でつまずく場面を1ページずつ説明します。例は Python 自身を呼び出す形で実際に動かして、出力を確かめ…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"run の基本 確認クイズ","url":"https://shoujikireview.com/python-subprocess/run-list/#drill","hasPart":[{"@type":"Question","name":"出力の指定を何も付けずに subprocess.run で子を動かしたとき、戻り値の stdout は？","acceptedAnswer":{"@type":"Answer","text":"None"}},{"@type":"Question","name":"subprocess.run が親のプログラムに戻ってくるのはいつ？","acceptedAnswer":{"@type":"Answer","text":"子が終わった後"}},{"@type":"Question","name":"subprocess.run([PY, \"-c\", \"pass\"]) の戻り値の型の名前は？ (PY は Python の実行ファイルのパス)","acceptedAnswer":{"@type":"Answer","text":"CompletedProcess"}},{"@type":"Question","name":"subprocess.run に [\"tool\", \"-n\", \"3\"] というリストを渡すと、実行されるプログラムは？","acceptedAnswer":{"@type":"Answer","text":"tool"}},{"@type":"Question","name":"子が失敗で終わっても、引数を付けない subprocess.run はどうする？","acceptedAnswer":{"@type":"Answer","text":"例外を出さずに結果を返す"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-subprocess/"},{"@type":"ListItem","position":2,"name":"出力を受け取る","item":"https://shoujikireview.com/python-subprocess/output/"},{"@type":"ListItem","position":3,"name":"run の基本","item":"https://shoujikireview.com/python-subprocess/run-list/"}]}</script>
+</head>
+<body data-base="/python-subprocess/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-subprocess/"><img src="/python-subprocess/_kit/chars/owl.svg" alt="">Pythonのsubprocessで命令を動かす 1場面1ページ</a>
+  <nav class="k-nav"><a href="/python-subprocess/output/">出力を受け取る</a><a href="/python-subprocess/encoding/">日本語と文字化け</a><a href="/python-subprocess/status/">成功と失敗の確かめ方</a><a href="/python-subprocess/args/">引数・入力・実行場所</a><a href="/python-subprocess/ichiran/">索引</a><a href="/python-subprocess/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-subprocess/">トップ</a> › <a href="/python-subprocess/output/">出力を受け取る</a> › run の基本</div>
+<span class="k-tag">出力を受け取る</span>
+<h1>Pythonから別の命令を動かす基本 (subprocess.run にリストで渡す)</h1>
+<div class="k-meta"><span>Python 3.12 (Windows) で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-subprocess/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">Python のプログラムから、別のプログラムを1つ動かすには何を使うの？</div></div><div class="k-say"><div class="k-who"><img src="/python-subprocess/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">まずは subprocess.run じゃ。命令の名前と引数を、リストに分けて渡すのじゃよ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>命令と引数を並べたリストを <b>subprocess.run</b> に渡すと、その命令が終わるまで待ち、結果をまとめた CompletedProcess が返ります。</div>
+<h2>起動して、返ってきた物を見る</h2>
+<p class="pl">別の Python を1つ起動するコード</p><pre class="code">import subprocess&#10;import sys&#10;&#10;&#10;print("前", flush=True)&#10;r = subprocess.run([sys.executable, "-c", "print('child')"&#93;)&#10;print(type(r).__name__)&#10;print(r.returncode, r.stdout)</pre><p class="pl">画面の出力</p><pre class="out">前&#10;child&#10;CompletedProcess&#10;0 None</pre>
+<p>子の出力は画面に流れただけなので、r.stdout は None のままです。親の print に flush=True を付けたのは、親の文字が後から出て順番が入れ替わるのを防ぐためです。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-subprocess/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">r.stdout に子の出力が入ると思っていたの。</div></div><div class="k-say"><div class="k-who"><img src="/python-subprocess/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">受け取る指定を書かないと入らないのじゃ。画面に出て終わりじゃよ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ファイル操作を基礎から学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 入門書を探す</a></li><li><small>書き方をすぐ引きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-subprocess/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="run-list-1"><div class="k-q">問1　出力の指定を何も付けずに subprocess.run で子を動かしたとき、戻り値の stdout は？</div><button type="button">子が表示した文字列</button><button type="button">空の bytes</button><button type="button" data-ok>None</button><div class="k-exp" hidden>受け取る指定がない出力は親と同じ行き先に流れ、戻り値には残りません。</div></div>
+<div class="k-quiz" data-id="run-list-2"><div class="k-q">問2　subprocess.run が親のプログラムに戻ってくるのはいつ？</div><button type="button">子が最初の1行を出した時</button><button type="button" data-ok>子が終わった後</button><button type="button">子を起動した直後</button><div class="k-exp" hidden>run は終了を待ってから結果を返します。待たずに進めたい場合は Popen を使います。</div></div>
+<div class="k-quiz" data-id="run-list-3"><div class="k-q">問3　subprocess.run([PY, &quot;-c&quot;, &quot;pass&quot;]) の戻り値の型の名前は？ (PY は Python の実行ファイルのパス)</div><button type="button">Popen</button><button type="button">int</button><button type="button" data-ok>CompletedProcess</button><div class="k-exp" hidden>終了コードや出力をまとめて持つ型が返ります。</div></div>
+<div class="k-quiz" data-id="run-list-4"><div class="k-q">問4　subprocess.run に [&quot;tool&quot;, &quot;-n&quot;, &quot;3&quot;] というリストを渡すと、実行されるプログラムは？</div><button type="button">3</button><button type="button" data-ok>tool</button><button type="button">-n</button><div class="k-exp" hidden>先頭の要素がプログラム名で、残りは引数です。</div></div>
+<div class="k-quiz" data-id="run-list-5"><div class="k-q">問5　子が失敗で終わっても、引数を付けない subprocess.run はどうする？</div><button type="button" data-ok>例外を出さずに結果を返す</button><button type="button">自動でもう一度動かす</button><button type="button">CalledProcessError を出す</button><div class="k-exp" hidden>失敗を例外にしたいときは check=True を付けます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>コードと実行画面を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li><li><small>かっこや引用符をよく打ち間違える人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-subprocess/capture-output/"><b>出力を変数へ</b></a><a class="k-card" href="/python-subprocess/returncode/"><b>終了コード</b></a></div>
+<div class="k-pager"><span></span><a href="/python-subprocess/capture-output/">次: 出力を変数へ →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/ja/3.12/library/subprocess.html" rel="noopener">Python 3.12 ドキュメント subprocess</a> (2026年12月24日に確認)</li><li>出力は Windows の Python 3.12 (日本語の設定、既定の文字コードは cp932、UTF-8 モードは使わない) で実行した結果です。Linux と Mac の実機では実行していません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-subprocess/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-subprocess/about/">このサイトについて</a></div></div></footer>
+<script src="/python-subprocess/assets/app.js" defer></script>
+</body>
+</html>
