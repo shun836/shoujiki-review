@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>heapqとbisectの使い分け｜最小だけ欲しいか、順位や範囲が欲しいか | Pythonのheapqとbisectの場面帳</title>
+<meta name="description" content="追加しながら最小を次々取り出すなら heapq。何番目か・範囲の件数・前後の値が要るなら昇順のリストと bisect。最後に一度並べるだけなら sorted で足ります。">
+<link rel="canonical" href="https://shoujikireview.com/python-heapq/heap-or-bisect/">
+<meta property="og:title" content="heapqとbisectの使い分け｜最小だけ欲しいか、順位や範囲が欲しいか | Pythonのheapqとbisectの場面帳"><meta property="og:description" content="追加しながら最小を次々取り出すなら heapq。何番目か・範囲の件数・前後の値が要るなら昇順のリストと bisect。最後に一度並べるだけなら sorted で足ります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-heapq/heap-or-bisect/">
+<link rel="icon" href="/python-heapq/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-heapq/_kit/kit.css">
+<link rel="stylesheet" href="/python-heapq/assets/site.css">
+<link rel="stylesheet" href="/python-heapq/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"heapqとbisectの使い分け｜最小だけ欲しいか、順位や範囲が欲しいか","description":"追加しながら最小を次々取り出すなら heapq。何番目か・範囲の件数・前後の値が要るなら昇順のリストと bisect。最後に一度並べるだけなら sorted で足ります。","url":"https://shoujikireview.com/python-heapq/heap-or-bisect/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのheapqとbisectの場面帳","url":"https://shoujikireview.com/python-heapq/","description":"Python の heapq (ヒープ) と bisect (二分探索) で迷う場面を、「小さい順に取り出せない」「同じ値の位置がずれる」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で確かめて…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"heapqとbisectの使い分け 確認クイズ","url":"https://shoujikireview.com/python-heapq/heap-or-bisect/#drill","hasPart":[{"@type":"Question","name":"このコードのように「次に処理する仕事」を1件ずつ取る場面で heapq を選ぶ理由は？\nimport heapq\nh = [4, 1, 3]\nheapq.heapify(h)\nprint(heapq.heappop(h))","acceptedAnswer":{"@type":"Answer","text":"全部を並べ切らずに、最小を取り出せるから"}},{"@type":"Question","name":"「75点は下から何番目の位置か」を何度も聞かれる場面に bisect が向く理由は？\nfrom bisect import bisect_left\nprint(bisect_left([60, 70, 80], 75))","acceptedAnswer":{"@type":"Answer","text":"昇順の並びなら位置を2分で探せるから"}},{"@type":"Question","name":"このコードのヒープの添字 1 を「2番目の値」にできないのはなぜ？\nimport heapq\nh = [1, 8, 3]\nheapq.heapify(h)\nprint(h[1])","acceptedAnswer":{"@type":"Answer","text":"ヒープは全体の順番を保たないから"}},{"@type":"Question","name":"最初に全部そろっていて、順に1回読むだけのとき、このコードで十分な理由は？\nprint(sorted([3, 1, 2]))","acceptedAnswer":{"@type":"Answer","text":"追加も取り出しの繰り返しもないから"}},{"@type":"Question","name":"追加がとても多く最小しか使わないとき、このコードのように insort で昇順を保つ方法を避ける理由は？\nfrom bisect import insort\ns = [2, 4, 6]\ninsort(s, 1)\nprint(s)","acceptedAnswer":{"@type":"Answer","text":"先頭に入るたび、後ろの要素を全部ずらすから"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-heapq/"},{"@type":"ListItem","position":2,"name":"使い分け","item":"https://shoujikireview.com/python-heapq/miwake/"},{"@type":"ListItem","position":3,"name":"heapqとbisectの使い分け","item":"https://shoujikireview.com/python-heapq/heap-or-bisect/"}]}</script>
+</head>
+<body data-base="/python-heapq/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-heapq/"><img src="/python-heapq/_kit/chars/owl.svg" alt="">Pythonのheapqとbisectの場面帳</a>
+  <nav class="k-nav"><a href="/python-heapq/kihon/">heapqの基本</a><a href="/python-heapq/ouyou/">heapqの応用</a><a href="/python-heapq/nibun/">bisectの基本</a><a href="/python-heapq/chuui/">bisectの注意</a><a href="/python-heapq/miwake/">使い分け</a><a href="/python-heapq/ichiran/">索引</a><a href="/python-heapq/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-heapq/">トップ</a> › <a href="/python-heapq/miwake/">使い分け</a> › heapqとbisectの使い分け</div>
+<span class="k-tag">使い分け</span>
+<h1>heapqとbisectの使い分け｜最小だけ欲しいか、順位や範囲が欲しいか</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-heapq/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">どちらも順番の道具でしょ。どう選べばいいの？</div></div><div class="k-say"><div class="k-who"><img src="/python-heapq/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble"><b>次の1件 (最小) だけなら heapq、位置や範囲を知りたいなら bisect</b> じゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>追加しながら<b>最小を次々取り出す</b>なら heapq。<b>何番目か・範囲の件数・前後の値</b>が要るなら昇順のリストと bisect。最後に一度並べるだけなら sorted で足ります。</div>
+<h2>実行して確かめる</h2>
+<p class="pl">同じ値で2つを比べる</p><pre class="code">import heapq&#10;from bisect import insort, bisect_left&#10;h, s = [&#93;, [&#93;&#10;for x in [5, 2, 9, 4&#93;:&#10;    heapq.heappush(h, x)&#10;    insort(s, x)&#10;print(h[0&#93;, s[0&#93;)&#10;print(s, bisect_left(s, 5))</pre><p class="pl">実行結果</p><pre class="out">2 2&#10;[2, 4, 5, 9&#93; 2</pre>
+<h2>場面ごとの選び方</h2>
+<div class="k-table"><table><tr><th>したいこと</th><th>道具</th></tr><tr><td>追加しつつ最小を取り出す</td><td>heapq</td></tr><tr><td>5 は小さい方から何番目か</td><td>bisect</td></tr><tr><td>範囲内の件数</td><td>bisect</td></tr><tr><td>一度だけ順に並べる</td><td>sorted</td></tr></table></div>
+<div class="k-point"><b>追加の手間</b>insort は場所を探すのは速いものの、後ろの要素をずらすので件数が多いと重くなります。heappush は木の高さの分だけです。</div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-heapq/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">bisect の方が何でもできるから上位互換？</div></div><div class="k-say"><div class="k-who"><img src="/python-heapq/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">追加のたびに要素をずらすのじゃ。最小を取るだけなら heapq が軽いぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>変数やリストの基礎から確かめ直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li><li><small>データ構造を図で理解してから書きたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%A2%E3%83%AB%E3%82%B4%E3%83%AA%E3%82%BA%E3%83%A0%20%E3%83%87%E3%83%BC%E3%82%BF%E6%A7%8B%E9%80%A0%20Python%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでアルゴリズムとデータ構造の本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-heapq/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="heap-or-bisect-1"><div class="k-q">問1　このコードのように「次に処理する仕事」を1件ずつ取る場面で heapq を選ぶ理由は？
+import heapq
+h = [4, 1, 3]
+heapq.heapify(h)
+print(heapq.heappop(h))</div><button type="button">何番目かを直接引けるから</button><button type="button">全体が常に昇順で見えるから</button><button type="button" data-ok>全部を並べ切らずに、最小を取り出せるから</button><button type="button">重複が自動で消えるから</button><div class="k-exp" hidden>欲しいのが最小だけなら、全体の順は保たなくて済みます。</div></div>
+<div class="k-quiz" data-id="heap-or-bisect-2"><div class="k-q">問2　「75点は下から何番目の位置か」を何度も聞かれる場面に bisect が向く理由は？
+from bisect import bisect_left
+print(bisect_left([60, 70, 80], 75))</div><button type="button">ヒープの添字がそのまま順位になるから</button><button type="button" data-ok>昇順の並びなら位置を2分で探せるから</button><button type="button">位置は数えずに常に一定だから</button><button type="button">bisect は並びを自動で作るから</button><div class="k-exp" hidden>ヒープの添字は順位を表しません。</div></div>
+<div class="k-quiz" data-id="heap-or-bisect-3"><div class="k-q">問3　このコードのヒープの添字 1 を「2番目の値」にできないのはなぜ？
+import heapq
+h = [1, 8, 3]
+heapq.heapify(h)
+print(h[1])</div><button type="button">3 が取り出されたから</button><button type="button" data-ok>ヒープは全体の順番を保たないから</button><button type="button">heapify が 8 を大きくするから</button><button type="button">添字 1 は空いているから</button><div class="k-exp" hidden>順位が要るなら sorted か bisect の昇順リストにします。</div></div>
+<div class="k-quiz" data-id="heap-or-bisect-4"><div class="k-q">問4　最初に全部そろっていて、順に1回読むだけのとき、このコードで十分な理由は？
+print(sorted([3, 1, 2]))</div><button type="button">sorted は元を並べかえるから</button><button type="button" data-ok>追加も取り出しの繰り返しもないから</button><button type="button">sorted は重複を消すから</button><button type="button">heapq は3件だと動かないから</button><div class="k-exp" hidden>sorted は元のリストを変えず、新しいリストを返します。</div></div>
+<div class="k-quiz" data-id="heap-or-bisect-5"><div class="k-q">問5　追加がとても多く最小しか使わないとき、このコードのように insort で昇順を保つ方法を避ける理由は？
+from bisect import insort
+s = [2, 4, 6]
+insort(s, 1)
+print(s)</div><button type="button">insort は重複でエラーになるから</button><button type="button">insort は最小を入れられないから</button><button type="button" data-ok>先頭に入るたび、後ろの要素を全部ずらすから</button><button type="button">昇順のリストでは最小が末尾だから</button><div class="k-exp" hidden>場所探しは速くても、挿入は件数に比例します。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>コードを長い時間打つ人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97%20%E9%9D%99%E9%9F%B3&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li><li><small>開いた本を見ながら打ちたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E6%9B%B8%E8%A6%8B%E5%8F%B0%20%E9%87%91%E5%B1%9E&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでブックスタンドを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-heapq/topk-stream/"><b>大きいk件を残し続ける</b></a><a class="k-card" href="/python-heapq/merge-sorted/"><b>並んだ列をまとめる</b></a><a class="k-card" href="/keisanryou-kata/"><b>計算量の数え方</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-heapq/unsorted/">← 前: 未整列でも黙って動く</a><span></span></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3/library/bisect.html" rel="noopener">Python 公式ドキュメント「bisect」</a> (2026年12月24日に確認)</li><li><a href="https://docs.python.org/3/library/heapq.html" rel="noopener">Python 公式ドキュメント「heapq」</a> (2026年12月24日に確認)</li><li>エラー文や表示は Python の版で変わることがあります。このサイトの実行結果は 3.12.10 のものです。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-heapq/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-heapq/about/">このサイトについて</a></div></div></footer>
+<script src="/python-heapq/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>close()はあるのにwithで使えない物はcontextlib.closing | Pythonのwith文の場面帳</title>
+<meta name="description" content="with closing(obj) as x: とすると、x は obj そのもので、ブロックを抜けると obj.close() が呼ばれます。クラスを直せるなら __exit__ を足す方法もあります。">
+<link rel="canonical" href="https://shoujikireview.com/python-with/closing/">
+<meta property="og:title" content="close()はあるのにwithで使えない物はcontextlib.closing | Pythonのwith文の場面帳"><meta property="og:description" content="with closing(obj) as x: とすると、x は obj そのもので、ブロックを抜けると obj.close() が呼ばれます。クラスを直せるなら __exit__ を足す方法もあります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-with/closing/">
+<link rel="icon" href="/python-with/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-with/_kit/kit.css">
+<link rel="stylesheet" href="/python-with/assets/site.css">
+<link rel="stylesheet" href="/python-with/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"close()はあるのにwithで使えない物はcontextlib.closing","description":"with closing(obj) as x: とすると、x は obj そのもので、ブロックを抜けると obj.close() が呼ばれます。クラスを直せるなら __exit__ を足す方法もあります。","url":"https://shoujikireview.com/python-with/closing/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのwith文の場面帳","url":"https://shoujikireview.com/python-with/","description":"Python の with 文でつまずく場面を、「閉じたファイルを返した」「例外が黙って消える」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"closing 確認クイズ","url":"https://shoujikireview.com/python-with/closing/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nfrom contextlib import closing\nclass R:\n    def close(self):\n        print(\"c\", end=\" \")\ntry:\n    with closing(R()):\n        [][0]\nexcept IndexError:\n    print(\"x\")","acceptedAnswer":{"@type":"Answer","text":"c x"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\nfrom contextlib import closing\nclass R:\n    pass\nwith closing(R()):\n    pass","acceptedAnswer":{"@type":"Answer","text":"AttributeError"}},{"@type":"Question","name":"closing を使う場面として合うのは？","acceptedAnswer":{"@type":"Answer","text":"close() はあるが with に対応していない物"}},{"@type":"Question","name":"sqlite3 の接続を with conn: ではなく closing で包む違いは？","acceptedAnswer":{"@type":"Answer","text":"closing は閉じるが、確定は自動で行わない"}},{"@type":"Question","name":"with closing(make()) as x: の x に入るのは？","acceptedAnswer":{"@type":"Answer","text":"make() が返した物そのもの"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-with/"},{"@type":"ListItem","position":2,"name":"contextlibの道具","item":"https://shoujikireview.com/python-with/dougu/"},{"@type":"ListItem","position":3,"name":"closing","item":"https://shoujikireview.com/python-with/closing/"}]}</script>
+</head>
+<body data-base="/python-with/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-with/"><img src="/python-with/_kit/chars/owl.svg" alt="">Pythonのwith文の場面帳</a>
+  <nav class="k-nav"><a href="/python-with/nukeru/">抜けるときの動き</a><a href="/python-with/jisaku/">自分で作る</a><a href="/python-with/ireko/">2つ以上を開く</a><a href="/python-with/dougu/">contextlibの道具</a><a href="/python-with/ichiran/">索引</a><a href="/python-with/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-with/">トップ</a> › <a href="/python-with/dougu/">contextlibの道具</a> › closing</div>
+<span class="k-tag">contextlibの道具</span>
+<h1>close()はあるのにwithで使えない物はcontextlib.closing</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-with/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">close() がある自作の接続を、with で閉じたいの。クラスは直せない場合は？</div></div><div class="k-say"><div class="k-who"><img src="/python-with/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble"><b>closing(obj) で包む</b>のじゃ。抜ける時に close() を呼んでくれる。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>with closing(obj) as x: とすると、<b>x は obj そのもの</b>で、ブロックを抜けると obj.close() が呼ばれます。クラスを直せるなら __exit__ を足す方法もあります。</div>
+<h2>closeを呼んでもらう</h2>
+<p class="pl">closingで包む</p><pre class="code">from contextlib import closing&#10;&#10;class Port:&#10;    def send(self):&#10;        print("送信")&#10;&#10;    def close(self):&#10;        print("閉じる")&#10;&#10;p = Port()&#10;with closing(p) as x:&#10;    print(x is p)&#10;    x.send()</pre><p class="pl">実行結果</p><pre class="out">True&#10;送信&#10;閉じる</pre>
+<h2>使う物で選ぶ</h2>
+<div class="k-table"><table><tr><th>物の状態</th><th>書き方</th></tr><tr><td>__exit__ がある</td><td>そのまま with</td></tr><tr><td>close() だけある</td><td>with closing(obj):</td></tr><tr><td>close() も無い</td><td>別の方法で後始末</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-with/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">with の中で close() を自分で呼んでも、closing は困らない？</div></div><div class="k-say"><div class="k-who"><img src="/python-with/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">抜ける時にもう一度 close が呼ばれる。2回呼べる物か確かめるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>後始末の書き方を整理したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%82%AF%E3%83%AA%E3%83%BC%E3%83%B3%E3%82%B3%E3%83%BC%E3%83%89%20%E8%A8%AD%E8%A8%88%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonできれいなコードの書き方の本を探す</a></li><li><small>仕組みの理由まで読んで理解したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%E5%85%A5%E9%96%80%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 中級者向けの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-with/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="closing-1"><div class="k-q">問1　次のコードの表示は？
+from contextlib import closing
+class R:
+    def close(self):
+        print(&quot;c&quot;, end=&quot; &quot;)
+try:
+    with closing(R()):
+        [][0]
+except IndexError:
+    print(&quot;x&quot;)</div><button type="button">x c</button><button type="button">x</button><button type="button" data-ok>c x</button><div class="k-exp" hidden>例外で抜けても close が先に呼ばれ、その後で except に届きます。</div></div>
+<div class="k-quiz" data-id="closing-2"><div class="k-q">問2　次のコードを実行するとどうなる？
+from contextlib import closing
+class R:
+    pass
+with closing(R()):
+    pass</div><button type="button">NameError</button><button type="button" data-ok>AttributeError</button><button type="button">TypeError</button><div class="k-exp" hidden>入るときは通りますが、抜けるときに close を呼べず AttributeError になります。</div></div>
+<div class="k-quiz" data-id="closing-3"><div class="k-q">問3　closing を使う場面として合うのは？</div><button type="button">close という名前の変数を持つ物</button><button type="button" data-ok>close() はあるが with に対応していない物</button><button type="button">すでに with に対応しているファイル</button><div class="k-exp" hidden>対応済みの物はそのまま with にします。closing は close を呼ぶだけの薄い包みです。</div></div>
+<div class="k-quiz" data-id="closing-4"><div class="k-q">問4　sqlite3 の接続を with conn: ではなく closing で包む違いは？</div><button type="button">どちらも閉じて確定する</button><button type="button" data-ok>closing は閉じるが、確定は自動で行わない</button><button type="button">closing は確定して閉じる</button><div class="k-exp" hidden>確定は commit か with conn: で行います。</div></div>
+<div class="k-quiz" data-id="closing-5"><div class="k-q">問5　with closing(make()) as x: の x に入るのは？</div><button type="button" data-ok>make() が返した物そのもの</button><button type="button">close の戻り値</button><button type="button">closing の包みの物</button><div class="k-exp" hidden>closing の __enter__ は渡された物を返します。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>エラー文とコードを並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li><li><small>入る順と出る順を紙に書いて追う人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-with/sqlite-with/"><b>sqlite3のwith</b></a><a class="k-card" href="/python-with/missing-enter/"><b>withに使えない</b></a></div>
+<div class="k-pager"><a href="/python-with/redirect-stdout/">← 前: printを取り込む</a><a href="/python-with/nullcontext/">次: nullcontext →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/contextlib.html" rel="noopener">Python 公式ドキュメント「contextlib」</a> (2026年12月24日に確認)</li><li>エラー文や表示は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-with/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-with/about/">このサイトについて</a></div></div></footer>
+<script src="/python-with/assets/app.js" defer></script>
+</body>
+</html>

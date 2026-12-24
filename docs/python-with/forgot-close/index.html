@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonで閉じ忘れると書いた内容がまだ読めないことがある | Pythonのwith文の場面帳</title>
+<meta name="description" content="write の直後は、内容がバッファに残っていることがあります。with で書けばブロックを抜けた時に閉じて書き出されるので、後から読む処理で困りません。">
+<link rel="canonical" href="https://shoujikireview.com/python-with/forgot-close/">
+<meta property="og:title" content="Pythonで閉じ忘れると書いた内容がまだ読めないことがある | Pythonのwith文の場面帳"><meta property="og:description" content="write の直後は、内容がバッファに残っていることがあります。with で書けばブロックを抜けた時に閉じて書き出されるので、後から読む処理で困りません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-with/forgot-close/">
+<link rel="icon" href="/python-with/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-with/_kit/kit.css">
+<link rel="stylesheet" href="/python-with/assets/site.css">
+<link rel="stylesheet" href="/python-with/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonで閉じ忘れると書いた内容がまだ読めないことがある","description":"write の直後は、内容がバッファに残っていることがあります。with で書けばブロックを抜けた時に閉じて書き出されるので、後から読む処理で困りません。","url":"https://shoujikireview.com/python-with/forgot-close/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのwith文の場面帳","url":"https://shoujikireview.com/python-with/","description":"Python の with 文でつまずく場面を、「閉じたファイルを返した」「例外が黙って消える」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"閉じ忘れ 確認クイズ","url":"https://shoujikireview.com/python-with/forgot-close/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nf = open(\"a.txt\", \"w\")\nf.write(\"hi\")\nf.flush()\nwith open(\"a.txt\") as r:\n    print(r.read())\nf.close()","acceptedAnswer":{"@type":"Answer","text":"hi"}},{"@type":"Question","name":"次のコードの表示は？\nwith open(\"b.txt\", \"w\") as f:\n    f.write(\"12\")\nprint(f.closed, open(\"b.txt\").read())","acceptedAnswer":{"@type":"Answer","text":"True 12"}},{"@type":"Question","name":"長く動くプログラムでログを1行書き、別の画面ですぐ確かめたい。まず入れるのは？","acceptedAnswer":{"@type":"Answer","text":"書いた直後の flush()"}},{"@type":"Question","name":"閉じ忘れが「動くときと動かないとき」のある不具合になりやすい理由は？","acceptedAnswer":{"@type":"Answer","text":"書き出しの時点が、量や後片づけの時点で変わるから"}},{"@type":"Question","name":"with でなく f = open(...) と書くとき、例外が起きても閉じる形は？","acceptedAnswer":{"@type":"Answer","text":"try の後に finally で f.close()"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-with/"},{"@type":"ListItem","position":2,"name":"抜けるときの動き","item":"https://shoujikireview.com/python-with/nukeru/"},{"@type":"ListItem","position":3,"name":"閉じ忘れ","item":"https://shoujikireview.com/python-with/forgot-close/"}]}</script>
+</head>
+<body data-base="/python-with/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-with/"><img src="/python-with/_kit/chars/owl.svg" alt="">Pythonのwith文の場面帳</a>
+  <nav class="k-nav"><a href="/python-with/nukeru/">抜けるときの動き</a><a href="/python-with/jisaku/">自分で作る</a><a href="/python-with/ireko/">2つ以上を開く</a><a href="/python-with/dougu/">contextlibの道具</a><a href="/python-with/ichiran/">索引</a><a href="/python-with/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-with/">トップ</a> › <a href="/python-with/nukeru/">抜けるときの動き</a> › 閉じ忘れ</div>
+<span class="k-tag">抜けるときの動き</span>
+<h1>Pythonで閉じ忘れると書いた内容がまだ読めないことがある</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-with/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">write したのに、別の所で読むと空だったの。書けていないの？</div></div><div class="k-say"><div class="k-who"><img src="/python-with/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">まだ<b>手元のためておく場所にある</b>だけかもしれぬ。閉じるか flush すると書き出されるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>write の直後は、内容がバッファに残っていることがあります。<b>with で書けばブロックを抜けた時に閉じて書き出される</b>ので、後から読む処理で困りません。</div>
+<h2>閉じる前に読むと</h2>
+<p class="pl">閉じ忘れとwithの違い</p><pre class="code">f = open("log.txt", "w", encoding="utf-8")&#10;f.write("abc")&#10;with open("log.txt", encoding="utf-8") as r:&#10;    print(repr(r.read()))&#10;f.close()&#10;&#10;with open("log.txt", "w", encoding="utf-8") as w:&#10;    w.write("xyz")&#10;with open("log.txt", encoding="utf-8") as r:&#10;    print(repr(r.read()))</pre><p class="pl">実行結果</p><pre class="out">''&#10;'xyz'</pre>
+<h2>書き出されるきっかけ</h2>
+<div class="k-table"><table><tr><th>操作</th><th>書き出し</th></tr><tr><td>write だけ</td><td>ためたままのことがある</td></tr><tr><td>flush()</td><td>書き出す (開いたまま)</td></tr><tr><td>close()</td><td>書き出して閉じる</td></tr><tr><td>with を抜ける</td><td>close と同じ</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-with/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">プログラムが終われば閉じるから、放っておいてもよい？</div></div><div class="k-say"><div class="k-who"><img src="/python-with/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">途中で読む処理や、長く動くプログラムでは困る。閉じる所をコードに書くのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>with やファイルの扱いを基礎から確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8%20%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E6%93%8D%E4%BD%9C&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li><li><small>ファイル処理を自動化したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 業務自動化の本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-with/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="forgot-close-1"><div class="k-q">問1　次のコードの表示は？
+f = open(&quot;a.txt&quot;, &quot;w&quot;)
+f.write(&quot;hi&quot;)
+f.flush()
+with open(&quot;a.txt&quot;) as r:
+    print(r.read())
+f.close()</div><button type="button">何も表示されない</button><button type="button">hi を2回</button><button type="button" data-ok>hi</button><div class="k-exp" hidden>flush でためた内容を書き出したので、閉じる前でも別の読み口から見えます。</div></div>
+<div class="k-quiz" data-id="forgot-close-2"><div class="k-q">問2　次のコードの表示は？
+with open(&quot;b.txt&quot;, &quot;w&quot;) as f:
+    f.write(&quot;12&quot;)
+print(f.closed, open(&quot;b.txt&quot;).read())</div><button type="button">False 12</button><button type="button" data-ok>True 12</button><button type="button">True と空文字</button><div class="k-exp" hidden>with を抜けた時点で閉じられ、内容は書き出されています。</div></div>
+<div class="k-quiz" data-id="forgot-close-3"><div class="k-q">問3　長く動くプログラムでログを1行書き、別の画面ですぐ確かめたい。まず入れるのは？</div><button type="button">read() の呼び出し</button><button type="button">write の前の close()</button><button type="button" data-ok>書いた直後の flush()</button><div class="k-exp" hidden>閉じずに書き出したい場合は flush を使います。閉じてよいなら with で区切るのが簡単です。</div></div>
+<div class="k-quiz" data-id="forgot-close-4"><div class="k-q">問4　閉じ忘れが「動くときと動かないとき」のある不具合になりやすい理由は？</div><button type="button">with が自動で挿入されるから</button><button type="button" data-ok>書き出しの時点が、量や後片づけの時点で変わるから</button><button type="button">open が時々失敗するから</button><div class="k-exp" hidden>少量はバッファに残り、多量なら途中で書き出されます。時点を自分で決めれば結果が安定します。</div></div>
+<div class="k-quiz" data-id="forgot-close-5"><div class="k-q">問5　with でなく f = open(...) と書くとき、例外が起きても閉じる形は？</div><button type="button">try の中の最後の行で f.close()</button><button type="button" data-ok>try の後に finally で f.close()</button><button type="button">except Exception の中だけで f.close()</button><div class="k-exp" hidden>finally はどの道でも通ります。try の最後や except だけでは、閉じない道が残ります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>エラー文とコードを並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li><li><small>入る順と出る順を紙に書いて追う人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-with/lazy-return/"><b>閉じたファイルを返した</b></a><a class="k-card" href="/python-with/same-file/"><b>同じファイルを2つ開く</b></a></div>
+<div class="k-pager"><a href="/python-with/as-value/">← 前: asに入る物</a><a href="/python-with/reuse-file/">次: 2回目のwith →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/tutorial/inputoutput.html" rel="noopener">Python 公式ドキュメント「Input and Output」</a> (2026年12月24日に確認)</li><li>エラー文や表示は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-with/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-with/about/">このサイトについて</a></div></div></footer>
+<script src="/python-with/assets/app.js" defer></script>
+</body>
+</html>

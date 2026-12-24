@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>同じファイルを2回withに渡すとValueErrorになる理由 | Pythonのwith文の場面帳</title>
+<meta name="description" content="ファイルは with を抜けると閉じ、2回目の with の入り口で ValueError になります。もう一度読むときは open し直します。">
+<link rel="canonical" href="https://shoujikireview.com/python-with/reuse-file/">
+<meta property="og:title" content="同じファイルを2回withに渡すとValueErrorになる理由 | Pythonのwith文の場面帳"><meta property="og:description" content="ファイルは with を抜けると閉じ、2回目の with の入り口で ValueError になります。もう一度読むときは open し直します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-with/reuse-file/">
+<link rel="icon" href="/python-with/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-with/_kit/kit.css">
+<link rel="stylesheet" href="/python-with/assets/site.css">
+<link rel="stylesheet" href="/python-with/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"同じファイルを2回withに渡すとValueErrorになる理由","description":"ファイルは with を抜けると閉じ、2回目の with の入り口で ValueError になります。もう一度読むときは open し直します。","url":"https://shoujikireview.com/python-with/reuse-file/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのwith文の場面帳","url":"https://shoujikireview.com/python-with/","description":"Python の with 文でつまずく場面を、「閉じたファイルを返した」「例外が黙って消える」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"2回目のwith 確認クイズ","url":"https://shoujikireview.com/python-with/reuse-file/#drill","hasPart":[{"@type":"Question","name":"次のコードを実行するとどうなる？\nimport io\nf = io.StringIO()\nwith f:\n    pass\nwith f:\n    pass","acceptedAnswer":{"@type":"Answer","text":"ValueError"}},{"@type":"Question","name":"次のコードの表示は？\nimport threading\nlock = threading.Lock()\nwith lock:\n    pass\nwith lock:\n    print(\"ok\")","acceptedAnswer":{"@type":"Answer","text":"ok"}},{"@type":"Question","name":"同じファイルを2回読みたいとき、合う直し方は？","acceptedAnswer":{"@type":"Answer","text":"open をもう一度行うか、1回の with の中で seek(0) する"}},{"@type":"Question","name":"関数の引数で受けたファイルを with f: で囲むと起こりうる問題は？","acceptedAnswer":{"@type":"Answer","text":"呼び出し側がまだ使うファイルを閉じてしまう"}},{"@type":"Question","name":"open で開いたファイル f の f.name は、with を抜けた後どうなる？","acceptedAnswer":{"@type":"Answer","text":"名前は読める"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-with/"},{"@type":"ListItem","position":2,"name":"抜けるときの動き","item":"https://shoujikireview.com/python-with/nukeru/"},{"@type":"ListItem","position":3,"name":"2回目のwith","item":"https://shoujikireview.com/python-with/reuse-file/"}]}</script>
+</head>
+<body data-base="/python-with/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-with/"><img src="/python-with/_kit/chars/owl.svg" alt="">Pythonのwith文の場面帳</a>
+  <nav class="k-nav"><a href="/python-with/nukeru/">抜けるときの動き</a><a href="/python-with/jisaku/">自分で作る</a><a href="/python-with/ireko/">2つ以上を開く</a><a href="/python-with/dougu/">contextlibの道具</a><a href="/python-with/ichiran/">索引</a><a href="/python-with/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-with/">トップ</a> › <a href="/python-with/nukeru/">抜けるときの動き</a> › 2回目のwith</div>
+<span class="k-tag">抜けるときの動き</span>
+<h1>同じファイルを2回withに渡すとValueErrorになる理由</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-with/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">一度 with で使ったファイル変数を、もう一度 with f: にしたら失敗したの。</div></div><div class="k-say"><div class="k-who"><img src="/python-with/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">1回目の出口で閉じたからじゃ。<b>ファイルは開き直さない限り使えぬ</b>。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>ファイルは with を抜けると閉じ、<b>2回目の with の入り口で ValueError</b> になります。もう一度読むときは open し直します。</div>
+<h2>2回目は入れない</h2>
+<p class="pl">閉じたファイルをwithに渡す</p><pre class="code">import io&#10;&#10;f = io.StringIO("a")&#10;with f:&#10;    print(f.read())&#10;&#10;try:&#10;    with f:&#10;        print("2回目")&#10;except ValueError as e:&#10;    print(e)</pre><p class="pl">実行結果</p><pre class="out">a&#10;I/O operation on closed file.</pre>
+<h2>何回も入れる物と入れない物</h2>
+<div class="k-table"><table><tr><th>物</th><th>2回目の with</th></tr><tr><td>閉じたファイル</td><td>ValueError</td></tr><tr><td>threading.Lock()</td><td>解放されていれば入れる</td></tr><tr><td>contextmanager の戻り値</td><td>入れない (作り直す)</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-with/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">close は自分で呼んでいないから、まだ開いているでしょ？</div></div><div class="k-say"><div class="k-who"><img src="/python-with/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">with の出口が close を呼んでおる。呼んでいないつもりでも閉じるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>with やファイルの扱いを基礎から確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8%20%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E6%93%8D%E4%BD%9C&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li><li><small>仕事で書き方を何度も引く人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引きレシピ本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-with/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="reuse-file-1"><div class="k-q">問1　次のコードを実行するとどうなる？
+import io
+f = io.StringIO()
+with f:
+    pass
+with f:
+    pass</div><button type="button">AttributeError</button><button type="button" data-ok>ValueError</button><button type="button">RuntimeError</button><div class="k-exp" hidden>閉じたファイルは with の入り口の確認で ValueError になります。</div></div>
+<div class="k-quiz" data-id="reuse-file-2"><div class="k-q">問2　次のコードの表示は？
+import threading
+lock = threading.Lock()
+with lock:
+    pass
+with lock:
+    print(&quot;ok&quot;)</div><button type="button">何も表示されない</button><button type="button">ValueError: lock already used</button><button type="button" data-ok>ok</button><div class="k-exp" hidden>ロックは出口で解放されるだけで壊れないので、何度でも使えます。</div></div>
+<div class="k-quiz" data-id="reuse-file-3"><div class="k-q">問3　同じファイルを2回読みたいとき、合う直し方は？</div><button type="button">with f: を2回書いて、間で closed を False にする</button><button type="button" data-ok>open をもう一度行うか、1回の with の中で seek(0) する</button><button type="button">f.close() を呼んでから with f: をもう一度書く</button><div class="k-exp" hidden>closed は書き換えられません。開き直すか、同じ with の中で先頭に戻して読みます。</div></div>
+<div class="k-quiz" data-id="reuse-file-4"><div class="k-q">問4　関数の引数で受けたファイルを with f: で囲むと起こりうる問題は？</div><button type="button">引数のファイルは先頭からしか読めなくなる</button><button type="button" data-ok>呼び出し側がまだ使うファイルを閉じてしまう</button><button type="button">with は引数の変数に使えない</button><div class="k-exp" hidden>閉じる責任は開いた側にあります。受け取った関数は、ふつう閉じずに使うだけにします。</div></div>
+<div class="k-quiz" data-id="reuse-file-5"><div class="k-q">問5　open で開いたファイル f の f.name は、with を抜けた後どうなる？</div><button type="button" data-ok>名前は読める</button><button type="button">読もうとすると ValueError</button><button type="button">名前も消えて NameError</button><div class="k-exp" hidden>閉じても物と変数は残り、名前や closed は確かめられます。読み書きだけができなくなります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>記号の多いコードを長く打つ人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでキーボードを探す</a></li><li><small>入る順と出る順を紙に書いて追う人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-with/cm-once/"><b>使い回し</b></a><a class="k-card" href="/python-with/as-value/"><b>asに入る物</b></a><a class="k-card" href="/python-stdlib/lessons/with-stringio/"><b>with と io.StringIO の使い方</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-with/forgot-close/">← 前: 閉じ忘れ</a><a href="/python-with/sqlite-with/">次: sqlite3のwith →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/reference/compound_stmts.html" rel="noopener">Python 公式ドキュメント「Compound statements」</a> (2026年12月24日に確認)</li><li>エラー文や表示は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-with/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-with/about/">このサイトについて</a></div></div></footer>
+<script src="/python-with/assets/app.js" defer></script>
+</body>
+</html>

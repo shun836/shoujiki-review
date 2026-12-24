@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>contextlib.chdirで作業フォルダを一時的に変える（3.11以降） | Pythonのwith文の場面帳</title>
+<meta name="description" content="contextlib.chdir はブロックの間だけ作業フォルダを変え、抜けると戻します。例外が起きても戻ります。プログラム全体が影響を受ける点に注意します。">
+<link rel="canonical" href="https://shoujikireview.com/python-with/chdir/">
+<meta property="og:title" content="contextlib.chdirで作業フォルダを一時的に変える（3.11以降） | Pythonのwith文の場面帳"><meta property="og:description" content="contextlib.chdir はブロックの間だけ作業フォルダを変え、抜けると戻します。例外が起きても戻ります。プログラム全体が影響を受ける点に注意します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-with/chdir/">
+<link rel="icon" href="/python-with/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-with/_kit/kit.css">
+<link rel="stylesheet" href="/python-with/assets/site.css">
+<link rel="stylesheet" href="/python-with/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"contextlib.chdirで作業フォルダを一時的に変える（3.11以降）","description":"contextlib.chdir はブロックの間だけ作業フォルダを変え、抜けると戻します。例外が起きても戻ります。プログラム全体が影響を受ける点に注意します。","url":"https://shoujikireview.com/python-with/chdir/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのwith文の場面帳","url":"https://shoujikireview.com/python-with/","description":"Python の with 文でつまずく場面を、「閉じたファイルを返した」「例外が黙って消える」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"chdir 確認クイズ","url":"https://shoujikireview.com/python-with/chdir/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nimport os\nfrom contextlib import chdir\nos.mkdir(\"d\")\ntry:\n    with chdir(\"d\"):\n        raise KeyError\nexcept KeyError:\n    print(os.path.isdir(\"d\"))","acceptedAnswer":{"@type":"Answer","text":"True"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\nfrom contextlib import chdir\nwith chdir(\"nothing\"):\n    pass","acceptedAnswer":{"@type":"Answer","text":"FileNotFoundError"}},{"@type":"Question","name":"os.chdir で移り、例外の後も元に戻すための条件は？","acceptedAnswer":{"@type":"Answer","text":"finally で os.chdir(元の場所) を呼ぶ"}},{"@type":"Question","name":"Python 3.10 で from contextlib import chdir を実行すると？","acceptedAnswer":{"@type":"Answer","text":"ImportError (まだ無い)"}},{"@type":"Question","name":"相対パスを扱う別の関数を chdir の中で呼ぶと？","acceptedAnswer":{"@type":"Answer","text":"その関数の相対パスも移った先を基準にする"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-with/"},{"@type":"ListItem","position":2,"name":"contextlibの道具","item":"https://shoujikireview.com/python-with/dougu/"},{"@type":"ListItem","position":3,"name":"chdir","item":"https://shoujikireview.com/python-with/chdir/"}]}</script>
+</head>
+<body data-base="/python-with/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-with/"><img src="/python-with/_kit/chars/owl.svg" alt="">Pythonのwith文の場面帳</a>
+  <nav class="k-nav"><a href="/python-with/nukeru/">抜けるときの動き</a><a href="/python-with/jisaku/">自分で作る</a><a href="/python-with/ireko/">2つ以上を開く</a><a href="/python-with/dougu/">contextlibの道具</a><a href="/python-with/ichiran/">索引</a><a href="/python-with/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-with/">トップ</a> › <a href="/python-with/dougu/">contextlibの道具</a> › chdir</div>
+<span class="k-tag">contextlibの道具</span>
+<h1>contextlib.chdirで作業フォルダを一時的に変える（3.11以降）</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-with/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">別のフォルダで少しだけ作業して、必ず元に戻したいの。</div></div><div class="k-say"><div class="k-who"><img src="/python-with/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble"><b>with chdir(path):</b> じゃ。抜けると元の場所へ戻る。3.11 からの道具じゃよ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>contextlib.chdir は<b>ブロックの間だけ作業フォルダを変え、抜けると戻します</b>。例外が起きても戻ります。プログラム全体が影響を受ける点に注意します。</div>
+<h2>変えて戻る</h2>
+<p class="pl">中と外を確かめる</p><pre class="code">import os&#10;from contextlib import chdir&#10;&#10;os.mkdir("sub")&#10;start = os.getcwd()&#10;with chdir("sub"):&#10;    print(os.path.basename(os.getcwd()))&#10;    open("memo.txt", "w").close()&#10;&#10;print(os.getcwd() == start)&#10;print(os.path.exists("sub/memo.txt"))</pre><p class="pl">実行結果</p><pre class="out">sub&#10;True&#10;True</pre>
+<h2>方法の比べ方</h2>
+<div class="k-table"><table><tr><th>方法</th><th>戻り忘れ</th></tr><tr><td>os.chdir で移り、後で戻す</td><td>例外で戻り忘れる</td></tr><tr><td>try と finally で戻す</td><td>戻る (行が長い)</td></tr><tr><td>with chdir(path):</td><td>戻る</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-with/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">関数の中だけで使うなら、他には影響しないでしょ？</div></div><div class="k-say"><div class="k-who"><img src="/python-with/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">作業フォルダは全体で1つじゃ。ほかのスレッドからも見えてしまう。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ファイル処理を自動化したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 業務自動化の本を探す</a></li><li><small>with やファイルの扱いを基礎から確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8%20%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E6%93%8D%E4%BD%9C&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-with/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="chdir-1"><div class="k-q">問1　次のコードの表示は？
+import os
+from contextlib import chdir
+os.mkdir(&quot;d&quot;)
+try:
+    with chdir(&quot;d&quot;):
+        raise KeyError
+except KeyError:
+    print(os.path.isdir(&quot;d&quot;))</div><button type="button" data-ok>True</button><button type="button">FileNotFoundError</button><button type="button">False</button><div class="k-exp" hidden>抜ける時に元の場所へ戻るので、d は元の場所から見えます。</div></div>
+<div class="k-quiz" data-id="chdir-2"><div class="k-q">問2　次のコードを実行するとどうなる？
+from contextlib import chdir
+with chdir(&quot;nothing&quot;):
+    pass</div><button type="button" data-ok>FileNotFoundError</button><button type="button">NotADirectoryError</button><button type="button">ValueError</button><div class="k-exp" hidden>無いフォルダには移れず、入り口で失敗します。</div></div>
+<div class="k-quiz" data-id="chdir-3"><div class="k-q">問3　os.chdir で移り、例外の後も元に戻すための条件は？</div><button type="button">except の中だけで戻す</button><button type="button">処理の最後の行に os.chdir(元) を書く</button><button type="button" data-ok>finally で os.chdir(元の場所) を呼ぶ</button><div class="k-exp" hidden>finally なら例外でも正常でも通ります。</div></div>
+<div class="k-quiz" data-id="chdir-4"><div class="k-q">問4　Python 3.10 で from contextlib import chdir を実行すると？</div><button type="button">os.chdir と同じ動き</button><button type="button">自動で try と finally に置きかわる</button><button type="button" data-ok>ImportError (まだ無い)</button><div class="k-exp" hidden>chdir は 3.11 で追加されました。古い版では自分で try と finally を書きます。</div></div>
+<div class="k-quiz" data-id="chdir-5"><div class="k-q">問5　相対パスを扱う別の関数を chdir の中で呼ぶと？</div><button type="button">相対パスが絶対パスに変わる</button><button type="button">元の場所を基準にし続ける</button><button type="button" data-ok>その関数の相対パスも移った先を基準にする</button><div class="k-exp" hidden>作業フォルダはプログラム全体の基準なので、呼んだ先にも効きます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>エラー文とコードを並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li><li><small>入る順と出る順を紙に書いて追う人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-with/redirect-stdout/"><b>printを取り込む</b></a><a class="k-card" href="/python-with/return-in-with/"><b>途中で抜ける</b></a></div>
+<div class="k-pager"><a href="/python-with/nullcontext/">← 前: nullcontext</a><span></span></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/contextlib.html" rel="noopener">Python 公式ドキュメント「contextlib」</a> (2026年12月24日に確認)</li><li>エラー文や表示は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-with/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-with/about/">このサイトについて</a></div></div></footer>
+<script src="/python-with/assets/app.js" defer></script>
+</body>
+</html>

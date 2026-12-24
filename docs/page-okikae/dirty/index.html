@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>変更ビット (dirtyビット) とは｜書き戻しが要るページ | ページ置き換えと仮想記憶の計算</title>
+<meta name="description" content="変更ビットが1のページは書き戻し、0なら書き戻しを省けます。同じ内容が二次記憶に残っているからです。">
+<link rel="canonical" href="https://shoujikireview.com/page-okikae/dirty/">
+<meta property="og:title" content="変更ビット (dirtyビット) とは｜書き戻しが要るページ | ページ置き換えと仮想記憶の計算"><meta property="og:description" content="変更ビットが1のページは書き戻し、0なら書き戻しを省けます。同じ内容が二次記憶に残っているからです。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/page-okikae/dirty/">
+<link rel="icon" href="/page-okikae/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/page-okikae/_kit/kit.css">
+<link rel="stylesheet" href="/page-okikae/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"変更ビット (dirtyビット) とは｜書き戻しが要るページ","description":"変更ビットが1のページは書き戻し、0なら書き戻しを省けます。同じ内容が二次記憶に残っているからです。","url":"https://shoujikireview.com/page-okikae/dirty/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"ページ置き換えと仮想記憶の計算","url":"https://shoujikireview.com/page-okikae/","description":"FIFO・LRU・最適置換の追い方、番地の分け方、ヒット率と実効アクセス時間を、1ページに1つずつ表と採点つきの問題で確かめられます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"変更ビット 確認クイズ","url":"https://shoujikireview.com/page-okikae/dirty/#drill","hasPart":[{"@type":"Question","name":"読み込み10ms、書き戻し10msとする。追い出すページの変更ビットが1のとき、書き戻してから新しいページを読む時間の合計は？","acceptedAnswer":{"@type":"Answer","text":"20ms"}},{"@type":"Question","name":"写しが二次記憶にあるページを読み込んだあと読むだけだった。追い出すとき書き戻しが要らないのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"二次記憶の内容と同じだから"}},{"@type":"Question","name":"ページを書き換えたあと何度も読んだ。まだ書き戻していないとき、変更ビットは？","acceptedAnswer":{"@type":"Answer","text":"1のまま"}},{"@type":"Question","name":"変更ビットが表すのはどれ？","acceptedAnswer":{"@type":"Answer","text":"読み込んでから書き換えたか"}},{"@type":"Question","name":"置き換え相手を選ぶとき、ほかの条件が同じなら変更ビット0のページが有利なのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"書き戻しの時間がかからないから"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/page-okikae/"},{"@type":"ListItem","position":2,"name":"置き換え方式","item":"https://shoujikireview.com/page-okikae/okikae/"},{"@type":"ListItem","position":3,"name":"変更ビット","item":"https://shoujikireview.com/page-okikae/dirty/"}]}</script>
+</head>
+<body data-base="/page-okikae/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/page-okikae/"><img src="/page-okikae/_kit/chars/owl.svg" alt="">ページ置き換えと仮想記憶の計算</a>
+  <nav class="k-nav"><a href="/page-okikae/banchi/">番地</a><a href="/page-okikae/okikae/">置き換え</a><a href="/page-okikae/kurabe/">比較</a><a href="/page-okikae/seinou/">性能</a><a href="/page-okikae/ichiran/">索引</a><a href="/page-okikae/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/page-okikae/">トップ</a> › <a href="/page-okikae/okikae/">置き換え方式</a> › 変更ビット</div>
+<span class="k-tag">置き換え方式</span>
+<h1>変更ビット (dirtyビット) とは｜書き戻しが要るページ</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/page-okikae/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">追い出すページは、毎回ディスクに書き戻すの？</div></div><div class="k-say"><div class="k-who"><img src="/page-okikae/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">読み込んでから書き換えたページだけでよいのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>変更ビットが1のページは書き戻し、0なら書き戻しを省けます</b>。同じ内容が二次記憶に残っているからです。</div>
+<h2>追い出すときの違い</h2>
+<p>ここでは各ページの写しが二次記憶にあるとします。</p>
+<div class="k-table"><table><tr><th>参照のしかた</th><th>変更ビット</th><th>追い出すとき</th></tr><tr><td>読んだだけ</td><td>0</td><td>捨てるだけ</td></tr><tr><td>書き換えた</td><td>1</td><td>書き戻す</td></tr><tr><td>書いたあとに読んだ</td><td>1</td><td>書き戻す</td></tr></table></div>
+<h2>参照ビットとの違い</h2>
+<p>参照ビットは最近使ったか、変更ビットは書き換えたかを表します。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/page-okikae/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">最後の参照が読み出しなら、書き戻さなくていい？</div></div><div class="k-say"><div class="k-who"><img src="/page-okikae/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">前に書き換えていれば、変更ビットは1のままじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>読み書きの印を分けて記録したい人に</small><a href="https://www.amazon.co.jp/s?k=2%E8%89%B2%E3%83%9C%E3%83%BC%E3%83%AB%E3%83%9A%E3%83%B3&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで2色ボールペンを探す</a></li><li><small>追跡の表をたくさん書いて練習する人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%AC%E3%83%9D%E3%83%BC%E3%83%88%E7%94%A8%E7%B4%99%20%E6%96%B9%E7%9C%BC%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼のレポート用紙を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/page-okikae/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="dirty-1"><div class="k-q">問1　読み込み10ms、書き戻し10msとする。追い出すページの変更ビットが1のとき、書き戻してから新しいページを読む時間の合計は？</div><button type="button" data-ok>20ms</button><button type="button">10ms</button><button type="button">30ms</button><div class="k-exp" hidden>書き戻し1回と読み込み1回です。</div></div>
+<div class="k-quiz" data-id="dirty-2"><div class="k-q">問2　写しが二次記憶にあるページを読み込んだあと読むだけだった。追い出すとき書き戻しが要らないのはなぜ？</div><button type="button">読んだページは消せないから</button><button type="button">参照ビットが常に1だから</button><button type="button" data-ok>二次記憶の内容と同じだから</button><div class="k-exp" hidden>内容が変わっていないので、捨てても失われません。</div></div>
+<div class="k-quiz" data-id="dirty-3"><div class="k-q">問3　ページを書き換えたあと何度も読んだ。まだ書き戻していないとき、変更ビットは？</div><button type="button" data-ok>1のまま</button><button type="button">読むたびに反転する</button><button type="button">0に戻る</button><div class="k-exp" hidden>読み出しは変更を取り消しません。</div></div>
+<div class="k-quiz" data-id="dirty-4"><div class="k-q">問4　変更ビットが表すのはどれ？</div><button type="button" data-ok>読み込んでから書き換えたか</button><button type="button">最近参照したか</button><button type="button">何番目に読み込んだか</button><div class="k-exp" hidden>書き戻しの要否を決めるための印です。</div></div>
+<div class="k-quiz" data-id="dirty-5"><div class="k-q">問5　置き換え相手を選ぶとき、ほかの条件が同じなら変更ビット0のページが有利なのはなぜ？</div><button type="button">フォールトが数えられないから</button><button type="button">枠が2つ空くから</button><button type="button" data-ok>書き戻しの時間がかからないから</button><div class="k-exp" hidden>追い出しが速く終わります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ファイル操作も含めOSを学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Linux%20%E5%85%A5%E9%96%80%20%E4%BB%95%E7%B5%84%E3%81%BF&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでLinuxの入門書を探す</a></li><li><small>似た方式をまとめて問題で確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%9F%BA%E6%9C%AC%E6%83%85%E5%A0%B1%E6%8A%80%E8%A1%93%E8%80%85%20%E5%95%8F%E9%A1%8C%E9%9B%86&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで情報処理の問題集を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/page-okikae/page-fault/"><b>フォールトの数え方</b></a><a class="k-card" href="/page-okikae/fifo/"><b>FIFO</b></a><a class="k-card" href="/page-okikae/lru/"><b>LRU</b></a></div>
+<div class="k-pager"><a href="/page-okikae/lfu/">← 前: LFU</a><a href="/page-okikae/belady/">次: Beladyの異常 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>表と例は当サイトで作り、計算で確かめています。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/page-okikae/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/page-okikae/about/">このサイトについて</a></div></div></footer>
+<script src="/page-okikae/assets/app.js" defer></script>
+</body>
+</html>

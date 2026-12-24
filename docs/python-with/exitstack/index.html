@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>開く数が実行時に決まるときはcontextlib.ExitStack | Pythonのwith文の場面帳</title>
+<meta name="description" content="ExitStack の enter_context() で入った物は、ブロックを抜けると後に入れた順から閉じられます。件数が変わる場合に使います。">
+<link rel="canonical" href="https://shoujikireview.com/python-with/exitstack/">
+<meta property="og:title" content="開く数が実行時に決まるときはcontextlib.ExitStack | Pythonのwith文の場面帳"><meta property="og:description" content="ExitStack の enter_context() で入った物は、ブロックを抜けると後に入れた順から閉じられます。件数が変わる場合に使います。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-with/exitstack/">
+<link rel="icon" href="/python-with/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-with/_kit/kit.css">
+<link rel="stylesheet" href="/python-with/assets/site.css">
+<link rel="stylesheet" href="/python-with/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"開く数が実行時に決まるときはcontextlib.ExitStack","description":"ExitStack の enter_context() で入った物は、ブロックを抜けると後に入れた順から閉じられます。件数が変わる場合に使います。","url":"https://shoujikireview.com/python-with/exitstack/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのwith文の場面帳","url":"https://shoujikireview.com/python-with/","description":"Python の with 文でつまずく場面を、「閉じたファイルを返した」「例外が黙って消える」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"ExitStack 確認クイズ","url":"https://shoujikireview.com/python-with/exitstack/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nfrom contextlib import ExitStack\nwith ExitStack() as s:\n    s.callback(print, \"a\")\n    s.callback(print, \"b\")\n    print(\"c\")","acceptedAnswer":{"@type":"Answer","text":"c / b / a"}},{"@type":"Question","name":"次のコードの表示は？\nfrom contextlib import ExitStack\ntry:\n    with ExitStack() as s:\n        s.callback(print, \"clean\")\n        [][0]\nexcept IndexError:\n    print(\"x\")","acceptedAnswer":{"@type":"Answer","text":"clean / x"}},{"@type":"Question","name":"enter_context を使わず open した物をリストに入れただけでは足りない理由は？","acceptedAnswer":{"@type":"Answer","text":"抜けるときに閉じる仕組みに登録されないから"}},{"@type":"Question","name":"3件目の enter_context で失敗した場合、1件目と2件目は？","acceptedAnswer":{"@type":"Answer","text":"閉じられる"}},{"@type":"Question","name":"準備がすべて成功したら後始末を呼び出し元に任せたい。使うのは？","acceptedAnswer":{"@type":"Answer","text":"pop_all() で登録を別の ExitStack に移す"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-with/"},{"@type":"ListItem","position":2,"name":"2つ以上を開く","item":"https://shoujikireview.com/python-with/ireko/"},{"@type":"ListItem","position":3,"name":"ExitStack","item":"https://shoujikireview.com/python-with/exitstack/"}]}</script>
+</head>
+<body data-base="/python-with/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-with/"><img src="/python-with/_kit/chars/owl.svg" alt="">Pythonのwith文の場面帳</a>
+  <nav class="k-nav"><a href="/python-with/nukeru/">抜けるときの動き</a><a href="/python-with/jisaku/">自分で作る</a><a href="/python-with/ireko/">2つ以上を開く</a><a href="/python-with/dougu/">contextlibの道具</a><a href="/python-with/ichiran/">索引</a><a href="/python-with/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-with/">トップ</a> › <a href="/python-with/ireko/">2つ以上を開く</a> › ExitStack</div>
+<span class="k-tag">2つ以上を開く</span>
+<h1>開く数が実行時に決まるときはcontextlib.ExitStack</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-with/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">開くファイルがリストの件数ぶんあるの。with を何段書けばいい？</div></div><div class="k-say"><div class="k-who"><img src="/python-with/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble"><b>ExitStack に1つずつ預ける</b>のじゃ。抜ける時にまとめて逆順で閉じてくれるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>ExitStack の <b>enter_context() で入った物</b>は、ブロックを抜けると<b>後に入れた順から</b>閉じられます。件数が変わる場合に使います。</div>
+<h2>件数が変わる場合</h2>
+<p class="pl">3つを順に入れる</p><pre class="code">from contextlib import ExitStack&#10;&#10;class M:&#10;    def __init__(self, n):&#10;        self.n = n&#10;&#10;    def __enter__(self):&#10;        print("開く", self.n)&#10;        return self.n&#10;&#10;    def __exit__(self, &#42;args):&#10;        print("閉じる", self.n)&#10;&#10;with ExitStack() as st:&#10;    got = [st.enter_context(M(n)) for n in range(1, 4)&#93;&#10;    print(got)</pre><p class="pl">実行結果</p><pre class="out">開く 1&#10;開く 2&#10;開く 3&#10;[1, 2, 3&#93;&#10;閉じる 3&#10;閉じる 2&#10;閉じる 1</pre>
+<h2>主なメソッド</h2>
+<div class="k-table"><table><tr><th>メソッド</th><th>はたらき</th></tr><tr><td>enter_context(cm)</td><td>入って戻り値を返し、出口を登録</td></tr><tr><td>callback(f, ...)</td><td>抜ける時に f を呼ぶ</td></tr><tr><td>pop_all()</td><td>登録を別の物へ移す</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-with/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">ファイルのリストを with に直接渡せばいいのでは？</div></div><div class="k-say"><div class="k-who"><img src="/python-with/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">リストは with に使えぬ。1件ずつ預けるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>コンテキストマネージャの内側を深く知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Fluent%20Python%20%E6%97%A5%E6%9C%AC%E8%AA%9E&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の上級者向けの本を探す</a></li><li><small>仕事で書き方を何度も引く人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引きレシピ本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-with/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="exitstack-1"><div class="k-q">問1　次のコードの表示は？
+from contextlib import ExitStack
+with ExitStack() as s:
+    s.callback(print, &quot;a&quot;)
+    s.callback(print, &quot;b&quot;)
+    print(&quot;c&quot;)</div><button type="button" data-ok>c / b / a</button><button type="button">a / b / c</button><button type="button">c / a / b</button><div class="k-exp" hidden>後に登録した物から呼ばれます。callback は本体の後です。</div></div>
+<div class="k-quiz" data-id="exitstack-2"><div class="k-q">問2　次のコードの表示は？
+from contextlib import ExitStack
+try:
+    with ExitStack() as s:
+        s.callback(print, &quot;clean&quot;)
+        [][0]
+except IndexError:
+    print(&quot;x&quot;)</div><button type="button" data-ok>clean / x</button><button type="button">x</button><button type="button">x / clean</button><div class="k-exp" hidden>例外でも登録した後始末は実行され、その後で外の except に届きます。</div></div>
+<div class="k-quiz" data-id="exitstack-3"><div class="k-q">問3　enter_context を使わず open した物をリストに入れただけでは足りない理由は？</div><button type="button" data-ok>抜けるときに閉じる仕組みに登録されないから</button><button type="button">リストの中のファイルは読めないから</button><button type="button">with は ExitStack 以外で使えないから</button><div class="k-exp" hidden>途中の open が失敗すると、それまで開いた物が閉じ残ります。enter_context なら登録済みの分は閉じます。</div></div>
+<div class="k-quiz" data-id="exitstack-4"><div class="k-q">問4　3件目の enter_context で失敗した場合、1件目と2件目は？</div><button type="button">開いたまま</button><button type="button">3件目も含めて何も登録されない</button><button type="button" data-ok>閉じられる</button><div class="k-exp" hidden>登録済みの分は ExitStack の出口で逆順に閉じます。</div></div>
+<div class="k-quiz" data-id="exitstack-5"><div class="k-q">問5　準備がすべて成功したら後始末を呼び出し元に任せたい。使うのは？</div><button type="button">callback を全部消す方法は無いので使えない</button><button type="button">with を抜けてから同じ物を閉じ直す</button><button type="button" data-ok>pop_all() で登録を別の ExitStack に移す</button><div class="k-exp" hidden>pop_all の後は、この with を抜けても閉じず、返した物を後で close します。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>入れ子の形を図に描いて確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20%E5%8D%93%E4%B8%8A%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで卓上ホワイトボードを探す</a></li><li><small>エラー文とコードを並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-with/multi-order/"><b>2つ並べた順番</b></a><a class="k-card" href="/python-with/nullcontext/"><b>nullcontext</b></a></div>
+<div class="k-pager"><a href="/python-with/same-file/">← 前: 同じファイルを2つ開く</a><a href="/python-with/suppress-default/">次: suppressと既定値 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/contextlib.html" rel="noopener">Python 公式ドキュメント「contextlib」</a> (2026年12月24日に確認)</li><li>エラー文や表示は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-with/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-with/about/">このサイトについて</a></div></div></footer>
+<script src="/python-with/assets/app.js" defer></script>
+</body>
+</html>

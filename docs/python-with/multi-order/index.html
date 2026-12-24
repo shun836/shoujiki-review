@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>with a, b:は入る順がa    b、出る順がb    a | Pythonのwith文の場面帳</title>
+<meta name="description" content="with A(), B(): は with の中に with を書いた形と同じです。A に入ってから B を作り、出る時は B が先、A が後です。">
+<link rel="canonical" href="https://shoujikireview.com/python-with/multi-order/">
+<meta property="og:title" content="with a, b:は入る順がa    b、出る順がb    a | Pythonのwith文の場面帳"><meta property="og:description" content="with A(), B(): は with の中に with を書いた形と同じです。A に入ってから B を作り、出る時は B が先、A が後です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-with/multi-order/">
+<link rel="icon" href="/python-with/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-with/_kit/kit.css">
+<link rel="stylesheet" href="/python-with/assets/site.css">
+<link rel="stylesheet" href="/python-with/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"with a, b:は入る順がa    b、出る順がb    a","description":"with A(), B(): は with の中に with を書いた形と同じです。A に入ってから B を作り、出る時は B が先、A が後です。","url":"https://shoujikireview.com/python-with/multi-order/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのwith文の場面帳","url":"https://shoujikireview.com/python-with/","description":"Python の with 文でつまずく場面を、「閉じたファイルを返した」「例外が黙って消える」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"2つ並べた順番 確認クイズ","url":"https://shoujikireview.com/python-with/multi-order/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nclass M:\n    def __init__(self, n):\n        self.n = n\n    def __enter__(self):\n        print(\"in\" + self.n, end=\" \")\n    def __exit__(self, *a):\n        print(\"out\" + self.n, end=\" \")\nwith M(\"1\"), M(\"2\"), M(\"3\"):\n    pass","acceptedAnswer":{"@type":"Answer","text":"in1 in2 in3 out3 out2 out1"}},{"@type":"Question","name":"次のコードの表示は？\nclass M:\n    def __enter__(self):\n        return 5\n    def __exit__(self, *a):\n        pass\nwith M() as x, open(\"o.txt\", \"w\") as f:\n    f.write(str(x))\nprint(open(\"o.txt\").read())","acceptedAnswer":{"@type":"Answer","text":"5"}},{"@type":"Question","name":"右の物の作成に左の結果が要る場合、合う書き方は？","acceptedAnswer":{"@type":"Answer","text":"with 左() as x, 右(x) as y:"}},{"@type":"Question","name":"出る順が逆になると都合がよい例は？","acceptedAnswer":{"@type":"Answer","text":"後で開いた物が先に開いた物に依存していて、先に閉じたいとき"}},{"@type":"Question","name":"本体で例外が起きた場合の2つの __exit__ の順は？","acceptedAnswer":{"@type":"Answer","text":"右 (後に入った方) が先"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-with/"},{"@type":"ListItem","position":2,"name":"2つ以上を開く","item":"https://shoujikireview.com/python-with/ireko/"},{"@type":"ListItem","position":3,"name":"2つ並べた順番","item":"https://shoujikireview.com/python-with/multi-order/"}]}</script>
+</head>
+<body data-base="/python-with/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-with/"><img src="/python-with/_kit/chars/owl.svg" alt="">Pythonのwith文の場面帳</a>
+  <nav class="k-nav"><a href="/python-with/nukeru/">抜けるときの動き</a><a href="/python-with/jisaku/">自分で作る</a><a href="/python-with/ireko/">2つ以上を開く</a><a href="/python-with/dougu/">contextlibの道具</a><a href="/python-with/ichiran/">索引</a><a href="/python-with/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-with/">トップ</a> › <a href="/python-with/ireko/">2つ以上を開く</a> › 2つ並べた順番</div>
+<span class="k-tag">2つ以上を開く</span>
+<h1>with a, b:は入る順がa    b、出る順がb    a</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-with/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">with に2つ並べたら、閉じる順番はどうなるの？</div></div><div class="k-say"><div class="k-who"><img src="/python-with/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble"><b>書いた順に入り、逆の順で出る</b>のじゃ。箱を重ねて片づけるのと同じじゃよ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>with A(), B(): は <b>with の中に with を書いた形</b>と同じです。A に入ってから B を作り、出る時は B が先、A が後です。</div>
+<h2>順番を表示する</h2>
+<p class="pl">並べた場合の順</p><pre class="code">class M:&#10;    def __init__(self, n):&#10;        self.n = n&#10;        print("作る", n)&#10;&#10;    def __enter__(self):&#10;        print("入る", self.n)&#10;        return self&#10;&#10;    def __exit__(self, &#42;args):&#10;        print("出る", self.n)&#10;&#10;with M("A"), M("B"):&#10;    print("本体")</pre><p class="pl">実行結果</p><pre class="out">作る A&#10;入る A&#10;作る B&#10;入る B&#10;本体&#10;出る B&#10;出る A</pre>
+<h2>同じ意味の2つの形</h2>
+<div class="k-table"><table><tr><th>並べる</th><th>入れ子</th></tr><tr><td>with a() as x, b(x) as y:</td><td>with a() as x: の中で with b(x) as y:</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-with/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">まず A と B を両方作ってから、順に入るのでしょ？</div></div><div class="k-say"><div class="k-who"><img src="/python-with/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">違うのじゃ。A に入った後で B の式を評価する。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>with やファイルの扱いを基礎から確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8%20%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E6%93%8D%E4%BD%9C&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li><li><small>仕組みの理由まで読んで理解したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%E5%85%A5%E9%96%80%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 中級者向けの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-with/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="multi-order-1"><div class="k-q">問1　次のコードの表示は？
+class M:
+    def __init__(self, n):
+        self.n = n
+    def __enter__(self):
+        print(&quot;in&quot; + self.n, end=&quot; &quot;)
+    def __exit__(self, *a):
+        print(&quot;out&quot; + self.n, end=&quot; &quot;)
+with M(&quot;1&quot;), M(&quot;2&quot;), M(&quot;3&quot;):
+    pass</div><button type="button">in3 in2 in1 out1 out2 out3</button><button type="button" data-ok>in1 in2 in3 out3 out2 out1</button><button type="button">in1 in2 in3 out1 out2 out3</button><div class="k-exp" hidden>入る順は左から、出る順はその逆です。</div></div>
+<div class="k-quiz" data-id="multi-order-2"><div class="k-q">問2　次のコードの表示は？
+class M:
+    def __enter__(self):
+        return 5
+    def __exit__(self, *a):
+        pass
+with M() as x, open(&quot;o.txt&quot;, &quot;w&quot;) as f:
+    f.write(str(x))
+print(open(&quot;o.txt&quot;).read())</div><button type="button">None</button><button type="button" data-ok>5</button><button type="button">NameError: name &#x27;x&#x27; is not defined</button><div class="k-exp" hidden>左の as の名前は、右の式やブロックから使えます。</div></div>
+<div class="k-quiz" data-id="multi-order-3"><div class="k-q">問3　右の物の作成に左の結果が要る場合、合う書き方は？</div><button type="button">with 右(x) as y, 左() as x:</button><button type="button">with 左() and 右(x):</button><button type="button" data-ok>with 左() as x, 右(x) as y:</button><div class="k-exp" hidden>左から順に入るので、右の式で x を使えます。右を先に書くと x がまだ無く、and は2つを開く書き方ではありません。</div></div>
+<div class="k-quiz" data-id="multi-order-4"><div class="k-q">問4　出る順が逆になると都合がよい例は？</div><button type="button" data-ok>後で開いた物が先に開いた物に依存していて、先に閉じたいとき</button><button type="button">後で開いた物を最後まで残したいとき</button><button type="button">2つの物が無関係で順番を問わないとき</button><div class="k-exp" hidden>依存する側を先に片づけるので、土台は最後まで残ります。</div></div>
+<div class="k-quiz" data-id="multi-order-5"><div class="k-q">問5　本体で例外が起きた場合の2つの __exit__ の順は？</div><button type="button">左が先</button><button type="button">右だけが呼ばれる</button><button type="button" data-ok>右 (後に入った方) が先</button><div class="k-exp" hidden>例外でも順番は同じで、両方とも呼ばれます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>入れ子の形を図に描いて確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20%E5%8D%93%E4%B8%8A%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで卓上ホワイトボードを探す</a></li><li><small>入る順と出る順を紙に書いて追う人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-with/second-fails/"><b>2つ目で失敗</b></a><a class="k-card" href="/python-with/paren-multi/"><b>複数行の書き方</b></a></div>
+<div class="k-pager"><a href="/python-with/cm-decorator/">← 前: デコレータにもする</a><a href="/python-with/second-fails/">次: 2つ目で失敗 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/reference/compound_stmts.html" rel="noopener">Python 公式ドキュメント「Compound statements」</a> (2026年12月24日に確認)</li><li>エラー文や表示は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-with/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-with/about/">このサイトについて</a></div></div></footer>
+<script src="/python-with/assets/app.js" defer></script>
+</body>
+</html>

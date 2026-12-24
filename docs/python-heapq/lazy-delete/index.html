@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>heapqで途中の要素を取り消す・優先度を変える方法 (印をつけて捨てる) | Pythonのheapqとbisectの場面帳</title>
+<meta name="description" content="取り消した物を set に記録し、heappop で出た時に記録にあれば読み飛ばします。優先度の変更は、新しい組を入れて古い物を無視します。">
+<link rel="canonical" href="https://shoujikireview.com/python-heapq/lazy-delete/">
+<meta property="og:title" content="heapqで途中の要素を取り消す・優先度を変える方法 (印をつけて捨てる) | Pythonのheapqとbisectの場面帳"><meta property="og:description" content="取り消した物を set に記録し、heappop で出た時に記録にあれば読み飛ばします。優先度の変更は、新しい組を入れて古い物を無視します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-heapq/lazy-delete/">
+<link rel="icon" href="/python-heapq/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-heapq/_kit/kit.css">
+<link rel="stylesheet" href="/python-heapq/assets/site.css">
+<link rel="stylesheet" href="/python-heapq/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"heapqで途中の要素を取り消す・優先度を変える方法 (印をつけて捨てる)","description":"取り消した物を set に記録し、heappop で出た時に記録にあれば読み飛ばします。優先度の変更は、新しい組を入れて古い物を無視します。","url":"https://shoujikireview.com/python-heapq/lazy-delete/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのheapqとbisectの場面帳","url":"https://shoujikireview.com/python-heapq/","description":"Python の heapq (ヒープ) と bisect (二分探索) で迷う場面を、「小さい順に取り出せない」「同じ値の位置がずれる」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で確かめて…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"取り消しと優先度の変更 確認クイズ","url":"https://shoujikireview.com/python-heapq/lazy-delete/#drill","hasPart":[{"@type":"Question","name":"このコードで len(h) を「残りの仕事の数」にしてはいけない理由は？\nimport heapq\nh = [(1, 'a'), (2, 'b')]\nremoved = set('a')\nprint(len(h), len(h) - len(removed))","acceptedAnswer":{"@type":"Answer","text":"取り消した組もヒープに残っているから"}},{"@type":"Question","name":"このコードの continue の役目は？\nimport heapq\nh = [1, 2, 3]\nwhile h:\n    x = heapq.heappop(h)\n    if x == 2:\n        continue\n    print(x, end=' ')","acceptedAnswer":{"@type":"Answer","text":"取り消し済みの物を処理せず、次を取り出す"}},{"@type":"Question","name":"このコードで優先度を変えた後、古い組を見分ける方法は？\nbest = dict(x=2)\nfor p, job in [(2, 'x'), (5, 'x')]:\n    print(best[job] == p, end=' ')","acceptedAnswer":{"@type":"Answer","text":"今の優先度を dict に持ち、組の値と比べる"}},{"@type":"Question","name":"次のコードの表示は？\nimport heapq\nh = [(3, 'y'), (1, 'y')]\nheapq.heapify(h)\nseen = set()\nwhile h:\n    p, j = heapq.heappop(h)\n    if j not in seen:\n        seen.add(j)\n        print(p, j)","acceptedAnswer":{"@type":"Answer","text":"1 y"}},{"@type":"Question","name":"このコードのように h.remove を使う方法が、件数の多い場面で向かない理由は？\nimport heapq\nh = [1, 2, 3, 4]\nh.remove(2)\nheapq.heapify(h)\nprint(h[0])","acceptedAnswer":{"@type":"Answer","text":"探す手間と作り直す手間が、件数に比例してかかるから"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-heapq/"},{"@type":"ListItem","position":2,"name":"heapqの応用","item":"https://shoujikireview.com/python-heapq/ouyou/"},{"@type":"ListItem","position":3,"name":"取り消しと優先度の変更","item":"https://shoujikireview.com/python-heapq/lazy-delete/"}]}</script>
+</head>
+<body data-base="/python-heapq/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-heapq/"><img src="/python-heapq/_kit/chars/owl.svg" alt="">Pythonのheapqとbisectの場面帳</a>
+  <nav class="k-nav"><a href="/python-heapq/kihon/">heapqの基本</a><a href="/python-heapq/ouyou/">heapqの応用</a><a href="/python-heapq/nibun/">bisectの基本</a><a href="/python-heapq/chuui/">bisectの注意</a><a href="/python-heapq/miwake/">使い分け</a><a href="/python-heapq/ichiran/">索引</a><a href="/python-heapq/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-heapq/">トップ</a> › <a href="/python-heapq/ouyou/">heapqの応用</a> › 取り消しと優先度の変更</div>
+<span class="k-tag">heapqの応用</span>
+<h1>heapqで途中の要素を取り消す・優先度を変える方法 (印をつけて捨てる)</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-heapq/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">ヒープの中の仕事を1件だけ取り消したいの。</div></div><div class="k-say"><div class="k-who"><img src="/python-heapq/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">探して消すより、<b>取り消しの印を覚えておき、出てきた時に捨てる</b>のが手軽じゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>取り消した物を set に記録し、<b>heappop で出た時に記録にあれば読み飛ばします</b>。優先度の変更は、新しい組を入れて古い物を無視します。</div>
+<h2>実行して確かめる</h2>
+<p class="pl">取り消した仕事を飛ばす</p><pre class="code">import heapq&#10;h = [(1, 'a'), (2, 'b'), (3, 'c')&#93;&#10;removed = set(['b'&#93;)&#10;while h:&#10;    p, job = heapq.heappop(h)&#10;    if job in removed:&#10;        continue&#10;    print(job)</pre><p class="pl">実行結果</p><pre class="out">a&#10;c</pre>
+<h2>別の角度から確かめる</h2>
+<p class="pl">優先度を変える</p><pre class="code">import heapq&#10;best = dict(x=5)&#10;h = [(5, 'x')&#93;&#10;best['x'&#93; = 2&#10;heapq.heappush(h, (2, 'x'))&#10;while h:&#10;    p, job = heapq.heappop(h)&#10;    if best.get(job) != p:&#10;        continue&#10;    del best[job&#93;&#10;    print(p, job)</pre><p class="pl">実行結果</p><pre class="out">2 x</pre>
+<h2>なぜ直接消さないのか</h2>
+<p>途中の要素を消すには、場所を探し、消した後にヒープを直す必要があります。印を使うと heappush と heappop だけで済みます。</p>
+<div class="k-warn"><b>件数に注意</b>len(h) には取り消し済みの組も含まれます。</div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-heapq/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">古い組は入れたままでいいの？</div></div><div class="k-say"><div class="k-who"><img src="/python-heapq/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">よい。出てきた時に今の値と違えば捨てるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>データ構造を図で理解してから書きたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%A2%E3%83%AB%E3%82%B4%E3%83%AA%E3%82%BA%E3%83%A0%20%E3%83%87%E3%83%BC%E3%82%BF%E6%A7%8B%E9%80%A0%20Python%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでアルゴリズムとデータ構造の本を探す</a></li><li><small>変数やリストの基礎から確かめ直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-heapq/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="lazy-delete-1"><div class="k-q">問1　このコードで len(h) を「残りの仕事の数」にしてはいけない理由は？
+import heapq
+h = [(1, &#x27;a&#x27;), (2, &#x27;b&#x27;)]
+removed = set(&#x27;a&#x27;)
+print(len(h), len(h) - len(removed))</div><button type="button">len はヒープに使えないから</button><button type="button">len は最小値を返すから</button><button type="button">set が組を2つに分けるから</button><button type="button" data-ok>取り消した組もヒープに残っているから</button><div class="k-exp" hidden>取り消しは印を付けただけで、組はまだ入っています。</div></div>
+<div class="k-quiz" data-id="lazy-delete-2"><div class="k-q">問2　このコードの continue の役目は？
+import heapq
+h = [1, 2, 3]
+while h:
+    x = heapq.heappop(h)
+    if x == 2:
+        continue
+    print(x, end=&#x27; &#x27;)</div><button type="button">2 をヒープに戻す</button><button type="button" data-ok>取り消し済みの物を処理せず、次を取り出す</button><button type="button">ループを終える</button><button type="button">ヒープを作り直す</button><div class="k-exp" hidden>break にすると、そこで残りの処理が止まります。</div></div>
+<div class="k-quiz" data-id="lazy-delete-3"><div class="k-q">問3　このコードで優先度を変えた後、古い組を見分ける方法は？
+best = dict(x=2)
+for p, job in [(2, &#x27;x&#x27;), (5, &#x27;x&#x27;)]:
+    print(best[job] == p, end=&#x27; &#x27;)</div><button type="button">len(h) が偶数か調べる</button><button type="button">組を文字列にして長さを比べる</button><button type="button" data-ok>今の優先度を dict に持ち、組の値と比べる</button><button type="button">ヒープの先頭だけを信じる</button><div class="k-exp" hidden>値が一致しない組は古い版なので捨てます。</div></div>
+<div class="k-quiz" data-id="lazy-delete-4"><div class="k-q">問4　次のコードの表示は？
+import heapq
+h = [(3, &#x27;y&#x27;), (1, &#x27;y&#x27;)]
+heapq.heapify(h)
+seen = set()
+while h:
+    p, j = heapq.heappop(h)
+    if j not in seen:
+        seen.add(j)
+        print(p, j)</div><button type="button">3 y</button><button type="button" data-ok>1 y</button><button type="button">3 y / 1 y</button><button type="button">1 y / 3 y</button><div class="k-exp" hidden>小さい 1 が先に出て y を処理済みにするので、後の 3 は飛ばします。</div></div>
+<div class="k-quiz" data-id="lazy-delete-5"><div class="k-q">問5　このコードのように h.remove を使う方法が、件数の多い場面で向かない理由は？
+import heapq
+h = [1, 2, 3, 4]
+h.remove(2)
+heapq.heapify(h)
+print(h[0])</div><button type="button">remove すると値が文字列になるから</button><button type="button">remove は先頭しか消せないから</button><button type="button" data-ok>探す手間と作り直す手間が、件数に比例してかかるから</button><button type="button">heapify は1回しか呼べないから</button><div class="k-exp" hidden>印を付ける方法は、取り消すその場では記録するだけです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ヒープの親子を手で描いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4%205mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>コードと実行結果を横に並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-heapq/heap-broken/"><b>appendで順番が狂う</b></a><a class="k-card" href="/python-heapq/tie-typeerror/"><b>同じ優先度でTypeError</b></a></div>
+<div class="k-pager"><a href="/python-heapq/merge-sorted/">← 前: 並んだ列をまとめる</a><a href="/python-heapq/left-right/">次: leftとrightの違い →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3/library/heapq.html" rel="noopener">Python 公式ドキュメント「heapq」</a> (2026年12月24日に確認)</li><li>エラー文や表示は Python の版で変わることがあります。このサイトの実行結果は 3.12.10 のものです。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-heapq/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-heapq/about/">このサイトについて</a></div></div></footer>
+<script src="/python-heapq/assets/app.js" defer></script>
+</body>
+</html>

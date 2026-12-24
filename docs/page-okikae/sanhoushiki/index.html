@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FIFO・LRU・最適置換の違い｜同じ並びで回数を比べる | ページ置き換えと仮想記憶の計算</title>
+<meta name="description" content="3つは追い出す相手の選び方が違います。FIFOは入った順、LRUは最後に使った時、最適置換は次に使う時を見ます。">
+<link rel="canonical" href="https://shoujikireview.com/page-okikae/sanhoushiki/">
+<meta property="og:title" content="FIFO・LRU・最適置換の違い｜同じ並びで回数を比べる | ページ置き換えと仮想記憶の計算"><meta property="og:description" content="3つは追い出す相手の選び方が違います。FIFOは入った順、LRUは最後に使った時、最適置換は次に使う時を見ます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/page-okikae/sanhoushiki/">
+<link rel="icon" href="/page-okikae/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/page-okikae/_kit/kit.css">
+<link rel="stylesheet" href="/page-okikae/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"FIFO・LRU・最適置換の違い｜同じ並びで回数を比べる","description":"3つは追い出す相手の選び方が違います。FIFOは入った順、LRUは最後に使った時、最適置換は次に使う時を見ます。","url":"https://shoujikireview.com/page-okikae/sanhoushiki/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"ページ置き換えと仮想記憶の計算","url":"https://shoujikireview.com/page-okikae/","description":"FIFO・LRU・最適置換の追い方、番地の分け方、ヒット率と実効アクセス時間を、1ページに1つずつ表と採点つきの問題で確かめられます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"3方式の比較 確認クイズ","url":"https://shoujikireview.com/page-okikae/sanhoushiki/#drill","hasPart":[{"@type":"Question","name":"参照の並び 2 5 1 2 4 5 3 2 5 1、枠は4つで初めは空、方式はFIFO。ページフォールトは何回？","acceptedAnswer":{"@type":"Answer","text":"8回"}},{"@type":"Question","name":"参照の並び 2 5 1 2 4 5 3 2 5 1、枠は4つで初めは空、方式はLRU。ページフォールトは何回？","acceptedAnswer":{"@type":"Answer","text":"6回"}},{"@type":"Question","name":"追い出す相手を決めるのに、過去の参照を使わないのはどれ？","acceptedAnswer":{"@type":"Answer","text":"最適置換"}},{"@type":"Question","name":"5種類のページを参照する並びで、枠が5つ・初めは空なら、FIFOでもLRUでもフォールトは何回？","acceptedAnswer":{"@type":"Answer","text":"5回"}},{"@type":"Question","name":"LRUのほうがFIFOより必ず少ない、と言えないのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"最近の利用が次の利用を当てられない並びがあるから"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/page-okikae/"},{"@type":"ListItem","position":2,"name":"比べて考える","item":"https://shoujikireview.com/page-okikae/kurabe/"},{"@type":"ListItem","position":3,"name":"3方式の比較","item":"https://shoujikireview.com/page-okikae/sanhoushiki/"}]}</script>
+</head>
+<body data-base="/page-okikae/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/page-okikae/"><img src="/page-okikae/_kit/chars/owl.svg" alt="">ページ置き換えと仮想記憶の計算</a>
+  <nav class="k-nav"><a href="/page-okikae/banchi/">番地</a><a href="/page-okikae/okikae/">置き換え</a><a href="/page-okikae/kurabe/">比較</a><a href="/page-okikae/seinou/">性能</a><a href="/page-okikae/ichiran/">索引</a><a href="/page-okikae/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/page-okikae/">トップ</a> › <a href="/page-okikae/kurabe/">比べて考える</a> › 3方式の比較</div>
+<span class="k-tag">比べて考える</span>
+<h1>FIFO・LRU・最適置換の違い｜同じ並びで回数を比べる</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/page-okikae/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">同じ並びなのに、方式で回数はどれくらい違うの？</div></div><div class="k-say"><div class="k-who"><img src="/page-okikae/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">枠の数を変えながら並べると差が見えるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>3つは追い出す相手の選び方が違います。<b>FIFOは入った順、LRUは最後に使った時、最適置換は次に使う時</b>を見ます。</div>
+<h2>参照の並び 2 5 1 2 4 5 3 2 5 1</h2>
+<div class="k-table"><table><tr><th>枠の数</th><th>FIFO</th><th>LRU</th><th>最適置換</th></tr><tr><td>2つ</td><td>10回</td><td>10回</td><td>8回</td></tr><tr><td>3つ</td><td>8回</td><td>8回</td><td>6回</td></tr><tr><td>4つ</td><td>8回</td><td>6回</td><td>5回</td></tr><tr><td>5つ</td><td>5回</td><td>5回</td><td>5回</td></tr></table></div>
+<h2>種類の数で下限が決まる</h2>
+<p>この並びのページは5種類です。枠を5つにすると、どの方式でも最初の読み込み5回だけになります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/page-okikae/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">LRUはいつもFIFOより少ないの？</div></div><div class="k-say"><div class="k-who"><img src="/page-okikae/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">いつもではないぞ。逆になる並びもある。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>方式ごとに色を分けて表を作りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E3%81%9B%E3%82%93%204%E8%89%B2&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで色分け付せんを探す</a></li><li><small>2つの表を同時に広げて比べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AF%E3%83%AA%E3%83%83%E3%83%97%E3%83%9C%E3%83%BC%E3%83%89%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでクリップボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/page-okikae/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="sanhoushiki-1"><div class="k-q">問1　参照の並び 2 5 1 2 4 5 3 2 5 1、枠は4つで初めは空、方式はFIFO。ページフォールトは何回？</div><button type="button">5回</button><button type="button" data-ok>8回</button><button type="button">6回</button><div class="k-exp" hidden>この並びのFIFOは、枠を4つにしても枠3つと同じ回数です。追い出しは減りますが、空きを埋める読み込みが1回増えます。</div></div>
+<div class="k-quiz" data-id="sanhoushiki-2"><div class="k-q">問2　参照の並び 2 5 1 2 4 5 3 2 5 1、枠は4つで初めは空、方式はLRU。ページフォールトは何回？</div><button type="button">5回</button><button type="button">7回</button><button type="button" data-ok>6回</button><div class="k-exp" hidden>当たるたびに順番を更新して数えます。</div></div>
+<div class="k-quiz" data-id="sanhoushiki-3"><div class="k-q">問3　追い出す相手を決めるのに、過去の参照を使わないのはどれ？</div><button type="button">LRU</button><button type="button" data-ok>最適置換</button><button type="button">FIFO</button><div class="k-exp" hidden>最適置換は、この先の参照だけを見ます。</div></div>
+<div class="k-quiz" data-id="sanhoushiki-4"><div class="k-q">問4　5種類のページを参照する並びで、枠が5つ・初めは空なら、FIFOでもLRUでもフォールトは何回？</div><button type="button">0回</button><button type="button" data-ok>5回</button><button type="button">参照の回数と同じ</button><div class="k-exp" hidden>追い出しが起きないので、初回の読み込みだけです。</div></div>
+<div class="k-quiz" data-id="sanhoushiki-5"><div class="k-q">問5　LRUのほうがFIFOより必ず少ない、と言えないのはなぜ？</div><button type="button">FIFOは最適置換と同じだから</button><button type="button" data-ok>最近の利用が次の利用を当てられない並びがあるから</button><button type="button">LRUは未来を見るから</button><div class="k-exp" hidden>LRUは経験則なので、並びによって外れます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>試験直前の復習をしたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%83%85%E5%A0%B1%E5%87%A6%E7%90%86%20%E5%8D%98%E8%AA%9E%E5%B8%B3&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで情報処理の単語帳を探す</a></li><li><small>方式の違いを文章でも読みたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AA%E3%83%9A%E3%83%AC%E3%83%BC%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0%E3%82%B7%E3%82%B9%E3%83%86%E3%83%A0%20%E6%95%99%E7%A7%91%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでOSの教科書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/page-okikae/belady/"><b>Beladyの異常</b></a></div>
+<div class="k-pager"><a href="/page-okikae/belady/">← 前: Beladyの異常</a><a href="/page-okikae/kyokusho/">次: 局所性と作業集合 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>表と例は当サイトで作り、計算で確かめています。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/page-okikae/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/page-okikae/about/">このサイトについて</a></div></div></footer>
+<script src="/page-okikae/assets/app.js" defer></script>
+</body>
+</html>

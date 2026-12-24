@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>読むファイルと書くファイルを同じにすると中身が空になる | Pythonのwith文の場面帳</title>
+<meta name="description" content="with open(p) as r, open(p, &quot;w&quot;) as w: とすると、w を開いた時点で中身が消え、読んでも空です。先に読み切ってから、別の with で書きます。">
+<link rel="canonical" href="https://shoujikireview.com/python-with/same-file/">
+<meta property="og:title" content="読むファイルと書くファイルを同じにすると中身が空になる | Pythonのwith文の場面帳"><meta property="og:description" content="with open(p) as r, open(p, &quot;w&quot;) as w: とすると、w を開いた時点で中身が消え、読んでも空です。先に読み切ってから、別の with で書きます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-with/same-file/">
+<link rel="icon" href="/python-with/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-with/_kit/kit.css">
+<link rel="stylesheet" href="/python-with/assets/site.css">
+<link rel="stylesheet" href="/python-with/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"読むファイルと書くファイルを同じにすると中身が空になる","description":"with open(p) as r, open(p, \"w\") as w: とすると、w を開いた時点で中身が消え、読んでも空です。先に読み切ってから、別の with で書きます。","url":"https://shoujikireview.com/python-with/same-file/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのwith文の場面帳","url":"https://shoujikireview.com/python-with/","description":"Python の with 文でつまずく場面を、「閉じたファイルを返した」「例外が黙って消える」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"同じファイルを2つ開く 確認クイズ","url":"https://shoujikireview.com/python-with/same-file/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nwith open(\"s.txt\", \"w\") as f:\n    f.write(\"12\")\nwith open(\"s.txt\", \"w\") as f:\n    pass\nprint(len(open(\"s.txt\").read()))","acceptedAnswer":{"@type":"Answer","text":"0"}},{"@type":"Question","name":"次のコードの表示は？\nwith open(\"s.txt\", \"w\") as f:\n    f.write(\"12\")\nwith open(\"s.txt\", \"a\") as f:\n    f.write(\"3\")\nprint(open(\"s.txt\").read())","acceptedAnswer":{"@type":"Answer","text":"123"}},{"@type":"Question","name":"書き換えの途中で失敗しても元のファイルを残したいとき、合う手順は？","acceptedAnswer":{"@type":"Answer","text":"別の仮ファイルに書き、成功したら os.replace で置きかえる"}},{"@type":"Question","name":"with open(p) as r, open(p, \"w\") as w: で r.read() が空になる理由は？","acceptedAnswer":{"@type":"Answer","text":"右の open が本体より先に実行されて中身を消すから"}},{"@type":"Question","name":"読み込みと書き戻しを1回の開き方で行うなら？","acceptedAnswer":{"@type":"Answer","text":"\"r+\" で開き、読んだ後に seek(0) して書き、truncate() する"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-with/"},{"@type":"ListItem","position":2,"name":"2つ以上を開く","item":"https://shoujikireview.com/python-with/ireko/"},{"@type":"ListItem","position":3,"name":"同じファイルを2つ開く","item":"https://shoujikireview.com/python-with/same-file/"}]}</script>
+</head>
+<body data-base="/python-with/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-with/"><img src="/python-with/_kit/chars/owl.svg" alt="">Pythonのwith文の場面帳</a>
+  <nav class="k-nav"><a href="/python-with/nukeru/">抜けるときの動き</a><a href="/python-with/jisaku/">自分で作る</a><a href="/python-with/ireko/">2つ以上を開く</a><a href="/python-with/dougu/">contextlibの道具</a><a href="/python-with/ichiran/">索引</a><a href="/python-with/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-with/">トップ</a> › <a href="/python-with/ireko/">2つ以上を開く</a> › 同じファイルを2つ開く</div>
+<span class="k-tag">2つ以上を開く</span>
+<h1>読むファイルと書くファイルを同じにすると中身が空になる</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-with/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">ファイルを読みながら同じ名前に書き戻したら、中身が消えたの。</div></div><div class="k-say"><div class="k-who"><img src="/python-with/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble"><b>&quot;w&quot; で開いた瞬間に空になる</b>のじゃ。読む前に消えておる。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>with open(p) as r, open(p, &quot;w&quot;) as w: とすると、<b>w を開いた時点で中身が消え</b>、読んでも空です。先に読み切ってから、別の with で書きます。</div>
+<h2>消える形と直した形</h2>
+<p class="pl">同時に開くと消える</p><pre class="code">with open("list.txt", "w") as f:&#10;    f.write("abc")&#10;&#10;with open("list.txt") as r, open("list.txt", "w") as w:&#10;    w.write(r.read().upper())&#10;&#10;print(repr(open("list.txt").read()))</pre><p class="pl">実行結果</p><pre class="out">''</pre>
+<p class="pl">読み切ってから書く</p><pre class="code">with open("list.txt", "w") as f:&#10;    f.write("abc")&#10;&#10;with open("list.txt") as r:&#10;    text = r.read()&#10;&#10;with open("list.txt", "w") as w:&#10;    w.write(text.upper())&#10;&#10;print(open("list.txt").read())</pre><p class="pl">実行結果</p><pre class="out">ABC</pre>
+<h2>開き方と中身</h2>
+<div class="k-table"><table><tr><th>開き方</th><th>開いた直後の中身</th></tr><tr><td>&quot;r&quot;</td><td>そのまま</td></tr><tr><td>&quot;w&quot;</td><td>空になる</td></tr><tr><td>&quot;a&quot;</td><td>そのまま (末尾に追記)</td></tr><tr><td>&quot;r+&quot;</td><td>そのまま</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-with/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">読み口を先に開けば、書く前に読めるはずでは？</div></div><div class="k-say"><div class="k-who"><img src="/python-with/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">2つとも開き終えてから本体じゃ。その時には空になっておる。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ファイル処理を自動化したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 業務自動化の本を探す</a></li><li><small>with やファイルの扱いを基礎から確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8%20%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E6%93%8D%E4%BD%9C&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-with/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="same-file-1"><div class="k-q">問1　次のコードの表示は？
+with open(&quot;s.txt&quot;, &quot;w&quot;) as f:
+    f.write(&quot;12&quot;)
+with open(&quot;s.txt&quot;, &quot;w&quot;) as f:
+    pass
+print(len(open(&quot;s.txt&quot;).read()))</div><button type="button" data-ok>0</button><button type="button">2</button><button type="button">FileNotFoundError</button><div class="k-exp" hidden>&quot;w&quot; で開くだけで中身は消えます。何も書かなくても同じです。</div></div>
+<div class="k-quiz" data-id="same-file-2"><div class="k-q">問2　次のコードの表示は？
+with open(&quot;s.txt&quot;, &quot;w&quot;) as f:
+    f.write(&quot;12&quot;)
+with open(&quot;s.txt&quot;, &quot;a&quot;) as f:
+    f.write(&quot;3&quot;)
+print(open(&quot;s.txt&quot;).read())</div><button type="button">12</button><button type="button">3</button><button type="button" data-ok>123</button><div class="k-exp" hidden>&quot;a&quot; は元の中身を残して末尾に足します。</div></div>
+<div class="k-quiz" data-id="same-file-3"><div class="k-q">問3　書き換えの途中で失敗しても元のファイルを残したいとき、合う手順は？</div><button type="button">読まずに &quot;w&quot; で開き、後で元を戻す</button><button type="button" data-ok>別の仮ファイルに書き、成功したら os.replace で置きかえる</button><button type="button">同じ名前を &quot;w&quot; で開き、失敗したら閉じる</button><div class="k-exp" hidden>元に触る前に新しい内容を作れるため、失敗しても元が残ります。</div></div>
+<div class="k-quiz" data-id="same-file-4"><div class="k-q">問4　with open(p) as r, open(p, &quot;w&quot;) as w: で r.read() が空になる理由は？</div><button type="button">読み口は w がある間は使えないから</button><button type="button" data-ok>右の open が本体より先に実行されて中身を消すから</button><button type="button">read は2回目からしか読めないから</button><div class="k-exp" hidden>2つの対象は本体の前に順に開かれます。</div></div>
+<div class="k-quiz" data-id="same-file-5"><div class="k-q">問5　読み込みと書き戻しを1回の開き方で行うなら？</div><button type="button" data-ok>&quot;r+&quot; で開き、読んだ後に seek(0) して書き、truncate() する</button><button type="button">&quot;a&quot; で開いて先頭に書く</button><button type="button">&quot;w&quot; で開いて read する</button><div class="k-exp" hidden>&quot;r+&quot; は中身を消さずに読み書きできます。短くなる場合は truncate で残りを切ります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>エラー文とコードを並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li><li><small>記号の多いコードを長く打つ人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでキーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-with/multi-order/"><b>2つ並べた順番</b></a><a class="k-card" href="/python-with/forgot-close/"><b>閉じ忘れ</b></a></div>
+<div class="k-pager"><a href="/python-with/paren-multi/">← 前: 複数行の書き方</a><a href="/python-with/exitstack/">次: ExitStack →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/tutorial/inputoutput.html" rel="noopener">Python 公式ドキュメント「Input and Output」</a> (2026年12月24日に確認)</li><li>エラー文や表示は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-with/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-with/about/">このサイトについて</a></div></div></footer>
+<script src="/python-with/assets/app.js" defer></script>
+</body>
+</html>

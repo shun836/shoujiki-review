@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>流れてくるデータから大きい方のk件だけ残す (heapqの定番) | Pythonのheapqとbisectの場面帳</title>
+<meta name="description" content="k 件までは heappush し、その後は heappushpop(h, x) します。最小ヒープの先頭は残した中の最小なので、それより大きい値だけが入れかわります。">
+<link rel="canonical" href="https://shoujikireview.com/python-heapq/topk-stream/">
+<meta property="og:title" content="流れてくるデータから大きい方のk件だけ残す (heapqの定番) | Pythonのheapqとbisectの場面帳"><meta property="og:description" content="k 件までは heappush し、その後は heappushpop(h, x) します。最小ヒープの先頭は残した中の最小なので、それより大きい値だけが入れかわります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-heapq/topk-stream/">
+<link rel="icon" href="/python-heapq/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-heapq/_kit/kit.css">
+<link rel="stylesheet" href="/python-heapq/assets/site.css">
+<link rel="stylesheet" href="/python-heapq/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"流れてくるデータから大きい方のk件だけ残す (heapqの定番)","description":"k 件までは heappush し、その後は heappushpop(h, x) します。最小ヒープの先頭は残した中の最小なので、それより大きい値だけが入れかわります。","url":"https://shoujikireview.com/python-heapq/topk-stream/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのheapqとbisectの場面帳","url":"https://shoujikireview.com/python-heapq/","description":"Python の heapq (ヒープ) と bisect (二分探索) で迷う場面を、「小さい順に取り出せない」「同じ値の位置がずれる」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で確かめて…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"大きいk件を残し続ける 確認クイズ","url":"https://shoujikireview.com/python-heapq/topk-stream/#drill","hasPart":[{"@type":"Question","name":"大きい方の2件を残すのに最小ヒープを使う理由は？\nimport heapq\nh = [6, 9]\nheapq.heappushpop(h, 8)\nprint(sorted(h))","acceptedAnswer":{"@type":"Answer","text":"追い出す候補 (残した中の最小) が先頭にいるから"}},{"@type":"Question","name":"次のコードの表示は？\nimport heapq\nh = [5, 6]\nheapq.heappushpop(h, 3)\nprint(h)","acceptedAnswer":{"@type":"Answer","text":"[5, 6]"}},{"@type":"Question","name":"このコードで残るのが小さい方になってしまうのはなぜ？\nimport heapq\nh = [1, 2]\nfor x in [9, 8]:\n    heapq.heappush(h, x)\n    h.pop()\nprint(sorted(h))","acceptedAnswer":{"@type":"Answer","text":"h.pop() は末尾を消し、最小を消すわけではないから"}},{"@type":"Question","name":"このコードで k 件がたまる前に heappushpop を使うと困る理由は？\nimport heapq\nh = []\nfor x in [3, 4, 5]:\n    heapq.heappushpop(h, x)\nprint(h)","acceptedAnswer":{"@type":"Answer","text":"件数が増えず、空のままになるから"}},{"@type":"Question","name":"一度そろったリストから上位2件が欲しいだけの場合に、このコードの書き方が向く理由は？\nimport heapq\nprint(heapq.nlargest(2, [4, 9, 1, 7]))","acceptedAnswer":{"@type":"Answer","text":"自分でヒープを回すのと同じ上位2件が、1行で得られるから"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-heapq/"},{"@type":"ListItem","position":2,"name":"heapqの応用","item":"https://shoujikireview.com/python-heapq/ouyou/"},{"@type":"ListItem","position":3,"name":"大きいk件を残し続ける","item":"https://shoujikireview.com/python-heapq/topk-stream/"}]}</script>
+</head>
+<body data-base="/python-heapq/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-heapq/"><img src="/python-heapq/_kit/chars/owl.svg" alt="">Pythonのheapqとbisectの場面帳</a>
+  <nav class="k-nav"><a href="/python-heapq/kihon/">heapqの基本</a><a href="/python-heapq/ouyou/">heapqの応用</a><a href="/python-heapq/nibun/">bisectの基本</a><a href="/python-heapq/chuui/">bisectの注意</a><a href="/python-heapq/miwake/">使い分け</a><a href="/python-heapq/ichiran/">索引</a><a href="/python-heapq/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-heapq/">トップ</a> › <a href="/python-heapq/ouyou/">heapqの応用</a> › 大きいk件を残し続ける</div>
+<span class="k-tag">heapqの応用</span>
+<h1>流れてくるデータから大きい方のk件だけ残す (heapqの定番)</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-heapq/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">全部ためずに、大きい方から3件だけ持っておきたいの。</div></div><div class="k-say"><div class="k-who"><img src="/python-heapq/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble"><b>大きさ3の最小ヒープ</b>を持つのじゃ。先頭が追い出す候補になるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>k 件までは heappush し、その後は <b>heappushpop(h, x)</b> します。最小ヒープの先頭は残した中の最小なので、それより大きい値だけが入れかわります。</div>
+<h2>実行して確かめる</h2>
+<p class="pl">3件を残す</p><pre class="code">import heapq&#10;h = [&#93;&#10;for x in [4, 9, 1, 7, 8, 2&#93;:&#10;    if len(h) &lt; 3:&#10;        heapq.heappush(h, x)&#10;    else:&#10;        heapq.heappushpop(h, x)&#10;print(sorted(h, reverse=True))&#10;print(h[0&#93;)</pre><p class="pl">実行結果</p><pre class="out">[9, 8, 7&#93;&#10;7</pre>
+<h2>なぜ最小ヒープか</h2>
+<p>残した3件のうち、追い出すのは一番小さい1件です。それが先頭にいる形が最小ヒープです。</p>
+<div class="k-point"><b>持つのは k 件だけ</b>何万件流れても、ヒープの大きさは k のままです。</div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-heapq/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">大きい方を残すなら最大ヒープでしょ？</div></div><div class="k-say"><div class="k-who"><img src="/python-heapq/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">追い出したいのは小さい方じゃ。先頭に小さい値が要るのじゃよ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>書き方の例をすぐ探したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引きレシピ本を探す</a></li><li><small>標準ライブラリの使い方を手元で引きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A8%99%E6%BA%96%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 標準ライブラリの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-heapq/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="topk-stream-1"><div class="k-q">問1　大きい方の2件を残すのに最小ヒープを使う理由は？
+import heapq
+h = [6, 9]
+heapq.heappushpop(h, 8)
+print(sorted(h))</div><button type="button">heappushpop が最大を返すから</button><button type="button">最大ヒープは重複を持てないから</button><button type="button" data-ok>追い出す候補 (残した中の最小) が先頭にいるから</button><button type="button">最小ヒープは大きい順に並ぶから</button><div class="k-exp" hidden>6 が追い出され、8 と 9 が残ります。</div></div>
+<div class="k-quiz" data-id="topk-stream-2"><div class="k-q">問2　次のコードの表示は？
+import heapq
+h = [5, 6]
+heapq.heappushpop(h, 3)
+print(h)</div><button type="button">[6, 5]</button><button type="button">[3, 5]</button><button type="button">[3, 6]</button><button type="button" data-ok>[5, 6]</button><div class="k-exp" hidden>3 は残した中の最小より小さいので、すぐ出ていきます。</div></div>
+<div class="k-quiz" data-id="topk-stream-3"><div class="k-q">問3　このコードで残るのが小さい方になってしまうのはなぜ？
+import heapq
+h = [1, 2]
+for x in [9, 8]:
+    heapq.heappush(h, x)
+    h.pop()
+print(sorted(h))</div><button type="button">sorted が大きい値を隠すから</button><button type="button">pop はヒープで使うと何もしないから</button><button type="button">heappush が大きい値を拒むから</button><button type="button" data-ok>h.pop() は末尾を消し、最小を消すわけではないから</button><div class="k-exp" hidden>追い出すのは heappop か heappushpop です。</div></div>
+<div class="k-quiz" data-id="topk-stream-4"><div class="k-q">問4　このコードで k 件がたまる前に heappushpop を使うと困る理由は？
+import heapq
+h = []
+for x in [3, 4, 5]:
+    heapq.heappushpop(h, x)
+print(h)</div><button type="button">最後の値だけが3回入るから</button><button type="button">昇順の入力では降順になるから</button><button type="button">エラーで止まるから</button><button type="button" data-ok>件数が増えず、空のままになるから</button><div class="k-exp" hidden>heappushpop は入れた分だけ取り出すので、先に k 件まで heappush します。</div></div>
+<div class="k-quiz" data-id="topk-stream-5"><div class="k-q">問5　一度そろったリストから上位2件が欲しいだけの場合に、このコードの書き方が向く理由は？
+import heapq
+print(heapq.nlargest(2, [4, 9, 1, 7]))</div><button type="button">データが後から増えても自動で更新されるから</button><button type="button">重複した値が消えるから</button><button type="button" data-ok>自分でヒープを回すのと同じ上位2件が、1行で得られるから</button><button type="button">元のリストが昇順に並ぶから</button><div class="k-exp" hidden>後から届くデータには自分でヒープを持ち、まとめてある物には nlargest が簡単です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>本の気になるページに印を付ける人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E3%82%A4%E3%83%B3%E3%83%87%E3%83%83%E3%82%AF%E3%82%B9%20%E7%B4%B0%E3%81%84&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでインデックス付せんを探す</a></li><li><small>ヒープの親子を手で描いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4%205mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-heapq/pushpop-replace/"><b>pushpopとreplaceの違い</b></a><a class="k-card" href="/python-heapq/heap-or-bisect/"><b>heapqとbisectの使い分け</b></a></div>
+<div class="k-pager"><a href="/python-heapq/heap-key/">← 前: keyを指定したい</a><a href="/python-heapq/merge-sorted/">次: 並んだ列をまとめる →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3/library/heapq.html" rel="noopener">Python 公式ドキュメント「heapq」</a> (2026年12月24日に確認)</li><li>エラー文や表示は Python の版で変わることがあります。このサイトの実行結果は 3.12.10 のものです。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-heapq/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-heapq/about/">このサイトについて</a></div></div></footer>
+<script src="/python-heapq/assets/app.js" defer></script>
+</body>
+</html>

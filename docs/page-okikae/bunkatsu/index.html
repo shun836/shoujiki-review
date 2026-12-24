@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>論理番地の分け方｜ページ番号とオフセットの計算 | ページ置き換えと仮想記憶の計算</title>
+<meta name="description" content="ページ番号は番地÷ページの大きさの商、オフセットは余りです。ページが4096バイトなら、番地10000はページ2の1808です。">
+<link rel="canonical" href="https://shoujikireview.com/page-okikae/bunkatsu/">
+<meta property="og:title" content="論理番地の分け方｜ページ番号とオフセットの計算 | ページ置き換えと仮想記憶の計算"><meta property="og:description" content="ページ番号は番地÷ページの大きさの商、オフセットは余りです。ページが4096バイトなら、番地10000はページ2の1808です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/page-okikae/bunkatsu/">
+<link rel="icon" href="/page-okikae/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/page-okikae/_kit/kit.css">
+<link rel="stylesheet" href="/page-okikae/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"論理番地の分け方｜ページ番号とオフセットの計算","description":"ページ番号は番地÷ページの大きさの商、オフセットは余りです。ページが4096バイトなら、番地10000はページ2の1808です。","url":"https://shoujikireview.com/page-okikae/bunkatsu/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"ページ置き換えと仮想記憶の計算","url":"https://shoujikireview.com/page-okikae/","description":"FIFO・LRU・最適置換の追い方、番地の分け方、ヒット率と実効アクセス時間を、1ページに1つずつ表と採点つきの問題で確かめられます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"番地の分け方 確認クイズ","url":"https://shoujikireview.com/page-okikae/bunkatsu/#drill","hasPart":[{"@type":"Question","name":"ページの大きさが1024バイトで番地もページも0から数えるとき、番地5000のページ番号とオフセットは？","acceptedAnswer":{"@type":"Answer","text":"ページ4、オフセット904"}},{"@type":"Question","name":"ページの大きさが2048バイトで番地もページも0から数えるとき、番地6144のページ番号とオフセットは？","acceptedAnswer":{"@type":"Answer","text":"ページ3、オフセット0"}},{"@type":"Question","name":"ページの大きさが4096バイトのとき、オフセットとしてあり得る最大の値は？","acceptedAnswer":{"@type":"Answer","text":"4095"}},{"@type":"Question","name":"番地をページ番号とオフセットに分けたあと、物理番地に移すときに値が変わらないのはどれ？","acceptedAnswer":{"@type":"Answer","text":"オフセット"}},{"@type":"Question","name":"ページ番号を求めるのに、番地からページの大きさを1回引くだけでは足りないのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"何ページ分あるかを数える必要があるから"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/page-okikae/"},{"@type":"ListItem","position":2,"name":"番地の変換","item":"https://shoujikireview.com/page-okikae/banchi/"},{"@type":"ListItem","position":3,"name":"番地の分け方","item":"https://shoujikireview.com/page-okikae/bunkatsu/"}]}</script>
+</head>
+<body data-base="/page-okikae/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/page-okikae/"><img src="/page-okikae/_kit/chars/owl.svg" alt="">ページ置き換えと仮想記憶の計算</a>
+  <nav class="k-nav"><a href="/page-okikae/banchi/">番地</a><a href="/page-okikae/okikae/">置き換え</a><a href="/page-okikae/kurabe/">比較</a><a href="/page-okikae/seinou/">性能</a><a href="/page-okikae/ichiran/">索引</a><a href="/page-okikae/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/page-okikae/">トップ</a> › <a href="/page-okikae/banchi/">番地の変換</a> › 番地の分け方</div>
+<span class="k-tag">番地の変換</span>
+<h1>論理番地の分け方｜ページ番号とオフセットの計算</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/page-okikae/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">番地10000は、何番のページの何番目になるの？</div></div><div class="k-say"><div class="k-who"><img src="/page-okikae/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">ページの大きさで割るのじゃ。商がページ番号、余りがページの中の位置じゃよ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>ページ番号は<b>番地÷ページの大きさの商</b>、オフセットは<b>余り</b>です。ページが4096バイトなら、番地10000はページ2の1808です。</div>
+<h2>商と余りに分ける</h2>
+<p>番地もページも0から数えます。10000 ÷ 4096 は商が2、余りが1808です。</p>
+<div class="k-table"><table><tr><th>番地 (4096バイトのページ)</th><th>ページ番号</th><th>オフセット</th></tr><tr><td>0</td><td>0</td><td>0</td></tr><tr><td>4095</td><td>0</td><td>4095</td></tr><tr><td>4096</td><td>1</td><td>0</td></tr><tr><td>10000</td><td>2</td><td>1808</td></tr></table></div>
+<h2>境目の番地</h2>
+<p>ページの大きさちょうどの番地は、次のページの先頭です。4095までがページ0に入ります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/page-okikae/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">4096番地はページ0の最後だよね？</div></div><div class="k-say"><div class="k-who"><img src="/page-okikae/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">0から数えるから、ページ0の最後は4095番地じゃ。4096はページ1の先頭になる。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>番地の割り算を手で確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E9%96%A2%E6%95%B0%E9%9B%BB%E5%8D%93%20%E5%9F%BA%E6%95%B0%E5%A4%89%E6%8F%9B&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで関数電卓を探す</a></li><li><small>番地の区切りを何度も書き直して覚えたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%B6%88%E3%81%9B%E3%82%8B%E3%83%9C%E3%83%BC%E3%83%AB%E3%83%9A%E3%83%B3&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで消せるボールペンを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/page-okikae/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="bunkatsu-1"><div class="k-q">問1　ページの大きさが1024バイトで番地もページも0から数えるとき、番地5000のページ番号とオフセットは？</div><button type="button" data-ok>ページ4、オフセット904</button><button type="button">ページ5、オフセット904</button><button type="button">ページ4、オフセット5000</button><div class="k-exp" hidden>5000 は 1024×4＋904 です。</div></div>
+<div class="k-quiz" data-id="bunkatsu-2"><div class="k-q">問2　ページの大きさが2048バイトで番地もページも0から数えるとき、番地6144のページ番号とオフセットは？</div><button type="button">ページ3、オフセット2047</button><button type="button" data-ok>ページ3、オフセット0</button><button type="button">ページ2、オフセット2048</button><div class="k-exp" hidden>6144 はちょうど 2048×3 なので、次のページの先頭です。</div></div>
+<div class="k-quiz" data-id="bunkatsu-3"><div class="k-q">問3　ページの大きさが4096バイトのとき、オフセットとしてあり得る最大の値は？</div><button type="button">4097</button><button type="button">4096</button><button type="button" data-ok>4095</button><div class="k-exp" hidden>0から数えた4096個の最後は4095です。</div></div>
+<div class="k-quiz" data-id="bunkatsu-4"><div class="k-q">問4　番地をページ番号とオフセットに分けたあと、物理番地に移すときに値が変わらないのはどれ？</div><button type="button">ページ番号</button><button type="button">ページ表の置き場所</button><button type="button" data-ok>オフセット</button><div class="k-exp" hidden>ページは丸ごと枠に置かれるので、中の位置はそのままです。</div></div>
+<div class="k-quiz" data-id="bunkatsu-5"><div class="k-q">問5　ページ番号を求めるのに、番地からページの大きさを1回引くだけでは足りないのはなぜ？</div><button type="button" data-ok>何ページ分あるかを数える必要があるから</button><button type="button">オフセットは常に0だから</button><button type="button">番地は1から数えるから</button><div class="k-exp" hidden>2ページ目以降の番地は、大きさを何回分も含むため、割り算の商を使います。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>2進数の区切りを書いて覚えたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>OSやネットワークまで範囲を広げて学ぶ人に</small><a href="https://www.amazon.co.jp/s?k=%E5%9F%BA%E6%9C%AC%E6%83%85%E5%A0%B1%E6%8A%80%E8%A1%93%E8%80%85%20%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで基本情報の参考書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/page-okikae/henkan/"><b>物理番地への変換</b></a><a class="k-card" href="/page-okikae/bit/"><b>番地のビット数</b></a><a class="k-card" href="/page-okikae/page-hyou/"><b>ページ表の大きさ</b></a></div>
+<div class="k-pager"><span></span><a href="/page-okikae/henkan/">次: 物理番地への変換 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>表と例は当サイトで作り、計算で確かめています。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/page-okikae/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/page-okikae/about/">このサイトについて</a></div></div></footer>
+<script src="/page-okikae/assets/app.js" defer></script>
+</body>
+</html>

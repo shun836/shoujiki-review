@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__enter__で例外が起きると__exit__は呼ばれない | Pythonのwith文の場面帳</title>
+<meta name="description" content="__exit__ が呼ばれるのは、__enter__ が正常に終わった後だけです。__enter__ の中で例外が出る可能性があるなら、そこで try を使います。">
+<link rel="canonical" href="https://shoujikireview.com/python-with/enter-fails/">
+<meta property="og:title" content="__enter__で例外が起きると__exit__は呼ばれない | Pythonのwith文の場面帳"><meta property="og:description" content="__exit__ が呼ばれるのは、__enter__ が正常に終わった後だけです。__enter__ の中で例外が出る可能性があるなら、そこで try を使います。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-with/enter-fails/">
+<link rel="icon" href="/python-with/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-with/_kit/kit.css">
+<link rel="stylesheet" href="/python-with/assets/site.css">
+<link rel="stylesheet" href="/python-with/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"__enter__で例外が起きると__exit__は呼ばれない","description":"__exit__ が呼ばれるのは、__enter__ が正常に終わった後だけです。__enter__ の中で例外が出る可能性があるなら、そこで try を使います。","url":"https://shoujikireview.com/python-with/enter-fails/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのwith文の場面帳","url":"https://shoujikireview.com/python-with/","description":"Python の with 文でつまずく場面を、「閉じたファイルを返した」「例外が黙って消える」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"入り口で失敗 確認クイズ","url":"https://shoujikireview.com/python-with/enter-fails/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nclass C:\n    def __enter__(self):\n        print(\"in\", end=\" \")\n        int(\"x\")\n    def __exit__(self, *a):\n        print(\"out\", end=\" \")\ntry:\n    with C():\n        print(\"body\", end=\" \")\nexcept ValueError:\n    print(\"err\")","acceptedAnswer":{"@type":"Answer","text":"in err"}},{"@type":"Question","name":"__enter__ で2つの接続を順に開き、2つ目で失敗する場合、1つ目を閉じるには？","acceptedAnswer":{"@type":"Answer","text":"__enter__ の中で try を使い、失敗したら1つ目を閉じて raise する"}},{"@type":"Question","name":"__init__ で例外が出る with の行について正しいのは？","acceptedAnswer":{"@type":"Answer","text":"__enter__ も __exit__ も呼ばれない"}},{"@type":"Question","name":"次のコードの表示は？\nclass C:\n    def __init__(self):\n        print(\"init\", end=\" \")\n    def __enter__(self):\n        print(\"enter\", end=\" \")\n    def __exit__(self, *a):\n        print(\"exit\", end=\" \")\nc = C()\nprint(\"made\", end=\" \")\nwith c:\n    pass","acceptedAnswer":{"@type":"Answer","text":"init made enter exit"}},{"@type":"Question","name":"with の中で失敗した場合と __enter__ で失敗した場合で違うのは？","acceptedAnswer":{"@type":"Answer","text":"__exit__ が呼ばれるかどうか"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-with/"},{"@type":"ListItem","position":2,"name":"抜けるときの動き","item":"https://shoujikireview.com/python-with/nukeru/"},{"@type":"ListItem","position":3,"name":"入り口で失敗","item":"https://shoujikireview.com/python-with/enter-fails/"}]}</script>
+</head>
+<body data-base="/python-with/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-with/"><img src="/python-with/_kit/chars/owl.svg" alt="">Pythonのwith文の場面帳</a>
+  <nav class="k-nav"><a href="/python-with/nukeru/">抜けるときの動き</a><a href="/python-with/jisaku/">自分で作る</a><a href="/python-with/ireko/">2つ以上を開く</a><a href="/python-with/dougu/">contextlibの道具</a><a href="/python-with/ichiran/">索引</a><a href="/python-with/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-with/">トップ</a> › <a href="/python-with/nukeru/">抜けるときの動き</a> › 入り口で失敗</div>
+<span class="k-tag">抜けるときの動き</span>
+<h1>__enter__で例外が起きると__exit__は呼ばれない</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-with/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">開く途中で失敗したら、__exit__ が後片づけしてくれる？</div></div><div class="k-say"><div class="k-who"><img src="/python-with/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">いや、<b>入れなかった with の __exit__ は呼ばれない</b>のじゃ。途中まで作った物は __enter__ の中で片づける。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>__exit__ が呼ばれるのは、<b>__enter__ が正常に終わった後</b>だけです。__enter__ の中で例外が出る可能性があるなら、そこで try を使います。</div>
+<h2>入る途中で失敗した場合</h2>
+<p class="pl">__exit__の表示が出ない</p><pre class="code">class Conn:&#10;    def __enter__(self):&#10;        print("接続を始める")&#10;        raise OSError("届かない")&#10;&#10;    def __exit__(self, &#42;args):&#10;        print("切断する")&#10;&#10;try:&#10;    with Conn():&#10;        print("中")&#10;except OSError as e:&#10;    print("失敗:", e)</pre><p class="pl">実行結果</p><pre class="out">接続を始める&#10;失敗: 届かない</pre>
+<h2>どこまで進んだかで変わる</h2>
+<div class="k-table"><table><tr><th>失敗した場所</th><th>ブロックの中</th><th>__exit__</th></tr><tr><td>__init__</td><td>実行しない</td><td>呼ばれない</td></tr><tr><td>__enter__</td><td>実行しない</td><td>呼ばれない</td></tr><tr><td>ブロックの中</td><td>途中まで</td><td>呼ばれる</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-with/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">with に書いた以上、__exit__ はいつも呼ばれるのでは？</div></div><div class="k-say"><div class="k-who"><img src="/python-with/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">入れた場合の約束じゃ。入り口で倒れたら出口は通らぬ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>仕組みの理由まで読んで理解したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%E5%85%A5%E9%96%80%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 中級者向けの本を探す</a></li><li><small>with やファイルの扱いを基礎から確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8%20%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E6%93%8D%E4%BD%9C&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-with/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="enter-fails-1"><div class="k-q">問1　次のコードの表示は？
+class C:
+    def __enter__(self):
+        print(&quot;in&quot;, end=&quot; &quot;)
+        int(&quot;x&quot;)
+    def __exit__(self, *a):
+        print(&quot;out&quot;, end=&quot; &quot;)
+try:
+    with C():
+        print(&quot;body&quot;, end=&quot; &quot;)
+except ValueError:
+    print(&quot;err&quot;)</div><button type="button">in out err</button><button type="button">in body out err</button><button type="button" data-ok>in err</button><div class="k-exp" hidden>__enter__ の途中で ValueError が出たので、本体も __exit__ も動きません。</div></div>
+<div class="k-quiz" data-id="enter-fails-2"><div class="k-q">問2　__enter__ で2つの接続を順に開き、2つ目で失敗する場合、1つ目を閉じるには？</div><button type="button">__exit__ に閉じる行を書けば足りる</button><button type="button" data-ok>__enter__ の中で try を使い、失敗したら1つ目を閉じて raise する</button><button type="button">with の下に閉じる行を書く</button><div class="k-exp" hidden>__enter__ が終わらないと __exit__ は呼ばれません。開いた物は開いた側で片づけます。</div></div>
+<div class="k-quiz" data-id="enter-fails-3"><div class="k-q">問3　__init__ で例外が出る with の行について正しいのは？</div><button type="button">__enter__ は呼ばれる</button><button type="button">__exit__ だけ呼ばれる</button><button type="button" data-ok>__enter__ も __exit__ も呼ばれない</button><div class="k-exp" hidden>対象の物を作れていないので、with の手順はまだ始まっていません。</div></div>
+<div class="k-quiz" data-id="enter-fails-4"><div class="k-q">問4　次のコードの表示は？
+class C:
+    def __init__(self):
+        print(&quot;init&quot;, end=&quot; &quot;)
+    def __enter__(self):
+        print(&quot;enter&quot;, end=&quot; &quot;)
+    def __exit__(self, *a):
+        print(&quot;exit&quot;, end=&quot; &quot;)
+c = C()
+print(&quot;made&quot;, end=&quot; &quot;)
+with c:
+    pass</div><button type="button" data-ok>init made enter exit</button><button type="button">made init enter exit</button><button type="button">init enter made exit</button><div class="k-exp" hidden>__enter__ は物を作った時ではなく、with の行に来た時に呼ばれます。</div></div>
+<div class="k-quiz" data-id="enter-fails-5"><div class="k-q">問5　with の中で失敗した場合と __enter__ で失敗した場合で違うのは？</div><button type="button">例外の型が必ず変わること</button><button type="button" data-ok>__exit__ が呼ばれるかどうか</button><button type="button">try で受けられるかどうか</button><div class="k-exp" hidden>どちらも外の try で受けられます。違うのは出口の処理が通るかです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>入る順と出る順を紙に書いて追う人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>エラー文とコードを並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-with/try-outside/"><b>tryの置き場所</b></a><a class="k-card" href="/python-with/second-fails/"><b>2つ目で失敗</b></a></div>
+<div class="k-pager"><a href="/python-with/lazy-return/">← 前: 閉じたファイルを返した</a><a href="/python-with/try-outside/">次: tryの置き場所 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/reference/compound_stmts.html" rel="noopener">Python 公式ドキュメント「Compound statements」</a> (2026年12月24日に確認)</li><li>エラー文や表示は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-with/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-with/about/">このサイトについて</a></div></div></footer>
+<script src="/python-with/assets/app.js" defer></script>
+</body>
+</html>

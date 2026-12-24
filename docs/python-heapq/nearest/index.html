@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>bisectで「x以下の最大」「x以上の最小」を取り出す | Pythonのheapqとbisectの場面帳</title>
+<meta name="description" content="x 以下の最大は i = bisect_right(a, x) として a[i-1] (i が 0 なら無し)。x 以上の最小は i = bisect_left(a, x) として a[i] (i が len(a) なら無し) です。">
+<link rel="canonical" href="https://shoujikireview.com/python-heapq/nearest/">
+<meta property="og:title" content="bisectで「x以下の最大」「x以上の最小」を取り出す | Pythonのheapqとbisectの場面帳"><meta property="og:description" content="x 以下の最大は i = bisect_right(a, x) として a[i-1] (i が 0 なら無し)。x 以上の最小は i = bisect_left(a, x) として a[i] (i が len(a) なら無し) です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-heapq/nearest/">
+<link rel="icon" href="/python-heapq/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-heapq/_kit/kit.css">
+<link rel="stylesheet" href="/python-heapq/assets/site.css">
+<link rel="stylesheet" href="/python-heapq/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"bisectで「x以下の最大」「x以上の最小」を取り出す","description":"x 以下の最大は i = bisect_right(a, x) として a[i-1] (i が 0 なら無し)。x 以上の最小は i = bisect_left(a, x) として a[i] (i が len(a) なら無し) です。","url":"https://shoujikireview.com/python-heapq/nearest/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのheapqとbisectの場面帳","url":"https://shoujikireview.com/python-heapq/","description":"Python の heapq (ヒープ) と bisect (二分探索) で迷う場面を、「小さい順に取り出せない」「同じ値の位置がずれる」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で確かめて…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"直前と直後の値 確認クイズ","url":"https://shoujikireview.com/python-heapq/nearest/#drill","hasPart":[{"@type":"Question","name":"このコードが 900 を返してしまう理由は？\nfrom bisect import bisect_right\na = [600, 730, 900]\ni = bisect_right(a, 500)\nprint(a[i - 1])","acceptedAnswer":{"@type":"Answer","text":"i が 0 で、a[-1] は末尾を指すから"}},{"@type":"Question","name":"次のコードの表示は？\nfrom bisect import bisect_left\na = [10, 20, 30]\nprint(a[bisect_left(a, 20)])","acceptedAnswer":{"@type":"Answer","text":"20"}},{"@type":"Question","name":"次のコードの表示は？\nfrom bisect import bisect_right\na = [10, 20, 30]\nprint(a[bisect_right(a, 20)])","acceptedAnswer":{"@type":"Answer","text":"30"}},{"@type":"Question","name":"「x 未満の最大」に right でなく left を使う理由は？\nfrom bisect import bisect_left\na = [10, 20, 30]\nprint(a[bisect_left(a, 20) - 1])","acceptedAnswer":{"@type":"Answer","text":"x と同じ値を手前の側に入れないため"}},{"@type":"Question","name":"このコードで len(a) との比較を省くと、x がどんなとき失敗する？\nfrom bisect import bisect_left\na = [1, 2]\nprint(bisect_left(a, 3), len(a))","acceptedAnswer":{"@type":"Answer","text":"並びの最大より大きいとき"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-heapq/"},{"@type":"ListItem","position":2,"name":"bisectの基本","item":"https://shoujikireview.com/python-heapq/nibun/"},{"@type":"ListItem","position":3,"name":"直前と直後の値","item":"https://shoujikireview.com/python-heapq/nearest/"}]}</script>
+</head>
+<body data-base="/python-heapq/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-heapq/"><img src="/python-heapq/_kit/chars/owl.svg" alt="">Pythonのheapqとbisectの場面帳</a>
+  <nav class="k-nav"><a href="/python-heapq/kihon/">heapqの基本</a><a href="/python-heapq/ouyou/">heapqの応用</a><a href="/python-heapq/nibun/">bisectの基本</a><a href="/python-heapq/chuui/">bisectの注意</a><a href="/python-heapq/miwake/">使い分け</a><a href="/python-heapq/ichiran/">索引</a><a href="/python-heapq/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-heapq/">トップ</a> › <a href="/python-heapq/nibun/">bisectの基本</a> › 直前と直後の値</div>
+<span class="k-tag">bisectの基本</span>
+<h1>bisectで「x以下の最大」「x以上の最小」を取り出す</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-heapq/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">時刻の一覧から、指定の時刻の直前の便を知りたいの。</div></div><div class="k-say"><div class="k-who"><img src="/python-heapq/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble"><b>x 以下の最大は right の1つ手前</b>、x 以上の最小は left の位置じゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>x 以下の最大は <b>i = bisect_right(a, x)</b> として <b>a[i-1]</b> (i が 0 なら無し)。x 以上の最小は <b>i = bisect_left(a, x)</b> として <b>a[i]</b> (i が len(a) なら無し) です。</div>
+<h2>実行して確かめる</h2>
+<p class="pl">前後の値を取る</p><pre class="code">from bisect import bisect_left, bisect_right&#10;a = [600, 730, 900&#93;&#10;def le(x):&#10;    i = bisect_right(a, x)&#10;    return a[i - 1&#93; if i else None&#10;def ge(x):&#10;    i = bisect_left(a, x)&#10;    return a[i&#93; if i &lt; len(a) else None&#10;print(le(800), ge(800))&#10;print(le(500), ge(1000))</pre><p class="pl">実行結果</p><pre class="out">730 900&#10;None None</pre>
+<h2>4つの形</h2>
+<div class="k-table"><table><tr><th>欲しい値</th><th>位置 i</th><th>読む場所</th></tr><tr><td>x 以下の最大</td><td>right</td><td>a[i-1]</td></tr><tr><td>x 未満の最大</td><td>left</td><td>a[i-1]</td></tr><tr><td>x 以上の最小</td><td>left</td><td>a[i]</td></tr><tr><td>x より大きい最小</td><td>right</td><td>a[i]</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-heapq/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">i-1 が -1 でもエラーにならないから安心ね？</div></div><div class="k-say"><div class="k-who"><img src="/python-heapq/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">それが罠じゃ。-1 は末尾を指すぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>書き方の例をすぐ探したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引きレシピ本を探す</a></li><li><small>標準ライブラリの使い方を手元で引きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A8%99%E6%BA%96%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 標準ライブラリの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-heapq/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="nearest-1"><div class="k-q">問1　このコードが 900 を返してしまう理由は？
+from bisect import bisect_right
+a = [600, 730, 900]
+i = bisect_right(a, 500)
+print(a[i - 1])</div><button type="button">i が 3 になるから</button><button type="button" data-ok>i が 0 で、a[-1] は末尾を指すから</button><button type="button">500 に一番近いのが 900 だから</button><button type="button">bisect_right が降順で探すから</button><div class="k-exp" hidden>i が 0 なら「該当なし」にします。</div></div>
+<div class="k-quiz" data-id="nearest-2"><div class="k-q">問2　次のコードの表示は？
+from bisect import bisect_left
+a = [10, 20, 30]
+print(a[bisect_left(a, 20)])</div><button type="button">1</button><button type="button">30</button><button type="button">10</button><button type="button" data-ok>20</button><div class="k-exp" hidden>left の位置は 20 自身なので、x 以上の最小は 20 です。</div></div>
+<div class="k-quiz" data-id="nearest-3"><div class="k-q">問3　次のコードの表示は？
+from bisect import bisect_right
+a = [10, 20, 30]
+print(a[bisect_right(a, 20)])</div><button type="button">10</button><button type="button">2</button><button type="button">20</button><button type="button" data-ok>30</button><div class="k-exp" hidden>right は 20 の後ろなので、x より大きい最小になります。</div></div>
+<div class="k-quiz" data-id="nearest-4"><div class="k-q">問4　「x 未満の最大」に right でなく left を使う理由は？
+from bisect import bisect_left
+a = [10, 20, 30]
+print(a[bisect_left(a, 20) - 1])</div><button type="button">right は -1 を返すため</button><button type="button" data-ok>x と同じ値を手前の側に入れないため</button><button type="button">同じ値があるとエラーになるため</button><button type="button">left の方が末尾を指すため</button><div class="k-exp" hidden>right にすると 20 自身が返ります。</div></div>
+<div class="k-quiz" data-id="nearest-5"><div class="k-q">問5　このコードで len(a) との比較を省くと、x がどんなとき失敗する？
+from bisect import bisect_left
+a = [1, 2]
+print(bisect_left(a, 3), len(a))</div><button type="button" data-ok>並びの最大より大きいとき</button><button type="button">並びの最小より小さいとき</button><button type="button">最大と等しいとき</button><button type="button">最小と等しいとき</button><div class="k-exp" hidden>そのとき位置が len(a) になり、a[i] は範囲外です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>本の気になるページに印を付ける人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E3%82%A4%E3%83%B3%E3%83%87%E3%83%83%E3%82%AF%E3%82%B9%20%E7%B4%B0%E3%81%84&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでインデックス付せんを探す</a></li><li><small>ヒープの親子を手で描いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4%205mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-heapq/found-check/"><b>値があるかを調べる</b></a><a class="k-card" href="/python-heapq/grade-table/"><b>点数を段階に分ける</b></a></div>
+<div class="k-pager"><a href="/python-heapq/count-range/">← 前: 個数と範囲の件数</a><a href="/python-heapq/grade-table/">次: 点数を段階に分ける →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3/library/bisect.html" rel="noopener">Python 公式ドキュメント「bisect」</a> (2026年12月24日に確認)</li><li>エラー文や表示は Python の版で変わることがあります。このサイトの実行結果は 3.12.10 のものです。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-heapq/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-heapq/about/">このサイトについて</a></div></div></footer>
+<script src="/python-heapq/assets/app.js" defer></script>
+</body>
+</html>

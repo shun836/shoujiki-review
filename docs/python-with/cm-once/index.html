@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>contextmanagerで作った物は2回withに使えない | Pythonのwith文の場面帳</title>
+<meta name="description" content="contextmanager の戻り値は1回だけ使えます。3.12.10 で2回目を使うと AttributeError になりました。with session(): と毎回呼べば問題ありません。">
+<link rel="canonical" href="https://shoujikireview.com/python-with/cm-once/">
+<meta property="og:title" content="contextmanagerで作った物は2回withに使えない | Pythonのwith文の場面帳"><meta property="og:description" content="contextmanager の戻り値は1回だけ使えます。3.12.10 で2回目を使うと AttributeError になりました。with session(): と毎回呼べば問題ありません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-with/cm-once/">
+<link rel="icon" href="/python-with/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-with/_kit/kit.css">
+<link rel="stylesheet" href="/python-with/assets/site.css">
+<link rel="stylesheet" href="/python-with/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"contextmanagerで作った物は2回withに使えない","description":"contextmanager の戻り値は1回だけ使えます。3.12.10 で2回目を使うと AttributeError になりました。with session(): と毎回呼べば問題ありません。","url":"https://shoujikireview.com/python-with/cm-once/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのwith文の場面帳","url":"https://shoujikireview.com/python-with/","description":"Python の with 文でつまずく場面を、「閉じたファイルを返した」「例外が黙って消える」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"使い回し 確認クイズ","url":"https://shoujikireview.com/python-with/cm-once/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nfrom contextlib import contextmanager\n@contextmanager\ndef c(x):\n    print(x, end=\" \")\n    yield\nwith c(1):\n    with c(2):\n        print(\"in\")","acceptedAnswer":{"@type":"Answer","text":"1 2 in"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\nfrom contextlib import contextmanager\n@contextmanager\ndef c():\n    yield\nx = c()\nwith x:\n    with x:\n        pass","acceptedAnswer":{"@type":"Answer","text":"AttributeError"}},{"@type":"Question","name":"クラスの __init__ で self.cm = session() と保存して、メソッドの中で with self.cm: とする設計の問題は？","acceptedAnswer":{"@type":"Answer","text":"2回目の呼び出しで失敗する"}},{"@type":"Question","name":"with に何度でも使える物を自分で作るなら？","acceptedAnswer":{"@type":"Answer","text":"__enter__ と __exit__ を持つクラスにして状態を毎回初期化する"}},{"@type":"Question","name":"contextmanager の戻り値が使い切りである、もとの理由は？","acceptedAnswer":{"@type":"Answer","text":"中のジェネレーターは一度最後まで進むと戻せないから"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-with/"},{"@type":"ListItem","position":2,"name":"自分で作る","item":"https://shoujikireview.com/python-with/jisaku/"},{"@type":"ListItem","position":3,"name":"使い回し","item":"https://shoujikireview.com/python-with/cm-once/"}]}</script>
+</head>
+<body data-base="/python-with/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-with/"><img src="/python-with/_kit/chars/owl.svg" alt="">Pythonのwith文の場面帳</a>
+  <nav class="k-nav"><a href="/python-with/nukeru/">抜けるときの動き</a><a href="/python-with/jisaku/">自分で作る</a><a href="/python-with/ireko/">2つ以上を開く</a><a href="/python-with/dougu/">contextlibの道具</a><a href="/python-with/ichiran/">索引</a><a href="/python-with/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-with/">トップ</a> › <a href="/python-with/jisaku/">自分で作る</a> › 使い回し</div>
+<span class="k-tag">自分で作る</span>
+<h1>contextmanagerで作った物は2回withに使えない</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-with/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">cm = session() と作って2回 with cm: したら、2回目で落ちたの。</div></div><div class="k-say"><div class="k-who"><img src="/python-with/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">その物は<b>使い切り</b>じゃ。with のたびに session() を呼んで作り直すのじゃよ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>contextmanager の戻り値は<b>1回だけ</b>使えます。3.12.10 で2回目を使うと AttributeError になりました。with session(): と毎回呼べば問題ありません。</div>
+<h2>毎回呼ぶ</h2>
+<p class="pl">作り直す形と使い回す形</p><pre class="code">from contextlib import contextmanager&#10;&#10;@contextmanager&#10;def session():&#10;    print("開始")&#10;    yield&#10;    print("終了")&#10;&#10;with session():&#10;    pass&#10;with session():&#10;    pass&#10;&#10;cm = session()&#10;with cm:&#10;    pass&#10;try:&#10;    with cm:&#10;        pass&#10;except AttributeError:&#10;    print("2回目は失敗")</pre><p class="pl">実行結果</p><pre class="out">開始&#10;終了&#10;開始&#10;終了&#10;開始&#10;終了&#10;2回目は失敗</pre>
+<h2>使い回しの可否</h2>
+<div class="k-table"><table><tr><th>物</th><th>2回目</th></tr><tr><td>with session(): (毎回呼ぶ)</td><td>できる</td></tr><tr><td>保存した cm を再利用</td><td>できない</td></tr><tr><td>threading.Lock() の物</td><td>できる</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-with/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">ジェネレーターは最後まで進んだら終わりだものね。</div></div><div class="k-say"><div class="k-who"><img src="/python-with/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">その通り。物の中のジェネレーターが終わっておるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>仕組みの理由まで読んで理解したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%E5%85%A5%E9%96%80%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 中級者向けの本を探す</a></li><li><small>コンテキストマネージャの内側を深く知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Fluent%20Python%20%E6%97%A5%E6%9C%AC%E8%AA%9E&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の上級者向けの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-with/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="cm-once-1"><div class="k-q">問1　次のコードの表示は？
+from contextlib import contextmanager
+@contextmanager
+def c(x):
+    print(x, end=&quot; &quot;)
+    yield
+with c(1):
+    with c(2):
+        print(&quot;in&quot;)</div><button type="button">1 2 だけが表示され落ちる</button><button type="button">1 in 2</button><button type="button" data-ok>1 2 in</button><div class="k-exp" hidden>呼び出しごとに別の物なので、重ねて使えます。</div></div>
+<div class="k-quiz" data-id="cm-once-2"><div class="k-q">問2　次のコードを実行するとどうなる？
+from contextlib import contextmanager
+@contextmanager
+def c():
+    yield
+x = c()
+with x:
+    with x:
+        pass</div><button type="button">ValueError</button><button type="button">TypeError</button><button type="button" data-ok>AttributeError</button><div class="k-exp" hidden>同じ物を入れ子にしても2回目の入り口で失敗します。</div></div>
+<div class="k-quiz" data-id="cm-once-3"><div class="k-q">問3　クラスの __init__ で self.cm = session() と保存して、メソッドの中で with self.cm: とする設計の問題は？</div><button type="button" data-ok>2回目の呼び出しで失敗する</button><button type="button">1回目から with に使えない</button><button type="button">本体が2回実行される</button><div class="k-exp" hidden>保存するのは関数 (session) にして、使う時に呼びます。</div></div>
+<div class="k-quiz" data-id="cm-once-4"><div class="k-q">問4　with に何度でも使える物を自分で作るなら？</div><button type="button">contextmanager の戻り値を使い回す</button><button type="button" data-ok>__enter__ と __exit__ を持つクラスにして状態を毎回初期化する</button><button type="button">yield を2回書く</button><div class="k-exp" hidden>クラスなら再利用できる形を自分で決められます。</div></div>
+<div class="k-quiz" data-id="cm-once-5"><div class="k-q">問5　contextmanager の戻り値が使い切りである、もとの理由は？</div><button type="button">with が同じ名前の変数を削除するから</button><button type="button" data-ok>中のジェネレーターは一度最後まで進むと戻せないから</button><button type="button">ジェネレーターは関数を呼ぶと必ず消えるから</button><div class="k-exp" hidden>ジェネレーターは一方向に進むだけです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>エラー文とコードを並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li><li><small>本の気になる例に印を付ける人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E3%82%A4%E3%83%B3%E3%83%87%E3%83%83%E3%82%AF%E3%82%B9%20%E7%B4%B0%E3%81%84&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで付せんセットを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-with/yield-count/"><b>yieldの回数</b></a><a class="k-card" href="/python-with/reuse-file/"><b>2回目のwith</b></a></div>
+<div class="k-pager"><a href="/python-with/yield-count/">← 前: yieldの回数</a><a href="/python-with/cm-decorator/">次: デコレータにもする →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/contextlib.html" rel="noopener">Python 公式ドキュメント「contextlib」</a> (2026年12月24日に確認)</li><li>エラー文や表示は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-with/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-with/about/">このサイトについて</a></div></div></footer>
+<script src="/python-with/assets/app.js" defer></script>
+</body>
+</html>
