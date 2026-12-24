@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>setUpとtearDownはいつ動く？テストごとの準備と片づけ | Python unittestの場面帳</title>
+<meta name="description" content="setUp は各テストの直前、tearDown は各テストの直後に毎回動きます。テストが失敗しても tearDown は動きます。">
+<link rel="canonical" href="https://shoujikireview.com/python-unittest/setup-teardown/">
+<meta property="og:title" content="setUpとtearDownはいつ動く？テストごとの準備と片づけ | Python unittestの場面帳"><meta property="og:description" content="setUp は各テストの直前、tearDown は各テストの直後に毎回動きます。テストが失敗しても tearDown は動きます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-unittest/setup-teardown/">
+<link rel="icon" href="/python-unittest/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-unittest/_kit/kit.css">
+<link rel="stylesheet" href="/python-unittest/assets/site.css">
+<link rel="stylesheet" href="/python-unittest/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"setUpとtearDownはいつ動く？テストごとの準備と片づけ","description":"setUp は各テストの直前、tearDown は各テストの直後に毎回動きます。テストが失敗しても tearDown は動きます。","url":"https://shoujikireview.com/python-unittest/setup-teardown/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Python unittestの場面帳","url":"https://shoujikireview.com/python-unittest/","description":"Python の unittest で迷う場面を、「assertTrue で値が分からない」「setUp はいつ動く」のように1ページずつまとめたサイトです。コードは Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"setUpとtearDown 確認クイズ","url":"https://shoujikireview.com/python-unittest/setup-teardown/#drill","hasPart":[{"@type":"Question","name":"次を実行すると print の表示はどうなる？\nimport unittest\nclass T(unittest.TestCase):\n    def setUp(self):\n        self.a = []\n        print(\"S\")\n    def test_1(self):\n        self.a.append(1)\n        print(len(self.a))\n    def test_2(self):\n        self.a.append(2)\n        print(len(self.a))","acceptedAnswer":{"@type":"Answer","text":"S / 1 / S / 1"}},{"@type":"Question","name":"次を実行すると print の表示はどうなる？\nimport unittest\nclass T(unittest.TestCase):\n    def setUp(self):\n        raise OSError\n    def tearDown(self):\n        print(\"down\")\n    def test_a(self):\n        print(\"run\")","acceptedAnswer":{"@type":"Answer","text":"何も出ない"}},{"@type":"Question","name":"次を実行すると print の表示はどうなる？\nimport unittest\nclass T(unittest.TestCase):\n    def tearDown(self):\n        print(\"down\")\n    def test_a(self):\n        print(\"run\")\n        raise KeyError","acceptedAnswer":{"@type":"Answer","text":"run / down"}},{"@type":"Question","name":"テストを単独で走らせると通るのに、まとめて走らせると失敗する。疑うべきことは？","acceptedAnswer":{"@type":"Answer","text":"前のテストが残した状態に頼っている"}},{"@type":"Question","name":"setUp の途中で開いたファイルが、その後の行の例外で閉じられないのを防ぐには？","acceptedAnswer":{"@type":"Answer","text":"開いた直後に addCleanup を登録する"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-unittest/"},{"@type":"ListItem","position":2,"name":"準備と片づけ","item":"https://shoujikireview.com/python-unittest/junbi/"},{"@type":"ListItem","position":3,"name":"setUpとtearDown","item":"https://shoujikireview.com/python-unittest/setup-teardown/"}]}</script>
+</head>
+<body data-base="/python-unittest/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-unittest/"><img src="/python-unittest/_kit/chars/owl.svg" alt="">Python unittestの場面帳</a>
+  <nav class="k-nav"><a href="/python-unittest/kihon/">書きはじめ</a><a href="/python-unittest/kurabe/">比べ方</a><a href="/python-unittest/reigai/">例外の確認</a><a href="/python-unittest/junbi/">準備と片づけ</a><a href="/python-unittest/sashikae/">差し替え</a><a href="/python-unittest/ichiran/">索引</a><a href="/python-unittest/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-unittest/">トップ</a> › <a href="/python-unittest/junbi/">準備と片づけ</a> › setUpとtearDown</div>
+<span class="k-tag">準備と片づけ</span>
+<h1>setUpとtearDownはいつ動く？テストごとの準備と片づけ</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-unittest/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">setUp は、クラスで最初に1回だけ動くの？</div></div><div class="k-say"><div class="k-who"><img src="/python-unittest/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">いいや、test メソッドのたびに前後で動くのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>setUp は各テストの直前、tearDown は各テストの直後に毎回動きます</b>。テストが失敗しても tearDown は動きます。</div>
+<h2>呼ばれる順番</h2>
+<p class="pl">コード</p><pre class="code">import unittest&#10;&#10;class T(unittest.TestCase):&#10;    def setUp(self):&#10;        print("setUp")&#10;&#10;    def tearDown(self):&#10;        print("tearDown")&#10;&#10;    def test_1(self):&#10;        print("test_1")&#10;&#10;    def test_2(self):&#10;        print("test_2")&#10;        self.fail()</pre><p class="pl">実行結果 (テストは「名前: 結果」の形でまとめて表示)</p><pre class="out">setUp&#10;test_1&#10;tearDown&#10;setUp&#10;test_2&#10;tearDown&#10;test_1: 成功&#10;test_2: 失敗(FAIL)</pre>
+<h2>動く条件</h2>
+<div class="k-table"><table><tr><th>場面</th><th>tearDown</th></tr><tr><td>テストが成功</td><td>動く</td></tr><tr><td>テストが失敗・エラー</td><td>動く</td></tr><tr><td>setUp で例外</td><td>動かない</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-unittest/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">前のテストで足した要素は、次のテストに残る？</div></div><div class="k-say"><div class="k-who"><img src="/python-unittest/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">setUp で作り直せば残らぬ。インスタンスもテストごとに別じゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>自分の関数にテストを足しながら文法も見直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 入門書を探す</a></li><li><small>長い実行結果を読むのに画面が狭い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでノートパソコン台を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-unittest/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="setup-teardown-1"><div class="k-q">問1　次を実行すると print の表示はどうなる？
+import unittest
+class T(unittest.TestCase):
+    def setUp(self):
+        self.a = []
+        print(&quot;S&quot;)
+    def test_1(self):
+        self.a.append(1)
+        print(len(self.a))
+    def test_2(self):
+        self.a.append(2)
+        print(len(self.a))</div><button type="button">S / 1 / 2</button><button type="button" data-ok>S / 1 / S / 1</button><button type="button">S / 1 / S / 2</button><button type="button">1 / 1</button><div class="k-exp" hidden>テストごとに setUp が動き、リストは新しく作られます。</div></div>
+<div class="k-quiz" data-id="setup-teardown-2"><div class="k-q">問2　次を実行すると print の表示はどうなる？
+import unittest
+class T(unittest.TestCase):
+    def setUp(self):
+        raise OSError
+    def tearDown(self):
+        print(&quot;down&quot;)
+    def test_a(self):
+        print(&quot;run&quot;)</div><button type="button">run / down</button><button type="button">run</button><button type="button">down</button><button type="button" data-ok>何も出ない</button><div class="k-exp" hidden>準備に失敗すると、本体も tearDown も呼ばれません。</div></div>
+<div class="k-quiz" data-id="setup-teardown-3"><div class="k-q">問3　次を実行すると print の表示はどうなる？
+import unittest
+class T(unittest.TestCase):
+    def tearDown(self):
+        print(&quot;down&quot;)
+    def test_a(self):
+        print(&quot;run&quot;)
+        raise KeyError</div><button type="button">run</button><button type="button">down</button><button type="button" data-ok>run / down</button><button type="button">何も出ない</button><div class="k-exp" hidden>本体が例外で終わっても、tearDown は呼ばれます。</div></div>
+<div class="k-quiz" data-id="setup-teardown-4"><div class="k-q">問4　テストを単独で走らせると通るのに、まとめて走らせると失敗する。疑うべきことは？</div><button type="button">test の名前が長い</button><button type="button">assertEqual を使っている</button><button type="button">tearDown が多すぎる</button><button type="button" data-ok>前のテストが残した状態に頼っている</button><div class="k-exp" hidden>各テストは順番に頼らず、setUp で必要な状態を作ります。</div></div>
+<div class="k-quiz" data-id="setup-teardown-5"><div class="k-q">問5　setUp の途中で開いたファイルが、その後の行の例外で閉じられないのを防ぐには？</div><button type="button">test の先頭で close する</button><button type="button">tearDown に close を書くだけにする</button><button type="button" data-ok>開いた直後に addCleanup を登録する</button><button type="button">setUp を2つ書く</button><div class="k-exp" hidden>setUp が失敗すると tearDown は動きません。登録済みの片づけは動きます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>テストと本体のコードを左右に並べて書く人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li><li><small>仕事のスクリプトを直す前に確認を用意したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 自動化の本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-unittest/setupclass/"><b>setUpClass</b></a><a class="k-card" href="/python-unittest/addcleanup/"><b>addCleanup</b></a><a class="k-card" href="/python-unittest/fail-error/"><b>FAILとERROR</b></a></div>
+<div class="k-pager"><a href="/python-unittest/assert-raises-regex/">← 前: 例外の文の確認</a><a href="/python-unittest/setupclass/">次: setUpClass →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/unittest.html" rel="noopener">Python 公式ドキュメント「unittest」</a> (2026年12月24日に確認)</li><li>表示やきまりは Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-unittest/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-unittest/about/">このサイトについて</a></div></div></footer>
+<script src="/python-unittest/assets/app.js" defer></script>
+</body>
+</html>

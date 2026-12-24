@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>setUpClassの使い方：クラスで1回だけの準備とsetUpの違い | Python unittestの場面帳</title>
+<meta name="description" content="setUpClass はそのクラスの最初のテストの前に1回、tearDownClass は最後の後に1回動きます。@classmethod を付けます。">
+<link rel="canonical" href="https://shoujikireview.com/python-unittest/setupclass/">
+<meta property="og:title" content="setUpClassの使い方：クラスで1回だけの準備とsetUpの違い | Python unittestの場面帳"><meta property="og:description" content="setUpClass はそのクラスの最初のテストの前に1回、tearDownClass は最後の後に1回動きます。@classmethod を付けます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-unittest/setupclass/">
+<link rel="icon" href="/python-unittest/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-unittest/_kit/kit.css">
+<link rel="stylesheet" href="/python-unittest/assets/site.css">
+<link rel="stylesheet" href="/python-unittest/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"setUpClassの使い方：クラスで1回だけの準備とsetUpの違い","description":"setUpClass はそのクラスの最初のテストの前に1回、tearDownClass は最後の後に1回動きます。@classmethod を付けます。","url":"https://shoujikireview.com/python-unittest/setupclass/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Python unittestの場面帳","url":"https://shoujikireview.com/python-unittest/","description":"Python の unittest で迷う場面を、「assertTrue で値が分からない」「setUp はいつ動く」のように1ページずつまとめたサイトです。コードは Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"setUpClass 確認クイズ","url":"https://shoujikireview.com/python-unittest/setupclass/#drill","hasPart":[{"@type":"Question","name":"次を実行すると print の表示はどうなる？\nimport unittest\nclass T(unittest.TestCase):\n    @classmethod\n    def setUpClass(cls):\n        cls.a = []\n    def test_1(self):\n        self.a.append(1)\n        print(len(self.a))\n    def test_2(self):\n        self.a.append(2)\n        print(len(self.a))","acceptedAnswer":{"@type":"Answer","text":"1 / 2"}},{"@type":"Question","name":"次を実行すると print の表示はどうなる？\nimport unittest\nclass T(unittest.TestCase):\n    @classmethod\n    def tearDownClass(cls):\n        print(\"end\")\n    def test_1(self):\n        print(1)\n    def test_2(self):\n        print(2)","acceptedAnswer":{"@type":"Answer","text":"1 / 2 / end"}},{"@type":"Question","name":"次を実行すると print の表示はどうなる？\nimport unittest\nclass T(unittest.TestCase):\n    @classmethod\n    def setUpClass(cls):\n        print(\"S\")\n    def setUp(self):\n        print(\"s\")\n    def test_1(self):\n        pass\n    def test_2(self):\n        pass","acceptedAnswer":{"@type":"Answer","text":"S / s / s"}},{"@type":"Question","name":"setUpClass で共有するのに向くものは？","acceptedAnswer":{"@type":"Answer","text":"テストが読むだけの、作るのに時間がかかるデータ"}},{"@type":"Question","name":"setUpClass を書くときに忘れやすく、必要なものは？","acceptedAnswer":{"@type":"Answer","text":"@classmethod と引数 cls"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-unittest/"},{"@type":"ListItem","position":2,"name":"準備と片づけ","item":"https://shoujikireview.com/python-unittest/junbi/"},{"@type":"ListItem","position":3,"name":"setUpClass","item":"https://shoujikireview.com/python-unittest/setupclass/"}]}</script>
+</head>
+<body data-base="/python-unittest/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-unittest/"><img src="/python-unittest/_kit/chars/owl.svg" alt="">Python unittestの場面帳</a>
+  <nav class="k-nav"><a href="/python-unittest/kihon/">書きはじめ</a><a href="/python-unittest/kurabe/">比べ方</a><a href="/python-unittest/reigai/">例外の確認</a><a href="/python-unittest/junbi/">準備と片づけ</a><a href="/python-unittest/sashikae/">差し替え</a><a href="/python-unittest/ichiran/">索引</a><a href="/python-unittest/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-unittest/">トップ</a> › <a href="/python-unittest/junbi/">準備と片づけ</a> › setUpClass</div>
+<span class="k-tag">準備と片づけ</span>
+<h1>setUpClassの使い方：クラスで1回だけの準備とsetUpの違い</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-unittest/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">時間のかかる読み込みを、毎回やりたくないの。</div></div><div class="k-say"><div class="k-who"><img src="/python-unittest/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">@classmethod の setUpClass なら、クラスで1回だけ動くのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>setUpClass はそのクラスの最初のテストの前に1回、tearDownClass は最後の後に1回</b>動きます。@classmethod を付けます。</div>
+<h2>1回と毎回</h2>
+<p class="pl">コード</p><pre class="code">import unittest&#10;&#10;class T(unittest.TestCase):&#10;    @classmethod&#10;    def setUpClass(cls):&#10;        print("class")&#10;&#10;    def setUp(self):&#10;        print("each")&#10;&#10;    def test_1(self):&#10;        pass&#10;&#10;    def test_2(self):&#10;        pass</pre><p class="pl">実行結果 (テストは「名前: 結果」の形でまとめて表示)</p><pre class="out">class&#10;each&#10;each&#10;test_1: 成功&#10;test_2: 成功</pre>
+<h2>準備の置き場所</h2>
+<div class="k-table"><table><tr><th>置き場所</th><th>回数</th><th>向く用途</th></tr><tr><td>setUp</td><td>テストごと</td><td>書き換えるデータ</td></tr><tr><td>setUpClass</td><td>クラスで1回</td><td>読むだけの重いデータ</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-unittest/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">setUpClass で作ったリストは、テストごとに元へ戻る？</div></div><div class="k-say"><div class="k-who"><img src="/python-unittest/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">戻らぬ。全テストが同じ1個を使うのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>壊れにくい設計まで考えたい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%8D%98%E4%BD%93%E3%83%86%E3%82%B9%E3%83%88%E3%81%AE%E8%80%83%E3%81%88%E6%96%B9%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで単体テストの考え方の本を探す</a></li><li><small>実行順を紙に書いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-unittest/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="setupclass-1"><div class="k-q">問1　次を実行すると print の表示はどうなる？
+import unittest
+class T(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.a = []
+    def test_1(self):
+        self.a.append(1)
+        print(len(self.a))
+    def test_2(self):
+        self.a.append(2)
+        print(len(self.a))</div><button type="button">2 / 2</button><button type="button" data-ok>1 / 2</button><button type="button">1 / 1</button><button type="button">0 / 1</button><div class="k-exp" hidden>cls.a は1個だけなので、test_1 の追加が残ります。</div></div>
+<div class="k-quiz" data-id="setupclass-2"><div class="k-q">問2　次を実行すると print の表示はどうなる？
+import unittest
+class T(unittest.TestCase):
+    @classmethod
+    def tearDownClass(cls):
+        print(&quot;end&quot;)
+    def test_1(self):
+        print(1)
+    def test_2(self):
+        print(2)</div><button type="button">1 / end / 2 / end</button><button type="button" data-ok>1 / 2 / end</button><button type="button">end / 1 / 2</button><button type="button">1 / 2</button><div class="k-exp" hidden>全テストが終わった後に1回だけ動きます。</div></div>
+<div class="k-quiz" data-id="setupclass-3"><div class="k-q">問3　次を実行すると print の表示はどうなる？
+import unittest
+class T(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        print(&quot;S&quot;)
+    def setUp(self):
+        print(&quot;s&quot;)
+    def test_1(self):
+        pass
+    def test_2(self):
+        pass</div><button type="button" data-ok>S / s / s</button><button type="button">s / s / S</button><button type="button">S / s / S / s</button><button type="button">S / s</button><div class="k-exp" hidden>クラスの準備が1回、続いてテストごとの準備が2回です。</div></div>
+<div class="k-quiz" data-id="setupclass-4"><div class="k-q">問4　setUpClass で共有するのに向くものは？</div><button type="button" data-ok>テストが読むだけの、作るのに時間がかかるデータ</button><button type="button">1つのテストしか使わない値</button><button type="button">各テストが追記するリスト</button><button type="button">テストごとに数える変数</button><div class="k-exp" hidden>書き換える物を共有すると、実行順で結果が変わります。</div></div>
+<div class="k-quiz" data-id="setupclass-5"><div class="k-q">問5　setUpClass を書くときに忘れやすく、必要なものは？</div><button type="button">return self</button><button type="button" data-ok>@classmethod と引数 cls</button><button type="button">with self.subTest</button><button type="button">test_ で始まる名前</button><div class="k-exp" hidden>クラス自体に対して呼ばれるので、クラスメソッドにします。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>assert の行を何度も打つ人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E9%9D%99%E9%9F%B3%20%E6%9C%89%E7%B7%9A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで静かなキーボードを探す</a></li><li><small>テストの書き方を体系的に学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%86%E3%82%B9%E3%83%88%20pytest%20unittest%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython のテストの本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-unittest/setup-teardown/"><b>setUpとtearDown</b></a><a class="k-card" href="/python-unittest/addcleanup/"><b>addCleanup</b></a><a class="k-card" href="/python-unittest/patch-object/"><b>patchで固定</b></a></div>
+<div class="k-pager"><a href="/python-unittest/setup-teardown/">← 前: setUpとtearDown</a><a href="/python-unittest/addcleanup/">次: addCleanup →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/unittest.html" rel="noopener">Python 公式ドキュメント「unittest」</a> (2026年12月24日に確認)</li><li>表示やきまりは Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-unittest/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-unittest/about/">このサイトについて</a></div></div></footer>
+<script src="/python-unittest/assets/app.js" defer></script>
+</body>
+</html>

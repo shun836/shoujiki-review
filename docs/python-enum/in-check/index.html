@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python 3.12で値がenumにあるかinで調べる。3.11との違い | Python enumの場面帳</title>
+<meta name="description" content="Python 3.12 では 値 in Color で値の有無が分かります。3.11 以前はメンバーでない値を渡すと TypeError になります。">
+<link rel="canonical" href="https://shoujikireview.com/python-enum/in-check/">
+<meta property="og:title" content="Python 3.12で値がenumにあるかinで調べる。3.11との違い | Python enumの場面帳"><meta property="og:description" content="Python 3.12 では 値 in Color で値の有無が分かります。3.11 以前はメンバーでない値を渡すと TypeError になります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-enum/in-check/">
+<link rel="icon" href="/python-enum/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-enum/_kit/kit.css">
+<link rel="stylesheet" href="/python-enum/assets/site.css">
+<link rel="stylesheet" href="/python-enum/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Python 3.12で値がenumにあるかinで調べる。3.11との違い","description":"Python 3.12 では 値 in Color で値の有無が分かります。3.11 以前はメンバーでない値を渡すと TypeError になります。","url":"https://shoujikireview.com/python-enum/in-check/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Python enumの場面帳","url":"https://shoujikireview.com/python-enum/","description":"Python の enum を「文字列から取り出せない」「数と比べると False になる」のように1場面1ページでまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"inで値を調べる 確認クイズ","url":"https://shoujikireview.com/python-enum/in-check/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nfrom enum import Enum\nclass C(Enum):\n    A = \"a\"\n# Python 3.12\nprint(\"a\" in C, \"A\" in C)","acceptedAnswer":{"@type":"Answer","text":"True False"}},{"@type":"Question","name":"次のコードの表示は？\nfrom enum import Enum\nclass C(Enum):\n    A = 1\nprint(any(m.value == 1 for m in C))","acceptedAnswer":{"@type":"Answer","text":"True"}},{"@type":"Question","name":"次のコードの表示は？\nfrom enum import Enum\nclass C(Enum):\n    A = 1\nclass D(Enum):\n    A = 1\n# Python 3.12\nprint(D.A in C)","acceptedAnswer":{"@type":"Answer","text":"False"}},{"@type":"Question","name":"class C(Enum): に A = 1 がある。Python 3.11 で 1 in C を実行するとどうなる？","acceptedAnswer":{"@type":"Answer","text":"TypeError になる"}},{"@type":"Question","name":"値の有無を調べるコードを、3.11 と 3.12 の両方で同じように動かしたい。適した書き方は？","acceptedAnswer":{"@type":"Answer","text":"any(m.value == v for m in C)"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-enum/"},{"@type":"ListItem","position":2,"name":"比べ方","item":"https://shoujikireview.com/python-enum/compare/"},{"@type":"ListItem","position":3,"name":"inで値を調べる","item":"https://shoujikireview.com/python-enum/in-check/"}]}</script>
+</head>
+<body data-base="/python-enum/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-enum/"><img src="/python-enum/_kit/chars/owl.svg" alt="">Python enumの場面帳</a>
+  <nav class="k-nav"><a href="/python-enum/basic/">作り方と取り出し方</a><a href="/python-enum/compare/">比べ方</a><a href="/python-enum/loop/">くり返しと重なる値</a><a href="/python-enum/value/">値の付け方</a><a href="/python-enum/flag/">組み合わせの旗</a><a href="/python-enum/ichiran/">索引</a><a href="/python-enum/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-enum/">トップ</a> › <a href="/python-enum/compare/">比べ方</a> › inで値を調べる</div>
+<span class="k-tag">比べ方</span>
+<h1>Python 3.12で値がenumにあるかinで調べる。3.11との違い</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-enum/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">2 が列挙の値にあるか、if 2 in Color で調べてもいいの？</div></div><div class="k-say"><div class="k-who"><img src="/python-enum/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">3.12 からは True か False が返るのじゃ。3.11 では TypeError になるから、版に気をつけるのじゃよ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>Python 3.12 では 値 in Color で値の有無が分かります</b>。3.11 以前はメンバーでない値を渡すと TypeError になります。</div>
+<h2>3.12 での結果</h2>
+<p class="pl">3.12 での結果</p><pre class="code">from enum import Enum&#10;&#10;class Color(Enum):&#10;    RED = 1&#10;&#10;print(1 in Color)&#10;print(2 in Color)&#10;print(Color.RED in Color)</pre><p class="pl">実行結果</p><pre class="out">True&#10;False&#10;True</pre>
+<h2>版による違い</h2>
+<div class="k-table"><table><tr><th>式</th><th>3.11</th><th>3.12</th></tr><tr><td>Color.RED in Color</td><td>True</td><td>True</td></tr><tr><td>1 in Color</td><td>TypeError</td><td>True</td></tr><tr><td>2 in Color</td><td>TypeError</td><td>False</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-enum/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">古い版でも動く書き方はあるの？</div></div><div class="k-say"><div class="k-who"><img src="/python-enum/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">any で value を順に比べれば、版を問わぬぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>定数や分岐を読みやすく直したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%AA%E3%83%BC%E3%83%80%E3%83%96%E3%83%AB%E3%82%B3%E3%83%BC%E3%83%89%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで読みやすいコードの本を探す</a></li><li><small>クラスの仕組みまで合わせて知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%E5%85%A5%E9%96%80%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 中級者向けの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-enum/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="in-check-1"><div class="k-q">問1　次のコードの表示は？
+from enum import Enum
+class C(Enum):
+    A = &quot;a&quot;
+# Python 3.12
+print(&quot;a&quot; in C, &quot;A&quot; in C)</div><button type="button" data-ok>True False</button><button type="button">True True</button><button type="button">False True</button><div class="k-exp" hidden>3.12 の in は値を調べます。&quot;A&quot; は名前で、値ではありません。</div></div>
+<div class="k-quiz" data-id="in-check-2"><div class="k-q">問2　次のコードの表示は？
+from enum import Enum
+class C(Enum):
+    A = 1
+print(any(m.value == 1 for m in C))</div><button type="button">False</button><button type="button" data-ok>True</button><button type="button">TypeError</button><div class="k-exp" hidden>value を順に比べる書き方は、3.11 以前でも使えます。</div></div>
+<div class="k-quiz" data-id="in-check-3"><div class="k-q">問3　次のコードの表示は？
+from enum import Enum
+class C(Enum):
+    A = 1
+class D(Enum):
+    A = 1
+# Python 3.12
+print(D.A in C)</div><button type="button" data-ok>False</button><button type="button">True</button><button type="button">TypeError</button><div class="k-exp" hidden>D.A は C のメンバーではなく、C の値でもありません。</div></div>
+<div class="k-quiz" data-id="in-check-4"><div class="k-q">問4　class C(Enum): に A = 1 がある。Python 3.11 で 1 in C を実行するとどうなる？</div><button type="button" data-ok>TypeError になる</button><button type="button">True になる</button><button type="button">False になる</button><div class="k-exp" hidden>3.11 以前の in はメンバー以外を受け付けません。3.12 からは True です。</div></div>
+<div class="k-quiz" data-id="in-check-5"><div class="k-q">問5　値の有無を調べるコードを、3.11 と 3.12 の両方で同じように動かしたい。適した書き方は？</div><button type="button">v in C</button><button type="button">v in C.__members__</button><button type="button" data-ok>any(m.value == v for m in C)</button><div class="k-exp" hidden>v in C は版で動きが違い、__members__ は名前を調べます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>仕事で書き方を何度も引く人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引きレシピ本を探す</a></li><li><small>公式の説明とコードを並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-enum/name-check/"><b>名前があるか調べる</b></a><a class="k-card" href="/python-enum/value-not-found/"><b>無い値を渡した時</b></a></div>
+<div class="k-pager"><a href="/python-enum/intenum/">← 前: IntEnum</a><a href="/python-enum/iterate/">次: 一覧とくり返し →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/enum.html" rel="noopener">Python 公式ドキュメント「enum」</a> (2026年12月24日に確認)</li><li>表示やエラー文は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-enum/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-enum/about/">このサイトについて</a></div></div></footer>
+<script src="/python-enum/assets/app.js" defer></script>
+</body>
+</html>

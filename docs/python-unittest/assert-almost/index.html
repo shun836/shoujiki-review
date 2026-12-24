@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonの小数のテスト：assertAlmostEqualの桁数の意味 | Python unittestの場面帳</title>
+<meta name="description" content="小数の計算結果は assertAlmostEqual で比べます。初めは、差を小数第7位に丸めて 0 なら成功という決まりです。">
+<link rel="canonical" href="https://shoujikireview.com/python-unittest/assert-almost/">
+<meta property="og:title" content="Pythonの小数のテスト：assertAlmostEqualの桁数の意味 | Python unittestの場面帳"><meta property="og:description" content="小数の計算結果は assertAlmostEqual で比べます。初めは、差を小数第7位に丸めて 0 なら成功という決まりです。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-unittest/assert-almost/">
+<link rel="icon" href="/python-unittest/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-unittest/_kit/kit.css">
+<link rel="stylesheet" href="/python-unittest/assets/site.css">
+<link rel="stylesheet" href="/python-unittest/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonの小数のテスト：assertAlmostEqualの桁数の意味","description":"小数の計算結果は assertAlmostEqual で比べます。初めは、差を小数第7位に丸めて 0 なら成功という決まりです。","url":"https://shoujikireview.com/python-unittest/assert-almost/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Python unittestの場面帳","url":"https://shoujikireview.com/python-unittest/","description":"Python の unittest で迷う場面を、「assertTrue で値が分からない」「setUp はいつ動く」のように1ページずつまとめたサイトです。コードは Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"小数の比較 確認クイズ","url":"https://shoujikireview.com/python-unittest/assert-almost/#drill","hasPart":[{"@type":"Question","name":"次のテストの結果は？\nimport unittest\nclass T(unittest.TestCase):\n    def test_a(self):\n        self.assertAlmostEqual(1.001, 1.002, places=2)","acceptedAnswer":{"@type":"Answer","text":"成功"}},{"@type":"Question","name":"次のテストの結果は？\nimport unittest\nclass T(unittest.TestCase):\n    def test_a(self):\n        self.assertAlmostEqual(1000.0, 1000.1, places=2)","acceptedAnswer":{"@type":"Answer","text":"失敗(FAIL)"}},{"@type":"Question","name":"次のテストの結果は？\nimport unittest\nclass T(unittest.TestCase):\n    def test_a(self):\n        self.assertAlmostEqual(100, 103, delta=5)","acceptedAnswer":{"@type":"Answer","text":"成功"}},{"@type":"Question","name":"次のテストの結果は？\nimport unittest\nclass T(unittest.TestCase):\n    def test_a(self):\n        self.assertAlmostEqual(1.0, 1.1, places=1, delta=1)","acceptedAnswer":{"@type":"Answer","text":"エラー(ERROR)"}},{"@type":"Question","name":"時間のかかる処理が約 2 秒 (前後 0.5 秒まで可) で終わることを確かめる指定は？","acceptedAnswer":{"@type":"Answer","text":"delta=0.5"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-unittest/"},{"@type":"ListItem","position":2,"name":"比べ方","item":"https://shoujikireview.com/python-unittest/kurabe/"},{"@type":"ListItem","position":3,"name":"小数の比較","item":"https://shoujikireview.com/python-unittest/assert-almost/"}]}</script>
+</head>
+<body data-base="/python-unittest/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-unittest/"><img src="/python-unittest/_kit/chars/owl.svg" alt="">Python unittestの場面帳</a>
+  <nav class="k-nav"><a href="/python-unittest/kihon/">書きはじめ</a><a href="/python-unittest/kurabe/">比べ方</a><a href="/python-unittest/reigai/">例外の確認</a><a href="/python-unittest/junbi/">準備と片づけ</a><a href="/python-unittest/sashikae/">差し替え</a><a href="/python-unittest/ichiran/">索引</a><a href="/python-unittest/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-unittest/">トップ</a> › <a href="/python-unittest/kurabe/">比べ方</a> › 小数の比較</div>
+<span class="k-tag">比べ方</span>
+<h1>Pythonの小数のテスト：assertAlmostEqualの桁数の意味</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-unittest/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">0.1＋0.2 が 0.3 と等しくないって言われたの。</div></div><div class="k-say"><div class="k-who"><img src="/python-unittest/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">2進数の小数には小さな誤差が出るのじゃ。assertAlmostEqual を使うぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>小数の計算結果は assertAlmostEqual で比べます</b>。初めは、差を小数第7位に丸めて 0 なら成功という決まりです。</div>
+<h2>== と近似の比較</h2>
+<p class="pl">コード</p><pre class="code">import unittest&#10;&#10;class T(unittest.TestCase):&#10;    def test_equal(self):&#10;        self.assertEqual(0.1 + 0.2, 0.3)&#10;&#10;    def test_almost(self):&#10;        self.assertAlmostEqual(0.1 + 0.2, 0.3)</pre><p class="pl">実行結果 (テストは「名前: 結果」の形でまとめて表示)</p><pre class="out">test_almost: 成功&#10;test_equal: 失敗(FAIL)</pre>
+<h2>指定のしかた</h2>
+<div class="k-table"><table><tr><th>指定</th><th>成功の条件</th></tr><tr><td>指定なし</td><td>round(差, 7) が 0</td></tr><tr><td>places=2</td><td>round(差, 2) が 0</td></tr><tr><td>delta=0.5</td><td>差の大きさが 0.5 以下</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-unittest/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">places=2 は、上から2桁が同じという意味？</div></div><div class="k-say"><div class="k-who"><img src="/python-unittest/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">違うのじゃ。差を小数第2位に丸めて 0 かを見る。有効数字ではないぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>壊れにくい設計まで考えたい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%8D%98%E4%BD%93%E3%83%86%E3%82%B9%E3%83%88%E3%81%AE%E8%80%83%E3%81%88%E6%96%B9%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで単体テストの考え方の本を探す</a></li><li><small>実行順を紙に書いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-unittest/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="assert-almost-1"><div class="k-q">問1　次のテストの結果は？
+import unittest
+class T(unittest.TestCase):
+    def test_a(self):
+        self.assertAlmostEqual(1.001, 1.002, places=2)</div><button type="button">エラー(ERROR)</button><button type="button">スキップ</button><button type="button" data-ok>成功</button><button type="button">失敗(FAIL)</button><div class="k-exp" hidden>差は約 0.001 で、小数第2位に丸めると 0 です。</div></div>
+<div class="k-quiz" data-id="assert-almost-2"><div class="k-q">問2　次のテストの結果は？
+import unittest
+class T(unittest.TestCase):
+    def test_a(self):
+        self.assertAlmostEqual(1000.0, 1000.1, places=2)</div><button type="button">エラー(ERROR)</button><button type="button" data-ok>失敗(FAIL)</button><button type="button">スキップ</button><button type="button">成功</button><div class="k-exp" hidden>差は約 0.1 で、小数第2位に丸めても 0.1 です。上の桁がそろっていても関係ありません。</div></div>
+<div class="k-quiz" data-id="assert-almost-3"><div class="k-q">問3　次のテストの結果は？
+import unittest
+class T(unittest.TestCase):
+    def test_a(self):
+        self.assertAlmostEqual(100, 103, delta=5)</div><button type="button">エラー(ERROR)</button><button type="button">スキップ</button><button type="button" data-ok>成功</button><button type="button">失敗(FAIL)</button><div class="k-exp" hidden>差は 3 で、許す幅の 5 以内です。</div></div>
+<div class="k-quiz" data-id="assert-almost-4"><div class="k-q">問4　次のテストの結果は？
+import unittest
+class T(unittest.TestCase):
+    def test_a(self):
+        self.assertAlmostEqual(1.0, 1.1, places=1, delta=1)</div><button type="button" data-ok>エラー(ERROR)</button><button type="button">失敗(FAIL)</button><button type="button">スキップ</button><button type="button">成功</button><div class="k-exp" hidden>places と delta を同時に指定すると TypeError になり、ERROR になります。</div></div>
+<div class="k-quiz" data-id="assert-almost-5"><div class="k-q">問5　時間のかかる処理が約 2 秒 (前後 0.5 秒まで可) で終わることを確かめる指定は？</div><button type="button">msg=0.5</button><button type="button">places=0.5</button><button type="button">places=5</button><button type="button" data-ok>delta=0.5</button><div class="k-exp" hidden>幅そのものを指定するのは delta です。places は小数の桁の指定です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>assert の行を何度も打つ人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E9%9D%99%E9%9F%B3%20%E6%9C%89%E7%B7%9A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで静かなキーボードを探す</a></li><li><small>テストの書き方を体系的に学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%86%E3%82%B9%E3%83%88%20pytest%20unittest%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython のテストの本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-unittest/assert-equal-true/"><b>assertEqualを選ぶ</b></a><a class="k-card" href="/python-unittest/assert-count/"><b>順番を問わない比較</b></a><a class="k-card" href="/python-unittest/subtest/"><b>subTest</b></a></div>
+<div class="k-pager"><a href="/python-unittest/assert-in/">← 前: 含むかの確認</a><a href="/python-unittest/assert-count/">次: 順番を問わない比較 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/unittest.html" rel="noopener">Python 公式ドキュメント「unittest」</a> (2026年12月24日に確認)</li><li>表示やきまりは Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-unittest/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-unittest/about/">このサイトについて</a></div></div></footer>
+<script src="/python-unittest/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>unittestのFAILとERRORの違い：結果の読み方 | Python unittestの場面帳</title>
+<meta name="description" content="FAIL は assert の確認が外れた (AssertionError)、ERROR はそれ以外の例外が出たという意味です。">
+<link rel="canonical" href="https://shoujikireview.com/python-unittest/fail-error/">
+<meta property="og:title" content="unittestのFAILとERRORの違い：結果の読み方 | Python unittestの場面帳"><meta property="og:description" content="FAIL は assert の確認が外れた (AssertionError)、ERROR はそれ以外の例外が出たという意味です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-unittest/fail-error/">
+<link rel="icon" href="/python-unittest/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-unittest/_kit/kit.css">
+<link rel="stylesheet" href="/python-unittest/assets/site.css">
+<link rel="stylesheet" href="/python-unittest/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"unittestのFAILとERRORの違い：結果の読み方","description":"FAIL は assert の確認が外れた (AssertionError)、ERROR はそれ以外の例外が出たという意味です。","url":"https://shoujikireview.com/python-unittest/fail-error/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Python unittestの場面帳","url":"https://shoujikireview.com/python-unittest/","description":"Python の unittest で迷う場面を、「assertTrue で値が分からない」「setUp はいつ動く」のように1ページずつまとめたサイトです。コードは Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"FAILとERROR 確認クイズ","url":"https://shoujikireview.com/python-unittest/fail-error/#drill","hasPart":[{"@type":"Question","name":"次のテストの結果は？\nimport unittest\nclass T(unittest.TestCase):\n    def test_a(self):\n        assert 1 == 2","acceptedAnswer":{"@type":"Answer","text":"失敗(FAIL)"}},{"@type":"Question","name":"次のテストの結果は？\nimport unittest\nclass T(unittest.TestCase):\n    def test_a(self):\n        self.assertEqual(undefined_name, 1)","acceptedAnswer":{"@type":"Answer","text":"エラー(ERROR)"}},{"@type":"Question","name":"次のテストの結果は？\nimport unittest\nclass T(unittest.TestCase):\n    def test_a(self):\n        self.fail(\"まだ作っていない\")","acceptedAnswer":{"@type":"Answer","text":"失敗(FAIL)"}},{"@type":"Question","name":"次のテストの結果は？\nimport unittest\nclass T(unittest.TestCase):\n    def setUp(self):\n        int(\"x\")\n    def test_a(self):\n        self.assertEqual(1, 1)","acceptedAnswer":{"@type":"Answer","text":"エラー(ERROR)"}},{"@type":"Question","name":"結果に ERROR が出たとき、最初に疑うことは？","acceptedAnswer":{"@type":"Answer","text":"テストか対象のコードが途中で例外を出した"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-unittest/"},{"@type":"ListItem","position":2,"name":"書きはじめ","item":"https://shoujikireview.com/python-unittest/kihon/"},{"@type":"ListItem","position":3,"name":"FAILとERROR","item":"https://shoujikireview.com/python-unittest/fail-error/"}]}</script>
+</head>
+<body data-base="/python-unittest/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-unittest/"><img src="/python-unittest/_kit/chars/owl.svg" alt="">Python unittestの場面帳</a>
+  <nav class="k-nav"><a href="/python-unittest/kihon/">書きはじめ</a><a href="/python-unittest/kurabe/">比べ方</a><a href="/python-unittest/reigai/">例外の確認</a><a href="/python-unittest/junbi/">準備と片づけ</a><a href="/python-unittest/sashikae/">差し替え</a><a href="/python-unittest/ichiran/">索引</a><a href="/python-unittest/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-unittest/">トップ</a> › <a href="/python-unittest/kihon/">書きはじめ</a> › FAILとERROR</div>
+<span class="k-tag">書きはじめ</span>
+<h1>unittestのFAILとERRORの違い：結果の読み方</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-unittest/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">F と E が出たけれど、何が違うの？</div></div><div class="k-say"><div class="k-who"><img src="/python-unittest/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">F は確認が外れた、E は途中で想定外の例外が出た、ということじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>FAIL は assert の確認が外れた (AssertionError)、ERROR はそれ以外の例外が出た</b>という意味です。</div>
+<h2>2つの違い</h2>
+<p class="pl">コード</p><pre class="code">import unittest&#10;&#10;class T(unittest.TestCase):&#10;    def test_wrong_value(self):&#10;        self.assertEqual(2 &#42; 3, 5)&#10;&#10;    def test_crash(self):&#10;        self.assertEqual(1 / 0, 0)</pre><p class="pl">実行結果 (テストは「名前: 結果」の形でまとめて表示)</p><pre class="out">test_crash: エラー(ERROR)&#10;test_wrong_value: 失敗(FAIL)</pre>
+<h2>進み具合の記号</h2>
+<div class="k-table"><table><tr><th>記号</th><th>意味</th></tr><tr><td>.</td><td>成功</td></tr><tr><td>F</td><td>失敗(FAIL)</td></tr><tr><td>E</td><td>エラー(ERROR)</td></tr><tr><td>s</td><td>スキップ</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-unittest/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">素の assert 文が外れたら ERROR？</div></div><div class="k-say"><div class="k-who"><img src="/python-unittest/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">それも AssertionError だから FAIL じゃ。ただし値の表示は出ないぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>壊れにくい設計まで考えたい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%8D%98%E4%BD%93%E3%83%86%E3%82%B9%E3%83%88%E3%81%AE%E8%80%83%E3%81%88%E6%96%B9%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで単体テストの考え方の本を探す</a></li><li><small>実行順を紙に書いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-unittest/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="fail-error-1"><div class="k-q">問1　次のテストの結果は？
+import unittest
+class T(unittest.TestCase):
+    def test_a(self):
+        assert 1 == 2</div><button type="button" data-ok>失敗(FAIL)</button><button type="button">スキップ</button><button type="button">エラー(ERROR)</button><button type="button">成功</button><div class="k-exp" hidden>assert 文は AssertionError を出すので、FAIL に数えます。</div></div>
+<div class="k-quiz" data-id="fail-error-2"><div class="k-q">問2　次のテストの結果は？
+import unittest
+class T(unittest.TestCase):
+    def test_a(self):
+        self.assertEqual(undefined_name, 1)</div><button type="button">スキップ</button><button type="button">成功</button><button type="button">失敗(FAIL)</button><button type="button" data-ok>エラー(ERROR)</button><div class="k-exp" hidden>比べる前に NameError が出ます。</div></div>
+<div class="k-quiz" data-id="fail-error-3"><div class="k-q">問3　次のテストの結果は？
+import unittest
+class T(unittest.TestCase):
+    def test_a(self):
+        self.fail(&quot;まだ作っていない&quot;)</div><button type="button">スキップ</button><button type="button">成功</button><button type="button">エラー(ERROR)</button><button type="button" data-ok>失敗(FAIL)</button><div class="k-exp" hidden>self.fail は、その場でテストを FAIL にします。</div></div>
+<div class="k-quiz" data-id="fail-error-4"><div class="k-q">問4　次のテストの結果は？
+import unittest
+class T(unittest.TestCase):
+    def setUp(self):
+        int(&quot;x&quot;)
+    def test_a(self):
+        self.assertEqual(1, 1)</div><button type="button">失敗(FAIL)</button><button type="button" data-ok>エラー(ERROR)</button><button type="button">成功</button><button type="button">スキップ</button><div class="k-exp" hidden>準備で例外が出ると、テスト本体は動かず ERROR になります。</div></div>
+<div class="k-quiz" data-id="fail-error-5"><div class="k-q">問5　結果に ERROR が出たとき、最初に疑うことは？</div><button type="button">テストが0件だった</button><button type="button">期待値の書き間違いだけ</button><button type="button" data-ok>テストか対象のコードが途中で例外を出した</button><button type="button">実行順が変わった</button><div class="k-exp" hidden>ERROR は確認までたどり着けなかった合図です。表示される呼び出し履歴の行を見ます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>assert の行を何度も打つ人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E9%9D%99%E9%9F%B3%20%E6%9C%89%E7%B7%9A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで静かなキーボードを探す</a></li><li><small>テストの書き方を体系的に学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%86%E3%82%B9%E3%83%88%20pytest%20unittest%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython のテストの本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-unittest/assert-stop/"><b>失敗後の行</b></a><a class="k-card" href="/python-unittest/assert-raises/"><b>assertRaises</b></a><a class="k-card" href="/python-unittest/skip/"><b>skipの使い分け</b></a></div>
+<div class="k-pager"><a href="/python-unittest/testcase-kihon/">← 前: テストの最小の形</a><a href="/python-unittest/assert-stop/">次: 失敗後の行 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/unittest.html" rel="noopener">Python 公式ドキュメント「unittest」</a> (2026年12月24日に確認)</li><li>表示やきまりは Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-unittest/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-unittest/about/">このサイトについて</a></div></div></footer>
+<script src="/python-unittest/assets/app.js" defer></script>
+</body>
+</html>

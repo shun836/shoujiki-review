@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>@uniqueでenumの値の重複をエラーにする | Python enumの場面帳</title>
+<meta name="description" content="@unique を付けると、値が重なる列挙は ValueError になります。気づくのは実行して定義を読み込んだ時です。">
+<link rel="canonical" href="https://shoujikireview.com/python-enum/unique/">
+<meta property="og:title" content="@uniqueでenumの値の重複をエラーにする | Python enumの場面帳"><meta property="og:description" content="@unique を付けると、値が重なる列挙は ValueError になります。気づくのは実行して定義を読み込んだ時です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-enum/unique/">
+<link rel="icon" href="/python-enum/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-enum/_kit/kit.css">
+<link rel="stylesheet" href="/python-enum/assets/site.css">
+<link rel="stylesheet" href="/python-enum/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"@uniqueでenumの値の重複をエラーにする","description":"@unique を付けると、値が重なる列挙は ValueError になります。気づくのは実行して定義を読み込んだ時です。","url":"https://shoujikireview.com/python-enum/unique/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Python enumの場面帳","url":"https://shoujikireview.com/python-enum/","description":"Python の enum を「文字列から取り出せない」「数と比べると False になる」のように1場面1ページでまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"uniqueで重複を防ぐ 確認クイズ","url":"https://shoujikireview.com/python-enum/unique/#drill","hasPart":[{"@type":"Question","name":"次のコードを実行するとどうなる？\nfrom enum import Enum, unique\n@unique\nclass C(Enum):\n    A = \"x\"\n    B = \"x\"","acceptedAnswer":{"@type":"Answer","text":"ValueError"}},{"@type":"Question","name":"次のコードの表示は？\nfrom enum import Enum, unique\n@unique\nclass C(Enum):\n    A = 1\n    B = \"1\"\nprint(len(C))","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\nfrom enum import Enum, unique\n@unique\nclass C(Enum):\n    A = 1\n    B = 1.0","acceptedAnswer":{"@type":"Answer","text":"ValueError"}},{"@type":"Question","name":"@unique を付けた列挙の値が重なっていた。誤りはいつ分かる？","acceptedAnswer":{"@type":"Answer","text":"クラスの定義を実行した時"}},{"@type":"Question","name":"値をメンバー全部 auto() で付ける列挙に @unique を足す意味が小さいのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"auto() は前と違う値を順に作るから"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-enum/"},{"@type":"ListItem","position":2,"name":"くり返しと重なる値","item":"https://shoujikireview.com/python-enum/loop/"},{"@type":"ListItem","position":3,"name":"uniqueで重複を防ぐ","item":"https://shoujikireview.com/python-enum/unique/"}]}</script>
+</head>
+<body data-base="/python-enum/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-enum/"><img src="/python-enum/_kit/chars/owl.svg" alt="">Python enumの場面帳</a>
+  <nav class="k-nav"><a href="/python-enum/basic/">作り方と取り出し方</a><a href="/python-enum/compare/">比べ方</a><a href="/python-enum/loop/">くり返しと重なる値</a><a href="/python-enum/value/">値の付け方</a><a href="/python-enum/flag/">組み合わせの旗</a><a href="/python-enum/ichiran/">索引</a><a href="/python-enum/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-enum/">トップ</a> › <a href="/python-enum/loop/">くり返しと重なる値</a> › uniqueで重複を防ぐ</div>
+<span class="k-tag">くり返しと重なる値</span>
+<h1>@uniqueでenumの値の重複をエラーにする</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-enum/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">番号を打ち間違えて重ねても、気づけるようにしたいの。</div></div><div class="k-say"><div class="k-who"><img src="/python-enum/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">クラスの上に @unique を付けるのじゃ。重なると定義の時点で止まるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>@unique を付けると、値が重なる列挙は ValueError になります</b>。気づくのは実行して定義を読み込んだ時です。</div>
+<h2>重なると止まる</h2>
+<p class="pl">重なると止まる</p><pre class="code">from enum import Enum, unique&#10;&#10;try:&#10;    @unique&#10;    class Code(Enum):&#10;        OK = 1&#10;        NG = 1&#10;except ValueError as e:&#10;    print(e)</pre><p class="pl">実行結果</p><pre class="out">duplicate values found in &lt;enum 'Code'&gt;: NG -&gt; OK</pre>
+<h2>unique の有無</h2>
+<div class="k-table"><table><tr><th>定義</th><th>値が重なった時</th></tr><tr><td>そのまま</td><td>別名になる</td></tr><tr><td>@unique あり</td><td>ValueError</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-enum/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">unique は値を自動で振り直すの？</div></div><div class="k-say"><div class="k-who"><img src="/python-enum/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">振り直さぬ。重なりを知らせるだけじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>定数や分岐を読みやすく直したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%AA%E3%83%BC%E3%83%80%E3%83%96%E3%83%AB%E3%82%B3%E3%83%BC%E3%83%89%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで読みやすいコードの本を探す</a></li><li><small>class や import を最初から学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-enum/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="unique-1"><div class="k-q">問1　次のコードを実行するとどうなる？
+from enum import Enum, unique
+@unique
+class C(Enum):
+    A = &quot;x&quot;
+    B = &quot;x&quot;</div><button type="button">TypeError</button><button type="button" data-ok>ValueError</button><button type="button">KeyError</button><div class="k-exp" hidden>文字列の値でも、重なると ValueError です。</div></div>
+<div class="k-quiz" data-id="unique-2"><div class="k-q">問2　次のコードの表示は？
+from enum import Enum, unique
+@unique
+class C(Enum):
+    A = 1
+    B = &quot;1&quot;
+print(len(C))</div><button type="button">1</button><button type="button">ValueError</button><button type="button" data-ok>2</button><div class="k-exp" hidden>整数の 1 と文字列の &quot;1&quot; は別の値です。</div></div>
+<div class="k-quiz" data-id="unique-3"><div class="k-q">問3　次のコードを実行するとどうなる？
+from enum import Enum, unique
+@unique
+class C(Enum):
+    A = 1
+    B = 1.0</div><button type="button">TypeError</button><button type="button">SyntaxError</button><button type="button" data-ok>ValueError</button><div class="k-exp" hidden>1 == 1.0 は True なので、重なった値になります。</div></div>
+<div class="k-quiz" data-id="unique-4"><div class="k-q">問4　@unique を付けた列挙の値が重なっていた。誤りはいつ分かる？</div><button type="button" data-ok>クラスの定義を実行した時</button><button type="button">重なったメンバーを初めて使った時</button><button type="button">for で回した時だけ</button><div class="k-exp" hidden>デコレーターは定義の直後に働くので、読み込みの時点で止まります。</div></div>
+<div class="k-quiz" data-id="unique-5"><div class="k-q">問5　値をメンバー全部 auto() で付ける列挙に @unique を足す意味が小さいのはなぜ？</div><button type="button">auto() には unique が使えないから</button><button type="button" data-ok>auto() は前と違う値を順に作るから</button><button type="button">auto() の値はすべて None だから</button><div class="k-exp" hidden>手で番号を書く列挙のほうが、打ち間違いの重なりが起こりやすいです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>標準ライブラリの部品を調べたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A8%99%E6%BA%96%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 標準ライブラリの本を探す</a></li><li><small>自分で書いて練習したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%20%E7%B7%B4%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-enum/duplicate-alias/"><b>重なる値は別名</b></a><a class="k-card" href="/python-enum/auto-value/"><b>auto()</b></a></div>
+<div class="k-pager"><a href="/python-enum/duplicate-alias/">← 前: 重なる値は別名</a><a href="/python-enum/dict-key/">次: 辞書のキー →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/howto/enum.html" rel="noopener">Python 公式ドキュメント「Enum HOWTO」</a> (2026年12月24日に確認)</li><li>表示やエラー文は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-enum/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-enum/about/">このサイトについて</a></div></div></footer>
+<script src="/python-enum/assets/app.js" defer></script>
+</body>
+</html>

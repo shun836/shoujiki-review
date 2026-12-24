@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ValueError: is not a valid となる時の直し方と_missing_の使い方 | Python enumの場面帳</title>
+<meta name="description" content="無い値を渡すと ValueError: 9 is not a valid Color のようなエラーになります。try で受けるか、_missing_ で代わりのメンバーを返します。">
+<link rel="canonical" href="https://shoujikireview.com/python-enum/value-not-found/">
+<meta property="og:title" content="ValueError: is not a valid となる時の直し方と_missing_の使い方 | Python enumの場面帳"><meta property="og:description" content="無い値を渡すと ValueError: 9 is not a valid Color のようなエラーになります。try で受けるか、_missing_ で代わりのメンバーを返します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-enum/value-not-found/">
+<link rel="icon" href="/python-enum/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-enum/_kit/kit.css">
+<link rel="stylesheet" href="/python-enum/assets/site.css">
+<link rel="stylesheet" href="/python-enum/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"ValueError: is not a valid となる時の直し方と_missing_の使い方","description":"無い値を渡すと ValueError: 9 is not a valid Color のようなエラーになります。try で受けるか、_missing_ で代わりのメンバーを返します。","url":"https://shoujikireview.com/python-enum/value-not-found/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Python enumの場面帳","url":"https://shoujikireview.com/python-enum/","description":"Python の enum を「文字列から取り出せない」「数と比べると False になる」のように1場面1ページでまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"無い値を渡した時 確認クイズ","url":"https://shoujikireview.com/python-enum/value-not-found/#drill","hasPart":[{"@type":"Question","name":"次のコードを実行するとどうなる？\nfrom enum import Enum\nclass N(Enum):\n    ONE = 1\nN(2)","acceptedAnswer":{"@type":"Answer","text":"ValueError"}},{"@type":"Question","name":"次のコードの表示は？\nfrom enum import Enum\nclass N(Enum):\n    ONE = 1\n    @classmethod\n    def _missing_(cls, value):\n        return cls.ONE\nprint(N(5))","acceptedAnswer":{"@type":"Answer","text":"N.ONE"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\nfrom enum import Enum\nclass N(Enum):\n    ONE = 1\n    @classmethod\n    def _missing_(cls, value):\n        return None\nN(5)","acceptedAnswer":{"@type":"Answer","text":"ValueError"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\nfrom enum import Enum\nclass N(Enum):\n    ONE = 1\n    @classmethod\n    def _missing_(cls, value):\n        return cls.ONE\nN[\"TWO\"]","acceptedAnswer":{"@type":"Answer","text":"KeyError"}},{"@type":"Question","name":"class N(Enum): に _missing_ を書き、知らない値はすべて ONE を返すようにした。起こりうる困りごとは？","acceptedAnswer":{"@type":"Answer","text":"入力の誤りに気づかないまま処理が進む"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-enum/"},{"@type":"ListItem","position":2,"name":"作り方と取り出し方","item":"https://shoujikireview.com/python-enum/basic/"},{"@type":"ListItem","position":3,"name":"無い値を渡した時","item":"https://shoujikireview.com/python-enum/value-not-found/"}]}</script>
+</head>
+<body data-base="/python-enum/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-enum/"><img src="/python-enum/_kit/chars/owl.svg" alt="">Python enumの場面帳</a>
+  <nav class="k-nav"><a href="/python-enum/basic/">作り方と取り出し方</a><a href="/python-enum/compare/">比べ方</a><a href="/python-enum/loop/">くり返しと重なる値</a><a href="/python-enum/value/">値の付け方</a><a href="/python-enum/flag/">組み合わせの旗</a><a href="/python-enum/ichiran/">索引</a><a href="/python-enum/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-enum/">トップ</a> › <a href="/python-enum/basic/">作り方と取り出し方</a> › 無い値を渡した時</div>
+<span class="k-tag">作り方と取り出し方</span>
+<h1>ValueError: is not a valid となる時の直し方と_missing_の使い方</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-enum/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">外から来た値に知らない番号があると、プログラムが止まってしまうの。</div></div><div class="k-say"><div class="k-who"><img src="/python-enum/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">ValueError を受けるか、クラスに _missing_ を書いて代わりを返すのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>無い値を渡すと ValueError: 9 is not a valid Color のようなエラーになります</b>。try で受けるか、_missing_ で代わりのメンバーを返します。</div>
+<h2>try で受ける</h2>
+<p class="pl">try で受ける</p><pre class="code">from enum import Enum&#10;&#10;class Color(Enum):&#10;    RED = 1&#10;&#10;try:&#10;    Color(9)&#10;except ValueError as e:&#10;    print(e)</pre><p class="pl">実行結果</p><pre class="out">9 is not a valid Color</pre>
+<h2>_missing_ で代わりを返す</h2>
+<p class="pl">_missing_ で代わりを返す</p><pre class="code">from enum import Enum&#10;&#10;class Color(Enum):&#10;    UNKNOWN = 0&#10;    RED = 1&#10;&#10;    @classmethod&#10;    def _missing_(cls, value):&#10;        return cls.UNKNOWN&#10;&#10;print(Color(9))&#10;print(Color(1))</pre><p class="pl">実行結果</p><pre class="out">Color.UNKNOWN&#10;Color.RED</pre>
+<h2>2つの受け方</h2>
+<div class="k-table"><table><tr><th>受け方</th><th>向く場面</th></tr><tr><td>try と except ValueError</td><td>呼んだ場所ごとに対応を変える</td></tr><tr><td>_missing_</td><td>どこで呼んでも同じ代わりを返す</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-enum/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">_missing_ は角かっこの Color[&quot;PINK&quot;] でも呼ばれるよね？</div></div><div class="k-say"><div class="k-who"><img src="/python-enum/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">呼ばれぬ。値で探して見つからない時の仕組みじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>自分で書いて練習したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%20%E7%B7%B4%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li><li><small>下線やかっこの入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-enum/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="value-not-found-1"><div class="k-q">問1　次のコードを実行するとどうなる？
+from enum import Enum
+class N(Enum):
+    ONE = 1
+N(2)</div><button type="button" data-ok>ValueError</button><button type="button">KeyError</button><button type="button">IndexError</button><div class="k-exp" hidden>値が無いときは ValueError です。</div></div>
+<div class="k-quiz" data-id="value-not-found-2"><div class="k-q">問2　次のコードの表示は？
+from enum import Enum
+class N(Enum):
+    ONE = 1
+    @classmethod
+    def _missing_(cls, value):
+        return cls.ONE
+print(N(5))</div><button type="button">5</button><button type="button">None</button><button type="button" data-ok>N.ONE</button><div class="k-exp" hidden>_missing_ が返したメンバーが結果になります。</div></div>
+<div class="k-quiz" data-id="value-not-found-3"><div class="k-q">問3　次のコードを実行するとどうなる？
+from enum import Enum
+class N(Enum):
+    ONE = 1
+    @classmethod
+    def _missing_(cls, value):
+        return None
+N(5)</div><button type="button">TypeError</button><button type="button" data-ok>ValueError</button><button type="button">AttributeError</button><div class="k-exp" hidden>_missing_ が None を返すと、ふつうどおり ValueError になります。</div></div>
+<div class="k-quiz" data-id="value-not-found-4"><div class="k-q">問4　次のコードを実行するとどうなる？
+from enum import Enum
+class N(Enum):
+    ONE = 1
+    @classmethod
+    def _missing_(cls, value):
+        return cls.ONE
+N[&quot;TWO&quot;]</div><button type="button" data-ok>KeyError</button><button type="button">TypeError</button><button type="button">ValueError</button><div class="k-exp" hidden>名前で探す角かっこは _missing_ を呼ばないので KeyError です。</div></div>
+<div class="k-quiz" data-id="value-not-found-5"><div class="k-q">問5　class N(Enum): に _missing_ を書き、知らない値はすべて ONE を返すようにした。起こりうる困りごとは？</div><button type="button">正しい値 1 を渡しても ValueError になる</button><button type="button" data-ok>入力の誤りに気づかないまま処理が進む</button><button type="button">メンバーの数が呼ぶたびに増える</button><div class="k-exp" hidden>誤った値も ONE に置き換わるので、記録を残すなどの備えが要ります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>class や import を最初から学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li><li><small>仕事で書き方を何度も引く人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引きレシピ本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-enum/lookup-value/"><b>値と名前から取り出す</b></a><a class="k-card" href="/python-enum/iterate/"><b>一覧とくり返し</b></a></div>
+<div class="k-pager"><a href="/python-enum/lookup-value/">← 前: 値と名前から取り出す</a><a href="/python-enum/reassign/">次: 書き換えと追加 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/enum.html" rel="noopener">Python 公式ドキュメント「enum」</a> (2026年12月24日に確認)</li><li>表示やエラー文は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-enum/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-enum/about/">このサイトについて</a></div></div></footer>
+<script src="/python-enum/assets/app.js" defer></script>
+</body>
+</html>

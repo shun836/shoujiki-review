@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>assertTrueとassertFalseは真偽の判定：1や空リストはどうなる | Python unittestの場面帳</title>
+<meta name="description" content="assertTrue(x) は bool(x) が真なら成功です。True そのものを返すことまで求めるなら assertIs(x, True) と書きます。">
+<link rel="canonical" href="https://shoujikireview.com/python-unittest/assert-true-false/">
+<meta property="og:title" content="assertTrueとassertFalseは真偽の判定：1や空リストはどうなる | Python unittestの場面帳"><meta property="og:description" content="assertTrue(x) は bool(x) が真なら成功です。True そのものを返すことまで求めるなら assertIs(x, True) と書きます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-unittest/assert-true-false/">
+<link rel="icon" href="/python-unittest/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-unittest/_kit/kit.css">
+<link rel="stylesheet" href="/python-unittest/assets/site.css">
+<link rel="stylesheet" href="/python-unittest/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"assertTrueとassertFalseは真偽の判定：1や空リストはどうなる","description":"assertTrue(x) は bool(x) が真なら成功です。True そのものを返すことまで求めるなら assertIs(x, True) と書きます。","url":"https://shoujikireview.com/python-unittest/assert-true-false/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Python unittestの場面帳","url":"https://shoujikireview.com/python-unittest/","description":"Python の unittest で迷う場面を、「assertTrue で値が分からない」「setUp はいつ動く」のように1ページずつまとめたサイトです。コードは Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"真偽で通る値 確認クイズ","url":"https://shoujikireview.com/python-unittest/assert-true-false/#drill","hasPart":[{"@type":"Question","name":"次のテストの結果は？\nimport unittest\nclass T(unittest.TestCase):\n    def test_a(self):\n        self.assertTrue([0])","acceptedAnswer":{"@type":"Answer","text":"成功"}},{"@type":"Question","name":"次のテストの結果は？\nimport unittest\nclass T(unittest.TestCase):\n    def test_a(self):\n        self.assertTrue(\"False\")","acceptedAnswer":{"@type":"Answer","text":"成功"}},{"@type":"Question","name":"次のテストの結果は？\nimport unittest\nclass T(unittest.TestCase):\n    def test_a(self):\n        self.assertTrue([])","acceptedAnswer":{"@type":"Answer","text":"失敗(FAIL)"}},{"@type":"Question","name":"入力チェック関数が、True か False を返す約束になっている。約束どおりの型かも確かめる書き方は？","acceptedAnswer":{"@type":"Answer","text":"assertIs(valid(s), True)"}},{"@type":"Question","name":"正規表現の search の結果を assertTrue に渡すテストが通るのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"一致すると Match が返り、真になるから"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-unittest/"},{"@type":"ListItem","position":2,"name":"比べ方","item":"https://shoujikireview.com/python-unittest/kurabe/"},{"@type":"ListItem","position":3,"name":"真偽で通る値","item":"https://shoujikireview.com/python-unittest/assert-true-false/"}]}</script>
+</head>
+<body data-base="/python-unittest/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-unittest/"><img src="/python-unittest/_kit/chars/owl.svg" alt="">Python unittestの場面帳</a>
+  <nav class="k-nav"><a href="/python-unittest/kihon/">書きはじめ</a><a href="/python-unittest/kurabe/">比べ方</a><a href="/python-unittest/reigai/">例外の確認</a><a href="/python-unittest/junbi/">準備と片づけ</a><a href="/python-unittest/sashikae/">差し替え</a><a href="/python-unittest/ichiran/">索引</a><a href="/python-unittest/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-unittest/">トップ</a> › <a href="/python-unittest/kurabe/">比べ方</a> › 真偽で通る値</div>
+<span class="k-tag">比べ方</span>
+<h1>assertTrueとassertFalseは真偽の判定：1や空リストはどうなる</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-unittest/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">True を返すはずの関数が 1 を返しても、テストは通る？</div></div><div class="k-say"><div class="k-who"><img src="/python-unittest/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">assertTrue は bool に直して真なら通すのじゃ。True そのものかは assertIs で見るぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>assertTrue(x) は bool(x) が真なら成功</b>です。True そのものを返すことまで求めるなら assertIs(x, True) と書きます。</div>
+<h2>1 は真だが True そのものではない</h2>
+<p class="pl">コード</p><pre class="code">import unittest&#10;&#10;class T(unittest.TestCase):&#10;    def test_true(self):&#10;        self.assertTrue(1)&#10;&#10;    def test_is_true(self):&#10;        self.assertIs(1, True)</pre><p class="pl">実行結果 (テストは「名前: 結果」の形でまとめて表示)</p><pre class="out">test_is_true: 失敗(FAIL)&#10;test_true: 成功</pre>
+<h2>真偽の判定</h2>
+<div class="k-table"><table><tr><th>値</th><th>assertTrue</th></tr><tr><td>1、&quot;a&quot;、[0]</td><td>成功</td></tr><tr><td>0、&quot;&quot;、[]、None</td><td>失敗</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-unittest/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">中身が 0 だけのリストは偽になるよね？</div></div><div class="k-say"><div class="k-who"><img src="/python-unittest/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">要素が1つあるリストは真じゃ。中身の値は見ないのじゃよ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>テストの書き方を体系的に学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%86%E3%82%B9%E3%83%88%20pytest%20unittest%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython のテストの本を探す</a></li><li><small>assert の行を何度も打つ人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E9%9D%99%E9%9F%B3%20%E6%9C%89%E7%B7%9A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで静かなキーボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-unittest/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="assert-true-false-1"><div class="k-q">問1　次のテストの結果は？
+import unittest
+class T(unittest.TestCase):
+    def test_a(self):
+        self.assertTrue([0])</div><button type="button">スキップ</button><button type="button">エラー(ERROR)</button><button type="button" data-ok>成功</button><button type="button">失敗(FAIL)</button><div class="k-exp" hidden>要素が1つあるので、リスト全体は真です。</div></div>
+<div class="k-quiz" data-id="assert-true-false-2"><div class="k-q">問2　次のテストの結果は？
+import unittest
+class T(unittest.TestCase):
+    def test_a(self):
+        self.assertTrue(&quot;False&quot;)</div><button type="button" data-ok>成功</button><button type="button">エラー(ERROR)</button><button type="button">失敗(FAIL)</button><button type="button">スキップ</button><div class="k-exp" hidden>空でない文字列は、中身が False という単語でも真です。</div></div>
+<div class="k-quiz" data-id="assert-true-false-3"><div class="k-q">問3　次のテストの結果は？
+import unittest
+class T(unittest.TestCase):
+    def test_a(self):
+        self.assertTrue([])</div><button type="button">エラー(ERROR)</button><button type="button" data-ok>失敗(FAIL)</button><button type="button">成功</button><button type="button">スキップ</button><div class="k-exp" hidden>空のリストは偽なので失敗します。例外ではないので ERROR にはなりません。</div></div>
+<div class="k-quiz" data-id="assert-true-false-4"><div class="k-q">問4　入力チェック関数が、True か False を返す約束になっている。約束どおりの型かも確かめる書き方は？</div><button type="button">assertEqual(valid(s), 1)</button><button type="button">assertTrue(valid(s))</button><button type="button" data-ok>assertIs(valid(s), True)</button><button type="button">assertIsNotNone(valid(s))</button><div class="k-exp" hidden>assertEqual(1, True) は成功してしまいます。型まで守らせるには同じ物かを調べます。</div></div>
+<div class="k-quiz" data-id="assert-true-false-5"><div class="k-q">問5　正規表現の search の結果を assertTrue に渡すテストが通るのはなぜ？</div><button type="button">一致しないと例外になるから</button><button type="button" data-ok>一致すると Match が返り、真になるから</button><button type="button">assertTrue は何でも通すから</button><button type="button">search が True を返すから</button><div class="k-exp" hidden>一致なしは None で失敗します。一致した文字列まで見るなら group() を assertEqual で比べます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>実行順を紙に書いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>壊れにくい設計まで考えたい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%8D%98%E4%BD%93%E3%83%86%E3%82%B9%E3%83%88%E3%81%AE%E8%80%83%E3%81%88%E6%96%B9%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで単体テストの考え方の本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-unittest/assert-none/"><b>Noneの確認</b></a><a class="k-card" href="/python-unittest/assert-equal-true/"><b>assertEqualを選ぶ</b></a><a class="k-card" href="/python-unittest/assert-in/"><b>含むかの確認</b></a></div>
+<div class="k-pager"><a href="/python-unittest/assert-none/">← 前: Noneの確認</a><a href="/python-unittest/assert-in/">次: 含むかの確認 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/unittest.html" rel="noopener">Python 公式ドキュメント「unittest」</a> (2026年12月24日に確認)</li><li>表示やきまりは Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-unittest/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-unittest/about/">このサイトについて</a></div></div></footer>
+<script src="/python-unittest/assets/app.js" defer></script>
+</body>
+</html>

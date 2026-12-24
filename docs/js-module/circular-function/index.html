@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>循環 import でも関数宣言は呼べる｜const の関数との違い | JavaScriptのimportとexport 1場面1ページ</title>
+<meta name="description" content="function 宣言は実行前に使えるため、循環の相手からも呼べます。const に入れた関数は、宣言の行より前は呼べません。">
+<link rel="canonical" href="https://shoujikireview.com/js-module/circular-function/">
+<meta property="og:title" content="循環 import でも関数宣言は呼べる｜const の関数との違い | JavaScriptのimportとexport 1場面1ページ"><meta property="og:description" content="function 宣言は実行前に使えるため、循環の相手からも呼べます。const に入れた関数は、宣言の行より前は呼べません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-module/circular-function/">
+<link rel="icon" href="/js-module/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-module/_kit/kit.css">
+<link rel="stylesheet" href="/js-module/assets/site.css">
+<link rel="stylesheet" href="/js-module/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"循環 import でも関数宣言は呼べる｜const の関数との違い","description":"function 宣言は実行前に使えるため、循環の相手からも呼べます。const に入れた関数は、宣言の行より前は呼べません。","url":"https://shoujikireview.com/js-module/circular-function/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのimportとexport 1場面1ページ","url":"https://shoujikireview.com/js-module/","description":"import を書いたら何も動かない、パスが読めない、実行の順が思ったのと違う。JavaScript の import と export で迷う場面を、1ページに1つずつ実行例つきでまとめました。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"循環と関数 確認クイズ","url":"https://shoujikireview.com/js-module/circular-function/#drill","hasPart":[{"@type":"Question","name":"a.js が「import './b.js'; export const hi = () => 'hi';」、b.js が「import { hi } from './a.js'; console.log(hi());」、main.js が「import './a.js';」のとき、type=module で main.js を読み込むと、コンソールの表示は順にどうなる？ (エラーは種類の名前で表す)","acceptedAnswer":{"@type":"Answer","text":"ReferenceError"}},{"@type":"Question","name":"循環の相手から実行前でも呼べるのは、どの書き方？","acceptedAnswer":{"@type":"Answer","text":"export function f() の関数宣言"}},{"@type":"Question","name":"関数宣言を const のアロー関数に書き換えたら循環の所でエラーになった。理由は？","acceptedAnswer":{"@type":"Answer","text":"宣言の行まで使えなくなった"}},{"@type":"Question","name":"a.js が「import './b.js'; export function f() { return n; } const n = 1;」、b.js が「import { f } from './a.js'; try { console.log(f()); } catch (e) { console.log('NG ' + e.name); }」、main.js が「import './a.js';」のとき、type=module で main.js を読み込むと、コンソールの表示は順にどうなる？ (エラーは種類の名前で表す)","acceptedAnswer":{"@type":"Answer","text":"NG ReferenceError"}},{"@type":"Question","name":"呼び出しをボタンの処理の中に移すと循環でも動きやすいのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"呼ぶ時には全ファイルの実行が終わっている"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-module/"},{"@type":"ListItem","position":2,"name":"循環 import","item":"https://shoujikireview.com/js-module/junkan/"},{"@type":"ListItem","position":3,"name":"循環と関数","item":"https://shoujikireview.com/js-module/circular-function/"}]}</script>
+</head>
+<body data-base="/js-module/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-module/"><img src="/js-module/_kit/chars/owl.svg" alt="">JavaScriptのimportとexport 1場面1ページ</a>
+  <nav class="k-nav"><a href="/js-module/kihon/">export と import の書き方</a><a href="/js-module/path/">パスと読み込みの指定</a><a href="/js-module/jikko/">実行の順番と性質</a><a href="/js-module/junkan/">循環 import</a><a href="/js-module/ichiran/">索引</a><a href="/js-module/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-module/">トップ</a> › <a href="/js-module/junkan/">循環 import</a> › 循環と関数</div>
+<span class="k-tag">循環 import</span>
+<h1>循環 import でも関数宣言は呼べる｜const の関数との違い</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-module/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">同じ循環でも、動くときと動かないときがあるのはなぜ？</div></div><div class="k-say"><div class="k-who"><img src="/js-module/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">function で書いた関数は実行前に用意される。const に入れた関数は違うのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>function 宣言</b>は実行前に使えるため、循環の相手からも呼べます。<b>const に入れた関数</b>は、宣言の行より前は呼べません。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">a.js</p><pre class="code">import './b.js';&#10;export function hello() &#123; return 'hello'; &#125;</pre><p class="pl">b.js</p><pre class="code">import &#123; hello &#125; from './a.js';&#10;console.log(hello());</pre><p class="pl">main.js</p><pre class="code">import './a.js';</pre><p class="pl">main.js は script の type=module で読み込みます。</p><p class="pl">コンソールの表示</p><pre class="out">hello</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>hello</td><td>a.js の本文より前でも、関数宣言は用意されている</td></tr></table></div>
+<h2>書き方を変えるだけで結果が変わる</h2>
+<p>function をアロー関数の const に書き換えた後で急にエラーになったら、循環を疑います。輪を解くのが確実です。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-module/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">動いているなら、循環はそのままでいい？</div></div><div class="k-say"><div class="k-who"><img src="/js-module/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">書き換えや順番の変化で壊れやすい。解けるなら解くのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>動きの順番を図でつかみたい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E5%9B%B3%E8%A7%A3%20%E6%9C%AC%20%E4%BB%95%E7%B5%84%E3%81%BF&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScriptの図解本を探す</a></li><li><small>表示の順を何度も予想したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20A4%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで手元用ホワイトボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-module/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="circular-function-1"><div class="k-q">問1　a.js が「import &#x27;./b.js&#x27;; export const hi = () =&gt; &#x27;hi&#x27;;」、b.js が「import { hi } from &#x27;./a.js&#x27;; console.log(hi());」、main.js が「import &#x27;./a.js&#x27;;」のとき、type=module で main.js を読み込むと、コンソールの表示は順にどうなる？ (エラーは種類の名前で表す)</div><button type="button">TypeError</button><button type="button">hi</button><button type="button">SyntaxError</button><button type="button" data-ok>ReferenceError</button><div class="k-exp" hidden>hi は const なので、a.js の宣言の行が実行される前は読めません。</div></div>
+<div class="k-quiz" data-id="circular-function-2"><div class="k-q">問2　循環の相手から実行前でも呼べるのは、どの書き方？</div><button type="button">export const f = function () {}</button><button type="button">export let f = function () {}</button><button type="button">export const f = () =&gt; 1</button><button type="button" data-ok>export function f() の関数宣言</button><div class="k-exp" hidden>関数宣言だけが、本体ごと先に用意されます。</div></div>
+<div class="k-quiz" data-id="circular-function-3"><div class="k-q">問3　関数宣言を const のアロー関数に書き換えたら循環の所でエラーになった。理由は？</div><button type="button">アロー関数は export できない</button><button type="button">const は1回しか呼べない</button><button type="button">名前が長くなった</button><button type="button" data-ok>宣言の行まで使えなくなった</button><div class="k-exp" hidden>用意される時点が変わります。</div></div>
+<div class="k-quiz" data-id="circular-function-4"><div class="k-q">問4　a.js が「import &#x27;./b.js&#x27;; export function f() { return n; } const n = 1;」、b.js が「import { f } from &#x27;./a.js&#x27;; try { console.log(f()); } catch (e) { console.log(&#x27;NG &#x27; + e.name); }」、main.js が「import &#x27;./a.js&#x27;;」のとき、type=module で main.js を読み込むと、コンソールの表示は順にどうなる？ (エラーは種類の名前で表す)</div><button type="button" data-ok>NG ReferenceError</button><button type="button">&#117;ndefined</button><button type="button">NG TypeError</button><button type="button">1</button><div class="k-exp" hidden>関数 f は呼べても、中で読む const の n はまだ用意されていません。</div></div>
+<div class="k-quiz" data-id="circular-function-5"><div class="k-q">問5　呼び出しをボタンの処理の中に移すと循環でも動きやすいのはなぜ？</div><button type="button" data-ok>呼ぶ時には全ファイルの実行が終わっている</button><button type="button">ボタンが循環を消す</button><button type="button">イベントでは const が var になる</button><button type="button">import が2回実行される</button><div class="k-exp" hidden>読む時点が後ろになるためです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>読み込みの矢印を紙に書いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでA4の方眼ノートを探す</a></li><li><small>ファイルごとの役割を付せんで並べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E6%AD%A3%E6%96%B9%E5%BD%A2%2075mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正方形の付せんを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-module/circular/"><b>循環と const</b></a><a class="k-card" href="/javascript-drill/"><b>JavaScriptドリル</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-module/circular/">← 前: 循環と const</a><span></span></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で、同じパソコン内の確認用サーバーから読み込んで実行した結果です。サーバーは、指定されたファイル名どおりのファイルだけを返します。Node.js やほかのブラウザでは確かめていません。</li><li>表示の「読み込み失敗」は script の読み込みが失敗したこと、SyntaxError などはエラーの種類の名前を表します。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-module/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-module/about/">このサイトについて</a></div></div></footer>
+<script src="/js-module/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Intl の結果が === で一致しない｜見えない空白の正体 | JavaScriptのIntl整形ノート</title>
+<meta name="description" content="de-DE の通貨表示では、数と € の間が改行されない空白 (U+00A0) です。ふつうの空白とは別の文字なので === は false です。">
+<link rel="canonical" href="https://shoujikireview.com/js-intl/nbsp/">
+<meta property="og:title" content="Intl の結果が === で一致しない｜見えない空白の正体 | JavaScriptのIntl整形ノート"><meta property="og:description" content="de-DE の通貨表示では、数と € の間が改行されない空白 (U+00A0) です。ふつうの空白とは別の文字なので === は false です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-intl/nbsp/">
+<link rel="icon" href="/js-intl/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-intl/_kit/kit.css">
+<link rel="stylesheet" href="/js-intl/assets/site.css">
+<link rel="stylesheet" href="/js-intl/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Intl の結果が === で一致しない｜見えない空白の正体","description":"de-DE の通貨表示では、数と € の間が改行されない空白 (U+00A0) です。ふつうの空白とは別の文字なので === は false です。","url":"https://shoujikireview.com/js-intl/nbsp/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのIntl整形ノート","url":"https://shoujikireview.com/js-intl/","description":"JavaScript の Intl で数字・日付・並べ替えを整える方法を、1ページに1場面ずつ、短いコードと表示の結果で確かめるサイトです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"見えない空白 確認クイズ","url":"https://shoujikireview.com/js-intl/nbsp/#drill","hasPart":[{"@type":"Question","name":"通貨の文字列の空白を調べます。次のコードで表示されるのは？　const s = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(7); console.log(s.includes(' '));","acceptedAnswer":{"@type":"Answer","text":"false"}},{"@type":"Question","name":"文字の番号 160 (U+00A0) の文字は何？","acceptedAnswer":{"@type":"Answer","text":"改行されない空白"}},{"@type":"Question","name":"画面で同じに見える2つの文字列が === で false になる。最初に調べるとよいのは？","acceptedAnswer":{"@type":"Answer","text":"1文字ずつの文字の番号"}},{"@type":"Question","name":"空白の種類をまとめて扱います。次のコードで表示されるのは？　const s = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(7); console.log(/\\s/.test(s));","acceptedAnswer":{"@type":"Answer","text":"true"}},{"@type":"Question","name":"整形の結果を丸ごと文字列で固定したテストが弱いのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"実行環境の地域データで記号や空白が変わりうる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-intl/"},{"@type":"ListItem","position":2,"name":"数字の表示","item":"https://shoujikireview.com/js-intl/suji/"},{"@type":"ListItem","position":3,"name":"見えない空白","item":"https://shoujikireview.com/js-intl/nbsp/"}]}</script>
+</head>
+<body data-base="/js-intl/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-intl/"><img src="/js-intl/_kit/chars/owl.svg" alt="">JavaScriptのIntl整形ノート</a>
+  <nav class="k-nav"><a href="/js-intl/suji/">数字の表示</a><a href="/js-intl/hizuke/">日付と時刻の表示</a><a href="/js-intl/narabe/">並べ替えと文と環境</a><a href="/js-intl/ichiran/">索引</a><a href="/js-intl/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-intl/">トップ</a> › <a href="/js-intl/suji/">数字の表示</a> › 見えない空白</div>
+<span class="k-tag">数字の表示</span>
+<h1>Intl の結果が === で一致しない｜見えない空白の正体</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-intl/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">画面では同じに見えるのに、テストの比較が false になるの。</div></div><div class="k-say"><div class="k-who"><img src="/js-intl/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">空白に見える文字が、ふつうの空白とは別の文字かもしれぬぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>de-DE の通貨表示では、数と € の間が<b>改行されない空白 (U+00A0)</b> です。ふつうの空白とは別の文字なので === は false です。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">コード</p><pre class="code">const s = new Intl.NumberFormat('de-DE', &#123; style: 'currency', currency: 'EUR' &#125;).format(5);&#10;console.log(s);&#10;console.log(s === '5,00 €');&#10;console.log(s.charCodeAt(4));</pre><p class="pl">コンソールの表示</p><pre class="out">5,00 €&#10;false&#10;160</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>読み取れること</th></tr><tr><td>1行目</td><td>ふつうの空白に見える</td></tr><tr><td>2行目</td><td>手で打った空白とは一致しない</td></tr><tr><td>3行目</td><td>160 は U+00A0 の番号</td></tr></table></div>
+<h2>比較は数で、表示の文字列は固定しない</h2>
+<p>地域データは実行環境の更新で変わることがあります。テストで表示の文字列を丸ごと固定すると、環境が変わっただけで失敗します。値の判定は整える前の数で行います。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-intl/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">空白を見たまま打ち直せば同じになる？</div></div><div class="k-say"><div class="k-who"><img src="/js-intl/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">手で打つと番号32の空白になりやすい。番号を調べるのが確実じゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>文字の番号を調べる練習をしたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%87%E5%AD%97%E3%82%B3%E3%83%BC%E3%83%89%20%E8%A7%A3%E8%AA%AC%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで文字コードの解説本を探す</a></li><li><small>かっこや記号を打ち間違える人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-intl/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="nbsp-1"><div class="k-q">問1　通貨の文字列の空白を調べます。次のコードで表示されるのは？　const s = new Intl.NumberFormat(&#x27;de-DE&#x27;, { style: &#x27;currency&#x27;, currency: &#x27;EUR&#x27; }).format(7); console.log(s.includes(&#x27; &#x27;));</div><button type="button">-1</button><button type="button">160</button><button type="button" data-ok>false</button><button type="button">true</button><div class="k-exp" hidden>includes に渡したふつうの空白は含まれていません。</div></div>
+<div class="k-quiz" data-id="nbsp-2"><div class="k-q">問2　文字の番号 160 (U+00A0) の文字は何？</div><button type="button">タブ</button><button type="button">ふつうの半角空白</button><button type="button" data-ok>改行されない空白</button><button type="button">全角の空白</button><div class="k-exp" hidden>ふつうの半角空白は番号32です。</div></div>
+<div class="k-quiz" data-id="nbsp-3"><div class="k-q">問3　画面で同じに見える2つの文字列が === で false になる。最初に調べるとよいのは？</div><button type="button">ファイルの更新日</button><button type="button" data-ok>1文字ずつの文字の番号</button><button type="button">変数を作った行番号</button><button type="button">文字の表示色</button><div class="k-exp" hidden>charCodeAt で番号を比べると、別の文字が見つかります。</div></div>
+<div class="k-quiz" data-id="nbsp-4"><div class="k-q">問4　空白の種類をまとめて扱います。次のコードで表示されるのは？　const s = new Intl.NumberFormat(&#x27;de-DE&#x27;, { style: &#x27;currency&#x27;, currency: &#x27;EUR&#x27; }).format(7); console.log(/\s/.test(s));</div><button type="button">null</button><button type="button">160</button><button type="button">false</button><button type="button" data-ok>true</button><div class="k-exp" hidden>正規表現の \s は U+00A0 にも当たります。</div></div>
+<div class="k-quiz" data-id="nbsp-5"><div class="k-q">問5　整形の結果を丸ごと文字列で固定したテストが弱いのはなぜ？</div><button type="button">=== は文字列に使えない</button><button type="button" data-ok>実行環境の地域データで記号や空白が変わりうる</button><button type="button">format は毎回ランダムに変わる</button><button type="button">テストでは Intl が動かない</button><div class="k-exp" hidden>地域データは実装が持つもので、版によって違うことがあります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>長い時間画面を見る人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでノートパソコンの台を探す</a></li><li><small>出力を予想してから書き留めたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20A4%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで手元用ホワイトボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-intl/ketakugiri/"><b>3桁区切り</b></a><a class="k-card" href="/js-intl/shousuu/"><b>小数の桁数</b></a></div>
+<div class="k-pager"><a href="/js-intl/marume/">← 前: 丸めの違い</a><a href="/js-intl/youbi/">次: 曜日の表示 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で実行した結果です。Node.js やほかのブラウザでは確かめていません。記号や空白は、実行環境の地域データで変わることがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-intl/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-intl/about/">このサイトについて</a></div></div></footer>
+<script src="/js-intl/assets/app.js" defer></script>
+</body>
+</html>

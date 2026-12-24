@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>モジュールの変数が onclick や別の script から見えない理由 | JavaScriptのimportとexport 1場面1ページ</title>
+<meta name="description" content="モジュールの一番外の const や function は window に登録されません。HTML からは addEventListener でつなぎます。">
+<link rel="canonical" href="https://shoujikireview.com/js-module/module-scope/">
+<meta property="og:title" content="モジュールの変数が onclick や別の script から見えない理由 | JavaScriptのimportとexport 1場面1ページ"><meta property="og:description" content="モジュールの一番外の const や function は window に登録されません。HTML からは addEventListener でつなぎます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-module/module-scope/">
+<link rel="icon" href="/js-module/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-module/_kit/kit.css">
+<link rel="stylesheet" href="/js-module/assets/site.css">
+<link rel="stylesheet" href="/js-module/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"モジュールの変数が onclick や別の script から見えない理由","description":"モジュールの一番外の const や function は window に登録されません。HTML からは addEventListener でつなぎます。","url":"https://shoujikireview.com/js-module/module-scope/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのimportとexport 1場面1ページ","url":"https://shoujikireview.com/js-module/","description":"import を書いたら何も動かない、パスが読めない、実行の順が思ったのと違う。JavaScript の import と export で迷う場面を、1ページに1つずつ実行例つきでまとめました。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"モジュールの中だけ 確認クイズ","url":"https://shoujikireview.com/js-module/module-scope/#drill","hasPart":[{"@type":"Question","name":"HTML が「<script>var a = 1;<\/script> <script type=\"module\">var b = 2;<\/script> <script>console.log(typeof a); console.log(typeof b);<\/script>」のとき、その HTML を開くと、コンソールの表示は順にどうなる？ (エラーは種類の名前で表す)","acceptedAnswer":{"@type":"Answer","text":"number → undefined"}},{"@type":"Question","name":"モジュールの関数を、ボタンが押されたら動かしたい。向いた方法は？","acceptedAnswer":{"@type":"Answer","text":"モジュール内で addEventListener を使う"}},{"@type":"Question","name":"モジュール a.js の const config を、モジュール b.js で使うには？","acceptedAnswer":{"@type":"Answer","text":"a.js で export して b.js で import する"}},{"@type":"Question","name":"HTML が「<button id=\"b\" onclick=\"hi()\">b<\/button> <script type=\"module\">function hi() { console.log('hi'); } document.getElementById('b').click();<\/script>」のとき、その HTML を開くと、コンソールの表示は順にどうなる？ (エラーは種類の名前で表す)","acceptedAnswer":{"@type":"Answer","text":"ReferenceError"}},{"@type":"Question","name":"モジュールの一番外で宣言した関数の名前が、別の script と重なると？","acceptedAnswer":{"@type":"Answer","text":"互いに別のもので上書きされない"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-module/"},{"@type":"ListItem","position":2,"name":"パスと読み込みの指定","item":"https://shoujikireview.com/js-module/path/"},{"@type":"ListItem","position":3,"name":"モジュールの中だけ","item":"https://shoujikireview.com/js-module/module-scope/"}]}</script>
+</head>
+<body data-base="/js-module/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-module/"><img src="/js-module/_kit/chars/owl.svg" alt="">JavaScriptのimportとexport 1場面1ページ</a>
+  <nav class="k-nav"><a href="/js-module/kihon/">export と import の書き方</a><a href="/js-module/path/">パスと読み込みの指定</a><a href="/js-module/jikko/">実行の順番と性質</a><a href="/js-module/junkan/">循環 import</a><a href="/js-module/ichiran/">索引</a><a href="/js-module/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-module/">トップ</a> › <a href="/js-module/path/">パスと読み込みの指定</a> › モジュールの中だけ</div>
+<span class="k-tag">パスと読み込みの指定</span>
+<h1>モジュールの変数が onclick や別の script から見えない理由</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-module/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">module にしたら、HTML の onclick から関数が呼べなくなったの。</div></div><div class="k-say"><div class="k-who"><img src="/js-module/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">モジュールの宣言は、そのファイルの中だけの物じゃ。window には出ぬ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>モジュールの一番外の const や function は <b>window に登録されません</b>。HTML からは addEventListener でつなぎます。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">HTML</p><pre class="code">&lt;script type="module"&gt;const a = 1; function f() &#123;&#125;&lt;/script&gt;&#10;&lt;script type="module"&gt;console.log(typeof a); console.log(typeof window.f);&lt;/script&gt;</pre><p class="pl">コンソールの表示</p><pre class="out">&#117;ndefined&#10;&#117;ndefined</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>&#117;ndefined</td><td>別のモジュールの a は見えない</td></tr><tr><td>2</td><td>&#117;ndefined</td><td>関数も window に出ない</td></tr></table></div>
+<h2>必要なものは渡すか、結び付ける</h2>
+<p>ほかのファイルで使うなら export と import、画面の操作につなぐなら要素を取得して addEventListener を使います。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-module/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">window.f = f と書けば呼べる？</div></div><div class="k-say"><div class="k-who"><img src="/js-module/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">呼べるようにはなる。ただし名前が全体に出るので、使いすぎぬことじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>複数ファイルの作り方を学びたい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E5%AE%9F%E8%B7%B5%20%E6%9B%B8%E7%B1%8D%20ES%20%E3%83%A2%E3%82%B8%E3%83%A5%E3%83%BC%E3%83%AB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWeb制作の解説本を探す</a></li><li><small>ファイルごとの役割を付せんで並べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E6%AD%A3%E6%96%B9%E5%BD%A2%2075mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正方形の付せんを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-module/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="module-scope-1"><div class="k-q">問1　HTML が「&lt;script&gt;var a = 1;&lt;/script&gt; &lt;script type=&quot;module&quot;&gt;var b = 2;&lt;/script&gt; &lt;script&gt;console.log(typeof a); console.log(typeof b);&lt;/script&gt;」のとき、その HTML を開くと、コンソールの表示は順にどうなる？ (エラーは種類の名前で表す)</div><button type="button" data-ok>number → &#117;ndefined</button><button type="button">&#117;ndefined → &#117;ndefined</button><button type="button">number → number</button><button type="button">ReferenceError</button><div class="k-exp" hidden>普通の script の var は全体に出ますが、モジュールの var は中にとどまります。</div></div>
+<div class="k-quiz" data-id="module-scope-2"><div class="k-q">問2　モジュールの関数を、ボタンが押されたら動かしたい。向いた方法は？</div><button type="button">関数を const にする</button><button type="button">onclick に関数名だけを書く</button><button type="button" data-ok>モジュール内で addEventListener を使う</button><button type="button">type=module を2回書く</button><div class="k-exp" hidden>要素へ直接結び付ければ、全体に名前を出す必要がありません。</div></div>
+<div class="k-quiz" data-id="module-scope-3"><div class="k-q">問3　モジュール a.js の const config を、モジュール b.js で使うには？</div><button type="button">b.js を先に読み込むだけ</button><button type="button">window.config と書いて読むだけ</button><button type="button">両方を同じ HTML に書くだけ</button><button type="button" data-ok>a.js で export して b.js で import する</button><div class="k-exp" hidden>読み込む順だけでは、モジュールの中の名前は共有されません。</div></div>
+<div class="k-quiz" data-id="module-scope-4"><div class="k-q">問4　HTML が「&lt;button id=&quot;b&quot; onclick=&quot;hi()&quot;&gt;b&lt;/button&gt; &lt;script type=&quot;module&quot;&gt;function hi() { console.log(&#x27;hi&#x27;); } document.getElementById(&#x27;b&#x27;).click();&lt;/script&gt;」のとき、その HTML を開くと、コンソールの表示は順にどうなる？ (エラーは種類の名前で表す)</div><button type="button">hi</button><button type="button" data-ok>ReferenceError</button><button type="button">SyntaxError</button><button type="button">TypeError</button><div class="k-exp" hidden>onclick の文字列は全体の名前を探すため、モジュールの中の hi が見つかりません。</div></div>
+<div class="k-quiz" data-id="module-scope-5"><div class="k-q">問5　モジュールの一番外で宣言した関数の名前が、別の script と重なると？</div><button type="button">先の方が消える</button><button type="button" data-ok>互いに別のもので上書きされない</button><button type="button">必ず文法エラーになる</button><button type="button">後の方が上書きする</button><div class="k-exp" hidden>モジュールごとに名前の範囲が分かれています。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>波かっこや引用符を打ち間違える人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li><li><small>読み込みの矢印を紙に書いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでA4の方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-module/extension/"><b>拡張子を書く</b></a><a class="k-card" href="/js-module/bare-specifier/"><b>./ を付ける</b></a><a class="k-card" href="/javascript-drill/lessons/scope/"><b>スコープ (JavaScriptドリル)</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-module/type-module/">← 前: type=module</a><a href="/js-module/defer/">次: 実行の順番 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で、同じパソコン内の確認用サーバーから読み込んで実行した結果です。サーバーは、指定されたファイル名どおりのファイルだけを返します。Node.js やほかのブラウザでは確かめていません。</li><li>表示の「読み込み失敗」は script の読み込みが失敗したこと、SyntaxError などはエラーの種類の名前を表します。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-module/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-module/about/">このサイトについて</a></div></div></footer>
+<script src="/js-module/assets/app.js" defer></script>
+</body>
+</html>

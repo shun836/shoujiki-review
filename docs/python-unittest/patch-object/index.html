@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>unittest.mockのpatch：時刻や乱数の戻り値を固定する | Python unittestの場面帳</title>
+<meta name="description" content="with patch(&quot;モジュール.名前&quot;, return_value=値): の中では、その名前が偽物に置き換わり、抜けると元に戻ります。">
+<link rel="canonical" href="https://shoujikireview.com/python-unittest/patch-object/">
+<meta property="og:title" content="unittest.mockのpatch：時刻や乱数の戻り値を固定する | Python unittestの場面帳"><meta property="og:description" content="with patch(&quot;モジュール.名前&quot;, return_value=値): の中では、その名前が偽物に置き換わり、抜けると元に戻ります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-unittest/patch-object/">
+<link rel="icon" href="/python-unittest/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-unittest/_kit/kit.css">
+<link rel="stylesheet" href="/python-unittest/assets/site.css">
+<link rel="stylesheet" href="/python-unittest/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"unittest.mockのpatch：時刻や乱数の戻り値を固定する","description":"with patch(\"モジュール.名前\", return_value=値): の中では、その名前が偽物に置き換わり、抜けると元に戻ります。","url":"https://shoujikireview.com/python-unittest/patch-object/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Python unittestの場面帳","url":"https://shoujikireview.com/python-unittest/","description":"Python の unittest で迷う場面を、「assertTrue で値が分からない」「setUp はいつ動く」のように1ページずつまとめたサイトです。コードは Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"patchで固定 確認クイズ","url":"https://shoujikireview.com/python-unittest/patch-object/#drill","hasPart":[{"@type":"Question","name":"次を実行すると print の表示はどうなる？\nimport time\nfrom unittest.mock import patch\nwith patch(\"time.time\", return_value=0):\n    print(time.time())","acceptedAnswer":{"@type":"Answer","text":"0"}},{"@type":"Question","name":"次を実行すると print の表示はどうなる？\nimport math\nfrom unittest.mock import patch\nwith patch(\"math.sqrt\", return_value=9):\n    print(math.sqrt(4))\nprint(math.sqrt(4))","acceptedAnswer":{"@type":"Answer","text":"9 / 2.0"}},{"@type":"Question","name":"次を実行すると print の表示はどうなる？\nimport math\nfrom math import sqrt\nfrom unittest.mock import patch\nwith patch(\"math.sqrt\", return_value=9):\n    print(sqrt(4))","acceptedAnswer":{"@type":"Answer","text":"2.0"}},{"@type":"Question","name":"shop.py が from datetime import date と書いて date を使っている。date を差し替えるとき patch に渡す名前は？","acceptedAnswer":{"@type":"Answer","text":"shop.date"}},{"@type":"Question","name":"patch を with やデコレータで使う利点は？","acceptedAnswer":{"@type":"Answer","text":"テストが失敗しても元に戻る"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-unittest/"},{"@type":"ListItem","position":2,"name":"差し替え","item":"https://shoujikireview.com/python-unittest/sashikae/"},{"@type":"ListItem","position":3,"name":"patchで固定","item":"https://shoujikireview.com/python-unittest/patch-object/"}]}</script>
+</head>
+<body data-base="/python-unittest/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-unittest/"><img src="/python-unittest/_kit/chars/owl.svg" alt="">Python unittestの場面帳</a>
+  <nav class="k-nav"><a href="/python-unittest/kihon/">書きはじめ</a><a href="/python-unittest/kurabe/">比べ方</a><a href="/python-unittest/reigai/">例外の確認</a><a href="/python-unittest/junbi/">準備と片づけ</a><a href="/python-unittest/sashikae/">差し替え</a><a href="/python-unittest/ichiran/">索引</a><a href="/python-unittest/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-unittest/">トップ</a> › <a href="/python-unittest/sashikae/">差し替え</a> › patchで固定</div>
+<span class="k-tag">差し替え</span>
+<h1>unittest.mockのpatch：時刻や乱数の戻り値を固定する</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-unittest/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">乱数を使う関数は、答えが毎回違ってテストできない。</div></div><div class="k-say"><div class="k-who"><img src="/python-unittest/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">patch で、そのテストの間だけ戻り値を決めるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>with patch(&quot;モジュール.名前&quot;, return_value=値): の中では、その名前が偽物に置き換わり</b>、抜けると元に戻ります。</div>
+<h2>乱数を固定する</h2>
+<p class="pl">コード</p><pre class="code">import unittest&#10;import random&#10;from unittest.mock import patch&#10;&#10;original = random.randint&#10;&#10;class T(unittest.TestCase):&#10;    def test_dice(self):&#10;        with patch("random.randint", return_value=6):&#10;            print(random.randint(1, 6))&#10;        print(random.randint is original)</pre><p class="pl">実行結果 (テストは「名前: 結果」の形でまとめて表示)</p><pre class="out">6&#10;True&#10;test_dice: 成功</pre>
+<h2>置き換える名前の選び方</h2>
+<div class="k-table"><table><tr><th>対象の書き方</th><th>patch する名前</th></tr><tr><td>import random のあと random.randint</td><td>random.randint</td></tr><tr><td>from random import randint</td><td>使う側モジュールの randint</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-unittest/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">定義した場所を patch すれば、どこでも効くよね？</div></div><div class="k-say"><div class="k-who"><img src="/python-unittest/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">名前を取り込んだ側は古い物を持ったままじゃ。使う側の名前を差し替えるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>自分の関数にテストを足しながら文法も見直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 入門書を探す</a></li><li><small>長い実行結果を読むのに画面が狭い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでノートパソコン台を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-unittest/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="patch-object-1"><div class="k-q">問1　次を実行すると print の表示はどうなる？
+import time
+from unittest.mock import patch
+with patch(&quot;time.time&quot;, return_value=0):
+    print(time.time())</div><button type="button">None</button><button type="button" data-ok>0</button><button type="button">0.0</button><button type="button">time</button><div class="k-exp" hidden>return_value に指定した整数の 0 が、そのまま返ります。</div></div>
+<div class="k-quiz" data-id="patch-object-2"><div class="k-q">問2　次を実行すると print の表示はどうなる？
+import math
+from unittest.mock import patch
+with patch(&quot;math.sqrt&quot;, return_value=9):
+    print(math.sqrt(4))
+print(math.sqrt(4))</div><button type="button" data-ok>9 / 2.0</button><button type="button">2.0 / 2.0</button><button type="button">9 / 9</button><button type="button">9 / 2</button><div class="k-exp" hidden>with を抜けると本物に戻ります。</div></div>
+<div class="k-quiz" data-id="patch-object-3"><div class="k-q">問3　次を実行すると print の表示はどうなる？
+import math
+from math import sqrt
+from unittest.mock import patch
+with patch(&quot;math.sqrt&quot;, return_value=9):
+    print(sqrt(4))</div><button type="button">None</button><button type="button">4</button><button type="button">9</button><button type="button" data-ok>2.0</button><div class="k-exp" hidden>from で取り込んだ sqrt は、差し替え前の本物を指したままです。</div></div>
+<div class="k-quiz" data-id="patch-object-4"><div class="k-q">問4　shop.py が from datetime import date と書いて date を使っている。date を差し替えるとき patch に渡す名前は？</div><button type="button">datetime.date</button><button type="button">shop.datetime.date</button><button type="button">date</button><button type="button" data-ok>shop.date</button><div class="k-exp" hidden>対象のコードが名前を探す場所、つまり shop の中の date を置き換えます。</div></div>
+<div class="k-quiz" data-id="patch-object-5"><div class="k-q">問5　patch を with やデコレータで使う利点は？</div><button type="button">実行が速くなるだけ</button><button type="button">戻り値が自動で決まる</button><button type="button">本物も同時に呼ばれる</button><button type="button" data-ok>テストが失敗しても元に戻る</button><div class="k-exp" hidden>範囲を抜けるときに自動で戻るので、ほかのテストに影響が残りません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>テストと本体のコードを左右に並べて書く人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li><li><small>仕事のスクリプトを直す前に確認を用意したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 自動化の本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-unittest/mock-called/"><b>呼ばれ方の確認</b></a><a class="k-card" href="/python-unittest/side-effect/"><b>side_effect</b></a><a class="k-card" href="/python-unittest/patch-dict/"><b>patch.dict</b></a></div>
+<div class="k-pager"><a href="/python-unittest/addcleanup/">← 前: addCleanup</a><a href="/python-unittest/mock-called/">次: 呼ばれ方の確認 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/unittest.mock.html" rel="noopener">Python 公式ドキュメント「unittest.mock」</a> (2026年12月24日に確認)</li><li>表示やきまりは Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-unittest/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-unittest/about/">このサイトについて</a></div></div></footer>
+<script src="/python-unittest/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>元の表を DROP するとビューはどうなる｜定義は残り読むとエラー | SQLのVIEW</title>
+<meta name="description" content="SQLite では元の表を消してもビューの定義は残り、読むとエラーになります。同じ名前と列で表を作り直すと、また読めます。">
+<link rel="canonical" href="https://shoujikireview.com/sql-view/drop-table/">
+<meta property="og:title" content="元の表を DROP するとビューはどうなる｜定義は残り読むとエラー | SQLのVIEW"><meta property="og:description" content="SQLite では元の表を消してもビューの定義は残り、読むとエラーになります。同じ名前と列で表を作り直すと、また読めます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-view/drop-table/">
+<link rel="icon" href="/sql-view/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-view/_kit/kit.css">
+<link rel="stylesheet" href="/sql-view/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"元の表を DROP するとビューはどうなる｜定義は残り読むとエラー","description":"SQLite では元の表を消してもビューの定義は残り、読むとエラーになります。同じ名前と列で表を作り直すと、また読めます。","url":"https://shoujikireview.com/sql-view/drop-table/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLのVIEW","url":"https://shoujikireview.com/sql-view/","description":"ビューに INSERT できない、表に列を足したのに出ない、直したはずの定義が古いまま。そんな場面を1ページに1つずつ、実行した結果で確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"元の表を消した後 確認クイズ","url":"https://shoujikireview.com/sql-view/drop-table/#drill","hasPart":[{"@type":"Question","name":"SQLite では、表 tmp(x) の行が (1)、(2) のとき、CREATE VIEW tv AS SELECT x FROM tmp; DROP TABLE tmp; SELECT x FROM tv; を順に実行した最後の結果は？","acceptedAnswer":{"@type":"Answer","text":"エラー"}},{"@type":"Question","name":"SQLite では、表 tmp(x) の行が (1)、(2) のとき、CREATE VIEW tv AS SELECT x FROM tmp; DROP TABLE tmp; CREATE TABLE tmp(x); INSERT INTO tmp VALUES (9); SELECT x FROM tv; を順に実行した最後の結果は？","acceptedAnswer":{"@type":"Answer","text":"9"}},{"@type":"Question","name":"SQLite を使います。表 tmp(x) の行が (1)、(2) です。SQL「CREATE VIEW tv AS SELECT x FROM tmp; DROP TABLE tmp」について、sqlite_master に tv は残っている？","acceptedAnswer":{"@type":"Answer","text":"定義が残っている"}},{"@type":"Question","name":"SQLite を使います。表 tmp(x) の行が (1)、(2) です。SQL「CREATE VIEW tv AS SELECT x FROM tmp; DROP TABLE tmp; CREATE TABLE tmp(y)」について、tv を読むとどうなる？","acceptedAnswer":{"@type":"Answer","text":"列 x がないのでエラー"}},{"@type":"Question","name":"SQLite を使います。表 tmp(x) の行が (1)、(2) です。SQL「CREATE VIEW tv AS SELECT x FROM tmp」について、tmp を消す前に、使っているビューを探す方法は？","acceptedAnswer":{"@type":"Answer","text":"sqlite_master の sql 列で tmp を探す"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-view/"},{"@type":"ListItem","position":2,"name":"元の表を変えた時","item":"https://shoujikireview.com/sql-view/moto/"},{"@type":"ListItem","position":3,"name":"元の表を消した後","item":"https://shoujikireview.com/sql-view/drop-table/"}]}</script>
+</head>
+<body data-base="/sql-view/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-view/"><img src="/sql-view/_kit/chars/owl.svg" alt="">SQLのVIEW</a>
+  <nav class="k-nav"><a href="/sql-view/tsukuru/">作る・消す</a><a href="/sql-view/moto/">元の表を変えた時</a><a href="/sql-view/koushin/">ビューからの更新</a><a href="/sql-view/retsu/">列の名前と読み方</a><a href="/sql-view/ichiran/">索引</a><a href="/sql-view/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-view/">トップ</a> › <a href="/sql-view/moto/">元の表を変えた時</a> › 元の表を消した後</div>
+<span class="k-tag">元の表を変えた時</span>
+<h1>元の表を DROP するとビューはどうなる｜定義は残り読むとエラー</h1>
+<div class="k-meta"><span>SQLite で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-view/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">表を消したのに、ビューの名前は一覧に残っているの。</div></div><div class="k-say"><div class="k-who"><img src="/sql-view/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">SQLite では定義だけが残るのじゃ。読もうとした時に、表がないと言われる。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>SQLite では元の表を消しても<b>ビューの定義は残り、読むとエラー</b>になります。同じ名前と列で表を作り直すと、また読めます。</div>
+<h2>消したあとに読む</h2>
+<p class="pl"><b>準備の表</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">CREATE TABLE tmp(x);&#10;INSERT INTO tmp VALUES (1), (2);</pre><p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">CREATE VIEW tv AS SELECT x FROM tmp;&#10;DROP TABLE tmp;&#10;SELECT x FROM tv;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">エラー: no such table: main.tmp</pre>
+<h2>同じ形で作り直す</h2>
+<p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">CREATE VIEW tv AS SELECT x FROM tmp;&#10;DROP TABLE tmp;&#10;CREATE TABLE tmp(x);&#10;INSERT INTO tmp VALUES (9);&#10;SELECT x FROM tv;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">x&#10;9</pre>
+<h2>元の表を消した後で気を付けること</h2>
+<p>ビューは表を名前で参照しているため、作り直した表の中身が出ます。表を消す前に、その表を使うビューがないかを sqlite_master の sql 列で調べると安全です。ほかの製品では、表を消す時点で止められることがあります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-view/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">表を消せば、ビューも自動で片づくと思ってた。</div></div><div class="k-say"><div class="k-who"><img src="/sql-view/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">SQLite では片づかんのじゃ。使わないなら DROP VIEW も自分で実行するのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ビューや表の分け方を設計する人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%87%E3%83%BC%E3%82%BF%E3%83%99%E3%83%BC%E3%82%B9%E8%A8%AD%E8%A8%88%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでデータベース設計の本を探す</a></li><li><small>表とビューの関係を紙に描いて考える人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-view/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="drop-table-1"><div class="k-q">問1　SQLite では、表 tmp(x) の行が (1)、(2) のとき、CREATE VIEW tv AS SELECT x FROM tmp; DROP TABLE tmp; SELECT x FROM tv; を順に実行した最後の結果は？</div><button type="button" data-ok>エラー</button><button type="button">0行</button><button type="button">1、2</button><div class="k-exp" hidden>参照先の表がないのでエラーです。</div></div>
+<div class="k-quiz" data-id="drop-table-2"><div class="k-q">問2　SQLite では、表 tmp(x) の行が (1)、(2) のとき、CREATE VIEW tv AS SELECT x FROM tmp; DROP TABLE tmp; CREATE TABLE tmp(x); INSERT INTO tmp VALUES (9); SELECT x FROM tv; を順に実行した最後の結果は？</div><button type="button">エラー</button><button type="button">1、2</button><button type="button" data-ok>9</button><div class="k-exp" hidden>新しい tmp を読むので9です。</div></div>
+<div class="k-quiz" data-id="drop-table-3"><div class="k-q">問3　SQLite を使います。表 tmp(x) の行が (1)、(2) です。SQL「CREATE VIEW tv AS SELECT x FROM tmp; DROP TABLE tmp」について、sqlite_master に tv は残っている？</div><button type="button">表と一緒に消えている</button><button type="button" data-ok>定義が残っている</button><button type="button">tmp という名前に変わる</button><div class="k-exp" hidden>SQLite はビューを自動では消しません。</div></div>
+<div class="k-quiz" data-id="drop-table-4"><div class="k-q">問4　SQLite を使います。表 tmp(x) の行が (1)、(2) です。SQL「CREATE VIEW tv AS SELECT x FROM tmp; DROP TABLE tmp; CREATE TABLE tmp(y)」について、tv を読むとどうなる？</div><button type="button">0行が返る</button><button type="button" data-ok>列 x がないのでエラー</button><button type="button">y の値が出る</button><div class="k-exp" hidden>名前が同じ表でも、必要な列がなければ読めません。</div></div>
+<div class="k-quiz" data-id="drop-table-5"><div class="k-q">問5　SQLite を使います。表 tmp(x) の行が (1)、(2) です。SQL「CREATE VIEW tv AS SELECT x FROM tmp」について、tmp を消す前に、使っているビューを探す方法は？</div><button type="button" data-ok>sqlite_master の sql 列で tmp を探す</button><button type="button">tmp の行数を数える</button><button type="button">tmp の列を SELECT する</button><div class="k-exp" hidden>ビューの定義の文に表の名前が書かれています。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>SQL を基本の構文から学び直す人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL 入門書を探す</a></li><li><small>定義と結果を左右に並べて見比べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-view/drop-view/"><b>DROP VIEW の影響</b></a><a class="k-card" href="/sql-view/drop-column/"><b>使用中の列の削除</b></a><a class="k-card" href="/sql-union/"><b>UNION で2つの結果を縦に重ねる</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-view/add-column/">← 前: * のビューと列の追加</a><a href="/sql-view/drop-column/">次: 使用中の列の削除 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://sqlite.org/lang_createview.html" rel="noopener">SQLite「CREATE VIEW」</a> (2026年12月24日に確認)</li><li>例と問題の結果は SQLite 3.49.1 のものです。PostgreSQL の動きは公式文書の説明によります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-view/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-view/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-view/assets/app.js" defer></script>
+</body>
+</html>

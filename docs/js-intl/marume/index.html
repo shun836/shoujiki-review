@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>toFixed と Intl で丸めの結果が違う？1.005 の例 | JavaScriptのIntl整形ノート</title>
+<meta name="description" content="Edge では (1.005).toFixed(2) は 1.00、Intl は 1.01 になります。2つを混ぜず、表示の方法を1つにそろえます。">
+<link rel="canonical" href="https://shoujikireview.com/js-intl/marume/">
+<meta property="og:title" content="toFixed と Intl で丸めの結果が違う？1.005 の例 | JavaScriptのIntl整形ノート"><meta property="og:description" content="Edge では (1.005).toFixed(2) は 1.00、Intl は 1.01 になります。2つを混ぜず、表示の方法を1つにそろえます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-intl/marume/">
+<link rel="icon" href="/js-intl/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-intl/_kit/kit.css">
+<link rel="stylesheet" href="/js-intl/assets/site.css">
+<link rel="stylesheet" href="/js-intl/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"toFixed と Intl で丸めの結果が違う？1.005 の例","description":"Edge では (1.005).toFixed(2) は 1.00、Intl は 1.01 になります。2つを混ぜず、表示の方法を1つにそろえます。","url":"https://shoujikireview.com/js-intl/marume/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのIntl整形ノート","url":"https://shoujikireview.com/js-intl/","description":"JavaScript の Intl で数字・日付・並べ替えを整える方法を、1ページに1場面ずつ、短いコードと表示の結果で確かめるサイトです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"丸めの違い 確認クイズ","url":"https://shoujikireview.com/js-intl/marume/#drill","hasPart":[{"@type":"Question","name":"toFixed で丸めます。次のコードで表示されるのは？　console.log((1.005).toFixed(2));","acceptedAnswer":{"@type":"Answer","text":"1.00"}},{"@type":"Question","name":"Intl で丸めます。次のコードで表示されるのは？　console.log(new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 }).format(2.45));","acceptedAnswer":{"@type":"Answer","text":"2.5"}},{"@type":"Question","name":"表示用に Intl で丸めた後、元の変数の値はどうなる？","acceptedAnswer":{"@type":"Answer","text":"変わらない"}},{"@type":"Question","name":"同じ金額なのに、画面の2か所で丸めた結果の末尾の数字が違った。見直す点は？","acceptedAnswer":{"@type":"Answer","text":"丸めの方法が toFixed と Intl で混ざっていないか"}},{"@type":"Question","name":"金額の誤差を避ける持ち方として適切なのは？","acceptedAnswer":{"@type":"Answer","text":"最小の単位の整数で持つ"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-intl/"},{"@type":"ListItem","position":2,"name":"数字の表示","item":"https://shoujikireview.com/js-intl/suji/"},{"@type":"ListItem","position":3,"name":"丸めの違い","item":"https://shoujikireview.com/js-intl/marume/"}]}</script>
+</head>
+<body data-base="/js-intl/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-intl/"><img src="/js-intl/_kit/chars/owl.svg" alt="">JavaScriptのIntl整形ノート</a>
+  <nav class="k-nav"><a href="/js-intl/suji/">数字の表示</a><a href="/js-intl/hizuke/">日付と時刻の表示</a><a href="/js-intl/narabe/">並べ替えと文と環境</a><a href="/js-intl/ichiran/">索引</a><a href="/js-intl/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-intl/">トップ</a> › <a href="/js-intl/suji/">数字の表示</a> › 丸めの違い</div>
+<span class="k-tag">数字の表示</span>
+<h1>toFixed と Intl で丸めの結果が違う？1.005 の例</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-intl/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">1.005 を小数2桁にしたら、書き方で 1.00 と 1.01 の2通りになったよ。</div></div><div class="k-say"><div class="k-who"><img src="/js-intl/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">数の持ち方と丸めの作りの違いが出ておるのじゃ。お金の計算では先に整数にするのが安全じゃぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>Edge では <b>(1.005).toFixed(2) は 1.00、Intl は 1.01</b> になります。2つを混ぜず、表示の方法を1つにそろえます。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">コード</p><pre class="code">console.log((1.005).toFixed(2));&#10;console.log(new Intl.NumberFormat('en-US', &#123; maximumFractionDigits: 2 &#125;).format(1.005));&#10;console.log(0.1 + 0.2 === 0.3);&#10;console.log(new Intl.NumberFormat('en-US', &#123; maximumFractionDigits: 2 &#125;).format(0.1 + 0.2));</pre><p class="pl">コンソールの表示</p><pre class="out">1.00&#10;1.01&#10;false&#10;0.3</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>読み取れること</th></tr><tr><td>1行目</td><td>2進数で持つ値は 1.005 よりわずかに小さく、切り下がる</td></tr><tr><td>2行目</td><td>Intl は書かれた10進の 1.005 をもとに丸める</td></tr><tr><td>3行目</td><td>計算の誤差で一致しない</td></tr><tr><td>4行目</td><td>表示を丸めると誤差は見えなくなる</td></tr></table></div>
+<h2>表示の丸めは値を直さない</h2>
+<p>Intl で 0.3 と見えても、変数の中身は変わりません。比較や集計に使う金額は、銭やセントなど最小の単位の整数で持つと誤差を避けやすくなります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-intl/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">表示が 0.3 なら、0.3 と比べて true になる？</div></div><div class="k-say"><div class="k-who"><img src="/js-intl/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">ならぬ。丸めたのは表示の文字だけで、値はそのままじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>端数の確かめ算を手でもしたい人に</small><a href="https://www.amazon.co.jp/s?k=%E9%9B%BB%E5%8D%93%2012%E6%A1%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで電卓を探す</a></li><li><small>オプション名を付せんに控えたい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E6%AD%A3%E6%96%B9%E5%BD%A2%2075mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正方形の付せんを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-intl/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="marume-1"><div class="k-q">問1　toFixed で丸めます。次のコードで表示されるのは？　console.log((1.005).toFixed(2));</div><button type="button">1</button><button type="button" data-ok>1.00</button><button type="button">1.005</button><button type="button">1.01</button><div class="k-exp" hidden>内部の値が 1.005 より少し小さいため切り下がります。</div></div>
+<div class="k-quiz" data-id="marume-2"><div class="k-q">問2　Intl で丸めます。次のコードで表示されるのは？　console.log(new Intl.NumberFormat(&#x27;en-US&#x27;, { maximumFractionDigits: 1 }).format(2.45));</div><button type="button">2.4</button><button type="button" data-ok>2.5</button><button type="button">3</button><button type="button">2.45</button><div class="k-exp" hidden>10進の 2.45 の次の桁が5なので切り上げます。</div></div>
+<div class="k-quiz" data-id="marume-3"><div class="k-q">問3　表示用に Intl で丸めた後、元の変数の値はどうなる？</div><button type="button">文字列に変わる</button><button type="button">整数になる</button><button type="button" data-ok>変わらない</button><button type="button">丸めた値に置き換わる</button><div class="k-exp" hidden>format は新しい文字列を返すだけです。</div></div>
+<div class="k-quiz" data-id="marume-4"><div class="k-q">問4　同じ金額なのに、画面の2か所で丸めた結果の末尾の数字が違った。見直す点は？</div><button type="button">変数名が短すぎないか</button><button type="button" data-ok>丸めの方法が toFixed と Intl で混ざっていないか</button><button type="button">整形器を使い回していないか</button><button type="button">地域の指定が長すぎないか</button><div class="k-exp" hidden>境目の値では2つの結果が違うことがあります。</div></div>
+<div class="k-quiz" data-id="marume-5"><div class="k-q">問5　金額の誤差を避ける持ち方として適切なのは？</div><button type="button">表示した文字列で持つ</button><button type="button">小数のまま === で比べる</button><button type="button" data-ok>最小の単位の整数で持つ</button><button type="button">toFixed の結果どうしを + でつなぐ</button><div class="k-exp" hidden>整数の範囲の足し引きには小数の誤差が出ません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>本を開いたままコードを打つ人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E6%9B%B8%E8%A6%8B%E5%8F%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでブックスタンドを探す</a></li><li><small>整形の指定を一覧で読み直したい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScriptの入門書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-intl/nbsp/"><b>見えない空白</b></a><a class="k-card" href="/js-intl/ketakugiri/"><b>3桁区切り</b></a></div>
+<div class="k-pager"><a href="/js-intl/parts/">← 前: 部品に分ける</a><a href="/js-intl/nbsp/">次: 見えない空白 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で実行した結果です。Node.js やほかのブラウザでは確かめていません。記号や空白は、実行環境の地域データで変わることがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-intl/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-intl/about/">このサイトについて</a></div></div></footer>
+<script src="/js-intl/assets/app.js" defer></script>
+</body>
+</html>

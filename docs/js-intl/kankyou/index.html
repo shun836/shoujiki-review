@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>端末によって表示が違う｜地域の省略と resolvedOptions | JavaScriptのIntl整形ノート</title>
+<meta name="description" content="地域を省くと端末の設定に従います。そろえたい表示では地域と timeZone を書き、resolvedOptions() で実際の設定を確かめます。">
+<link rel="canonical" href="https://shoujikireview.com/js-intl/kankyou/">
+<meta property="og:title" content="端末によって表示が違う｜地域の省略と resolvedOptions | JavaScriptのIntl整形ノート"><meta property="og:description" content="地域を省くと端末の設定に従います。そろえたい表示では地域と timeZone を書き、resolvedOptions() で実際の設定を確かめます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-intl/kankyou/">
+<link rel="icon" href="/js-intl/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-intl/_kit/kit.css">
+<link rel="stylesheet" href="/js-intl/assets/site.css">
+<link rel="stylesheet" href="/js-intl/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"端末によって表示が違う｜地域の省略と resolvedOptions","description":"地域を省くと端末の設定に従います。そろえたい表示では地域と timeZone を書き、resolvedOptions() で実際の設定を確かめます。","url":"https://shoujikireview.com/js-intl/kankyou/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのIntl整形ノート","url":"https://shoujikireview.com/js-intl/","description":"JavaScript の Intl で数字・日付・並べ替えを整える方法を、1ページに1場面ずつ、短いコードと表示の結果で確かめるサイトです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"環境で変わる所 確認クイズ","url":"https://shoujikireview.com/js-intl/kankyou/#drill","hasPart":[{"@type":"Question","name":"ドイツの書き方で数を整えます。次のコードで表示されるのは？　console.log(new Intl.NumberFormat('de-DE').format(9876.5));","acceptedAnswer":{"@type":"Answer","text":"9.876,5"}},{"@type":"Question","name":"日時の受け渡し用の形です。次のコードで表示されるのは？　console.log(new Date('2027-02-01T09:00:00+09:00').toISOString());","acceptedAnswer":{"@type":"Answer","text":"2027-02-01T00:00:00.000Z"}},{"@type":"Question","name":"NumberFormat の地域を省略したとき、何が使われる？","acceptedAnswer":{"@type":"Answer","text":"実行環境の既定の地域"}},{"@type":"Question","name":"整形器が実際に使っている地域や時間帯を調べるメソッドは？","acceptedAnswer":{"@type":"Answer","text":"resolvedOptions()"}},{"@type":"Question","name":"別のシステムに日時を渡すとき、適切な形は？","acceptedAnswer":{"@type":"Answer","text":"toISOString などの決まった形式"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-intl/"},{"@type":"ListItem","position":2,"name":"並べ替えと文と環境","item":"https://shoujikireview.com/js-intl/narabe/"},{"@type":"ListItem","position":3,"name":"環境で変わる所","item":"https://shoujikireview.com/js-intl/kankyou/"}]}</script>
+</head>
+<body data-base="/js-intl/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-intl/"><img src="/js-intl/_kit/chars/owl.svg" alt="">JavaScriptのIntl整形ノート</a>
+  <nav class="k-nav"><a href="/js-intl/suji/">数字の表示</a><a href="/js-intl/hizuke/">日付と時刻の表示</a><a href="/js-intl/narabe/">並べ替えと文と環境</a><a href="/js-intl/ichiran/">索引</a><a href="/js-intl/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-intl/">トップ</a> › <a href="/js-intl/narabe/">並べ替えと文と環境</a> › 環境で変わる所</div>
+<span class="k-tag">並べ替えと文と環境</span>
+<h1>端末によって表示が違う｜地域の省略と resolvedOptions</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-intl/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">自分のパソコンと友だちの端末で、日付の書き方が違うの。</div></div><div class="k-say"><div class="k-who"><img src="/js-intl/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">地域や時間帯を省くと、その端末の設定が使われるのじゃ。何が選ばれたかは resolvedOptions で見られるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>地域を省くと端末の設定</b>に従います。そろえたい表示では地域と timeZone を書き、<b>resolvedOptions()</b> で実際の設定を確かめます。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">コード</p><pre class="code">const o = new Intl.DateTimeFormat('ja-JP', &#123; timeZone: 'Asia/Tokyo' &#125;).resolvedOptions();&#10;console.log(o.locale);&#10;console.log(o.timeZone);&#10;console.log(new Intl.NumberFormat('de-DE').format(1234.5));&#10;console.log(new Intl.NumberFormat('en-US').format(1234.5));</pre><p class="pl">コンソールの表示</p><pre class="out">ja-JP&#10;Asia/Tokyo&#10;1.234,5&#10;1,234.5</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>読み取れること</th></tr><tr><td>1行目</td><td>指定した地域が使われている</td></tr><tr><td>2行目</td><td>指定した時間帯が使われている</td></tr><tr><td>3行目</td><td>de-DE は区切りの点とコンマが逆</td></tr><tr><td>4行目</td><td>en-US はコンマ区切りで小数は点</td></tr></table></div>
+<h2>指定する所と任せる所を分ける</h2>
+<p>利用者の言葉に合わせたい画面では省略が役立ちます。ファイルへの保存や他の仕組みへの受け渡しには整形した文字を使わず、数や ISO 形式の日時を使います。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-intl/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">同じ地域を指定すれば、どの環境でも1文字まで同じ？</div></div><div class="k-say"><div class="k-who"><img src="/js-intl/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">そうとは限らぬ。地域データの版で記号や空白が違うことがあるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>複数の端末で表示を確かめる人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%BF%E3%83%96%E3%83%AC%E3%83%83%E3%83%88%2010%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでタブレットを探す</a></li><li><small>出力を予想してから書き留めたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20A4%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで手元用ホワイトボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-intl/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="kankyou-1"><div class="k-q">問1　ドイツの書き方で数を整えます。次のコードで表示されるのは？　console.log(new Intl.NumberFormat(&#x27;de-DE&#x27;).format(9876.5));</div><button type="button">9876,50</button><button type="button">9,876.5</button><button type="button">9.876.5</button><button type="button" data-ok>9.876,5</button><div class="k-exp" hidden>de-DE は桁区切りが点、小数点がコンマです。</div></div>
+<div class="k-quiz" data-id="kankyou-2"><div class="k-q">問2　日時の受け渡し用の形です。次のコードで表示されるのは？　console.log(new Date(&#x27;2027-02-01T09:00:00+09:00&#x27;).toISOString());</div><button type="button">2027-02-01T09:00:00.000Z</button><button type="button">2027-02-01T09:00:00+09:00</button><button type="button" data-ok>2027-02-01T00:00:00.000Z</button><button type="button">2027/2/1</button><div class="k-exp" hidden>toISOString は協定世界時の決まった形です。</div></div>
+<div class="k-quiz" data-id="kankyou-3"><div class="k-q">問3　NumberFormat の地域を省略したとき、何が使われる？</div><button type="button">必ず ja-JP</button><button type="button">指定不足のエラー</button><button type="button" data-ok>実行環境の既定の地域</button><button type="button">必ず en-US</button><div class="k-exp" hidden>端末やブラウザの設定に従います。</div></div>
+<div class="k-quiz" data-id="kankyou-4"><div class="k-q">問4　整形器が実際に使っている地域や時間帯を調べるメソッドは？</div><button type="button">formatToParts()</button><button type="button" data-ok>resolvedOptions()</button><button type="button">toString()</button><button type="button">getDay()</button><div class="k-exp" hidden>確定した設定がオブジェクトで返ります。</div></div>
+<div class="k-quiz" data-id="kankyou-5"><div class="k-q">問5　別のシステムに日時を渡すとき、適切な形は？</div><button type="button">曜日だけの文字</button><button type="button" data-ok>toISOString などの決まった形式</button><button type="button">「昨日」などの相対の表現</button><button type="button">利用者の端末で整えた表示の文字</button><div class="k-exp" hidden>表示用の文字は地域で変わり、読み戻しに向きません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>かっこや記号を打ち間違える人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li><li><small>長い時間画面を見る人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでノートパソコンの台を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-intl/narabi/"><b>数字を含む並べ替え</b></a><a class="k-card" href="/js-intl/kubetsu/"><b>区別の強さ</b></a></div>
+<div class="k-pager"><a href="/js-intl/rekkyo/">← 前: 列挙の文</a><span></span></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で実行した結果です。Node.js やほかのブラウザでは確かめていません。記号や空白は、実行環境の地域データで変わることがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-intl/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-intl/about/">このサイトについて</a></div></div></footer>
+<script src="/js-intl/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>循環 import で Cannot access before initialization が出る理由 | JavaScriptのimportとexport 1場面1ページ</title>
+<meta name="description" content="互いに import する形では、先に実行される側が相手の const を一番外で読むと ReferenceError になります。">
+<link rel="canonical" href="https://shoujikireview.com/js-module/circular/">
+<meta property="og:title" content="循環 import で Cannot access before initialization が出る理由 | JavaScriptのimportとexport 1場面1ページ"><meta property="og:description" content="互いに import する形では、先に実行される側が相手の const を一番外で読むと ReferenceError になります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-module/circular/">
+<link rel="icon" href="/js-module/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-module/_kit/kit.css">
+<link rel="stylesheet" href="/js-module/assets/site.css">
+<link rel="stylesheet" href="/js-module/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"循環 import で Cannot access before initialization が出る理由","description":"互いに import する形では、先に実行される側が相手の const を一番外で読むと ReferenceError になります。","url":"https://shoujikireview.com/js-module/circular/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのimportとexport 1場面1ページ","url":"https://shoujikireview.com/js-module/","description":"import を書いたら何も動かない、パスが読めない、実行の順が思ったのと違う。JavaScript の import と export で迷う場面を、1ページに1つずつ実行例つきでまとめました。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"循環と const 確認クイズ","url":"https://shoujikireview.com/js-module/circular/#drill","hasPart":[{"@type":"Question","name":"a.js が「import { f } from './b.js'; export const a = 'A'; console.log(f());」、b.js が「import { a } from './a.js'; export function f() { return 'f:' + a; }」、main.js が「import { a } from './a.js'; console.log(a);」のとき、type=module で main.js を読み込むと、コンソールの表示は順にどうなる？ (エラーは種類の名前で表す)","acceptedAnswer":{"@type":"Answer","text":"f:A → A"}},{"@type":"Question","name":"循環 import を解く、根本的な直し方は？","acceptedAnswer":{"@type":"Answer","text":"両方が使う値を第3のファイルに移す"}},{"@type":"Question","name":"Cannot access 'a' before initialization という英語のエラーの意味は？","acceptedAnswer":{"@type":"Answer","text":"準備が済む前の名前を読んだ"}},{"@type":"Question","name":"a.js が「import './b.js'; export var v = 1;」、b.js が「import { v } from './a.js'; console.log(v);」、main.js が「import './a.js';」のとき、type=module で main.js を読み込むと、コンソールの表示は順にどうなる？ (エラーは種類の名前で表す)","acceptedAnswer":{"@type":"Answer","text":"undefined"}},{"@type":"Question","name":"a.js と b.js の循環で、main.js が a.js だけを import した。一番外が先に実行されるのは？","acceptedAnswer":{"@type":"Answer","text":"b.js"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-module/"},{"@type":"ListItem","position":2,"name":"循環 import","item":"https://shoujikireview.com/js-module/junkan/"},{"@type":"ListItem","position":3,"name":"循環と const","item":"https://shoujikireview.com/js-module/circular/"}]}</script>
+</head>
+<body data-base="/js-module/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-module/"><img src="/js-module/_kit/chars/owl.svg" alt="">JavaScriptのimportとexport 1場面1ページ</a>
+  <nav class="k-nav"><a href="/js-module/kihon/">export と import の書き方</a><a href="/js-module/path/">パスと読み込みの指定</a><a href="/js-module/jikko/">実行の順番と性質</a><a href="/js-module/junkan/">循環 import</a><a href="/js-module/ichiran/">索引</a><a href="/js-module/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-module/">トップ</a> › <a href="/js-module/junkan/">循環 import</a> › 循環と const</div>
+<span class="k-tag">循環 import</span>
+<h1>循環 import で Cannot access before initialization が出る理由</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-module/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">a.js と b.js が互いに import したら、エラーになったの。</div></div><div class="k-say"><div class="k-who"><img src="/js-module/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">片方は、相手の準備が終わる前に動くことになる。そこで相手の const を読むと止まるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>互いに import する形では、<b>先に実行される側</b>が相手の const を一番外で読むと <b>ReferenceError</b> になります。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">a.js</p><pre class="code">import &#123; b &#125; from './b.js';&#10;export const a = 'A';&#10;console.log('a が読む ' + b);</pre><p class="pl">b.js</p><pre class="code">import &#123; a &#125; from './a.js';&#10;export const b = 'B';&#10;console.log('b が読む ' + a);</pre><p class="pl">main.js</p><pre class="code">import &#123; a &#125; from './a.js';&#10;console.log(a);</pre><p class="pl">main.js は script の type=module で読み込みます。</p><p class="pl">コンソールの表示</p><pre class="out">ReferenceError</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>ReferenceError</td><td>b.js が先に実行され、まだ初期化されていない a を読んで止まる</td></tr></table></div>
+<h2>関数の中で読めば間に合うことがある</h2>
+<p>直す方法は、共通の値を第3のファイルへ移す、相手の値は関数の中で読む、の2つです。まず矢印が輪になっていないかを確かめます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-module/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">循環があるだけで、必ずエラーになる？</div></div><div class="k-say"><div class="k-who"><img src="/js-module/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">必ずではない。準備前の値を読んだときに止まるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>複数ファイルの作り方を学びたい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E5%AE%9F%E8%B7%B5%20%E6%9B%B8%E7%B1%8D%20ES%20%E3%83%A2%E3%82%B8%E3%83%A5%E3%83%BC%E3%83%AB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWeb制作の解説本を探す</a></li><li><small>ファイルごとの役割を付せんで並べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E6%AD%A3%E6%96%B9%E5%BD%A2%2075mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正方形の付せんを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-module/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="circular-1"><div class="k-q">問1　a.js が「import { f } from &#x27;./b.js&#x27;; export const a = &#x27;A&#x27;; console.log(f());」、b.js が「import { a } from &#x27;./a.js&#x27;; export function f() { return &#x27;f:&#x27; + a; }」、main.js が「import { a } from &#x27;./a.js&#x27;; console.log(a);」のとき、type=module で main.js を読み込むと、コンソールの表示は順にどうなる？ (エラーは種類の名前で表す)</div><button type="button">A → f:A</button><button type="button">ReferenceError</button><button type="button">f:&#117;ndefined → A</button><button type="button" data-ok>f:A → A</button><div class="k-exp" hidden>b.js の関数は、a が用意できた後に呼ばれるので読めます。</div></div>
+<div class="k-quiz" data-id="circular-2"><div class="k-q">問2　循環 import を解く、根本的な直し方は？</div><button type="button">const を2回書く</button><button type="button" data-ok>両方が使う値を第3のファイルに移す</button><button type="button">ファイル名を短くする</button><button type="button">import の行を下へ移す</button><div class="k-exp" hidden>輪そのものが無くなります。import は位置を変えても先に処理されます。</div></div>
+<div class="k-quiz" data-id="circular-3"><div class="k-q">問3　Cannot access &#x27;a&#x27; before initialization という英語のエラーの意味は？</div><button type="button" data-ok>準備が済む前の名前を読んだ</button><button type="button">const に代入した</button><button type="button">ファイルが見つからない</button><button type="button">名前を2回宣言した</button><div class="k-exp" hidden>宣言の行が実行される前に使っています。</div></div>
+<div class="k-quiz" data-id="circular-4"><div class="k-q">問4　a.js が「import &#x27;./b.js&#x27;; export var v = 1;」、b.js が「import { v } from &#x27;./a.js&#x27;; console.log(v);」、main.js が「import &#x27;./a.js&#x27;;」のとき、type=module で main.js を読み込むと、コンソールの表示は順にどうなる？ (エラーは種類の名前で表す)</div><button type="button">ReferenceError</button><button type="button">1</button><button type="button">SyntaxError</button><button type="button" data-ok>&#117;ndefined</button><div class="k-exp" hidden>var は実行前に &#117;ndefined で用意されるため、エラーにならず未定義の値が読めます。</div></div>
+<div class="k-quiz" data-id="circular-5"><div class="k-q">問5　a.js と b.js の循環で、main.js が a.js だけを import した。一番外が先に実行されるのは？</div><button type="button">main.js</button><button type="button" data-ok>b.js</button><button type="button">同時</button><button type="button">a.js</button><div class="k-exp" hidden>a.js の依存先である b.js が先で、b.js が求める a.js は処理中として飛ばされます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>本を開いたままコードを打ちたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E6%9B%B8%E8%A6%8B%E5%8F%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでブックスタンドを探す</a></li><li><small>波かっこや引用符を打ち間違える人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-module/circular-function/"><b>循環と関数</b></a><a class="k-card" href="/js-error/"><b>JavaScriptのエラー文</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-module/strict-mode/">← 前: 厳格モード</a><a href="/js-module/circular-function/">次: 循環と関数 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で、同じパソコン内の確認用サーバーから読み込んで実行した結果です。サーバーは、指定されたファイル名どおりのファイルだけを返します。Node.js やほかのブラウザでは確かめていません。</li><li>表示の「読み込み失敗」は script の読み込みが失敗したこと、SyntaxError などはエラーの種類の名前を表します。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-module/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-module/about/">このサイトについて</a></div></div></footer>
+<script src="/js-module/assets/app.js" defer></script>
+</body>
+</html>

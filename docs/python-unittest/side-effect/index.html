@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>mockのside_effectの使い方：例外を出す・呼ぶたびに値を変える | Python unittestの場面帳</title>
+<meta name="description" content="side_effect に例外を指定すると呼び出しで送出され、リストを指定すると呼ぶたびに順に返ります。">
+<link rel="canonical" href="https://shoujikireview.com/python-unittest/side-effect/">
+<meta property="og:title" content="mockのside_effectの使い方：例外を出す・呼ぶたびに値を変える | Python unittestの場面帳"><meta property="og:description" content="side_effect に例外を指定すると呼び出しで送出され、リストを指定すると呼ぶたびに順に返ります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-unittest/side-effect/">
+<link rel="icon" href="/python-unittest/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-unittest/_kit/kit.css">
+<link rel="stylesheet" href="/python-unittest/assets/site.css">
+<link rel="stylesheet" href="/python-unittest/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"mockのside_effectの使い方：例外を出す・呼ぶたびに値を変える","description":"side_effect に例外を指定すると呼び出しで送出され、リストを指定すると呼ぶたびに順に返ります。","url":"https://shoujikireview.com/python-unittest/side-effect/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Python unittestの場面帳","url":"https://shoujikireview.com/python-unittest/","description":"Python の unittest で迷う場面を、「assertTrue で値が分からない」「setUp はいつ動く」のように1ページずつまとめたサイトです。コードは Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"side_effect 確認クイズ","url":"https://shoujikireview.com/python-unittest/side-effect/#drill","hasPart":[{"@type":"Question","name":"次を実行すると print の表示はどうなる？\nfrom unittest.mock import Mock\nm = Mock(side_effect=[1, 2])\nprint(m())\nprint(m())","acceptedAnswer":{"@type":"Answer","text":"1 / 2"}},{"@type":"Question","name":"次を実行すると、最後はどうなる？\nfrom unittest.mock import Mock\nm = Mock(side_effect=[1])\nm()\nm()","acceptedAnswer":{"@type":"Answer","text":"StopIteration"}},{"@type":"Question","name":"次を実行すると print の表示はどうなる？\nfrom unittest.mock import Mock\nm = Mock(side_effect=lambda n: n * 2)\nprint(m(4))","acceptedAnswer":{"@type":"Answer","text":"8"}},{"@type":"Question","name":"失敗したら再試行する処理を、通信なしでテストする指定は？","acceptedAnswer":{"@type":"Answer","text":"side_effect に例外と成功値を並べる"}},{"@type":"Question","name":"return_value=ValueError と指定した Mock を呼ぶと？","acceptedAnswer":{"@type":"Answer","text":"例外は出ず、ValueError というクラスが返る"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-unittest/"},{"@type":"ListItem","position":2,"name":"差し替え","item":"https://shoujikireview.com/python-unittest/sashikae/"},{"@type":"ListItem","position":3,"name":"side_effect","item":"https://shoujikireview.com/python-unittest/side-effect/"}]}</script>
+</head>
+<body data-base="/python-unittest/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-unittest/"><img src="/python-unittest/_kit/chars/owl.svg" alt="">Python unittestの場面帳</a>
+  <nav class="k-nav"><a href="/python-unittest/kihon/">書きはじめ</a><a href="/python-unittest/kurabe/">比べ方</a><a href="/python-unittest/reigai/">例外の確認</a><a href="/python-unittest/junbi/">準備と片づけ</a><a href="/python-unittest/sashikae/">差し替え</a><a href="/python-unittest/ichiran/">索引</a><a href="/python-unittest/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-unittest/">トップ</a> › <a href="/python-unittest/sashikae/">差し替え</a> › side_effect</div>
+<span class="k-tag">差し替え</span>
+<h1>mockのside_effectの使い方：例外を出す・呼ぶたびに値を変える</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-unittest/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">通信が失敗した場合の動きを、わざと起こして試したい。</div></div><div class="k-say"><div class="k-who"><img src="/python-unittest/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">side_effect に例外を入れれば、呼んだときに送出されるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>side_effect に例外を指定すると呼び出しで送出され、リストを指定すると呼ぶたびに順に返ります</b>。</div>
+<h2>1回失敗してから成功する</h2>
+<p class="pl">コード</p><pre class="code">from unittest.mock import Mock&#10;&#10;fetch = Mock(side_effect=[TimeoutError, "ok"&#93;)&#10;for i in range(2):&#10;    try:&#10;        print(fetch())&#10;    except TimeoutError:&#10;        print("retry")</pre><p class="pl">実行結果</p><pre class="out">retry&#10;ok</pre>
+<h2>指定するものと動き</h2>
+<div class="k-table"><table><tr><th>side_effect</th><th>呼んだとき</th></tr><tr><td>例外 (型や実体)</td><td>送出する</td></tr><tr><td>リスト</td><td>順に返す。例外は送出する</td></tr><tr><td>関数</td><td>同じ引数で呼び、その戻り値を返す</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-unittest/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">return_value と両方指定したら？</div></div><div class="k-say"><div class="k-who"><img src="/python-unittest/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">side_effect が先じゃ。ただし関数が mock.DEFAULT を返せば return_value が使われるぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>仕事のスクリプトを直す前に確認を用意したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 自動化の本を探す</a></li><li><small>テストと本体のコードを左右に並べて書く人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-unittest/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="side-effect-1"><div class="k-q">問1　次を実行すると print の表示はどうなる？
+from unittest.mock import Mock
+m = Mock(side_effect=[1, 2])
+print(m())
+print(m())</div><button type="button">2 / 1</button><button type="button">[1, 2] / [1, 2]</button><button type="button">1 / 1</button><button type="button" data-ok>1 / 2</button><div class="k-exp" hidden>呼ぶたびに先頭から1つずつ返ります。</div></div>
+<div class="k-quiz" data-id="side-effect-2"><div class="k-q">問2　次を実行すると、最後はどうなる？
+from unittest.mock import Mock
+m = Mock(side_effect=[1])
+m()
+m()</div><button type="button" data-ok>StopIteration</button><button type="button">IndexError</button><button type="button">None が返る</button><button type="button">1 が返る</button><div class="k-exp" hidden>用意した値を使い切った後の呼び出しは StopIteration です。</div></div>
+<div class="k-quiz" data-id="side-effect-3"><div class="k-q">問3　次を実行すると print の表示はどうなる？
+from unittest.mock import Mock
+m = Mock(side_effect=lambda n: n * 2)
+print(m(4))</div><button type="button" data-ok>8</button><button type="button">44</button><button type="button">None</button><button type="button">4</button><div class="k-exp" hidden>同じ引数で関数が呼ばれ、戻り値が返ります。</div></div>
+<div class="k-quiz" data-id="side-effect-4"><div class="k-q">問4　失敗したら再試行する処理を、通信なしでテストする指定は？</div><button type="button" data-ok>side_effect に例外と成功値を並べる</button><button type="button">call_count に2を入れる</button><button type="button">return_value にリストを入れる</button><button type="button">return_value に例外クラスを入れる</button><div class="k-exp" hidden>return_value に例外を入れても、送出されず値として返るだけです。</div></div>
+<div class="k-quiz" data-id="side-effect-5"><div class="k-q">問5　return_value=ValueError と指定した Mock を呼ぶと？</div><button type="button">None が返る</button><button type="button">ValueError が送出される</button><button type="button">指定した時点でエラー</button><button type="button" data-ok>例外は出ず、ValueError というクラスが返る</button><div class="k-exp" hidden>送出させたいときは side_effect を使います。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>長い実行結果を読むのに画面が狭い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでノートパソコン台を探す</a></li><li><small>自分の関数にテストを足しながら文法も見直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 入門書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-unittest/mock-called/"><b>呼ばれ方の確認</b></a><a class="k-card" href="/python-unittest/patch-object/"><b>patchで固定</b></a><a class="k-card" href="/python-unittest/assert-raises/"><b>assertRaises</b></a></div>
+<div class="k-pager"><a href="/python-unittest/mock-called/">← 前: 呼ばれ方の確認</a><a href="/python-unittest/patch-dict/">次: patch.dict →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/unittest.mock.html" rel="noopener">Python 公式ドキュメント「unittest.mock」</a> (2026年12月24日に確認)</li><li>表示やきまりは Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-unittest/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-unittest/about/">このサイトについて</a></div></div></footer>
+<script src="/python-unittest/assets/app.js" defer></script>
+</body>
+</html>

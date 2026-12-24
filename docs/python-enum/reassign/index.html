@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonのenumは書き換えられない。定数として使うときの注意 | Python enumの場面帳</title>
+<meta name="description" content="列挙クラスのメンバーは代入し直せません。value への代入も AttributeError になります。">
+<link rel="canonical" href="https://shoujikireview.com/python-enum/reassign/">
+<meta property="og:title" content="Pythonのenumは書き換えられない。定数として使うときの注意 | Python enumの場面帳"><meta property="og:description" content="列挙クラスのメンバーは代入し直せません。value への代入も AttributeError になります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-enum/reassign/">
+<link rel="icon" href="/python-enum/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-enum/_kit/kit.css">
+<link rel="stylesheet" href="/python-enum/assets/site.css">
+<link rel="stylesheet" href="/python-enum/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonのenumは書き換えられない。定数として使うときの注意","description":"列挙クラスのメンバーは代入し直せません。value への代入も AttributeError になります。","url":"https://shoujikireview.com/python-enum/reassign/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Python enumの場面帳","url":"https://shoujikireview.com/python-enum/","description":"Python の enum を「文字列から取り出せない」「数と比べると False になる」のように1場面1ページでまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"書き換えと追加 確認クイズ","url":"https://shoujikireview.com/python-enum/reassign/#drill","hasPart":[{"@type":"Question","name":"次のコードを実行するとどうなる？\nfrom enum import Enum\nclass C(Enum):\n    A = 1\nC.A.value = 2","acceptedAnswer":{"@type":"Answer","text":"AttributeError"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\nfrom enum import Enum\nclass C(Enum):\n    A = 1\nclass D(C):\n    B = 2","acceptedAnswer":{"@type":"Answer","text":"TypeError"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\nfrom enum import Enum\nclass C(Enum):\n    A = 1\n    A = 2","acceptedAnswer":{"@type":"Answer","text":"TypeError"}},{"@type":"Question","name":"次のコードの表示は？\nfrom enum import Enum\nclass Base(Enum):\n    def label(self):\n        return self.name.lower()\nclass C(Base):\n    A = 1\nprint(C.A.label())","acceptedAnswer":{"@type":"Answer","text":"a"}},{"@type":"Question","name":"実行中に利用者が候補を追加・削除できる一覧を Python で持ちたい。Enum より辞書や set が向く理由は？","acceptedAnswer":{"@type":"Answer","text":"Enum のメンバーは定義の後で付け替えや追加をする作りではないから"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-enum/"},{"@type":"ListItem","position":2,"name":"作り方と取り出し方","item":"https://shoujikireview.com/python-enum/basic/"},{"@type":"ListItem","position":3,"name":"書き換えと追加","item":"https://shoujikireview.com/python-enum/reassign/"}]}</script>
+</head>
+<body data-base="/python-enum/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-enum/"><img src="/python-enum/_kit/chars/owl.svg" alt="">Python enumの場面帳</a>
+  <nav class="k-nav"><a href="/python-enum/basic/">作り方と取り出し方</a><a href="/python-enum/compare/">比べ方</a><a href="/python-enum/loop/">くり返しと重なる値</a><a href="/python-enum/value/">値の付け方</a><a href="/python-enum/flag/">組み合わせの旗</a><a href="/python-enum/ichiran/">索引</a><a href="/python-enum/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-enum/">トップ</a> › <a href="/python-enum/basic/">作り方と取り出し方</a> › 書き換えと追加</div>
+<span class="k-tag">作り方と取り出し方</span>
+<h1>Pythonのenumは書き換えられない。定数として使うときの注意</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-enum/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">実行中に Color.RED = 5 と書いたら AttributeError になったの。</div></div><div class="k-say"><div class="k-who"><img src="/python-enum/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">列挙のメンバーは付け替えできぬのじゃ。定数の置き場として守られておる。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>列挙クラスのメンバーは代入し直せません</b>。value への代入も AttributeError になります。</div>
+<h2>代入すると止まる</h2>
+<p class="pl">代入すると止まる</p><pre class="code">from enum import Enum&#10;&#10;class Color(Enum):&#10;    RED = 1&#10;&#10;try:&#10;    Color.RED = 5&#10;except AttributeError as e:&#10;    print("AttributeError")&#10;print(Color.RED.value)</pre><p class="pl">実行結果</p><pre class="out">AttributeError&#10;1</pre>
+<h2>できることとできないこと</h2>
+<div class="k-table"><table><tr><th>操作</th><th>結果</th></tr><tr><td>Color.RED = 5</td><td>AttributeError</td></tr><tr><td>Color.RED.value = 5</td><td>AttributeError</td></tr><tr><td>メンバーを持つ Color を継承</td><td>TypeError</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-enum/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">子クラスを作れば色を足せるよね？</div></div><div class="k-say"><div class="k-who"><img src="/python-enum/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">メンバーを持つ列挙は継承できぬ。定義の中に書き足すのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>下線やかっこの入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li><li><small>class や import を最初から学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-enum/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="reassign-1"><div class="k-q">問1　次のコードを実行するとどうなる？
+from enum import Enum
+class C(Enum):
+    A = 1
+C.A.value = 2</div><button type="button">ValueError</button><button type="button" data-ok>AttributeError</button><button type="button">TypeError</button><div class="k-exp" hidden>value は読み取り専用の属性です。</div></div>
+<div class="k-quiz" data-id="reassign-2"><div class="k-q">問2　次のコードを実行するとどうなる？
+from enum import Enum
+class C(Enum):
+    A = 1
+class D(C):
+    B = 2</div><button type="button">ValueError</button><button type="button" data-ok>TypeError</button><button type="button">AttributeError</button><div class="k-exp" hidden>メンバーを持つ列挙は継承できず、TypeError になります。</div></div>
+<div class="k-quiz" data-id="reassign-3"><div class="k-q">問3　次のコードを実行するとどうなる？
+from enum import Enum
+class C(Enum):
+    A = 1
+    A = 2</div><button type="button">ValueError</button><button type="button" data-ok>TypeError</button><button type="button">AttributeError</button><div class="k-exp" hidden>同じ名前を2回定義すると TypeError です。</div></div>
+<div class="k-quiz" data-id="reassign-4"><div class="k-q">問4　次のコードの表示は？
+from enum import Enum
+class Base(Enum):
+    def label(self):
+        return self.name.lower()
+class C(Base):
+    A = 1
+print(C.A.label())</div><button type="button" data-ok>a</button><button type="button">A</button><button type="button">C.A</button><div class="k-exp" hidden>メンバーを持たない列挙は継承でき、メソッドを共有できます。</div></div>
+<div class="k-quiz" data-id="reassign-5"><div class="k-q">問5　実行中に利用者が候補を追加・削除できる一覧を Python で持ちたい。Enum より辞書や set が向く理由は？</div><button type="button">Enum はくり返し処理ができないから</button><button type="button">Enum は文字列の値を持てないから</button><button type="button" data-ok>Enum のメンバーは定義の後で付け替えや追加をする作りではないから</button><div class="k-exp" hidden>Enum は決まった候補を固定して名前を付ける道具です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>仕事で書き方を何度も引く人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引きレシピ本を探す</a></li><li><small>自分で書いて練習したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%20%E7%B7%B4%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-enum/define-enum/"><b>定義と表示</b></a><a class="k-card" href="/python-enum/duplicate-alias/"><b>重なる値は別名</b></a></div>
+<div class="k-pager"><a href="/python-enum/value-not-found/">← 前: 無い値を渡した時</a><a href="/python-enum/name-check/">次: 名前があるか調べる →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/howto/enum.html" rel="noopener">Python 公式ドキュメント「Enum HOWTO」</a> (2026年12月24日に確認)</li><li>表示やエラー文は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-enum/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-enum/about/">このサイトについて</a></div></div></footer>
+<script src="/python-enum/assets/app.js" defer></script>
+</body>
+</html>

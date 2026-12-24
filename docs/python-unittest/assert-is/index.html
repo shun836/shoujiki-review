@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>assertEqualとassertIsの違い（==とisのテスト） | Python unittestの場面帳</title>
+<meta name="description" content="中身が同じかは assertEqual、同じオブジェクトそのものかは assertIs で確かめます。">
+<link rel="canonical" href="https://shoujikireview.com/python-unittest/assert-is/">
+<meta property="og:title" content="assertEqualとassertIsの違い（==とisのテスト） | Python unittestの場面帳"><meta property="og:description" content="中身が同じかは assertEqual、同じオブジェクトそのものかは assertIs で確かめます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-unittest/assert-is/">
+<link rel="icon" href="/python-unittest/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-unittest/_kit/kit.css">
+<link rel="stylesheet" href="/python-unittest/assets/site.css">
+<link rel="stylesheet" href="/python-unittest/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"assertEqualとassertIsの違い（==とisのテスト）","description":"中身が同じかは assertEqual、同じオブジェクトそのものかは assertIs で確かめます。","url":"https://shoujikireview.com/python-unittest/assert-is/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Python unittestの場面帳","url":"https://shoujikireview.com/python-unittest/","description":"Python の unittest で迷う場面を、「assertTrue で値が分からない」「setUp はいつ動く」のように1ページずつまとめたサイトです。コードは Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"同じ値か同じ物か 確認クイズ","url":"https://shoujikireview.com/python-unittest/assert-is/#drill","hasPart":[{"@type":"Question","name":"次のテストの結果は？\nimport unittest\nclass T(unittest.TestCase):\n    def test_a(self):\n        a = [1]\n        b = a\n        b.append(2)\n        self.assertIs(a, b)","acceptedAnswer":{"@type":"Answer","text":"成功"}},{"@type":"Question","name":"次のテストの結果は？\nimport unittest\nclass T(unittest.TestCase):\n    def test_a(self):\n        a = [1]\n        self.assertIsNot(a, a.copy())","acceptedAnswer":{"@type":"Answer","text":"成功"}},{"@type":"Question","name":"次のテストの結果は？\nimport unittest\nclass T(unittest.TestCase):\n    def test_a(self):\n        a = [1]\n        self.assertNotEqual(a, a.copy())","acceptedAnswer":{"@type":"Answer","text":"失敗(FAIL)"}},{"@type":"Question","name":"関数が受け取ったリストを書き換えず、新しいリストを返すことを確かめたい。戻り値 r と引数 a の確認に足すべきものは？","acceptedAnswer":{"@type":"Answer","text":"assertIsNot(r, a)"}},{"@type":"Question","name":"期待値の文字列と戻り値の比較に assertIs を使うと危ないのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"中身が同じでも別の物になることがあるから"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-unittest/"},{"@type":"ListItem","position":2,"name":"比べ方","item":"https://shoujikireview.com/python-unittest/kurabe/"},{"@type":"ListItem","position":3,"name":"同じ値か同じ物か","item":"https://shoujikireview.com/python-unittest/assert-is/"}]}</script>
+</head>
+<body data-base="/python-unittest/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-unittest/"><img src="/python-unittest/_kit/chars/owl.svg" alt="">Python unittestの場面帳</a>
+  <nav class="k-nav"><a href="/python-unittest/kihon/">書きはじめ</a><a href="/python-unittest/kurabe/">比べ方</a><a href="/python-unittest/reigai/">例外の確認</a><a href="/python-unittest/junbi/">準備と片づけ</a><a href="/python-unittest/sashikae/">差し替え</a><a href="/python-unittest/ichiran/">索引</a><a href="/python-unittest/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-unittest/">トップ</a> › <a href="/python-unittest/kurabe/">比べ方</a> › 同じ値か同じ物か</div>
+<span class="k-tag">比べ方</span>
+<h1>assertEqualとassertIsの違い（==とisのテスト）</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-unittest/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">中身が同じリストを assertIs で比べたら失敗したの。</div></div><div class="k-say"><div class="k-who"><img src="/python-unittest/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">assertIs は「同じ1個の物か」を見るのじゃ。中身の比較は assertEqual じゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>中身が同じかは assertEqual、同じオブジェクトそのものかは assertIs</b> で確かめます。</div>
+<h2>中身は同じでも別の物</h2>
+<p class="pl">コード</p><pre class="code">import unittest&#10;&#10;class T(unittest.TestCase):&#10;    def test_equal(self):&#10;        self.assertEqual([1, 2&#93;, [1, 2&#93;)&#10;&#10;    def test_is(self):&#10;        a = [1, 2&#93;&#10;        b = [1, 2&#93;&#10;        self.assertIs(a, b)</pre><p class="pl">実行結果 (テストは「名前: 結果」の形でまとめて表示)</p><pre class="out">test_equal: 成功&#10;test_is: 失敗(FAIL)</pre>
+<h2>使い分け</h2>
+<div class="k-table"><table><tr><th>確かめたいこと</th><th>メソッド</th></tr><tr><td>値が等しい</td><td>assertEqual</td></tr><tr><td>同じ1個の物</td><td>assertIs</td></tr><tr><td>別の物</td><td>assertIsNot</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-unittest/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">コピーしたかを調べるのに assertNotEqual を使えばいい？</div></div><div class="k-say"><div class="k-who"><img src="/python-unittest/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">コピーは中身が等しいので失敗するぞ。別の物かは assertIsNot で見るのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>壊れにくい設計まで考えたい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%8D%98%E4%BD%93%E3%83%86%E3%82%B9%E3%83%88%E3%81%AE%E8%80%83%E3%81%88%E6%96%B9%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで単体テストの考え方の本を探す</a></li><li><small>実行順を紙に書いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-unittest/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="assert-is-1"><div class="k-q">問1　次のテストの結果は？
+import unittest
+class T(unittest.TestCase):
+    def test_a(self):
+        a = [1]
+        b = a
+        b.append(2)
+        self.assertIs(a, b)</div><button type="button" data-ok>成功</button><button type="button">失敗(FAIL)</button><button type="button">エラー(ERROR)</button><button type="button">スキップ</button><div class="k-exp" hidden>b = a はコピーではなく同じリストに名前を足すだけです。</div></div>
+<div class="k-quiz" data-id="assert-is-2"><div class="k-q">問2　次のテストの結果は？
+import unittest
+class T(unittest.TestCase):
+    def test_a(self):
+        a = [1]
+        self.assertIsNot(a, a.copy())</div><button type="button">失敗(FAIL)</button><button type="button">スキップ</button><button type="button" data-ok>成功</button><button type="button">エラー(ERROR)</button><div class="k-exp" hidden>copy() は別のリストを作るので、同じ物ではありません。</div></div>
+<div class="k-quiz" data-id="assert-is-3"><div class="k-q">問3　次のテストの結果は？
+import unittest
+class T(unittest.TestCase):
+    def test_a(self):
+        a = [1]
+        self.assertNotEqual(a, a.copy())</div><button type="button">成功</button><button type="button">スキップ</button><button type="button" data-ok>失敗(FAIL)</button><button type="button">エラー(ERROR)</button><div class="k-exp" hidden>別の物でも中身は等しいので、「等しくない」という確認は失敗します。</div></div>
+<div class="k-quiz" data-id="assert-is-4"><div class="k-q">問4　関数が受け取ったリストを書き換えず、新しいリストを返すことを確かめたい。戻り値 r と引数 a の確認に足すべきものは？</div><button type="button" data-ok>assertIsNot(r, a)</button><button type="button">assertIs(r, a)</button><button type="button">assertTrue(r)</button><button type="button">assertEqual(r, a)</button><div class="k-exp" hidden>新しい物かは同一性で調べます。あわせて a の中身が元のままかも確かめます。</div></div>
+<div class="k-quiz" data-id="assert-is-5"><div class="k-q">問5　期待値の文字列と戻り値の比較に assertIs を使うと危ないのはなぜ？</div><button type="button" data-ok>中身が同じでも別の物になることがあるから</button><button type="button">文字列は比較できないから</button><button type="button">常に成功してしまうから</button><button type="button">assertIs は数値専用だから</button><div class="k-exp" hidden>同じ物になるかは処理系の都合で変わります。値の確認は assertEqual を使います。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>assert の行を何度も打つ人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E9%9D%99%E9%9F%B3%20%E6%9C%89%E7%B7%9A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで静かなキーボードを探す</a></li><li><small>テストの書き方を体系的に学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%86%E3%82%B9%E3%83%88%20pytest%20unittest%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython のテストの本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-unittest/assert-none/"><b>Noneの確認</b></a><a class="k-card" href="/python-unittest/assert-equal-true/"><b>assertEqualを選ぶ</b></a><a class="k-card" href="/python-unittest/assert-count/"><b>順番を問わない比較</b></a></div>
+<div class="k-pager"><a href="/python-unittest/assert-equal-true/">← 前: assertEqualを選ぶ</a><a href="/python-unittest/assert-none/">次: Noneの確認 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/unittest.html" rel="noopener">Python 公式ドキュメント「unittest」</a> (2026年12月24日に確認)</li><li>表示やきまりは Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-unittest/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-unittest/about/">このサイトについて</a></div></div></footer>
+<script src="/python-unittest/assets/app.js" defer></script>
+</body>
+</html>

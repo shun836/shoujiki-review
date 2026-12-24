@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>assertが失敗すると後の行は実行されない（1テスト1つの確認） | Python unittestの場面帳</title>
+<meta name="description" content="assert が失敗すると、同じテストメソッドの残りの行は実行されません。ほかのテストメソッドは続けて実行されます。">
+<link rel="canonical" href="https://shoujikireview.com/python-unittest/assert-stop/">
+<meta property="og:title" content="assertが失敗すると後の行は実行されない（1テスト1つの確認） | Python unittestの場面帳"><meta property="og:description" content="assert が失敗すると、同じテストメソッドの残りの行は実行されません。ほかのテストメソッドは続けて実行されます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-unittest/assert-stop/">
+<link rel="icon" href="/python-unittest/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-unittest/_kit/kit.css">
+<link rel="stylesheet" href="/python-unittest/assets/site.css">
+<link rel="stylesheet" href="/python-unittest/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"assertが失敗すると後の行は実行されない（1テスト1つの確認）","description":"assert が失敗すると、同じテストメソッドの残りの行は実行されません。ほかのテストメソッドは続けて実行されます。","url":"https://shoujikireview.com/python-unittest/assert-stop/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Python unittestの場面帳","url":"https://shoujikireview.com/python-unittest/","description":"Python の unittest で迷う場面を、「assertTrue で値が分からない」「setUp はいつ動く」のように1ページずつまとめたサイトです。コードは Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"失敗後の行 確認クイズ","url":"https://shoujikireview.com/python-unittest/assert-stop/#drill","hasPart":[{"@type":"Question","name":"次を実行すると print の表示はどうなる？\nimport unittest\nclass T(unittest.TestCase):\n    def test_a(self):\n        print(\"A\")\n        self.assertTrue(False)\n        print(\"B\")","acceptedAnswer":{"@type":"Answer","text":"A"}},{"@type":"Question","name":"次を実行すると print の表示はどうなる？\nimport unittest\nclass T(unittest.TestCase):\n    def test_a(self):\n        self.assertEqual(1, 0)\n    def test_b(self):\n        print(\"B\")","acceptedAnswer":{"@type":"Answer","text":"B"}},{"@type":"Question","name":"次を実行すると print の表示はどうなる？\nimport unittest\nclass T(unittest.TestCase):\n    def test_a(self):\n        try:\n            self.assertEqual(1, 2)\n        except AssertionError:\n            print(\"C\")\n        print(\"D\")","acceptedAnswer":{"@type":"Answer","text":"C / D"}},{"@type":"Question","name":"例外が出る呼び出しの後に、同じ with assertRaises ブロック内へ assert を書くと？","acceptedAnswer":{"@type":"Answer","text":"その assert は実行されない"}},{"@type":"Question","name":"どれか1件でも失敗したら、残りのテストも走らせずに止めたい。使う指定は？","acceptedAnswer":{"@type":"Answer","text":"python -m unittest -f"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-unittest/"},{"@type":"ListItem","position":2,"name":"書きはじめ","item":"https://shoujikireview.com/python-unittest/kihon/"},{"@type":"ListItem","position":3,"name":"失敗後の行","item":"https://shoujikireview.com/python-unittest/assert-stop/"}]}</script>
+</head>
+<body data-base="/python-unittest/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-unittest/"><img src="/python-unittest/_kit/chars/owl.svg" alt="">Python unittestの場面帳</a>
+  <nav class="k-nav"><a href="/python-unittest/kihon/">書きはじめ</a><a href="/python-unittest/kurabe/">比べ方</a><a href="/python-unittest/reigai/">例外の確認</a><a href="/python-unittest/junbi/">準備と片づけ</a><a href="/python-unittest/sashikae/">差し替え</a><a href="/python-unittest/ichiran/">索引</a><a href="/python-unittest/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-unittest/">トップ</a> › <a href="/python-unittest/kihon/">書きはじめ</a> › 失敗後の行</div>
+<span class="k-tag">書きはじめ</span>
+<h1>assertが失敗すると後の行は実行されない（1テスト1つの確認）</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-unittest/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">1つのテストに確認を3つ書いたのに、失敗が1つしか出ないの。</div></div><div class="k-say"><div class="k-who"><img src="/python-unittest/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">最初に外れた所で、そのテストは打ち切られるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>assert が失敗すると、同じテストメソッドの残りの行は実行されません</b>。ほかのテストメソッドは続けて実行されます。</div>
+<h2>2行目は届かない</h2>
+<p class="pl">コード</p><pre class="code">import unittest&#10;&#10;class T(unittest.TestCase):&#10;    def test_a(self):&#10;        print("start")&#10;        self.assertEqual(1, 2)&#10;        print("after")&#10;&#10;    def test_b(self):&#10;        print("b runs")</pre><p class="pl">実行結果 (テストは「名前: 結果」の形でまとめて表示)</p><pre class="out">start&#10;b runs&#10;test_a: 失敗(FAIL)&#10;test_b: 成功</pre>
+<h2>分けるか、まとめるか</h2>
+<div class="k-table"><table><tr><th>書き方</th><th>1件目が外れたあと</th></tr><tr><td>1つのメソッドに続けて書く</td><td>残りは調べない</td></tr><tr><td>メソッドを分ける</td><td>別のテストは調べる</td></tr><tr><td>subTest で区切る</td><td>次の区切りを調べる</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-unittest/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">失敗したら、そこで全部のテストが止まるの？</div></div><div class="k-say"><div class="k-who"><img src="/python-unittest/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">止まるのはそのメソッドだけじゃ。止めたいときは -f を付けるぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>仕事のスクリプトを直す前に確認を用意したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 自動化の本を探す</a></li><li><small>テストと本体のコードを左右に並べて書く人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-unittest/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="assert-stop-1"><div class="k-q">問1　次を実行すると print の表示はどうなる？
+import unittest
+class T(unittest.TestCase):
+    def test_a(self):
+        print(&quot;A&quot;)
+        self.assertTrue(False)
+        print(&quot;B&quot;)</div><button type="button">B</button><button type="button">何も出ない</button><button type="button">A / B</button><button type="button" data-ok>A</button><div class="k-exp" hidden>失敗した行で打ち切られるので、B は出ません。</div></div>
+<div class="k-quiz" data-id="assert-stop-2"><div class="k-q">問2　次を実行すると print の表示はどうなる？
+import unittest
+class T(unittest.TestCase):
+    def test_a(self):
+        self.assertEqual(1, 0)
+    def test_b(self):
+        print(&quot;B&quot;)</div><button type="button">何も出ない</button><button type="button" data-ok>B</button><button type="button">B / B</button><button type="button">A / B</button><div class="k-exp" hidden>test_a が失敗しても、test_b は実行されます。</div></div>
+<div class="k-quiz" data-id="assert-stop-3"><div class="k-q">問3　次を実行すると print の表示はどうなる？
+import unittest
+class T(unittest.TestCase):
+    def test_a(self):
+        try:
+            self.assertEqual(1, 2)
+        except AssertionError:
+            print(&quot;C&quot;)
+        print(&quot;D&quot;)</div><button type="button">C</button><button type="button">何も出ない</button><button type="button" data-ok>C / D</button><button type="button">D</button><div class="k-exp" hidden>assert の失敗は例外なので、try で受けると続行します。ただし失敗が記録されず、テストは成功になるので避けます。</div></div>
+<div class="k-quiz" data-id="assert-stop-4"><div class="k-q">問4　例外が出る呼び出しの後に、同じ with assertRaises ブロック内へ assert を書くと？</div><button type="button">必ず FAIL になる</button><button type="button">2回実行される</button><button type="button" data-ok>その assert は実行されない</button><button type="button">例外の前に実行される</button><div class="k-exp" hidden>例外が出た時点でブロックを抜けます。確認は with の外に書きます。</div></div>
+<div class="k-quiz" data-id="assert-stop-5"><div class="k-q">問5　どれか1件でも失敗したら、残りのテストも走らせずに止めたい。使う指定は？</div><button type="button">python -m unittest -v</button><button type="button">python -m unittest -b</button><button type="button" data-ok>python -m unittest -f</button><button type="button">python -m unittest -k</button><div class="k-exp" hidden>-f は failfast の指定です。-v は詳しい表示、-k は名前での絞り込みです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>長い実行結果を読むのに画面が狭い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでノートパソコン台を探す</a></li><li><small>自分の関数にテストを足しながら文法も見直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 入門書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-unittest/subtest/"><b>subTest</b></a><a class="k-card" href="/python-unittest/fail-error/"><b>FAILとERROR</b></a><a class="k-card" href="/python-unittest/assert-raises/"><b>assertRaises</b></a></div>
+<div class="k-pager"><a href="/python-unittest/fail-error/">← 前: FAILとERROR</a><a href="/python-unittest/assert-equal-true/">次: assertEqualを選ぶ →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/unittest.html" rel="noopener">Python 公式ドキュメント「unittest」</a> (2026年12月24日に確認)</li><li>表示やきまりは Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-unittest/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-unittest/about/">このサイトについて</a></div></div></footer>
+<script src="/python-unittest/assets/app.js" defer></script>
+</body>
+</html>

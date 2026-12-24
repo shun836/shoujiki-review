@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>unittestのsubTest：入力を変えた同じ確認をまとめる | Python unittestの場面帳</title>
+<meta name="description" content="with self.subTest(条件): で囲むと、その回が失敗しても次の回へ進みます。失敗には条件の値が付きます。">
+<link rel="canonical" href="https://shoujikireview.com/python-unittest/subtest/">
+<meta property="og:title" content="unittestのsubTest：入力を変えた同じ確認をまとめる | Python unittestの場面帳"><meta property="og:description" content="with self.subTest(条件): で囲むと、その回が失敗しても次の回へ進みます。失敗には条件の値が付きます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-unittest/subtest/">
+<link rel="icon" href="/python-unittest/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-unittest/_kit/kit.css">
+<link rel="stylesheet" href="/python-unittest/assets/site.css">
+<link rel="stylesheet" href="/python-unittest/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"unittestのsubTest：入力を変えた同じ確認をまとめる","description":"with self.subTest(条件): で囲むと、その回が失敗しても次の回へ進みます。失敗には条件の値が付きます。","url":"https://shoujikireview.com/python-unittest/subtest/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Python unittestの場面帳","url":"https://shoujikireview.com/python-unittest/","description":"Python の unittest で迷う場面を、「assertTrue で値が分からない」「setUp はいつ動く」のように1ページずつまとめたサイトです。コードは Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"subTest 確認クイズ","url":"https://shoujikireview.com/python-unittest/subtest/#drill","hasPart":[{"@type":"Question","name":"次を実行すると print の表示はどうなる？\nimport unittest\nclass T(unittest.TestCase):\n    def test_a(self):\n        for n in (1, 0, 2):\n            with self.subTest(n=n):\n                print(n)\n                self.assertTrue(n)","acceptedAnswer":{"@type":"Answer","text":"1 / 0 / 2"}},{"@type":"Question","name":"次を実行すると print の表示はどうなる？\nimport unittest\nclass T(unittest.TestCase):\n    def test_a(self):\n        for n in (1, 0, 2):\n            print(n)\n            self.assertTrue(n)","acceptedAnswer":{"@type":"Answer","text":"1 / 0"}},{"@type":"Question","name":"次を unittest で実行すると、テストは何件と数える？\nimport unittest\nclass T(unittest.TestCase):\n    def test_a(self):\n        for n in (1, 2, 3):\n            with self.subTest(n=n):\n                pass","acceptedAnswer":{"@type":"Answer","text":"1件"}},{"@type":"Question","name":"subTest(n=n) のように値を渡す利点は？","acceptedAnswer":{"@type":"Answer","text":"失敗の表示でどの入力か分かる"}},{"@type":"Question","name":"入力ごとに準備 (setUp) を毎回やり直したい。subTest だけで足りる？","acceptedAnswer":{"@type":"Answer","text":"足りない。setUp はメソッドごとに1回"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-unittest/"},{"@type":"ListItem","position":2,"name":"まとめと飛ばし","item":"https://shoujikireview.com/python-unittest/unyo/"},{"@type":"ListItem","position":3,"name":"subTest","item":"https://shoujikireview.com/python-unittest/subtest/"}]}</script>
+</head>
+<body data-base="/python-unittest/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-unittest/"><img src="/python-unittest/_kit/chars/owl.svg" alt="">Python unittestの場面帳</a>
+  <nav class="k-nav"><a href="/python-unittest/kihon/">書きはじめ</a><a href="/python-unittest/kurabe/">比べ方</a><a href="/python-unittest/reigai/">例外の確認</a><a href="/python-unittest/junbi/">準備と片づけ</a><a href="/python-unittest/sashikae/">差し替え</a><a href="/python-unittest/ichiran/">索引</a><a href="/python-unittest/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-unittest/">トップ</a> › <a href="/python-unittest/unyo/">まとめと飛ばし</a> › subTest</div>
+<span class="k-tag">まとめと飛ばし</span>
+<h1>unittestのsubTest：入力を変えた同じ確認をまとめる</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-unittest/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">for で10通り調べたら、最初の失敗で止まってしまうの。</div></div><div class="k-say"><div class="k-who"><img src="/python-unittest/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">for の中で with self.subTest を使えば、残りも調べられるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>with self.subTest(条件): で囲むと、その回が失敗しても次の回へ進みます</b>。失敗には条件の値が付きます。</div>
+<h2>偶数かを3つ調べる</h2>
+<p class="pl">コード</p><pre class="code">import unittest&#10;&#10;class T(unittest.TestCase):&#10;    def test_even(self):&#10;        for n in (2, 3, 5):&#10;            with self.subTest(n=n):&#10;                print(n)&#10;                self.assertEqual(n % 2, 0)</pre><p class="pl">実行結果 (テストは「名前: 結果」の形でまとめて表示)</p><pre class="out">2&#10;3&#10;5&#10;test_even (n=3): 失敗(FAIL)&#10;test_even (n=5): 失敗(FAIL)</pre>
+<h2>for だけとの違い</h2>
+<div class="k-table"><table><tr><th>書き方</th><th>2つ目で失敗したら</th></tr><tr><td>for だけ</td><td>3つ目以降は調べない</td></tr><tr><td>for と subTest</td><td>3つ目以降も調べる</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-unittest/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">subTest を使うと、テストの件数も増えるの？</div></div><div class="k-say"><div class="k-who"><img src="/python-unittest/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">メソッドとしては1件のままじゃ。失敗は回ごとに報告されるぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>テストの書き方を体系的に学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%86%E3%82%B9%E3%83%88%20pytest%20unittest%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython のテストの本を探す</a></li><li><small>assert の行を何度も打つ人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E9%9D%99%E9%9F%B3%20%E6%9C%89%E7%B7%9A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで静かなキーボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-unittest/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="subtest-1"><div class="k-q">問1　次を実行すると print の表示はどうなる？
+import unittest
+class T(unittest.TestCase):
+    def test_a(self):
+        for n in (1, 0, 2):
+            with self.subTest(n=n):
+                print(n)
+                self.assertTrue(n)</div><button type="button">2</button><button type="button">1</button><button type="button" data-ok>1 / 0 / 2</button><button type="button">1 / 0</button><div class="k-exp" hidden>0 の回は失敗しますが、次の 2 へ進みます。</div></div>
+<div class="k-quiz" data-id="subtest-2"><div class="k-q">問2　次を実行すると print の表示はどうなる？
+import unittest
+class T(unittest.TestCase):
+    def test_a(self):
+        for n in (1, 0, 2):
+            print(n)
+            self.assertTrue(n)</div><button type="button">1 / 0 / 2</button><button type="button" data-ok>1 / 0</button><button type="button">0</button><button type="button">1</button><div class="k-exp" hidden>subTest がないので、0 の確認で打ち切られます。</div></div>
+<div class="k-quiz" data-id="subtest-3"><div class="k-q">問3　次を unittest で実行すると、テストは何件と数える？
+import unittest
+class T(unittest.TestCase):
+    def test_a(self):
+        for n in (1, 2, 3):
+            with self.subTest(n=n):
+                pass</div><button type="button">0件</button><button type="button">4件</button><button type="button" data-ok>1件</button><button type="button">3件</button><div class="k-exp" hidden>件数はテストメソッドの数です。</div></div>
+<div class="k-quiz" data-id="subtest-4"><div class="k-q">問4　subTest(n=n) のように値を渡す利点は？</div><button type="button">実行が並列になる</button><button type="button">期待値が自動で決まる</button><button type="button">その値の回を飛ばせる</button><button type="button" data-ok>失敗の表示でどの入力か分かる</button><div class="k-exp" hidden>渡した名前と値が、失敗の見出しに添えられます。</div></div>
+<div class="k-quiz" data-id="subtest-5"><div class="k-q">問5　入力ごとに準備 (setUp) を毎回やり直したい。subTest だけで足りる？</div><button type="button">足りる。回ごとに setUp が動く</button><button type="button">足りる。変数も自動で戻る</button><button type="button">足りない。setUpClass が回ごとに動く</button><button type="button" data-ok>足りない。setUp はメソッドごとに1回</button><div class="k-exp" hidden>subTest の回の間で準備はやり直されません。中で作り直すか、メソッドを分けます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>実行順を紙に書いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>壊れにくい設計まで考えたい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%8D%98%E4%BD%93%E3%83%86%E3%82%B9%E3%83%88%E3%81%AE%E8%80%83%E3%81%88%E6%96%B9%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで単体テストの考え方の本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-unittest/assert-stop/"><b>失敗後の行</b></a><a class="k-card" href="/python-unittest/setup-teardown/"><b>setUpとtearDown</b></a><a class="k-card" href="/python-unittest/skip/"><b>skipの使い分け</b></a></div>
+<div class="k-pager"><a href="/python-unittest/patch-dict/">← 前: patch.dict</a><a href="/python-unittest/skip/">次: skipの使い分け →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/unittest.html" rel="noopener">Python 公式ドキュメント「unittest」</a> (2026年12月24日に確認)</li><li>表示やきまりは Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-unittest/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-unittest/about/">このサイトについて</a></div></div></footer>
+<script src="/python-unittest/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockの呼び出しを確かめる：assert_called_once_withの使い方 | Python unittestの場面帳</title>
+<meta name="description" content="Mock は呼び出しを記録し、assert_called_once_with(引数) で「1回だけ、その引数で」を確かめられます。">
+<link rel="canonical" href="https://shoujikireview.com/python-unittest/mock-called/">
+<meta property="og:title" content="Mockの呼び出しを確かめる：assert_called_once_withの使い方 | Python unittestの場面帳"><meta property="og:description" content="Mock は呼び出しを記録し、assert_called_once_with(引数) で「1回だけ、その引数で」を確かめられます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-unittest/mock-called/">
+<link rel="icon" href="/python-unittest/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-unittest/_kit/kit.css">
+<link rel="stylesheet" href="/python-unittest/assets/site.css">
+<link rel="stylesheet" href="/python-unittest/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Mockの呼び出しを確かめる：assert_called_once_withの使い方","description":"Mock は呼び出しを記録し、assert_called_once_with(引数) で「1回だけ、その引数で」を確かめられます。","url":"https://shoujikireview.com/python-unittest/mock-called/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Python unittestの場面帳","url":"https://shoujikireview.com/python-unittest/","description":"Python の unittest で迷う場面を、「assertTrue で値が分からない」「setUp はいつ動く」のように1ページずつまとめたサイトです。コードは Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"呼ばれ方の確認 確認クイズ","url":"https://shoujikireview.com/python-unittest/mock-called/#drill","hasPart":[{"@type":"Question","name":"次のテストの結果は？\nimport unittest\nfrom unittest.mock import Mock\nclass T(unittest.TestCase):\n    def test_a(self):\n        m = Mock()\n        m(1)\n        m(1)\n        m.assert_called_once_with(1)","acceptedAnswer":{"@type":"Answer","text":"失敗(FAIL)"}},{"@type":"Question","name":"次のテストの結果は？\nimport unittest\nfrom unittest.mock import Mock\nclass T(unittest.TestCase):\n    def test_a(self):\n        m = Mock()\n        m(1)\n        m(2)\n        m.assert_called_with(2)","acceptedAnswer":{"@type":"Answer","text":"成功"}},{"@type":"Question","name":"次のテストの結果は？\nimport unittest\nfrom unittest.mock import Mock\nclass T(unittest.TestCase):\n    def test_a(self):\n        m = Mock()\n        m(x=1)\n        m.assert_called_with(1)","acceptedAnswer":{"@type":"Answer","text":"失敗(FAIL)"}},{"@type":"Question","name":"条件に当たらないとき、通知関数を呼ばないことを確かめるのは？","acceptedAnswer":{"@type":"Answer","text":"mock.assert_not_called()"}},{"@type":"Question","name":"本物の関数と違う引数で呼んでも Mock が受け付けてしまうのを防ぐ方法は？","acceptedAnswer":{"@type":"Answer","text":"create_autospec で本物に合わせた偽物を作る"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-unittest/"},{"@type":"ListItem","position":2,"name":"差し替え","item":"https://shoujikireview.com/python-unittest/sashikae/"},{"@type":"ListItem","position":3,"name":"呼ばれ方の確認","item":"https://shoujikireview.com/python-unittest/mock-called/"}]}</script>
+</head>
+<body data-base="/python-unittest/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-unittest/"><img src="/python-unittest/_kit/chars/owl.svg" alt="">Python unittestの場面帳</a>
+  <nav class="k-nav"><a href="/python-unittest/kihon/">書きはじめ</a><a href="/python-unittest/kurabe/">比べ方</a><a href="/python-unittest/reigai/">例外の確認</a><a href="/python-unittest/junbi/">準備と片づけ</a><a href="/python-unittest/sashikae/">差し替え</a><a href="/python-unittest/ichiran/">索引</a><a href="/python-unittest/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-unittest/">トップ</a> › <a href="/python-unittest/sashikae/">差し替え</a> › 呼ばれ方の確認</div>
+<span class="k-tag">差し替え</span>
+<h1>Mockの呼び出しを確かめる：assert_called_once_withの使い方</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-unittest/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">メール送信は、実際に送らずに呼んだかだけ確かめたい。</div></div><div class="k-say"><div class="k-who"><img src="/python-unittest/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">Mock を渡して、呼ばれた回数と引数を調べるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>Mock は呼び出しを記録し、assert_called_once_with(引数) で「1回だけ、その引数で」を確かめられます</b>。</div>
+<h2>送信の代わりに Mock を渡す</h2>
+<p class="pl">コード</p><pre class="code">import unittest&#10;from unittest.mock import Mock&#10;&#10;class T(unittest.TestCase):&#10;    def test_notify(self):&#10;        send = Mock()&#10;        for name in ["ann"&#93;:&#10;            send(name, urgent=True)&#10;        send.assert_called_once_with("ann", urgent=True)&#10;        print(send.call_count)</pre><p class="pl">実行結果 (テストは「名前: 結果」の形でまとめて表示)</p><pre class="out">1&#10;test_notify: 成功</pre>
+<h2>確認の道具</h2>
+<div class="k-table"><table><tr><th>書き方</th><th>確かめること</th></tr><tr><td>assert_called_once_with</td><td>1回だけで引数も一致</td></tr><tr><td>assert_called_with</td><td>最後の呼び出しの引数</td></tr><tr><td>assert_not_called</td><td>呼ばれていない</td></tr><tr><td>call_count</td><td>回数</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-unittest/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">assert_called_one_with と打ち間違えたら？</div></div><div class="k-say"><div class="k-who"><img src="/python-unittest/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">assert で始まる存在しない名前は AttributeError になる。ただし別の綴り違いは素通りすることがあるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>壊れにくい設計まで考えたい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%8D%98%E4%BD%93%E3%83%86%E3%82%B9%E3%83%88%E3%81%AE%E8%80%83%E3%81%88%E6%96%B9%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで単体テストの考え方の本を探す</a></li><li><small>実行順を紙に書いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-unittest/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="mock-called-1"><div class="k-q">問1　次のテストの結果は？
+import unittest
+from unittest.mock import Mock
+class T(unittest.TestCase):
+    def test_a(self):
+        m = Mock()
+        m(1)
+        m(1)
+        m.assert_called_once_with(1)</div><button type="button">スキップ</button><button type="button" data-ok>失敗(FAIL)</button><button type="button">エラー(ERROR)</button><button type="button">成功</button><div class="k-exp" hidden>2回呼んでいるので、1回だけという条件に合いません。</div></div>
+<div class="k-quiz" data-id="mock-called-2"><div class="k-q">問2　次のテストの結果は？
+import unittest
+from unittest.mock import Mock
+class T(unittest.TestCase):
+    def test_a(self):
+        m = Mock()
+        m(1)
+        m(2)
+        m.assert_called_with(2)</div><button type="button">エラー(ERROR)</button><button type="button" data-ok>成功</button><button type="button">失敗(FAIL)</button><button type="button">スキップ</button><div class="k-exp" hidden>assert_called_with が見るのは最後の呼び出しだけです。</div></div>
+<div class="k-quiz" data-id="mock-called-3"><div class="k-q">問3　次のテストの結果は？
+import unittest
+from unittest.mock import Mock
+class T(unittest.TestCase):
+    def test_a(self):
+        m = Mock()
+        m(x=1)
+        m.assert_called_with(1)</div><button type="button">成功</button><button type="button">スキップ</button><button type="button" data-ok>失敗(FAIL)</button><button type="button">エラー(ERROR)</button><div class="k-exp" hidden>本物の形 (spec) を指定しない Mock は、位置引数とキーワード引数を別の呼び方とみなします。</div></div>
+<div class="k-quiz" data-id="mock-called-4"><div class="k-q">問4　条件に当たらないとき、通知関数を呼ばないことを確かめるのは？</div><button type="button" data-ok>mock.assert_not_called()</button><button type="button">mock.assert_called_once()</button><button type="button">mock.assert_called_with()</button><button type="button">assertIsNone(mock)</button><div class="k-exp" hidden>assert_called_with() は「引数なしで呼ばれた」ことの確認です。</div></div>
+<div class="k-quiz" data-id="mock-called-5"><div class="k-q">問5　本物の関数と違う引数で呼んでも Mock が受け付けてしまうのを防ぐ方法は？</div><button type="button">assert_called を2回書く</button><button type="button" data-ok>create_autospec で本物に合わせた偽物を作る</button><button type="button">return_value を指定する</button><button type="button">call_count を0にする</button><div class="k-exp" hidden>本物の引数の形を写した偽物は、合わない呼び方で TypeError を出します。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>assert の行を何度も打つ人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E9%9D%99%E9%9F%B3%20%E6%9C%89%E7%B7%9A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで静かなキーボードを探す</a></li><li><small>テストの書き方を体系的に学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%86%E3%82%B9%E3%83%88%20pytest%20unittest%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython のテストの本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-unittest/patch-object/"><b>patchで固定</b></a><a class="k-card" href="/python-unittest/side-effect/"><b>side_effect</b></a><a class="k-card" href="/python-unittest/assert-raises/"><b>assertRaises</b></a></div>
+<div class="k-pager"><a href="/python-unittest/patch-object/">← 前: patchで固定</a><a href="/python-unittest/side-effect/">次: side_effect →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/unittest.mock.html" rel="noopener">Python 公式ドキュメント「unittest.mock」</a> (2026年12月24日に確認)</li><li>表示やきまりは Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-unittest/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-unittest/about/">このサイトについて</a></div></div></footer>
+<script src="/python-unittest/assets/app.js" defer></script>
+</body>
+</html>

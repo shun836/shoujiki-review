@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>import() の使い方｜必要なときに読み込む | JavaScriptのimportとexport 1場面1ページ</title>
+<meta name="description" content="await import(&#x27;./x.js&#x27;) で、必要な時点に読み込めます。戻り値はまとめオブジェクトで、default は .default です。">
+<link rel="canonical" href="https://shoujikireview.com/js-module/dynamic-import/">
+<meta property="og:title" content="import() の使い方｜必要なときに読み込む | JavaScriptのimportとexport 1場面1ページ"><meta property="og:description" content="await import(&#x27;./x.js&#x27;) で、必要な時点に読み込めます。戻り値はまとめオブジェクトで、default は .default です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-module/dynamic-import/">
+<link rel="icon" href="/js-module/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-module/_kit/kit.css">
+<link rel="stylesheet" href="/js-module/assets/site.css">
+<link rel="stylesheet" href="/js-module/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"import() の使い方｜必要なときに読み込む","description":"await import('./x.js') で、必要な時点に読み込めます。戻り値はまとめオブジェクトで、default は .default です。","url":"https://shoujikireview.com/js-module/dynamic-import/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのimportとexport 1場面1ページ","url":"https://shoujikireview.com/js-module/","description":"import を書いたら何も動かない、パスが読めない、実行の順が思ったのと違う。JavaScript の import と export で迷う場面を、1ページに1つずつ実行例つきでまとめました。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"動的 import 確認クイズ","url":"https://shoujikireview.com/js-module/dynamic-import/#drill","hasPart":[{"@type":"Question","name":"x.js が「export const a = 1;」、main.js が「const m = import('./x.js'); console.log(m.a);」のとき、type=module で main.js を読み込むと、コンソールの表示は順にどうなる？ (エラーは種類の名前で表す)","acceptedAnswer":{"@type":"Answer","text":"undefined"}},{"@type":"Question","name":"動的な import() を使う利点は？","acceptedAnswer":{"@type":"Answer","text":"必要になった時点で読み込める"}},{"@type":"Question","name":"import() で得た m の default export を呼び出すには？","acceptedAnswer":{"@type":"Answer","text":"m.default()"}},{"@type":"Question","name":"main.js が「try { await import('./none.js'); console.log('ok'); } catch (e) { console.log(e.name); }」のとき、type=module で main.js を読み込むと、コンソールの表示は順にどうなる？ (ファイルが取れないときは「読み込み失敗」と表す。エラーは種類の名前で表す)","acceptedAnswer":{"@type":"Answer","text":"TypeError"}},{"@type":"Question","name":"画面の言語で読むファイルを変えたい。向いた書き方は？","acceptedAnswer":{"@type":"Answer","text":"import('./' + lang + '.js')"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-module/"},{"@type":"ListItem","position":2,"name":"実行の順番と性質","item":"https://shoujikireview.com/js-module/jikko/"},{"@type":"ListItem","position":3,"name":"動的 import","item":"https://shoujikireview.com/js-module/dynamic-import/"}]}</script>
+</head>
+<body data-base="/js-module/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-module/"><img src="/js-module/_kit/chars/owl.svg" alt="">JavaScriptのimportとexport 1場面1ページ</a>
+  <nav class="k-nav"><a href="/js-module/kihon/">export と import の書き方</a><a href="/js-module/path/">パスと読み込みの指定</a><a href="/js-module/jikko/">実行の順番と性質</a><a href="/js-module/junkan/">循環 import</a><a href="/js-module/ichiran/">索引</a><a href="/js-module/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-module/">トップ</a> › <a href="/js-module/jikko/">実行の順番と性質</a> › 動的 import</div>
+<span class="k-tag">実行の順番と性質</span>
+<h1>import() の使い方｜必要なときに読み込む</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-module/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">ボタンを押したときだけ、重い部品を読みたいの。</div></div><div class="k-say"><div class="k-who"><img src="/js-module/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">かっこ付きの import() じゃ。結果は Promise なので await で待つのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>await import(&#x27;./x.js&#x27;)</b> で、必要な時点に読み込めます。戻り値はまとめオブジェクトで、default は <b>.default</b> です。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">x.js</p><pre class="code">console.log('x 実行');&#10;export const hello = 'hi';&#10;export default 'D';</pre><p class="pl">main.js</p><pre class="code">console.log('start');&#10;const m = await import('./x.js');&#10;console.log(m.hello);&#10;console.log(m.default);</pre><p class="pl">main.js は script の type=module で読み込みます。</p><p class="pl">コンソールの表示</p><pre class="out">start&#10;x 実行&#10;hi&#10;D</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>start</td><td>本文が先に始まる</td></tr><tr><td>2</td><td>x 実行</td><td>呼んだ時点で読み込んで実行</td></tr><tr><td>3</td><td>hi</td><td>名前つきは項目</td></tr><tr><td>4</td><td>D</td><td>default は default 項目</td></tr></table></div>
+<h2>分割代入で受け取る</h2>
+<p>const { default: View, init } = await import(&#x27;./x.js&#x27;); のように受け取れます。default は予約語なので、別の名前を付けます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-module/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">await を忘れたら、どうなるの？</div></div><div class="k-say"><div class="k-who"><img src="/js-module/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">手元は Promise なので、m.hello は &#117;ndefined になるぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>動きの順番を図でつかみたい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E5%9B%B3%E8%A7%A3%20%E6%9C%AC%20%E4%BB%95%E7%B5%84%E3%81%BF&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScriptの図解本を探す</a></li><li><small>本を開いたままコードを打ちたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E6%9B%B8%E8%A6%8B%E5%8F%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでブックスタンドを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-module/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="dynamic-import-1"><div class="k-q">問1　x.js が「export const a = 1;」、main.js が「const m = import(&#x27;./x.js&#x27;); console.log(m.a);」のとき、type=module で main.js を読み込むと、コンソールの表示は順にどうなる？ (エラーは種類の名前で表す)</div><button type="button">SyntaxError</button><button type="button">1</button><button type="button">TypeError</button><button type="button" data-ok>&#117;ndefined</button><div class="k-exp" hidden>await が無いので m は Promise で、a という項目はありません。</div></div>
+<div class="k-quiz" data-id="dynamic-import-2"><div class="k-q">問2　動的な import() を使う利点は？</div><button type="button">default が不要になる</button><button type="button">export を書かなくてよくなる</button><button type="button">ファイルが小さくなる</button><button type="button" data-ok>必要になった時点で読み込める</button><div class="k-exp" hidden>最初の読み込みから外せます。</div></div>
+<div class="k-quiz" data-id="dynamic-import-3"><div class="k-q">問3　import() で得た m の default export を呼び出すには？</div><button type="button">default.m()</button><button type="button">m()</button><button type="button">m.export()</button><button type="button" data-ok>m.default()</button><div class="k-exp" hidden>戻り値はまとめオブジェクトです。</div></div>
+<div class="k-quiz" data-id="dynamic-import-4"><div class="k-q">問4　main.js が「try { await import(&#x27;./none.js&#x27;); console.log(&#x27;ok&#x27;); } catch (e) { console.log(e.name); }」のとき、type=module で main.js を読み込むと、コンソールの表示は順にどうなる？ (ファイルが取れないときは「読み込み失敗」と表す。エラーは種類の名前で表す)</div><button type="button" data-ok>TypeError</button><button type="button">SyntaxError</button><button type="button">ok</button><button type="button">読み込み失敗</button><div class="k-exp" hidden>動的 import の失敗は Promise の失敗になるので、catch で TypeError として受け取れます。</div></div>
+<div class="k-quiz" data-id="dynamic-import-5"><div class="k-q">問5　画面の言語で読むファイルを変えたい。向いた書き方は？</div><button type="button">import x from &#x27;./&#x27; + lang + &#x27;.js&#x27;</button><button type="button" data-ok>import(&#x27;./&#x27; + lang + &#x27;.js&#x27;)</button><button type="button">import &#x27;./lang.js&#x27; if ja</button><button type="button">export lang from &#x27;./ja.js&#x27;</button><div class="k-exp" hidden>静的な import の指定は固定の文字列だけで、式が書けるのは import() です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>表示の順を何度も予想したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20A4%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで手元用ホワイトボードを探す</a></li><li><small>波かっこや引用符を打ち間違える人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-module/strict-mode/"><b>厳格モード</b></a><a class="k-card" href="/js-module/defer/"><b>実行の順番</b></a><a class="k-card" href="/js-fetch/"><b>fetch の使い方</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-module/run-once/">← 前: 実行は1回</a><a href="/js-module/strict-mode/">次: 厳格モード →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で、同じパソコン内の確認用サーバーから読み込んで実行した結果です。サーバーは、指定されたファイル名どおりのファイルだけを返します。Node.js やほかのブラウザでは確かめていません。</li><li>表示の「読み込み失敗」は script の読み込みが失敗したこと、SyntaxError などはエラーの種類の名前を表します。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-module/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-module/about/">このサイトについて</a></div></div></footer>
+<script src="/js-module/assets/app.js" defer></script>
+</body>
+</html>

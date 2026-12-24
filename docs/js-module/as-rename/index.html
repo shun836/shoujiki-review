@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>import の as で別名を付ける｜同じ名前がぶつかるとき | JavaScriptのimportとexport 1場面1ページ</title>
+<meta name="description" content="import { format as formatDate } のように書くと別名になります。元の名前 format は、その場では使えません。">
+<link rel="canonical" href="https://shoujikireview.com/js-module/as-rename/">
+<meta property="og:title" content="import の as で別名を付ける｜同じ名前がぶつかるとき | JavaScriptのimportとexport 1場面1ページ"><meta property="og:description" content="import { format as formatDate } のように書くと別名になります。元の名前 format は、その場では使えません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-module/as-rename/">
+<link rel="icon" href="/js-module/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-module/_kit/kit.css">
+<link rel="stylesheet" href="/js-module/assets/site.css">
+<link rel="stylesheet" href="/js-module/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"import の as で別名を付ける｜同じ名前がぶつかるとき","description":"import { format as formatDate } のように書くと別名になります。元の名前 format は、その場では使えません。","url":"https://shoujikireview.com/js-module/as-rename/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのimportとexport 1場面1ページ","url":"https://shoujikireview.com/js-module/","description":"import を書いたら何も動かない、パスが読めない、実行の順が思ったのと違う。JavaScript の import と export で迷う場面を、1ページに1つずつ実行例つきでまとめました。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"as で別名 確認クイズ","url":"https://shoujikireview.com/js-module/as-rename/#drill","hasPart":[{"@type":"Question","name":"m.js が「const calc = 42; export { calc as total };」、main.js が「import { total } from './m.js'; console.log(total);」のとき、type=module で main.js を読み込むと、コンソールの表示は順にどうなる？ (エラーは種類の名前で表す)","acceptedAnswer":{"@type":"Answer","text":"42"}},{"@type":"Question","name":"import { add as plus } from './a.js'; の後、呼び出しに使える名前は？","acceptedAnswer":{"@type":"Answer","text":"plus"}},{"@type":"Question","name":"export { calc as total }; と出した値を受け取る波かっこの中は？","acceptedAnswer":{"@type":"Answer","text":"total"}},{"@type":"Question","name":"a.js が「export const v = 1;」、b.js が「export const v = 2;」、main.js が「import { v } from './a.js'; import { v } from './b.js'; console.log(v);」のとき、type=module で main.js を読み込むと、コンソールの表示は順にどうなる？ (エラーは種類の名前で表す)","acceptedAnswer":{"@type":"Answer","text":"SyntaxError"}},{"@type":"Question","name":"同じ名前の関数を2つのファイルから受け取るとき、直すのに向いた方法は？","acceptedAnswer":{"@type":"Answer","text":"受け取る側で片方に as を付ける"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-module/"},{"@type":"ListItem","position":2,"name":"export と import の書き方","item":"https://shoujikireview.com/js-module/kihon/"},{"@type":"ListItem","position":3,"name":"as で別名","item":"https://shoujikireview.com/js-module/as-rename/"}]}</script>
+</head>
+<body data-base="/js-module/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-module/"><img src="/js-module/_kit/chars/owl.svg" alt="">JavaScriptのimportとexport 1場面1ページ</a>
+  <nav class="k-nav"><a href="/js-module/kihon/">export と import の書き方</a><a href="/js-module/path/">パスと読み込みの指定</a><a href="/js-module/jikko/">実行の順番と性質</a><a href="/js-module/junkan/">循環 import</a><a href="/js-module/ichiran/">索引</a><a href="/js-module/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-module/">トップ</a> › <a href="/js-module/kihon/">export と import の書き方</a> › as で別名</div>
+<span class="k-tag">export と import の書き方</span>
+<h1>import の as で別名を付ける｜同じ名前がぶつかるとき</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-module/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">2つのファイルに同じ format があって、両方使いたいの。</div></div><div class="k-say"><div class="k-who"><img src="/js-module/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">as で受け取る側の名前を変えるのじゃ。渡す側は直さなくてよい。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>import { format as formatDate }</b> のように書くと別名になります。元の名前 format は、その場では使えません。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">date.js</p><pre class="code">export function format(d) &#123; return d + '日'; &#125;</pre><p class="pl">money.js</p><pre class="code">export function format(n) &#123; return n + '円'; &#125;</pre><p class="pl">main.js</p><pre class="code">import &#123; format as day &#125; from './date.js';&#10;import &#123; format as yen &#125; from './money.js';&#10;console.log(day(3));&#10;console.log(yen(500));&#10;console.log(typeof format);</pre><p class="pl">main.js は script の type=module で読み込みます。</p><p class="pl">コンソールの表示</p><pre class="out">3日&#10;500円&#10;&#117;ndefined</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>3日</td><td>date.js の format</td></tr><tr><td>2</td><td>500円</td><td>money.js の format</td></tr><tr><td>3</td><td>&#117;ndefined</td><td>format という名前はここには無い</td></tr></table></div>
+<h2>export 側でも as が使える</h2>
+<p>渡す側で export { calc as total }; と書くと、外からは total という名前に見えます。受け取る側は total で指定します。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-module/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">as を付けずに同じ名前を2回 import したら、後の方が勝つ？</div></div><div class="k-say"><div class="k-who"><img src="/js-module/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">勝ち負けは無い。同じ名前の宣言が2つになるので文法エラーじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>複数ファイルの作り方を学びたい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E5%AE%9F%E8%B7%B5%20%E6%9B%B8%E7%B1%8D%20ES%20%E3%83%A2%E3%82%B8%E3%83%A5%E3%83%BC%E3%83%AB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWeb制作の解説本を探す</a></li><li><small>波かっこや引用符を打ち間違える人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-module/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="as-rename-1"><div class="k-q">問1　m.js が「const calc = 42; export { calc as total };」、main.js が「import { total } from &#x27;./m.js&#x27;; console.log(total);」のとき、type=module で main.js を読み込むと、コンソールの表示は順にどうなる？ (エラーは種類の名前で表す)</div><button type="button" data-ok>42</button><button type="button">calc</button><button type="button">SyntaxError</button><button type="button">&#117;ndefined</button><div class="k-exp" hidden>渡す側の as で、外向きの名前が total になっています。</div></div>
+<div class="k-quiz" data-id="as-rename-2"><div class="k-q">問2　import { add as plus } from &#x27;./a.js&#x27;; の後、呼び出しに使える名前は？</div><button type="button">add</button><button type="button" data-ok>plus</button><button type="button">a.plus</button><button type="button">add と plus の両方</button><div class="k-exp" hidden>as の後ろが、このモジュールで使える名前です。</div></div>
+<div class="k-quiz" data-id="as-rename-3"><div class="k-q">問3　export { calc as total }; と出した値を受け取る波かっこの中は？</div><button type="button" data-ok>total</button><button type="button">calc as total でないと不可</button><button type="button">default</button><button type="button">calc</button><div class="k-exp" hidden>外から見える名前は as の後ろです。</div></div>
+<div class="k-quiz" data-id="as-rename-4"><div class="k-q">問4　a.js が「export const v = 1;」、b.js が「export const v = 2;」、main.js が「import { v } from &#x27;./a.js&#x27;; import { v } from &#x27;./b.js&#x27;; console.log(v);」のとき、type=module で main.js を読み込むと、コンソールの表示は順にどうなる？ (エラーは種類の名前で表す)</div><button type="button">2</button><button type="button">1</button><button type="button" data-ok>SyntaxError</button><button type="button">1 → 2</button><div class="k-exp" hidden>v という名前を2回宣言したことになり、実行前に失敗します。</div></div>
+<div class="k-quiz" data-id="as-rename-5"><div class="k-q">問5　同じ名前の関数を2つのファイルから受け取るとき、直すのに向いた方法は？</div><button type="button">片方のファイルを削除する</button><button type="button">import を2回続けて書き直す</button><button type="button" data-ok>受け取る側で片方に as を付ける</button><button type="button">var で宣言し直す</button><div class="k-exp" hidden>as を使えば、渡す側のファイルを変えずに済みます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>本を開いたままコードを打ちたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E6%9B%B8%E8%A6%8B%E5%8F%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでブックスタンドを探す</a></li><li><small>ファイルごとの役割を付せんで並べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E6%AD%A3%E6%96%B9%E5%BD%A2%2075mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正方形の付せんを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-module/namespace/"><b>import * as</b></a><a class="k-card" href="/js-module/read-only/"><b>import は読み取り専用</b></a><a class="k-card" href="/js-bunkatsu/conditional/"><b>分割代入で名前を変える関連ページ</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-module/name-mismatch/">← 前: 名前の不一致</a><a href="/js-module/namespace/">次: import * as →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で、同じパソコン内の確認用サーバーから読み込んで実行した結果です。サーバーは、指定されたファイル名どおりのファイルだけを返します。Node.js やほかのブラウザでは確かめていません。</li><li>表示の「読み込み失敗」は script の読み込みが失敗したこと、SyntaxError などはエラーの種類の名前を表します。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-module/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-module/about/">このサイトについて</a></div></div></footer>
+<script src="/js-module/assets/app.js" defer></script>
+</body>
+</html>
