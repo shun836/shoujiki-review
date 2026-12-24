@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>列を関数で包むと索引が使われない｜lower(name) = の場合 | SQLの索引 使われる時・使われない時</title>
+<meta name="description" content="SQLite で lower(name) = &#x27;a&#x27; のように列を関数で包むと、name の索引は絞り込みに使えません。">
+<link rel="canonical" href="https://shoujikireview.com/sql-index/function-wrap/">
+<meta property="og:title" content="列を関数で包むと索引が使われない｜lower(name) = の場合 | SQLの索引 使われる時・使われない時"><meta property="og:description" content="SQLite で lower(name) = &#x27;a&#x27; のように列を関数で包むと、name の索引は絞り込みに使えません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-index/function-wrap/">
+<link rel="icon" href="/sql-index/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-index/_kit/kit.css">
+<link rel="stylesheet" href="/sql-index/assets/site.css">
+<link rel="stylesheet" href="/sql-index/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"列を関数で包むと索引が使われない｜lower(name) = の場合","description":"SQLite で lower(name) = 'a' のように列を関数で包むと、name の索引は絞り込みに使えません。","url":"https://shoujikireview.com/sql-index/function-wrap/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLの索引 使われる時・使われない時","url":"https://shoujikireview.com/sql-index/","description":"索引を作ったのに SCAN のまま、関数で包んだら遅くなった、並べ替えが省けない。SQLite の実行計画を見ながら、索引が使われる場面と使われない場面を1ページに1つずつ確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"列を関数で包むと索引が使われない 確認クイズ","url":"https://shoujikireview.com/sql-index/function-wrap/#drill","hasPart":[{"@type":"Question","name":"SQLite で name の索引があるとき、索引で絞れる書き方はどれ？","acceptedAnswer":{"@type":"Answer","text":"name = upper('abc')"}},{"@type":"Question","name":"SQLite で lower(name) = 'sato' を name = lower('SATO') に直したら、'Sato' と保存された行はどうなる？ name の照合順序は指定していません。","acceptedAnswer":{"@type":"Answer","text":"一致しなくなる"}},{"@type":"Question","name":"SQLite で WHERE substr(name, 1, 2) = 'ab' が全件読みになる理由は？","acceptedAnswer":{"@type":"Answer","text":"索引の並びは name の値で、切り出した結果ではないから"}},{"@type":"Question","name":"SQLite で city の一致は索引 (city, age) を使い、age を abs(age) = 3 と包みました。計画は？","acceptedAnswer":{"@type":"Answer","text":"city だけで絞り、age は行で確かめる"}},{"@type":"Question","name":"SQLite で、列を関数で包む検索を索引で速くしたいときの手はどれ？","acceptedAnswer":{"@type":"Answer","text":"その式そのものに索引を作る"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-index/"},{"@type":"ListItem","position":2,"name":"関数・計算・照合順序","item":"https://shoujikireview.com/sql-index/wrap/"},{"@type":"ListItem","position":3,"name":"列を関数で包むと索引が使われない","item":"https://shoujikireview.com/sql-index/function-wrap/"}]}</script>
+</head>
+<body data-base="/sql-index/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-index/"><img src="/sql-index/_kit/chars/owl.svg" alt="">SQLの索引 使われる時・使われない時</a>
+  <nav class="k-nav"><a href="/sql-index/basic/">まず読み方</a><a href="/sql-index/order/">列の順と範囲</a><a href="/sql-index/wrap/">関数・計算・照合順序</a><a href="/sql-index/like/">前方一致</a><a href="/sql-index/cond/">OR・除外・NULL</a><a href="/sql-index/ichiran/">索引</a><a href="/sql-index/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-index/">トップ</a> › <a href="/sql-index/wrap/">関数・計算・照合順序</a> › 列を関数で包むと索引が使われない</div>
+<span class="k-tag">関数・計算・照合順序</span>
+<h1>列を関数で包むと索引が使われない｜lower(name) = の場合</h1>
+<div class="k-meta"><span>SQLite 3.49.1 の実行計画つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-index/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">大文字小文字をそろえようと lower(name) にしたら遅くなった。</div></div><div class="k-say"><div class="k-who"><img src="/sql-index/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">索引に並んでいるのは name そのものじゃ。lower した後の値ではないぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>SQLite で <b>lower(name) = &#x27;a&#x27;</b> のように列を関数で包むと、name の索引は絞り込みに使えません。</div>
+<h2>SQLite の実行計画で見る</h2>
+<p class="pl">表と索引</p><pre class="code">CREATE TABLE u(id INTEGER PRIMARY KEY, name TEXT, city TEXT, age INTEGER, memo TEXT, d TEXT);&#10;CREATE INDEX i_name ON u(name);&#10;CREATE INDEX i_city_age ON u(city, age);&#10;CREATE INDEX i_d ON u(d);</pre><div class="k-table"><table class="run"><tr><th>実行する文</th><th>EXPLAIN QUERY PLAN の表示</th></tr><tr><td><code>SELECT &#42; FROM u WHERE name = 'sato'</code></td><td>SEARCH u USING INDEX i_name (name=?)</td></tr><tr><td><code>SELECT &#42; FROM u WHERE lower(name) = 'sato'</code></td><td>SCAN u</td></tr><tr><td><code>SELECT &#42; FROM u WHERE name = lower('SATO')</code></td><td>SEARCH u USING INDEX i_name (name=?)</td></tr></table></div>
+<h2>包むのはどちら側か</h2>
+<div class="k-table"><table><tr><th>書き方</th><th>索引</th></tr><tr><td>lower(name) = &#x27;sato&#x27;</td><td>使えない (列の側を加工)</td></tr><tr><td>name = lower(&#x27;SATO&#x27;)</td><td>使える (値の側を加工)</td></tr></table></div>
+<p>値の側の関数は、探し始める前に答えが1つ決まります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-index/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">name = lower(...) に直せば意味も同じ？</div></div><div class="k-say"><div class="k-who"><img src="/sql-index/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">違うことがある。保存した値に大文字があれば一致せぬ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>SQL を基礎から確かめ直す人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL 入門書を探す</a></li><li><small>実行した順と結果を書き分けたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>避けたい言い方と直した例</h2><div class="k-table ng"><table><tr><th>避けたい</th><th>直した例</th><th>理由</th></tr><tr><td>lower(name) = &#x27;sato&#x27; を索引任せにする</td><td>式の索引か、照合順序を使う</td><td>列の側の加工は行ごとの計算になる</td></tr></table></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-index/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="function-wrap-1"><div class="k-q">問1　SQLite で name の索引があるとき、索引で絞れる書き方はどれ？</div><button type="button">upper(name) = &#x27;ABC&#x27;</button><button type="button">length(name) = 3</button><button type="button" data-ok>name = upper(&#x27;abc&#x27;)</button><div class="k-exp" hidden>列がそのまま左に残り、加工が値の側だけの形です。</div></div>
+<div class="k-quiz" data-id="function-wrap-2"><div class="k-q">問2　SQLite で lower(name) = &#x27;sato&#x27; を name = lower(&#x27;SATO&#x27;) に直したら、&#x27;Sato&#x27; と保存された行はどうなる？ name の照合順序は指定していません。</div><button type="button" data-ok>一致しなくなる</button><button type="button">前と同じく一致する</button><button type="button">エラーになる</button><div class="k-exp" hidden>列の値は加工されず、大文字と小文字は区別して比べます。</div></div>
+<div class="k-quiz" data-id="function-wrap-3"><div class="k-q">問3　SQLite で WHERE substr(name, 1, 2) = &#x27;ab&#x27; が全件読みになる理由は？</div><button type="button">substr は SQLite にない関数だから</button><button type="button">2文字の条件は短すぎるから</button><button type="button" data-ok>索引の並びは name の値で、切り出した結果ではないから</button><div class="k-exp" hidden>どんな関数でも、列を包めば行ごとに計算して比べます。</div></div>
+<div class="k-quiz" data-id="function-wrap-4"><div class="k-q">問4　SQLite で city の一致は索引 (city, age) を使い、age を abs(age) = 3 と包みました。計画は？</div><button type="button">city と age の両方で絞る</button><button type="button" data-ok>city だけで絞り、age は行で確かめる</button><button type="button">索引全体が使えなくなる</button><div class="k-exp" hidden>包んだ列だけが絞り込みから外れます。</div></div>
+<div class="k-quiz" data-id="function-wrap-5"><div class="k-q">問5　SQLite で、列を関数で包む検索を索引で速くしたいときの手はどれ？</div><button type="button">SELECT の列にも同じ関数を書く</button><button type="button" data-ok>その式そのものに索引を作る</button><button type="button">元の列の索引を2つ作る</button><div class="k-exp" hidden>CREATE INDEX ... ON u(lower(name)) のような式の索引が使えます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>問題を解いて身につけたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>長い SQL を打ち直すことが多い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでキーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-index/expression-index/"><b>式の索引の使い方</b></a><a class="k-card" href="/sql-index/collation/"><b>照合順序が違うと索引が使われない</b></a></div>
+<div class="k-pager"><a href="/sql-index/skip-scan/">← 前: 先頭列なしでも索引が使われる場合</a><a href="/sql-index/expression-index/">次: 式の索引の使い方 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例の実行計画と答えは SQLite 3.49.1 で確かめました。</li><li>実行計画は SQLite 3.49.1 の表示です。版や統計の有無、ほかのデータベース製品では、選ばれる計画も表示の言葉も違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-index/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-index/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-index/assets/app.js" defer></script>
+</body>
+</html>

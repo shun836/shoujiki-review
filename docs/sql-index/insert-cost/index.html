@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>索引が増えると追加と削除が重くなる｜1行ごとの索引の更新 | SQLの索引 使われる時・使われない時</title>
+<meta name="description" content="SQLite では索引が3つある表に1行追加すると、表のほかに3つの索引それぞれへの書き込みが起きます。削除も同じです。">
+<link rel="canonical" href="https://shoujikireview.com/sql-index/insert-cost/">
+<meta property="og:title" content="索引が増えると追加と削除が重くなる｜1行ごとの索引の更新 | SQLの索引 使われる時・使われない時"><meta property="og:description" content="SQLite では索引が3つある表に1行追加すると、表のほかに3つの索引それぞれへの書き込みが起きます。削除も同じです。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-index/insert-cost/">
+<link rel="icon" href="/sql-index/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-index/_kit/kit.css">
+<link rel="stylesheet" href="/sql-index/assets/site.css">
+<link rel="stylesheet" href="/sql-index/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"索引が増えると追加と削除が重くなる｜1行ごとの索引の更新","description":"SQLite では索引が3つある表に1行追加すると、表のほかに3つの索引それぞれへの書き込みが起きます。削除も同じです。","url":"https://shoujikireview.com/sql-index/insert-cost/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLの索引 使われる時・使われない時","url":"https://shoujikireview.com/sql-index/","description":"索引を作ったのに SCAN のまま、関数で包んだら遅くなった、並べ替えが省けない。SQLite の実行計画を見ながら、索引が使われる場面と使われない場面を1ページに1つずつ確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"索引が増えると追加と削除が重くなる 確認クイズ","url":"https://shoujikireview.com/sql-index/insert-cost/#drill","hasPart":[{"@type":"Question","name":"SQLite で索引のない表 (主キーは INTEGER PRIMARY KEY) に1行追加するとき、索引への書き込みは？","acceptedAnswer":{"@type":"Answer","text":"起きない"}},{"@type":"Question","name":"SQLite の表に索引が a、b、(a, b) の3つあります。1行削除すると索引から消す回数は？","acceptedAnswer":{"@type":"Answer","text":"3回"}},{"@type":"Question","name":"SQLite で索引を増やすことの代わりに払うものの組は？","acceptedAnswer":{"@type":"Answer","text":"書き込みの手間と保存する場所"}},{"@type":"Question","name":"SQLite で大量の行を最初に取り込むとき、索引の手間を抑える手順として合うのは？","acceptedAnswer":{"@type":"Answer","text":"取り込んだ後に索引を作る"}},{"@type":"Question","name":"SQLite で、ほとんど検索に使わない列の索引を残しておくと？","acceptedAnswer":{"@type":"Answer","text":"検索の得がなく、追加と削除の手間だけ増える"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-index/"},{"@type":"ListItem","position":2,"name":"書き込みの重さ","item":"https://shoujikireview.com/sql-index/write/"},{"@type":"ListItem","position":3,"name":"索引が増えると追加と削除が重くなる","item":"https://shoujikireview.com/sql-index/insert-cost/"}]}</script>
+</head>
+<body data-base="/sql-index/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-index/"><img src="/sql-index/_kit/chars/owl.svg" alt="">SQLの索引 使われる時・使われない時</a>
+  <nav class="k-nav"><a href="/sql-index/basic/">まず読み方</a><a href="/sql-index/order/">列の順と範囲</a><a href="/sql-index/wrap/">関数・計算・照合順序</a><a href="/sql-index/like/">前方一致</a><a href="/sql-index/cond/">OR・除外・NULL</a><a href="/sql-index/ichiran/">索引</a><a href="/sql-index/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-index/">トップ</a> › <a href="/sql-index/write/">書き込みの重さ</a> › 索引が増えると追加と削除が重くなる</div>
+<span class="k-tag">書き込みの重さ</span>
+<h1>索引が増えると追加と削除が重くなる｜1行ごとの索引の更新</h1>
+<div class="k-meta"><span>SQLite 3.49.1 の実行計画つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-index/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">検索が速くなるなら、全部の列に索引を付ければよいのでは？</div></div><div class="k-say"><div class="k-who"><img src="/sql-index/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">1行足すたび、索引の数だけ書き足しが起きるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>SQLite では索引が3つある表に1行追加すると、表のほかに<b>3つの索引それぞれ</b>への書き込みが起きます。削除も同じです。</div>
+<h2>SQLite の実行計画で見る</h2>
+<p class="pl">表と索引</p><pre class="code">CREATE TABLE p(id INTEGER PRIMARY KEY, a TEXT, b TEXT, c TEXT);&#10;CREATE INDEX ia ON p(a);&#10;CREATE INDEX ib ON p(b);&#10;CREATE INDEX iab ON p(a, b);</pre><div class="k-table"><table class="run"><tr><th>実行する文</th><th>索引への書き込み命令の数</th></tr><tr><td><code>INSERT INTO p(a, b, c) VALUES('x', 'y', 'z')</code></td><td>索引に入れる 3、索引から消す 0</td></tr><tr><td><code>DELETE FROM p WHERE id = 1</code></td><td>索引に入れる 0、索引から消す 3</td></tr></table></div>
+<h2>索引の数と書き込み</h2>
+<div class="k-table"><table><tr><th>この表の索引の数</th><th>1行追加で索引に書く回数</th></tr><tr><td>0</td><td>0</td></tr><tr><td>1</td><td>1</td></tr><tr><td>3</td><td>3</td></tr></table></div>
+<p>回数は SQLite の EXPLAIN (命令の一覧) にある IdxInsert と IdxDelete の数です。実際の時間は行の数や機械で変わるので、この表は時間の比ではありません。</p>
+<div class="k-point"><b>大量の追加</b>1つのトランザクションにまとめると、確定の回数を減らせます。</div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>Python から大量の行を書き込む人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%87%E3%83%BC%E3%82%BF%E3%83%99%E3%83%BC%E3%82%B9%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の DB の本を探す</a></li><li><small>大きな索引を作る前に控えを取る人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91SSD%201TB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けSSDを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-index/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="insert-cost-1"><div class="k-q">問1　SQLite で索引のない表 (主キーは INTEGER PRIMARY KEY) に1行追加するとき、索引への書き込みは？</div><button type="button" data-ok>起きない</button><button type="button">列の数だけ起きる</button><button type="button">主キー用に1回起きる</button><div class="k-exp" hidden>INTEGER PRIMARY KEY は表そのものの番号なので、別の索引がありません。</div></div>
+<div class="k-quiz" data-id="insert-cost-2"><div class="k-q">問2　SQLite の表に索引が a、b、(a, b) の3つあります。1行削除すると索引から消す回数は？</div><button type="button">2回</button><button type="button" data-ok>3回</button><button type="button">1回</button><div class="k-exp" hidden>どの索引にもその行の項目があるので、全部から消します。</div></div>
+<div class="k-quiz" data-id="insert-cost-3"><div class="k-q">問3　SQLite で索引を増やすことの代わりに払うものの組は？</div><button type="button">読み取りの正しさと型</button><button type="button" data-ok>書き込みの手間と保存する場所</button><button type="button">主キーの重複の許可</button><div class="k-exp" hidden>索引は表の写しの一部なので、場所を使い、直す手間がかかります。</div></div>
+<div class="k-quiz" data-id="insert-cost-4"><div class="k-q">問4　SQLite で大量の行を最初に取り込むとき、索引の手間を抑える手順として合うのは？</div><button type="button">取り込みの前に索引を増やす</button><button type="button">1行ごとに索引を作り直す</button><button type="button" data-ok>取り込んだ後に索引を作る</button><div class="k-exp" hidden>行のたびの更新がなくなり、最後にまとめて作れます。効果は実際に測って確かめます。</div></div>
+<div class="k-quiz" data-id="insert-cost-5"><div class="k-q">問5　SQLite で、ほとんど検索に使わない列の索引を残しておくと？</div><button type="button" data-ok>検索の得がなく、追加と削除の手間だけ増える</button><button type="button">書き込みの時は飛ばされる</button><button type="button">使わない索引は自動で消える</button><div class="k-exp" hidden>使われるかどうかに関係なく、索引は保たれます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>問題を解いて身につけたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>実行した順と結果を書き分けたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-index/update-cost/"><b>UPDATE はどの索引を直す？</b></a><a class="k-card" href="/sql-index/redundant-index/"><b>重なった索引は消せる？</b></a><a class="k-card" href="/sql-transaction/"><b>トランザクションの場面</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-index/group-distinct/">← 前: GROUP BY と DISTINCT の一時の並べ替え</a><a href="/sql-index/update-cost/">次: UPDATE はどの索引を直す？ →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例の実行計画と答えは SQLite 3.49.1 で確かめました。</li><li>実行計画は SQLite 3.49.1 の表示です。版や統計の有無、ほかのデータベース製品では、選ばれる計画も表示の言葉も違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-index/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-index/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-index/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2つのリストを対応を保ったまま混ぜる｜zipでまとめてshuffle | Pythonの乱数 場面帳</title>
+<meta name="description" content="pairs = list(zip(q, a)) を shuffle すると、問題と答えの対応を保ったまま順番が変わります。">
+<link rel="canonical" href="https://shoujikireview.com/python-random/shuffle-pairs/">
+<meta property="og:title" content="2つのリストを対応を保ったまま混ぜる｜zipでまとめてshuffle | Pythonの乱数 場面帳"><meta property="og:description" content="pairs = list(zip(q, a)) を shuffle すると、問題と答えの対応を保ったまま順番が変わります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-random/shuffle-pairs/">
+<link rel="icon" href="/python-random/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-random/_kit/kit.css">
+<link rel="stylesheet" href="/python-random/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"2つのリストを対応を保ったまま混ぜる｜zipでまとめてshuffle","description":"pairs = list(zip(q, a)) を shuffle すると、問題と答えの対応を保ったまま順番が変わります。","url":"https://shoujikireview.com/python-random/shuffle-pairs/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonの乱数 場面帳","url":"https://shoujikireview.com/python-random/","description":"Python の random を「同じ結果にしたい」「重ならずに選びたい」「混ぜたい」などの場面ごとに1ページずつまとめました。コードと実行結果は Python 3.12 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"対応を保って混ぜる 確認クイズ","url":"https://shoujikireview.com/python-random/shuffle-pairs/#drill","hasPart":[{"@type":"Question","name":"p=list(zip([1,2,3],[\"a\",\"b\"])); len(p) の値は？","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"list(zip([1,2,3],[\"a\",\"b\"], strict=True)) で起きる例外は？ (Python 3.10 以降)","acceptedAnswer":{"@type":"Answer","text":"ValueError"}},{"@type":"Question","name":"x,y = zip(*[(1,\"a\"),(2,\"b\")]); print(type(x).__name__, x) の表示は？","acceptedAnswer":{"@type":"Answer","text":"tuple (1, 2)"}},{"@type":"Question","name":"a と b が同じ長さのとき、random.seed(1); random.shuffle(a); random.seed(1); random.shuffle(b) の結果は？","acceptedAnswer":{"@type":"Answer","text":"同じ位置の入れ替え方になる"}},{"@type":"Question","name":"組にしたリストが空のとき、q2, a2 = zip(*[]) で起きる例外は？","acceptedAnswer":{"@type":"Answer","text":"ValueError"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-random/"},{"@type":"ListItem","position":2,"name":"混ぜる・分ける","item":"https://shoujikireview.com/python-random/mazeru/"},{"@type":"ListItem","position":3,"name":"対応を保って混ぜる","item":"https://shoujikireview.com/python-random/shuffle-pairs/"}]}</script>
+</head>
+<body data-base="/python-random/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-random/"><img src="/python-random/_kit/chars/owl.svg" alt="">Pythonの乱数 場面帳</a>
+  <nav class="k-nav"><a href="/python-random/tane/">同じ結果を出す</a><a href="/python-random/erabu/">選ぶ</a><a href="/python-random/mazeru/">混ぜる・分ける</a><a href="/python-random/kazu/">数を作る・秘密の値</a><a href="/python-random/ichiran/">索引</a><a href="/python-random/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-random/">トップ</a> › <a href="/python-random/mazeru/">混ぜる・分ける</a> › 対応を保って混ぜる</div>
+<span class="k-tag">混ぜる・分ける</span>
+<h1>2つのリストを対応を保ったまま混ぜる｜zipでまとめてshuffle</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-random/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">問題と答えのリストを別々に混ぜたら、組み合わせがばらばらになったの。</div></div><div class="k-say"><div class="k-who"><img src="/python-random/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">組にしてから混ぜるのじゃ。zip でくっつけた組を動かせば、相手は離れぬぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>pairs = list(zip(q, a))</b> を shuffle すると、問題と答えの対応を保ったまま順番が変わります。</div>
+<h2>組にして混ぜる</h2>
+<p class="pl">問題と答え</p><pre class="code">import random&#10;q = ["3+4", "6x7", "9-5"&#93;&#10;a = ["7", "42", "4"&#93;&#10;pairs = list(zip(q, a))&#10;random.shuffle(pairs)&#10;print(len(pairs))&#10;print(all(eval(x.replace("x", "&#42;")) == int(y) for x, y in pairs))&#10;q2, a2 = zip(&#42;pairs)&#10;print(type(q2).__name__)</pre><p class="pl">実行結果</p><pre class="out">3&#10;True&#10;tuple</pre>
+<h2>別の方法</h2>
+<p>番号のリストを混ぜて、その順に両方を取り出す方法もあります。</p>
+<div class="k-table"><table><tr><th>方法</th><th>向く場面</th></tr><tr><td>zip で組にする</td><td>2、3本のリストをまとめて動かす</td></tr><tr><td>番号を混ぜる</td><td>元のリストを変えたくない</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-random/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">同じ種を使えば、別々に shuffle しても対応は保てる？</div></div><div class="k-say"><div class="k-who"><img src="/python-random/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">長さが同じで、直前に同じ種を入れ直せばそろうが、入れ忘れに弱い。組にする方が安全じゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>書き方をすぐ引けるようにしたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li><li><small>表の集計を仕事で使いたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%87%E3%83%BC%E3%82%BF%E5%88%86%E6%9E%90%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython データ分析の本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-random/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="shuffle-pairs-1"><div class="k-q">問1　p=list(zip([1,2,3],[&quot;a&quot;,&quot;b&quot;])); len(p) の値は？</div><button type="button">5</button><button type="button">3</button><button type="button">1</button><button type="button" data-ok>2</button><div class="k-exp" hidden>zip は短い方に合わせるので、3番目の要素は落ちます。</div></div>
+<div class="k-quiz" data-id="shuffle-pairs-2"><div class="k-q">問2　list(zip([1,2,3],[&quot;a&quot;,&quot;b&quot;], strict=True)) で起きる例外は？ (Python 3.10 以降)</div><button type="button">IndexError</button><button type="button">TypeError</button><button type="button" data-ok>ValueError</button><button type="button">例外は出ない</button><div class="k-exp" hidden>strict=True は長さの違いを知らせます。問題と答えの数の確認に使えます。</div></div>
+<div class="k-quiz" data-id="shuffle-pairs-3"><div class="k-q">問3　x,y = zip(*[(1,&quot;a&quot;),(2,&quot;b&quot;)]); print(type(x).__name__, x) の表示は？</div><button type="button">list [1, 2]</button><button type="button">int 2</button><button type="button" data-ok>tuple (1, 2)</button><button type="button">tuple (1, &#x27;a&#x27;)</button><div class="k-exp" hidden>zip で分け直した結果はタプルです。リストが必要なら list() で直します。</div></div>
+<div class="k-quiz" data-id="shuffle-pairs-4"><div class="k-q">問4　a と b が同じ長さのとき、random.seed(1); random.shuffle(a); random.seed(1); random.shuffle(b) の結果は？</div><button type="button">エラーになる</button><button type="button">まったく無関係な入れ替えになる</button><button type="button">b は混ざらない</button><button type="button" data-ok>同じ位置の入れ替え方になる</button><div class="k-exp" hidden>同じ種と同じ長さなので、入れ替えの手順が一致します。</div></div>
+<div class="k-quiz" data-id="shuffle-pairs-5"><div class="k-q">問5　組にしたリストが空のとき、q2, a2 = zip(*[]) で起きる例外は？</div><button type="button">TypeError</button><button type="button" data-ok>ValueError</button><button type="button">例外は出ない</button><button type="button">IndexError</button><div class="k-exp" hidden>zip() の結果が空で、2つの変数に分けられません。件数を先に確かめます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>かっこや記号の打ち間違いが多い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li><li><small>手を動かして身につけたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E6%BC%94%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-random/shuffle-none/"><b>shuffleがNoneになる</b></a><a class="k-card" href="/python-random/split-data/"><b>練習用と確認用に分ける</b></a><a class="k-card" href="/python-list/"><b>Pythonリストと辞書の逆引き帳</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-random/shuffle-tuple-str/">← 前: 文字列・タプルを混ぜる</a><a href="/python-random/split-data/">次: 練習用と確認用に分ける →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題のコードは Python 3.12 で実行して確かめました。</li><li>乱数の具体的な値は Python の版で変わることがあります。このサイトは 3.12 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-random/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-random/about/">このサイトについて</a></div></div></footer>
+<script src="/python-random/assets/app.js" defer></script>
+</body>
+</html>

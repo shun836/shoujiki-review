@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MIN と MAX を索引で1回引き｜両方いっぺんだと SCAN | SQLの索引 使われる時・使われない時</title>
+<meta name="description" content="SQLite で索引のある列の min か max を1つだけ求めると、端を引くだけで済みます。同じ文で両方を求めると索引を端から読みます。">
+<link rel="canonical" href="https://shoujikireview.com/sql-index/min-max/">
+<meta property="og:title" content="MIN と MAX を索引で1回引き｜両方いっぺんだと SCAN | SQLの索引 使われる時・使われない時"><meta property="og:description" content="SQLite で索引のある列の min か max を1つだけ求めると、端を引くだけで済みます。同じ文で両方を求めると索引を端から読みます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-index/min-max/">
+<link rel="icon" href="/sql-index/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-index/_kit/kit.css">
+<link rel="stylesheet" href="/sql-index/assets/site.css">
+<link rel="stylesheet" href="/sql-index/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"MIN と MAX を索引で1回引き｜両方いっぺんだと SCAN","description":"SQLite で索引のある列の min か max を1つだけ求めると、端を引くだけで済みます。同じ文で両方を求めると索引を端から読みます。","url":"https://shoujikireview.com/sql-index/min-max/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLの索引 使われる時・使われない時","url":"https://shoujikireview.com/sql-index/","description":"索引を作ったのに SCAN のまま、関数で包んだら遅くなった、並べ替えが省けない。SQLite の実行計画を見ながら、索引が使われる場面と使われない場面を1ページに1つずつ確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"MIN と MAX を索引で1回引き 確認クイズ","url":"https://shoujikireview.com/sql-index/min-max/#drill","hasPart":[{"@type":"Question","name":"SQLite で最小と最大を両方、索引の端を引くだけで求める書き方は？","acceptedAnswer":{"@type":"Answer","text":"それぞれを副問い合わせに分ける"}},{"@type":"Question","name":"SQLite で SELECT max(memo) FROM u の memo に索引がないときは？","acceptedAnswer":{"@type":"Answer","text":"表の行を全部読んで最大を探す"}},{"@type":"Question","name":"SQLite で city = 'a' の中の min(age) は、索引 (city, age) でどう求まる？","acceptedAnswer":{"@type":"Answer","text":"city の区画の端を引く"}},{"@type":"Question","name":"SQLite で age が NULL、5、9 の列の min(age) はいくつ？","acceptedAnswer":{"@type":"Answer","text":"5"}},{"@type":"Question","name":"SQLite で計画に SCAN ... USING COVERING INDEX と出た min と max の同時取得について、合う説明は？","acceptedAnswer":{"@type":"Answer","text":"表は読まないが、索引の全部の項目を読む"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-index/"},{"@type":"ListItem","position":2,"name":"並べ替えと集計","item":"https://shoujikireview.com/sql-index/sort/"},{"@type":"ListItem","position":3,"name":"MIN と MAX を索引で1回引き","item":"https://shoujikireview.com/sql-index/min-max/"}]}</script>
+</head>
+<body data-base="/sql-index/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-index/"><img src="/sql-index/_kit/chars/owl.svg" alt="">SQLの索引 使われる時・使われない時</a>
+  <nav class="k-nav"><a href="/sql-index/basic/">まず読み方</a><a href="/sql-index/order/">列の順と範囲</a><a href="/sql-index/wrap/">関数・計算・照合順序</a><a href="/sql-index/like/">前方一致</a><a href="/sql-index/cond/">OR・除外・NULL</a><a href="/sql-index/ichiran/">索引</a><a href="/sql-index/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-index/">トップ</a> › <a href="/sql-index/sort/">並べ替えと集計</a> › MIN と MAX を索引で1回引き</div>
+<span class="k-tag">並べ替えと集計</span>
+<h1>MIN と MAX を索引で1回引き｜両方いっぺんだと SCAN</h1>
+<div class="k-meta"><span>SQLite 3.49.1 の実行計画つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-index/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">max(name) は SEARCH なのに、min と max を並べたら SCAN になった。</div></div><div class="k-say"><div class="k-who"><img src="/sql-index/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">索引の端を1か所見る近道は、1つの集計に1つだけのときじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>SQLite で索引のある列の <b>min か max を1つだけ</b>求めると、端を引くだけで済みます。同じ文で両方を求めると索引を端から読みます。</div>
+<h2>SQLite の実行計画で見る</h2>
+<p class="pl">表と索引</p><pre class="code">CREATE TABLE u(id INTEGER PRIMARY KEY, name TEXT, city TEXT, age INTEGER, memo TEXT, d TEXT);&#10;CREATE INDEX i_name ON u(name);&#10;CREATE INDEX i_city_age ON u(city, age);&#10;CREATE INDEX i_d ON u(d);</pre><div class="k-table"><table class="run"><tr><th>実行する文</th><th>EXPLAIN QUERY PLAN の表示</th></tr><tr><td><code>SELECT max(name) FROM u</code></td><td>SEARCH u USING COVERING INDEX i_name</td></tr><tr><td><code>SELECT min(name), max(name) FROM u</code></td><td>SCAN u USING COVERING INDEX i_name</td></tr><tr><td><code>SELECT (SELECT min(name) FROM u), (SELECT max(name) FROM u)</code></td><td>SCAN CONSTANT ROW<br>SCALAR SUBQUERY 1<br>SEARCH u USING COVERING INDEX i_name<br>SCALAR SUBQUERY 2<br>SEARCH u USING COVERING INDEX i_name</td></tr></table></div>
+<h2>3つの書き方</h2>
+<div class="k-table"><table><tr><th>問い合わせ</th><th>読み方</th></tr><tr><td>max(name) だけ</td><td>索引の端を引く</td></tr><tr><td>min と max を同じ SELECT</td><td>索引を全部読む</td></tr><tr><td>副問い合わせ2つ</td><td>端を2回引く</td></tr></table></div>
+<p>3つ目の SCAN CONSTANT ROW は、外側の1行を作る表示で、表を読んでいるわけではありません。</p>
+<div class="k-warn"><b>製品で違う</b>この近道の有無は製品や版で違います。</div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>SQLite の仕様を手元で調べたい人に</small><a href="https://www.amazon.co.jp/s?k=SQLite%20%E8%A7%A3%E8%AA%AC%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQLite の解説書を探す</a></li><li><small>実行した順と結果を書き分けたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-index/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="min-max-1"><div class="k-q">問1　SQLite で最小と最大を両方、索引の端を引くだけで求める書き方は？</div><button type="button">min と max を同じ SELECT に並べる</button><button type="button" data-ok>それぞれを副問い合わせに分ける</button><button type="button">DISTINCT を付けて並べる</button><div class="k-exp" hidden>集計が1つずつになり、それぞれに近道が働きます。</div></div>
+<div class="k-quiz" data-id="min-max-2"><div class="k-q">問2　SQLite で SELECT max(memo) FROM u の memo に索引がないときは？</div><button type="button">エラーになる</button><button type="button" data-ok>表の行を全部読んで最大を探す</button><button type="button">主キーの端を引けば求まる</button><div class="k-exp" hidden>値の順に並んだ物がないので、全部を比べます。</div></div>
+<div class="k-quiz" data-id="min-max-3"><div class="k-q">問3　SQLite で city = &#x27;a&#x27; の中の min(age) は、索引 (city, age) でどう求まる？</div><button type="button">別に age だけの索引が必要</button><button type="button">全部の行の age を比べる</button><button type="button" data-ok>city の区画の端を引く</button><div class="k-exp" hidden>区画の中は age 順なので、最初の1つが最小です。</div></div>
+<div class="k-quiz" data-id="min-max-4"><div class="k-q">問4　SQLite で age が NULL、5、9 の列の min(age) はいくつ？</div><button type="button">NULL</button><button type="button">0</button><button type="button" data-ok>5</button><div class="k-exp" hidden>集計の min は NULL を除きます。索引の先頭が NULL でも同じです。</div></div>
+<div class="k-quiz" data-id="min-max-5"><div class="k-q">問5　SQLite で計画に SCAN ... USING COVERING INDEX と出た min と max の同時取得について、合う説明は？</div><button type="button" data-ok>表は読まないが、索引の全部の項目を読む</button><button type="button">索引の両端の2か所だけを読む</button><button type="button">表の本体を2回読む</button><div class="k-exp" hidden>COVERING は表を読まないという意味で、SCAN は端から読むという意味です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>問題を解いて身につけたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>本を開いたまま入力したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%9B%B8%E8%A6%8B%E5%8F%B0%20%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで書見台を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-index/order-by/"><b>ORDER BY の並べ替えを索引で省く</b></a><a class="k-card" href="/sql-index/group-distinct/"><b>GROUP BY と DISTINCT の一時の並べ替え</b></a><a class="k-card" href="/sql-shukei/"><b>集計の場面</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-index/order-mixed/">← 前: 昇順と降順が混ざる ORDER BY</a><a href="/sql-index/group-distinct/">次: GROUP BY と DISTINCT の一時の並べ替え →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例の実行計画と答えは SQLite 3.49.1 で確かめました。</li><li>実行計画は SQLite 3.49.1 の表示です。版や統計の有無、ほかのデータベース製品では、選ばれる計画も表示の言葉も違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-index/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-index/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-index/assets/app.js" defer></script>
+</body>
+</html>

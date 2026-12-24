@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonのasyncio.to_threadで止まる関数を別スレッドへ (3.9以降) | Pythonのasyncioの動き方 場面帳</title>
+<meta name="description" content="3.9以降の await asyncio.to_thread(関数, 引数…) は、関数を別のスレッドで実行し、結果を await で受け取ります。">
+<link rel="canonical" href="https://shoujikireview.com/python-asyncio/to-thread/">
+<meta property="og:title" content="Pythonのasyncio.to_threadで止まる関数を別スレッドへ (3.9以降) | Pythonのasyncioの動き方 場面帳"><meta property="og:description" content="3.9以降の await asyncio.to_thread(関数, 引数…) は、関数を別のスレッドで実行し、結果を await で受け取ります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-asyncio/to-thread/">
+<link rel="icon" href="/python-asyncio/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-asyncio/_kit/kit.css">
+<link rel="stylesheet" href="/python-asyncio/assets/site.css">
+<link rel="stylesheet" href="/python-asyncio/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonのasyncio.to_threadで止まる関数を別スレッドへ (3.9以降)","description":"3.9以降の await asyncio.to_thread(関数, 引数…) は、関数を別のスレッドで実行し、結果を await で受け取ります。","url":"https://shoujikireview.com/python-asyncio/to-thread/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのasyncioの動き方 場面帳","url":"https://shoujikireview.com/python-asyncio/","description":"「呼んだのに実行されない」「並行にならない」「時間切れや取り消しの後どうなる」などの場面を、1ページに1つずつ説明するサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"別スレッドに任せる 確認クイズ","url":"https://shoujikireview.com/python-asyncio/to-thread/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？ (import asyncio 済み。行の区切りは / で表示)\nimport time\nasync def tick():\n    print(\"tick\")\nasync def main():\n    await asyncio.gather(asyncio.to_thread(time.sleep, 0.05), tick())\n    print(\"done\")\nasyncio.run(main())","acceptedAnswer":{"@type":"Answer","text":"tick / done"}},{"@type":"Question","name":"次のコードの表示は？ (import asyncio 済み)\nasync def main():\n    print(await asyncio.to_thread(pow, 2, 3))\nasyncio.run(main())","acceptedAnswer":{"@type":"Answer","text":"8"}},{"@type":"Question","name":"to_thread(slow_read(\"a\")) と書くと、何が起きる？","acceptedAnswer":{"@type":"Answer","text":"slow_read がループ側で先に実行され、返した値が渡って失敗する"}},{"@type":"Question","name":"to_thread で実行中の関数を、wait_for の時間切れで途中停止できる？","acceptedAnswer":{"@type":"Answer","text":"停止できない。待ちは終わるがスレッドの処理は続く"}},{"@type":"Question","name":"to_thread の中の関数で出た例外は、どこで受ける？","acceptedAnswer":{"@type":"Answer","text":"await している側の try"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-asyncio/"},{"@type":"ListItem","position":2,"name":"絞る・止まる","item":"https://shoujikireview.com/python-asyncio/seigen/"},{"@type":"ListItem","position":3,"name":"別スレッドに任せる","item":"https://shoujikireview.com/python-asyncio/to-thread/"}]}</script>
+</head>
+<body data-base="/python-asyncio/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-asyncio/"><img src="/python-asyncio/_kit/chars/owl.svg" alt="">Pythonのasyncioの動き方 場面帳</a>
+  <nav class="k-nav"><a href="/python-asyncio/kihon/">コルーチンと await</a><a href="/python-asyncio/matome/">複数をまとめて待つ</a><a href="/python-asyncio/jikan/">時間切れと取り消し</a><a href="/python-asyncio/seigen/">絞る・止まる</a><a href="/python-asyncio/ichiran/">索引</a><a href="/python-asyncio/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-asyncio/">トップ</a> › <a href="/python-asyncio/seigen/">絞る・止まる</a> › 別スレッドに任せる</div>
+<span class="k-tag">絞る・止まる</span>
+<h1>Pythonのasyncio.to_threadで止まる関数を別スレッドへ (3.9以降)</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-asyncio/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">非同期版が無い関数は、どうすればいいの？</div></div><div class="k-say"><div class="k-who"><img src="/python-asyncio/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">3.9以降なら to_thread に渡すのじゃ。待っている間も他が進むぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>3.9以降</b>の <b>await asyncio.to_thread(関数, 引数…)</b> は、関数を<b>別のスレッドで実行</b>し、結果を await で受け取ります。</div>
+<h2>待つ間も他が進む</h2>
+<p class="pl">待つ間も他が進む</p><pre class="code">import asyncio&#10;import time&#10;&#10;def slow_read(name):&#10;    time.sleep(0.1)&#10;    return name + " を読んだ"&#10;&#10;async def tick():&#10;    await asyncio.sleep(0.01)&#10;    print("他の処理が進んだ")&#10;&#10;async def main():&#10;    r, _ = await asyncio.gather(&#10;        asyncio.to_thread(slow_read, "data.txt"), tick())&#10;    print(r)&#10;&#10;asyncio.run(main())</pre><p class="pl">実行結果</p><pre class="out">他の処理が進んだ&#10;data.txt を読んだ</pre>
+<h2>渡し方</h2>
+<div class="k-table"><table><tr><th>書き方</th><th>結果</th></tr><tr><td>to_thread(f, 1, 2)</td><td>別スレッドで f(1, 2) を実行</td></tr><tr><td>to_thread(f(1, 2))</td><td>先にその場で f が実行されてしまう</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-asyncio/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">重い計算も to_thread に渡せば速くなる？</div></div><div class="k-say"><div class="k-who"><img src="/python-asyncio/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">標準の CPython では GIL があるので、計算が並んで速くなるとは限らぬ。向くのは待ちの多い処理じゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>並行と並列の違いまで知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E4%B8%A6%E8%A1%8C%E5%87%A6%E7%90%86%20%E4%B8%A6%E5%88%97%E5%87%A6%E7%90%86%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで並行処理の本を探す</a></li><li><small>非同期処理を体系立てて学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%9D%9E%E5%90%8C%E6%9C%9F%E5%87%A6%E7%90%86%20asyncio%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の非同期処理の本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-asyncio/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="to-thread-1"><div class="k-q">問1　次のコードの表示は？ (import asyncio 済み。行の区切りは / で表示)
+import time
+async def tick():
+    print(&quot;tick&quot;)
+async def main():
+    await asyncio.gather(asyncio.to_thread(time.sleep, 0.05), tick())
+    print(&quot;done&quot;)
+asyncio.run(main())</div><button type="button">tick</button><button type="button">done / tick</button><button type="button" data-ok>tick / done</button><button type="button">done</button><div class="k-exp" hidden>別スレッドで待っている間にループは tick を進め、後で done を出します。</div></div>
+<div class="k-quiz" data-id="to-thread-2"><div class="k-q">問2　次のコードの表示は？ (import asyncio 済み)
+async def main():
+    print(await asyncio.to_thread(pow, 2, 3))
+asyncio.run(main())</div><button type="button">6</button><button type="button">None</button><button type="button" data-ok>8</button><button type="button">2</button><div class="k-exp" hidden>関数名と引数を別々に渡すと、別スレッドで pow(2, 3) が実行されます。</div></div>
+<div class="k-quiz" data-id="to-thread-3"><div class="k-q">問3　to_thread(slow_read(&quot;a&quot;)) と書くと、何が起きる？</div><button type="button">何も実行されない</button><button type="button">別スレッドで普通に実行される</button><button type="button" data-ok>slow_read がループ側で先に実行され、返した値が渡って失敗する</button><button type="button">2回実行される</button><div class="k-exp" hidden>かっこを付けるとその場で呼ばれます。関数そのものと引数を分けて渡します。</div></div>
+<div class="k-quiz" data-id="to-thread-4"><div class="k-q">問4　to_thread で実行中の関数を、wait_for の時間切れで途中停止できる？</div><button type="button">関数が最初からやり直す</button><button type="button">プロセスが終了する</button><button type="button" data-ok>停止できない。待ちは終わるがスレッドの処理は続く</button><button type="button">期限ちょうどで停止する</button><div class="k-exp" hidden>取り消せるのは待つ側だけです。関数に止める合図を見せる工夫が必要です。</div></div>
+<div class="k-quiz" data-id="to-thread-5"><div class="k-q">問5　to_thread の中の関数で出た例外は、どこで受ける？</div><button type="button">受ける方法はない</button><button type="button">スレッド内で必ず消える</button><button type="button" data-ok>await している側の try</button><button type="button">次の asyncio.run</button><div class="k-exp" hidden>例外は結果と同じように呼んだ側へ伝わります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ノートPCで長く書く人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E9%AB%98%E3%81%95%E8%AA%BF%E6%95%B4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでノートパソコンスタンドを探す</a></li><li><small>実行の順番を書き出して追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-asyncio/blocking-sleep/"><b>全体が固まる</b></a><a class="k-card" href="/python-asyncio/cpu-loop/"><b>計算が独り占め</b></a><a class="k-card" href="/python-basic/lessons/functions/"><b>関数の基本ドリル</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-asyncio/blocking-sleep/">← 前: 全体が固まる</a><a href="/python-asyncio/cpu-loop/">次: 計算が独り占め →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/asyncio-task.html" rel="noopener">Python 公式ドキュメント「Coroutines and Tasks」</a> (2026年12月24日に確認)</li><li>版で動きや使える機能が変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-asyncio/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-asyncio/about/">このサイトについて</a></div></div></footer>
+<script src="/python-asyncio/assets/app.js" defer></script>
+</body>
+</html>

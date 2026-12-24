@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonのasyncioで重い計算中に他が止まる。awaitで順番を譲る | Pythonのasyncioの動き方 場面帳</title>
+<meta name="description" content="タスクは await で中断するまで切り替わりません。長いくり返しは区切りで await asyncio.sleep(0) を入れるか、別プロセスに任せます。">
+<link rel="canonical" href="https://shoujikireview.com/python-asyncio/cpu-loop/">
+<meta property="og:title" content="Pythonのasyncioで重い計算中に他が止まる。awaitで順番を譲る | Pythonのasyncioの動き方 場面帳"><meta property="og:description" content="タスクは await で中断するまで切り替わりません。長いくり返しは区切りで await asyncio.sleep(0) を入れるか、別プロセスに任せます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-asyncio/cpu-loop/">
+<link rel="icon" href="/python-asyncio/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-asyncio/_kit/kit.css">
+<link rel="stylesheet" href="/python-asyncio/assets/site.css">
+<link rel="stylesheet" href="/python-asyncio/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonのasyncioで重い計算中に他が止まる。awaitで順番を譲る","description":"タスクは await で中断するまで切り替わりません。長いくり返しは区切りで await asyncio.sleep(0) を入れるか、別プロセスに任せます。","url":"https://shoujikireview.com/python-asyncio/cpu-loop/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのasyncioの動き方 場面帳","url":"https://shoujikireview.com/python-asyncio/","description":"「呼んだのに実行されない」「並行にならない」「時間切れや取り消しの後どうなる」などの場面を、1ページに1つずつ説明するサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"計算が独り占め 確認クイズ","url":"https://shoujikireview.com/python-asyncio/cpu-loop/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？ (import asyncio 済み)\nr = []\nasync def job(n):\n    for _ in range(2):\n        r.append(n)\nasync def main():\n    await asyncio.gather(job(\"a\"), job(\"b\"))\n    print(*r)\nasyncio.run(main())","acceptedAnswer":{"@type":"Answer","text":"a a b b"}},{"@type":"Question","name":"次のコードの表示は？ (import asyncio 済み)\nr = []\nasync def job(n):\n    for _ in range(2):\n        r.append(n)\n        await asyncio.sleep(0)\nasync def main():\n    await asyncio.gather(job(\"a\"), job(\"b\"))\n    print(*r)\nasyncio.run(main())","acceptedAnswer":{"@type":"Answer","text":"a b a b"}},{"@type":"Question","name":"100万回のくり返しを async def に書くだけで、他のタスクと並行して進む？","acceptedAnswer":{"@type":"Answer","text":"進まない。中断する所が無いため"}},{"@type":"Question","name":"重い計算を本当に並行して速くしたいとき、公式文書が案内するのは？","acceptedAnswer":{"@type":"Answer","text":"loop.run_in_executor で別プロセスに任せる"}},{"@type":"Question","name":"区切りの await を毎回の小さな計算に入れると、何が起きる？","acceptedAnswer":{"@type":"Answer","text":"切り替えの手間が増え、計算全体はかえって遅くなりうる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-asyncio/"},{"@type":"ListItem","position":2,"name":"絞る・止まる","item":"https://shoujikireview.com/python-asyncio/seigen/"},{"@type":"ListItem","position":3,"name":"計算が独り占め","item":"https://shoujikireview.com/python-asyncio/cpu-loop/"}]}</script>
+</head>
+<body data-base="/python-asyncio/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-asyncio/"><img src="/python-asyncio/_kit/chars/owl.svg" alt="">Pythonのasyncioの動き方 場面帳</a>
+  <nav class="k-nav"><a href="/python-asyncio/kihon/">コルーチンと await</a><a href="/python-asyncio/matome/">複数をまとめて待つ</a><a href="/python-asyncio/jikan/">時間切れと取り消し</a><a href="/python-asyncio/seigen/">絞る・止まる</a><a href="/python-asyncio/ichiran/">索引</a><a href="/python-asyncio/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-asyncio/">トップ</a> › <a href="/python-asyncio/seigen/">絞る・止まる</a> › 計算が独り占め</div>
+<span class="k-tag">絞る・止まる</span>
+<h1>Pythonのasyncioで重い計算中に他が止まる。awaitで順番を譲る</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-asyncio/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">通信していないのに、長いくり返しで進捗表示が止まるの。</div></div><div class="k-say"><div class="k-who"><img src="/python-asyncio/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">待つ所が無い計算は、ほかに順番を渡さぬのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>タスクは <b>await で中断するまで切り替わりません</b>。長いくり返しは区切りで <b>await asyncio.sleep(0)</b> を入れるか、<b>別プロセス</b>に任せます。</div>
+<h2>譲らない場合と譲る場合</h2>
+<p class="pl">譲らない場合と譲る場合</p><pre class="code">import asyncio&#10;&#10;async def calc(yield_often):&#10;    for i in range(3):&#10;        print("計算", i)&#10;        if yield_often:&#10;            await asyncio.sleep(0)&#10;&#10;async def show():&#10;    for i in range(3):&#10;        print("表示", i)&#10;        await asyncio.sleep(0)&#10;&#10;async def main():&#10;    await asyncio.gather(calc(False), show())&#10;    print("---")&#10;    await asyncio.gather(calc(True), show())&#10;&#10;asyncio.run(main())</pre><p class="pl">実行結果</p><pre class="out">計算 0&#10;計算 1&#10;計算 2&#10;表示 0&#10;表示 1&#10;表示 2&#10;---&#10;計算 0&#10;表示 0&#10;計算 1&#10;表示 1&#10;計算 2&#10;表示 2</pre>
+<h2>対処の選び方</h2>
+<div class="k-table"><table><tr><th>方法</th><th>向く場面</th></tr><tr><td>sleep(0) で区切る</td><td>合間に他を少し進めたい</td></tr><tr><td>to_thread</td><td>別スレッドで待つ処理</td></tr><tr><td>ProcessPoolExecutor</td><td>重い計算そのもの</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-asyncio/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">sleep(0) を入れれば計算が速くなる？</div></div><div class="k-say"><div class="k-who"><img src="/python-asyncio/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">速くはならぬ。他にも番が回るようになるだけじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>通信の待ちを扱う仕事の人に</small><a href="https://www.amazon.co.jp/s?k=Python%20Web%20API%20%E9%96%8B%E7%99%BA%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の Web 開発の本を探す</a></li><li><small>入門の次の段へ進みたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC%20%E5%AE%9F%E8%B7%B5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の中級者向けの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-asyncio/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="cpu-loop-1"><div class="k-q">問1　次のコードの表示は？ (import asyncio 済み)
+r = []
+async def job(n):
+    for _ in range(2):
+        r.append(n)
+async def main():
+    await asyncio.gather(job(&quot;a&quot;), job(&quot;b&quot;))
+    print(*r)
+asyncio.run(main())</div><button type="button" data-ok>a a b b</button><button type="button">a b b a</button><button type="button">b b a a</button><button type="button">a b a b</button><div class="k-exp" hidden>くり返しの中に await が無いので、a が全部出てから b になります。</div></div>
+<div class="k-quiz" data-id="cpu-loop-2"><div class="k-q">問2　次のコードの表示は？ (import asyncio 済み)
+r = []
+async def job(n):
+    for _ in range(2):
+        r.append(n)
+        await asyncio.sleep(0)
+async def main():
+    await asyncio.gather(job(&quot;a&quot;), job(&quot;b&quot;))
+    print(*r)
+asyncio.run(main())</div><button type="button">b a b a</button><button type="button" data-ok>a b a b</button><button type="button">a a b b</button><button type="button">a b b a</button><div class="k-exp" hidden>1回ごとに sleep(0) で順番を譲るので、2つのタスクが交互に進みます。</div></div>
+<div class="k-quiz" data-id="cpu-loop-3"><div class="k-q">問3　100万回のくり返しを async def に書くだけで、他のタスクと並行して進む？</div><button type="button" data-ok>進まない。中断する所が無いため</button><button type="button">進む。別の CPU に移る</button><button type="button">進む。自動で細かく分割される</button><button type="button">100回ごとに自動で切り替わる</button><div class="k-exp" hidden>asyncio の切り替えは、書かれた await の所だけです。</div></div>
+<div class="k-quiz" data-id="cpu-loop-4"><div class="k-q">問4　重い計算を本当に並行して速くしたいとき、公式文書が案内するのは？</div><button type="button" data-ok>loop.run_in_executor で別プロセスに任せる</button><button type="button">タスクの数を増やす</button><button type="button">gather を2重にする</button><button type="button">sleep(0) を増やす</button><div class="k-exp" hidden>タスクを増やしても同じスレッドの中で順番に計算するだけです。</div></div>
+<div class="k-quiz" data-id="cpu-loop-5"><div class="k-q">問5　区切りの await を毎回の小さな計算に入れると、何が起きる？</div><button type="button">結果の値が変わる</button><button type="button">必ず速くなる</button><button type="button">別プロセスになる</button><button type="button" data-ok>切り替えの手間が増え、計算全体はかえって遅くなりうる</button><div class="k-exp" hidden>切り替えにも時間がかかるので、ある程度の件数ごとに入れます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>記号の入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li><li><small>コードと出力を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-asyncio/blocking-sleep/"><b>全体が固まる</b></a><a class="k-card" href="/python-asyncio/to-thread/"><b>別スレッドに任せる</b></a><a class="k-card" href="/python-basic/lessons/functions/"><b>関数の基本ドリル</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-asyncio/to-thread/">← 前: 別スレッドに任せる</a><a href="/python-asyncio/async-for/">次: async forの順番 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/asyncio-dev.html" rel="noopener">Python 公式ドキュメント「Developing with asyncio」</a> (2026年12月24日に確認)</li><li><a href="https://docs.python.org/3.12/library/asyncio-task.html" rel="noopener">Python 公式ドキュメント「Coroutines and Tasks」</a> (2026年12月24日に確認)</li><li>版で動きや使える機能が変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-asyncio/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-asyncio/about/">このサイトについて</a></div></div></footer>
+<script src="/python-asyncio/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>localStorage.名前 と書くとどうなる？｜setItemを使う理由 | localStorage 場面帳</title>
+<meta name="description" content="ドット記法でも保存できますが、length や getItem などの元からある名前は思ったように読めません。setItem と getItem を使います。">
+<link rel="canonical" href="https://shoujikireview.com/js-localstorage/bracket/">
+<meta property="og:title" content="localStorage.名前 と書くとどうなる？｜setItemを使う理由 | localStorage 場面帳"><meta property="og:description" content="ドット記法でも保存できますが、length や getItem などの元からある名前は思ったように読めません。setItem と getItem を使います。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-localstorage/bracket/">
+<link rel="icon" href="/js-localstorage/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-localstorage/_kit/kit.css">
+<link rel="stylesheet" href="/js-localstorage/assets/site.css">
+<link rel="stylesheet" href="/js-localstorage/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"localStorage.名前 と書くとどうなる？｜setItemを使う理由","description":"ドット記法でも保存できますが、length や getItem などの元からある名前は思ったように読めません。setItem と getItem を使います。","url":"https://shoujikireview.com/js-localstorage/bracket/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"localStorage 場面帳","url":"https://shoujikireview.com/js-localstorage/","description":"「数値が文字になる」「[object Object] になる」「別のアドレスで読めない」など、ブラウザの保存でつまずく場面を、1ページ1つの問いで、コードと実行結果つきでまとめました。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"ドット記法の落とし穴 確認クイズ","url":"https://shoujikireview.com/js-localstorage/bracket/#drill","hasPart":[{"@type":"Question","name":"保存が空の状態で console.log(localStorage.nothing); を実行すると、表示は？","acceptedAnswer":{"@type":"Answer","text":"undefined"}},{"@type":"Question","name":"保存が空の状態で localStorage.setItem('length', '9'); console.log(localStorage.length); を実行すると、表示は？","acceptedAnswer":{"@type":"Answer","text":"1"}},{"@type":"Question","name":"保存が空の状態で localStorage.x = 5; console.log(typeof localStorage.x); を実行すると、表示は？","acceptedAnswer":{"@type":"Answer","text":"string"}},{"@type":"Question","name":"保存が空の状態で localStorage.setItem('k', 'v'); delete localStorage.k; console.log(localStorage.getItem('k')); を実行すると、表示は？","acceptedAnswer":{"@type":"Answer","text":"null"}},{"@type":"Question","name":"保存の有無を === null で調べているコードを、localStorage.x の書き方に変えると当てはまらなくなる理由はどれ？","acceptedAnswer":{"@type":"Answer","text":"無いときの値が undefined になるから"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-localstorage/"},{"@type":"ListItem","position":2,"name":"保存と読み出し","item":"https://shoujikireview.com/js-localstorage/kihon/"},{"@type":"ListItem","position":3,"name":"ドット記法の落とし穴","item":"https://shoujikireview.com/js-localstorage/bracket/"}]}</script>
+</head>
+<body data-base="/js-localstorage/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-localstorage/"><img src="/js-localstorage/_kit/chars/owl.svg" alt="">localStorage 場面帳</a>
+  <nav class="k-nav"><a href="/js-localstorage/kihon/">保存と読み出し</a><a href="/js-localstorage/json/">JSONで保存する</a><a href="/js-localstorage/kieru/">残る・消える・分かれる</a><a href="/js-localstorage/chuui/">困らないための注意</a><a href="/js-localstorage/ichiran/">索引</a><a href="/js-localstorage/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-localstorage/">トップ</a> › <a href="/js-localstorage/kihon/">保存と読み出し</a> › ドット記法の落とし穴</div>
+<span class="k-tag">保存と読み出し</span>
+<h1>localStorage.名前 と書くとどうなる？｜setItemを使う理由</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-localstorage/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">localStorage.theme = &#x27;dark&#x27; と書いても保存できるって本当？</div></div><div class="k-say"><div class="k-who"><img src="/js-localstorage/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">保存はできる。だが length や getItem のような名前とぶつかるので、setItem と getItem が安全じゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>ドット記法でも保存できますが、<b>length や getItem などの元からある名前</b>は思ったように読めません。<b>setItem と getItem</b> を使います。</div>
+<h2>コードと表示</h2>
+<pre class="code">localStorage.theme = &#x27;dark&#x27;;&#10;console.log(localStorage.getItem(&#x27;theme&#x27;));&#10;localStorage.setItem(&#x27;length&#x27;, &#x27;100&#x27;);&#10;console.log(localStorage.getItem(&#x27;length&#x27;));&#10;console.log(localStorage.length);&#10;console.log(typeof localStorage.getItem);</pre><p class="pl">Edge での console.log の表示</p><pre class="out">dark&#10;100&#10;2&#10;function</pre>
+<h2>整理</h2>
+<div class="k-table"><table><tr><th>書き方</th><th>無い鍵を読んだ値</th></tr><tr><td>getItem(&#x27;x&#x27;)</td><td>null</td></tr><tr><td>localStorage.x</td><td>&#117;ndefined</td></tr><tr><td>localStorage[&#x27;x&#x27;]</td><td>&#117;ndefined</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-localstorage/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">length という鍵を作ったら、localStorage.length で読めるはず！</div></div><div class="k-say"><div class="k-who"><img src="/js-localstorage/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">読めるのは件数の方じゃ。鍵の値は getItem で取り出すのじゃ。</div></div></div>
+<p>利用者が入力した文字を鍵にする場合は、特にドット記法や角かっこを避けます。</p>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>コードを何度も打って試す人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで有線キーボードを探す</a></li><li><small>コードを手元の本で引きたい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScript の入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-localstorage/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="bracket-1"><div class="k-q">問1　保存が空の状態で console.log(localStorage.nothing); を実行すると、表示は？</div><button type="button">null</button><button type="button">例外</button><button type="button" data-ok>&#117;ndefined</button><div class="k-exp" hidden>ドット記法は、無い名前に &#117;ndefined を返します。getItem の null とは違います。</div></div>
+<div class="k-quiz" data-id="bracket-2"><div class="k-q">問2　保存が空の状態で localStorage.setItem(&#x27;length&#x27;, &#x27;9&#x27;); console.log(localStorage.length); を実行すると、表示は？</div><button type="button">9</button><button type="button" data-ok>1</button><button type="button">0</button><div class="k-exp" hidden>length は件数です。いま保存しているのは 1 件です。</div></div>
+<div class="k-quiz" data-id="bracket-3"><div class="k-q">問3　保存が空の状態で localStorage.x = 5; console.log(typeof localStorage.x); を実行すると、表示は？</div><button type="button">number</button><button type="button" data-ok>string</button><button type="button">&#117;ndefined</button><div class="k-exp" hidden>ドット記法で入れても、値は文字列になります。</div></div>
+<div class="k-quiz" data-id="bracket-4"><div class="k-q">問4　保存が空の状態で localStorage.setItem(&#x27;k&#x27;, &#x27;v&#x27;); delete localStorage.k; console.log(localStorage.getItem(&#x27;k&#x27;)); を実行すると、表示は？</div><button type="button">v</button><button type="button" data-ok>null</button><button type="button">&#117;ndefined</button><div class="k-exp" hidden>delete でも鍵は消えます。読み手に分かりやすいのは removeItem です。</div></div>
+<div class="k-quiz" data-id="bracket-5"><div class="k-q">問5　保存の有無を === null で調べているコードを、localStorage.x の書き方に変えると当てはまらなくなる理由はどれ？</div><button type="button" data-ok>無いときの値が &#117;ndefined になるから</button><button type="button">ドット記法は例外を出すから</button><button type="button">ドット記法では保存できないから</button><div class="k-exp" hidden>getItem は null、ドット記法は &#117;ndefined を返します。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ページ作りから学び直す人に</small><a href="https://www.amazon.co.jp/s?k=HTML%20CSS%20JavaScript%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWeb制作の入門書を探す</a></li><li><small>長い時間パソコンで書く人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%20%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E8%A7%92%E5%BA%A6%E8%AA%BF%E6%95%B4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでノートPCスタンドを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-localstorage/setitem-getitem/"><b>保存と読み出し</b></a><a class="k-card" href="/js-localstorage/keys-ichiran/"><b>全部を一覧にする</b></a><a class="k-card" href="/js-localstorage/nokey/"><b>初期値の付け方</b></a></div>
+<div class="k-pager"><a href="/js-localstorage/remove/">← 前: 消し方</a><a href="/js-localstorage/keys-ichiran/">次: 全部を一覧にする →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例の表示は Microsoft Edge で実行して確かめました。</li><li>表示は Windows 版の Microsoft Edge (ヘッドレス) の結果です。ほかのブラウザの動きや、容量の上限の値は確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-localstorage/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-localstorage/about/">このサイトについて</a></div></div></footer>
+<script src="/js-localstorage/assets/app.js" defer></script>
+</body>
+</html>

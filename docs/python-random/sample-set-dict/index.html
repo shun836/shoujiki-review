@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>setや辞書からランダムに選ぶ｜Python 3.11以降のTypeError | Pythonの乱数 場面帳</title>
+<meta name="description" content="set や dict は、list() か sorted() でリストにしてから渡します。種を固定するなら sorted が安全です。">
+<link rel="canonical" href="https://shoujikireview.com/python-random/sample-set-dict/">
+<meta property="og:title" content="setや辞書からランダムに選ぶ｜Python 3.11以降のTypeError | Pythonの乱数 場面帳"><meta property="og:description" content="set や dict は、list() か sorted() でリストにしてから渡します。種を固定するなら sorted が安全です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-random/sample-set-dict/">
+<link rel="icon" href="/python-random/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-random/_kit/kit.css">
+<link rel="stylesheet" href="/python-random/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"setや辞書からランダムに選ぶ｜Python 3.11以降のTypeError","description":"set や dict は、list() か sorted() でリストにしてから渡します。種を固定するなら sorted が安全です。","url":"https://shoujikireview.com/python-random/sample-set-dict/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonの乱数 場面帳","url":"https://shoujikireview.com/python-random/","description":"Python の random を「同じ結果にしたい」「重ならずに選びたい」「混ぜたい」などの場面ごとに1ページずつまとめました。コードと実行結果は Python 3.12 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"set・辞書から選ぶ 確認クイズ","url":"https://shoujikireview.com/python-random/sample-set-dict/#drill","hasPart":[{"@type":"Question","name":"Python 3.12 で random.sample(set([1,2,3]), 2) を実行すると、起きる例外は？","acceptedAnswer":{"@type":"Answer","text":"TypeError"}},{"@type":"Question","name":"d=dict(a=1, b=2); random.choice(list(d)) が返すのは何ですか？","acceptedAnswer":{"@type":"Answer","text":"キー ('a' か 'b')"}},{"@type":"Question","name":"random.sample(dict(a=1, b=2), 1) を実行すると、起きる例外は？","acceptedAnswer":{"@type":"Answer","text":"TypeError"}},{"@type":"Question","name":"d=dict(a=1, b=2); x=random.choice(list(d.items())); print(type(x).__name__, len(x)) の表示は？","acceptedAnswer":{"@type":"Answer","text":"tuple 2"}},{"@type":"Question","name":"種を固定して文字列の set から選ぶとき、list(s) より sorted(s) がよい理由は？","acceptedAnswer":{"@type":"Answer","text":"渡す順が実行ごとに変わらないようにできる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-random/"},{"@type":"ListItem","position":2,"name":"選ぶ","item":"https://shoujikireview.com/python-random/erabu/"},{"@type":"ListItem","position":3,"name":"set・辞書から選ぶ","item":"https://shoujikireview.com/python-random/sample-set-dict/"}]}</script>
+</head>
+<body data-base="/python-random/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-random/"><img src="/python-random/_kit/chars/owl.svg" alt="">Pythonの乱数 場面帳</a>
+  <nav class="k-nav"><a href="/python-random/tane/">同じ結果を出す</a><a href="/python-random/erabu/">選ぶ</a><a href="/python-random/mazeru/">混ぜる・分ける</a><a href="/python-random/kazu/">数を作る・秘密の値</a><a href="/python-random/ichiran/">索引</a><a href="/python-random/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-random/">トップ</a> › <a href="/python-random/erabu/">選ぶ</a> › set・辞書から選ぶ</div>
+<span class="k-tag">選ぶ</span>
+<h1>setや辞書からランダムに選ぶ｜Python 3.11以降のTypeError</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-random/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">前に動いた sample(集合, 2) が、新しいパソコンではエラーになったの。</div></div><div class="k-say"><div class="k-who"><img src="/python-random/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">3.11 からは、set をそのまま sample に渡せなくなったのじゃ。list か sorted で直して渡すのじゃよ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>set や dict は、list() か sorted() でリストにしてから</b>渡します。種を固定するなら sorted が安全です。</div>
+<h2>リストに直して渡す</h2>
+<p class="pl">setと辞書</p><pre class="code">import random&#10;foods = &#123;"パン", "米", "麺"&#125;&#10;print(len(random.sample(sorted(foods), 2)))&#10;score = &#123;"A": 70, "B": 85&#125;&#10;name = random.choice(list(score))&#10;print(name in score)&#10;try:&#10;    random.sample(foods, 2)&#10;except TypeError as e:&#10;    print(type(e).__name__)</pre><p class="pl">実行結果</p><pre class="out">2&#10;True&#10;TypeError</pre>
+<h2>なぜ sorted がよいか</h2>
+<p>文字列の set は、起動するたびに並ぶ順が変わることがあります。list() に直しただけでは元の順が毎回違うため、種を固定しても選ばれる要素がそろいません。</p>
+<div class="k-table"><table><tr><th>渡し方</th><th>3.12 での結果</th></tr><tr><td>sample(set)</td><td>TypeError</td></tr><tr><td>sample(sorted(set), k)</td><td>使える。順も固定できる</td></tr><tr><td>choice(list(dict))</td><td>キーが1つ返る</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-random/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">3.9 でも3.12でも、set を渡す書き方は同じように動く？</div></div><div class="k-say"><div class="k-who"><img src="/python-random/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">動かぬ。3.9 で非推奨の警告になり、3.11 で TypeError になったのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>書き方をすぐ引けるようにしたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li><li><small>リストや辞書を基礎から学び直す人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D%20%E3%83%AA%E3%82%B9%E3%83%88%20%E8%BE%9E%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-random/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="sample-set-dict-1"><div class="k-q">問1　Python 3.12 で random.sample(set([1,2,3]), 2) を実行すると、起きる例外は？</div><button type="button" data-ok>TypeError</button><button type="button">例外は出ない</button><button type="button">KeyError</button><button type="button">ValueError</button><div class="k-exp" hidden>sample に渡せるのは順番のある並びです。</div></div>
+<div class="k-quiz" data-id="sample-set-dict-2"><div class="k-q">問2　d=dict(a=1, b=2); random.choice(list(d)) が返すのは何ですか？</div><button type="button">辞書そのもの</button><button type="button">キーと値の組</button><button type="button" data-ok>キー (&#x27;a&#x27; か &#x27;b&#x27;)</button><button type="button">値 (1 か 2)</button><div class="k-exp" hidden>list(dict) はキーのリストです。組が欲しいときは list(d.items()) にします。</div></div>
+<div class="k-quiz" data-id="sample-set-dict-3"><div class="k-q">問3　random.sample(dict(a=1, b=2), 1) を実行すると、起きる例外は？</div><button type="button">IndexError</button><button type="button">KeyError</button><button type="button" data-ok>TypeError</button><button type="button">例外は出ない</button><div class="k-exp" hidden>辞書は番号で取り出す並びではないため、そのまま渡せません。</div></div>
+<div class="k-quiz" data-id="sample-set-dict-4"><div class="k-q">問4　d=dict(a=1, b=2); x=random.choice(list(d.items())); print(type(x).__name__, len(x)) の表示は？</div><button type="button">dict 2</button><button type="button">str 1</button><button type="button">list 2</button><button type="button" data-ok>tuple 2</button><div class="k-exp" hidden>items の1件は、キーと値の2要素のタプルです。</div></div>
+<div class="k-quiz" data-id="sample-set-dict-5"><div class="k-q">問5　種を固定して文字列の set から選ぶとき、list(s) より sorted(s) がよい理由は？</div><button type="button" data-ok>渡す順が実行ごとに変わらないようにできる</button><button type="button">list は set を受け付けない</button><button type="button">sorted は乱数の種を自動で決める</button><button type="button">sorted なら重複が増えて選びやすい</button><div class="k-exp" hidden>選ばれるのは位置なので、並びの順が変わると結果も変わります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>かっこや記号の打ち間違いが多い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li><li><small>表の集計を仕事で使いたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%87%E3%83%BC%E3%82%BF%E5%88%86%E6%9E%90%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython データ分析の本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-random/sample-nodup/"><b>重複なしで選ぶ</b></a><a class="k-card" href="/python-random/seed-same/"><b>毎回同じ結果にする</b></a></div>
+<div class="k-pager"><a href="/python-random/sample-too-many/">← 前: 件数より多く選べない</a><a href="/python-random/sample-counts/">次: 個数付きで選ぶ →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題のコードは Python 3.12 で実行して確かめました。</li><li>乱数の具体的な値は Python の版で変わることがあります。このサイトは 3.12 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-random/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-random/about/">このサイトについて</a></div></div></footer>
+<script src="/python-random/assets/app.js" defer></script>
+</body>
+</html>

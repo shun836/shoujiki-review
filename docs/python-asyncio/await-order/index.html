@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonでawaitを2行並べても同時に動かない。1つ終わってから次 | Pythonのasyncioの動き方 場面帳</title>
+<meta name="description" content="await A のあと await B と書くと、A が終わってから B が始まります。同時に進めるには、先にタスクにするか gather を使います。">
+<link rel="canonical" href="https://shoujikireview.com/python-asyncio/await-order/">
+<meta property="og:title" content="Pythonでawaitを2行並べても同時に動かない。1つ終わってから次 | Pythonのasyncioの動き方 場面帳"><meta property="og:description" content="await A のあと await B と書くと、A が終わってから B が始まります。同時に進めるには、先にタスクにするか gather を使います。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-asyncio/await-order/">
+<link rel="icon" href="/python-asyncio/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-asyncio/_kit/kit.css">
+<link rel="stylesheet" href="/python-asyncio/assets/site.css">
+<link rel="stylesheet" href="/python-asyncio/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonでawaitを2行並べても同時に動かない。1つ終わってから次","description":"await A のあと await B と書くと、A が終わってから B が始まります。同時に進めるには、先にタスクにするか gather を使います。","url":"https://shoujikireview.com/python-asyncio/await-order/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのasyncioの動き方 場面帳","url":"https://shoujikireview.com/python-asyncio/","description":"「呼んだのに実行されない」「並行にならない」「時間切れや取り消しの後どうなる」などの場面を、1ページに1つずつ説明するサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"awaitは順番待ち 確認クイズ","url":"https://shoujikireview.com/python-asyncio/await-order/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？ (import asyncio 済み。行の区切りは / で表示)\nasync def job(n, sec):\n    print(n + \"1\")\n    await asyncio.sleep(sec)\n    print(n + \"2\")\nasync def main():\n    await job(\"A\", 0.05)\n    await job(\"B\", 0.01)\nasyncio.run(main())","acceptedAnswer":{"@type":"Answer","text":"A1 / A2 / B1 / B2"}},{"@type":"Question","name":"次のコードの表示は？ (import asyncio 済み)\nasync def num(x):\n    await asyncio.sleep(0.01)\n    return x\nasync def main():\n    a = await num(1)\n    b = await num(2)\n    print(a + b)\nasyncio.run(main())","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"1件0.1秒の待ちがある処理を、await を3行並べて実行すると合計はおよそどれくらい？","acceptedAnswer":{"@type":"Answer","text":"約0.3秒以上"}},{"@type":"Question","name":"次の処理に前の結果が必要なとき、await を順に並べて書くのはどうなのか？","acceptedAnswer":{"@type":"Answer","text":"それが正しい。前の値が出るまで次は始められない"}},{"@type":"Question","name":"await している間、同じスレッドの他のタスクはどうなる？","acceptedAnswer":{"@type":"Answer","text":"進むことができる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-asyncio/"},{"@type":"ListItem","position":2,"name":"コルーチンと await","item":"https://shoujikireview.com/python-asyncio/kihon/"},{"@type":"ListItem","position":3,"name":"awaitは順番待ち","item":"https://shoujikireview.com/python-asyncio/await-order/"}]}</script>
+</head>
+<body data-base="/python-asyncio/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-asyncio/"><img src="/python-asyncio/_kit/chars/owl.svg" alt="">Pythonのasyncioの動き方 場面帳</a>
+  <nav class="k-nav"><a href="/python-asyncio/kihon/">コルーチンと await</a><a href="/python-asyncio/matome/">複数をまとめて待つ</a><a href="/python-asyncio/jikan/">時間切れと取り消し</a><a href="/python-asyncio/seigen/">絞る・止まる</a><a href="/python-asyncio/ichiran/">索引</a><a href="/python-asyncio/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-asyncio/">トップ</a> › <a href="/python-asyncio/kihon/">コルーチンと await</a> › awaitは順番待ち</div>
+<span class="k-tag">コルーチンと await</span>
+<h1>Pythonでawaitを2行並べても同時に動かない。1つ終わってから次</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-asyncio/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">2つの処理を async にしたのに、合計の時間が短くならないよ。</div></div><div class="k-say"><div class="k-who"><img src="/python-asyncio/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">await は「終わるまでここで待つ」の意味じゃ。並べて書けば順番に実行されるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>await A のあと await B と書くと、A が終わってから B が始まります</b>。同時に進めるには、先にタスクにするか gather を使います。</div>
+<h2>順番に実行される</h2>
+<p class="pl">順番に実行される</p><pre class="code">import asyncio&#10;&#10;async def job(name, sec):&#10;    print(name, "開始")&#10;    await asyncio.sleep(sec)&#10;    print(name, "終了")&#10;&#10;async def main():&#10;    await job("A", 0.05)&#10;    await job("B", 0.01)&#10;&#10;asyncio.run(main())</pre><p class="pl">実行結果</p><pre class="out">A 開始&#10;A 終了&#10;B 開始&#10;B 終了</pre>
+<h2>同時の数で確かめる</h2>
+<p class="pl">同時の数で確かめる</p><pre class="code">import asyncio&#10;&#10;running = 0&#10;peak = 0&#10;&#10;async def job():&#10;    global running, peak&#10;    running += 1&#10;    peak = max(peak, running)&#10;    await asyncio.sleep(0.01)&#10;    running -= 1&#10;&#10;async def main():&#10;    global peak&#10;    await job()&#10;    await job()&#10;    print("awaitを並べた:", peak)&#10;    peak = 0&#10;    await asyncio.gather(job(), job())&#10;    print("gather:", peak)&#10;&#10;asyncio.run(main())</pre><p class="pl">実行結果</p><pre class="out">awaitを並べた: 1&#10;gather: 2</pre>
+<h2>順番と同時の違い</h2>
+<div class="k-table"><table><tr><th>書き方</th><th>2つ目が始まる時</th></tr><tr><td>await a() の次の行で await b()</td><td>a が終わった後</td></tr><tr><td>create_task を2つ作ってから await</td><td>最初の await で両方が始まる</td></tr><tr><td>await gather(a(), b())</td><td>両方ほぼ同時</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-asyncio/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">async を付けた関数なら、勝手に並行になるんでしょ？</div></div><div class="k-say"><div class="k-who"><img src="/python-asyncio/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">ならぬ。並行にするのは書き手が指示するのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>非同期処理を体系立てて学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%9D%9E%E5%90%8C%E6%9C%9F%E5%87%A6%E7%90%86%20asyncio%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の非同期処理の本を探す</a></li><li><small>入門の次の段へ進みたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC%20%E5%AE%9F%E8%B7%B5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の中級者向けの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-asyncio/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="await-order-1"><div class="k-q">問1　次のコードの表示は？ (import asyncio 済み。行の区切りは / で表示)
+async def job(n, sec):
+    print(n + &quot;1&quot;)
+    await asyncio.sleep(sec)
+    print(n + &quot;2&quot;)
+async def main():
+    await job(&quot;A&quot;, 0.05)
+    await job(&quot;B&quot;, 0.01)
+asyncio.run(main())</div><button type="button">B1 / A1 / B2 / A2</button><button type="button">A1 / B1 / B2 / A2</button><button type="button" data-ok>A1 / A2 / B1 / B2</button><button type="button">A1 / B1 / A2 / B2</button><div class="k-exp" hidden>A の await が終わるまで B は呼ばれないので、B の待ち時間が短くても後になります。</div></div>
+<div class="k-quiz" data-id="await-order-2"><div class="k-q">問2　次のコードの表示は？ (import asyncio 済み)
+async def num(x):
+    await asyncio.sleep(0.01)
+    return x
+async def main():
+    a = await num(1)
+    b = await num(2)
+    print(a + b)
+asyncio.run(main())</div><button type="button">2</button><button type="button" data-ok>3</button><button type="button">1</button><button type="button">12</button><div class="k-exp" hidden>await の結果はそれぞれの戻り値なので、順に受け取って 1 と 2 を足した値になります。</div></div>
+<div class="k-quiz" data-id="await-order-3"><div class="k-q">問3　1件0.1秒の待ちがある処理を、await を3行並べて実行すると合計はおよそどれくらい？</div><button type="button">約0.1秒</button><button type="button" data-ok>約0.3秒以上</button><button type="button">ほぼ0秒</button><button type="button">約0.03秒</button><div class="k-exp" hidden>待ちが重ならず足し算になります。1回分の時間で済むのは、同時に待つ形にした場合です。</div></div>
+<div class="k-quiz" data-id="await-order-4"><div class="k-q">問4　次の処理に前の結果が必要なとき、await を順に並べて書くのはどうなのか？</div><button type="button">async を外さないと順にならない</button><button type="button">タスクにしないと値を受け取れない</button><button type="button">必ず間違いで、gather に直す</button><button type="button" data-ok>それが正しい。前の値が出るまで次は始められない</button><div class="k-exp" hidden>依存関係があれば順番が必要です。並行にする意味があるのは、互いに独立した待ちです。</div></div>
+<div class="k-quiz" data-id="await-order-5"><div class="k-q">問5　await している間、同じスレッドの他のタスクはどうなる？</div><button type="button" data-ok>進むことができる</button><button type="button">別のスレッドへ自動で移される</button><button type="button">取り消される</button><button type="button">すべて止まる</button><div class="k-exp" hidden>await で待つ間はループに制御が戻るので、すでに作ってある別のタスクは動けます。止まるのは、待っている側の関数だけです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>実行の順番を書き出して追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>記号の入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-asyncio/create-task/"><b>タスクで同時に進める</b></a><a class="k-card" href="/python-asyncio/gather-order/"><b>gatherの順番</b></a><a class="k-card" href="/python-basic/lessons/functions/"><b>関数の基本ドリル</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-asyncio/asyncio-run/">← 前: asyncio.runの役目</a><a href="/python-asyncio/create-task/">次: タスクで同時に進める →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/asyncio-task.html" rel="noopener">Python 公式ドキュメント「Coroutines and Tasks」</a> (2026年12月24日に確認)</li><li><a href="https://docs.python.org/3.12/reference/expressions.html" rel="noopener">Python 言語リファレンス「Expressions」</a> (2026年12月24日に確認)</li><li>版で動きや使える機能が変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-asyncio/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-asyncio/about/">このサイトについて</a></div></div></footer>
+<script src="/python-asyncio/assets/app.js" defer></script>
+</body>
+</html>

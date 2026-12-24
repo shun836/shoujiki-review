@@ -1,0 +1,15 @@
+# SQLの索引 使われる時・使われない時
+
+索引を作ったのに SCAN のまま、関数で包んだら遅くなった、並べ替えが省けない。SQLite の実行計画を見ながら、索引が使われる場面と使われない場面を1ページに1つずつ確かめます。
+
+- [SCAN と SEARCH の違い｜EXPLAIN QUERY PLAN の読み方](https://shoujikireview.com/sql-index/scan-search/): SQLite で SEARCH は条件で場所を絞って読むこと、SCAN は端から順に読むことです。USING INDEX の後に、使った索引の名前が出ます。
+- [主キーには索引を作る必要がある？｜rowid と自動の索引](https://shoujikireview.com/sql-index/rowid-pk/): SQLite の INTEGER PRIMARY KEY は rowid で、索引を作らなくても SEARCH になります。TEXT の主キーには sqlite_autoindex という索引が自動で付きます。
+- [COVERING INDEX とは｜SELECT する列で表を読むかが変わる](https://shoujikireview.com/sql-index/covering/): SQLite で必要な列がすべて索引にあるとき、計画は USING COVERING INDEX になり、表の行を読みに行きません。
+- [複合索引は先頭の列がないと使いにくい｜(city, age) で age だけ](https://shoujikireview.com/sql-index/leftmost/): SQLite で索引 (city, age) は、city の条件があるときに絞り込めます。age だけの条件は、統計がない状態では SCAN です。WHERE に書く順は関係ありません。
+- [範囲条件の後ろの列は絞りに使えない｜city > と age =](https://shoujikireview.com/sql-index/range-then-eq/): SQLite で索引 (city, age) を使うとき、city が > や < の範囲なら、age の条件は索引の絞り込みに入りません。
+- [IN は索引を使える？｜NOT IN との違い](https://shoujikireview.com/sql-index/in-list/): SQLite で IN (値の並び) は索引の一致検索として使えます。NOT IN は、この形の問い合わせでは SCAN になります。
+- [先頭列なしでも索引が使われる場合｜ANALYZE と skip-scan](https://shoujikireview.com/sql-index/skip-scan/): SQLite で ANALYZE を実行し、先頭列の値の種類が少ないと分かると、(ANY(city) AND age=?) という読み飛ばしが選ばれることがあります。
+- [列を関数で包むと索引が使われない｜lower(name) = の場合](https://shoujikireview.com/sql-index/function-wrap/): SQLite で lower(name) = 'a' のように列を関数で包むと、name の索引は絞り込みに使えません。
+- [式の索引の使い方｜書いた式と同じ形でだけ効く](https://shoujikireview.com/sql-index/expression-index/): SQLite で CREATE INDEX e_tax ON g(price * 2) とすると、WHERE price * 2 = 10 には使えますが、2 * price = 10 や price = 5 には使えません。
+
+全ページの一覧: https://shoujikireview.com/sql-index/sitemap.xml

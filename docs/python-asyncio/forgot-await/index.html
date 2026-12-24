@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonでawaitを忘れるとどうなる？was never awaitedの警告 | Pythonのasyncioの動き方 場面帳</title>
+<meta name="description" content="await を忘れると中身は実行されず、後で coroutine … was never awaited の警告が出ます。戻り値を使う式では、値の代わりにコルーチンが入ります。">
+<link rel="canonical" href="https://shoujikireview.com/python-asyncio/forgot-await/">
+<meta property="og:title" content="Pythonでawaitを忘れるとどうなる？was never awaitedの警告 | Pythonのasyncioの動き方 場面帳"><meta property="og:description" content="await を忘れると中身は実行されず、後で coroutine … was never awaited の警告が出ます。戻り値を使う式では、値の代わりにコルーチンが入ります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-asyncio/forgot-await/">
+<link rel="icon" href="/python-asyncio/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-asyncio/_kit/kit.css">
+<link rel="stylesheet" href="/python-asyncio/assets/site.css">
+<link rel="stylesheet" href="/python-asyncio/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonでawaitを忘れるとどうなる？was never awaitedの警告","description":"await を忘れると中身は実行されず、後で coroutine … was never awaited の警告が出ます。戻り値を使う式では、値の代わりにコルーチンが入ります。","url":"https://shoujikireview.com/python-asyncio/forgot-await/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのasyncioの動き方 場面帳","url":"https://shoujikireview.com/python-asyncio/","description":"「呼んだのに実行されない」「並行にならない」「時間切れや取り消しの後どうなる」などの場面を、1ページに1つずつ説明するサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"awaitの付け忘れ 確認クイズ","url":"https://shoujikireview.com/python-asyncio/forgot-await/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？ (import asyncio 済み)\nasync def ng():\n    return False\nasync def main():\n    c = ng()\n    if c:\n        print(\"yes\")\n    else:\n        print(\"no\")\n    c.close()\nasyncio.run(main())","acceptedAnswer":{"@type":"Answer","text":"yes"}},{"@type":"Question","name":"次のコードを実行するとどうなる？ (import asyncio 済み)\nasync def two():\n    return 2\nasync def main():\n    print(two() + 1)\nasyncio.run(main())","acceptedAnswer":{"@type":"Answer","text":"TypeError"}},{"@type":"Question","name":"タイマーの処理を await asyncio.sleep(1) と書くつもりが asyncio.sleep(1) だけになった。どうなる？","acceptedAnswer":{"@type":"Answer","text":"待たずにすぐ次の行へ進む"}},{"@type":"Question","name":"付け忘れを開発中に見つけやすくする設定として、公式文書にあるのはどれ？","acceptedAnswer":{"@type":"Answer","text":"asyncio のデバッグモードを有効にする"}},{"@type":"Question","name":"リストに [fetch(1), fetch(2)] を入れただけで終わると、fetch の中身はどうなる？","acceptedAnswer":{"@type":"Answer","text":"どちらも実行されない"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-asyncio/"},{"@type":"ListItem","position":2,"name":"コルーチンと await","item":"https://shoujikireview.com/python-asyncio/kihon/"},{"@type":"ListItem","position":3,"name":"awaitの付け忘れ","item":"https://shoujikireview.com/python-asyncio/forgot-await/"}]}</script>
+</head>
+<body data-base="/python-asyncio/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-asyncio/"><img src="/python-asyncio/_kit/chars/owl.svg" alt="">Pythonのasyncioの動き方 場面帳</a>
+  <nav class="k-nav"><a href="/python-asyncio/kihon/">コルーチンと await</a><a href="/python-asyncio/matome/">複数をまとめて待つ</a><a href="/python-asyncio/jikan/">時間切れと取り消し</a><a href="/python-asyncio/seigen/">絞る・止まる</a><a href="/python-asyncio/ichiran/">索引</a><a href="/python-asyncio/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-asyncio/">トップ</a> › <a href="/python-asyncio/kihon/">コルーチンと await</a> › awaitの付け忘れ</div>
+<span class="k-tag">コルーチンと await</span>
+<h1>Pythonでawaitを忘れるとどうなる？was never awaitedの警告</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-asyncio/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">RuntimeWarning の「was never awaited」って何？</div></div><div class="k-say"><div class="k-who"><img src="/python-asyncio/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">コルーチンを作ったのに、一度も動かさず捨てたという知らせじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>await を忘れると<b>中身は実行されず</b>、後で <b>coroutine … was never awaited</b> の警告が出ます。戻り値を使う式では、値の代わりにコルーチンが入ります。</div>
+<h2>警告の文を取り出して見る</h2>
+<p class="pl">警告の文を取り出して見る</p><pre class="code">import asyncio&#10;import gc&#10;import warnings&#10;&#10;async def save():&#10;    print("保存した")&#10;&#10;async def main():&#10;    with warnings.catch_warnings(record=True) as w:&#10;        warnings.simplefilter("always")&#10;        save()&#10;        gc.collect()&#10;    print(w[0&#93;.category.__name__)&#10;    print(w[0&#93;.message)&#10;&#10;asyncio.run(main())</pre><p class="pl">実行結果</p><pre class="out">RuntimeWarning&#10;coroutine 'save' was never awaited</pre>
+<h2>値のつもりで使うと</h2>
+<p class="pl">値のつもりで使うと</p><pre class="code">import asyncio&#10;&#10;async def price():&#10;    return 100&#10;&#10;async def main():&#10;    p = price()&#10;    try:&#10;        print(p + 10)&#10;    except TypeError as e:&#10;        print("TypeError:", e)&#10;    print(await p + 10)&#10;&#10;asyncio.run(main())</pre><p class="pl">実行結果</p><pre class="out">TypeError: unsupported operand type(s) for +: 'coroutine' and 'int'&#10;110</pre>
+<h2>忘れた場所と症状</h2>
+<div class="k-table"><table><tr><th>忘れた式</th><th>起きること</th></tr><tr><td>save() だけの行</td><td>何もされず警告が出る</td></tr><tr><td>x = price() のあと計算</td><td>TypeError になる</td></tr><tr><td>if check():</td><td>コルーチンは真なので常に条件が成立する</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-asyncio/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">警告だけなら、処理は済んでるよね？</div></div><div class="k-say"><div class="k-who"><img src="/python-asyncio/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">済んでおらぬ。中身は一行も実行されておらぬのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>非同期処理を体系立てて学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%9D%9E%E5%90%8C%E6%9C%9F%E5%87%A6%E7%90%86%20asyncio%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の非同期処理の本を探す</a></li><li><small>入門の次の段へ進みたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC%20%E5%AE%9F%E8%B7%B5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の中級者向けの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-asyncio/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="forgot-await-1"><div class="k-q">問1　次のコードの表示は？ (import asyncio 済み)
+async def ng():
+    return False
+async def main():
+    c = ng()
+    if c:
+        print(&quot;yes&quot;)
+    else:
+        print(&quot;no&quot;)
+    c.close()
+asyncio.run(main())</div><button type="button">None</button><button type="button">TypeError</button><button type="button">no</button><button type="button" data-ok>yes</button><div class="k-exp" hidden>await が無いので ng() の結果はコルーチンで、if では真になります。</div></div>
+<div class="k-quiz" data-id="forgot-await-2"><div class="k-q">問2　次のコードを実行するとどうなる？ (import asyncio 済み)
+async def two():
+    return 2
+async def main():
+    print(two() + 1)
+asyncio.run(main())</div><button type="button" data-ok>TypeError</button><button type="button">ValueError</button><button type="button">AttributeError</button><button type="button">RuntimeError</button><div class="k-exp" hidden>コルーチンオブジェクトと整数は足せないため、型のエラーになります。</div></div>
+<div class="k-quiz" data-id="forgot-await-3"><div class="k-q">問3　タイマーの処理を await asyncio.sleep(1) と書くつもりが asyncio.sleep(1) だけになった。どうなる？</div><button type="button">1秒待ってから次の行へ進む</button><button type="button">無限に待つ</button><button type="button" data-ok>待たずにすぐ次の行へ進む</button><button type="button">構文エラーになる</button><div class="k-exp" hidden>sleep の呼び出しもコルーチンを作るだけなので、await が無いと待ちは発生しません。</div></div>
+<div class="k-quiz" data-id="forgot-await-4"><div class="k-q">問4　付け忘れを開発中に見つけやすくする設定として、公式文書にあるのはどれ？</div><button type="button">例外を全部 except で受ける</button><button type="button">print をすべて消す</button><button type="button">async を def に直して回す</button><button type="button" data-ok>asyncio のデバッグモードを有効にする</button><div class="k-exp" hidden>asyncio.run(main(), debug=True) などで、コルーチンがどこで作られたかを含めた知らせが出ます。</div></div>
+<div class="k-quiz" data-id="forgot-await-5"><div class="k-q">問5　リストに [fetch(1), fetch(2)] を入れただけで終わると、fetch の中身はどうなる？</div><button type="button">1つ目だけ実行される</button><button type="button" data-ok>どちらも実行されない</button><button type="button">2つとも同時に実行される</button><button type="button">リストを作る時に順に実行される</button><div class="k-exp" hidden>中にあるのは未実行のコルーチンです。gather などに渡して初めて動きます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>実行の順番を書き出して追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>記号の入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-asyncio/call-coroutine/"><b>呼んでも動かない</b></a><a class="k-card" href="/python-asyncio/task-exception/"><b>消える例外</b></a><a class="k-card" href="/python-basic/lessons/functions/"><b>関数の基本ドリル</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-asyncio/task-start/">← 前: 始まるのは次の待ち</a><a href="/python-asyncio/return-value/">次: タスクの結果 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/asyncio-dev.html" rel="noopener">Python 公式ドキュメント「Developing with asyncio」</a> (2026年12月24日に確認)</li><li>版で動きや使える機能が変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-asyncio/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-asyncio/about/">このサイトについて</a></div></div></footer>
+<script src="/python-asyncio/assets/app.js" defer></script>
+</body>
+</html>

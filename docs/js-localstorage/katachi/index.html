@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>保存データの形を変えるときの移行｜版の番号を持たせる | localStorage 場面帳</title>
+<meta name="description" content="ページを更新しても、保存済みの値は古い形のままです。値に版の番号を持たせ、読むときに新しい形へ直します。">
+<link rel="canonical" href="https://shoujikireview.com/js-localstorage/katachi/">
+<meta property="og:title" content="保存データの形を変えるときの移行｜版の番号を持たせる | localStorage 場面帳"><meta property="og:description" content="ページを更新しても、保存済みの値は古い形のままです。値に版の番号を持たせ、読むときに新しい形へ直します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-localstorage/katachi/">
+<link rel="icon" href="/js-localstorage/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-localstorage/_kit/kit.css">
+<link rel="stylesheet" href="/js-localstorage/assets/site.css">
+<link rel="stylesheet" href="/js-localstorage/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"保存データの形を変えるときの移行｜版の番号を持たせる","description":"ページを更新しても、保存済みの値は古い形のままです。値に版の番号を持たせ、読むときに新しい形へ直します。","url":"https://shoujikireview.com/js-localstorage/katachi/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"localStorage 場面帳","url":"https://shoujikireview.com/js-localstorage/","description":"「数値が文字になる」「[object Object] になる」「別のアドレスで読めない」など、ブラウザの保存でつまずく場面を、1ページ1つの問いで、コードと実行結果つきでまとめました。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"保存の形を変えるとき 確認クイズ","url":"https://shoujikireview.com/js-localstorage/katachi/#drill","hasPart":[{"@type":"Question","name":"保存が空の状態で localStorage.setItem('c', JSON.stringify({ name: 'a' })); console.log(JSON.parse(localStorage.getItem('c')).theme); を実行すると、表示は？","acceptedAnswer":{"@type":"Answer","text":"undefined"}},{"@type":"Question","name":"保存が空の状態で const saved = { size: 2 }; const d = { size: 1, theme: 'light', ...saved }; console.log(d.size + ' ' + d.theme); を実行すると、表示は？","acceptedAnswer":{"@type":"Answer","text":"2 light"}},{"@type":"Question","name":"保存が空の状態で const saved = { size: 2 }; const d = { ...saved, size: 1 }; console.log(d.size); を実行すると、表示は？","acceptedAnswer":{"@type":"Answer","text":"1"}},{"@type":"Question","name":"項目を増やした版を公開する。前からの利用者の値で起きうることはどれ？","acceptedAnswer":{"@type":"Answer","text":"新しい項目が無い"}},{"@type":"Question","name":"移行の不具合を避けるため、毎回 clear() する方法の欠点はどれ？","acceptedAnswer":{"@type":"Answer","text":"利用者の設定が消える"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-localstorage/"},{"@type":"ListItem","position":2,"name":"困らないための注意","item":"https://shoujikireview.com/js-localstorage/chuui/"},{"@type":"ListItem","position":3,"name":"保存の形を変えるとき","item":"https://shoujikireview.com/js-localstorage/katachi/"}]}</script>
+</head>
+<body data-base="/js-localstorage/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-localstorage/"><img src="/js-localstorage/_kit/chars/owl.svg" alt="">localStorage 場面帳</a>
+  <nav class="k-nav"><a href="/js-localstorage/kihon/">保存と読み出し</a><a href="/js-localstorage/json/">JSONで保存する</a><a href="/js-localstorage/kieru/">残る・消える・分かれる</a><a href="/js-localstorage/chuui/">困らないための注意</a><a href="/js-localstorage/ichiran/">索引</a><a href="/js-localstorage/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-localstorage/">トップ</a> › <a href="/js-localstorage/chuui/">困らないための注意</a> › 保存の形を変えるとき</div>
+<span class="k-tag">困らないための注意</span>
+<h1>保存データの形を変えるときの移行｜版の番号を持たせる</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-localstorage/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">アプリを直したら、前から使っている人の画面がおかしくなったの。</div></div><div class="k-say"><div class="k-who"><img src="/js-localstorage/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">利用者の端末には古い形の値が残っておる。版を見て作り直すのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>ページを更新しても、<b>保存済みの値は古い形のまま</b>です。値に版の番号を持たせ、読むときに新しい形へ直します。</div>
+<h2>コードと表示</h2>
+<pre class="code">localStorage.setItem(&#x27;cfg&#x27;, JSON.stringify(&#123; color: &#x27;dark&#x27; &#125;));&#10;function load() &#123;&#10;  let d = JSON.parse(localStorage.getItem(&#x27;cfg&#x27;)) ?? &#123; ver: 2, theme: &#x27;light&#x27; &#125;;&#10;  if (d.ver === undefine&#100;) d = &#123; ver: 2, theme: d.color &#125;;&#10;  localStorage.setItem(&#x27;cfg&#x27;, JSON.stringify(d));&#10;  return d;&#10;&#125;&#10;console.log(load().theme);&#10;console.log(localStorage.getItem(&#x27;cfg&#x27;));</pre><p class="pl">Edge での console.log の表示</p><pre class="out">dark&#10;&#123;&quot;ver&quot;:2,&quot;theme&quot;:&quot;dark&quot;&#125;</pre>
+<h2>整理</h2>
+<div class="k-table"><table><tr><th>保存されている値</th><th>読み込みの扱い</th></tr><tr><td>無い</td><td>新しい形の初期値</td></tr><tr><td>版の番号が無い</td><td>古い形として作り直す</td></tr><tr><td>今の版</td><td>そのまま使う</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-localstorage/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">自分の端末では直っているのに。</div></div><div class="k-say"><div class="k-who"><img src="/js-localstorage/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">自分は保存を消して試したのかもしれぬ。古い値を入れた状態でも試すのじゃ。</div></div></div>
+<p>移行の前後を確かめるには、古い形の値を setItem してから読み込みます。</p>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>学んだ所に印を残したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%81%B5%E3%81%9B%E3%82%93%20%E8%A6%8B%E5%87%BA%E3%81%97%20%E7%B4%B0%E5%9E%8B&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでふせんを探す</a></li><li><small>秘密の扱いを学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Web%E3%82%BB%E3%82%AD%E3%83%A5%E3%83%AA%E3%83%86%E3%82%A3%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWebの安全の本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-localstorage/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="katachi-1"><div class="k-q">問1　保存が空の状態で localStorage.setItem(&#x27;c&#x27;, JSON.stringify({ name: &#x27;a&#x27; })); console.log(JSON.parse(localStorage.getItem(&#x27;c&#x27;)).theme); を実行すると、表示は？</div><button type="button" data-ok>&#117;ndefined</button><button type="button">light</button><button type="button">null</button><div class="k-exp" hidden>古い形に無い項目を読むと &#117;ndefined です。</div></div>
+<div class="k-quiz" data-id="katachi-2"><div class="k-q">問2　保存が空の状態で const saved = { size: 2 }; const d = { size: 1, theme: &#x27;light&#x27;, ...saved }; console.log(d.size + &#x27; &#x27; + d.theme); を実行すると、表示は？</div><button type="button">1 light</button><button type="button" data-ok>2 light</button><button type="button">2 &#117;ndefined</button><div class="k-exp" hidden>初期値の後ろに保存値を広げると、足りない項目だけ初期値になります。</div></div>
+<div class="k-quiz" data-id="katachi-3"><div class="k-q">問3　保存が空の状態で const saved = { size: 2 }; const d = { ...saved, size: 1 }; console.log(d.size); を実行すると、表示は？</div><button type="button">2</button><button type="button">&#117;ndefined</button><button type="button" data-ok>1</button><div class="k-exp" hidden>順序が逆だと、初期値が保存値を上書きします。</div></div>
+<div class="k-quiz" data-id="katachi-4"><div class="k-q">問4　項目を増やした版を公開する。前からの利用者の値で起きうることはどれ？</div><button type="button">古い値が自動で消える</button><button type="button" data-ok>新しい項目が無い</button><button type="button">新しい項目が自動で足される</button><div class="k-exp" hidden>保存はページの更新では変わりません。読むときに補います。</div></div>
+<div class="k-quiz" data-id="katachi-5"><div class="k-q">問5　移行の不具合を避けるため、毎回 clear() する方法の欠点はどれ？</div><button type="button">版の番号が増える</button><button type="button" data-ok>利用者の設定が消える</button><button type="button">JSON が使えなくなる</button><div class="k-exp" hidden>古い値を新しい形へ直せば、利用者の内容を残せます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>仕組みをまとめて調べたい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E3%83%AA%E3%83%95%E3%82%A1%E3%83%AC%E3%83%B3%E3%82%B9%20%E8%BE%9E%E5%85%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScript の辞典を探す</a></li><li><small>画面と資料を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-localstorage/parse-error/"><b>壊れた値に備える</b></a><a class="k-card" href="/js-localstorage/update/"><b>変えたら保存し直す</b></a><a class="k-card" href="/js-localstorage/path/"><b>鍵の前置き</b></a></div>
+<div class="k-pager"><a href="/js-localstorage/tsukaenai/">← 前: 使えないときに備える</a><span></span></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例の表示は Microsoft Edge で実行して確かめました。</li><li>表示は Windows 版の Microsoft Edge (ヘッドレス) の結果です。ほかのブラウザの動きや、容量の上限の値は確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-localstorage/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-localstorage/about/">このサイトについて</a></div></div></footer>
+<script src="/js-localstorage/assets/app.js" defer></script>
+</body>
+</html>

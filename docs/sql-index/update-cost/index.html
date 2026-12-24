@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UPDATE はどの索引を直す？｜変えた列を含む索引 | SQLの索引 使われる時・使われない時</title>
+<meta name="description" content="SQLite の UPDATE は、変える列を含む索引を直します。索引にない列だけの変更では、索引への書き込みはありません。">
+<link rel="canonical" href="https://shoujikireview.com/sql-index/update-cost/">
+<meta property="og:title" content="UPDATE はどの索引を直す？｜変えた列を含む索引 | SQLの索引 使われる時・使われない時"><meta property="og:description" content="SQLite の UPDATE は、変える列を含む索引を直します。索引にない列だけの変更では、索引への書き込みはありません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-index/update-cost/">
+<link rel="icon" href="/sql-index/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-index/_kit/kit.css">
+<link rel="stylesheet" href="/sql-index/assets/site.css">
+<link rel="stylesheet" href="/sql-index/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"UPDATE はどの索引を直す？｜変えた列を含む索引","description":"SQLite の UPDATE は、変える列を含む索引を直します。索引にない列だけの変更では、索引への書き込みはありません。","url":"https://shoujikireview.com/sql-index/update-cost/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLの索引 使われる時・使われない時","url":"https://shoujikireview.com/sql-index/","description":"索引を作ったのに SCAN のまま、関数で包んだら遅くなった、並べ替えが省けない。SQLite の実行計画を見ながら、索引が使われる場面と使われない場面を1ページに1つずつ確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"UPDATE はどの索引を直す？ 確認クイズ","url":"https://shoujikireview.com/sql-index/update-cost/#drill","hasPart":[{"@type":"Question","name":"SQLite の表の索引が ia(a)、ib(b)、iab(a, b) です。b だけを UPDATE すると直る索引は？","acceptedAnswer":{"@type":"Answer","text":"ib と iab"}},{"@type":"Question","name":"SQLite で索引のどれにも入らない列だけを UPDATE すると、索引の書き込みは？","acceptedAnswer":{"@type":"Answer","text":"起きない"}},{"@type":"Question","name":"SQLite でよく書き換える「最終アクセス時刻」の列に索引を作る前に考えることは？","acceptedAnswer":{"@type":"Answer","text":"更新のたびに索引も直るので、その検索が本当に必要か"}},{"@type":"Question","name":"SQLite で部分索引 ON p(a) WHERE b = 'y' があります。b = 'n' の行を追加すると？","acceptedAnswer":{"@type":"Answer","text":"この索引には何も足さない"}},{"@type":"Question","name":"SQLite で UPDATE の WHERE の列に索引を作ると、書き換える行を探す速さと書き込みの関係は？","acceptedAnswer":{"@type":"Answer","text":"探すのは速くなりうるが、直す索引が増えることもある"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-index/"},{"@type":"ListItem","position":2,"name":"書き込みの重さ","item":"https://shoujikireview.com/sql-index/write/"},{"@type":"ListItem","position":3,"name":"UPDATE はどの索引を直す？","item":"https://shoujikireview.com/sql-index/update-cost/"}]}</script>
+</head>
+<body data-base="/sql-index/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-index/"><img src="/sql-index/_kit/chars/owl.svg" alt="">SQLの索引 使われる時・使われない時</a>
+  <nav class="k-nav"><a href="/sql-index/basic/">まず読み方</a><a href="/sql-index/order/">列の順と範囲</a><a href="/sql-index/wrap/">関数・計算・照合順序</a><a href="/sql-index/like/">前方一致</a><a href="/sql-index/cond/">OR・除外・NULL</a><a href="/sql-index/ichiran/">索引</a><a href="/sql-index/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-index/">トップ</a> › <a href="/sql-index/write/">書き込みの重さ</a> › UPDATE はどの索引を直す？</div>
+<span class="k-tag">書き込みの重さ</span>
+<h1>UPDATE はどの索引を直す？｜変えた列を含む索引</h1>
+<div class="k-meta"><span>SQLite 3.49.1 の実行計画つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-index/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">列を1つ直すだけでも、索引は全部直すの？</div></div><div class="k-say"><div class="k-who"><img src="/sql-index/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">直すのは、変えた列が入っている索引だけじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>SQLite の UPDATE は、<b>変える列を含む索引</b>を直します。索引にない列だけの変更では、索引への書き込みはありません。</div>
+<h2>SQLite の実行計画で見る</h2>
+<p class="pl">表と索引</p><pre class="code">CREATE TABLE p(id INTEGER PRIMARY KEY, a TEXT, b TEXT, c TEXT);&#10;CREATE INDEX ia ON p(a);&#10;CREATE INDEX ib ON p(b);&#10;CREATE INDEX iab ON p(a, b);</pre><div class="k-table"><table class="run"><tr><th>実行する文</th><th>索引への書き込み命令の数</th></tr><tr><td><code>UPDATE p SET c = 'q' WHERE id = 1</code></td><td>索引に入れる 0、索引から消す 0</td></tr><tr><td><code>UPDATE p SET b = 'q' WHERE id = 1</code></td><td>索引に入れる 2、索引から消す 2</td></tr><tr><td><code>UPDATE p SET a = 'q' WHERE id = 1</code></td><td>索引に入れる 2、索引から消す 2</td></tr></table></div>
+<h2>変える列ごと</h2>
+<div class="k-table"><table><tr><th>変える列</th><th>直る索引 (ia, ib, iab のうち)</th></tr><tr><td>c</td><td>なし</td></tr><tr><td>b</td><td>ib と iab</td></tr><tr><td>a</td><td>ia と iab</td></tr></table></div>
+<p>索引の直しは、古い項目を消して新しい項目を入れる2つの操作です。上の結果の「消す」と「入れる」がそれに当たります。</p>
+<div class="k-warn"><b>列の一覧にない使われ方</b>部分索引の条件に書いた列を変えると、その索引も見直されます。主キーの番号 (id) を変えると、どの索引も直ります。</div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-index/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">更新は追加より軽いんだよね？</div></div><div class="k-say"><div class="k-who"><img src="/sql-index/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">変える列が索引に多く入っていれば、そうとも言えぬ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>Python から大量の行を書き込む人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%87%E3%83%BC%E3%82%BF%E3%83%99%E3%83%BC%E3%82%B9%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の DB の本を探す</a></li><li><small>実行した順と結果を書き分けたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-index/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="update-cost-1"><div class="k-q">問1　SQLite の表の索引が ia(a)、ib(b)、iab(a, b) です。b だけを UPDATE すると直る索引は？</div><button type="button" data-ok>ib と iab</button><button type="button">ib だけ</button><button type="button">3つすべて</button><div class="k-exp" hidden>b は ib と iab の両方に入っています。ia には入っていません。</div></div>
+<div class="k-quiz" data-id="update-cost-2"><div class="k-q">問2　SQLite で索引のどれにも入らない列だけを UPDATE すると、索引の書き込みは？</div><button type="button">全部の索引で起きる</button><button type="button" data-ok>起きない</button><button type="button">主キーの索引で1回起きる</button><div class="k-exp" hidden>索引の中身が変わらないためです。</div></div>
+<div class="k-quiz" data-id="update-cost-3"><div class="k-q">問3　SQLite でよく書き換える「最終アクセス時刻」の列に索引を作る前に考えることは？</div><button type="button">索引があると UPDATE が無効になること</button><button type="button" data-ok>更新のたびに索引も直るので、その検索が本当に必要か</button><button type="button">時刻の列には索引を作れないこと</button><div class="k-exp" hidden>書き換えの多い列の索引は、手間が積み重なります。</div></div>
+<div class="k-quiz" data-id="update-cost-4"><div class="k-q">問4　SQLite で部分索引 ON p(a) WHERE b = &#x27;y&#x27; があります。b = &#x27;n&#x27; の行を追加すると？</div><button type="button">空の項目を足す</button><button type="button" data-ok>この索引には何も足さない</button><button type="button">索引の条件が広がる</button><div class="k-exp" hidden>条件に合わない行は索引に入りません。</div></div>
+<div class="k-quiz" data-id="update-cost-5"><div class="k-q">問5　SQLite で UPDATE の WHERE の列に索引を作ると、書き換える行を探す速さと書き込みの関係は？</div><button type="button">探す速さも書き込みも必ず軽くなる</button><button type="button">WHERE の索引は UPDATE では使えない</button><button type="button" data-ok>探すのは速くなりうるが、直す索引が増えることもある</button><div class="k-exp" hidden>絞り込みの得と、索引を保つ手間は別に考えます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>問題を解いて身につけたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>長い SQL を打ち直すことが多い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでキーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-index/insert-cost/"><b>索引が増えると追加と削除が重くなる</b></a><a class="k-card" href="/sql-index/redundant-index/"><b>重なった索引は消せる？</b></a><a class="k-card" href="/sql-transaction/"><b>トランザクションの場面</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-index/insert-cost/">← 前: 索引が増えると追加と削除が重くなる</a><a href="/sql-index/redundant-index/">次: 重なった索引は消せる？ →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例の実行計画と答えは SQLite 3.49.1 で確かめました。</li><li>実行計画は SQLite 3.49.1 の表示です。版や統計の有無、ほかのデータベース製品では、選ばれる計画も表示の言葉も違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-index/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-index/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-index/assets/app.js" defer></script>
+</body>
+</html>

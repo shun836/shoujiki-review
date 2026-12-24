@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonで重みつき・重複なしに選ぶ｜1つ選んで取り除く | Pythonの乱数 場面帳</title>
+<meta name="description" content="choices で1つ選び、候補と重みの両方から取り除く操作を k 回くり返します。">
+<link rel="canonical" href="https://shoujikireview.com/python-random/weighted-nodup/">
+<meta property="og:title" content="Pythonで重みつき・重複なしに選ぶ｜1つ選んで取り除く | Pythonの乱数 場面帳"><meta property="og:description" content="choices で1つ選び、候補と重みの両方から取り除く操作を k 回くり返します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-random/weighted-nodup/">
+<link rel="icon" href="/python-random/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-random/_kit/kit.css">
+<link rel="stylesheet" href="/python-random/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonで重みつき・重複なしに選ぶ｜1つ選んで取り除く","description":"choices で1つ選び、候補と重みの両方から取り除く操作を k 回くり返します。","url":"https://shoujikireview.com/python-random/weighted-nodup/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonの乱数 場面帳","url":"https://shoujikireview.com/python-random/","description":"Python の random を「同じ結果にしたい」「重ならずに選びたい」「混ぜたい」などの場面ごとに1ページずつまとめました。コードと実行結果は Python 3.12 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"重みつきで重複なし 確認クイズ","url":"https://shoujikireview.com/python-random/weighted-nodup/#drill","hasPart":[{"@type":"Question","name":"len(set(random.choices([\"a\",\"b\",\"c\"], k=3))) についていえることは？","acceptedAnswer":{"@type":"Answer","text":"1から3のどれかになる"}},{"@type":"Question","name":"random.sample([\"a\",\"b\"], 1, weights=[1,2]) で起きる例外は？","acceptedAnswer":{"@type":"Answer","text":"TypeError"}},{"@type":"Question","name":"4候補から選んで消すくり返しを3回行いました。残る候補の数は？","acceptedAnswer":{"@type":"Answer","text":"1"}},{"@type":"Question","name":"名前は pop したのに、重みを pop し忘れました。次の choices(range(len(names)), weights=w) はどうなりますか？","acceptedAnswer":{"@type":"Answer","text":"番号の数と重みの数が違い ValueError"}},{"@type":"Question","name":"重みが正なのは2候補だけで、残り2つは0です。選んで消すくり返しを3回すると？","acceptedAnswer":{"@type":"Answer","text":"3回目で合計が0になり ValueError"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-random/"},{"@type":"ListItem","position":2,"name":"選ぶ","item":"https://shoujikireview.com/python-random/erabu/"},{"@type":"ListItem","position":3,"name":"重みつきで重複なし","item":"https://shoujikireview.com/python-random/weighted-nodup/"}]}</script>
+</head>
+<body data-base="/python-random/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-random/"><img src="/python-random/_kit/chars/owl.svg" alt="">Pythonの乱数 場面帳</a>
+  <nav class="k-nav"><a href="/python-random/tane/">同じ結果を出す</a><a href="/python-random/erabu/">選ぶ</a><a href="/python-random/mazeru/">混ぜる・分ける</a><a href="/python-random/kazu/">数を作る・秘密の値</a><a href="/python-random/ichiran/">索引</a><a href="/python-random/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-random/">トップ</a> › <a href="/python-random/erabu/">選ぶ</a> › 重みつきで重複なし</div>
+<span class="k-tag">選ぶ</span>
+<h1>Pythonで重みつき・重複なしに選ぶ｜1つ選んで取り除く</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-random/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">苦手を多めに、でも同じ単元は2回出さずに3つ選びたいの。</div></div><div class="k-say"><div class="k-who"><img src="/python-random/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">choices には重複なしの指定がないのじゃ。1つ選んでは候補から消す、をくり返せばよい。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>choices で1つ選び、候補と重みの両方から取り除く</b>操作を k 回くり返します。</div>
+<h2>選んだら消す</h2>
+<p class="pl">くり返して選ぶ</p><pre class="code">import random&#10;names = ["分数", "割合", "面積", "速さ"&#93;&#10;w = [5, 3, 1, 1&#93;&#10;picked = [&#93;&#10;for _ in range(3):&#10;    i = random.choices(range(len(names)), weights=w)[0&#93;&#10;    picked.append(names.pop(i))&#10;    w.pop(i)&#10;print(len(picked), len(set(picked)))&#10;print(len(names), len(w))</pre><p class="pl">実行結果</p><pre class="out">3 3&#10;1 1</pre>
+<p>番号 i を選ぶことで、名前と重みを同じ位置から消せます。</p>
+<h2>近い方法との違い</h2>
+<div class="k-table"><table><tr><th>方法</th><th>重み</th><th>重複</th></tr><tr><td>sample</td><td>指定できない</td><td>なし</td></tr><tr><td>choices(k=3)</td><td>指定できる</td><td>あり</td></tr><tr><td>選んで消すくり返し</td><td>指定できる</td><td>なし</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-random/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">choices で3つ選んで、重なったら set にすればいい？</div></div><div class="k-say"><div class="k-who"><img src="/python-random/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">それでは3つに足りぬことがある。取り除きながら選ぶのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>書き方をすぐ引けるようにしたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li><li><small>表の集計を仕事で使いたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%87%E3%83%BC%E3%82%BF%E5%88%86%E6%9E%90%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython データ分析の本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-random/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="weighted-nodup-1"><div class="k-q">問1　len(set(random.choices([&quot;a&quot;,&quot;b&quot;,&quot;c&quot;], k=3))) についていえることは？</div><button type="button">必ず3になる</button><button type="button">必ず1になる</button><button type="button">0になることがある</button><button type="button" data-ok>1から3のどれかになる</button><div class="k-exp" hidden>重複ありなので種類が減ることがあります。</div></div>
+<div class="k-quiz" data-id="weighted-nodup-2"><div class="k-q">問2　random.sample([&quot;a&quot;,&quot;b&quot;], 1, weights=[1,2]) で起きる例外は？</div><button type="button">ValueError</button><button type="button">KeyError</button><button type="button" data-ok>TypeError</button><button type="button">例外は出ない</button><div class="k-exp" hidden>sample には weights という引数がありません。</div></div>
+<div class="k-quiz" data-id="weighted-nodup-3"><div class="k-q">問3　4候補から選んで消すくり返しを3回行いました。残る候補の数は？</div><button type="button">4</button><button type="button">3</button><button type="button" data-ok>1</button><button type="button">0</button><div class="k-exp" hidden>1回ごとに1つ消えるので、4引く3です。</div></div>
+<div class="k-quiz" data-id="weighted-nodup-4"><div class="k-q">問4　名前は pop したのに、重みを pop し忘れました。次の choices(range(len(names)), weights=w) はどうなりますか？</div><button type="button">同じ名前がもう一度返る</button><button type="button">余った重みが自動で捨てられる</button><button type="button" data-ok>番号の数と重みの数が違い ValueError</button><button type="button">IndexError になる</button><div class="k-exp" hidden>choices は長さの一致を確かめます。</div></div>
+<div class="k-quiz" data-id="weighted-nodup-5"><div class="k-q">問5　重みが正なのは2候補だけで、残り2つは0です。選んで消すくり返しを3回すると？</div><button type="button">3回目は前に選んだ物が返る</button><button type="button" data-ok>3回目で合計が0になり ValueError</button><button type="button">3回目は重み0の候補が選ばれる</button><button type="button">何も起きず2件で終わる</button><div class="k-exp" hidden>正の重みを使い切ると選べません。くり返す回数は、正の重みの件数までにします。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>値の動きを紙に書いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4%205mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>参照の矢印を図にして整理したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20%E5%8D%93%E4%B8%8A%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで卓上ホワイトボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-random/weights/"><b>重みつきで選ぶ</b></a><a class="k-card" href="/python-random/sample-nodup/"><b>重複なしで選ぶ</b></a></div>
+<div class="k-pager"><a href="/python-random/weights-errors/">← 前: 重みのエラー</a><a href="/python-random/shuffle-none/">次: shuffleがNoneになる →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題のコードは Python 3.12 で実行して確かめました。</li><li>乱数の具体的な値は Python の版で変わることがあります。このサイトは 3.12 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-random/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-random/about/">このサイトについて</a></div></div></footer>
+<script src="/python-random/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LIKE &#x27;abc%&#x27; なのに索引が使われない｜大文字小文字の設定 | SQLの索引 使われる時・使われない時</title>
+<meta name="description" content="初期設定の SQLite では、指定なし (BINARY) の列の索引は LIKE &#x27;abc%&#x27; に使われません。列と索引が NOCASE なら使えます。">
+<link rel="canonical" href="https://shoujikireview.com/sql-index/like-prefix/">
+<meta property="og:title" content="LIKE &#x27;abc%&#x27; なのに索引が使われない｜大文字小文字の設定 | SQLの索引 使われる時・使われない時"><meta property="og:description" content="初期設定の SQLite では、指定なし (BINARY) の列の索引は LIKE &#x27;abc%&#x27; に使われません。列と索引が NOCASE なら使えます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-index/like-prefix/">
+<link rel="icon" href="/sql-index/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-index/_kit/kit.css">
+<link rel="stylesheet" href="/sql-index/assets/site.css">
+<link rel="stylesheet" href="/sql-index/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"LIKE 'abc%' なのに索引が使われない｜大文字小文字の設定","description":"初期設定の SQLite では、指定なし (BINARY) の列の索引は LIKE 'abc%' に使われません。列と索引が NOCASE なら使えます。","url":"https://shoujikireview.com/sql-index/like-prefix/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLの索引 使われる時・使われない時","url":"https://shoujikireview.com/sql-index/","description":"索引を作ったのに SCAN のまま、関数で包んだら遅くなった、並べ替えが省けない。SQLite の実行計画を見ながら、索引が使われる場面と使われない場面を1ページに1つずつ確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"LIKE 'abc%' なのに索引が使われない 確認クイズ","url":"https://shoujikireview.com/sql-index/like-prefix/#drill","hasPart":[{"@type":"Question","name":"SQLite の初期設定で、title TEXT COLLATE NOCASE の列に索引があります。WHERE title LIKE 'abc%' は？","acceptedAnswer":{"@type":"Answer","text":"索引を範囲の検索として使う"}},{"@type":"Question","name":"SQLite で PRAGMA case_sensitive_like = ON にした後、指定なしの列の title LIKE 'abc%' の索引はどうなる？","acceptedAnswer":{"@type":"Answer","text":"使えるようになる"}},{"@type":"Question","name":"SQLite の初期設定で 'ABCD' という値がある列を LIKE 'abc%' で探すと、結果は？","acceptedAnswer":{"@type":"Answer","text":"'ABCD' も返る"}},{"@type":"Question","name":"SQLite で case_sensitive_like を ON にして速くする前に、確かめるべきことは？","acceptedAnswer":{"@type":"Answer","text":"大文字の値が検索から外れても困らないか"}},{"@type":"Question","name":"SQLite で指定なしの列の前方一致を、設定を変えずに索引で探すのに使える条件はどれ？ 大小を区別してよいとします。","acceptedAnswer":{"@type":"Answer","text":"title GLOB 'abc*'"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-index/"},{"@type":"ListItem","position":2,"name":"前方一致","item":"https://shoujikireview.com/sql-index/like/"},{"@type":"ListItem","position":3,"name":"LIKE 'abc%' なのに索引が使われない","item":"https://shoujikireview.com/sql-index/like-prefix/"}]}</script>
+</head>
+<body data-base="/sql-index/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-index/"><img src="/sql-index/_kit/chars/owl.svg" alt="">SQLの索引 使われる時・使われない時</a>
+  <nav class="k-nav"><a href="/sql-index/basic/">まず読み方</a><a href="/sql-index/order/">列の順と範囲</a><a href="/sql-index/wrap/">関数・計算・照合順序</a><a href="/sql-index/like/">前方一致</a><a href="/sql-index/cond/">OR・除外・NULL</a><a href="/sql-index/ichiran/">索引</a><a href="/sql-index/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-index/">トップ</a> › <a href="/sql-index/like/">前方一致</a> › LIKE &#x27;abc%&#x27; なのに索引が使われない</div>
+<span class="k-tag">前方一致</span>
+<h1>LIKE &#x27;abc%&#x27; なのに索引が使われない｜大文字小文字の設定</h1>
+<div class="k-meta"><span>SQLite 3.49.1 の実行計画つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-index/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">前方一致なら索引が使えると聞いたのに、SCAN になったよ。</div></div><div class="k-say"><div class="k-who"><img src="/sql-index/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">SQLite の LIKE は、初めは英字の大小を区別せぬ。索引の並び方と合わないのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>初期設定の SQLite では、指定なし (BINARY) の列の索引は <b>LIKE &#x27;abc%&#x27; に使われません</b>。列と索引が NOCASE なら使えます。</div>
+<h2>SQLite の実行計画で見る</h2>
+<p class="pl">表と索引</p><pre class="code">CREATE TABLE b(title TEXT, author TEXT);&#10;CREATE INDEX i_t ON b(title);</pre><div class="k-table"><table class="run"><tr><th>実行する文</th><th>EXPLAIN QUERY PLAN の表示</th></tr><tr><td><code>SELECT &#42; FROM b WHERE title LIKE 'abc%'</code></td><td>SCAN b</td></tr></table></div>
+<h2>設定と索引の組み合わせ</h2>
+<div class="k-table"><table><tr><th>列の照合順序</th><th>case_sensitive_like</th><th>LIKE &#x27;abc%&#x27;</th></tr><tr><td>指定なし</td><td>OFF (初期)</td><td>全件を読む</td></tr><tr><td>NOCASE</td><td>OFF (初期)</td><td>索引を使える</td></tr><tr><td>指定なし</td><td>ON</td><td>索引を使える</td></tr></table></div>
+<p>ON にすると LIKE が大文字と小文字を区別するようになり、返る行も変わります。速さのためだけに切り替えないようにします。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-index/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">前方一致なら必ず索引が使えると覚えていたよ。</div></div><div class="k-say"><div class="k-who"><img src="/sql-index/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">SQLite では照合順序と設定がそろった場合だけじゃ。</div></div></div>
+<div class="k-warn"><b>製品で違う</b>LIKE の大小の区別や索引の使い方は製品と設定で違います。</div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>SQL を基礎から確かめ直す人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL 入門書を探す</a></li><li><small>実行した順と結果を書き分けたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-index/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="like-prefix-1"><div class="k-q">問1　SQLite の初期設定で、title TEXT COLLATE NOCASE の列に索引があります。WHERE title LIKE &#x27;abc%&#x27; は？</div><button type="button">全件を読む</button><button type="button">&#x27;abc&#x27; と完全一致の行だけ探す</button><button type="button" data-ok>索引を範囲の検索として使う</button><div class="k-exp" hidden>比べ方が LIKE と同じく大小を区別しないので、前方の範囲に直せます。</div></div>
+<div class="k-quiz" data-id="like-prefix-2"><div class="k-q">問2　SQLite で PRAGMA case_sensitive_like = ON にした後、指定なしの列の title LIKE &#x27;abc%&#x27; の索引はどうなる？</div><button type="button" data-ok>使えるようになる</button><button type="button">索引が NOCASE に作り直される</button><button type="button">使えないまま</button><div class="k-exp" hidden>LIKE が BINARY と同じ区別をするので、索引の順と合います。</div></div>
+<div class="k-quiz" data-id="like-prefix-3"><div class="k-q">問3　SQLite の初期設定で &#x27;ABCD&#x27; という値がある列を LIKE &#x27;abc%&#x27; で探すと、結果は？</div><button type="button" data-ok>&#x27;ABCD&#x27; も返る</button><button type="button">返らない</button><button type="button">型のエラーになる</button><div class="k-exp" hidden>初期の LIKE は ASCII の英字の大小を区別しません。</div></div>
+<div class="k-quiz" data-id="like-prefix-4"><div class="k-q">問4　SQLite で case_sensitive_like を ON にして速くする前に、確かめるべきことは？</div><button type="button">ORDER BY が使えなくなるか</button><button type="button" data-ok>大文字の値が検索から外れても困らないか</button><button type="button">表の行が自動で小文字になるか</button><div class="k-exp" hidden>速さと同時に、返る行が変わります。</div></div>
+<div class="k-quiz" data-id="like-prefix-5"><div class="k-q">問5　SQLite で指定なしの列の前方一致を、設定を変えずに索引で探すのに使える条件はどれ？ 大小を区別してよいとします。</div><button type="button">title LIKE &#x27;abc*&#x27;</button><button type="button" data-ok>title GLOB &#x27;abc*&#x27;</button><button type="button">title = &#x27;abc%&#x27;</button><div class="k-exp" hidden>GLOB は大小を区別するので、指定なしの索引と合います。LIKE の任意の文字列は % です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>問題を解いて身につけたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>本を開いたまま入力したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%9B%B8%E8%A6%8B%E5%8F%B0%20%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで書見台を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-index/like-leading/"><b>LIKE &#x27;%abc&#x27; は索引で絞れない</b></a><a class="k-card" href="/sql-index/glob-range/"><b>前方一致を索引で引くもう2つの形</b></a></div>
+<div class="k-pager"><a href="/sql-index/collation/">← 前: 照合順序が違うと索引が使われない</a><a href="/sql-index/like-leading/">次: LIKE &#x27;%abc&#x27; は索引で絞れない →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例の実行計画と答えは SQLite 3.49.1 で確かめました。</li><li>実行計画は SQLite 3.49.1 の表示です。版や統計の有無、ほかのデータベース製品では、選ばれる計画も表示の言葉も違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-index/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-index/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-index/assets/app.js" defer></script>
+</body>
+</html>

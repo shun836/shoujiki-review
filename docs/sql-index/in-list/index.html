@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IN は索引を使える？｜NOT IN との違い | SQLの索引 使われる時・使われない時</title>
+<meta name="description" content="SQLite で IN (値の並び) は索引の一致検索として使えます。NOT IN は、この形の問い合わせでは SCAN になります。">
+<link rel="canonical" href="https://shoujikireview.com/sql-index/in-list/">
+<meta property="og:title" content="IN は索引を使える？｜NOT IN との違い | SQLの索引 使われる時・使われない時"><meta property="og:description" content="SQLite で IN (値の並び) は索引の一致検索として使えます。NOT IN は、この形の問い合わせでは SCAN になります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-index/in-list/">
+<link rel="icon" href="/sql-index/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-index/_kit/kit.css">
+<link rel="stylesheet" href="/sql-index/assets/site.css">
+<link rel="stylesheet" href="/sql-index/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"IN は索引を使える？｜NOT IN との違い","description":"SQLite で IN (値の並び) は索引の一致検索として使えます。NOT IN は、この形の問い合わせでは SCAN になります。","url":"https://shoujikireview.com/sql-index/in-list/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLの索引 使われる時・使われない時","url":"https://shoujikireview.com/sql-index/","description":"索引を作ったのに SCAN のまま、関数で包んだら遅くなった、並べ替えが省けない。SQLite の実行計画を見ながら、索引が使われる場面と使われない場面を1ページに1つずつ確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"IN は索引を使える？ 確認クイズ","url":"https://shoujikireview.com/sql-index/in-list/#drill","hasPart":[{"@type":"Question","name":"SQLite で name の索引がある表に WHERE name = 'x' OR name = 'y' と書くと？","acceptedAnswer":{"@type":"Answer","text":"IN と同じように索引で探せる"}},{"@type":"Question","name":"SQLite で除きたい名前が1つだけのとき、WHERE name NOT IN ('admin') の索引 (name) の使われ方は？","acceptedAnswer":{"@type":"Answer","text":"絞り込みには使われず全件を読む"}},{"@type":"Question","name":"SQLite で索引 (city, age) に city IN ('a','b') AND age = 30 を指定すると、索引で使う列は？","acceptedAnswer":{"@type":"Answer","text":"city と age の両方"}},{"@type":"Question","name":"SQLite で id INTEGER PRIMARY KEY の表を WHERE id IN (3, 8, 9) で探すと？","acceptedAnswer":{"@type":"Answer","text":"行番号で直接引く"}},{"@type":"Question","name":"SQLite で WHERE name IN ('b','a') の結果の行の順について言えることは？","acceptedAnswer":{"@type":"Answer","text":"順を決めたいなら ORDER BY を書く"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-index/"},{"@type":"ListItem","position":2,"name":"列の順と範囲","item":"https://shoujikireview.com/sql-index/order/"},{"@type":"ListItem","position":3,"name":"IN は索引を使える？","item":"https://shoujikireview.com/sql-index/in-list/"}]}</script>
+</head>
+<body data-base="/sql-index/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-index/"><img src="/sql-index/_kit/chars/owl.svg" alt="">SQLの索引 使われる時・使われない時</a>
+  <nav class="k-nav"><a href="/sql-index/basic/">まず読み方</a><a href="/sql-index/order/">列の順と範囲</a><a href="/sql-index/wrap/">関数・計算・照合順序</a><a href="/sql-index/like/">前方一致</a><a href="/sql-index/cond/">OR・除外・NULL</a><a href="/sql-index/ichiran/">索引</a><a href="/sql-index/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-index/">トップ</a> › <a href="/sql-index/order/">列の順と範囲</a> › IN は索引を使える？</div>
+<span class="k-tag">列の順と範囲</span>
+<h1>IN は索引を使える？｜NOT IN との違い</h1>
+<div class="k-meta"><span>SQLite 3.49.1 の実行計画つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-index/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">IN で値を何個も並べると、索引は使われなくなる？</div></div><div class="k-say"><div class="k-who"><img src="/sql-index/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">IN は一致をくり返す形なので使える。NOT IN は話が別じゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>SQLite で <b>IN (値の並び)</b> は索引の一致検索として使えます。<b>NOT IN</b> は、この形の問い合わせでは SCAN になります。</div>
+<h2>SQLite の実行計画で見る</h2>
+<p class="pl">表と索引</p><pre class="code">CREATE TABLE u(id INTEGER PRIMARY KEY, name TEXT, city TEXT, age INTEGER, memo TEXT, d TEXT);&#10;CREATE INDEX i_name ON u(name);&#10;CREATE INDEX i_city_age ON u(city, age);&#10;CREATE INDEX i_d ON u(d);</pre><div class="k-table"><table class="run"><tr><th>実行する文</th><th>EXPLAIN QUERY PLAN の表示</th></tr><tr><td><code>SELECT &#42; FROM u WHERE name IN ('a', 'b', 'c')</code></td><td>SEARCH u USING INDEX i_name (name=?)</td></tr><tr><td><code>SELECT &#42; FROM u WHERE name = 'a' OR name = 'b'</code></td><td>SEARCH u USING INDEX i_name (name=?)</td></tr><tr><td><code>SELECT &#42; FROM u WHERE name NOT IN ('a')</code></td><td>SCAN u</td></tr></table></div>
+<h2>3つの書き方</h2>
+<div class="k-table"><table><tr><th>書き方</th><th>この例の計画</th></tr><tr><td>name IN (...)</td><td>SEARCH</td></tr><tr><td>同じ列の一致を OR でつなぐ</td><td>SEARCH (IN と同じ扱い)</td></tr><tr><td>name NOT IN (...)</td><td>SCAN</td></tr></table></div>
+<p>「含まれない」は残りのほぼ全部を指すので、端から読む道になります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-index/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">副問い合わせを IN の中に書いたら、いつでも同じ計画？</div></div><div class="k-say"><div class="k-who"><img src="/sql-index/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">形が変わると計画も変わる。その文で EXPLAIN QUERY PLAN を取り直すのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>SQL を基礎から確かめ直す人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL 入門書を探す</a></li><li><small>実行した順と結果を書き分けたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-index/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="in-list-1"><div class="k-q">問1　SQLite で name の索引がある表に WHERE name = &#x27;x&#x27; OR name = &#x27;y&#x27; と書くと？</div><button type="button">OR があるので必ず全件を読む</button><button type="button" data-ok>IN と同じように索引で探せる</button><button type="button">&#x27;x&#x27; の行だけ索引で探す</button><div class="k-exp" hidden>同じ列の一致を OR でつないだ形は、IN にまとめて扱われます。</div></div>
+<div class="k-quiz" data-id="in-list-2"><div class="k-q">問2　SQLite で除きたい名前が1つだけのとき、WHERE name NOT IN (&#x27;admin&#x27;) の索引 (name) の使われ方は？</div><button type="button">admin 以外の位置だけを一致検索する</button><button type="button" data-ok>絞り込みには使われず全件を読む</button><button type="button">admin の行だけを読んで引き算する</button><div class="k-exp" hidden>除く形は行き先が定まらないため、SCAN になります。</div></div>
+<div class="k-quiz" data-id="in-list-3"><div class="k-q">問3　SQLite で索引 (city, age) に city IN (&#x27;a&#x27;,&#x27;b&#x27;) AND age = 30 を指定すると、索引で使う列は？</div><button type="button" data-ok>city と age の両方</button><button type="button">city だけ</button><button type="button">どちらも使わない</button><div class="k-exp" hidden>city の値ごとに、続けて age の位置を探せます。</div></div>
+<div class="k-quiz" data-id="in-list-4"><div class="k-q">問4　SQLite で id INTEGER PRIMARY KEY の表を WHERE id IN (3, 8, 9) で探すと？</div><button type="button" data-ok>行番号で直接引く</button><button type="button">全件を読んで照合する</button><button type="button">別の索引がないと実行できない</button><div class="k-exp" hidden>主キーの番号も IN で使えます。</div></div>
+<div class="k-quiz" data-id="in-list-5"><div class="k-q">問5　SQLite で WHERE name IN (&#x27;b&#x27;,&#x27;a&#x27;) の結果の行の順について言えることは？</div><button type="button">IN に並べた逆の順で必ず返る</button><button type="button" data-ok>順を決めたいなら ORDER BY を書く</button><button type="button">IN に並べた値の順で必ず返る</button><div class="k-exp" hidden>順の指定がない結果の並びは約束されません。索引の順で読むこともあります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>問題を解いて身につけたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>本を開いたまま入力したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%9B%B8%E8%A6%8B%E5%8F%B0%20%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで書見台を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-index/leftmost/"><b>複合索引は先頭の列がないと使いにくい</b></a><a class="k-card" href="/sql-index/or-condition/"><b>OR でつなぐと索引が使われない？</b></a></div>
+<div class="k-pager"><a href="/sql-index/range-then-eq/">← 前: 範囲条件の後ろの列は絞りに使えない</a><a href="/sql-index/skip-scan/">次: 先頭列なしでも索引が使われる場合 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例の実行計画と答えは SQLite 3.49.1 で確かめました。</li><li>実行計画は SQLite 3.49.1 の表示です。版や統計の有無、ほかのデータベース製品では、選ばれる計画も表示の言葉も違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-index/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-index/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-index/assets/app.js" defer></script>
+</body>
+</html>

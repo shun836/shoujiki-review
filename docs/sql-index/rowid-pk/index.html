@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>主キーには索引を作る必要がある？｜rowid と自動の索引 | SQLの索引 使われる時・使われない時</title>
+<meta name="description" content="SQLite の INTEGER PRIMARY KEY は rowid で、索引を作らなくても SEARCH になります。TEXT の主キーには sqlite_autoindex という索引が自動で付きます。">
+<link rel="canonical" href="https://shoujikireview.com/sql-index/rowid-pk/">
+<meta property="og:title" content="主キーには索引を作る必要がある？｜rowid と自動の索引 | SQLの索引 使われる時・使われない時"><meta property="og:description" content="SQLite の INTEGER PRIMARY KEY は rowid で、索引を作らなくても SEARCH になります。TEXT の主キーには sqlite_autoindex という索引が自動で付きます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-index/rowid-pk/">
+<link rel="icon" href="/sql-index/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-index/_kit/kit.css">
+<link rel="stylesheet" href="/sql-index/assets/site.css">
+<link rel="stylesheet" href="/sql-index/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"主キーには索引を作る必要がある？｜rowid と自動の索引","description":"SQLite の INTEGER PRIMARY KEY は rowid で、索引を作らなくても SEARCH になります。TEXT の主キーには sqlite_autoindex という索引が自動で付きます。","url":"https://shoujikireview.com/sql-index/rowid-pk/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLの索引 使われる時・使われない時","url":"https://shoujikireview.com/sql-index/","description":"索引を作ったのに SCAN のまま、関数で包んだら遅くなった、並べ替えが省けない。SQLite の実行計画を見ながら、索引が使われる場面と使われない場面を1ページに1つずつ確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"主キーには索引を作る必要がある？ 確認クイズ","url":"https://shoujikireview.com/sql-index/rowid-pk/#drill","hasPart":[{"@type":"Question","name":"SQLite の表 item(code TEXT PRIMARY KEY, price INTEGER) で WHERE code = 'a1' を調べると、使われるのは？","acceptedAnswer":{"@type":"Answer","text":"自動で作られた索引"}},{"@type":"Question","name":"SQLite で id INTEGER PRIMARY KEY の表に CREATE INDEX x ON t(id) を足す利点は、id の一致検索ではどうなる？","acceptedAnswer":{"@type":"Answer","text":"もともと行番号で引けるので、足しても必要がない"}},{"@type":"Question","name":"SQLite で id INTEGER PRIMARY KEY の表を WHERE id + 0 = 5 で探すと？","acceptedAnswer":{"@type":"Answer","text":"式になるので全件を読む"}},{"@type":"Question","name":"SQLite で email TEXT UNIQUE の列に、同じ email への索引を手で足しました。起こる不利は？","acceptedAnswer":{"@type":"Answer","text":"同じ内容の索引が2つになり、書き込みで両方を直す"}},{"@type":"Question","name":"SQLite の表 item(code TEXT PRIMARY KEY, price INTEGER) で、WHERE price = 100 が遅いときの説明として合うのは？","acceptedAnswer":{"@type":"Answer","text":"主キーの索引は code 順で、price には索引がない"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-index/"},{"@type":"ListItem","position":2,"name":"まず読み方","item":"https://shoujikireview.com/sql-index/basic/"},{"@type":"ListItem","position":3,"name":"主キーには索引を作る必要がある？","item":"https://shoujikireview.com/sql-index/rowid-pk/"}]}</script>
+</head>
+<body data-base="/sql-index/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-index/"><img src="/sql-index/_kit/chars/owl.svg" alt="">SQLの索引 使われる時・使われない時</a>
+  <nav class="k-nav"><a href="/sql-index/basic/">まず読み方</a><a href="/sql-index/order/">列の順と範囲</a><a href="/sql-index/wrap/">関数・計算・照合順序</a><a href="/sql-index/like/">前方一致</a><a href="/sql-index/cond/">OR・除外・NULL</a><a href="/sql-index/ichiran/">索引</a><a href="/sql-index/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-index/">トップ</a> › <a href="/sql-index/basic/">まず読み方</a> › 主キーには索引を作る必要がある？</div>
+<span class="k-tag">まず読み方</span>
+<h1>主キーには索引を作る必要がある？｜rowid と自動の索引</h1>
+<div class="k-meta"><span>SQLite 3.49.1 の実行計画つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-index/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">id で探すことが多いから、id にも CREATE INDEX しておくべき？</div></div><div class="k-say"><div class="k-who"><img src="/sql-index/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">SQLite の INTEGER PRIMARY KEY は行の番号そのものじゃ。別の索引はいらぬ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>SQLite の <b>INTEGER PRIMARY KEY は rowid</b> で、索引を作らなくても SEARCH になります。TEXT の主キーには sqlite_autoindex という索引が自動で付きます。</div>
+<h2>SQLite の実行計画で見る</h2>
+<p class="pl">表と索引</p><pre class="code">CREATE TABLE item(code TEXT PRIMARY KEY, price INTEGER);</pre><div class="k-table"><table class="run"><tr><th>実行する文</th><th>EXPLAIN QUERY PLAN の表示</th></tr><tr><td><code>SELECT &#42; FROM item WHERE code = 'a1'</code></td><td>SEARCH item USING INDEX sqlite_autoindex_item_1 (code=?)</td></tr><tr><td><code>SELECT &#42; FROM item WHERE rowid = 5</code></td><td>SEARCH item USING INTEGER PRIMARY KEY (rowid=?)</td></tr><tr><td><code>SELECT &#42; FROM item WHERE price = 100</code></td><td>SCAN item</td></tr></table></div>
+<h2>主キーの型ごと</h2>
+<div class="k-table"><table><tr><th>主キーの書き方</th><th>主キーで探すときの道</th></tr><tr><td>INTEGER PRIMARY KEY</td><td>行の番号で直接 (索引は増えない)</td></tr><tr><td>TEXT PRIMARY KEY</td><td>自動で作られた索引</td></tr><tr><td>UNIQUE を付けた列</td><td>こちらも自動の索引</td></tr></table></div>
+<p>同じ列にもう1つ索引を作ると、書き込みのたびに直す物が増えるだけになりがちです。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-index/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">主キー以外の price も自動で速くなるよね？</div></div><div class="k-say"><div class="k-who"><img src="/sql-index/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">ならぬ。自動で付くのは主キーと UNIQUE の列だけじゃ。</div></div></div>
+<div class="k-warn"><b>製品で違う</b>主キーの持ち方は製品で違います。rowid は SQLite の仕組みです。</div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>SQLite の仕様を手元で調べたい人に</small><a href="https://www.amazon.co.jp/s?k=SQLite%20%E8%A7%A3%E8%AA%AC%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQLite の解説書を探す</a></li><li><small>実行した順と結果を書き分けたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-index/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="rowid-pk-1"><div class="k-q">問1　SQLite の表 item(code TEXT PRIMARY KEY, price INTEGER) で WHERE code = &#x27;a1&#x27; を調べると、使われるのは？</div><button type="button">索引はなく全件を読む</button><button type="button" data-ok>自動で作られた索引</button><button type="button">price の列の索引</button><div class="k-exp" hidden>TEXT の主キーには sqlite_autoindex_ で始まる索引が付きます。</div></div>
+<div class="k-quiz" data-id="rowid-pk-2"><div class="k-q">問2　SQLite で id INTEGER PRIMARY KEY の表に CREATE INDEX x ON t(id) を足す利点は、id の一致検索ではどうなる？</div><button type="button">足さないと全件を読むので必須</button><button type="button">足さないと id が重複できる</button><button type="button" data-ok>もともと行番号で引けるので、足しても必要がない</button><div class="k-exp" hidden>id は rowid の別名で、索引なしでも直接引けます。重複も主キーが防ぎます。</div></div>
+<div class="k-quiz" data-id="rowid-pk-3"><div class="k-q">問3　SQLite で id INTEGER PRIMARY KEY の表を WHERE id + 0 = 5 で探すと？</div><button type="button">型のエラーになる</button><button type="button" data-ok>式になるので全件を読む</button><button type="button">id = 5 と同じく行番号で引く</button><div class="k-exp" hidden>左辺が列そのものでなくなると、行番号で直接引けません。</div></div>
+<div class="k-quiz" data-id="rowid-pk-4"><div class="k-q">問4　SQLite で email TEXT UNIQUE の列に、同じ email への索引を手で足しました。起こる不利は？</div><button type="button">一致検索が全件読みに変わる</button><button type="button" data-ok>同じ内容の索引が2つになり、書き込みで両方を直す</button><button type="button">UNIQUE の制限が外れる</button><div class="k-exp" hidden>UNIQUE で自動の索引があるため、手で足した物は重複です。</div></div>
+<div class="k-quiz" data-id="rowid-pk-5"><div class="k-q">問5　SQLite の表 item(code TEXT PRIMARY KEY, price INTEGER) で、WHERE price = 100 が遅いときの説明として合うのは？</div><button type="button">数値の列は索引の対象外</button><button type="button" data-ok>主キーの索引は code 順で、price には索引がない</button><button type="button">主キーがあると他の列は索引を作れない</button><div class="k-exp" hidden>price で絞りたいなら price の索引を別に作ります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>問題を解いて身につけたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>本を開いたまま入力したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%9B%B8%E8%A6%8B%E5%8F%B0%20%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで書見台を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-index/scan-search/"><b>SCAN と SEARCH の違い</b></a><a class="k-card" href="/sql-index/covering/"><b>COVERING INDEX とは</b></a><a class="k-card" href="/sql-transaction/"><b>トランザクションの場面</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-index/scan-search/">← 前: SCAN と SEARCH の違い</a><a href="/sql-index/covering/">次: COVERING INDEX とは →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例の実行計画と答えは SQLite 3.49.1 で確かめました。</li><li>実行計画は SQLite 3.49.1 の表示です。版や統計の有無、ほかのデータベース製品では、選ばれる計画も表示の言葉も違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-index/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-index/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-index/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>random.sampleのSample larger than populationエラーの直し方 | Pythonの乱数 場面帳</title>
+<meta name="description" content="k が母集団の件数より大きい (または負の) とき ValueError です。min(k, len(a)) で上限をそろえます。">
+<link rel="canonical" href="https://shoujikireview.com/python-random/sample-too-many/">
+<meta property="og:title" content="random.sampleのSample larger than populationエラーの直し方 | Pythonの乱数 場面帳"><meta property="og:description" content="k が母集団の件数より大きい (または負の) とき ValueError です。min(k, len(a)) で上限をそろえます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-random/sample-too-many/">
+<link rel="icon" href="/python-random/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-random/_kit/kit.css">
+<link rel="stylesheet" href="/python-random/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"random.sampleのSample larger than populationエラーの直し方","description":"k が母集団の件数より大きい (または負の) とき ValueError です。min(k, len(a)) で上限をそろえます。","url":"https://shoujikireview.com/python-random/sample-too-many/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonの乱数 場面帳","url":"https://shoujikireview.com/python-random/","description":"Python の random を「同じ結果にしたい」「重ならずに選びたい」「混ぜたい」などの場面ごとに1ページずつまとめました。コードと実行結果は Python 3.12 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"件数より多く選べない 確認クイズ","url":"https://shoujikireview.com/python-random/sample-too-many/#drill","hasPart":[{"@type":"Question","name":"random.sample([1,2,3], 4) を実行すると、起きる例外は？","acceptedAnswer":{"@type":"Answer","text":"ValueError"}},{"@type":"Question","name":"random.sample([1,2,3], -1) を実行すると、起きる例外は？","acceptedAnswer":{"@type":"Answer","text":"ValueError"}},{"@type":"Question","name":"len(random.sample([1,2,3], min(5, 3))) の値は？","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"人数ちょうどの sample(a, len(a)) の結果についていえることは？","acceptedAnswer":{"@type":"Answer","text":"全要素を含む新しいリストになる"}},{"@type":"Question","name":"[1,2,3][:5] は通るのに sample([1,2,3], 5) は止まる。この違いの説明は？","acceptedAnswer":{"@type":"Answer","text":"スライスは足りない分を無視し、sample は ValueError を出す"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-random/"},{"@type":"ListItem","position":2,"name":"選ぶ","item":"https://shoujikireview.com/python-random/erabu/"},{"@type":"ListItem","position":3,"name":"件数より多く選べない","item":"https://shoujikireview.com/python-random/sample-too-many/"}]}</script>
+</head>
+<body data-base="/python-random/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-random/"><img src="/python-random/_kit/chars/owl.svg" alt="">Pythonの乱数 場面帳</a>
+  <nav class="k-nav"><a href="/python-random/tane/">同じ結果を出す</a><a href="/python-random/erabu/">選ぶ</a><a href="/python-random/mazeru/">混ぜる・分ける</a><a href="/python-random/kazu/">数を作る・秘密の値</a><a href="/python-random/ichiran/">索引</a><a href="/python-random/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-random/">トップ</a> › <a href="/python-random/erabu/">選ぶ</a> › 件数より多く選べない</div>
+<span class="k-tag">選ぶ</span>
+<h1>random.sampleのSample larger than populationエラーの直し方</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-random/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">欠席が多い日に、sample で ValueError が出て止まったの。</div></div><div class="k-say"><div class="k-who"><img src="/python-random/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">重ならずに選べるのは、多くてもいまの人数までじゃ。選ぶ数を人数に合わせるのじゃよ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>k が母集団の件数より大きい (または負の) とき ValueError</b> です。min(k, len(a)) で上限をそろえます。</div>
+<h2>人数に合わせて選ぶ</h2>
+<p class="pl">上限をそろえる</p><pre class="code">import random&#10;present = ["A", "B"&#93;&#10;need = 3&#10;try:&#10;    random.sample(present, need)&#10;except ValueError as e:&#10;    print(e)&#10;got = random.sample(present, min(need, len(present)))&#10;print(len(got), need - len(got))</pre><p class="pl">実行結果</p><pre class="out">Sample larger than population or is negative&#10;2 1</pre>
+<p>足りない人数を表示しておくと、当番が欠けたことに気づけます。</p>
+<h2>k の値と結果 (5人の名簿)</h2>
+<div class="k-table"><table><tr><th>k</th><th>結果</th></tr><tr><td>0</td><td>空のリスト</td></tr><tr><td>5</td><td>全員がばらばらの順</td></tr><tr><td>6</td><td>ValueError</td></tr><tr><td>-1</td><td>ValueError</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-random/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">多く指定したら、ある分だけ返してくれないの？</div></div><div class="k-say"><div class="k-who"><img src="/python-random/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">返さぬ。スライスとは違い、sample は足りないと例外を出すのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>書き方をすぐ引けるようにしたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li><li><small>手を動かして身につけたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E6%BC%94%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-random/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="sample-too-many-1"><div class="k-q">問1　random.sample([1,2,3], 4) を実行すると、起きる例外は？</div><button type="button">IndexError</button><button type="button">例外は出ない</button><button type="button">TypeError</button><button type="button" data-ok>ValueError</button><div class="k-exp" hidden>3個から重ならずに4個は選べません。</div></div>
+<div class="k-quiz" data-id="sample-too-many-2"><div class="k-q">問2　random.sample([1,2,3], -1) を実行すると、起きる例外は？</div><button type="button">IndexError</button><button type="button">OverflowError</button><button type="button">例外は出ない</button><button type="button" data-ok>ValueError</button><div class="k-exp" hidden>個数が負の指定も ValueError です。</div></div>
+<div class="k-quiz" data-id="sample-too-many-3"><div class="k-q">問3　len(random.sample([1,2,3], min(5, 3))) の値は？</div><button type="button">0</button><button type="button" data-ok>3</button><button type="button">2</button><button type="button">5</button><div class="k-exp" hidden>min で3になるので、全員が並べ替わって返ります。</div></div>
+<div class="k-quiz" data-id="sample-too-many-4"><div class="k-q">問4　人数ちょうどの sample(a, len(a)) の結果についていえることは？</div><button type="button">元のリストがその順に変わる</button><button type="button">ValueError になる</button><button type="button" data-ok>全要素を含む新しいリストになる</button><button type="button">同じ要素が2回入る</button><div class="k-exp" hidden>上限ちょうどは選べます。元の a は変わりません。</div></div>
+<div class="k-quiz" data-id="sample-too-many-5"><div class="k-q">問5　[1,2,3][:5] は通るのに sample([1,2,3], 5) は止まる。この違いの説明は？</div><button type="button">sample は5を3に直してから返す</button><button type="button">スライスは不足分を None で埋める</button><button type="button" data-ok>スライスは足りない分を無視し、sample は ValueError を出す</button><button type="button">スライスも実際は例外を出している</button><div class="k-exp" hidden>sample は個数の指定を守れないときに知らせます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>かっこや記号の打ち間違いが多い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li><li><small>値の動きを紙に書いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4%205mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-random/sample-nodup/"><b>重複なしで選ぶ</b></a><a class="k-card" href="/python-random/choice-one/"><b>1つ選ぶ</b></a></div>
+<div class="k-pager"><a href="/python-random/choices-dup/">← 前: choicesとsampleの違い</a><a href="/python-random/sample-set-dict/">次: set・辞書から選ぶ →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題のコードは Python 3.12 で実行して確かめました。</li><li>乱数の具体的な値は Python の版で変わることがあります。このサイトは 3.12 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-random/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-random/about/">このサイトについて</a></div></div></footer>
+<script src="/python-random/assets/app.js" defer></script>
+</body>
+</html>

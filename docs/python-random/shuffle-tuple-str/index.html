@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>文字列やタプルをランダムに並べ替える｜shuffleでTypeErrorになる理由 | Pythonの乱数 場面帳</title>
+<meta name="description" content="&quot;&quot;.join(random.sample(word, len(word))) で文字列を混ぜられます。shuffle は中身を入れ替えられる並びにだけ使えます。">
+<link rel="canonical" href="https://shoujikireview.com/python-random/shuffle-tuple-str/">
+<meta property="og:title" content="文字列やタプルをランダムに並べ替える｜shuffleでTypeErrorになる理由 | Pythonの乱数 場面帳"><meta property="og:description" content="&quot;&quot;.join(random.sample(word, len(word))) で文字列を混ぜられます。shuffle は中身を入れ替えられる並びにだけ使えます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-random/shuffle-tuple-str/">
+<link rel="icon" href="/python-random/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-random/_kit/kit.css">
+<link rel="stylesheet" href="/python-random/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"文字列やタプルをランダムに並べ替える｜shuffleでTypeErrorになる理由","description":"\"\".join(random.sample(word, len(word))) で文字列を混ぜられます。shuffle は中身を入れ替えられる並びにだけ使えます。","url":"https://shoujikireview.com/python-random/shuffle-tuple-str/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonの乱数 場面帳","url":"https://shoujikireview.com/python-random/","description":"Python の random を「同じ結果にしたい」「重ならずに選びたい」「混ぜたい」などの場面ごとに1ページずつまとめました。コードと実行結果は Python 3.12 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"文字列・タプルを混ぜる 確認クイズ","url":"https://shoujikireview.com/python-random/shuffle-tuple-str/#drill","hasPart":[{"@type":"Question","name":"random.shuffle((1,2,3)) で起きる例外は？","acceptedAnswer":{"@type":"Answer","text":"TypeError"}},{"@type":"Question","name":"type(random.sample(\"abc\", 3)).__name__ の値は？","acceptedAnswer":{"@type":"Answer","text":"list"}},{"@type":"Question","name":"len(\"\".join(random.sample(\"banana\", 6))) の値は？","acceptedAnswer":{"@type":"Answer","text":"6"}},{"@type":"Question","name":"random.shuffle(\"abc\") で起きる例外は？","acceptedAnswer":{"@type":"Answer","text":"TypeError"}},{"@type":"Question","name":"並べ替え問題で、混ぜた結果が元の単語と同じになる場合を避けたいとき、合う方法は？","acceptedAnswer":{"@type":"Answer","text":"違う結果が出るまで sample をくり返し、混ぜられる単語かも確かめる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-random/"},{"@type":"ListItem","position":2,"name":"混ぜる・分ける","item":"https://shoujikireview.com/python-random/mazeru/"},{"@type":"ListItem","position":3,"name":"文字列・タプルを混ぜる","item":"https://shoujikireview.com/python-random/shuffle-tuple-str/"}]}</script>
+</head>
+<body data-base="/python-random/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-random/"><img src="/python-random/_kit/chars/owl.svg" alt="">Pythonの乱数 場面帳</a>
+  <nav class="k-nav"><a href="/python-random/tane/">同じ結果を出す</a><a href="/python-random/erabu/">選ぶ</a><a href="/python-random/mazeru/">混ぜる・分ける</a><a href="/python-random/kazu/">数を作る・秘密の値</a><a href="/python-random/ichiran/">索引</a><a href="/python-random/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-random/">トップ</a> › <a href="/python-random/mazeru/">混ぜる・分ける</a> › 文字列・タプルを混ぜる</div>
+<span class="k-tag">混ぜる・分ける</span>
+<h1>文字列やタプルをランダムに並べ替える｜shuffleでTypeErrorになる理由</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-random/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">単語の文字を混ぜる練習問題を作りたいのに、shuffle がエラーになるの。</div></div><div class="k-say"><div class="k-who"><img src="/python-random/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">文字列とタプルは中身を書き換えられぬのじゃ。sample で新しいリストを作ってつなぐとよい。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>&quot;&quot;.join(random.sample(word, len(word)))</b> で文字列を混ぜられます。shuffle は中身を入れ替えられる並びにだけ使えます。</div>
+<h2>文字を混ぜてつなぐ</h2>
+<p class="pl">並べ替え問題を作る</p><pre class="code">import random&#10;word = "python"&#10;q = "".join(random.sample(word, len(word)))&#10;print(len(q))&#10;print(sorted(q) == sorted(word))&#10;t = (1, 2, 3)&#10;print(type(random.sample(t, 3)).__name__)</pre><p class="pl">実行結果</p><pre class="out">6&#10;True&#10;list</pre>
+<h2>渡す型と結果</h2>
+<div class="k-table"><table><tr><th>型</th><th>shuffle</th><th>sample(x, len(x))</th></tr><tr><td>list</td><td>並びが変わる</td><td>新しいリスト</td></tr><tr><td>tuple</td><td>TypeError</td><td>新しいリスト</td></tr><tr><td>str</td><td>TypeError</td><td>文字のリスト</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-random/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">タプルを sample に渡せば、タプルで返る？</div></div><div class="k-say"><div class="k-who"><img src="/python-random/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">リストで返るのじゃ。タプルが欲しければ tuple() で直す。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>書き方をすぐ引けるようにしたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li><li><small>リストや辞書を基礎から学び直す人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D%20%E3%83%AA%E3%82%B9%E3%83%88%20%E8%BE%9E%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-random/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="shuffle-tuple-str-1"><div class="k-q">問1　random.shuffle((1,2,3)) で起きる例外は？</div><button type="button">ValueError</button><button type="button">例外は出ない</button><button type="button">AttributeError</button><button type="button" data-ok>TypeError</button><div class="k-exp" hidden>タプルは要素を入れ替えられません。</div></div>
+<div class="k-quiz" data-id="shuffle-tuple-str-2"><div class="k-q">問2　type(random.sample(&quot;abc&quot;, 3)).__name__ の値は？</div><button type="button">tuple</button><button type="button">str</button><button type="button" data-ok>list</button><button type="button">set</button><div class="k-exp" hidden>文字列を渡しても、返るのは文字のリストです。</div></div>
+<div class="k-quiz" data-id="shuffle-tuple-str-3"><div class="k-q">問3　len(&quot;&quot;.join(random.sample(&quot;banana&quot;, 6))) の値は？</div><button type="button">3</button><button type="button">1</button><button type="button">5</button><button type="button" data-ok>6</button><div class="k-exp" hidden>同じ文字があっても位置は6つあるので、6文字になります。</div></div>
+<div class="k-quiz" data-id="shuffle-tuple-str-4"><div class="k-q">問4　random.shuffle(&quot;abc&quot;) で起きる例外は？</div><button type="button">IndexError</button><button type="button" data-ok>TypeError</button><button type="button">KeyError</button><button type="button">例外は出ない</button><div class="k-exp" hidden>文字列も書き換えできない型です。</div></div>
+<div class="k-quiz" data-id="shuffle-tuple-str-5"><div class="k-q">問5　並べ替え問題で、混ぜた結果が元の単語と同じになる場合を避けたいとき、合う方法は？</div><button type="button">sample を1回呼べば同じ並びは出ない</button><button type="button">shuffle に変えれば同じ並びは出ない</button><button type="button" data-ok>違う結果が出るまで sample をくり返し、混ぜられる単語かも確かめる</button><button type="button">種を固定すれば必ず違う並びになる</button><div class="k-exp" hidden>同じ並びも候補に含まれます。&quot;aaa&quot; のような単語は何度混ぜても同じなので、先に除きます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>手を動かして身につけたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E6%BC%94%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li><li><small>値の動きを紙に書いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4%205mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-random/shuffle-none/"><b>shuffleがNoneになる</b></a><a class="k-card" href="/python-random/shuffle-pairs/"><b>対応を保って混ぜる</b></a></div>
+<div class="k-pager"><a href="/python-random/shuffle-none/">← 前: shuffleがNoneになる</a><a href="/python-random/shuffle-pairs/">次: 対応を保って混ぜる →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題のコードは Python 3.12 で実行して確かめました。</li><li>乱数の具体的な値は Python の版で変わることがあります。このサイトは 3.12 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-random/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-random/about/">このサイトについて</a></div></div></footer>
+<script src="/python-random/assets/app.js" defer></script>
+</body>
+</html>

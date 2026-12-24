@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>先頭列なしでも索引が使われる場合｜ANALYZE と skip-scan | SQLの索引 使われる時・使われない時</title>
+<meta name="description" content="SQLite で ANALYZE を実行し、先頭列の値の種類が少ないと分かると、(ANY(city) AND age=?) という読み飛ばしが選ばれることがあります。">
+<link rel="canonical" href="https://shoujikireview.com/sql-index/skip-scan/">
+<meta property="og:title" content="先頭列なしでも索引が使われる場合｜ANALYZE と skip-scan | SQLの索引 使われる時・使われない時"><meta property="og:description" content="SQLite で ANALYZE を実行し、先頭列の値の種類が少ないと分かると、(ANY(city) AND age=?) という読み飛ばしが選ばれることがあります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-index/skip-scan/">
+<link rel="icon" href="/sql-index/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-index/_kit/kit.css">
+<link rel="stylesheet" href="/sql-index/assets/site.css">
+<link rel="stylesheet" href="/sql-index/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"先頭列なしでも索引が使われる場合｜ANALYZE と skip-scan","description":"SQLite で ANALYZE を実行し、先頭列の値の種類が少ないと分かると、(ANY(city) AND age=?) という読み飛ばしが選ばれることがあります。","url":"https://shoujikireview.com/sql-index/skip-scan/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLの索引 使われる時・使われない時","url":"https://shoujikireview.com/sql-index/","description":"索引を作ったのに SCAN のまま、関数で包んだら遅くなった、並べ替えが省けない。SQLite の実行計画を見ながら、索引が使われる場面と使われない場面を1ページに1つずつ確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"先頭列なしでも索引が使われる場合 確認クイズ","url":"https://shoujikireview.com/sql-index/skip-scan/#drill","hasPart":[{"@type":"Question","name":"SQLite の計画に (ANY(city) AND age=?) と出ました。何をしている？","acceptedAnswer":{"@type":"Answer","text":"city の値ごとに age の位置を探している"}},{"@type":"Question","name":"SQLite で (city, age) の索引があり、ANALYZE を一度も実行していない表では、WHERE age = 3 の計画は？","acceptedAnswer":{"@type":"Answer","text":"SCAN"}},{"@type":"Question","name":"SQLite の skip-scan が有利になりやすいのは、先頭の列がどんなとき？","acceptedAnswer":{"@type":"Answer","text":"値の種類が少なく、同じ値の行が多い"}},{"@type":"Question","name":"SQLite で ANALYZE が書き残すのは、主にどんな情報？","acceptedAnswer":{"@type":"Answer","text":"行の数や、同じ値が何行くらいあるかの目安"}},{"@type":"Question","name":"SQLite で age だけの検索がいちばん多いと分かっています。skip-scan に頼らない設計は？","acceptedAnswer":{"@type":"Answer","text":"age を先頭にした索引を作る"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-index/"},{"@type":"ListItem","position":2,"name":"列の順と範囲","item":"https://shoujikireview.com/sql-index/order/"},{"@type":"ListItem","position":3,"name":"先頭列なしでも索引が使われる場合","item":"https://shoujikireview.com/sql-index/skip-scan/"}]}</script>
+</head>
+<body data-base="/sql-index/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-index/"><img src="/sql-index/_kit/chars/owl.svg" alt="">SQLの索引 使われる時・使われない時</a>
+  <nav class="k-nav"><a href="/sql-index/basic/">まず読み方</a><a href="/sql-index/order/">列の順と範囲</a><a href="/sql-index/wrap/">関数・計算・照合順序</a><a href="/sql-index/like/">前方一致</a><a href="/sql-index/cond/">OR・除外・NULL</a><a href="/sql-index/ichiran/">索引</a><a href="/sql-index/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-index/">トップ</a> › <a href="/sql-index/order/">列の順と範囲</a> › 先頭列なしでも索引が使われる場合</div>
+<span class="k-tag">列の順と範囲</span>
+<h1>先頭列なしでも索引が使われる場合｜ANALYZE と skip-scan</h1>
+<div class="k-meta"><span>SQLite 3.49.1 の実行計画つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-index/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">先頭の列がないのに SEARCH になった！さっきの決まりと違うよ？</div></div><div class="k-say"><div class="k-who"><img src="/sql-index/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">統計を取った後は、先頭の値が少ないと飛び飛びに探すことがあるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>SQLite で ANALYZE を実行し、<b>先頭列の値の種類が少ない</b>と分かると、(ANY(city) AND age=?) という読み飛ばしが選ばれることがあります。</div>
+<h2>SQLite の実行計画で見る</h2>
+<p class="pl">表と索引</p><pre class="code">CREATE TABLE u(id INTEGER PRIMARY KEY, name TEXT, city TEXT, age INTEGER, memo TEXT, d TEXT);&#10;CREATE INDEX i_name ON u(name);&#10;CREATE INDEX i_city_age ON u(city, age);&#10;CREATE INDEX i_d ON u(d);&#10;ANALYZE;</pre><div class="k-table"><table class="run"><tr><th>実行する文</th><th>EXPLAIN QUERY PLAN の表示</th></tr><tr><td><code>SELECT &#42; FROM u WHERE age = 3</code></td><td>SEARCH u USING INDEX i_city_age (ANY(city) AND age=?)</td></tr></table></div>
+<h2>この例の条件</h2>
+<div class="k-table"><table><tr><th>項目</th><th>内容</th></tr><tr><td>行の数</td><td>1000行</td></tr><tr><td>city の値</td><td>3種類</td></tr><tr><td>事前の操作</td><td>ANALYZE を実行</td></tr></table></div>
+<p>ANY(city) は「city の値を1つずつ順に当てはめて、その中の age を探す」という意味です。city が3種類なら3回探すだけで済みます。</p>
+<div class="k-warn"><b>当てにしすぎない</b>使うかどうかは統計の中身と SQLite の版で変わります。同じ働きがない製品もあります。</div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-index/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">ANALYZE すれば、どんな列の順でもいいんだね？</div></div><div class="k-say"><div class="k-who"><img src="/sql-index/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">いや、先頭の値が多ければ飛ぶ回数が増えて選ばれぬ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>SQLite の仕様を手元で調べたい人に</small><a href="https://www.amazon.co.jp/s?k=SQLite%20%E8%A7%A3%E8%AA%AC%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQLite の解説書を探す</a></li><li><small>大きな索引を作る前に控えを取る人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91SSD%201TB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けSSDを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-index/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="skip-scan-1"><div class="k-q">問1　SQLite の計画に (ANY(city) AND age=?) と出ました。何をしている？</div><button type="button">表を端から全部読んでいる</button><button type="button">city の条件を勝手に追加して結果を減らしている</button><button type="button" data-ok>city の値ごとに age の位置を探している</button><div class="k-exp" hidden>先頭列の各値を順にたどる読み飛ばしで、結果は変わりません。</div></div>
+<div class="k-quiz" data-id="skip-scan-2"><div class="k-q">問2　SQLite で (city, age) の索引があり、ANALYZE を一度も実行していない表では、WHERE age = 3 の計画は？</div><button type="button">索引が自動で作り直される</button><button type="button" data-ok>SCAN</button><button type="button">ANY(city) を使う SEARCH</button><div class="k-exp" hidden>先頭の値が少ないという統計がないので、読み飛ばしは選ばれません。</div></div>
+<div class="k-quiz" data-id="skip-scan-3"><div class="k-q">問3　SQLite の skip-scan が有利になりやすいのは、先頭の列がどんなとき？</div><button type="button">行ごとに値がすべて違う</button><button type="button" data-ok>値の種類が少なく、同じ値の行が多い</button><button type="button">値がすべて NULL でなく長い文字列</button><div class="k-exp" hidden>飛ぶ回数は先頭列の値の種類の数です。少ないほど得になります。</div></div>
+<div class="k-quiz" data-id="skip-scan-4"><div class="k-q">問4　SQLite で ANALYZE が書き残すのは、主にどんな情報？</div><button type="button" data-ok>行の数や、同じ値が何行くらいあるかの目安</button><button type="button">新しい索引そのもの</button><button type="button">問い合わせの結果の控え</button><div class="k-exp" hidden>sqlite_stat1 という表に目安が入り、計画を選ぶ材料になります。</div></div>
+<div class="k-quiz" data-id="skip-scan-5"><div class="k-q">問5　SQLite で age だけの検索がいちばん多いと分かっています。skip-scan に頼らない設計は？</div><button type="button">ANALYZE を検索のたびに実行する</button><button type="button">city の値をわざと1種類にする</button><button type="button" data-ok>age を先頭にした索引を作る</button><div class="k-exp" hidden>よく使う条件には、その列が先頭の索引を用意するのが確実です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>問題を解いて身につけたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>実行した順と結果を書き分けたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-index/leftmost/"><b>複合索引は先頭の列がないと使いにくい</b></a><a class="k-card" href="/sql-index/range-then-eq/"><b>範囲条件の後ろの列は絞りに使えない</b></a></div>
+<div class="k-pager"><a href="/sql-index/in-list/">← 前: IN は索引を使える？</a><a href="/sql-index/function-wrap/">次: 列を関数で包むと索引が使われない →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例の実行計画と答えは SQLite 3.49.1 で確かめました。</li><li>実行計画は SQLite 3.49.1 の表示です。版や統計の有無、ほかのデータベース製品では、選ばれる計画も表示の言葉も違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-index/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-index/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-index/assets/app.js" defer></script>
+</body>
+</html>

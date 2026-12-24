@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonのtask.cancelはすぐ止まらない。次のawaitでCancelledError | Pythonのasyncioの動き方 場面帳</title>
+<meta name="description" content="task.cancel() は取り消しの依頼です。タスクの中の await の所で CancelledError が起き、そこから終了します。">
+<link rel="canonical" href="https://shoujikireview.com/python-asyncio/cancel/">
+<meta property="og:title" content="Pythonのtask.cancelはすぐ止まらない。次のawaitでCancelledError | Pythonのasyncioの動き方 場面帳"><meta property="og:description" content="task.cancel() は取り消しの依頼です。タスクの中の await の所で CancelledError が起き、そこから終了します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-asyncio/cancel/">
+<link rel="icon" href="/python-asyncio/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-asyncio/_kit/kit.css">
+<link rel="stylesheet" href="/python-asyncio/assets/site.css">
+<link rel="stylesheet" href="/python-asyncio/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonのtask.cancelはすぐ止まらない。次のawaitでCancelledError","description":"task.cancel() は取り消しの依頼です。タスクの中の await の所で CancelledError が起き、そこから終了します。","url":"https://shoujikireview.com/python-asyncio/cancel/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのasyncioの動き方 場面帳","url":"https://shoujikireview.com/python-asyncio/","description":"「呼んだのに実行されない」「並行にならない」「時間切れや取り消しの後どうなる」などの場面を、1ページに1つずつ説明するサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"cancelの届き方 確認クイズ","url":"https://shoujikireview.com/python-asyncio/cancel/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？ (import asyncio 済み。行の区切りは / で表示)\nasync def job():\n    try:\n        await asyncio.sleep(1)\n    except asyncio.CancelledError:\n        print(\"job cancelled\")\n        raise\nasync def main():\n    t = asyncio.create_task(job())\n    await asyncio.sleep(0)\n    t.cancel()\n    print(\"main\")\n    try:\n        await t\n    except asyncio.CancelledError:\n        pass\nasyncio.run(main())","acceptedAnswer":{"@type":"Answer","text":"main / job cancelled"}},{"@type":"Question","name":"次のコードの表示は？ (import asyncio 済み)\nasync def job():\n    return 1\nasync def main():\n    t = asyncio.create_task(job())\n    await t\n    print(t.cancel(), t.cancelled())\nasyncio.run(main())","acceptedAnswer":{"@type":"Answer","text":"False False"}},{"@type":"Question","name":"一度も動き始めていないタスクを cancel して await すると、中身はどうなる？","acceptedAnswer":{"@type":"Answer","text":"1行も実行されずに取り消される"}},{"@type":"Question","name":"中に await が無く計算だけのタスクを、動いている途中で取り消せる？","acceptedAnswer":{"@type":"Answer","text":"取り消せない。例外が入る所が無いから"}},{"@type":"Question","name":"中で CancelledError を受けて raise せずに return した。タスクは取り消し扱いになる？","acceptedAnswer":{"@type":"Answer","text":"ならない。普通に終わった扱いになる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-asyncio/"},{"@type":"ListItem","position":2,"name":"時間切れと取り消し","item":"https://shoujikireview.com/python-asyncio/jikan/"},{"@type":"ListItem","position":3,"name":"cancelの届き方","item":"https://shoujikireview.com/python-asyncio/cancel/"}]}</script>
+</head>
+<body data-base="/python-asyncio/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-asyncio/"><img src="/python-asyncio/_kit/chars/owl.svg" alt="">Pythonのasyncioの動き方 場面帳</a>
+  <nav class="k-nav"><a href="/python-asyncio/kihon/">コルーチンと await</a><a href="/python-asyncio/matome/">複数をまとめて待つ</a><a href="/python-asyncio/jikan/">時間切れと取り消し</a><a href="/python-asyncio/seigen/">絞る・止まる</a><a href="/python-asyncio/ichiran/">索引</a><a href="/python-asyncio/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-asyncio/">トップ</a> › <a href="/python-asyncio/jikan/">時間切れと取り消し</a> › cancelの届き方</div>
+<span class="k-tag">時間切れと取り消し</span>
+<h1>Pythonのtask.cancelはすぐ止まらない。次のawaitでCancelledError</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-asyncio/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">cancel したのに done() が False のままだよ。</div></div><div class="k-say"><div class="k-who"><img src="/python-asyncio/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">cancel は頼むだけじゃ。タスクが動く番になって例外が届くのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>task.cancel() は取り消しの依頼</b>です。タスクの中の <b>await の所で CancelledError</b> が起き、そこから終了します。</div>
+<h2>依頼した直後と後</h2>
+<p class="pl">依頼した直後と後</p><pre class="code">import asyncio&#10;&#10;async def job():&#10;    await asyncio.sleep(1)&#10;&#10;async def main():&#10;    t = asyncio.create_task(job())&#10;    await asyncio.sleep(0)&#10;    print(t.cancel())&#10;    print(t.done(), t.cancelled())&#10;    try:&#10;        await t&#10;    except asyncio.CancelledError:&#10;        print("取り消された")&#10;    print(t.done(), t.cancelled())&#10;&#10;asyncio.run(main())</pre><p class="pl">実行結果</p><pre class="out">True&#10;False False&#10;取り消された&#10;True True</pre>
+<h2>cancelまわりの値</h2>
+<div class="k-table"><table><tr><th>呼ぶ物</th><th>返すもの</th></tr><tr><td>t.cancel()</td><td>依頼できたら True、終了済みなら False</td></tr><tr><td>t.done()</td><td>終了していれば True (取り消しも含む)</td></tr><tr><td>t.cancelled()</td><td>取り消しで終わっていれば True</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-asyncio/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">cancel の次の行では、もう後片付けも終わってる？</div></div><div class="k-say"><div class="k-who"><img src="/python-asyncio/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">終わっておらぬ。await で終了を待つまでは分からぬぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>通信の待ちを扱う仕事の人に</small><a href="https://www.amazon.co.jp/s?k=Python%20Web%20API%20%E9%96%8B%E7%99%BA%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の Web 開発の本を探す</a></li><li><small>非同期処理を体系立てて学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%9D%9E%E5%90%8C%E6%9C%9F%E5%87%A6%E7%90%86%20asyncio%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の非同期処理の本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-asyncio/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="cancel-1"><div class="k-q">問1　次のコードの表示は？ (import asyncio 済み。行の区切りは / で表示)
+async def job():
+    try:
+        await asyncio.sleep(1)
+    except asyncio.CancelledError:
+        print(&quot;job cancelled&quot;)
+        raise
+async def main():
+    t = asyncio.create_task(job())
+    await asyncio.sleep(0)
+    t.cancel()
+    print(&quot;main&quot;)
+    try:
+        await t
+    except asyncio.CancelledError:
+        pass
+asyncio.run(main())</div><button type="button" data-ok>main / job cancelled</button><button type="button">main</button><button type="button">job cancelled / main</button><button type="button">job cancelled</button><div class="k-exp" hidden>cancel の呼び出しだけでは中身は動かず、main が await した所で初めて job に例外が届きます。</div></div>
+<div class="k-quiz" data-id="cancel-2"><div class="k-q">問2　次のコードの表示は？ (import asyncio 済み)
+async def job():
+    return 1
+async def main():
+    t = asyncio.create_task(job())
+    await t
+    print(t.cancel(), t.cancelled())
+asyncio.run(main())</div><button type="button">True True</button><button type="button">True False</button><button type="button">False True</button><button type="button" data-ok>False False</button><div class="k-exp" hidden>すでに終わったタスクは取り消せないので、cancel も cancelled も False です。</div></div>
+<div class="k-quiz" data-id="cancel-3"><div class="k-q">問3　一度も動き始めていないタスクを cancel して await すると、中身はどうなる？</div><button type="button" data-ok>1行も実行されずに取り消される</button><button type="button">最後まで実行される</button><button type="button">最初の await までは必ず実行される</button><button type="button">2回実行される</button><div class="k-exp" hidden>始まる前に取り消しが決まったタスクは、本体を実行せずに終わります。try の外の準備も後片付けも走りません。</div></div>
+<div class="k-quiz" data-id="cancel-4"><div class="k-q">問4　中に await が無く計算だけのタスクを、動いている途中で取り消せる？</div><button type="button" data-ok>取り消せない。例外が入る所が無いから</button><button type="button">計算の行の途中で止まる</button><button type="button">1秒後に強制終了される</button><button type="button">別のスレッドが止める</button><div class="k-exp" hidden>取り消しは中断する所で届きます。計算の区切りで await asyncio.sleep(0) を入れると届くようになります。</div></div>
+<div class="k-quiz" data-id="cancel-5"><div class="k-q">問5　中で CancelledError を受けて raise せずに return した。タスクは取り消し扱いになる？</div><button type="button">何度でも自動で取り消される</button><button type="button">RuntimeError で停止する</button><button type="button" data-ok>ならない。普通に終わった扱いになる</button><button type="button">必ず取り消し扱いになる</button><div class="k-exp" hidden>例外を飲み込むと依頼が無かったように見えます。公式文書は、後片付けの後は送り直すよう勧めています。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>記号の入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li><li><small>コードと出力を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-asyncio/cancel-cleanup/"><b>取り消しの後片付け</b></a><a class="k-card" href="/python-asyncio/wait-first/"><b>最初の1件を待つ</b></a><a class="k-card" href="/python-basic/lessons/exceptions/"><b>例外処理の基本ドリル</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-asyncio/timeout-cm/">← 前: ブロックの期限</a><a href="/python-asyncio/cancel-cleanup/">次: 取り消しの後片付け →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/asyncio-task.html" rel="noopener">Python 公式ドキュメント「Coroutines and Tasks」</a> (2026年12月24日に確認)</li><li>版で動きや使える機能が変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-asyncio/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-asyncio/about/">このサイトについて</a></div></div></footer>
+<script src="/python-asyncio/assets/app.js" defer></script>
+</body>
+</html>

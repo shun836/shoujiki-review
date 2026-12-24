@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonのwait_forで時間切れにする。TimeoutErrorと中の処理の取り消し | Pythonのasyncioの動き方 場面帳</title>
+<meta name="description" content="await asyncio.wait_for(処理, timeout=秒) は、超えると処理を取り消して TimeoutError を出します。3.11以降は asyncio.TimeoutError と組み込みの TimeoutErro…">
+<link rel="canonical" href="https://shoujikireview.com/python-asyncio/wait-for/">
+<meta property="og:title" content="Pythonのwait_forで時間切れにする。TimeoutErrorと中の処理の取り消し | Pythonのasyncioの動き方 場面帳"><meta property="og:description" content="await asyncio.wait_for(処理, timeout=秒) は、超えると処理を取り消して TimeoutError を出します。3.11以降は asyncio.TimeoutError と組み込みの TimeoutErro…"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-asyncio/wait-for/">
+<link rel="icon" href="/python-asyncio/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-asyncio/_kit/kit.css">
+<link rel="stylesheet" href="/python-asyncio/assets/site.css">
+<link rel="stylesheet" href="/python-asyncio/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonのwait_forで時間切れにする。TimeoutErrorと中の処理の取り消し","description":"await asyncio.wait_for(処理, timeout=秒) は、超えると処理を取り消して TimeoutError を出します。3.11以降は asyncio.TimeoutError と組み込みの TimeoutErro…","url":"https://shoujikireview.com/python-asyncio/wait-for/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのasyncioの動き方 場面帳","url":"https://shoujikireview.com/python-asyncio/","description":"「呼んだのに実行されない」「並行にならない」「時間切れや取り消しの後どうなる」などの場面を、1ページに1つずつ説明するサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"wait_forの時間切れ 確認クイズ","url":"https://shoujikireview.com/python-asyncio/wait-for/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？ (import asyncio 済み)\nasync def job():\n    await asyncio.sleep(0.01)\n    return \"ok\"\nasync def main():\n    try:\n        print(await asyncio.wait_for(job(), 1))\n    except TimeoutError:\n        print(\"timeout\")\nasyncio.run(main())","acceptedAnswer":{"@type":"Answer","text":"ok"}},{"@type":"Question","name":"次のコードの表示は？ (import asyncio 済み。行の区切りは / で表示)\nasync def job():\n    try:\n        await asyncio.sleep(1)\n    finally:\n        print(\"cancel\")\nasync def main():\n    try:\n        await asyncio.wait_for(job(), 0.01)\n    except TimeoutError:\n        print(\"timeout\")\nasyncio.run(main())","acceptedAnswer":{"@type":"Answer","text":"cancel / timeout"}},{"@type":"Question","name":"3.10以前で wait_for の時間切れを捕まえる書き方として正しいのは？","acceptedAnswer":{"@type":"Answer","text":"except asyncio.TimeoutError:"}},{"@type":"Question","name":"時間切れになった処理を、次の行でもう一度 await して結果をもらえる？","acceptedAnswer":{"@type":"Answer","text":"もらえない。タスクは取り消されている"}},{"@type":"Question","name":"中で time.sleep(0.2) をする処理に wait_for の期限0.01秒を付けた。期限どおり打ち切れる？","acceptedAnswer":{"@type":"Answer","text":"打ち切れない。待ちが終わるまでループが動けない"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-asyncio/"},{"@type":"ListItem","position":2,"name":"時間切れと取り消し","item":"https://shoujikireview.com/python-asyncio/jikan/"},{"@type":"ListItem","position":3,"name":"wait_forの時間切れ","item":"https://shoujikireview.com/python-asyncio/wait-for/"}]}</script>
+</head>
+<body data-base="/python-asyncio/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-asyncio/"><img src="/python-asyncio/_kit/chars/owl.svg" alt="">Pythonのasyncioの動き方 場面帳</a>
+  <nav class="k-nav"><a href="/python-asyncio/kihon/">コルーチンと await</a><a href="/python-asyncio/matome/">複数をまとめて待つ</a><a href="/python-asyncio/jikan/">時間切れと取り消し</a><a href="/python-asyncio/seigen/">絞る・止まる</a><a href="/python-asyncio/ichiran/">索引</a><a href="/python-asyncio/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-asyncio/">トップ</a> › <a href="/python-asyncio/jikan/">時間切れと取り消し</a> › wait_forの時間切れ</div>
+<span class="k-tag">時間切れと取り消し</span>
+<h1>Pythonのwait_forで時間切れにする。TimeoutErrorと中の処理の取り消し</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-asyncio/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">返事が遅い処理は、途中で打ち切りたいの。</div></div><div class="k-say"><div class="k-who"><img src="/python-asyncio/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">wait_for に秒数を渡すのじゃ。時間が来ると中の処理は取り消される。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>await asyncio.wait_for(処理, timeout=秒)</b> は、超えると<b>処理を取り消して TimeoutError</b> を出します。<b>3.11以降</b>は asyncio.TimeoutError と組み込みの TimeoutError が同じです。</div>
+<h2>打ち切られる側の様子</h2>
+<p class="pl">打ち切られる側の様子</p><pre class="code">import asyncio&#10;&#10;async def slow():&#10;    try:&#10;        await asyncio.sleep(1)&#10;    except asyncio.CancelledError:&#10;        print("中で取り消しを受けた")&#10;        raise&#10;&#10;async def main():&#10;    try:&#10;        await asyncio.wait_for(slow(), timeout=0.01)&#10;    except TimeoutError:&#10;        print("時間切れ")&#10;    print(asyncio.TimeoutError is TimeoutError)&#10;&#10;asyncio.run(main())</pre><p class="pl">実行結果</p><pre class="out">中で取り消しを受けた&#10;時間切れ&#10;True</pre>
+<h2>結果の分かれ方</h2>
+<div class="k-table"><table><tr><th>状況</th><th>wait_for の結果</th></tr><tr><td>期限内に終わる</td><td>戻り値が返る</td></tr><tr><td>期限を超える</td><td>中を取り消して TimeoutError</td></tr><tr><td>中で例外が出る</td><td>その例外が出る</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-asyncio/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">時間切れの後も、裏で処理は続くんだよね？</div></div><div class="k-say"><div class="k-who"><img src="/python-asyncio/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">続かぬ。取り消されるのじゃ。続けたいなら shield を使う。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>非同期処理を体系立てて学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%9D%9E%E5%90%8C%E6%9C%9F%E5%87%A6%E7%90%86%20asyncio%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の非同期処理の本を探す</a></li><li><small>通信の待ちを扱う仕事の人に</small><a href="https://www.amazon.co.jp/s?k=Python%20Web%20API%20%E9%96%8B%E7%99%BA%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の Web 開発の本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-asyncio/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="wait-for-1"><div class="k-q">問1　次のコードの表示は？ (import asyncio 済み)
+async def job():
+    await asyncio.sleep(0.01)
+    return &quot;ok&quot;
+async def main():
+    try:
+        print(await asyncio.wait_for(job(), 1))
+    except TimeoutError:
+        print(&quot;timeout&quot;)
+asyncio.run(main())</div><button type="button">timeout</button><button type="button" data-ok>ok</button><button type="button">None</button><button type="button">CancelledError</button><div class="k-exp" hidden>0.01秒の処理は1秒の期限より早く終わるので、戻り値が表示されます。</div></div>
+<div class="k-quiz" data-id="wait-for-2"><div class="k-q">問2　次のコードの表示は？ (import asyncio 済み。行の区切りは / で表示)
+async def job():
+    try:
+        await asyncio.sleep(1)
+    finally:
+        print(&quot;cancel&quot;)
+async def main():
+    try:
+        await asyncio.wait_for(job(), 0.01)
+    except TimeoutError:
+        print(&quot;timeout&quot;)
+asyncio.run(main())</div><button type="button">cancel</button><button type="button">timeout</button><button type="button" data-ok>cancel / timeout</button><button type="button">timeout / cancel</button><div class="k-exp" hidden>期限が来ると先に中の処理へ取り消しが届き、その後で呼んだ側に TimeoutError が出ます。</div></div>
+<div class="k-quiz" data-id="wait-for-3"><div class="k-q">問3　3.10以前で wait_for の時間切れを捕まえる書き方として正しいのは？</div><button type="button" data-ok>except asyncio.TimeoutError:</button><button type="button">except KeyboardInterrupt:</button><button type="button">except TimeoutError: だけで必ず足りる</button><button type="button">例外は出ないので不要</button><div class="k-exp" hidden>3.10以前は asyncio.TimeoutError が別のクラスでした。3.11以降は同じ物なので、どちらでも受けられます。</div></div>
+<div class="k-quiz" data-id="wait-for-4"><div class="k-q">問4　時間切れになった処理を、次の行でもう一度 await して結果をもらえる？</div><button type="button">最初から自動でやり直される</button><button type="button" data-ok>もらえない。タスクは取り消されている</button><button type="button">必ず None が返る</button><button type="button">もらえる。続きから再開する</button><div class="k-exp" hidden>wait_for は時間切れの時点で対象を取り消します。やり直すなら新しく呼びます。</div></div>
+<div class="k-quiz" data-id="wait-for-5"><div class="k-q">問5　中で time.sleep(0.2) をする処理に wait_for の期限0.01秒を付けた。期限どおり打ち切れる？</div><button type="button">構文エラーになる</button><button type="button">0.01秒で必ず打ち切られる</button><button type="button">別スレッドで打ち切られる</button><button type="button" data-ok>打ち切れない。待ちが終わるまでループが動けない</button><div class="k-exp" hidden>期限の確認もループの仕事です。ブロックする呼び出しは中断できません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>実行の順番を書き出して追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>記号の入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-asyncio/timeout-cm/"><b>ブロックの期限</b></a><a class="k-card" href="/python-asyncio/shield/"><b>shieldで守る</b></a><a class="k-card" href="/python-basic/lessons/exceptions/"><b>例外処理の基本ドリル</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-asyncio/taskgroup-error/">← 前: TaskGroupで失敗</a><a href="/python-asyncio/timeout-cm/">次: ブロックの期限 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/asyncio-task.html" rel="noopener">Python 公式ドキュメント「Coroutines and Tasks」</a> (2026年12月24日に確認)</li><li><a href="https://docs.python.org/3.12/library/asyncio-exceptions.html" rel="noopener">Python 公式ドキュメント「asyncio Exceptions」</a> (2026年12月24日に確認)</li><li>版で動きや使える機能が変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-asyncio/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-asyncio/about/">このサイトについて</a></div></div></footer>
+<script src="/python-asyncio/assets/app.js" defer></script>
+</body>
+</html>

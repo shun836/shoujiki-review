@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SCAN と SEARCH の違い｜EXPLAIN QUERY PLAN の読み方 | SQLの索引 使われる時・使われない時</title>
+<meta name="description" content="SQLite で SEARCH は条件で場所を絞って読むこと、SCAN は端から順に読むことです。USING INDEX の後に、使った索引の名前が出ます。">
+<link rel="canonical" href="https://shoujikireview.com/sql-index/scan-search/">
+<meta property="og:title" content="SCAN と SEARCH の違い｜EXPLAIN QUERY PLAN の読み方 | SQLの索引 使われる時・使われない時"><meta property="og:description" content="SQLite で SEARCH は条件で場所を絞って読むこと、SCAN は端から順に読むことです。USING INDEX の後に、使った索引の名前が出ます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-index/scan-search/">
+<link rel="icon" href="/sql-index/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-index/_kit/kit.css">
+<link rel="stylesheet" href="/sql-index/assets/site.css">
+<link rel="stylesheet" href="/sql-index/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"SCAN と SEARCH の違い｜EXPLAIN QUERY PLAN の読み方","description":"SQLite で SEARCH は条件で場所を絞って読むこと、SCAN は端から順に読むことです。USING INDEX の後に、使った索引の名前が出ます。","url":"https://shoujikireview.com/sql-index/scan-search/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLの索引 使われる時・使われない時","url":"https://shoujikireview.com/sql-index/","description":"索引を作ったのに SCAN のまま、関数で包んだら遅くなった、並べ替えが省けない。SQLite の実行計画を見ながら、索引が使われる場面と使われない場面を1ページに1つずつ確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"SCAN と SEARCH の違い 確認クイズ","url":"https://shoujikireview.com/sql-index/scan-search/#drill","hasPart":[{"@type":"Question","name":"SQLite の実行計画が SEARCH u USING INDEX i_city_age (city=?) でした。WHERE は city = 'a' AND memo = 'x' です。memo の条件はどう扱われている？","acceptedAnswer":{"@type":"Answer","text":"索引では絞らず、読んだ行で確かめる"}},{"@type":"Question","name":"SQLite で索引のない列を条件にした SELECT の計画として出るのはどれ？","acceptedAnswer":{"@type":"Answer","text":"SCAN (表の名前)"}},{"@type":"Question","name":"SQLite で SELECT の前に EXPLAIN QUERY PLAN を付けて実行すると、返ってくるのは？","acceptedAnswer":{"@type":"Answer","text":"どう読むかの計画の行"}},{"@type":"Question","name":"SQLite で u(name) に索引があり、SELECT * FROM u ORDER BY name の計画が SCAN u USING INDEX i_name でした。正しい読み方は？","acceptedAnswer":{"@type":"Answer","text":"索引の順に全部の行を読んでいる"}},{"@type":"Question","name":"SQLite で索引を作った後も計画が SCAN のままでした。最初に疑うとよいのは？","acceptedAnswer":{"@type":"Answer","text":"WHERE の書き方が索引の列や並びと合っていないこと"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-index/"},{"@type":"ListItem","position":2,"name":"まず読み方","item":"https://shoujikireview.com/sql-index/basic/"},{"@type":"ListItem","position":3,"name":"SCAN と SEARCH の違い","item":"https://shoujikireview.com/sql-index/scan-search/"}]}</script>
+</head>
+<body data-base="/sql-index/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-index/"><img src="/sql-index/_kit/chars/owl.svg" alt="">SQLの索引 使われる時・使われない時</a>
+  <nav class="k-nav"><a href="/sql-index/basic/">まず読み方</a><a href="/sql-index/order/">列の順と範囲</a><a href="/sql-index/wrap/">関数・計算・照合順序</a><a href="/sql-index/like/">前方一致</a><a href="/sql-index/cond/">OR・除外・NULL</a><a href="/sql-index/ichiran/">索引</a><a href="/sql-index/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-index/">トップ</a> › <a href="/sql-index/basic/">まず読み方</a> › SCAN と SEARCH の違い</div>
+<span class="k-tag">まず読み方</span>
+<h1>SCAN と SEARCH の違い｜EXPLAIN QUERY PLAN の読み方</h1>
+<div class="k-meta"><span>SQLite 3.49.1 の実行計画つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-index/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">索引を作ったのに、使われたかどうかはどこを見れば分かるの？</div></div><div class="k-say"><div class="k-who"><img src="/sql-index/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">文の頭に EXPLAIN QUERY PLAN を付けるのじゃ。SEARCH か SCAN かと、索引の名前が出るぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>SQLite で <b>SEARCH</b> は条件で場所を絞って読むこと、<b>SCAN</b> は端から順に読むことです。USING INDEX の後に、使った索引の名前が出ます。</div>
+<h2>SQLite の実行計画で見る</h2>
+<p class="pl">表と索引</p><pre class="code">CREATE TABLE u(id INTEGER PRIMARY KEY, name TEXT, city TEXT, age INTEGER, memo TEXT, d TEXT);&#10;CREATE INDEX i_name ON u(name);&#10;CREATE INDEX i_city_age ON u(city, age);&#10;CREATE INDEX i_d ON u(d);</pre><div class="k-table"><table class="run"><tr><th>実行する文</th><th>EXPLAIN QUERY PLAN の表示</th></tr><tr><td><code>SELECT &#42; FROM u WHERE name = 'sato'</code></td><td>SEARCH u USING INDEX i_name (name=?)</td></tr><tr><td><code>SELECT &#42; FROM u WHERE memo = 'x'</code></td><td>SCAN u</td></tr></table></div>
+<h2>出てくる言葉</h2>
+<div class="k-table"><table><tr><th>表示</th><th>読み方</th></tr><tr><td>SEARCH u USING INDEX i_name (name=?)</td><td>索引 i_name で name が一致する所へ直接向かう</td></tr><tr><td>SCAN u</td><td>表 u を端から全部読む</td></tr><tr><td>かっこの中の name=?</td><td>索引で絞りに使えた条件</td></tr></table></div>
+<p>EXPLAIN QUERY PLAN は読み方の計画を返すだけで、元の SELECT の結果は返しません。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-index/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">SCAN USING INDEX と出たら、条件で絞れたということ？</div></div><div class="k-say"><div class="k-who"><img src="/sql-index/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">そうとは限らぬ。索引を端から順に読んでいるだけのこともあるのじゃ。</div></div></div>
+<div class="k-warn"><b>表示の形は製品で違う</b>EXPLAIN の書き方も出る言葉も、データベース製品や版で違います。このサイトの表示は SQLite 3.49.1 のものです。</div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>SQL を基礎から確かめ直す人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL 入門書を探す</a></li><li><small>実行した順と結果を書き分けたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-index/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="scan-search-1"><div class="k-q">問1　SQLite の実行計画が SEARCH u USING INDEX i_city_age (city=?) でした。WHERE は city = &#x27;a&#x27; AND memo = &#x27;x&#x27; です。memo の条件はどう扱われている？</div><button type="button">memo の条件は無視される</button><button type="button" data-ok>索引では絞らず、読んだ行で確かめる</button><button type="button">memo も索引で絞っている</button><div class="k-exp" hidden>かっこに出るのは索引で絞った条件だけです。残りは行を読んでから判定します。</div></div>
+<div class="k-quiz" data-id="scan-search-2"><div class="k-q">問2　SQLite で索引のない列を条件にした SELECT の計画として出るのはどれ？</div><button type="button">エラーになり実行できない</button><button type="button" data-ok>SCAN (表の名前)</button><button type="button">SEARCH (表の名前) USING INDEX</button><div class="k-exp" hidden>索引がなくても問い合わせはできます。端から読むだけです。</div></div>
+<div class="k-quiz" data-id="scan-search-3"><div class="k-q">問3　SQLite で SELECT の前に EXPLAIN QUERY PLAN を付けて実行すると、返ってくるのは？</div><button type="button">条件に合うデータの行</button><button type="button">実行にかかった秒数</button><button type="button" data-ok>どう読むかの計画の行</button><div class="k-exp" hidden>計画の確認用で、データや時間は返しません。</div></div>
+<div class="k-quiz" data-id="scan-search-4"><div class="k-q">問4　SQLite で u(name) に索引があり、SELECT * FROM u ORDER BY name の計画が SCAN u USING INDEX i_name でした。正しい読み方は？</div><button type="button" data-ok>索引の順に全部の行を読んでいる</button><button type="button">条件で一部の行に絞っている</button><button type="button">索引を使わず並べ替えている</button><div class="k-exp" hidden>SCAN は絞り込みなしです。索引の並び順を利用して全件を読みます。</div></div>
+<div class="k-quiz" data-id="scan-search-5"><div class="k-q">問5　SQLite で索引を作った後も計画が SCAN のままでした。最初に疑うとよいのは？</div><button type="button" data-ok>WHERE の書き方が索引の列や並びと合っていないこと</button><button type="button">SELECT では索引が使われないこと</button><button type="button">索引は翌日まで有効にならないこと</button><div class="k-exp" hidden>索引は作った直後から候補になります。列を関数で包む、先頭列がないなどが典型です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>問題を解いて身につけたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>本を開いたまま入力したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%9B%B8%E8%A6%8B%E5%8F%B0%20%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで書見台を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-index/rowid-pk/"><b>主キーには索引を作る必要がある？</b></a><a class="k-card" href="/sql-index/function-wrap/"><b>列を関数で包むと索引が使われない</b></a><a class="k-card" href="/sql-join/"><b>結合の場面を読む</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><span></span><a href="/sql-index/rowid-pk/">次: 主キーには索引を作る必要がある？ →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例の実行計画と答えは SQLite 3.49.1 で確かめました。</li><li>実行計画は SQLite 3.49.1 の表示です。版や統計の有無、ほかのデータベース製品では、選ばれる計画も表示の言葉も違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-index/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-index/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-index/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonのfor内のlambdaが全部同じ値になる時はpartialで固定 | Pythonのfunctools 使う場面の見分け</title>
+<meta name="description" content="ループで関数を作るときは partial(f, i) にすると、その回の値が固定されます。lambda は呼んだ時点の i を読みます。">
+<link rel="canonical" href="https://shoujikireview.com/python-functools/partial-loop/">
+<meta property="og:title" content="Pythonのfor内のlambdaが全部同じ値になる時はpartialで固定 | Pythonのfunctools 使う場面の見分け"><meta property="og:description" content="ループで関数を作るときは partial(f, i) にすると、その回の値が固定されます。lambda は呼んだ時点の i を読みます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-functools/partial-loop/">
+<link rel="icon" href="/python-functools/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-functools/_kit/kit.css">
+<link rel="stylesheet" href="/python-functools/assets/site.css">
+<link rel="stylesheet" href="/python-functools/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonのfor内のlambdaが全部同じ値になる時はpartialで固定","description":"ループで関数を作るときは partial(f, i) にすると、その回の値が固定されます。lambda は呼んだ時点の i を読みます。","url":"https://shoujikireview.com/python-functools/partial-loop/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのfunctools 使う場面の見分け","url":"https://shoujikireview.com/python-functools/","description":"partial、lru_cache、reduce、cmp_to_key、singledispatch などを「どの場面で使うか」で1ページずつ分けたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"for の中の関数 確認クイズ","url":"https://shoujikireview.com/python-functools/partial-loop/#drill","hasPart":[{"@type":"Question","name":"from functools import partial; x = 1; f = partial(print, x); x = 2; f() の表示は？","acceptedAnswer":{"@type":"Answer","text":"1"}},{"@type":"Question","name":"x = 1; f = lambda: print(x); x = 2; f() の表示は？","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"from functools import partial; a = [1]; f = partial(len, a); a.append(2); print(f()) の表示は？","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"from functools import partial; fs = [partial(pow, i) for i in [2, 3]]; print([f(2) for f in fs]) の表示は？","acceptedAnswer":{"@type":"Answer","text":"[4, 9]"}},{"@type":"Question","name":"ループの中で呼んだ時の最新値を読んでほしいとき、選ぶのは?","acceptedAnswer":{"@type":"Answer","text":"lambda で変数を読ませる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-functools/"},{"@type":"ListItem","position":2,"name":"引数を固定する","item":"https://shoujikireview.com/python-functools/partial/"},{"@type":"ListItem","position":3,"name":"for の中の関数","item":"https://shoujikireview.com/python-functools/partial-loop/"}]}</script>
+</head>
+<body data-base="/python-functools/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-functools/"><img src="/python-functools/_kit/chars/owl.svg" alt="">Pythonのfunctools 使う場面の見分け</a>
+  <nav class="k-nav"><a href="/python-functools/partial/">引数を固定する</a><a href="/python-functools/cache/">結果を覚える</a><a href="/python-functools/reduce/">1つの値に畳む</a><a href="/python-functools/order/">比べて並べる</a><a href="/python-functools/dispatch/">型で処理を分ける</a><a href="/python-functools/ichiran/">索引</a><a href="/python-functools/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-functools/">トップ</a> › <a href="/python-functools/partial/">引数を固定する</a> › for の中の関数</div>
+<span class="k-tag">引数を固定する</span>
+<h1>Pythonのfor内のlambdaが全部同じ値になる時はpartialで固定</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-functools/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">for でボタン3つ分の関数を作ったら、全部が最後の番号になったの。</div></div><div class="k-say"><div class="k-who"><img src="/python-functools/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">lambda は呼ばれた時に変数を読みに行く。partial は作った時の値を持つのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>ループで関数を作るときは <b>partial(f, i)</b> にすると、その回の値が固定されます。lambda は呼んだ時点の i を読みます。</div>
+<h2>lambda と partial を比べる</h2>
+<p class="pl">lambda と partial を比べる</p><pre class="code">from functools import partial&#10;a = [lambda: i for i in range(3)&#93;&#10;b = [partial(int, i) for i in range(3)&#93;&#10;print([f() for f in a&#93;)&#10;print([f() for f in b&#93;)</pre><p class="pl">実行結果</p><pre class="out">[2, 2, 2&#93;&#10;[0, 1, 2&#93;</pre>
+<h2>変数を後で書き換えた場合</h2>
+<p class="pl">変数を後で書き換えた場合</p><pre class="code">from functools import partial&#10;name = "old"&#10;later = lambda: name&#10;fixed = partial(str, name)&#10;name = "new"&#10;print(later(), fixed())</pre><p class="pl">実行結果</p><pre class="out">new old</pre>
+<h2>まとめて確かめる</h2>
+<div class="k-table"><table><tr><th>書き方</th><th>値が決まる時</th></tr><tr><td>lambda: i</td><td>呼んだ時</td></tr><tr><td>lambda i=i: i</td><td>作った時</td></tr><tr><td>partial(f, i)</td><td>作った時</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-functools/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">partial なら、リストの中身が後で変わっても昔のまま?</div></div><div class="k-say"><div class="k-who"><img src="/python-functools/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">固定するのは物への参照じゃ。同じリストに足した分は見えるぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>名簿や記録の処理を自動化したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 業務自動化の本を探す</a></li><li><small>Python を基礎から学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8%20%E3%83%AA%E3%82%B9%E3%83%88%20%E8%BE%9E%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-functools/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="partial-loop-1"><div class="k-q">問1　from functools import partial; x = 1; f = partial(print, x); x = 2; f() の表示は？</div><button type="button">2</button><button type="button">None</button><button type="button" data-ok>1</button><button type="button">3</button><div class="k-exp" hidden>作った時点の x の値 1 が入っています。</div></div>
+<div class="k-quiz" data-id="partial-loop-2"><div class="k-q">問2　x = 1; f = lambda: print(x); x = 2; f() の表示は？</div><button type="button">3</button><button type="button" data-ok>2</button><button type="button">1</button><button type="button">None</button><div class="k-exp" hidden>lambda は呼んだ時の x を読みます。</div></div>
+<div class="k-quiz" data-id="partial-loop-3"><div class="k-q">問3　from functools import partial; a = [1]; f = partial(len, a); a.append(2); print(f()) の表示は？</div><button type="button">0</button><button type="button">1</button><button type="button" data-ok>2</button><button type="button">3</button><div class="k-exp" hidden>固定したのは同じリストなので、追加後の長さになります。</div></div>
+<div class="k-quiz" data-id="partial-loop-4"><div class="k-q">問4　from functools import partial; fs = [partial(pow, i) for i in [2, 3]]; print([f(2) for f in fs]) の表示は？</div><button type="button">[9, 9]</button><button type="button">[4, 4]</button><button type="button">[4, 8]</button><button type="button" data-ok>[4, 9]</button><div class="k-exp" hidden>それぞれ 2 と 3 が固定され、2乗します。</div></div>
+<div class="k-quiz" data-id="partial-loop-5"><div class="k-q">問5　ループの中で呼んだ時の最新値を読んでほしいとき、選ぶのは?</div><button type="button">変数名を文字列にして partial に渡す</button><button type="button">partial で変数を渡す</button><button type="button">partial を2回重ねる</button><button type="button" data-ok>lambda で変数を読ませる</button><div class="k-exp" hidden>partial は作った時の値を持つため、最新値を追いません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>分岐やくり返しを紙に書いて整理する人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4%205mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>手を動かして覚えたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%20%E7%B7%B4%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-functools/partial-inspect/"><b>func と args を見る</b></a><a class="k-card" href="/python-functools/partialmethod/"><b>メソッドを固定する</b></a></div>
+<div class="k-pager"><a href="/python-functools/partial-override/">← 前: キーワードは上書き可</a><a href="/python-functools/partial-inspect/">次: func と args を見る →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/functools.html" rel="noopener">Python 公式ドキュメント「functools」</a> (2026年12月24日に確認)</li><li>動作は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-functools/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-functools/about/">このサイトについて</a></div></div></footer>
+<script src="/python-functools/assets/app.js" defer></script>
+</body>
+</html>

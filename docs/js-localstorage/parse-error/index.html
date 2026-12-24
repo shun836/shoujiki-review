@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>localStorageの値が壊れたときの対処｜JSON.parseとtry/catch | localStorage 場面帳</title>
+<meta name="description" content="保存の値は書き換えられる前提で読みます。JSON.parse を try/catch で囲み、失敗したら初期値を使います。">
+<link rel="canonical" href="https://shoujikireview.com/js-localstorage/parse-error/">
+<meta property="og:title" content="localStorageの値が壊れたときの対処｜JSON.parseとtry/catch | localStorage 場面帳"><meta property="og:description" content="保存の値は書き換えられる前提で読みます。JSON.parse を try/catch で囲み、失敗したら初期値を使います。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-localstorage/parse-error/">
+<link rel="icon" href="/js-localstorage/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-localstorage/_kit/kit.css">
+<link rel="stylesheet" href="/js-localstorage/assets/site.css">
+<link rel="stylesheet" href="/js-localstorage/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"localStorageの値が壊れたときの対処｜JSON.parseとtry/catch","description":"保存の値は書き換えられる前提で読みます。JSON.parse を try/catch で囲み、失敗したら初期値を使います。","url":"https://shoujikireview.com/js-localstorage/parse-error/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"localStorage 場面帳","url":"https://shoujikireview.com/js-localstorage/","description":"「数値が文字になる」「[object Object] になる」「別のアドレスで読めない」など、ブラウザの保存でつまずく場面を、1ページ1つの問いで、コードと実行結果つきでまとめました。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"壊れた値に備える 確認クイズ","url":"https://shoujikireview.com/js-localstorage/parse-error/#drill","hasPart":[{"@type":"Question","name":"保存が空の状態で try { JSON.parse('abc'); } catch (e) { console.log(e.name); } を実行すると、表示は？","acceptedAnswer":{"@type":"Answer","text":"SyntaxError"}},{"@type":"Question","name":"保存が空の状態で localStorage.setItem('u', undefined); console.log(localStorage.getItem('u')); を実行すると、表示は？","acceptedAnswer":{"@type":"Answer","text":"undefined"}},{"@type":"Question","name":"保存が空の状態で try { JSON.parse(''); console.log('ok'); } catch (e) { console.log('ng'); } を実行すると、表示は？","acceptedAnswer":{"@type":"Answer","text":"ng"}},{"@type":"Question","name":"文字列を setItem でそのまま保存し、読むときに JSON.parse している。起きることはどれ？","acceptedAnswer":{"@type":"Answer","text":"例外になる文字がある"}},{"@type":"Question","name":"catch で何もせず、壊れた値を残すと次に起きることはどれ？","acceptedAnswer":{"@type":"Answer","text":"開くたびに同じ失敗を繰り返す"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-localstorage/"},{"@type":"ListItem","position":2,"name":"JSONで保存する","item":"https://shoujikireview.com/js-localstorage/json/"},{"@type":"ListItem","position":3,"name":"壊れた値に備える","item":"https://shoujikireview.com/js-localstorage/parse-error/"}]}</script>
+</head>
+<body data-base="/js-localstorage/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-localstorage/"><img src="/js-localstorage/_kit/chars/owl.svg" alt="">localStorage 場面帳</a>
+  <nav class="k-nav"><a href="/js-localstorage/kihon/">保存と読み出し</a><a href="/js-localstorage/json/">JSONで保存する</a><a href="/js-localstorage/kieru/">残る・消える・分かれる</a><a href="/js-localstorage/chuui/">困らないための注意</a><a href="/js-localstorage/ichiran/">索引</a><a href="/js-localstorage/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-localstorage/">トップ</a> › <a href="/js-localstorage/json/">JSONで保存する</a> › 壊れた値に備える</div>
+<span class="k-tag">JSONで保存する</span>
+<h1>localStorageの値が壊れたときの対処｜JSON.parseとtry/catch</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-localstorage/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">ある日から画面が真っ白に。保存の値がおかしいと起きるの？</div></div><div class="k-say"><div class="k-who"><img src="/js-localstorage/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">JSON でない文字を parse すると例外で止まる。try と catch で受けて初期値にするのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>保存の値は<b>書き換えられる前提</b>で読みます。JSON.parse を <b>try/catch</b> で囲み、失敗したら初期値を使います。</div>
+<h2>コードと表示</h2>
+<pre class="code">localStorage.setItem(&#x27;cfg&#x27;, &#x27;dark&#x27;);&#10;function load() &#123;&#10;  try &#123;&#10;    return JSON.parse(localStorage.getItem(&#x27;cfg&#x27;)) ?? &#x27;light&#x27;;&#10;  &#125; catch (e) &#123;&#10;    console.log(e.name);&#10;    localStorage.removeItem(&#x27;cfg&#x27;);&#10;    return &#x27;light&#x27;;&#10;  &#125;&#10;&#125;&#10;console.log(load());&#10;console.log(localStorage.getItem(&#x27;cfg&#x27;));</pre><p class="pl">Edge での console.log の表示</p><pre class="out">SyntaxError&#10;light&#10;null</pre>
+<h2>整理</h2>
+<div class="k-table"><table><tr><th>読み出した文字列</th><th>JSON.parse の結果</th></tr><tr><td>&#x27;dark&#x27;</td><td>SyntaxError</td></tr><tr><td>&#x27;&quot;dark&quot;&#x27;</td><td>文字列 dark</td></tr><tr><td>null</td><td>null</td></tr><tr><td>&#x27;&#117;ndefined&#x27;</td><td>SyntaxError</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-localstorage/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">自分で保存した値なのに壊れるの？</div></div><div class="k-say"><div class="k-who"><img src="/js-localstorage/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">古い版のページが別の形で保存していたり、利用者が開発者ツールで変えたりするのじゃ。</div></div></div>
+<p>捨てると困る内容は、消す前に別の鍵へ退避する方法もあります。</p>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>長い時間パソコンで書く人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%20%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E8%A7%92%E5%BA%A6%E8%AA%BF%E6%95%B4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでノートPCスタンドを探す</a></li><li><small>ページ作りから学び直す人に</small><a href="https://www.amazon.co.jp/s?k=HTML%20CSS%20JavaScript%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWeb制作の入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-localstorage/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="parse-error-1"><div class="k-q">問1　保存が空の状態で try { JSON.parse(&#x27;abc&#x27;); } catch (e) { console.log(e.name); } を実行すると、表示は？</div><button type="button">null</button><button type="button">TypeError</button><button type="button" data-ok>SyntaxError</button><div class="k-exp" hidden>JSON の形でない文字列は SyntaxError になります。</div></div>
+<div class="k-quiz" data-id="parse-error-2"><div class="k-q">問2　保存が空の状態で localStorage.setItem(&#x27;u&#x27;, &#117;ndefined); console.log(localStorage.getItem(&#x27;u&#x27;)); を実行すると、表示は？</div><button type="button">null</button><button type="button">例外</button><button type="button" data-ok>&#117;ndefined</button><div class="k-exp" hidden>&#117;ndefined も文字にされて保存されます。これを parse すると失敗します。</div></div>
+<div class="k-quiz" data-id="parse-error-3"><div class="k-q">問3　保存が空の状態で try { JSON.parse(&#x27;&#x27;); console.log(&#x27;ok&#x27;); } catch (e) { console.log(&#x27;ng&#x27;); } を実行すると、表示は？</div><button type="button">null</button><button type="button" data-ok>ng</button><button type="button">ok</button><div class="k-exp" hidden>空の文字列は JSON として読めません。</div></div>
+<div class="k-quiz" data-id="parse-error-4"><div class="k-q">問4　文字列を setItem でそのまま保存し、読むときに JSON.parse している。起きることはどれ？</div><button type="button">保存の時点で例外になる</button><button type="button" data-ok>例外になる文字がある</button><button type="button">必ず同じ文字が戻る</button><div class="k-exp" hidden>保存と読み出しの形をそろえます。JSON で読むなら JSON で保存します。</div></div>
+<div class="k-quiz" data-id="parse-error-5"><div class="k-q">問5　catch で何もせず、壊れた値を残すと次に起きることはどれ？</div><button type="button">値が自動で消える</button><button type="button">ブラウザが自動で直す</button><button type="button" data-ok>開くたびに同じ失敗を繰り返す</button><div class="k-exp" hidden>初期値で上書きするか削除すると、次回から正常に読めます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>秘密の扱いを学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Web%E3%82%BB%E3%82%AD%E3%83%A5%E3%83%AA%E3%83%86%E3%82%A3%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWebの安全の本を探す</a></li><li><small>学んだ所に印を残したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%81%B5%E3%81%9B%E3%82%93%20%E8%A6%8B%E5%87%BA%E3%81%97%20%E7%B4%B0%E5%9E%8B&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでふせんを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-localstorage/json-hozon/"><b>JSONで保存</b></a><a class="k-card" href="/js-localstorage/katachi/"><b>保存の形を変えるとき</b></a><a class="k-card" href="/js-localstorage/object/"><b>[object Object] になる</b></a></div>
+<div class="k-pager"><a href="/js-localstorage/mapset/">← 前: MapとSetは消える</a><a href="/js-localstorage/update/">次: 変えたら保存し直す →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例の表示は Microsoft Edge で実行して確かめました。</li><li>表示は Windows 版の Microsoft Edge (ヘッドレス) の結果です。ほかのブラウザの動きや、容量の上限の値は確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-localstorage/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-localstorage/about/">このサイトについて</a></div></div></footer>
+<script src="/js-localstorage/assets/app.js" defer></script>
+</body>
+</html>

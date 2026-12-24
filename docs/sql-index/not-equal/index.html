@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>&lt;&gt; や NOT は索引で絞れる？｜除外の条件 | SQLの索引 使われる時・使われない時</title>
+<meta name="description" content="SQLite で &lt;&gt; (等しくない) や NOT BETWEEN は、SELECT * の形では索引で絞り込まれず SCAN になります。">
+<link rel="canonical" href="https://shoujikireview.com/sql-index/not-equal/">
+<meta property="og:title" content="&lt;&gt; や NOT は索引で絞れる？｜除外の条件 | SQLの索引 使われる時・使われない時"><meta property="og:description" content="SQLite で &lt;&gt; (等しくない) や NOT BETWEEN は、SELECT * の形では索引で絞り込まれず SCAN になります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-index/not-equal/">
+<link rel="icon" href="/sql-index/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-index/_kit/kit.css">
+<link rel="stylesheet" href="/sql-index/assets/site.css">
+<link rel="stylesheet" href="/sql-index/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"<> や NOT は索引で絞れる？｜除外の条件","description":"SQLite で <> (等しくない) や NOT BETWEEN は、SELECT * の形では索引で絞り込まれず SCAN になります。","url":"https://shoujikireview.com/sql-index/not-equal/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLの索引 使われる時・使われない時","url":"https://shoujikireview.com/sql-index/","description":"索引を作ったのに SCAN のまま、関数で包んだら遅くなった、並べ替えが省けない。SQLite の実行計画を見ながら、索引が使われる場面と使われない場面を1ページに1つずつ確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"<> や NOT は索引で絞れる？ 確認クイズ","url":"https://shoujikireview.com/sql-index/not-equal/#drill","hasPart":[{"@type":"Question","name":"SQLite で name が NULL の行がある表を WHERE name <> 'a' で探すと、NULL の行は？","acceptedAnswer":{"@type":"Answer","text":"返らない"}},{"@type":"Question","name":"SQLite で値が open、hold、done の3種類の列から done 以外を索引で引きたい。条件の書き方は？","acceptedAnswer":{"@type":"Answer","text":"status IN ('open', 'hold')"}},{"@type":"Question","name":"SQLite で SELECT name FROM u WHERE name <> 'a' の計画が SCAN u USING COVERING INDEX i_name でした。意味は？","acceptedAnswer":{"@type":"Answer","text":"索引だけを端から読んでいる"}},{"@type":"Question","name":"SQLite で name < 'm' OR name > 'm' に書き換えて SEARCH になっても、速くなるとは限らない理由は？","acceptedAnswer":{"@type":"Answer","text":"ほぼ全部の行を索引経由で読むことになりうるから"}},{"@type":"Question","name":"SQLite で age の索引がある表に WHERE NOT (age < 18) と書きました。索引で絞りたいときの直し方は？","acceptedAnswer":{"@type":"Answer","text":"age >= 18 と書く"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-index/"},{"@type":"ListItem","position":2,"name":"OR・除外・NULL","item":"https://shoujikireview.com/sql-index/cond/"},{"@type":"ListItem","position":3,"name":"<> や NOT は索引で絞れる？","item":"https://shoujikireview.com/sql-index/not-equal/"}]}</script>
+</head>
+<body data-base="/sql-index/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-index/"><img src="/sql-index/_kit/chars/owl.svg" alt="">SQLの索引 使われる時・使われない時</a>
+  <nav class="k-nav"><a href="/sql-index/basic/">まず読み方</a><a href="/sql-index/order/">列の順と範囲</a><a href="/sql-index/wrap/">関数・計算・照合順序</a><a href="/sql-index/like/">前方一致</a><a href="/sql-index/cond/">OR・除外・NULL</a><a href="/sql-index/ichiran/">索引</a><a href="/sql-index/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-index/">トップ</a> › <a href="/sql-index/cond/">OR・除外・NULL</a> › &lt;&gt; や NOT は索引で絞れる？</div>
+<span class="k-tag">OR・除外・NULL</span>
+<h1>&lt;&gt; や NOT は索引で絞れる？｜除外の条件</h1>
+<div class="k-meta"><span>SQLite 3.49.1 の実行計画つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-index/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">status が done でない物だけ見たい。索引はあるのに SCAN。</div></div><div class="k-say"><div class="k-who"><img src="/sql-index/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">「以外」は行き先が定まらぬ。残る方を指定できないか考えるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>SQLite で <b>&lt;&gt; (等しくない)</b> や <b>NOT BETWEEN</b> は、SELECT * の形では索引で絞り込まれず SCAN になります。</div>
+<h2>SQLite の実行計画で見る</h2>
+<p class="pl">表と索引</p><pre class="code">CREATE TABLE u(id INTEGER PRIMARY KEY, name TEXT, city TEXT, age INTEGER, memo TEXT, d TEXT);&#10;CREATE INDEX i_name ON u(name);&#10;CREATE INDEX i_city_age ON u(city, age);&#10;CREATE INDEX i_d ON u(d);</pre><div class="k-table"><table class="run"><tr><th>実行する文</th><th>EXPLAIN QUERY PLAN の表示</th></tr><tr><td><code>SELECT &#42; FROM u WHERE name &lt;&gt; 'sato'</code></td><td>SCAN u</td></tr><tr><td><code>SELECT &#42; FROM u WHERE name NOT BETWEEN 'a' AND 'c'</code></td><td>SCAN u</td></tr><tr><td><code>SELECT &#42; FROM u WHERE name &lt; 'm' OR name &gt; 'm'</code></td><td>MULTI-INDEX OR<br>INDEX 1<br>SEARCH u USING INDEX i_name (name&lt;?)<br>INDEX 2<br>SEARCH u USING INDEX i_name (name&gt;?)</td></tr></table></div>
+<h2>言い換えるとき</h2>
+<div class="k-table"><table><tr><th>条件</th><th>この表での計画</th></tr><tr><td>name &lt;&gt; &#x27;m&#x27;</td><td>全件を読む</td></tr><tr><td>name &lt; &#x27;m&#x27; OR name &gt; &#x27;m&#x27;</td><td>2つの範囲を索引で読む</td></tr></table></div>
+<p>範囲に言い換えると計画は変わりますが、ほとんどの行が対象なら速くなるとは限りません。表を行ごとに読み直す手間がかかるためです。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-index/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">SEARCH になれば必ず速いんだよね？</div></div><div class="k-say"><div class="k-who"><img src="/sql-index/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">大部分の行を返すなら、端から読む方が軽いこともあるぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>SQL を基礎から確かめ直す人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL 入門書を探す</a></li><li><small>実行した順と結果を書き分けたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-index/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="not-equal-1"><div class="k-q">問1　SQLite で name が NULL の行がある表を WHERE name &lt;&gt; &#x27;a&#x27; で探すと、NULL の行は？</div><button type="button">返る</button><button type="button" data-ok>返らない</button><button type="button">エラーになる</button><div class="k-exp" hidden>NULL との比較は真にならないためです。必要なら OR name IS NULL を足します。</div></div>
+<div class="k-quiz" data-id="not-equal-2"><div class="k-q">問2　SQLite で値が open、hold、done の3種類の列から done 以外を索引で引きたい。条件の書き方は？</div><button type="button" data-ok>status IN (&#x27;open&#x27;, &#x27;hold&#x27;)</button><button type="button">status NOT IN (&#x27;done&#x27;)</button><button type="button">status &lt;&gt; &#x27;done&#x27;</button><div class="k-exp" hidden>残したい値を並べると、一致検索になります。値の種類が増えたら直す必要があります。</div></div>
+<div class="k-quiz" data-id="not-equal-3"><div class="k-q">問3　SQLite で SELECT name FROM u WHERE name &lt;&gt; &#x27;a&#x27; の計画が SCAN u USING COVERING INDEX i_name でした。意味は？</div><button type="button">&#x27;a&#x27; を飛ばして索引で位置を決めている</button><button type="button">表の本体を端から読んでいる</button><button type="button" data-ok>索引だけを端から読んでいる</button><div class="k-exp" hidden>SCAN なので絞り込みではありません。列が索引で足りるため索引を読みます。</div></div>
+<div class="k-quiz" data-id="not-equal-4"><div class="k-q">問4　SQLite で name &lt; &#x27;m&#x27; OR name &gt; &#x27;m&#x27; に書き換えて SEARCH になっても、速くなるとは限らない理由は？</div><button type="button">範囲の条件は結果が変わるから</button><button type="button" data-ok>ほぼ全部の行を索引経由で読むことになりうるから</button><button type="button">索引が検索のたびに作り直されるから</button><div class="k-exp" hidden>索引から表の行へ飛ぶ回数が多いと、端から読むより重いことがあります。</div></div>
+<div class="k-quiz" data-id="not-equal-5"><div class="k-q">問5　SQLite で age の索引がある表に WHERE NOT (age &lt; 18) と書きました。索引で絞りたいときの直し方は？</div><button type="button" data-ok>age &gt;= 18 と書く</button><button type="button">age &lt;&gt; 18 と書く</button><button type="button">NOT (age + 0 &lt; 18) と書く</button><div class="k-exp" hidden>否定を比較の向きに直せば範囲になります。NULL の行はどちらでも返りません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>問題を解いて身につけたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>本を開いたまま入力したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%9B%B8%E8%A6%8B%E5%8F%B0%20%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで書見台を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-index/or-condition/"><b>OR でつなぐと索引が使われない？</b></a><a class="k-card" href="/sql-index/is-null/"><b>IS NULL は索引を使える？</b></a><a class="k-card" href="/sql-join/"><b>結合の場面を読む</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-index/or-condition/">← 前: OR でつなぐと索引が使われない？</a><a href="/sql-index/is-null/">次: IS NULL は索引を使える？ →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例の実行計画と答えは SQLite 3.49.1 で確かめました。</li><li>実行計画は SQLite 3.49.1 の表示です。版や統計の有無、ほかのデータベース製品では、選ばれる計画も表示の言葉も違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-index/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-index/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-index/assets/app.js" defer></script>
+</body>
+</html>

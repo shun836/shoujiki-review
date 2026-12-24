@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonのgatherで全部の結果をそろえるreturn_exceptions=True | Pythonのasyncioの動き方 場面帳</title>
+<meta name="description" content="gather(..., return_exceptions=True) は全部の終了を待ち、失敗した位置には例外オブジェクトが入ります。使う側で isinstance で分けます。">
+<link rel="canonical" href="https://shoujikireview.com/python-asyncio/return-exceptions/">
+<meta property="og:title" content="Pythonのgatherで全部の結果をそろえるreturn_exceptions=True | Pythonのasyncioの動き方 場面帳"><meta property="og:description" content="gather(..., return_exceptions=True) は全部の終了を待ち、失敗した位置には例外オブジェクトが入ります。使う側で isinstance で分けます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-asyncio/return-exceptions/">
+<link rel="icon" href="/python-asyncio/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-asyncio/_kit/kit.css">
+<link rel="stylesheet" href="/python-asyncio/assets/site.css">
+<link rel="stylesheet" href="/python-asyncio/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonのgatherで全部の結果をそろえるreturn_exceptions=True","description":"gather(..., return_exceptions=True) は全部の終了を待ち、失敗した位置には例外オブジェクトが入ります。使う側で isinstance で分けます。","url":"https://shoujikireview.com/python-asyncio/return-exceptions/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのasyncioの動き方 場面帳","url":"https://shoujikireview.com/python-asyncio/","description":"「呼んだのに実行されない」「並行にならない」「時間切れや取り消しの後どうなる」などの場面を、1ページに1つずつ説明するサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"失敗も結果にする 確認クイズ","url":"https://shoujikireview.com/python-asyncio/return-exceptions/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？ (import asyncio 済み)\nasync def ng():\n    raise ValueError(\"x\")\nasync def ok():\n    return 1\nasync def main():\n    rs = await asyncio.gather(ok(), ng(), return_exceptions=True)\n    print(type(rs[1]).__name__)\nasyncio.run(main())","acceptedAnswer":{"@type":"Answer","text":"ValueError"}},{"@type":"Question","name":"次のコードの表示は？ (import asyncio 済み)\nasync def f(x):\n    if x == 0:\n        raise KeyError(x)\n    return 1\nasync def main():\n    rs = await asyncio.gather(f(1), f(0), f(2), return_exceptions=True)\n    print(sum(r for r in rs if isinstance(r, int)))\nasyncio.run(main())","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"return_exceptions=True の結果を調べずに sum() に渡すと、失敗があった場合どうなる？","acceptedAnswer":{"@type":"Answer","text":"例外オブジェクトは足せず TypeError になる"}},{"@type":"Question","name":"return_exceptions=True の結果の並びはどうなる？","acceptedAnswer":{"@type":"Answer","text":"渡した順のまま、失敗も同じ位置に入る"}},{"@type":"Question","name":"失敗した入力がどれかを知りたい。どう対応させる？","acceptedAnswer":{"@type":"Answer","text":"入力のリストと結果を zip で組にする"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-asyncio/"},{"@type":"ListItem","position":2,"name":"複数をまとめて待つ","item":"https://shoujikireview.com/python-asyncio/matome/"},{"@type":"ListItem","position":3,"name":"失敗も結果にする","item":"https://shoujikireview.com/python-asyncio/return-exceptions/"}]}</script>
+</head>
+<body data-base="/python-asyncio/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-asyncio/"><img src="/python-asyncio/_kit/chars/owl.svg" alt="">Pythonのasyncioの動き方 場面帳</a>
+  <nav class="k-nav"><a href="/python-asyncio/kihon/">コルーチンと await</a><a href="/python-asyncio/matome/">複数をまとめて待つ</a><a href="/python-asyncio/jikan/">時間切れと取り消し</a><a href="/python-asyncio/seigen/">絞る・止まる</a><a href="/python-asyncio/ichiran/">索引</a><a href="/python-asyncio/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-asyncio/">トップ</a> › <a href="/python-asyncio/matome/">複数をまとめて待つ</a> › 失敗も結果にする</div>
+<span class="k-tag">複数をまとめて待つ</span>
+<h1>Pythonのgatherで全部の結果をそろえるreturn_exceptions=True</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-asyncio/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">10件のうち1件が失敗しても、残りの結果は全部ほしいの。</div></div><div class="k-say"><div class="k-who"><img src="/python-asyncio/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">return_exceptions=True を付けるのじゃ。例外が結果の位置にそのまま入る。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>gather(..., return_exceptions=True)</b> は全部の終了を待ち、失敗した位置には<b>例外オブジェクト</b>が入ります。使う側で isinstance で分けます。</div>
+<h2>成功と失敗を分ける</h2>
+<p class="pl">成功と失敗を分ける</p><pre class="code">import asyncio&#10;&#10;async def half(x):&#10;    await asyncio.sleep(0.01)&#10;    if x % 2:&#10;        raise ValueError(f"&#123;x&#125;は奇数")&#10;    return x // 2&#10;&#10;async def main():&#10;    rs = await asyncio.gather(&#42;[half(i) for i in range(4)&#93;,&#10;                              return_exceptions=True)&#10;    for r in rs:&#10;        if isinstance(r, Exception):&#10;            print("失敗", r)&#10;        else:&#10;            print("成功", r)&#10;&#10;asyncio.run(main())</pre><p class="pl">実行結果</p><pre class="out">成功 0&#10;失敗 1は奇数&#10;成功 1&#10;失敗 3は奇数</pre>
+<h2>指定の有無の違い</h2>
+<div class="k-table"><table><tr><th>指定</th><th>例外が起きると</th><th>戻り値</th></tr><tr><td>なし (False)</td><td>すぐ呼んだ側に送出</td><td>返らない</td></tr><tr><td>True</td><td>全部の終了を待つ</td><td>例外も並ぶリスト</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-asyncio/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">True にすれば、失敗は自動で無視してくれる？</div></div><div class="k-say"><div class="k-who"><img src="/python-asyncio/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">無視ではない。例外が値として入るだけじゃ。調べずに使うと誤りが紛れるぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>非同期処理を体系立てて学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%9D%9E%E5%90%8C%E6%9C%9F%E5%87%A6%E7%90%86%20asyncio%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の非同期処理の本を探す</a></li><li><small>書いて身につけたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%20%E7%B7%B4%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-asyncio/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="return-exceptions-1"><div class="k-q">問1　次のコードの表示は？ (import asyncio 済み)
+async def ng():
+    raise ValueError(&quot;x&quot;)
+async def ok():
+    return 1
+async def main():
+    rs = await asyncio.gather(ok(), ng(), return_exceptions=True)
+    print(type(rs[1]).__name__)
+asyncio.run(main())</div><button type="button">int</button><button type="button" data-ok>ValueError</button><button type="button">str</button><button type="button">NoneType</button><div class="k-exp" hidden>2番目は失敗したので、結果の位置には例外オブジェクトが入っています。</div></div>
+<div class="k-quiz" data-id="return-exceptions-2"><div class="k-q">問2　次のコードの表示は？ (import asyncio 済み)
+async def f(x):
+    if x == 0:
+        raise KeyError(x)
+    return 1
+async def main():
+    rs = await asyncio.gather(f(1), f(0), f(2), return_exceptions=True)
+    print(sum(r for r in rs if isinstance(r, int)))
+asyncio.run(main())</div><button type="button" data-ok>2</button><button type="button">1</button><button type="button">3</button><button type="button">0</button><div class="k-exp" hidden>成功した2件の 1 だけが int で、失敗の位置の例外は数に入りません。</div></div>
+<div class="k-quiz" data-id="return-exceptions-3"><div class="k-q">問3　return_exceptions=True の結果を調べずに sum() に渡すと、失敗があった場合どうなる？</div><button type="button">もとの例外が再び送出される</button><button type="button">失敗分が 0 として数えられる</button><button type="button" data-ok>例外オブジェクトは足せず TypeError になる</button><button type="button">失敗分が自動で除かれる</button><div class="k-exp" hidden>例外は普通の値として並ぶだけなので、足し算の前に種類を見て分けます。</div></div>
+<div class="k-quiz" data-id="return-exceptions-4"><div class="k-q">問4　return_exceptions=True の結果の並びはどうなる？</div><button type="button" data-ok>渡した順のまま、失敗も同じ位置に入る</button><button type="button">成功が前、失敗が後ろにまとまる</button><button type="button">失敗した分は詰められて短くなる</button><button type="button">終わった順に並ぶ</button><div class="k-exp" hidden>位置が変わらないので、入力と結果を zip で対応させられます。</div></div>
+<div class="k-quiz" data-id="return-exceptions-5"><div class="k-q">問5　失敗した入力がどれかを知りたい。どう対応させる？</div><button type="button" data-ok>入力のリストと結果を zip で組にする</button><button type="button">例外の種類名で入力を推測する</button><button type="button">失敗の順に入力を並べ直す</button><button type="button">最後の1件だけ調べる</button><div class="k-exp" hidden>結果は渡した順なので、同じ並びの入力と組にすれば特定できます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ノートPCで長く書く人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E9%AB%98%E3%81%95%E8%AA%BF%E6%95%B4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでノートパソコンスタンドを探す</a></li><li><small>コードと出力を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-asyncio/gather-error/"><b>gatherで1つ失敗</b></a><a class="k-card" href="/python-asyncio/gather-order/"><b>gatherの順番</b></a><a class="k-card" href="/python-basic/lessons/list/"><b>リストの基本ドリル</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-asyncio/gather-error/">← 前: gatherで1つ失敗</a><a href="/python-asyncio/as-completed/">次: 終わった順に処理 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/asyncio-task.html" rel="noopener">Python 公式ドキュメント「Coroutines and Tasks」</a> (2026年12月24日に確認)</li><li>版で動きや使える機能が変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-asyncio/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-asyncio/about/">このサイトについて</a></div></div></footer>
+<script src="/python-asyncio/assets/app.js" defer></script>
+</body>
+</html>

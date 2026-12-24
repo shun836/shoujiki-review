@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonのasyncio.Queueとワーカーで仕事を順にさばく | Pythonのasyncioの動き方 場面帳</title>
+<meta name="description" content="asyncio.Queue に仕事を入れ、ワーカーのタスクを必要な数だけ作ります。task_done() を呼ぶと join() で全件の完了を待てます。最後にワーカーを取り消します。">
+<link rel="canonical" href="https://shoujikireview.com/python-asyncio/queue-worker/">
+<meta property="og:title" content="Pythonのasyncio.Queueとワーカーで仕事を順にさばく | Pythonのasyncioの動き方 場面帳"><meta property="og:description" content="asyncio.Queue に仕事を入れ、ワーカーのタスクを必要な数だけ作ります。task_done() を呼ぶと join() で全件の完了を待てます。最後にワーカーを取り消します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-asyncio/queue-worker/">
+<link rel="icon" href="/python-asyncio/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-asyncio/_kit/kit.css">
+<link rel="stylesheet" href="/python-asyncio/assets/site.css">
+<link rel="stylesheet" href="/python-asyncio/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonのasyncio.Queueとワーカーで仕事を順にさばく","description":"asyncio.Queue に仕事を入れ、ワーカーのタスクを必要な数だけ作ります。task_done() を呼ぶと join() で全件の完了を待てます。最後にワーカーを取り消します。","url":"https://shoujikireview.com/python-asyncio/queue-worker/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのasyncioの動き方 場面帳","url":"https://shoujikireview.com/python-asyncio/","description":"「呼んだのに実行されない」「並行にならない」「時間切れや取り消しの後どうなる」などの場面を、1ページに1つずつ説明するサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"キューとワーカー 確認クイズ","url":"https://shoujikireview.com/python-asyncio/queue-worker/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？ (import asyncio 済み。行の区切りは / で表示)\nasync def main():\n    q = asyncio.Queue()\n    for x in (1, 2, 3):\n        q.put_nowait(x)\n    while not q.empty():\n        print(q.get_nowait())\nasyncio.run(main())","acceptedAnswer":{"@type":"Answer","text":"1 / 2 / 3"}},{"@type":"Question","name":"次のコードの表示は？ (import asyncio 済み)\nasync def main():\n    q = asyncio.Queue()\n    try:\n        print(await asyncio.wait_for(q.get(), 0.01))\n    except TimeoutError:\n        print(\"wait\")\nasyncio.run(main())","acceptedAnswer":{"@type":"Answer","text":"wait"}},{"@type":"Question","name":"ワーカーが task_done() を呼び忘れると、join() はどうなる？","acceptedAnswer":{"@type":"Answer","text":"完了の数が足りず、待ち続ける"}},{"@type":"Question","name":"Queue(maxsize=1) が満杯のときに await q.put() すると？","acceptedAnswer":{"@type":"Answer","text":"空きができるまで待つ"}},{"@type":"Question","name":"仕事の処理で例外が出ると、ワーカーの while ループはどうなる？ (try が無い場合)","acceptedAnswer":{"@type":"Answer","text":"そのワーカーのタスクは終了し、残りを取らなくなる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-asyncio/"},{"@type":"ListItem","position":2,"name":"絞る・止まる","item":"https://shoujikireview.com/python-asyncio/seigen/"},{"@type":"ListItem","position":3,"name":"キューとワーカー","item":"https://shoujikireview.com/python-asyncio/queue-worker/"}]}</script>
+</head>
+<body data-base="/python-asyncio/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-asyncio/"><img src="/python-asyncio/_kit/chars/owl.svg" alt="">Pythonのasyncioの動き方 場面帳</a>
+  <nav class="k-nav"><a href="/python-asyncio/kihon/">コルーチンと await</a><a href="/python-asyncio/matome/">複数をまとめて待つ</a><a href="/python-asyncio/jikan/">時間切れと取り消し</a><a href="/python-asyncio/seigen/">絞る・止まる</a><a href="/python-asyncio/ichiran/">索引</a><a href="/python-asyncio/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-asyncio/">トップ</a> › <a href="/python-asyncio/seigen/">絞る・止まる</a> › キューとワーカー</div>
+<span class="k-tag">絞る・止まる</span>
+<h1>Pythonのasyncio.Queueとワーカーで仕事を順にさばく</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-asyncio/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">仕事がどんどん増えるときは、どうさばけばいいの？</div></div><div class="k-say"><div class="k-who"><img src="/python-asyncio/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">キューに仕事を入れ、決まった数の働き手が取り出して処理するのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>asyncio.Queue</b> に仕事を入れ、ワーカーのタスクを必要な数だけ作ります。<b>task_done()</b> を呼ぶと <b>join()</b> で全件の完了を待てます。最後にワーカーを取り消します。</div>
+<h2>2人のワーカー</h2>
+<p class="pl">2人のワーカー</p><pre class="code">import asyncio&#10;&#10;async def worker(name, q):&#10;    while True:&#10;        sec = await q.get()&#10;        await asyncio.sleep(sec)&#10;        print(name, "が", sec, "を処理")&#10;        q.task_done()&#10;&#10;async def main():&#10;    q = asyncio.Queue()&#10;    for sec in (0.2, 0.02, 0.02):&#10;        q.put_nowait(sec)&#10;    ws = [asyncio.create_task(worker(n, q)) for n in ("甲", "乙")&#93;&#10;    await q.join()&#10;    for w in ws:&#10;        w.cancel()&#10;    print("全部終わり")&#10;&#10;asyncio.run(main())</pre><p class="pl">実行結果</p><pre class="out">乙 が 0.02 を処理&#10;乙 が 0.02 を処理&#10;甲 が 0.2 を処理&#10;全部終わり</pre>
+<h2>キューの主な操作</h2>
+<div class="k-table"><table><tr><th>操作</th><th>動き</th></tr><tr><td>await q.get()</td><td>1件取り出す (空なら待つ)</td></tr><tr><td>q.task_done()</td><td>取り出した1件の完了を知らせる</td></tr><tr><td>await q.join()</td><td>入れた件数分の完了を待つ</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-asyncio/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">キューが空になったら、ワーカーは自然に終わる？</div></div><div class="k-say"><div class="k-who"><img src="/python-asyncio/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">終わらぬ。get で次を待ち続けるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>並行と並列の違いまで知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E4%B8%A6%E8%A1%8C%E5%87%A6%E7%90%86%20%E4%B8%A6%E5%88%97%E5%87%A6%E7%90%86%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで並行処理の本を探す</a></li><li><small>非同期処理を体系立てて学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%9D%9E%E5%90%8C%E6%9C%9F%E5%87%A6%E7%90%86%20asyncio%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の非同期処理の本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-asyncio/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="queue-worker-1"><div class="k-q">問1　次のコードの表示は？ (import asyncio 済み。行の区切りは / で表示)
+async def main():
+    q = asyncio.Queue()
+    for x in (1, 2, 3):
+        q.put_nowait(x)
+    while not q.empty():
+        print(q.get_nowait())
+asyncio.run(main())</div><button type="button">1 / 3 / 2</button><button type="button">2 / 1 / 3</button><button type="button" data-ok>1 / 2 / 3</button><button type="button">3 / 2 / 1</button><div class="k-exp" hidden>Queue は先に入れた物から出るので、1人なら入れた順に処理されます。</div></div>
+<div class="k-quiz" data-id="queue-worker-2"><div class="k-q">問2　次のコードの表示は？ (import asyncio 済み)
+async def main():
+    q = asyncio.Queue()
+    try:
+        print(await asyncio.wait_for(q.get(), 0.01))
+    except TimeoutError:
+        print(&quot;wait&quot;)
+asyncio.run(main())</div><button type="button">0</button><button type="button">None</button><button type="button" data-ok>wait</button><button type="button">QueueEmpty</button><div class="k-exp" hidden>空のキューの get は値が来るまで待つので、期限が来て wait が出ます。</div></div>
+<div class="k-quiz" data-id="queue-worker-3"><div class="k-q">問3　ワーカーが task_done() を呼び忘れると、join() はどうなる？</div><button type="button">すぐに戻る</button><button type="button" data-ok>完了の数が足りず、待ち続ける</button><button type="button">キューが空なら戻る</button><button type="button">エラーで知らせる</button><div class="k-exp" hidden>join は取り出しの数ではなく、完了の知らせの数を見ています。</div></div>
+<div class="k-quiz" data-id="queue-worker-4"><div class="k-q">問4　Queue(maxsize=1) が満杯のときに await q.put() すると？</div><button type="button">黙って無視される</button><button type="button">古い物が捨てられる</button><button type="button" data-ok>空きができるまで待つ</button><button type="button">上限が自動で増える</button><div class="k-exp" hidden>上限があると作る側も待たされ、仕事がたまり過ぎないようにできます。</div></div>
+<div class="k-quiz" data-id="queue-worker-5"><div class="k-q">問5　仕事の処理で例外が出ると、ワーカーの while ループはどうなる？ (try が無い場合)</div><button type="button">自動で次の仕事へ進む</button><button type="button">同じ仕事をやり直す</button><button type="button" data-ok>そのワーカーのタスクは終了し、残りを取らなくなる</button><button type="button">キューが空になる</button><div class="k-exp" hidden>例外でコルーチンを抜けるためです。ループの中で try を使い、task_done は finally に置きます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ノートPCで長く書く人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E9%AB%98%E3%81%95%E8%AA%BF%E6%95%B4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでノートパソコンスタンドを探す</a></li><li><small>実行の順番を書き出して追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-asyncio/semaphore/"><b>同時の数を絞る</b></a><a class="k-card" href="/python-asyncio/task-exception/"><b>消える例外</b></a><a class="k-card" href="/python-basic/lessons/functions/"><b>関数の基本ドリル</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-asyncio/semaphore/">← 前: 同時の数を絞る</a><a href="/python-asyncio/lock/">次: awaitをまたぐ更新 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/asyncio-queue.html" rel="noopener">Python 公式ドキュメント「Queues」</a> (2026年12月24日に確認)</li><li>版で動きや使える機能が変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-asyncio/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-asyncio/about/">このサイトについて</a></div></div></footer>
+<script src="/python-asyncio/assets/app.js" defer></script>
+</body>
+</html>

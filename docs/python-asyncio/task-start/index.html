@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonのcreate_taskしたタスクはいつ動き始める？次のawaitから | Pythonのasyncioの動き方 場面帳</title>
+<meta name="description" content="create_task は予約です。呼んだ側が await して制御をループに返したときに、タスクは動き始めます。">
+<link rel="canonical" href="https://shoujikireview.com/python-asyncio/task-start/">
+<meta property="og:title" content="Pythonのcreate_taskしたタスクはいつ動き始める？次のawaitから | Pythonのasyncioの動き方 場面帳"><meta property="og:description" content="create_task は予約です。呼んだ側が await して制御をループに返したときに、タスクは動き始めます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-asyncio/task-start/">
+<link rel="icon" href="/python-asyncio/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-asyncio/_kit/kit.css">
+<link rel="stylesheet" href="/python-asyncio/assets/site.css">
+<link rel="stylesheet" href="/python-asyncio/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonのcreate_taskしたタスクはいつ動き始める？次のawaitから","description":"create_task は予約です。呼んだ側が await して制御をループに返したときに、タスクは動き始めます。","url":"https://shoujikireview.com/python-asyncio/task-start/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのasyncioの動き方 場面帳","url":"https://shoujikireview.com/python-asyncio/","description":"「呼んだのに実行されない」「並行にならない」「時間切れや取り消しの後どうなる」などの場面を、1ページに1つずつ説明するサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"始まるのは次の待ち 確認クイズ","url":"https://shoujikireview.com/python-asyncio/task-start/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？ (import asyncio 済み。行の区切りは / で表示)\nasync def job():\n    print(\"T\")\nasync def main():\n    t = asyncio.create_task(job())\n    print(1)\n    print(2)\n    await asyncio.sleep(0)\n    print(3)\nasyncio.run(main())","acceptedAnswer":{"@type":"Answer","text":"1 / 2 / T / 3"}},{"@type":"Question","name":"次のコードの表示は？ (import asyncio 済み。行の区切りは / で表示)\nasync def job():\n    return 1\nasync def main():\n    t = asyncio.create_task(job())\n    print(t.done())\n    await t\n    print(t.done())\nasyncio.run(main())","acceptedAnswer":{"@type":"Answer","text":"False / True"}},{"@type":"Question","name":"タスクを作った後、中で何も待たないコルーチンを await しても、タスクに順番が回らないのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"中で実際に待つ所が無ければ、ループに制御が戻らないから"}},{"@type":"Question","name":"作ったタスクに、まず1回だけ動く機会を与えたいとき、main に書く物として使えるのは？","acceptedAnswer":{"@type":"Answer","text":"await asyncio.sleep(0)"}},{"@type":"Question","name":"2つのタスクを続けて作り、その後で2番目だけを await した。1番目のタスクはどうなる？","acceptedAnswer":{"@type":"Answer","text":"作った順に先に動き始める"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-asyncio/"},{"@type":"ListItem","position":2,"name":"コルーチンと await","item":"https://shoujikireview.com/python-asyncio/kihon/"},{"@type":"ListItem","position":3,"name":"始まるのは次の待ち","item":"https://shoujikireview.com/python-asyncio/task-start/"}]}</script>
+</head>
+<body data-base="/python-asyncio/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-asyncio/"><img src="/python-asyncio/_kit/chars/owl.svg" alt="">Pythonのasyncioの動き方 場面帳</a>
+  <nav class="k-nav"><a href="/python-asyncio/kihon/">コルーチンと await</a><a href="/python-asyncio/matome/">複数をまとめて待つ</a><a href="/python-asyncio/jikan/">時間切れと取り消し</a><a href="/python-asyncio/seigen/">絞る・止まる</a><a href="/python-asyncio/ichiran/">索引</a><a href="/python-asyncio/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-asyncio/">トップ</a> › <a href="/python-asyncio/kihon/">コルーチンと await</a> › 始まるのは次の待ち</div>
+<span class="k-tag">コルーチンと await</span>
+<h1>Pythonのcreate_taskしたタスクはいつ動き始める？次のawaitから</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-asyncio/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">create_task の直後に print したら、タスクの中身より先に出たの。</div></div><div class="k-say"><div class="k-who"><img src="/python-asyncio/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">タスクは予約されるだけで、いまの処理が await で手を放すまで動けぬのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>create_task は<b>予約</b>です。呼んだ側が <b>await して制御をループに返したとき</b>に、タスクは動き始めます。</div>
+<h2>手を放すまで動かない</h2>
+<p class="pl">手を放すまで動かない</p><pre class="code">import asyncio&#10;&#10;async def job():&#10;    print("タスクの中")&#10;&#10;async def main():&#10;    t = asyncio.create_task(job())&#10;    print("作った直後")&#10;    for i in range(3):&#10;        print("ループ", i)&#10;    await asyncio.sleep(0)&#10;    print("sleep(0)の後")&#10;    await t&#10;&#10;asyncio.run(main())</pre><p class="pl">実行結果</p><pre class="out">作った直後&#10;ループ 0&#10;ループ 1&#10;ループ 2&#10;タスクの中&#10;sleep(0)の後</pre>
+<h2>制御が移る所</h2>
+<div class="k-table"><table><tr><th>書いた物</th><th>ほかのタスクが動けるか</th></tr><tr><td>print や計算のくり返し</td><td>動けない</td></tr><tr><td>await asyncio.sleep(0)</td><td>一度だけ順番を譲る</td></tr><tr><td>まだ終わらない物を await</td><td>動ける</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-asyncio/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">create_task した行で中身が実行されるんだよね？</div></div><div class="k-say"><div class="k-who"><img src="/python-asyncio/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">その行では実行されぬ。次に待ちが来てから順番が回るのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>Python を基礎から固めたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8%20%E5%88%9D%E5%BF%83%E8%80%85&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li><li><small>書いて身につけたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%20%E7%B7%B4%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-asyncio/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="task-start-1"><div class="k-q">問1　次のコードの表示は？ (import asyncio 済み。行の区切りは / で表示)
+async def job():
+    print(&quot;T&quot;)
+async def main():
+    t = asyncio.create_task(job())
+    print(1)
+    print(2)
+    await asyncio.sleep(0)
+    print(3)
+asyncio.run(main())</div><button type="button">1 / T / 2 / 3</button><button type="button">T / 1 / 2 / 3</button><button type="button">1 / 2 / 3 / T</button><button type="button" data-ok>1 / 2 / T / 3</button><div class="k-exp" hidden>2 を出した後の sleep(0) で初めて順番が移り、T が出てから 3 に戻ります。</div></div>
+<div class="k-quiz" data-id="task-start-2"><div class="k-q">問2　次のコードの表示は？ (import asyncio 済み。行の区切りは / で表示)
+async def job():
+    return 1
+async def main():
+    t = asyncio.create_task(job())
+    print(t.done())
+    await t
+    print(t.done())
+asyncio.run(main())</div><button type="button" data-ok>False / True</button><button type="button">True / False</button><button type="button">False / False</button><button type="button">True / True</button><div class="k-exp" hidden>作った直後はまだ未実行なので done() は False で、await した後は True です。</div></div>
+<div class="k-quiz" data-id="task-start-3"><div class="k-q">問3　タスクを作った後、中で何も待たないコルーチンを await しても、タスクに順番が回らないのはなぜ？</div><button type="button" data-ok>中で実際に待つ所が無ければ、ループに制御が戻らないから</button><button type="button">ループは1秒ごとにしか切り替えないから</button><button type="button">await は必ず別スレッドに移すから</button><button type="button">コルーチンの await は禁止されているから</button><div class="k-exp" hidden>コルーチンの await は関数呼び出しのように続けて実行され、待つ物に当たって初めて中断します。</div></div>
+<div class="k-quiz" data-id="task-start-4"><div class="k-q">問4　作ったタスクに、まず1回だけ動く機会を与えたいとき、main に書く物として使えるのは？</div><button type="button">print()</button><button type="button" data-ok>await asyncio.sleep(0)</button><button type="button">pass</button><button type="button">time.sleep(0)</button><div class="k-exp" hidden>sleep(0) はタスクの切り替えだけを目的にした書き方です。time.sleep はループに制御を返しません。</div></div>
+<div class="k-quiz" data-id="task-start-5"><div class="k-q">問5　2つのタスクを続けて作り、その後で2番目だけを await した。1番目のタスクはどうなる？</div><button type="button" data-ok>作った順に先に動き始める</button><button type="button">2番目が終わるまで停止する</button><button type="button">await されないので一度も動かない</button><button type="button">取り消される</button><div class="k-exp" hidden>作った時点で予約済みなので、await の有無に関係なく順番が回ります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>記号の入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li><li><small>ノートPCで長く書く人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E9%AB%98%E3%81%95%E8%AA%BF%E6%95%B4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでノートパソコンスタンドを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-asyncio/create-task/"><b>タスクで同時に進める</b></a><a class="k-card" href="/python-asyncio/cpu-loop/"><b>計算が独り占め</b></a><a class="k-card" href="/python-basic/lessons/functions/"><b>関数の基本ドリル</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-asyncio/create-task/">← 前: タスクで同時に進める</a><a href="/python-asyncio/forgot-await/">次: awaitの付け忘れ →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/asyncio-task.html" rel="noopener">Python 公式ドキュメント「Coroutines and Tasks」</a> (2026年12月24日に確認)</li><li>版で動きや使える機能が変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-asyncio/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-asyncio/about/">このサイトについて</a></div></div></footer>
+<script src="/python-asyncio/assets/app.js" defer></script>
+</body>
+</html>

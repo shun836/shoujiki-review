@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>localStorageにオブジェクトを保存する｜JSON.stringifyとparse | localStorage 場面帳</title>
+<meta name="description" content="保存は setItem(鍵, JSON.stringify(値))、読み出しは JSON.parse(getItem(鍵)) です。">
+<link rel="canonical" href="https://shoujikireview.com/js-localstorage/json-hozon/">
+<meta property="og:title" content="localStorageにオブジェクトを保存する｜JSON.stringifyとparse | localStorage 場面帳"><meta property="og:description" content="保存は setItem(鍵, JSON.stringify(値))、読み出しは JSON.parse(getItem(鍵)) です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-localstorage/json-hozon/">
+<link rel="icon" href="/js-localstorage/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-localstorage/_kit/kit.css">
+<link rel="stylesheet" href="/js-localstorage/assets/site.css">
+<link rel="stylesheet" href="/js-localstorage/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"localStorageにオブジェクトを保存する｜JSON.stringifyとparse","description":"保存は setItem(鍵, JSON.stringify(値))、読み出しは JSON.parse(getItem(鍵)) です。","url":"https://shoujikireview.com/js-localstorage/json-hozon/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"localStorage 場面帳","url":"https://shoujikireview.com/js-localstorage/","description":"「数値が文字になる」「[object Object] になる」「別のアドレスで読めない」など、ブラウザの保存でつまずく場面を、1ページ1つの問いで、コードと実行結果つきでまとめました。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"JSONで保存 確認クイズ","url":"https://shoujikireview.com/js-localstorage/json-hozon/#drill","hasPart":[{"@type":"Question","name":"保存が空の状態で localStorage.setItem('v', JSON.stringify(false)); console.log(JSON.parse(localStorage.getItem('v')) === false); を実行すると、表示は？","acceptedAnswer":{"@type":"Answer","text":"true"}},{"@type":"Question","name":"保存が空の状態で console.log(JSON.parse(localStorage.getItem('none'))); を実行すると、表示は？","acceptedAnswer":{"@type":"Answer","text":"null"}},{"@type":"Question","name":"保存が空の状態で localStorage.setItem('o', JSON.stringify({ a: undefined, b: 1 })); console.log(localStorage.getItem('o').includes('a')); を実行すると、表示は？","acceptedAnswer":{"@type":"Answer","text":"false"}},{"@type":"Question","name":"JSON.parse(localStorage.getItem('user')).name が、初めての利用者だけエラーになる。理由はどれ？","acceptedAnswer":{"@type":"Answer","text":"null の name を読もうとしている"}},{"@type":"Question","name":"保存した値を画面でそのまま文字として使うと、前後に引用符が付いた。考えられる原因はどれ？","acceptedAnswer":{"@type":"Answer","text":"stringify した文字列を parse せずに使った"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-localstorage/"},{"@type":"ListItem","position":2,"name":"JSONで保存する","item":"https://shoujikireview.com/js-localstorage/json/"},{"@type":"ListItem","position":3,"name":"JSONで保存","item":"https://shoujikireview.com/js-localstorage/json-hozon/"}]}</script>
+</head>
+<body data-base="/js-localstorage/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-localstorage/"><img src="/js-localstorage/_kit/chars/owl.svg" alt="">localStorage 場面帳</a>
+  <nav class="k-nav"><a href="/js-localstorage/kihon/">保存と読み出し</a><a href="/js-localstorage/json/">JSONで保存する</a><a href="/js-localstorage/kieru/">残る・消える・分かれる</a><a href="/js-localstorage/chuui/">困らないための注意</a><a href="/js-localstorage/ichiran/">索引</a><a href="/js-localstorage/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-localstorage/">トップ</a> › <a href="/js-localstorage/json/">JSONで保存する</a> › JSONで保存</div>
+<span class="k-tag">JSONで保存する</span>
+<h1>localStorageにオブジェクトを保存する｜JSON.stringifyとparse</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-localstorage/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">名前と点数をまとめて1つの鍵に保存したいの。</div></div><div class="k-say"><div class="k-who"><img src="/js-localstorage/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">stringify で文字にして保存し、読むときは parse で戻すのじゃ。行きと帰りの対じゃな。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>保存は <b>setItem(鍵, JSON.stringify(値))</b>、読み出しは <b>JSON.parse(getItem(鍵))</b> です。</div>
+<h2>コードと表示</h2>
+<pre class="code">const user = &#123; name: &#x27;ミミ&#x27;, score: 80 &#125;;&#10;localStorage.setItem(&#x27;user&#x27;, JSON.stringify(user));&#10;console.log(localStorage.getItem(&#x27;user&#x27;));&#10;const back = JSON.parse(localStorage.getItem(&#x27;user&#x27;));&#10;console.log(back.score + 1);</pre><p class="pl">Edge での console.log の表示</p><pre class="out">&#123;&quot;name&quot;:&quot;ミミ&quot;,&quot;score&quot;:80&#125;&#10;81</pre>
+<h2>整理</h2>
+<div class="k-table"><table><tr><th>値の種類</th><th>stringify してから parse した結果</th></tr><tr><td>数値・文字列・真偽値・null</td><td>同じ型で戻る</td></tr><tr><td>配列・ふつうのオブジェクト</td><td>同じ形の別の値</td></tr><tr><td>&#117;ndefined や関数の項目</td><td>無くなる</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-localstorage/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">まだ保存していないときに parse したらどうなる？</div></div><div class="k-say"><div class="k-who"><img src="/js-localstorage/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">parse(null) は null になる。そこから項目を読むとエラーじゃから、?? で初期値を付けるのじゃ。</div></div></div>
+<p>未保存に備えて JSON.parse(localStorage.getItem(&#x27;user&#x27;)) ?? { score: 0 } のように書きます。</p>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>鍵の名前や形を紙に整理する人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>保存を使う小さな道具を作る人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20Web%E3%82%A2%E3%83%97%E3%83%AA%20%E4%BD%9C%E3%82%8A%E6%96%B9%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWebアプリ作成の本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-localstorage/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="json-hozon-1"><div class="k-q">問1　保存が空の状態で localStorage.setItem(&#x27;v&#x27;, JSON.stringify(false)); console.log(JSON.parse(localStorage.getItem(&#x27;v&#x27;)) === false); を実行すると、表示は？</div><button type="button">false</button><button type="button">例外</button><button type="button" data-ok>true</button><div class="k-exp" hidden>JSON を通すと、真偽値の false に戻ります。</div></div>
+<div class="k-quiz" data-id="json-hozon-2"><div class="k-q">問2　保存が空の状態で console.log(JSON.parse(localStorage.getItem(&#x27;none&#x27;))); を実行すると、表示は？</div><button type="button">&#117;ndefined</button><button type="button" data-ok>null</button><button type="button">例外</button><div class="k-exp" hidden>getItem が返す null を parse すると、null になります。</div></div>
+<div class="k-quiz" data-id="json-hozon-3"><div class="k-q">問3　保存が空の状態で localStorage.setItem(&#x27;o&#x27;, JSON.stringify({ a: &#117;ndefined, b: 1 })); console.log(localStorage.getItem(&#x27;o&#x27;).includes(&#x27;a&#x27;)); を実行すると、表示は？</div><button type="button">例外</button><button type="button" data-ok>false</button><button type="button">true</button><div class="k-exp" hidden>値が &#117;ndefined の項目は、JSON の文字列に含まれません。</div></div>
+<div class="k-quiz" data-id="json-hozon-4"><div class="k-q">問4　JSON.parse(localStorage.getItem(&#x27;user&#x27;)).name が、初めての利用者だけエラーになる。理由はどれ？</div><button type="button">name が予約語だから</button><button type="button" data-ok>null の name を読もうとしている</button><button type="button">parse が &#117;ndefined を受け付けない</button><div class="k-exp" hidden>未保存では parse の結果が null です。初期値を用意します。</div></div>
+<div class="k-quiz" data-id="json-hozon-5"><div class="k-q">問5　保存した値を画面でそのまま文字として使うと、前後に引用符が付いた。考えられる原因はどれ？</div><button type="button">setItem を2回呼んだ</button><button type="button" data-ok>stringify した文字列を parse せずに使った</button><button type="button">鍵に引用符が無い</button><div class="k-exp" hidden>文字列を stringify すると引用符が付きます。読み出しで parse します。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>コードを手元の本で引きたい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScript の入門書を探す</a></li><li><small>コードを何度も打って試す人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで有線キーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-localstorage/object/"><b>[object Object] になる</b></a><a class="k-card" href="/js-localstorage/parse-error/"><b>壊れた値に備える</b></a><a class="k-card" href="/js-localstorage/update/"><b>変えたら保存し直す</b></a></div>
+<div class="k-pager"><a href="/js-localstorage/object/">← 前: [object Object] になる</a><a href="/js-localstorage/array/">次: 配列に追加する →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例の表示は Microsoft Edge で実行して確かめました。</li><li>表示は Windows 版の Microsoft Edge (ヘッドレス) の結果です。ほかのブラウザの動きや、容量の上限の値は確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-localstorage/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-localstorage/about/">このサイトについて</a></div></div></footer>
+<script src="/js-localstorage/assets/app.js" defer></script>
+</body>
+</html>

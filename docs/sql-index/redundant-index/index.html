@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>重なった索引は消せる？｜(a) と (a, b) | SQLの索引 使われる時・使われない時</title>
+<meta name="description" content="SQLite で (a, b) の索引は a だけの条件にも使えます。同じ先頭を持つ (a) の索引は、消せる候補です。">
+<link rel="canonical" href="https://shoujikireview.com/sql-index/redundant-index/">
+<meta property="og:title" content="重なった索引は消せる？｜(a) と (a, b) | SQLの索引 使われる時・使われない時"><meta property="og:description" content="SQLite で (a, b) の索引は a だけの条件にも使えます。同じ先頭を持つ (a) の索引は、消せる候補です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-index/redundant-index/">
+<link rel="icon" href="/sql-index/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-index/_kit/kit.css">
+<link rel="stylesheet" href="/sql-index/assets/site.css">
+<link rel="stylesheet" href="/sql-index/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"重なった索引は消せる？｜(a) と (a, b)","description":"SQLite で (a, b) の索引は a だけの条件にも使えます。同じ先頭を持つ (a) の索引は、消せる候補です。","url":"https://shoujikireview.com/sql-index/redundant-index/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLの索引 使われる時・使われない時","url":"https://shoujikireview.com/sql-index/","description":"索引を作ったのに SCAN のまま、関数で包んだら遅くなった、並べ替えが省けない。SQLite の実行計画を見ながら、索引が使われる場面と使われない場面を1ページに1つずつ確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"重なった索引は消せる？ 確認クイズ","url":"https://shoujikireview.com/sql-index/redundant-index/#drill","hasPart":[{"@type":"Question","name":"SQLite で重なりとして消せる候補が最も考えやすい組はどれ？","acceptedAnswer":{"@type":"Answer","text":"(a) と (a, b) のうち (a)"}},{"@type":"Question","name":"SQLite で (a) が UNIQUE の索引、(a, b) が普通の索引です。(a) を消すと？","acceptedAnswer":{"@type":"Answer","text":"a の重複を防ぐ働きがなくなる"}},{"@type":"Question","name":"SQLite で (a) と (b) の索引を消して (a, b) だけにしました。影響が出る可能性が高い条件は？","acceptedAnswer":{"@type":"Answer","text":"b だけの条件"}},{"@type":"Question","name":"SQLite で a TEXT PRIMARY KEY の列に CREATE INDEX x ON q(a) を足しました。この x は？","acceptedAnswer":{"@type":"Answer","text":"自動の索引と重なっていて、書き込みが増える"}},{"@type":"Question","name":"SQLite で索引を消した後の確認として合うのは？","acceptedAnswer":{"@type":"Answer","text":"よく使う問い合わせの実行計画を取り直す"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-index/"},{"@type":"ListItem","position":2,"name":"書き込みの重さ","item":"https://shoujikireview.com/sql-index/write/"},{"@type":"ListItem","position":3,"name":"重なった索引は消せる？","item":"https://shoujikireview.com/sql-index/redundant-index/"}]}</script>
+</head>
+<body data-base="/sql-index/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-index/"><img src="/sql-index/_kit/chars/owl.svg" alt="">SQLの索引 使われる時・使われない時</a>
+  <nav class="k-nav"><a href="/sql-index/basic/">まず読み方</a><a href="/sql-index/order/">列の順と範囲</a><a href="/sql-index/wrap/">関数・計算・照合順序</a><a href="/sql-index/like/">前方一致</a><a href="/sql-index/cond/">OR・除外・NULL</a><a href="/sql-index/ichiran/">索引</a><a href="/sql-index/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-index/">トップ</a> › <a href="/sql-index/write/">書き込みの重さ</a> › 重なった索引は消せる？</div>
+<span class="k-tag">書き込みの重さ</span>
+<h1>重なった索引は消せる？｜(a) と (a, b)</h1>
+<div class="k-meta"><span>SQLite 3.49.1 の実行計画つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-index/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">(a) と (a, b) の索引が両方ある。片方はいらない気がする。</div></div><div class="k-say"><div class="k-who"><img src="/sql-index/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">(a, b) は a だけの検索にも使える。(a) は重なりを疑うのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>SQLite で (a, b) の索引は <b>a だけの条件にも使えます</b>。同じ先頭を持つ (a) の索引は、消せる候補です。</div>
+<h2>SQLite の実行計画で見る</h2>
+<p class="pl">表と索引</p><pre class="code">CREATE TABLE p(id INTEGER PRIMARY KEY, a TEXT, b TEXT, c TEXT);&#10;CREATE INDEX iab ON p(a, b);</pre><div class="k-table"><table class="run"><tr><th>実行する文</th><th>EXPLAIN QUERY PLAN の表示</th></tr><tr><td><code>SELECT &#42; FROM p WHERE a = 'x'</code></td><td>SEARCH p USING INDEX iab (a=?)</td></tr><tr><td><code>SELECT &#42; FROM p WHERE a = 'x' AND b = 'y'</code></td><td>SEARCH p USING INDEX iab (a=? AND b=?)</td></tr><tr><td><code>SELECT &#42; FROM p WHERE b = 'y'</code></td><td>SCAN p</td></tr></table></div>
+<h2>消す前に確かめること</h2>
+<ul><li>(a) の索引に UNIQUE が付いていないか。付いていれば重複を防ぐ役目があります</li><li>a の順の後に id の順で読む必要がある問い合わせがないか</li><li>消した後に、よく使う文の EXPLAIN QUERY PLAN を取り直す</li></ul>
+<p>(a, b) と (b, a) は先頭が違うので、重なりではありません。</p>
+<div class="k-warn"><b>消す操作は戻らない</b>DROP INDEX の前に、索引を作った文を控えておきます。</div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>SQLite の仕様を手元で調べたい人に</small><a href="https://www.amazon.co.jp/s?k=SQLite%20%E8%A7%A3%E8%AA%AC%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQLite の解説書を探す</a></li><li><small>大きな索引を作る前に控えを取る人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91SSD%201TB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けSSDを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-index/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="redundant-index-1"><div class="k-q">問1　SQLite で重なりとして消せる候補が最も考えやすい組はどれ？</div><button type="button">(a, b) と (b, a) のうち (b, a)</button><button type="button" data-ok>(a) と (a, b) のうち (a)</button><button type="button">(a) と (b) のうち (b)</button><div class="k-exp" hidden>先頭から同じ並びを含む長い索引があるとき、短い方が候補です。</div></div>
+<div class="k-quiz" data-id="redundant-index-2"><div class="k-q">問2　SQLite で (a) が UNIQUE の索引、(a, b) が普通の索引です。(a) を消すと？</div><button type="button">何も変わらない</button><button type="button">(a, b) が a の重複を代わりに防ぐ</button><button type="button" data-ok>a の重複を防ぐ働きがなくなる</button><div class="k-exp" hidden>(a, b) は組の並びで、a だけの重複は制限しません。</div></div>
+<div class="k-quiz" data-id="redundant-index-3"><div class="k-q">問3　SQLite で (a) と (b) の索引を消して (a, b) だけにしました。影響が出る可能性が高い条件は？</div><button type="button">a だけの条件</button><button type="button">a と b の両方の条件</button><button type="button" data-ok>b だけの条件</button><div class="k-exp" hidden>b は (a, b) の先頭ではありません。</div></div>
+<div class="k-quiz" data-id="redundant-index-4"><div class="k-q">問4　SQLite で a TEXT PRIMARY KEY の列に CREATE INDEX x ON q(a) を足しました。この x は？</div><button type="button">x がないと主キーで探せない</button><button type="button" data-ok>自動の索引と重なっていて、書き込みが増える</button><button type="button">主キーの働きを x が引き継ぐ</button><div class="k-exp" hidden>主キーには自動の索引がすでにあります。</div></div>
+<div class="k-quiz" data-id="redundant-index-5"><div class="k-q">問5　SQLite で索引を消した後の確認として合うのは？</div><button type="button">表の行の数が減っていないか数えれば足りる</button><button type="button" data-ok>よく使う問い合わせの実行計画を取り直す</button><button type="button">何もしない。SQLite が別の索引を自動で作る</button><div class="k-exp" hidden>消した索引を使っていた文は、別の索引か全件読みに変わります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>問題を解いて身につけたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>実行した順と結果を書き分けたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-index/insert-cost/"><b>索引が増えると追加と削除が重くなる</b></a><a class="k-card" href="/sql-index/update-cost/"><b>UPDATE はどの索引を直す？</b></a></div>
+<div class="k-pager"><a href="/sql-index/update-cost/">← 前: UPDATE はどの索引を直す？</a><span></span></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例の実行計画と答えは SQLite 3.49.1 で確かめました。</li><li>実行計画は SQLite 3.49.1 の表示です。版や統計の有無、ほかのデータベース製品では、選ばれる計画も表示の言葉も違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-index/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-index/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-index/assets/app.js" defer></script>
+</body>
+</html>

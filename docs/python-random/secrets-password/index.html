@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>パスワードや合言葉にrandomを使わない理由｜secretsモジュール | Pythonの乱数 場面帳</title>
+<meta name="description" content="パスワードやトークンには random でなく secrets を使います。公式文書も、random は安全上の目的に使わないよう注意しています。">
+<link rel="canonical" href="https://shoujikireview.com/python-random/secrets-password/">
+<meta property="og:title" content="パスワードや合言葉にrandomを使わない理由｜secretsモジュール | Pythonの乱数 場面帳"><meta property="og:description" content="パスワードやトークンには random でなく secrets を使います。公式文書も、random は安全上の目的に使わないよう注意しています。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-random/secrets-password/">
+<link rel="icon" href="/python-random/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-random/_kit/kit.css">
+<link rel="stylesheet" href="/python-random/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"パスワードや合言葉にrandomを使わない理由｜secretsモジュール","description":"パスワードやトークンには random でなく secrets を使います。公式文書も、random は安全上の目的に使わないよう注意しています。","url":"https://shoujikireview.com/python-random/secrets-password/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonの乱数 場面帳","url":"https://shoujikireview.com/python-random/","description":"Python の random を「同じ結果にしたい」「重ならずに選びたい」「混ぜたい」などの場面ごとに1ページずつまとめました。コードと実行結果は Python 3.12 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"秘密の値はsecrets 確認クイズ","url":"https://shoujikireview.com/python-random/secrets-password/#drill","hasPart":[{"@type":"Question","name":"len(secrets.token_hex(16)) の値は？","acceptedAnswer":{"@type":"Answer","text":"32"}},{"@type":"Question","name":"len(secrets.token_bytes(16)) の値は？","acceptedAnswer":{"@type":"Answer","text":"16"}},{"@type":"Question","name":"v=secrets.randbelow(5) で出うる値は？","acceptedAnswer":{"@type":"Answer","text":"0から4"}},{"@type":"Question","name":"secrets.seed(1) と書いて再現しようとすると、起きる例外は？","acceptedAnswer":{"@type":"Answer","text":"AttributeError"}},{"@type":"Question","name":"合言葉を random.seed(20270401) のあとで作りました。何が問題ですか？","acceptedAnswer":{"@type":"Answer","text":"種と手順を知られると、同じ合言葉を作られる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-random/"},{"@type":"ListItem","position":2,"name":"数を作る・秘密の値","item":"https://shoujikireview.com/python-random/kazu/"},{"@type":"ListItem","position":3,"name":"秘密の値はsecrets","item":"https://shoujikireview.com/python-random/secrets-password/"}]}</script>
+</head>
+<body data-base="/python-random/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-random/"><img src="/python-random/_kit/chars/owl.svg" alt="">Pythonの乱数 場面帳</a>
+  <nav class="k-nav"><a href="/python-random/tane/">同じ結果を出す</a><a href="/python-random/erabu/">選ぶ</a><a href="/python-random/mazeru/">混ぜる・分ける</a><a href="/python-random/kazu/">数を作る・秘密の値</a><a href="/python-random/ichiran/">索引</a><a href="/python-random/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-random/">トップ</a> › <a href="/python-random/kazu/">数を作る・秘密の値</a> › 秘密の値はsecrets</div>
+<span class="k-tag">数を作る・秘密の値</span>
+<h1>パスワードや合言葉にrandomを使わない理由｜secretsモジュール</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-random/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">仮のパスワードも random.choice で作ればいい？</div></div><div class="k-say"><div class="k-who"><img src="/python-random/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">random は再現できることが特長で、秘密には向かぬ。secrets を使うのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>パスワードやトークンには random でなく secrets</b> を使います。公式文書も、random は安全上の目的に使わないよう注意しています。</div>
+<h2>secrets で作る</h2>
+<p class="pl">仮の値を作る</p><pre class="code">import secrets&#10;import string&#10;chars = string.ascii_letters + string.digits&#10;pw = "".join(secrets.choice(chars) for _ in range(16))&#10;print(len(pw), all(c in chars for c in pw))&#10;print(len(secrets.token_hex(16)))&#10;print(0 &lt;= secrets.randbelow(10) &lt; 10)</pre><p class="pl">実行結果</p><pre class="out">16 True&#10;32&#10;True</pre>
+<h2>random を避ける理由</h2>
+<p>random の中身は、種と呼ぶ順が同じなら同じ値になる仕組みです。出力を多く見られると先の値を推定されうるため、秘密の値には向きません。</p>
+<div class="k-table"><table><tr><th>目的</th><th>使う物</th></tr><tr><td>当番決め、練習データ、再現したい実験</td><td>random</td></tr><tr><td>パスワード、合言葉、URL の秘密の文字列</td><td>secrets</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-random/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">種を時刻にすれば、random でも秘密になる？</div></div><div class="k-say"><div class="k-who"><img src="/python-random/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">ならぬ。時刻は推測されうる。仕組みそのものが秘密向けではないのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>書き方をすぐ引けるようにしたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li><li><small>かっこや記号の打ち間違いが多い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-random/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="secrets-password-1"><div class="k-q">問1　len(secrets.token_hex(16)) の値は？</div><button type="button">16</button><button type="button">64</button><button type="button" data-ok>32</button><button type="button">8</button><div class="k-exp" hidden>引数はバイト数で、1バイトが16進数2文字になります。</div></div>
+<div class="k-quiz" data-id="secrets-password-2"><div class="k-q">問2　len(secrets.token_bytes(16)) の値は？</div><button type="button" data-ok>16</button><button type="button">8</button><button type="button">32</button><button type="button">128</button><div class="k-exp" hidden>こちらは bytes を16バイトそのまま返します。</div></div>
+<div class="k-quiz" data-id="secrets-password-3"><div class="k-q">問3　v=secrets.randbelow(5) で出うる値は？</div><button type="button" data-ok>0から4</button><button type="button">1から4</button><button type="button">1から5</button><button type="button">0から5</button><div class="k-exp" hidden>指定した数の未満です。</div></div>
+<div class="k-quiz" data-id="secrets-password-4"><div class="k-q">問4　secrets.seed(1) と書いて再現しようとすると、起きる例外は？</div><button type="button">TypeError</button><button type="button">ValueError</button><button type="button">例外は出ない</button><button type="button" data-ok>AttributeError</button><div class="k-exp" hidden>secrets には種を固定する関数がありません。再現できないことが狙いです。</div></div>
+<div class="k-quiz" data-id="secrets-password-5"><div class="k-q">問5　合言葉を random.seed(20270401) のあとで作りました。何が問題ですか？</div><button type="button">毎回違う合言葉になって控えられない</button><button type="button">seed は日付の形を受け付けない</button><button type="button" data-ok>種と手順を知られると、同じ合言葉を作られる</button><button type="button">文字数が指定どおりにならない</button><div class="k-exp" hidden>同じ種と手順なら同じ文字列が再現されます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>リストや辞書を基礎から学び直す人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D%20%E3%83%AA%E3%82%B9%E3%83%88%20%E8%BE%9E%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 入門書を探す</a></li><li><small>本のよく引くページに印を付ける人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E3%82%A4%E3%83%B3%E3%83%87%E3%83%83%E3%82%AF%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでインデックス付せんを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-random/seed-same/"><b>毎回同じ結果にする</b></a><a class="k-card" href="/python-random/random-instance/"><b>Randomを別々に作る</b></a></div>
+<div class="k-pager"><a href="/python-random/uniform-random/">← 前: 小数の乱数</a><a href="/python-random/test-data/">次: 練習用データを作る →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題のコードは Python 3.12 で実行して確かめました。</li><li>乱数の具体的な値は Python の版で変わることがあります。このサイトは 3.12 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-random/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-random/about/">このサイトについて</a></div></div></footer>
+<script src="/python-random/assets/app.js" defer></script>
+</body>
+</html>
