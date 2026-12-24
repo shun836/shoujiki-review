@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>match文の * で残りを受け取る。case [first, *rest] の書き方 | Pythonのmatch文の場面帳</title>
+<meta name="description" content="case [cmd, *files]: は長さ1以上に当たり、2番目以降が files にリストで入ります。(Python 3.10 以降)">
+<link rel="canonical" href="https://shoujikireview.com/python-match/seq-star/">
+<meta property="og:title" content="match文の * で残りを受け取る。case [first, *rest] の書き方 | Pythonのmatch文の場面帳"><meta property="og:description" content="case [cmd, *files]: は長さ1以上に当たり、2番目以降が files にリストで入ります。(Python 3.10 以降)"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-match/seq-star/">
+<link rel="icon" href="/python-match/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-match/_kit/kit.css">
+<link rel="stylesheet" href="/python-match/assets/site.css">
+<link rel="stylesheet" href="/python-match/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"match文の * で残りを受け取る。case [first, *rest] の書き方","description":"case [cmd, *files]: は長さ1以上に当たり、2番目以降が files にリストで入ります。(Python 3.10 以降)","url":"https://shoujikireview.com/python-match/seq-star/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのmatch文の場面帳","url":"https://shoujikireview.com/python-match/","description":"Python の match 文を「名前だけの case が全部に当たる」「辞書は余分なキーがあっても当たる」のように1場面1ページでまとめたサイトです。match 文は Python 3.10 以降の書き方で、コードと実行結果は Pyt…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"残りを受ける 確認クイズ","url":"https://shoujikireview.com/python-match/seq-star/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nmatch (1, 2, 3):\n    case [a, *r]:\n        print(r)","acceptedAnswer":{"@type":"Answer","text":"[2, 3]"}},{"@type":"Question","name":"次のコードの表示は？\nmatch [1]:\n    case [a, *_, z]:\n        print(\"both\")\n    case [a, *r]:\n        print(a, r)","acceptedAnswer":{"@type":"Answer","text":"1 []"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\nmatch [1, 2, 3]:\n    case [*a, *b]:\n        print(a)","acceptedAnswer":{"@type":"Answer","text":"SyntaxError"}},{"@type":"Question","name":"case [*items]: に当たるのは？","acceptedAnswer":{"@type":"Answer","text":"長さを問わない並び。空も含む"}},{"@type":"Question","name":"末尾の1つだけを調べて、前は使わない。書き方は？","acceptedAnswer":{"@type":"Answer","text":"case [*_, last]:"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-match/"},{"@type":"ListItem","position":2,"name":"並びで分ける","item":"https://shoujikireview.com/python-match/seq/"},{"@type":"ListItem","position":3,"name":"残りを受ける","item":"https://shoujikireview.com/python-match/seq-star/"}]}</script>
+</head>
+<body data-base="/python-match/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-match/"><img src="/python-match/_kit/chars/owl.svg" alt="">Pythonのmatch文の場面帳</a>
+  <nav class="k-nav"><a href="/python-match/value/">値で分ける</a><a href="/python-match/guard/">条件と順番</a><a href="/python-match/seq/">並びで分ける</a><a href="/python-match/map/">辞書で分ける</a><a href="/python-match/class/">型とクラスで分ける</a><a href="/python-match/ichiran/">索引</a><a href="/python-match/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-match/">トップ</a> › <a href="/python-match/seq/">並びで分ける</a> › 残りを受ける</div>
+<span class="k-tag">並びで分ける</span>
+<h1>match文の * で残りを受け取る。case [first, *rest] の書き方</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-match/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">ファイル名がいくつ来るか分からないコマンドは、どう書けばいいの？</div></div><div class="k-say"><div class="k-who"><img src="/python-match/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">名前の前に星を付けると、残りがまとめてリストになるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>case [cmd, *files]:</b> は長さ1以上に当たり、2番目以降が files にリストで入ります。(Python 3.10 以降)</div>
+<h2>残りをまとめる</h2>
+<p class="pl">残りをまとめる</p><pre class="code">for args in [["rm"&#93;, ["rm", "a.txt", "b.txt"&#93;&#93;:&#10;    match args:&#10;        case ["rm", &#42;files&#93;:&#10;            print(len(files), files)</pre><p class="pl">実行結果</p><pre class="out">0 [&#93;&#10;2 ['a.txt', 'b.txt'&#93;</pre>
+<h2>星の位置</h2>
+<div class="k-table"><table><tr><th>パターン</th><th>受け取るもの</th></tr><tr><td>[a, *r]</td><td>先頭と残り</td></tr><tr><td>[*r, z]</td><td>末尾と残り</td></tr><tr><td>[a, *_, z]</td><td>両端だけ</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-match/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">星は1つのパターンに2回使えるよね？</div></div><div class="k-say"><div class="k-who"><img src="/python-match/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">1つだけじゃ。2つあると区切りが決まらぬ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>仕事で書き方を何度も引く人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引きレシピ本を探す</a></li><li><small>if 文や関数から学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-match/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="seq-star-1"><div class="k-q">問1　次のコードの表示は？
+match (1, 2, 3):
+    case [a, *r]:
+        print(r)</div><button type="button">2</button><button type="button">[3]</button><button type="button" data-ok>[2, 3]</button><div class="k-exp" hidden>元がタプルでも、星で受けた残りはリストになります。</div></div>
+<div class="k-quiz" data-id="seq-star-2"><div class="k-q">問2　次のコードの表示は？
+match [1]:
+    case [a, *_, z]:
+        print(&quot;both&quot;)
+    case [a, *r]:
+        print(a, r)</div><button type="button">何も表示されない</button><button type="button" data-ok>1 []</button><button type="button">both</button><div class="k-exp" hidden>両端の指定は2要素以上が必要で、星の残りは空でも当たります。</div></div>
+<div class="k-quiz" data-id="seq-star-3"><div class="k-q">問3　次のコードを実行するとどうなる？
+match [1, 2, 3]:
+    case [*a, *b]:
+        print(a)</div><button type="button" data-ok>SyntaxError</button><button type="button">TypeError</button><button type="button">ValueError</button><div class="k-exp" hidden>1つの並びのパターンに星は1つしか書けません。</div></div>
+<div class="k-quiz" data-id="seq-star-4"><div class="k-q">問4　case [*items]: に当たるのは？</div><button type="button">1つ以上の要素がある並び</button><button type="button" data-ok>長さを問わない並び。空も含む</button><button type="button">文字列を含むあらゆる値</button><div class="k-exp" hidden>星は0個でもよく、文字列は並びのパターンの対象外です。</div></div>
+<div class="k-quiz" data-id="seq-star-5"><div class="k-q">問5　末尾の1つだけを調べて、前は使わない。書き方は？</div><button type="button">case [first, last]:</button><button type="button">case [first, second, last]:</button><button type="button" data-ok>case [*_, last]:</button><div class="k-exp" hidden>星が無いと長さが固定され、名前2つは2件、名前3つは3件の並びだけに当たります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>コロンや角かっこの入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li><li><small>自分で書いて練習したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%20%E7%B7%B4%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-match/seq-basic/"><b>並びと長さ</b></a><a class="k-card" href="/python-match/mapping-rest/"><b>残りと空</b></a></div>
+<div class="k-pager"><a href="/python-match/seq-basic/">← 前: 並びと長さ</a><a href="/python-match/str-not-seq/">次: 文字列は別扱い →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/reference/compound_stmts.html" rel="noopener">Python 公式ドキュメント「複合文」の match 文</a> (2026年12月24日に確認)</li><li>match 文は Python 3.10 以降で使えます。このサイトの結果は 3.12.10 で確かめたものです。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-match/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-match/about/">このサイトについて</a></div></div></footer>
+<script src="/python-match/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COLLATE NOCASE で大小を無視して比べる・並べる | SQLの文字列の関数ノート</title>
+<meta name="description" content="ORDER BY 列 COLLATE NOCASE と書くと、半角英字の大小を同じとみなして 並べます。">
+<link rel="canonical" href="https://shoujikireview.com/sql-mojiretsu/nocase/">
+<meta property="og:title" content="COLLATE NOCASE で大小を無視して比べる・並べる | SQLの文字列の関数ノート"><meta property="og:description" content="ORDER BY 列 COLLATE NOCASE と書くと、半角英字の大小を同じとみなして 並べます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-mojiretsu/nocase/">
+<link rel="icon" href="/sql-mojiretsu/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-mojiretsu/_kit/kit.css">
+<link rel="stylesheet" href="/sql-mojiretsu/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"COLLATE NOCASE で大小を無視して比べる・並べる","description":"ORDER BY 列 COLLATE NOCASE と書くと、半角英字の大小を同じとみなして 並べます。","url":"https://shoujikireview.com/sql-mojiretsu/nocase/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLの文字列の関数ノート","url":"https://shoujikireview.com/sql-mojiretsu/","description":"文字列をつなぐ、切り出す、数える、LIKE で探す。思った結果にならない場面を1ページに1つずつ、SQLite で実行した結果で確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"COLLATE NOCASE 確認クイズ","url":"https://shoujikireview.com/sql-mojiretsu/nocase/#drill","hasPart":[{"@type":"Question","name":"SQLite で、表 t(s) の行が ('apple')、('Banana') のとき、SELECT s FROM t ORDER BY s; の結果は？","acceptedAnswer":{"@type":"Answer","text":"Banana、apple"}},{"@type":"Question","name":"SQLite で、表 t(s) の行が ('ab')、('AB')、('Ab') のとき、SELECT count(DISTINCT s COLLATE NOCASE) FROM t; の結果は？","acceptedAnswer":{"@type":"Answer","text":"1"}},{"@type":"Question","name":"SQLite の表 t(s) の行が ('Z')、('a') とする。SELECT s FROM t ORDER BY s; で Z が a より前になる理由は？","acceptedAnswer":{"@type":"Answer","text":"初めの比べ方は文字の番号順で、大文字が先だから"}},{"@type":"Question","name":"SQLite の表 t(s) の行が ('x')、('X')、('y') とする。大小を同じ組にして数えるには GROUP BY をどう書く？","acceptedAnswer":{"@type":"Answer","text":"GROUP BY s COLLATE NOCASE"}},{"@type":"Question","name":"SQLite の表 t(s) の行が ('ａ')、('Ａ') とする。SELECT count(*) FROM t WHERE s = 'ａ' COLLATE NOCASE; が 1 になる理由は？","acceptedAnswer":{"@type":"Answer","text":"NOCASE が同じとみなすのは半角の英字だけだから"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-mojiretsu/"},{"@type":"ListItem","position":2,"name":"大文字小文字と並び順","item":"https://shoujikireview.com/sql-mojiretsu/moji/"},{"@type":"ListItem","position":3,"name":"COLLATE NOCASE","item":"https://shoujikireview.com/sql-mojiretsu/nocase/"}]}</script>
+</head>
+<body data-base="/sql-mojiretsu/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-mojiretsu/"><img src="/sql-mojiretsu/_kit/chars/owl.svg" alt="">SQLの文字列の関数ノート</a>
+  <nav class="k-nav"><a href="/sql-mojiretsu/tsunagu/">つなぐ</a><a href="/sql-mojiretsu/kiridashi/">切り出す</a><a href="/sql-mojiretsu/seiri/">空白と置き換え</a><a href="/sql-mojiretsu/nagasa/">長さと桁</a><a href="/sql-mojiretsu/like/">LIKE の検索</a><a href="/sql-mojiretsu/moji/">大文字小文字と並び順</a><a href="/sql-mojiretsu/ichiran/">索引</a><a href="/sql-mojiretsu/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-mojiretsu/">トップ</a> › <a href="/sql-mojiretsu/moji/">大文字小文字と並び順</a> › COLLATE NOCASE</div>
+<span class="k-tag">大文字小文字と並び順</span>
+<h1>COLLATE NOCASE で大小を無視して比べる・並べる</h1>
+<div class="k-meta"><span>SQLite で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-mojiretsu/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">並べ替えると、大文字の名前が全部先に来るの。</div></div><div class="k-say"><div class="k-who"><img src="/sql-mojiretsu/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">初めの比べ方は、文字の番号順じゃ。大文字のほうが番号が小さいのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>ORDER BY 列 COLLATE NOCASE と書くと、<b>半角英字の大小を同じとみなして</b> 並べます。</div>
+<h2>はじめに書いた SQL</h2>
+<p class="pl"><b>準備の表</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">CREATE TABLE t(s);&#10;INSERT INTO t VALUES ('b'), ('C'), ('a');</pre><p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT s FROM t ORDER BY s;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">C&#10;a&#10;b</pre>
+<h2>目的に合わせた SQL</h2>
+<p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT s FROM t ORDER BY s COLLATE NOCASE;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">a&#10;b&#10;C</pre>
+<h2>COLLATE NOCASE で気をつける点</h2>
+<p>COLLATE は比べ方の指定です。= の比較にも付けられ、列を作る時に指定すれば、その列の比較に使われます。全角の英字は対象外です。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-mojiretsu/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">lower で並べても同じ？</div></div><div class="k-say"><div class="k-who"><img src="/sql-mojiretsu/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">半角英字の並びは同じになるが、COLLATE なら値を作り直さずに済むのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>SQL を基本の構文から学び直す人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL 入門書を探す</a></li><li><small>SQLite をアプリから使う人に</small><a href="https://www.amazon.co.jp/s?k=SQLite%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQLite の本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-mojiretsu/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="nocase-1"><div class="k-q">問1　SQLite で、表 t(s) の行が (&#x27;apple&#x27;)、(&#x27;Banana&#x27;) のとき、SELECT s FROM t ORDER BY s; の結果は？</div><button type="button">apple、Banana</button><button type="button" data-ok>Banana、apple</button><button type="button">0行</button><div class="k-exp" hidden>大文字の B は小文字の a より番号が小さいので先です。</div></div>
+<div class="k-quiz" data-id="nocase-2"><div class="k-q">問2　SQLite で、表 t(s) の行が (&#x27;ab&#x27;)、(&#x27;AB&#x27;)、(&#x27;Ab&#x27;) のとき、SELECT count(DISTINCT s COLLATE NOCASE) FROM t; の結果は？</div><button type="button">2</button><button type="button" data-ok>1</button><button type="button">3</button><div class="k-exp" hidden>大小を無視すると3つは同じ値です。</div></div>
+<div class="k-quiz" data-id="nocase-3"><div class="k-q">問3　SQLite の表 t(s) の行が (&#x27;Z&#x27;)、(&#x27;a&#x27;) とする。SELECT s FROM t ORDER BY s; で Z が a より前になる理由は？</div><button type="button">1文字の値は逆順に並ぶから</button><button type="button" data-ok>初めの比べ方は文字の番号順で、大文字が先だから</button><button type="button">Z は空の値とみなされるから</button><div class="k-exp" hidden>アルファベット順にするには NOCASE を指定します。</div></div>
+<div class="k-quiz" data-id="nocase-4"><div class="k-q">問4　SQLite の表 t(s) の行が (&#x27;x&#x27;)、(&#x27;X&#x27;)、(&#x27;y&#x27;) とする。大小を同じ組にして数えるには GROUP BY をどう書く？</div><button type="button" data-ok>GROUP BY s COLLATE NOCASE</button><button type="button">ORDER BY s COLLATE NOCASE</button><button type="button">GROUP BY s</button><div class="k-exp" hidden>並べ替えの指定では行はまとまりません。GROUP BY の側に指定します。</div></div>
+<div class="k-quiz" data-id="nocase-5"><div class="k-q">問5　SQLite の表 t(s) の行が (&#x27;ａ&#x27;)、(&#x27;Ａ&#x27;) とする。SELECT count(*) FROM t WHERE s = &#x27;ａ&#x27; COLLATE NOCASE; が 1 になる理由は？</div><button type="button">NOCASE は先頭の行だけを調べるから</button><button type="button" data-ok>NOCASE が同じとみなすのは半角の英字だけだから</button><button type="button">全角の文字は比べられないから</button><div class="k-exp" hidden>全角の大小は別の文字のままです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>問題を解いて身に付けたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>名簿や表の表記をそろえる仕事の人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%87%E3%83%BC%E3%82%BF%E5%89%8D%E5%87%A6%E7%90%86%20SQL%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでデータ整形の本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-mojiretsu/like-case/"><b>LIKE と大文字</b></a><a class="k-card" href="/sql-mojiretsu/number-sort/"><b>数字の文字列の順</b></a><a class="k-card" href="/sql-nyumon/lessons/order-by/"><b>ORDER BY の基本</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-mojiretsu/upper-lower/">← 前: upper と lower</a><a href="/sql-mojiretsu/number-sort/">次: 数字の文字列の順 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/datatype3.html" rel="noopener">SQLite「Datatypes In SQLite」</a> (2026年12月24日に確認)</li><li>例と問題の結果は SQLite のものです。ほかのデータベース製品は、公式文書で確かめた点だけを本文に製品名を添えて書いています。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-mojiretsu/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-mojiretsu/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-mojiretsu/assets/app.js" defer></script>
+</body>
+</html>

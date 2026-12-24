@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>番号を0埋めで5桁にする｜printf と substr の違い | SQLの文字列の関数ノート</title>
+<meta name="description" content="printf(&#x27;%05d&#x27;, 数) は 5桁未満を0で埋め、5桁を超える数はそのまま 返します。substr(&#x27;00000&#x27; || 数, -5) は後ろの5桁だけになります。">
+<link rel="canonical" href="https://shoujikireview.com/sql-mojiretsu/zero-pad/">
+<meta property="og:title" content="番号を0埋めで5桁にする｜printf と substr の違い | SQLの文字列の関数ノート"><meta property="og:description" content="printf(&#x27;%05d&#x27;, 数) は 5桁未満を0で埋め、5桁を超える数はそのまま 返します。substr(&#x27;00000&#x27; || 数, -5) は後ろの5桁だけになります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-mojiretsu/zero-pad/">
+<link rel="icon" href="/sql-mojiretsu/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-mojiretsu/_kit/kit.css">
+<link rel="stylesheet" href="/sql-mojiretsu/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"番号を0埋めで5桁にする｜printf と substr の違い","description":"printf('%05d', 数) は 5桁未満を0で埋め、5桁を超える数はそのまま 返します。substr('00000' || 数, -5) は後ろの5桁だけになります。","url":"https://shoujikireview.com/sql-mojiretsu/zero-pad/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLの文字列の関数ノート","url":"https://shoujikireview.com/sql-mojiretsu/","description":"文字列をつなぐ、切り出す、数える、LIKE で探す。思った結果にならない場面を1ページに1つずつ、SQLite で実行した結果で確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"0埋め 確認クイズ","url":"https://shoujikireview.com/sql-mojiretsu/zero-pad/#drill","hasPart":[{"@type":"Question","name":"SQLite で、表 t(s) の行が (42) のとき、SELECT printf('%05d', s) FROM t; の結果は？","acceptedAnswer":{"@type":"Answer","text":"00042"}},{"@type":"Question","name":"SQLite で、表 t(s) の行が (42) のとき、SELECT substr('000' || s, -3) FROM t; の結果は？","acceptedAnswer":{"@type":"Answer","text":"042"}},{"@type":"Question","name":"SQLite の表 t(s) の行が (123456) とする。SELECT substr('00000' || s, -5) FROM t; が 23456 になる理由は？","acceptedAnswer":{"@type":"Answer","text":"後ろの5文字だけを取るので、先頭の1が落ちるから"}},{"@type":"Question","name":"SQLite の表 t(s) の行が (123456) とする。SELECT printf('%05d', s) FROM t; が 123456 のまま返す理由は？","acceptedAnswer":{"@type":"Answer","text":"5 は最小の幅で、超える分は切られないから"}},{"@type":"Question","name":"SQLite の表 t(s) の行が (9)、(10) とする。SELECT s FROM t ORDER BY printf('%03d', s); が 9、10 の順になる理由は？","acceptedAnswer":{"@type":"Answer","text":"0 で桁がそろい、'009' が '010' より前になるから"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-mojiretsu/"},{"@type":"ListItem","position":2,"name":"長さと桁","item":"https://shoujikireview.com/sql-mojiretsu/nagasa/"},{"@type":"ListItem","position":3,"name":"0埋め","item":"https://shoujikireview.com/sql-mojiretsu/zero-pad/"}]}</script>
+</head>
+<body data-base="/sql-mojiretsu/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-mojiretsu/"><img src="/sql-mojiretsu/_kit/chars/owl.svg" alt="">SQLの文字列の関数ノート</a>
+  <nav class="k-nav"><a href="/sql-mojiretsu/tsunagu/">つなぐ</a><a href="/sql-mojiretsu/kiridashi/">切り出す</a><a href="/sql-mojiretsu/seiri/">空白と置き換え</a><a href="/sql-mojiretsu/nagasa/">長さと桁</a><a href="/sql-mojiretsu/like/">LIKE の検索</a><a href="/sql-mojiretsu/moji/">大文字小文字と並び順</a><a href="/sql-mojiretsu/ichiran/">索引</a><a href="/sql-mojiretsu/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-mojiretsu/">トップ</a> › <a href="/sql-mojiretsu/nagasa/">長さと桁</a> › 0埋め</div>
+<span class="k-tag">長さと桁</span>
+<h1>番号を0埋めで5桁にする｜printf と substr の違い</h1>
+<div class="k-meta"><span>SQLite で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-mojiretsu/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">番号を5桁にそろえたくて substr で切ったら、大きい番号の頭が消えたの。</div></div><div class="k-say"><div class="k-who"><img src="/sql-mojiretsu/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">切り取る方法は、桁があふれると削ってしまうのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>printf(&#x27;%05d&#x27;, 数) は <b>5桁未満を0で埋め、5桁を超える数はそのまま</b> 返します。substr(&#x27;00000&#x27; || 数, -5) は後ろの5桁だけになります。</div>
+<h2>はじめに書いた SQL</h2>
+<p class="pl"><b>準備の表</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">CREATE TABLE t(s);&#10;INSERT INTO t VALUES (1234567);</pre><p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT substr('00000' || s, -5) FROM t;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">34567</pre>
+<h2>目的に合わせた SQL</h2>
+<p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT printf('%05d', s) FROM t;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">1234567</pre>
+<h2>0埋め で気をつける点</h2>
+<p>printf は SQLite の関数で、format という名前でも呼べます。ほかの製品へ移すときは、0埋めに使う関数をその製品の文書で確かめます。結果は文字列です。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-mojiretsu/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">短い番号ならどちらも同じ？</div></div><div class="k-say"><div class="k-who"><img src="/sql-mojiretsu/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">同じ結果になるが、あふれた時の振る舞いが違うのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>SQLite をアプリから使う人に</small><a href="https://www.amazon.co.jp/s?k=SQLite%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQLite の本を探す</a></li><li><small>関数の書き方を手元で引きたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AA%E3%83%95%E3%82%A1%E3%83%AC%E3%83%B3%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の逆引き本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-mojiretsu/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="zero-pad-1"><div class="k-q">問1　SQLite で、表 t(s) の行が (42) のとき、SELECT printf(&#x27;%05d&#x27;, s) FROM t; の結果は？</div><button type="button">0042</button><button type="button">42000</button><button type="button" data-ok>00042</button><div class="k-exp" hidden>左側に0を3つ足して5文字にします。</div></div>
+<div class="k-quiz" data-id="zero-pad-2"><div class="k-q">問2　SQLite で、表 t(s) の行が (42) のとき、SELECT substr(&#x27;000&#x27; || s, -3) FROM t; の結果は？</div><button type="button">000</button><button type="button" data-ok>042</button><button type="button">00042</button><div class="k-exp" hidden>00042 の後ろ3文字です。</div></div>
+<div class="k-quiz" data-id="zero-pad-3"><div class="k-q">問3　SQLite の表 t(s) の行が (123456) とする。SELECT substr(&#x27;00000&#x27; || s, -5) FROM t; が 23456 になる理由は？</div><button type="button" data-ok>後ろの5文字だけを取るので、先頭の1が落ちるから</button><button type="button">数の先頭は0とみなされるから</button><button type="button">substr は6桁の数を扱えないから</button><div class="k-exp" hidden>桁あふれは見た目で気づきにくい誤りです。</div></div>
+<div class="k-quiz" data-id="zero-pad-4"><div class="k-q">問4　SQLite の表 t(s) の行が (123456) とする。SELECT printf(&#x27;%05d&#x27;, s) FROM t; が 123456 のまま返す理由は？</div><button type="button">%05d は6桁の数に働かないから</button><button type="button">エラーを避けて元の値を返すから</button><button type="button" data-ok>5 は最小の幅で、超える分は切られないから</button><div class="k-exp" hidden>幅の指定は切り捨ての指定ではありません。</div></div>
+<div class="k-quiz" data-id="zero-pad-5"><div class="k-q">問5　SQLite の表 t(s) の行が (9)、(10) とする。SELECT s FROM t ORDER BY printf(&#x27;%03d&#x27;, s); が 9、10 の順になる理由は？</div><button type="button">printf が数の型を保って並べるから</button><button type="button" data-ok>0 で桁がそろい、&#x27;009&#x27; が &#x27;010&#x27; より前になるから</button><button type="button">文字列は長い方が必ず後になるから</button><div class="k-exp" hidden>0埋めしない文字列で比べると &#x27;10&#x27; が先です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>SQL を基本の構文から学び直す人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL 入門書を探す</a></li><li><small>問題を解いて身に付けたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-mojiretsu/number-sort/"><b>数字の文字列の順</b></a><a class="k-card" href="/sql-mojiretsu/substr-end/"><b>末尾から取る</b></a><a class="k-card" href="/sql-nyumon/lessons/string-func/"><b>文字列の関数の基本</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-mojiretsu/length-number/">← 前: 数の列の length</a><a href="/sql-mojiretsu/like-percent/">次: % の位置 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/lang_corefunc.html" rel="noopener">SQLite「Built-In Scalar SQL Functions」</a> (2026年12月24日に確認)</li><li>例と問題の結果は SQLite のものです。ほかのデータベース製品は、公式文書で確かめた点だけを本文に製品名を添えて書いています。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-mojiretsu/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-mojiretsu/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-mojiretsu/assets/app.js" defer></script>
+</body>
+</html>

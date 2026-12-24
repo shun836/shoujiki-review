@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vary: * と Vary: User-Agent で使い回せなくなる理由 | HTTPのキャッシュ Cache-Controlの読み方</title>
+<meta name="description" content="Vary: * の保存分は、リクエストが一致することがありません。値の種類が多いヘッダー (User-Agent や Cookie など) を指定しても、保存分が細かく分かれて使い回しにくくなります。">
+<link rel="canonical" href="https://shoujikireview.com/http-cache/vary-star/">
+<meta property="og:title" content="Vary: * と Vary: User-Agent で使い回せなくなる理由 | HTTPのキャッシュ Cache-Controlの読み方"><meta property="og:description" content="Vary: * の保存分は、リクエストが一致することがありません。値の種類が多いヘッダー (User-Agent や Cookie など) を指定しても、保存分が細かく分かれて使い回しにくくなります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/http-cache/vary-star/">
+<link rel="icon" href="/http-cache/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/http-cache/_kit/kit.css">
+<link rel="stylesheet" href="/http-cache/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Vary: * と Vary: User-Agent で使い回せなくなる理由","description":"Vary: * の保存分は、リクエストが一致することがありません。値の種類が多いヘッダー (User-Agent や Cookie など) を指定しても、保存分が細かく分かれて使い回しにくくなります。","url":"https://shoujikireview.com/http-cache/vary-star/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"HTTPのキャッシュ Cache-Controlの読み方","url":"https://shoujikireview.com/http-cache/","description":"「直したのに古い画面が残る」「no-cache と no-store はどう違う？」。Cache-Control と関連ヘッダーを、1ページ1つの問いで読めるようにまとめました。仕様 (RFC 9111・9110) の決まりと、ブラウザや…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"Vary: * と Vary: User-Agent で使い回せなくなる理由 確認クイズ","url":"https://shoujikireview.com/http-cache/vary-star/#drill","hasPart":[{"@type":"Question","name":"Vary: * が付いた保存分を、同じ人が同じ内容のリクエストでもう一度求めた。キャッシュは？","acceptedAnswer":{"@type":"Answer","text":"一致とみなさず、サーバーに問い合わせる"}},{"@type":"Question","name":"Vary: User-Agent を付けると、CDNで使い回しが減りやすい理由はどれ？","acceptedAnswer":{"@type":"Answer","text":"ブラウザや版ごとに値が細かく違うから"}},{"@type":"Question","name":"静的な画像で、相手による違いが何も無い。Vary の扱いとして適切なのは？","acceptedAnswer":{"@type":"Answer","text":"内容を変えていないヘッダーは指定しない"}},{"@type":"Question","name":"プロキシが応答に Vary: * を付け足すことは？","acceptedAnswer":{"@type":"Answer","text":"してはいけない"}},{"@type":"Question","name":"Cookie で内容が変わるページに Vary: Cookie だけを付けた。まだ考える点はどれ？","acceptedAnswer":{"@type":"Answer","text":"利用者ごとに保存分が分かれ、個人向けなら private なども要る"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/http-cache/"},{"@type":"ListItem","position":2,"name":"内容の出し分けとURL","item":"https://shoujikireview.com/http-cache/vary/"},{"@type":"ListItem","position":3,"name":"Vary: * と Vary: User-Agent で使い回せなくなる理由","item":"https://shoujikireview.com/http-cache/vary-star/"}]}</script>
+</head>
+<body data-base="/http-cache/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/http-cache/"><img src="/http-cache/_kit/chars/owl.svg" alt="">HTTPのキャッシュ Cache-Controlの読み方</a>
+  <nav class="k-nav"><a href="/http-cache/kiso/">保存と再利用の基本</a><a href="/http-cache/kikan/">どのくらいの期間使えるか</a><a href="/http-cache/hozon/">保存してよいか</a><a href="/http-cache/kakunin/">古くなった後の確認</a><a href="/http-cache/vary/">内容の出し分けとURL</a><a href="/http-cache/ichiran/">索引</a><a href="/http-cache/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/http-cache/">トップ</a> › <a href="/http-cache/vary/">内容の出し分けとURL</a> › Vary: * と Vary: User-Agent で使い回せなくなる理由</div>
+<span class="k-tag">内容の出し分けとURL</span>
+<h1>Vary: * と Vary: User-Agent で使い回せなくなる理由</h1>
+<div class="k-meta"><span>出典つき・練習問題つき</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/http-cache/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">念のため Vary にいろいろ書いておくのは、安全でいいよね？</div></div><div class="k-say"><div class="k-who"><img src="/http-cache/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">増やすほど使い回せる場面が減る。特に * は、一致することが無い指定じゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>Vary: * の保存分は、リクエストが一致することがありません</b>。値の種類が多いヘッダー (User-Agent や Cookie など) を指定しても、保存分が細かく分かれて使い回しにくくなります。</div>
+<div class="k-table"><table><tr><th>指定</th><th>確認なしの使い回し</th></tr><tr><td>Vary: *</td><td>できない</td></tr><tr><td>Vary: User-Agent</td><td>値がまったく同じ相手に限られる</td></tr><tr><td>Vary: Accept-Encoding</td><td>圧縮方式の希望が合う相手</td></tr></table></div>
+<h2>比べ方は少しだけゆるい</h2>
+<p>空白の違いや、意味が同じと決まっている並び順の違いなどは、そろえてから比べてもかまいません。どこまでそろえるかはキャッシュによって違います。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/http-cache/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">* は「どんなリクエストにも使える」という意味だと思った。</div></div><div class="k-say"><div class="k-who"><img src="/http-cache/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">逆じゃ。何が関係したか分からぬので、そのままは使えないのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>配信の効率を学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Web%20%E3%83%91%E3%83%95%E3%82%A9%E3%83%BC%E3%83%9E%E3%83%B3%E3%82%B9%20%E6%94%B9%E5%96%84%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWebパフォーマンスの本を探す</a></li><li><small>保存分が分かれる様子を描きたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/http-cache/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="vary-star-1"><div class="k-q">問1　Vary: * が付いた保存分を、同じ人が同じ内容のリクエストでもう一度求めた。キャッシュは？</div><button type="button">どのキャッシュも保存分を全員に返す</button><button type="button" data-ok>一致とみなさず、サーバーに問い合わせる</button><button type="button">そのまま返す</button><div class="k-exp" hidden>* を含む指定は必ず不一致になります。</div></div>
+<div class="k-quiz" data-id="vary-star-2"><div class="k-q">問2　Vary: User-Agent を付けると、CDNで使い回しが減りやすい理由はどれ？</div><button type="button">CDN は User-Agent を受け取れないから</button><button type="button">User-Agent は必ず暗号化されるから</button><button type="button" data-ok>ブラウザや版ごとに値が細かく違うから</button><div class="k-exp" hidden>値の違うぶんだけ別の保存分になります。</div></div>
+<div class="k-quiz" data-id="vary-star-3"><div class="k-q">問3　静的な画像で、相手による違いが何も無い。Vary の扱いとして適切なのは？</div><button type="button">Vary: * を付ける</button><button type="button" data-ok>内容を変えていないヘッダーは指定しない</button><button type="button">全部のヘッダー名を書く</button><div class="k-exp" hidden>Vary は内容の選び分けに使ったものを示します。</div></div>
+<div class="k-quiz" data-id="vary-star-4"><div class="k-q">問4　プロキシが応答に Vary: * を付け足すことは？</div><button type="button">GET なら自由に行う</button><button type="button">必ず行う</button><button type="button" data-ok>してはいけない</button><div class="k-exp" hidden>仕様はプロキシが * を生成することを禁じています。</div></div>
+<div class="k-quiz" data-id="vary-star-5"><div class="k-q">問5　Cookie で内容が変わるページに Vary: Cookie だけを付けた。まだ考える点はどれ？</div><button type="button">Cookie があると Vary は無効になる</button><button type="button" data-ok>利用者ごとに保存分が分かれ、個人向けなら private なども要る</button><button type="button">Vary があれば中身は暗号化される</button><div class="k-exp" hidden>分けて保存することと、共有キャッシュに置いてよいかは別の問題です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>利用者ごとの応答を扱う人に</small><a href="https://www.amazon.co.jp/s?k=Web%E3%82%BB%E3%82%AD%E3%83%A5%E3%83%AA%E3%83%86%E3%82%A3%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWebセキュリティの本を探す</a></li><li><small>指定の違いを付箋で並べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E5%A4%A7%E3%81%8D%E3%82%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで大きめの付箋を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/http-cache/url-kaeru/"><b>ファイル名にハッシュを付ける理由</b></a><a class="k-card" href="/http-cache/vary-header/"><b>Varyヘッダーとは</b></a></div>
+<div class="k-pager"><a href="/http-cache/vary-header/">← 前: Varyヘッダーとは</a><a href="/http-cache/url-kaeru/">次: ファイル名にハッシュを付ける理由 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.rfc-editor.org/rfc/rfc9110.html" rel="noopener">RFC 9110 HTTP Semantics (2022年6月)</a> (2026年12月24日に確認)</li><li><a href="https://www.rfc-editor.org/rfc/rfc9111.html" rel="noopener">RFC 9111 HTTP Caching (2022年6月)</a> (2026年12月24日に確認)</li><li>ブラウザや配信サービスの動きは、各ページに載せた公開文書の説明です。版や設定で変わるため、実際の通信の記録で確かめてください。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/http-cache/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/http-cache/about/">このサイトについて</a></div></div></footer>
+<script src="/http-cache/assets/app.js" defer></script>
+</body>
+</html>

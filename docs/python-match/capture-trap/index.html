@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>match文で名前だけのcaseが全部に当たる理由。定数との比較の間違い | Pythonのmatch文の場面帳</title>
+<meta name="description" content="case 名前: はどんな値にも当たり、その名前に値を代入します。定数の値と比べる書き方ではありません。(Python 3.10 以降)">
+<link rel="canonical" href="https://shoujikireview.com/python-match/capture-trap/">
+<meta property="og:title" content="match文で名前だけのcaseが全部に当たる理由。定数との比較の間違い | Pythonのmatch文の場面帳"><meta property="og:description" content="case 名前: はどんな値にも当たり、その名前に値を代入します。定数の値と比べる書き方ではありません。(Python 3.10 以降)"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-match/capture-trap/">
+<link rel="icon" href="/python-match/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-match/_kit/kit.css">
+<link rel="stylesheet" href="/python-match/assets/site.css">
+<link rel="stylesheet" href="/python-match/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"match文で名前だけのcaseが全部に当たる理由。定数との比較の間違い","description":"case 名前: はどんな値にも当たり、その名前に値を代入します。定数の値と比べる書き方ではありません。(Python 3.10 以降)","url":"https://shoujikireview.com/python-match/capture-trap/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのmatch文の場面帳","url":"https://shoujikireview.com/python-match/","description":"Python の match 文を「名前だけの case が全部に当たる」「辞書は余分なキーがあっても当たる」のように1場面1ページでまとめたサイトです。match 文は Python 3.10 以降の書き方で、コードと実行結果は Pyt…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"名前だけの case 確認クイズ","url":"https://shoujikireview.com/python-match/capture-trap/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nlimit = 10\nmatch 3:\n    case limit:\n        print(limit)","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\nA = 1\nB = 2\nmatch 2:\n    case A:\n        print(\"A\")\n    case B:\n        print(\"B\")","acceptedAnswer":{"@type":"Answer","text":"SyntaxError"}},{"@type":"Question","name":"次のコードの表示は？\nNG = 0\nmatch 0:\n    case 1:\n        print(\"x\")\n    case NG:\n        print(NG + 1)","acceptedAnswer":{"@type":"Answer","text":"1"}},{"@type":"Question","name":"定数 RED = \"red\" と比べたい。case の中で正しく比較になる書き方は？","acceptedAnswer":{"@type":"Answer","text":"Color.RED のように点の付いた名前にする"}},{"@type":"Question","name":"名前だけの case を一番下に置くのが役立つのはどんなとき？","acceptedAnswer":{"@type":"Answer","text":"残りの値を名前で受けて表示したいとき"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-match/"},{"@type":"ListItem","position":2,"name":"値で分ける","item":"https://shoujikireview.com/python-match/value/"},{"@type":"ListItem","position":3,"name":"名前だけの case","item":"https://shoujikireview.com/python-match/capture-trap/"}]}</script>
+</head>
+<body data-base="/python-match/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-match/"><img src="/python-match/_kit/chars/owl.svg" alt="">Pythonのmatch文の場面帳</a>
+  <nav class="k-nav"><a href="/python-match/value/">値で分ける</a><a href="/python-match/guard/">条件と順番</a><a href="/python-match/seq/">並びで分ける</a><a href="/python-match/map/">辞書で分ける</a><a href="/python-match/class/">型とクラスで分ける</a><a href="/python-match/ichiran/">索引</a><a href="/python-match/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-match/">トップ</a> › <a href="/python-match/value/">値で分ける</a> › 名前だけの case</div>
+<span class="k-tag">値で分ける</span>
+<h1>match文で名前だけのcaseが全部に当たる理由。定数との比較の間違い</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-match/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">case OK: と定数の名前を書いたら、404 でも「成功」になったの。</div></div><div class="k-say"><div class="k-who"><img src="/python-match/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">名前だけを書くと比較ではなく、値をその名前で受け取る形になるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>case 名前:</b> はどんな値にも当たり、その名前に値を代入します。定数の値と比べる書き方ではありません。(Python 3.10 以降)</div>
+<h2>定数のつもりの名前</h2>
+<p class="pl">定数のつもりの名前</p><pre class="code">OK = 200&#10;status = 404&#10;match status:&#10;    case OK:&#10;        print("当たった")&#10;print(OK)</pre><p class="pl">実行結果</p><pre class="out">当たった&#10;404</pre>
+<h2>見分け方</h2>
+<div class="k-table"><table><tr><th>case の書き方</th><th>扱い</th></tr><tr><td>case 200:</td><td>値 200 と比べる</td></tr><tr><td>case OK:</td><td>何でも受けて OK に代入</td></tr><tr><td>case Status.OK:</td><td>定数の値と比べる</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-match/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">大文字の名前なら定数と分かってくれるよね？</div></div><div class="k-say"><div class="k-who"><img src="/python-match/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">分かってはくれぬ。大文字でも小文字でも名前だけなら受け取りじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>コロンや角かっこの入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li><li><small>if 文や関数から学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-match/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="capture-trap-1"><div class="k-q">問1　次のコードの表示は？
+limit = 10
+match 3:
+    case limit:
+        print(limit)</div><button type="button" data-ok>3</button><button type="button">何も表示されない</button><button type="button">10</button><div class="k-exp" hidden>limit と比べるのではなく、3 が limit に代入されます。</div></div>
+<div class="k-quiz" data-id="capture-trap-2"><div class="k-q">問2　次のコードを実行するとどうなる？
+A = 1
+B = 2
+match 2:
+    case A:
+        print(&quot;A&quot;)
+    case B:
+        print(&quot;B&quot;)</div><button type="button" data-ok>SyntaxError</button><button type="button">TypeError</button><button type="button">NameError</button><div class="k-exp" hidden>1つ目の case が必ず当たるため、下の case に届かない文法エラーになります。</div></div>
+<div class="k-quiz" data-id="capture-trap-3"><div class="k-q">問3　次のコードの表示は？
+NG = 0
+match 0:
+    case 1:
+        print(&quot;x&quot;)
+    case NG:
+        print(NG + 1)</div><button type="button">x</button><button type="button">0</button><button type="button" data-ok>1</button><div class="k-exp" hidden>受け取った NG は 0 なので 1 が表示されます。値が偶然合っても、比べた結果ではありません。</div></div>
+<div class="k-quiz" data-id="capture-trap-4"><div class="k-q">問4　定数 RED = &quot;red&quot; と比べたい。case の中で正しく比較になる書き方は？</div><button type="button" data-ok>Color.RED のように点の付いた名前にする</button><button type="button">case RED: と大文字で書く</button><button type="button">定数を match より前で定義しておく</button><div class="k-exp" hidden>点の付いた名前は値として読まれ、点のない名前は受け取りになります。</div></div>
+<div class="k-quiz" data-id="capture-trap-5"><div class="k-q">問5　名前だけの case を一番下に置くのが役立つのはどんなとき？</div><button type="button" data-ok>残りの値を名前で受けて表示したいとき</button><button type="button">定数の値と一致するか調べたいとき</button><button type="button">値が None かどうかだけ調べたいとき</button><div class="k-exp" hidden>何にでも当たるので、最後の受け皿として値を使えます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>仕事で書き方を何度も引く人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引きレシピ本を探す</a></li><li><small>自分で書いて練習したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%20%E7%B7%B4%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-match/value-pattern/"><b>定数と比べる</b></a><a class="k-card" href="/python-match/wildcard/"><b>case _</b></a></div>
+<div class="k-pager"><a href="/python-match/wildcard/">← 前: case _</a><a href="/python-match/value-pattern/">次: 定数と比べる →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/reference/compound_stmts.html" rel="noopener">Python 公式ドキュメント「複合文」の match 文</a> (2026年12月24日に確認)</li><li>match 文は Python 3.10 以降で使えます。このサイトの結果は 3.12.10 で確かめたものです。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-match/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-match/about/">このサイトについて</a></div></div></footer>
+<script src="/python-match/assets/app.js" defer></script>
+</body>
+</html>

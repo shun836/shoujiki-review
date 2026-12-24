@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonのglobalを使わず引数と戻り値で更新する書き換え方 | Pythonの変数の範囲ノート</title>
+<meta name="description" content="引数で現在の値を受け取り、戻り値で新しい値を返すと、global が不要になります。呼ぶ側で total = add(total, 5) と受け取ります。">
+<link rel="canonical" href="https://shoujikireview.com/python-scope/return-instead/">
+<meta property="og:title" content="Pythonのglobalを使わず引数と戻り値で更新する書き換え方 | Pythonの変数の範囲ノート"><meta property="og:description" content="引数で現在の値を受け取り、戻り値で新しい値を返すと、global が不要になります。呼ぶ側で total = add(total, 5) と受け取ります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-scope/return-instead/">
+<link rel="icon" href="/python-scope/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-scope/_kit/kit.css">
+<link rel="stylesheet" href="/python-scope/assets/site.css">
+<link rel="stylesheet" href="/python-scope/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonのglobalを使わず引数と戻り値で更新する書き換え方","description":"引数で現在の値を受け取り、戻り値で新しい値を返すと、global が不要になります。呼ぶ側で total = add(total, 5) と受け取ります。","url":"https://shoujikireview.com/python-scope/return-instead/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonの変数の範囲ノート","url":"https://shoujikireview.com/python-scope/","description":"Python の関数で「UnboundLocalError になる」「外の変数が変わらない」「作った関数が全部同じ値を返す」といった場面を、1ページ1つの問いで確かめるサイトです。コードと実行結果は Python 3.12.10 で実行し…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"globalを減らす 確認クイズ","url":"https://shoujikireview.com/python-scope/return-instead/#drill","hasPart":[{"@type":"Question","name":"Python 3.12で次のコードを実行した表示は？\ndef add(t, p):\n    return t + p\nt = 0\nadd(t, 5)\nprint(t)","acceptedAnswer":{"@type":"Answer","text":"0"}},{"@type":"Question","name":"Python 3.12で次のコードを実行した表示は？\ndef up(a, b):\n    return a + 1, b + 2\na, b = up(0, 0)\nprint(a, b)","acceptedAnswer":{"@type":"Answer","text":"1 2"}},{"@type":"Question","name":"global で合計する関数を、テストで2回目に呼ぶと結果が前回と違うのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"前の呼び出しの値がモジュールに残っている"}},{"@type":"Question","name":"戻り値の形に直したとき、呼ぶ側で忘れやすいのは？","acceptedAnswer":{"@type":"Answer","text":"戻り値を変数に入れ直すこと"}},{"@type":"Question","name":"合計を複数別々に持ちたいとき、戻り値の形が向く理由は？","acceptedAnswer":{"@type":"Answer","text":"呼ぶ側の変数を分ければ混ざらない"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-scope/"},{"@type":"ListItem","position":2,"name":"global","item":"https://shoujikireview.com/python-scope/global/"},{"@type":"ListItem","position":3,"name":"globalを減らす","item":"https://shoujikireview.com/python-scope/return-instead/"}]}</script>
+</head>
+<body data-base="/python-scope/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-scope/"><img src="/python-scope/_kit/chars/owl.svg" alt="">Pythonの変数の範囲ノート</a>
+  <nav class="k-nav"><a href="/python-scope/kimaru/">名前の範囲の決まり方</a><a href="/python-scope/global/">global</a><a href="/python-scope/nonlocal/">nonlocal と内側の関数</a><a href="/python-scope/inner/">値を読む時点とループ</a><a href="/python-scope/hoka/">内包表記・クラス・locals</a><a href="/python-scope/ichiran/">索引</a><a href="/python-scope/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-scope/">トップ</a> › <a href="/python-scope/global/">global</a> › globalを減らす</div>
+<span class="k-tag">global</span>
+<h1>Pythonのglobalを使わず引数と戻り値で更新する書き換え方</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-scope/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">合計を足す関数は、global を使うしかないのかしら。</div></div><div class="k-say"><div class="k-who"><img src="/python-scope/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">今の値を受け取り、新しい値を返せばよい。どこが変わるかが呼ぶ側で見えるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>引数で現在の値を受け取り、戻り値で新しい値を返す</b>と、global が不要になります。呼ぶ側で total = add(total, 5) と受け取ります。</div>
+<h2>globalで足す</h2>
+<p class="pl">globalで足す</p><pre class="code">total = 0&#10;&#10;def add(price):&#10;    global total&#10;    total += price&#10;&#10;add(100)&#10;add(50)&#10;print(total)</pre><p class="pl">実行結果</p><pre class="out">150</pre>
+<h2>受け取って返す</h2>
+<p class="pl">受け取って返す</p><pre class="code">def add(total, price):&#10;    return total + price&#10;&#10;total = 0&#10;total = add(total, 100)&#10;total = add(total, 50)&#10;print(total)</pre><p class="pl">実行結果</p><pre class="out">150</pre>
+<h2>2つの書き方の違い</h2>
+<div class="k-table"><table><tr><th>見る点</th><th>global</th><th>戻り値</th></tr><tr><td>変わる変数</td><td>関数の中を読まないと分からない</td><td>呼ぶ行で分かる</td></tr><tr><td>試すとき</td><td>外の値を先に整える</td><td>引数を渡すだけ</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-scope/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">return した値は、勝手に total に入るのよね？</div></div><div class="k-say"><div class="k-who"><img src="/python-scope/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">受け取る側の代入を忘れると、捨てられるだけじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>名前とスコープの仕組みまで知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%E5%85%A5%E9%96%80%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 中級者向けの本を探す</a></li><li><small>自分で短いコードを書いて試したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%20%E7%B7%B4%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-scope/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="return-instead-1"><div class="k-q">問1　Python 3.12で次のコードを実行した表示は？
+def add(t, p):
+    return t + p
+t = 0
+add(t, 5)
+print(t)</div><button type="button">5</button><button type="button">None</button><button type="button" data-ok>0</button><div class="k-exp" hidden>戻り値を受け取っていないので、t は変わりません。</div></div>
+<div class="k-quiz" data-id="return-instead-2"><div class="k-q">問2　Python 3.12で次のコードを実行した表示は？
+def up(a, b):
+    return a + 1, b + 2
+a, b = up(0, 0)
+print(a, b)</div><button type="button" data-ok>1 2</button><button type="button">2 1</button><button type="button">0 0</button><div class="k-exp" hidden>2つの値は、返して2つの名前で受け取れます。</div></div>
+<div class="k-quiz" data-id="return-instead-3"><div class="k-q">問3　global で合計する関数を、テストで2回目に呼ぶと結果が前回と違うのはなぜ？</div><button type="button">global は1回だけ有効だから</button><button type="button" data-ok>前の呼び出しの値がモジュールに残っている</button><button type="button">引数が自動で2倍になる</button><div class="k-exp" hidden>結果が引数だけで決まらないためです。</div></div>
+<div class="k-quiz" data-id="return-instead-4"><div class="k-q">問4　戻り値の形に直したとき、呼ぶ側で忘れやすいのは？</div><button type="button">引数の型の宣言</button><button type="button" data-ok>戻り値を変数に入れ直すこと</button><button type="button">関数の先頭の global 宣言</button><div class="k-exp" hidden>入れ直さないと、古い値を使い続けます。</div></div>
+<div class="k-quiz" data-id="return-instead-5"><div class="k-q">問5　合計を複数別々に持ちたいとき、戻り値の形が向く理由は？</div><button type="button">戻り値は自動で保存される</button><button type="button" data-ok>呼ぶ側の変数を分ければ混ざらない</button><button type="button">関数のコピーを作らなくても global が増える</button><div class="k-exp" hidden>関数が特定の変数を決め打ちしていないからです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>かっこやコロンの入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li><li><small>どの名前がどの段にあるか紙に書いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-scope/global-create/"><b>関数で新しく作る</b></a><a class="k-card" href="/python-scope/param-global/"><b>引数とglobalが同名</b></a></div>
+<div class="k-pager"><a href="/python-scope/global-module/">← 前: 別ファイルの値が古い</a><a href="/python-scope/no-binding/">次: 相手の変数が無い →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12.10 で実行して確かめました。</li><li>エラー文や表示、内包表記の内部の動きは Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-scope/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-scope/about/">このサイトについて</a></div></div></footer>
+<script src="/python-scope/assets/app.js" defer></script>
+</body>
+</html>

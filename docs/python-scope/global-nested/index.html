@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonの内側の関数のglobalは外側の関数の変数を飛ばす | Pythonの変数の範囲ノート</title>
+<meta name="description" content="内側の関数の global はモジュールの変数を指し、外側の関数の同名の変数は変えません。外側の変数を変えるなら nonlocal です。">
+<link rel="canonical" href="https://shoujikireview.com/python-scope/global-nested/">
+<meta property="og:title" content="Pythonの内側の関数のglobalは外側の関数の変数を飛ばす | Pythonの変数の範囲ノート"><meta property="og:description" content="内側の関数の global はモジュールの変数を指し、外側の関数の同名の変数は変えません。外側の変数を変えるなら nonlocal です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-scope/global-nested/">
+<link rel="icon" href="/python-scope/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-scope/_kit/kit.css">
+<link rel="stylesheet" href="/python-scope/assets/site.css">
+<link rel="stylesheet" href="/python-scope/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonの内側の関数のglobalは外側の関数の変数を飛ばす","description":"内側の関数の global はモジュールの変数を指し、外側の関数の同名の変数は変えません。外側の変数を変えるなら nonlocal です。","url":"https://shoujikireview.com/python-scope/global-nested/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonの変数の範囲ノート","url":"https://shoujikireview.com/python-scope/","description":"Python の関数で「UnboundLocalError になる」「外の変数が変わらない」「作った関数が全部同じ値を返す」といった場面を、1ページ1つの問いで確かめるサイトです。コードと実行結果は Python 3.12.10 で実行し…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"globalは段を飛ばす 確認クイズ","url":"https://shoujikireview.com/python-scope/global-nested/#drill","hasPart":[{"@type":"Question","name":"Python 3.12で次のコードを実行した表示は？\nn = 0\ndef a():\n    n = 1\n    def b():\n        global n\n        n += 5\n    b()\n    return n\nprint(a(), n)","acceptedAnswer":{"@type":"Answer","text":"1 5"}},{"@type":"Question","name":"Python 3.12で次のコードを実行すると出る例外は？\ndef a():\n    m = 1\n    def b():\n        global m\n        return m\n    return b()\na()","acceptedAnswer":{"@type":"Answer","text":"NameError"}},{"@type":"Question","name":"外側の関数の変数を内側から入れ直すときに使う宣言は？","acceptedAnswer":{"@type":"Answer","text":"nonlocal"}},{"@type":"Question","name":"外側の関数が global x としている場合、内側の nonlocal x は？","acceptedAnswer":{"@type":"Answer","text":"文法の誤りになる"}},{"@type":"Question","name":"内側の関数で x を読むだけ (宣言なし) のとき、外側に x があれば使うのは？","acceptedAnswer":{"@type":"Answer","text":"外側の関数の x"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-scope/"},{"@type":"ListItem","position":2,"name":"nonlocal と内側の関数","item":"https://shoujikireview.com/python-scope/nonlocal/"},{"@type":"ListItem","position":3,"name":"globalは段を飛ばす","item":"https://shoujikireview.com/python-scope/global-nested/"}]}</script>
+</head>
+<body data-base="/python-scope/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-scope/"><img src="/python-scope/_kit/chars/owl.svg" alt="">Pythonの変数の範囲ノート</a>
+  <nav class="k-nav"><a href="/python-scope/kimaru/">名前の範囲の決まり方</a><a href="/python-scope/global/">global</a><a href="/python-scope/nonlocal/">nonlocal と内側の関数</a><a href="/python-scope/inner/">値を読む時点とループ</a><a href="/python-scope/hoka/">内包表記・クラス・locals</a><a href="/python-scope/ichiran/">索引</a><a href="/python-scope/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-scope/">トップ</a> › <a href="/python-scope/nonlocal/">nonlocal と内側の関数</a> › globalは段を飛ばす</div>
+<span class="k-tag">nonlocal と内側の関数</span>
+<h1>Pythonの内側の関数のglobalは外側の関数の変数を飛ばす</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-scope/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">内側の関数で global x と書いたのに、すぐ外の x が変わらないの。</div></div><div class="k-say"><div class="k-who"><img src="/python-scope/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">global はモジュールの x を指す。間の関数の x は通りすぎるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>内側の関数の global はモジュールの変数を指し、外側の関数の同名の変数は変えません</b>。外側の変数を変えるなら nonlocal です。</div>
+<h2>globalはモジュールへ</h2>
+<p class="pl">globalはモジュールへ</p><pre class="code">x = "module"&#10;&#10;def outer():&#10;    x = "outer"&#10;    def inner():&#10;        global x&#10;        x = "changed"&#10;    inner()&#10;    print(x)&#10;&#10;outer()&#10;print(x)</pre><p class="pl">実行結果</p><pre class="out">outer&#10;changed</pre>
+<h2>nonlocalは外側の関数へ</h2>
+<p class="pl">nonlocalは外側の関数へ</p><pre class="code">x = "module"&#10;&#10;def outer():&#10;    x = "outer"&#10;    def inner():&#10;        nonlocal x&#10;        x = "changed"&#10;    inner()&#10;    print(x)&#10;&#10;outer()&#10;print(x)</pre><p class="pl">実行結果</p><pre class="out">changed&#10;module</pre>
+<h2>書きかわる場所</h2>
+<div class="k-table"><table><tr><th>内側の宣言</th><th>outer の x</th><th>モジュールの x</th></tr><tr><td>global x</td><td>そのまま</td><td>変わる</td></tr><tr><td>nonlocal x</td><td>変わる</td><td>そのまま</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-scope/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">global の方が強いから、両方変わるのよね？</div></div><div class="k-say"><div class="k-who"><img src="/python-scope/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">1つの代入で変わる名前は1つじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>名前とスコープの仕組みまで知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%E5%85%A5%E9%96%80%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 中級者向けの本を探す</a></li><li><small>自分で短いコードを書いて試したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%20%E7%B7%B4%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-scope/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="global-nested-1"><div class="k-q">問1　Python 3.12で次のコードを実行した表示は？
+n = 0
+def a():
+    n = 1
+    def b():
+        global n
+        n += 5
+    b()
+    return n
+print(a(), n)</div><button type="button">6 6</button><button type="button" data-ok>1 5</button><button type="button">6 0</button><div class="k-exp" hidden>b は モジュールの n = 0 に 5 を足します。</div></div>
+<div class="k-quiz" data-id="global-nested-2"><div class="k-q">問2　Python 3.12で次のコードを実行すると出る例外は？
+def a():
+    m = 1
+    def b():
+        global m
+        return m
+    return b()
+a()</div><button type="button">UnboundLocalError</button><button type="button">SyntaxError</button><button type="button" data-ok>NameError</button><div class="k-exp" hidden>モジュールに m が無く、a の m は見に行きません。</div></div>
+<div class="k-quiz" data-id="global-nested-3"><div class="k-q">問3　外側の関数の変数を内側から入れ直すときに使う宣言は？</div><button type="button">宣言なしの代入</button><button type="button">global</button><button type="button" data-ok>nonlocal</button><div class="k-exp" hidden>宣言なしでは内側の新しいローカル変数になります。</div></div>
+<div class="k-quiz" data-id="global-nested-4"><div class="k-q">問4　外側の関数が global x としている場合、内側の nonlocal x は？</div><button type="button">モジュールの x を指す</button><button type="button">外側にローカルの x ができる</button><button type="button" data-ok>文法の誤りになる</button><div class="k-exp" hidden>外側の関数には x というローカル変数がありません。</div></div>
+<div class="k-quiz" data-id="global-nested-5"><div class="k-q">問5　内側の関数で x を読むだけ (宣言なし) のとき、外側に x があれば使うのは？</div><button type="button">モジュールの x</button><button type="button">両方を足した値</button><button type="button" data-ok>外側の関数の x</button><div class="k-exp" hidden>読み出しは近い段が先です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>かっこやコロンの入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li><li><small>どの名前がどの段にあるか紙に書いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-scope/no-binding/"><b>相手の変数が無い</b></a><a class="k-card" href="/python-scope/legb-order/"><b>名前を探す順番</b></a></div>
+<div class="k-pager"><a href="/python-scope/shared-state/">← 前: 2つの関数で共有</a><a href="/python-scope/call-separate/">次: 毎回0に戻る理由 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12.10 で実行して確かめました。</li><li>エラー文や表示、内包表記の内部の動きは Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-scope/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-scope/about/">このサイトについて</a></div></div></footer>
+<script src="/python-scope/assets/app.js" defer></script>
+</body>
+</html>

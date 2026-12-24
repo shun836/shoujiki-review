@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NULL とつなぐと文字列が全部消える｜COALESCE で空文字に置き換える | SQLの文字列の関数ノート</title>
+<meta name="description" content="SQLite の || は、どれか1つが NULL なら結果も NULL です。COALESCE(列, &#x27;&#x27;) で空文字に置き換えてからつなぎます。">
+<link rel="canonical" href="https://shoujikireview.com/sql-mojiretsu/concat-null/">
+<meta property="og:title" content="NULL とつなぐと文字列が全部消える｜COALESCE で空文字に置き換える | SQLの文字列の関数ノート"><meta property="og:description" content="SQLite の || は、どれか1つが NULL なら結果も NULL です。COALESCE(列, &#x27;&#x27;) で空文字に置き換えてからつなぎます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-mojiretsu/concat-null/">
+<link rel="icon" href="/sql-mojiretsu/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-mojiretsu/_kit/kit.css">
+<link rel="stylesheet" href="/sql-mojiretsu/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"NULL とつなぐと文字列が全部消える｜COALESCE で空文字に置き換える","description":"SQLite の || は、どれか1つが NULL なら結果も NULL です。COALESCE(列, '') で空文字に置き換えてからつなぎます。","url":"https://shoujikireview.com/sql-mojiretsu/concat-null/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLの文字列の関数ノート","url":"https://shoujikireview.com/sql-mojiretsu/","description":"文字列をつなぐ、切り出す、数える、LIKE で探す。思った結果にならない場面を1ページに1つずつ、SQLite で実行した結果で確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"NULL との連結 確認クイズ","url":"https://shoujikireview.com/sql-mojiretsu/concat-null/#drill","hasPart":[{"@type":"Question","name":"SQLite で、表 t(s) の行が ('')、(NULL) のとき、SELECT 'id-' || s FROM t; の結果は？","acceptedAnswer":{"@type":"Answer","text":"id-、NULL"}},{"@type":"Question","name":"SQLite で、表 t(s) の行が (NULL) のとき、SELECT COALESCE('(' || s || ')', 'なし') FROM t; の結果は？","acceptedAnswer":{"@type":"Answer","text":"なし"}},{"@type":"Question","name":"SQLite の表 t(s) の行が (NULL) とする。SELECT COALESCE(s, '') || '様' FROM t; が「様」だけになる理由は？","acceptedAnswer":{"@type":"Answer","text":"COALESCE が先に NULL を空文字に変えるから"}},{"@type":"Question","name":"SQLite の表 t(s) の行が (NULL) とする。SELECT COALESCE(s || '様', '') FROM t; で「様」が残らないのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"先に連結全体が NULL になり、その後で空文字に変わるから"}},{"@type":"Question","name":"SQLite の表 t(s) の行が ('a')、(NULL) とする。SELECT s || 'x' FROM t WHERE s || 'x' <> 'ax'; が0行になる理由は？","acceptedAnswer":{"@type":"Answer","text":"NULL の行は比較の結果が不明になり、選ばれないから"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-mojiretsu/"},{"@type":"ListItem","position":2,"name":"つなぐ","item":"https://shoujikireview.com/sql-mojiretsu/tsunagu/"},{"@type":"ListItem","position":3,"name":"NULL との連結","item":"https://shoujikireview.com/sql-mojiretsu/concat-null/"}]}</script>
+</head>
+<body data-base="/sql-mojiretsu/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-mojiretsu/"><img src="/sql-mojiretsu/_kit/chars/owl.svg" alt="">SQLの文字列の関数ノート</a>
+  <nav class="k-nav"><a href="/sql-mojiretsu/tsunagu/">つなぐ</a><a href="/sql-mojiretsu/kiridashi/">切り出す</a><a href="/sql-mojiretsu/seiri/">空白と置き換え</a><a href="/sql-mojiretsu/nagasa/">長さと桁</a><a href="/sql-mojiretsu/like/">LIKE の検索</a><a href="/sql-mojiretsu/moji/">大文字小文字と並び順</a><a href="/sql-mojiretsu/ichiran/">索引</a><a href="/sql-mojiretsu/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-mojiretsu/">トップ</a> › <a href="/sql-mojiretsu/tsunagu/">つなぐ</a> › NULL との連結</div>
+<span class="k-tag">つなぐ</span>
+<h1>NULL とつなぐと文字列が全部消える｜COALESCE で空文字に置き換える</h1>
+<div class="k-meta"><span>SQLite で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-mojiretsu/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">住所をつないだら、建物名がない人だけ住所が丸ごと空になったの。</div></div><div class="k-say"><div class="k-who"><img src="/sql-mojiretsu/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">|| は片方が NULL だと結果も NULL じゃ。つなぐ前に置き換えるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>SQLite の || は、<b>どれか1つが NULL なら結果も NULL</b> です。COALESCE(列, &#x27;&#x27;) で空文字に置き換えてからつなぎます。</div>
+<h2>はじめに書いた SQL</h2>
+<p class="pl"><b>準備の表</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">CREATE TABLE a(town, bldg);&#10;INSERT INTO a VALUES ('南町1', '山ビル'), ('北町2', NULL);</pre><p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT town || bldg FROM a;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">南町1山ビル&#10;NULL</pre>
+<h2>目的に合わせた SQL</h2>
+<p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT town || COALESCE(bldg, '') FROM a;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">南町1山ビル&#10;北町2</pre>
+<h2>NULL との連結 で気をつける点</h2>
+<p>区切りの空白も一緒に消したい時は、COALESCE(&#x27; &#x27; || bldg, &#x27;&#x27;) と書きます。bldg が NULL なら &#x27; &#x27; || bldg も NULL になり、空白ごと空文字に置き換わります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-mojiretsu/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">NULL って空文字と同じじゃないの？</div></div><div class="k-say"><div class="k-who"><img src="/sql-mojiretsu/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">空文字は長さ0の文字列、NULL は値がないという印じゃ。連結の結果が違うぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>関数の書き方を手元で引きたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AA%E3%83%95%E3%82%A1%E3%83%AC%E3%83%B3%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の逆引き本を探す</a></li><li><small>SQLite をアプリから使う人に</small><a href="https://www.amazon.co.jp/s?k=SQLite%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQLite の本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-mojiretsu/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="concat-null-1"><div class="k-q">問1　SQLite で、表 t(s) の行が (&#x27;&#x27;)、(NULL) のとき、SELECT &#x27;id-&#x27; || s FROM t; の結果は？</div><button type="button">NULL、NULL</button><button type="button">id-、id-</button><button type="button" data-ok>id-、NULL</button><div class="k-exp" hidden>空文字の行は id- になり、NULL の行だけ NULL になります。</div></div>
+<div class="k-quiz" data-id="concat-null-2"><div class="k-q">問2　SQLite で、表 t(s) の行が (NULL) のとき、SELECT COALESCE(&#x27;(&#x27; || s || &#x27;)&#x27;, &#x27;なし&#x27;) FROM t; の結果は？</div><button type="button">()</button><button type="button">NULL</button><button type="button" data-ok>なし</button><div class="k-exp" hidden>かっこを含めた連結全体が NULL なので、置き換えの値が返ります。</div></div>
+<div class="k-quiz" data-id="concat-null-3"><div class="k-q">問3　SQLite の表 t(s) の行が (NULL) とする。SELECT COALESCE(s, &#x27;&#x27;) || &#x27;様&#x27; FROM t; が「様」だけになる理由は？</div><button type="button">|| は NULL を読み飛ばすから</button><button type="button" data-ok>COALESCE が先に NULL を空文字に変えるから</button><button type="button">NULL は文字の &#x27;NULL&#x27; としてつながるから</button><div class="k-exp" hidden>置き換えた後の空文字と「様」をつないでいます。</div></div>
+<div class="k-quiz" data-id="concat-null-4"><div class="k-q">問4　SQLite の表 t(s) の行が (NULL) とする。SELECT COALESCE(s || &#x27;様&#x27;, &#x27;&#x27;) FROM t; で「様」が残らないのはなぜ？</div><button type="button" data-ok>先に連結全体が NULL になり、その後で空文字に変わるから</button><button type="button">s が空文字とみなされて先頭だけ残るから</button><button type="button">COALESCE が後ろの文字を削るから</button><div class="k-exp" hidden>置き換えは、連結より内側 (列) に書きます。</div></div>
+<div class="k-quiz" data-id="concat-null-5"><div class="k-q">問5　SQLite の表 t(s) の行が (&#x27;a&#x27;)、(NULL) とする。SELECT s || &#x27;x&#x27; FROM t WHERE s || &#x27;x&#x27; &lt;&gt; &#x27;ax&#x27;; が0行になる理由は？</div><button type="button">WHERE では || が使えないから</button><button type="button" data-ok>NULL の行は比較の結果が不明になり、選ばれないから</button><button type="button">NULL の行は連結で &#x27;x&#x27; になり、条件に合わないから</button><div class="k-exp" hidden>NULL との比較は真にならないので、WHERE は行を返しません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>問題を解いて身に付けたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>SQL と結果の表を並べて見比べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-mojiretsu/concat-func/"><b>concat() と NULL</b></a><a class="k-card" href="/sql-mojiretsu/concat-plus/"><b>+ ではつながらない</b></a><a class="k-card" href="/sql-nyumon/lessons/string-func/"><b>文字列の関数の基本</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-mojiretsu/concat-plus/">← 前: + ではつながらない</a><a href="/sql-mojiretsu/concat-func/">次: concat() と NULL →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/lang_expr.html" rel="noopener">SQLite「SQL Language Expressions」</a> (2026年12月24日に確認)</li><li>例と問題の結果は SQLite のものです。ほかのデータベース製品は、公式文書で確かめた点だけを本文に製品名を添えて書いています。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-mojiretsu/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-mojiretsu/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-mojiretsu/assets/app.js" defer></script>
+</body>
+</html>

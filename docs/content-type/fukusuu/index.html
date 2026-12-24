@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ファイルを送るのが multipart/form-data な理由 | Content-Typeの読み方ノート</title>
+<meta name="description" content="multipart/form-data は、本文を項目ごとの区画に分ける形式です。各区画に項目名が付き、ファイルならファイル名とその種類も付けられます。HTML のフォームでは enctype=&quot;multipart/form-data&quot; …">
+<link rel="canonical" href="https://shoujikireview.com/content-type/fukusuu/">
+<meta property="og:title" content="ファイルを送るのが multipart/form-data な理由 | Content-Typeの読み方ノート"><meta property="og:description" content="multipart/form-data は、本文を項目ごとの区画に分ける形式です。各区画に項目名が付き、ファイルならファイル名とその種類も付けられます。HTML のフォームでは enctype=&quot;multipart/form-data&quot; …"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/content-type/fukusuu/">
+<link rel="icon" href="/content-type/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/content-type/_kit/kit.css">
+<link rel="stylesheet" href="/content-type/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"ファイルを送るのが multipart/form-data な理由","description":"multipart/form-data は、本文を項目ごとの区画に分ける形式です。各区画に項目名が付き、ファイルならファイル名とその種類も付けられます。HTML のフォームでは enctype=\"multipart/form-data\" …","url":"https://shoujikireview.com/content-type/fukusuu/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Content-Typeの読み方ノート","url":"https://shoujikireview.com/content-type/","description":"HTTP の Content-Type を、1ページに1つの場面で読み解くサイトです。文字化け、JSON とフォームの違い、ダウンロードになる理由などを、登録表と仕様に沿って整理します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"multipart の役目 確認クイズ","url":"https://shoujikireview.com/content-type/fukusuu/#drill","hasPart":[{"@type":"Question","name":"HTML の form に enctype を書かずファイル欄を置いて POST すると、ファイルの中身はどうなる？","acceptedAnswer":{"@type":"Answer","text":"送られず、ファイル名の文字だけになる"}},{"@type":"Question","name":"multipart/form-data の区画に Content-Type の行が無いとき、その区画の扱いはどれ？","acceptedAnswer":{"@type":"Answer","text":"text/plain"}},{"@type":"Question","name":"本文全体の Content-Type とは別に、区画ごとに Content-Type を書けることが役立つのはどの場面？","acceptedAnswer":{"@type":"Answer","text":"文字の項目と画像を一度に送る"}},{"@type":"Question","name":"multipart/form-data の各区画で、項目名を伝える行はどれ？","acceptedAnswer":{"@type":"Answer","text":"Content-Disposition"}},{"@type":"Question","name":"ファイルを含むフォームを GET で送ろうとすると中身が届かない理由はどれ？","acceptedAnswer":{"@type":"Answer","text":"GET は本文ではなく URL に項目を載せる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/content-type/"},{"@type":"ListItem","position":2,"name":"データを送る・返す","item":"https://shoujikireview.com/content-type/okuru/"},{"@type":"ListItem","position":3,"name":"multipart の役目","item":"https://shoujikireview.com/content-type/fukusuu/"}]}</script>
+</head>
+<body data-base="/content-type/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/content-type/"><img src="/content-type/_kit/chars/owl.svg" alt="">Content-Typeの読み方ノート</a>
+  <nav class="k-nav"><a href="/content-type/yomi/">ヘッダーの読み方</a><a href="/content-type/okuru/">データを送る・返す</a><a href="/content-type/file/">ファイルの種類名</a><a href="/content-type/moji/">文字コード (charset)</a><a href="/content-type/hyouji/">表示とダウンロード</a><a href="/content-type/ichiran/">索引</a><a href="/content-type/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/content-type/">トップ</a> › <a href="/content-type/okuru/">データを送る・返す</a> › multipart の役目</div>
+<span class="k-tag">データを送る・返す</span>
+<h1>ファイルを送るのが multipart/form-data な理由</h1>
+<div class="k-meta"><span>種類の名前は公式の登録表で確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/content-type/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">写真を添えて送るときだけ、フォームの指定を変えるのはなぜ？</div></div><div class="k-say"><div class="k-who"><img src="/content-type/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">既定の形は名前と値の1本の文字列じゃ。multipart は項目ごとに部屋を分けて、ファイル名や種類も添えられるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>multipart/form-data は、本文を項目ごとの区画に分ける形式</b>です。各区画に項目名が付き、ファイルならファイル名とその種類も付けられます。HTML のフォームでは enctype=&quot;multipart/form-data&quot; と method=&quot;post&quot; を指定します。</div>
+<h2>区画の中にあるもの</h2>
+<div class="k-table"><table><tr><th>行</th><th>内容</th></tr><tr><td>Content-Disposition: form-data; name=&quot;memo&quot;</td><td>どの項目か (必ず付く)</td></tr><tr><td>filename=&quot;a.png&quot;</td><td>ファイルの名前 (ファイルなら付けるべき)</td></tr><tr><td>Content-Type: image/png</td><td>その区画の種類 (省くと text/plain 扱い)</td></tr></table></div>
+<h2>ファイル名の書き方の違い</h2>
+<p>ダウンロードで使う filename* という書き方は、multipart/form-data では使ってはいけないとされています。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/content-type/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">ファイル欄があれば、指定を変えなくても中身が届くよね？</div></div><div class="k-say"><div class="k-who"><img src="/content-type/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">既定の形では名前だけが送られて、中身は届かぬのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>フォームを作る人に</small><a href="https://www.amazon.co.jp/s?k=HTML%20%E3%83%AA%E3%83%95%E3%82%A1%E3%83%AC%E3%83%B3%E3%82%B9%20%E8%BE%9E%E5%85%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでHTML のリファレンス本を探す</a></li><li><small>アップロードの受け側を書く人に</small><a href="https://www.amazon.co.jp/s?k=Web%E3%82%A2%E3%83%97%E3%83%AA%E9%96%8B%E7%99%BA%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWeb アプリ開発の本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/content-type/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="fukusuu-1"><div class="k-q">問1　HTML の form に enctype を書かずファイル欄を置いて POST すると、ファイルの中身はどうなる？</div><button type="button">JSON になって届く</button><button type="button">自動で multipart になって届く</button><button type="button" data-ok>送られず、ファイル名の文字だけになる</button><div class="k-exp" hidden>既定の urlencoded はファイルの中身を運びません。enctype の指定が必要です。</div></div>
+<div class="k-quiz" data-id="fukusuu-2"><div class="k-q">問2　multipart/form-data の区画に Content-Type の行が無いとき、その区画の扱いはどれ？</div><button type="button">application/json</button><button type="button">本文全体と同じ multipart/form-data</button><button type="button" data-ok>text/plain</button><div class="k-exp" hidden>区画ごとの既定は text/plain です。</div></div>
+<div class="k-quiz" data-id="fukusuu-3"><div class="k-q">問3　本文全体の Content-Type とは別に、区画ごとに Content-Type を書けることが役立つのはどの場面？</div><button type="button" data-ok>文字の項目と画像を一度に送る</button><button type="button">本文を圧縮する</button><button type="button">送り先の URL を変える</button><div class="k-exp" hidden>区画ごとに違う種類を宣言できます。</div></div>
+<div class="k-quiz" data-id="fukusuu-4"><div class="k-q">問4　multipart/form-data の各区画で、項目名を伝える行はどれ？</div><button type="button">Accept</button><button type="button" data-ok>Content-Disposition</button><button type="button">Content-Length</button><div class="k-exp" hidden>form-data という種類と name を持つ行です。</div></div>
+<div class="k-quiz" data-id="fukusuu-5"><div class="k-q">問5　ファイルを含むフォームを GET で送ろうとすると中身が届かない理由はどれ？</div><button type="button" data-ok>GET は本文ではなく URL に項目を載せる</button><button type="button">URL は日本語を含められない</button><button type="button">GET は画像を禁止している</button><div class="k-exp" hidden>HTML のフォームで GET を使うと項目は URL の後ろに付くため、multipart の本文は作られません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>画像の扱いを試す人に</small><a href="https://www.amazon.co.jp/s?k=USB%E3%83%A1%E3%83%A2%E3%83%AA%2032GB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでUSB メモリを探す</a></li><li><small>安全な受け付け方を学ぶ人に</small><a href="https://www.amazon.co.jp/s?k=Web%E3%82%BB%E3%82%AD%E3%83%A5%E3%83%AA%E3%83%86%E3%82%A3%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWeb セキュリティの本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/content-type/boundary/"><b>boundary の役目</b></a><a class="k-card" href="/content-type/urlencoded/"><b>フォームの既定の形</b></a><a class="k-card" href="/content-type/filename/"><b>filename* の書き方</b></a><a class="k-card" href="/js-fetch/form-data/"><b>FormData を fetch で送るとき</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/content-type/urlencoded/">← 前: フォームの既定の形</a><a href="/content-type/boundary/">次: boundary の役目 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.rfc-editor.org/rfc/rfc7578.html" rel="noopener">RFC 7578</a> (2026年12月24日に確認)</li><li>enctype と GET の動きは HTML のフォームの一般的な動作です。</li><li>ブラウザの動きは仕様とは別で、版やブラウザによって違うことがあります。本文で Edge と書いた所は Windows 版 Microsoft Edge の結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/content-type/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/content-type/about/">このサイトについて</a></div></div></footer>
+<script src="/content-type/assets/app.js" defer></script>
+</body>
+</html>

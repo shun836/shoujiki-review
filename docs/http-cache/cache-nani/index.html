@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HTTPのキャッシュとは｜新しい応答と古い応答の扱い | HTTPのキャッシュ Cache-Controlの読み方</title>
+<meta name="description" content="保存した応答は、新しさの期間の中ならサーバーに聞かずに再利用できます。期間を過ぎた応答は「stale (古い)」と呼び、原則として確認してから使います。">
+<link rel="canonical" href="https://shoujikireview.com/http-cache/cache-nani/">
+<meta property="og:title" content="HTTPのキャッシュとは｜新しい応答と古い応答の扱い | HTTPのキャッシュ Cache-Controlの読み方"><meta property="og:description" content="保存した応答は、新しさの期間の中ならサーバーに聞かずに再利用できます。期間を過ぎた応答は「stale (古い)」と呼び、原則として確認してから使います。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/http-cache/cache-nani/">
+<link rel="icon" href="/http-cache/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/http-cache/_kit/kit.css">
+<link rel="stylesheet" href="/http-cache/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"HTTPのキャッシュとは｜新しい応答と古い応答の扱い","description":"保存した応答は、新しさの期間の中ならサーバーに聞かずに再利用できます。期間を過ぎた応答は「stale (古い)」と呼び、原則として確認してから使います。","url":"https://shoujikireview.com/http-cache/cache-nani/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"HTTPのキャッシュ Cache-Controlの読み方","url":"https://shoujikireview.com/http-cache/","description":"「直したのに古い画面が残る」「no-cache と no-store はどう違う？」。Cache-Control と関連ヘッダーを、1ページ1つの問いで読めるようにまとめました。仕様 (RFC 9111・9110) の決まりと、ブラウザや…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"HTTPのキャッシュとは 確認クイズ","url":"https://shoujikireview.com/http-cache/cache-nani/#drill","hasPart":[{"@type":"Question","name":"新しさの期間が300秒の応答を保存した。経過が120秒のとき、同じURLへの GET でキャッシュができることはどれ？","acceptedAnswer":{"@type":"Answer","text":"サーバーに問い合わせず保存分を返す"}},{"@type":"Question","name":"保存した応答が stale になった。この意味として正しいのはどれ？","acceptedAnswer":{"@type":"Answer","text":"そのまま使うには原則として確認が要る"}},{"@type":"Question","name":"max-age=86400 を付けた画像なのに、翌朝より前にまた全部取得された。仕様上ありうる理由はどれ？","acceptedAnswer":{"@type":"Answer","text":"キャッシュは保存や保持を必ず行う義務がない"}},{"@type":"Question","name":"キャッシュが保存した応答を選ぶとき、少なくとも手がかりにするのはどれ？","acceptedAnswer":{"@type":"Answer","text":"リクエストのメソッドとURL"}},{"@type":"Question","name":"新しい (fresh) 応答を使う利点として仕様が述べているのはどれ？","acceptedAnswer":{"@type":"Answer","text":"サーバーに接触せずに応えられる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/http-cache/"},{"@type":"ListItem","position":2,"name":"保存と再利用の基本","item":"https://shoujikireview.com/http-cache/kiso/"},{"@type":"ListItem","position":3,"name":"HTTPのキャッシュとは","item":"https://shoujikireview.com/http-cache/cache-nani/"}]}</script>
+</head>
+<body data-base="/http-cache/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/http-cache/"><img src="/http-cache/_kit/chars/owl.svg" alt="">HTTPのキャッシュ Cache-Controlの読み方</a>
+  <nav class="k-nav"><a href="/http-cache/kiso/">保存と再利用の基本</a><a href="/http-cache/kikan/">どのくらいの期間使えるか</a><a href="/http-cache/hozon/">保存してよいか</a><a href="/http-cache/kakunin/">古くなった後の確認</a><a href="/http-cache/vary/">内容の出し分けとURL</a><a href="/http-cache/ichiran/">索引</a><a href="/http-cache/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/http-cache/">トップ</a> › <a href="/http-cache/kiso/">保存と再利用の基本</a> › HTTPのキャッシュとは</div>
+<span class="k-tag">保存と再利用の基本</span>
+<h1>HTTPのキャッシュとは｜新しい応答と古い応答の扱い</h1>
+<div class="k-meta"><span>出典つき・練習問題つき</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/http-cache/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">キャッシュにある物は、いつでもそのまま画面に使われるの？</div></div><div class="k-say"><div class="k-who"><img src="/http-cache/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">まず「新しい」か「古い」かを見るのじゃ。新しければ問い合わせずに使え、古ければ原則としてサーバーに確かめる。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>保存した応答は、<b>新しさの期間の中ならサーバーに聞かずに再利用</b>できます。期間を過ぎた応答は「stale (古い)」と呼び、原則として確認してから使います。</div>
+<div class="k-table"><table><tr><th>状態</th><th>意味</th><th>次のリクエストでの扱い</th></tr><tr><td>fresh (新しい)</td><td>経過時間が新しさの期間より短い</td><td>そのまま使える</td></tr><tr><td>stale (古い)</td><td>経過時間が新しさの期間に達した、または超えた</td><td>ふつうは確認してから使う</td></tr></table></div>
+<h2>古い = 削除ではない</h2>
+<p>期間を過ぎても保存された中身はすぐに消えるとは限りません。サーバーに「変わった？」と確かめ、変わっていなければ保存分をまた使えます。反対に、期間の中でも容量の都合で捨てられることはあります。キャッシュの利用そのものは任意の仕組みだからです。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/http-cache/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">期限が切れたら、もう一度全部ダウンロードするんでしょ？</div></div><div class="k-say"><div class="k-who"><img src="/http-cache/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">変わっていなければ中身は受け取らず、保存分を使い続けられる場合があるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>仕組みを最初から順に確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=HTTP%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでHTTPの解説書を探す</a></li><li><small>読んだ内容を図にして整理したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/http-cache/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="cache-nani-1"><div class="k-q">問1　新しさの期間が300秒の応答を保存した。経過が120秒のとき、同じURLへの GET でキャッシュができることはどれ？</div><button type="button">保存分を捨てて取り直す</button><button type="button" data-ok>サーバーに問い合わせず保存分を返す</button><button type="button">必ずサーバーに確認してから返す</button><div class="k-exp" hidden>経過が期間より短い間は fresh なので、確認なしで再利用できます。</div></div>
+<div class="k-quiz" data-id="cache-nani-2"><div class="k-q">問2　保存した応答が stale になった。この意味として正しいのはどれ？</div><button type="button">二度と再利用できない</button><button type="button">保存データがその時点で削除される</button><button type="button" data-ok>そのまま使うには原則として確認が要る</button><div class="k-exp" hidden>stale は新しさの期間を過ぎた状態です。確認に成功すれば再利用できます。</div></div>
+<div class="k-quiz" data-id="cache-nani-3"><div class="k-q">問3　max-age=86400 を付けた画像なのに、翌朝より前にまた全部取得された。仕様上ありうる理由はどれ？</div><button type="button">max-age は秒ではなく分で数える</button><button type="button" data-ok>キャッシュは保存や保持を必ず行う義務がない</button><button type="button">画像には max-age が効かない</button><div class="k-exp" hidden>キャッシュは任意の仕組みで、期間は「使ってよい上限」です。保持は保証されません。</div></div>
+<div class="k-quiz" data-id="cache-nani-4"><div class="k-q">問4　キャッシュが保存した応答を選ぶとき、少なくとも手がかりにするのはどれ？</div><button type="button">応答本文の先頭の文字</button><button type="button">サーバーの機種名</button><button type="button" data-ok>リクエストのメソッドとURL</button><div class="k-exp" hidden>キャッシュキーは最低でもメソッドと対象URLから作られます。</div></div>
+<div class="k-quiz" data-id="cache-nani-5"><div class="k-q">問5　新しい (fresh) 応答を使う利点として仕様が述べているのはどれ？</div><button type="button" data-ok>サーバーに接触せずに応えられる</button><button type="button">内容の改ざんが防がれる</button><button type="button">通信が暗号化される</button><div class="k-exp" hidden>効率のための仕組みで、暗号化や改ざん防止は別の話です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>Webの表示の速さを学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Web%20%E3%83%91%E3%83%95%E3%82%A9%E3%83%BC%E3%83%9E%E3%83%B3%E3%82%B9%20%E6%94%B9%E5%96%84%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWebパフォーマンスの本を探す</a></li><li><small>ディレクティブをカードで覚えたい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%8D%98%E8%AA%9E%E3%82%AB%E3%83%BC%E3%83%89%20%E7%84%A1%E5%9C%B0%20%E5%A4%A7%E3%81%8D%E3%82%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで単語カードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/http-cache/age-header/"><b>Ageヘッダーの読み方</b></a><a class="k-card" href="/http-cache/post-ato/"><b>POSTの後にキャッシュはどうなる？更新系リクエストと無効化</b></a><a class="k-card" href="/http-cache/kakikata/"><b>Cache-Controlの書き方の間違い</b></a></div>
+<div class="k-pager"><span></span><a href="/http-cache/age-header/">次: Ageヘッダーの読み方 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.rfc-editor.org/rfc/rfc9111.html" rel="noopener">RFC 9111 HTTP Caching (2022年6月)</a> (2026年12月24日に確認)</li><li>ブラウザや配信サービスの動きは、各ページに載せた公開文書の説明です。版や設定で変わるため、実際の通信の記録で確かめてください。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/http-cache/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/http-cache/about/">このサイトについて</a></div></div></footer>
+<script src="/http-cache/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonの自作クラスの真偽 __bool__ と __len__ | Pythonの真偽とNoneノート</title>
+<meta name="description" content="if は __bool__ を使い、無ければ __len__ が0かを見ます。どちらも無ければ真です。">
+<link rel="canonical" href="https://shoujikireview.com/python-shingi/custom-bool/">
+<meta property="og:title" content="Pythonの自作クラスの真偽 __bool__ と __len__ | Pythonの真偽とNoneノート"><meta property="og:description" content="if は __bool__ を使い、無ければ __len__ が0かを見ます。どちらも無ければ真です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-shingi/custom-bool/">
+<link rel="icon" href="/python-shingi/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-shingi/_kit/kit.css">
+<link rel="stylesheet" href="/python-shingi/assets/site.css">
+<link rel="stylesheet" href="/python-shingi/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonの自作クラスの真偽 __bool__ と __len__","description":"if は __bool__ を使い、無ければ __len__ が0かを見ます。どちらも無ければ真です。","url":"https://shoujikireview.com/python-shingi/custom-bool/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonの真偽とNoneノート","url":"https://shoujikireview.com/python-shingi/","description":"「0なのに未入力扱いになる」「orの結果がTrueでない」などの場面を1ページずつまとめました。コードと実行結果は Python 3.12 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"Pythonの自作クラスの真偽 __bool__ と __len__ 確認クイズ","url":"https://shoujikireview.com/python-shingi/custom-bool/#drill","hasPart":[{"@type":"Question","name":"A = type('A', (), dict()); print(bool(A())) を実行すると、表示は？","acceptedAnswer":{"@type":"Answer","text":"True"}},{"@type":"Question","name":"A = type('A', (), dict(__len__=lambda s: 0)); print(bool(A())) を実行すると、表示は？","acceptedAnswer":{"@type":"Answer","text":"False"}},{"@type":"Question","name":"__len__ が0でも __bool__ が True を返すクラスの物は、if でどうなる？","acceptedAnswer":{"@type":"Answer","text":"真になる"}},{"@type":"Question","name":"残高0の口座オブジェクトも if account: を通したい。避けるべき定義は？","acceptedAnswer":{"@type":"Answer","text":"残高を返す __len__"}},{"@type":"Question","name":"__bool__ が 1 を返すように書いて bool() を呼ぶとどうなる？","acceptedAnswer":{"@type":"Answer","text":"TypeError になる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-shingi/"},{"@type":"ListItem","position":2,"name":"if文の真偽の判定","item":"https://shoujikireview.com/python-shingi/kara/"},{"@type":"ListItem","position":3,"name":"Pythonの自作クラスの真偽 __bool__ と __len__","item":"https://shoujikireview.com/python-shingi/custom-bool/"}]}</script>
+</head>
+<body data-base="/python-shingi/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-shingi/"><img src="/python-shingi/_kit/chars/owl.svg" alt="">Pythonの真偽とNoneノート</a>
+  <nav class="k-nav"><a href="/python-shingi/kara/">if文の真偽の判定</a><a href="/python-shingi/none/">Noneの比べ方と扱い</a><a href="/python-shingi/andor/">andとorが返す値</a><a href="/python-shingi/tsunage/">比較のつなげ書きと判定</a><a href="/python-shingi/ichiran/">索引</a><a href="/python-shingi/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-shingi/">トップ</a> › <a href="/python-shingi/kara/">if文の真偽の判定</a> › Pythonの自作クラスの真偽 __bool__ と __len__</div>
+<span class="k-tag">if文の真偽の判定</span>
+<h1>Pythonの自作クラスの真偽 __bool__ と __len__</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-shingi/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">自分で作ったクラスは、いつも真なの？</div></div><div class="k-say"><div class="k-who"><img src="/python-shingi/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">何も書かなければ真じゃ。__bool__ か __len__ を書くと変わるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>if は <b>__bool__</b> を使い、無ければ __len__ が0かを見ます。どちらも無ければ真です。</div>
+<div class="k-table"><table><tr><th>クラスに書くもの</th><th>真偽の決まり方</th></tr><tr><td>何も無し</td><td>常に真</td></tr><tr><td>__len__ だけ</td><td>0なら偽</td></tr><tr><td>__bool__ と __len__</td><td>__bool__ が優先</td></tr></table></div>
+<h2>順番を確かめる</h2>
+<p class="pl">2つの書き方</p><pre class="code">class Box:&#10;    def __len__(self):&#10;        return 0&#10;class Flag(Box):&#10;    def __bool__(self):&#10;        return True&#10;print(bool(object()), bool(Box()), bool(Flag()))</pre><p class="pl">実行結果</p><pre class="out">True False True</pre>
+<p>件数を持つ箱のようなクラスは __len__ を書くと、空のとき偽になります。</p>
+<p>__bool__ は True か False を返す必要があります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-shingi/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">中にデータを持たないクラスは偽になる？</div></div><div class="k-say"><div class="k-who"><img src="/python-shingi/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">ならないぞ。どちらの特別な関数も無ければ真じゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>条件分岐を基礎から学び直す人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 入門書を探す</a></li><li><small>書き方をすぐ引けるようにしたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-shingi/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="custom-bool-1"><div class="k-q">問1　A = type(&#x27;A&#x27;, (), dict()); print(bool(A())) を実行すると、表示は？</div><button type="button">0</button><button type="button">False</button><button type="button" data-ok>True</button><button type="button">None</button><div class="k-exp" hidden>特別な関数を持たない物は真です。</div></div>
+<div class="k-quiz" data-id="custom-bool-2"><div class="k-q">問2　A = type(&#x27;A&#x27;, (), dict(__len__=lambda s: 0)); print(bool(A())) を実行すると、表示は？</div><button type="button" data-ok>False</button><button type="button">True</button><button type="button">0</button><button type="button">None</button><div class="k-exp" hidden>長さ0なので偽です。</div></div>
+<div class="k-quiz" data-id="custom-bool-3"><div class="k-q">問3　__len__ が0でも __bool__ が True を返すクラスの物は、if でどうなる？</div><button type="button">偽になる</button><button type="button">エラーになる</button><button type="button" data-ok>真になる</button><button type="button">長さが1に変わる</button><div class="k-exp" hidden>__bool__ があればそちらだけが使われます。</div></div>
+<div class="k-quiz" data-id="custom-bool-4"><div class="k-q">問4　残高0の口座オブジェクトも if account: を通したい。避けるべき定義は？</div><button type="button">残高を持つ属性</button><button type="button">引数を受け取る __init__</button><button type="button">名前を返す __str__</button><button type="button" data-ok>残高を返す __len__</button><div class="k-exp" hidden>__len__ が0を返すと偽になってしまいます。</div></div>
+<div class="k-quiz" data-id="custom-bool-5"><div class="k-q">問5　__bool__ が 1 を返すように書いて bool() を呼ぶとどうなる？</div><button type="button" data-ok>TypeError になる</button><button type="button">1 が返る</button><button type="button">False になる</button><button type="button">True になる</button><div class="k-exp" hidden>__bool__ の戻り値は bool 型でなければなりません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>手を動かして身につけたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E6%BC%94%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li><li><small>本を開いたまま写経したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%9B%B8%E8%A6%8B%E5%8F%B0%20%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで書見台を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-shingi/empty-list/"><b>Pythonで空のリストを調べる if not の書き方</b></a><a class="k-card" href="/python-shingi/falsy-values/"><b>Pythonで偽になる値の一覧 0 空文字 None など</b></a><a class="k-card" href="/python-shingi/zero-vs-none/"><b>Pythonで0と未入力のNoneを区別する条件の書き方</b></a></div>
+<div class="k-pager"><a href="/python-shingi/generator-truthy/">← 前: Pythonのジェネレータは空でも if で真になる</a><a href="/python-shingi/is-none/">次: PythonでNoneの比較は == より is None を使う理由 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと実行結果は当サイトで作り、実行して確かめたものです。</li><li>動作は Python の版で変わることがあります。このサイトは 3.12 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-shingi/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-shingi/about/">このサイトについて</a></div></div></footer>
+<script src="/python-shingi/assets/app.js" defer></script>
+</body>
+</html>

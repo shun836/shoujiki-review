@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>stale-while-revalidateとstale-if-errorの違い | HTTPのキャッシュ Cache-Controlの読み方</title>
+<meta name="description" content="どちらも古い応答を使ってよい秒数を足す拡張 (RFC 5861) です。stale-while-revalidate は裏で確認する間、stale-if-error はエラーが起きた時に使います。">
+<link rel="canonical" href="https://shoujikireview.com/http-cache/stale-while/">
+<meta property="og:title" content="stale-while-revalidateとstale-if-errorの違い | HTTPのキャッシュ Cache-Controlの読み方"><meta property="og:description" content="どちらも古い応答を使ってよい秒数を足す拡張 (RFC 5861) です。stale-while-revalidate は裏で確認する間、stale-if-error はエラーが起きた時に使います。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/http-cache/stale-while/">
+<link rel="icon" href="/http-cache/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/http-cache/_kit/kit.css">
+<link rel="stylesheet" href="/http-cache/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"stale-while-revalidateとstale-if-errorの違い","description":"どちらも古い応答を使ってよい秒数を足す拡張 (RFC 5861) です。stale-while-revalidate は裏で確認する間、stale-if-error はエラーが起きた時に使います。","url":"https://shoujikireview.com/http-cache/stale-while/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"HTTPのキャッシュ Cache-Controlの読み方","url":"https://shoujikireview.com/http-cache/","description":"「直したのに古い画面が残る」「no-cache と no-store はどう違う？」。Cache-Control と関連ヘッダーを、1ページ1つの問いで読めるようにまとめました。仕様 (RFC 9111・9110) の決まりと、ブラウザや…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"stale-while-revalidateとstale-if-errorの違い 確認クイズ","url":"https://shoujikireview.com/http-cache/stale-while/#drill","hasPart":[{"@type":"Question","name":"max-age=100, stale-while-revalidate=50 の応答。経過120秒のリクエストで対応キャッシュがしてよいのは？","acceptedAnswer":{"@type":"Answer","text":"古い応答を返しつつ裏で確認する"}},{"@type":"Question","name":"max-age=100, stale-while-revalidate=50 で、経過200秒。この指示で古い応答を返せる？","acceptedAnswer":{"@type":"Answer","text":"返せない"}},{"@type":"Question","name":"stale-if-error=300 が想定する場面はどれ？","acceptedAnswer":{"@type":"Answer","text":"確認しようとしたらサーバーがエラーを返した"}},{"@type":"Question","name":"対応していないキャッシュが stale-while-revalidate を受け取るとどうする？","acceptedAnswer":{"@type":"Answer","text":"その指示を無視する"}},{"@type":"Question","name":"stale-while-revalidate を使うときに受け入れる必要があるのはどれ？","acceptedAnswer":{"@type":"Answer","text":"一部の利用者が少し古い内容を受け取る"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/http-cache/"},{"@type":"ListItem","position":2,"name":"古くなった後の確認","item":"https://shoujikireview.com/http-cache/kakunin/"},{"@type":"ListItem","position":3,"name":"stale-while-revalidateとstale-if-errorの違い","item":"https://shoujikireview.com/http-cache/stale-while/"}]}</script>
+</head>
+<body data-base="/http-cache/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/http-cache/"><img src="/http-cache/_kit/chars/owl.svg" alt="">HTTPのキャッシュ Cache-Controlの読み方</a>
+  <nav class="k-nav"><a href="/http-cache/kiso/">保存と再利用の基本</a><a href="/http-cache/kikan/">どのくらいの期間使えるか</a><a href="/http-cache/hozon/">保存してよいか</a><a href="/http-cache/kakunin/">古くなった後の確認</a><a href="/http-cache/vary/">内容の出し分けとURL</a><a href="/http-cache/ichiran/">索引</a><a href="/http-cache/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/http-cache/">トップ</a> › <a href="/http-cache/kakunin/">古くなった後の確認</a> › stale-while-revalidateとstale-if-errorの違い</div>
+<span class="k-tag">古くなった後の確認</span>
+<h1>stale-while-revalidateとstale-if-errorの違い</h1>
+<div class="k-meta"><span>出典つき・練習問題つき</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/http-cache/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">期限が切れても古い物をすぐ出して、裏で更新する方法はあるの？</div></div><div class="k-say"><div class="k-who"><img src="/http-cache/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">stale-while-revalidate じゃ。障害のときに古い物を許すのは stale-if-error で、役目が違う。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>どちらも古い応答を使ってよい<b>秒数を足す拡張</b> (RFC 5861) です。stale-while-revalidate は裏で確認する間、stale-if-error はエラーが起きた時に使います。</div>
+<div class="k-table"><table><tr><th>max-age=600, stale-while-revalidate=30 のときの経過</th><th>扱い</th></tr><tr><td>0秒から600秒未満</td><td>fresh</td></tr><tr><td>600秒を超えて630秒まで</td><td>古いまま返してよい。裏で確認する</td></tr><tr><td>630秒より後</td><td>この指示では返せない</td></tr></table></div>
+<h2>対応はキャッシュ次第</h2>
+<p>どちらも「返してよい」という許可で、必ずそう動くという命令ではありません。拡張を知らないキャッシュは無視します。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/http-cache/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">30秒ごとに自動で更新してくれる指示なんだね。</div></div><div class="k-say"><div class="k-who"><img src="/http-cache/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">時間で勝手には動かぬ。古くなった後にリクエストが来て、初めて裏の確認が始まるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>表示の速さを学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Web%20%E3%83%91%E3%83%95%E3%82%A9%E3%83%BC%E3%83%9E%E3%83%B3%E3%82%B9%20%E6%94%B9%E5%96%84%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWebパフォーマンスの本を探す</a></li><li><small>時間の区切りを図にしたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/http-cache/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="stale-while-1"><div class="k-q">問1　max-age=100, stale-while-revalidate=50 の応答。経過120秒のリクエストで対応キャッシュがしてよいのは？</div><button type="button">fresh として確認を省く</button><button type="button">保存分を捨てて必ず待たせる</button><button type="button" data-ok>古い応答を返しつつ裏で確認する</button><div class="k-exp" hidden>100秒を超え、超過は50秒以内です。</div></div>
+<div class="k-quiz" data-id="stale-while-2"><div class="k-q">問2　max-age=100, stale-while-revalidate=50 で、経過200秒。この指示で古い応答を返せる？</div><button type="button">返せる</button><button type="button">50秒だけ返せる</button><button type="button" data-ok>返せない</button><div class="k-exp" hidden>許される超過は100秒を基準に50秒まで、つまり150秒までです。</div></div>
+<div class="k-quiz" data-id="stale-while-3"><div class="k-q">問3　stale-if-error=300 が想定する場面はどれ？</div><button type="button">応答に ETag が無かった</button><button type="button" data-ok>確認しようとしたらサーバーがエラーを返した</button><button type="button">利用者が強制再読み込みをした</button><div class="k-exp" hidden>エラーのときに古い応答で代える拡張です。</div></div>
+<div class="k-quiz" data-id="stale-while-4"><div class="k-q">問4　対応していないキャッシュが stale-while-revalidate を受け取るとどうする？</div><button type="button" data-ok>その指示を無視する</button><button type="button">no-store として扱う</button><button type="button">応答全体を捨てる</button><div class="k-exp" hidden>知らない指示は無視する決まりです。</div></div>
+<div class="k-quiz" data-id="stale-while-5"><div class="k-q">問5　stale-while-revalidate を使うときに受け入れる必要があるのはどれ？</div><button type="button">全員が必ず最新の内容を受け取る</button><button type="button">サーバーへの確認が一切なくなる</button><button type="button" data-ok>一部の利用者が少し古い内容を受け取る</button><div class="k-exp" hidden>待ち時間を減らす代わりに、古い応答が返る時間があります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>配信の仕組みを図で確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8D%E3%83%83%E3%83%88%E3%83%AF%E3%83%BC%E3%82%AF%20%E5%9B%B3%E8%A7%A3%20%E5%85%A5%E9%96%80&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでネットワークの図解本を探す</a></li><li><small>秒数の足し算を確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E9%96%A2%E6%95%B0%E9%9B%BB%E5%8D%93&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで関数電卓を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/http-cache/etag/"><b>ETagと304の仕組み</b></a><a class="k-card" href="/http-cache/last-modified/"><b>Last-ModifiedとIf-Modified-Since</b></a><a class="k-card" href="/http-cache/weak-etag/"><b>弱いETag (W/) と強いETagの違い</b></a></div>
+<div class="k-pager"><a href="/http-cache/must-revalidate/">← 前: must-revalidateの意味</a><a href="/http-cache/vary-header/">次: Varyヘッダーとは →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.rfc-editor.org/rfc/rfc5861.html" rel="noopener">RFC 5861 古い応答を使う拡張 (2010年5月)</a> (2026年12月24日に確認)</li><li>ブラウザや配信サービスの動きは、各ページに載せた公開文書の説明です。版や設定で変わるため、実際の通信の記録で確かめてください。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/http-cache/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/http-cache/about/">このサイトについて</a></div></div></footer>
+<script src="/http-cache/assets/app.js" defer></script>
+</body>
+</html>

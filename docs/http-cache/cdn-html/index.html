@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CDNでHTMLがキャッシュされないのはなぜ？Cloudflareの既定の例 | HTTPのキャッシュ Cache-Controlの読み方</title>
+<meta name="description" content="Cloudflare は既定で HTML と JSON をキャッシュしません (公式文書、2026年12月24日に確認)。設定で変えられる、そのサービスの動きで、HTTPの仕様の決まりではありません。">
+<link rel="canonical" href="https://shoujikireview.com/http-cache/cdn-html/">
+<meta property="og:title" content="CDNでHTMLがキャッシュされないのはなぜ？Cloudflareの既定の例 | HTTPのキャッシュ Cache-Controlの読み方"><meta property="og:description" content="Cloudflare は既定で HTML と JSON をキャッシュしません (公式文書、2026年12月24日に確認)。設定で変えられる、そのサービスの動きで、HTTPの仕様の決まりではありません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/http-cache/cdn-html/">
+<link rel="icon" href="/http-cache/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/http-cache/_kit/kit.css">
+<link rel="stylesheet" href="/http-cache/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"CDNでHTMLがキャッシュされないのはなぜ？Cloudflareの既定の例","description":"Cloudflare は既定で HTML と JSON をキャッシュしません (公式文書、2026年12月24日に確認)。設定で変えられる、そのサービスの動きで、HTTPの仕様の決まりではありません。","url":"https://shoujikireview.com/http-cache/cdn-html/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"HTTPのキャッシュ Cache-Controlの読み方","url":"https://shoujikireview.com/http-cache/","description":"「直したのに古い画面が残る」「no-cache と no-store はどう違う？」。Cache-Control と関連ヘッダーを、1ページ1つの問いで読めるようにまとめました。仕様 (RFC 9111・9110) の決まりと、ブラウザや…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"CDNでHTMLがキャッシュされないのはなぜ？Cloudflareの既定の例 確認クイズ","url":"https://shoujikireview.com/http-cache/cdn-html/#drill","hasPart":[{"@type":"Question","name":"Cloudflare の既定の説明で、キャッシュの対象を決める手がかりはどれ？","acceptedAnswer":{"@type":"Answer","text":"ファイルの拡張子"}},{"@type":"Question","name":"Cloudflare の文書で、キャッシュしない条件に挙がっているのはどれ？","acceptedAnswer":{"@type":"Answer","text":"応答に Set-Cookie がある"}},{"@type":"Question","name":"CDN で HTML が保存されないとき、最初に疑うことはどれ？","acceptedAnswer":{"@type":"Answer","text":"そのサービスの既定と設定"}},{"@type":"Question","name":"no-cache の扱いについて正しい整理はどれ？","acceptedAnswer":{"@type":"Answer","text":"仕様は保存を許すが、サービスの既定は別の扱いをすることがある"}},{"@type":"Question","name":"HTMLをCDNに保存させる設定を入れる前に確かめることはどれ？","acceptedAnswer":{"@type":"Answer","text":"利用者ごとに違う内容が混ざらないか"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/http-cache/"},{"@type":"ListItem","position":2,"name":"ブラウザ・CDNと古い画面","item":"https://shoujikireview.com/http-cache/browser/"},{"@type":"ListItem","position":3,"name":"CDNでHTMLがキャッシュされないのはなぜ？Cloudflareの既定の例","item":"https://shoujikireview.com/http-cache/cdn-html/"}]}</script>
+</head>
+<body data-base="/http-cache/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/http-cache/"><img src="/http-cache/_kit/chars/owl.svg" alt="">HTTPのキャッシュ Cache-Controlの読み方</a>
+  <nav class="k-nav"><a href="/http-cache/kiso/">保存と再利用の基本</a><a href="/http-cache/kikan/">どのくらいの期間使えるか</a><a href="/http-cache/hozon/">保存してよいか</a><a href="/http-cache/kakunin/">古くなった後の確認</a><a href="/http-cache/vary/">内容の出し分けとURL</a><a href="/http-cache/ichiran/">索引</a><a href="/http-cache/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/http-cache/">トップ</a> › <a href="/http-cache/browser/">ブラウザ・CDNと古い画面</a> › CDNでHTMLがキャッシュされないのはなぜ？Cloudflareの既定の例</div>
+<span class="k-tag">ブラウザ・CDNと古い画面</span>
+<h1>CDNでHTMLがキャッシュされないのはなぜ？Cloudflareの既定の例</h1>
+<div class="k-meta"><span>出典つき・練習問題つき</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/http-cache/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">CDN を通したのに、HTML だけ毎回サーバーに来るの。</div></div><div class="k-say"><div class="k-who"><img src="/http-cache/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">HTTP の決まりとは別に、配信サービスごとの既定があるのじゃ。たとえば Cloudflare は、拡張子で対象を決めておる。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>Cloudflare は既定で HTML と JSON をキャッシュしません</b> (公式文書、2026年12月24日に確認)。設定で変えられる、そのサービスの動きで、HTTPの仕様の決まりではありません。</div>
+<div class="k-table"><table><tr><th>条件 (Cloudflare の文書)</th><th>既定の扱い</th></tr><tr><td>Cache-Control が private・no-store・no-cache・max-age=0</td><td>キャッシュしない</td></tr><tr><td>Set-Cookie がある</td><td>キャッシュしない</td></tr><tr><td>メソッドが GET でない</td><td>キャッシュしない</td></tr><tr><td>HTML・JSON</td><td>既定の対象外</td></tr></table></div>
+<h2>仕様との違いに注意</h2>
+<p>同じ文書には、Origin Cache Control という設定が有効なら指示に厳密に従うとも書かれ、無料などのプランでは最初から有効だとされています。指示ごとの扱いは、使うプランと設定の文書まで確かめます。</p>
+<p>RFC 9111 の no-cache は「保存できるが確認が必要」ですが、上の表では Cloudflare は保存しない側に入れています。規則 (Cache Rules) や契約で動きが変わることがあり、ほかの CDN は別の既定を持ちます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/http-cache/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">max-age を付ければ、どの CDN も HTML を保存するはず。</div></div><div class="k-say"><div class="k-who"><img src="/http-cache/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">サービスの既定と設定しだいじゃ。公式の文書を確かめるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>配信の仕組みを図で学びたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8D%E3%83%83%E3%83%88%E3%83%AF%E3%83%BC%E3%82%AF%20%E5%9B%B3%E8%A7%A3%20%E5%85%A5%E9%96%80&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでネットワークの図解本を探す</a></li><li><small>サイトの公開と配信を学ぶ人に</small><a href="https://www.amazon.co.jp/s?k=Web%E3%82%B5%E3%83%BC%E3%83%90%E3%83%BC%20%E8%A8%AD%E5%AE%9A%20%E5%85%A5%E9%96%80&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWebサーバー設定の本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/http-cache/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="cdn-html-1"><div class="k-q">問1　Cloudflare の既定の説明で、キャッシュの対象を決める手がかりはどれ？</div><button type="button">MIME タイプだけ</button><button type="button">本文の文字数</button><button type="button" data-ok>ファイルの拡張子</button><div class="k-exp" hidden>文書は、MIME タイプではなく拡張子で判断するとしています。</div></div>
+<div class="k-quiz" data-id="cdn-html-2"><div class="k-q">問2　Cloudflare の文書で、キャッシュしない条件に挙がっているのはどれ？</div><button type="button">応答に ETag がある</button><button type="button" data-ok>応答に Set-Cookie がある</button><button type="button">リクエストが GET である</button><div class="k-exp" hidden>Cookie を配る応答は既定で保存されません。</div></div>
+<div class="k-quiz" data-id="cdn-html-3"><div class="k-q">問3　CDN で HTML が保存されないとき、最初に疑うことはどれ？</div><button type="button" data-ok>そのサービスの既定と設定</button><button type="button">HTTP の仕様が HTML の保存を禁じている</button><button type="button">ブラウザが CDN を消している</button><div class="k-exp" hidden>仕様は HTML の保存を禁じていません。</div></div>
+<div class="k-quiz" data-id="cdn-html-4"><div class="k-q">問4　no-cache の扱いについて正しい整理はどれ？</div><button type="button">仕様もすべての CDN も必ず保存しない</button><button type="button">仕様は no-cache を定義していない</button><button type="button" data-ok>仕様は保存を許すが、サービスの既定は別の扱いをすることがある</button><div class="k-exp" hidden>決まりと各サービスの動きを分けて考えます。</div></div>
+<div class="k-quiz" data-id="cdn-html-5"><div class="k-q">問5　HTMLをCDNに保存させる設定を入れる前に確かめることはどれ？</div><button type="button" data-ok>利用者ごとに違う内容が混ざらないか</button><button type="button">ブラウザの言語設定だけ</button><button type="button">画像の色の数</button><div class="k-exp" hidden>個人向けのHTMLを共有で保存すると、他人に返るおそれがあります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>速さの改善を学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Web%20%E3%83%91%E3%83%95%E3%82%A9%E3%83%BC%E3%83%9E%E3%83%B3%E3%82%B9%20%E6%94%B9%E5%96%84%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWebパフォーマンスの本を探す</a></li><li><small>条件を書き写して点検したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/http-cache/furui-gamen/"><b>直したのに古い画面が残る</b></a><a class="k-card" href="/http-cache/saiyomikomi/"><b>再読み込みと強制再読み込みでキャッシュはどう違う？</b></a><a class="k-card" href="/http-cache/modoru/"><b>戻るボタンで古い画面が出る</b></a></div>
+<div class="k-pager"><a href="/http-cache/immutable/">← 前: immutableの意味</a><a href="/http-cache/furui-gamen/">次: 直したのに古い画面が残る →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://developers.cloudflare.com/cache/concepts/default-cache-behavior/" rel="noopener">Cloudflare Docs「Default cache behavior」</a> (2026年12月24日に確認)</li><li><a href="https://www.rfc-editor.org/rfc/rfc9111.html" rel="noopener">RFC 9111 HTTP Caching (2022年6月)</a> (2026年12月24日に確認)</li><li>ブラウザや配信サービスの動きは、各ページに載せた公開文書の説明です。版や設定で変わるため、実際の通信の記録で確かめてください。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/http-cache/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/http-cache/about/">このサイトについて</a></div></div></footer>
+<script src="/http-cache/assets/app.js" defer></script>
+</body>
+</html>

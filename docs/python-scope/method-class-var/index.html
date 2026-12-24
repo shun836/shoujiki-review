@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonのクラス変数はメソッドの中で名前だけでは読めない | Pythonの変数の範囲ノート</title>
+<meta name="description" content="メソッドからクラス変数を読むときは、self.名前 か クラス名.名前 と書きます。名前だけだとモジュールと組み込みを探します。">
+<link rel="canonical" href="https://shoujikireview.com/python-scope/method-class-var/">
+<meta property="og:title" content="Pythonのクラス変数はメソッドの中で名前だけでは読めない | Pythonの変数の範囲ノート"><meta property="og:description" content="メソッドからクラス変数を読むときは、self.名前 か クラス名.名前 と書きます。名前だけだとモジュールと組み込みを探します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-scope/method-class-var/">
+<link rel="icon" href="/python-scope/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-scope/_kit/kit.css">
+<link rel="stylesheet" href="/python-scope/assets/site.css">
+<link rel="stylesheet" href="/python-scope/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonのクラス変数はメソッドの中で名前だけでは読めない","description":"メソッドからクラス変数を読むときは、self.名前 か クラス名.名前 と書きます。名前だけだとモジュールと組み込みを探します。","url":"https://shoujikireview.com/python-scope/method-class-var/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonの変数の範囲ノート","url":"https://shoujikireview.com/python-scope/","description":"Python の関数で「UnboundLocalError になる」「外の変数が変わらない」「作った関数が全部同じ値を返す」といった場面を、1ページ1つの問いで確かめるサイトです。コードと実行結果は Python 3.12.10 で実行し…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"メソッドから読めない 確認クイズ","url":"https://shoujikireview.com/python-scope/method-class-var/#drill","hasPart":[{"@type":"Question","name":"Python 3.12で次のコードを実行した表示は？\nk = \"m\"\nclass A:\n    k = \"c\"\n    def get(self):\n        return k\nprint(A().get())","acceptedAnswer":{"@type":"Answer","text":"m"}},{"@type":"Question","name":"Python 3.12で次のコードを実行した表示は？\nclass A:\n    k = 1\na = A()\na.k = 2\nprint(a.k, A.k)","acceptedAnswer":{"@type":"Answer","text":"2 1"}},{"@type":"Question","name":"メソッドの中で名前だけの変数がクラス変数を見つけないのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"クラス本体の範囲は内側の関数へ引き継がれないから"}},{"@type":"Question","name":"クラス本体の中で、def の外の行は前の行のクラス変数を名前だけで読める？","acceptedAnswer":{"@type":"Answer","text":"読める"}},{"@type":"Question","name":"全インスタンス共通の回数をメソッドで増やす書き方は？","acceptedAnswer":{"@type":"Answer","text":"クラス名.count += 1"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-scope/"},{"@type":"ListItem","position":2,"name":"内包表記・クラス・locals","item":"https://shoujikireview.com/python-scope/hoka/"},{"@type":"ListItem","position":3,"name":"メソッドから読めない","item":"https://shoujikireview.com/python-scope/method-class-var/"}]}</script>
+</head>
+<body data-base="/python-scope/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-scope/"><img src="/python-scope/_kit/chars/owl.svg" alt="">Pythonの変数の範囲ノート</a>
+  <nav class="k-nav"><a href="/python-scope/kimaru/">名前の範囲の決まり方</a><a href="/python-scope/global/">global</a><a href="/python-scope/nonlocal/">nonlocal と内側の関数</a><a href="/python-scope/inner/">値を読む時点とループ</a><a href="/python-scope/hoka/">内包表記・クラス・locals</a><a href="/python-scope/ichiran/">索引</a><a href="/python-scope/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-scope/">トップ</a> › <a href="/python-scope/hoka/">内包表記・クラス・locals</a> › メソッドから読めない</div>
+<span class="k-tag">内包表記・クラス・locals</span>
+<h1>Pythonのクラス変数はメソッドの中で名前だけでは読めない</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-scope/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">クラスのすぐ下に書いた変数が、メソッドでは未定義と言われるの。</div></div><div class="k-say"><div class="k-who"><img src="/python-scope/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">クラス本体は、メソッドにとっての外側の関数ではないのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>メソッドからクラス変数を読むときは、self.名前 か クラス名.名前</b> と書きます。名前だけだとモジュールと組み込みを探します。</div>
+<h2>名前だけでは見つからない</h2>
+<p class="pl">名前だけでは見つからない</p><pre class="code">class Cart:&#10;    rate = 10&#10;&#10;    def get(self):&#10;        return rate&#10;&#10;Cart().get()</pre><p class="pl">実行結果</p><pre class="out">NameError: name 'rate' is not defined</pre>
+<h2>selfかクラス名を付ける</h2>
+<p class="pl">selfかクラス名を付ける</p><pre class="code">class Cart:&#10;    rate = 10&#10;&#10;    def get(self):&#10;        return self.rate, Cart.rate&#10;&#10;print(Cart().get())</pre><p class="pl">実行結果</p><pre class="out">(10, 10)</pre>
+<h2>書き方と探す場所</h2>
+<div class="k-table"><table><tr><th>メソッドの中の書き方</th><th>探す場所</th></tr><tr><td>rate</td><td>ローカル、外側の関数、モジュール、組み込み</td></tr><tr><td>self.rate</td><td>インスタンス、次にクラス</td></tr><tr><td>Cart.rate</td><td>クラス (と親クラス)</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-scope/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">同じ名前がモジュールにあれば、クラス変数より先に使われるの？</div></div><div class="k-say"><div class="k-who"><img src="/python-scope/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">名前だけで書けば、モジュールの方が使われるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>global を減らす設計を考えたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%AA%E3%83%BC%E3%83%80%E3%83%96%E3%83%AB%E3%82%B3%E3%83%BC%E3%83%89%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで読みやすいコードの本を探す</a></li><li><small>名前とスコープの仕組みまで知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%E5%85%A5%E9%96%80%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 中級者向けの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-scope/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="method-class-var-1"><div class="k-q">問1　Python 3.12で次のコードを実行した表示は？
+k = &quot;m&quot;
+class A:
+    k = &quot;c&quot;
+    def get(self):
+        return k
+print(A().get())</div><button type="button">NameError</button><button type="button">c</button><button type="button" data-ok>m</button><div class="k-exp" hidden>名前だけの k はクラス本体を飛ばします。</div></div>
+<div class="k-quiz" data-id="method-class-var-2"><div class="k-q">問2　Python 3.12で次のコードを実行した表示は？
+class A:
+    k = 1
+a = A()
+a.k = 2
+print(a.k, A.k)</div><button type="button" data-ok>2 1</button><button type="button">2 2</button><button type="button">1 1</button><div class="k-exp" hidden>インスタンスに同じ名前の属性ができ、クラス側は残ります。</div></div>
+<div class="k-quiz" data-id="method-class-var-3"><div class="k-q">問3　メソッドの中で名前だけの変数がクラス変数を見つけないのはなぜ？</div><button type="button" data-ok>クラス本体の範囲は内側の関数へ引き継がれないから</button><button type="button">クラス変数は呼び出すたびに消えるから</button><button type="button">self が無いと関数が実行されないから</button><div class="k-exp" hidden>入れ子に見えても、クラスは関数のスコープではありません。</div></div>
+<div class="k-quiz" data-id="method-class-var-4"><div class="k-q">問4　クラス本体の中で、def の外の行は前の行のクラス変数を名前だけで読める？</div><button type="button">読めない</button><button type="button">self が必要</button><button type="button" data-ok>読める</button><div class="k-exp" hidden>同じクラス本体を実行している途中だからです。</div></div>
+<div class="k-quiz" data-id="method-class-var-5"><div class="k-q">問5　全インスタンス共通の回数をメソッドで増やす書き方は？</div><button type="button">count += 1</button><button type="button">self.count += 1</button><button type="button" data-ok>クラス名.count += 1</button><div class="k-exp" hidden>self に入れると、そのインスタンスだけの属性になります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>どの名前がどの段にあるか紙に書いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>かっこやコロンの入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-scope/legb-order/"><b>名前を探す順番</b></a><a class="k-card" href="/python-scope/locals-write/"><b>localsへの書き込み</b></a></div>
+<div class="k-pager"><a href="/python-scope/walrus-comp/">← 前: :=は外に残る</a><a href="/python-scope/locals-write/">次: localsへの書き込み →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12.10 で実行して確かめました。</li><li>エラー文や表示、内包表記の内部の動きは Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-scope/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-scope/about/">このサイトについて</a></div></div></footer>
+<script src="/python-scope/assets/app.js" defer></script>
+</body>
+</html>

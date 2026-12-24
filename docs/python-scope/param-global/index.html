@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SyntaxError: name is parameter and global の直し方 (Python) | Pythonの変数の範囲ノート</title>
+<meta name="description" content="同じ名前を引数と global の両方にはできません。引数を new_level のような別の名前にします。">
+<link rel="canonical" href="https://shoujikireview.com/python-scope/param-global/">
+<meta property="og:title" content="SyntaxError: name is parameter and global の直し方 (Python) | Pythonの変数の範囲ノート"><meta property="og:description" content="同じ名前を引数と global の両方にはできません。引数を new_level のような別の名前にします。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-scope/param-global/">
+<link rel="icon" href="/python-scope/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-scope/_kit/kit.css">
+<link rel="stylesheet" href="/python-scope/assets/site.css">
+<link rel="stylesheet" href="/python-scope/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"SyntaxError: name is parameter and global の直し方 (Python)","description":"同じ名前を引数と global の両方にはできません。引数を new_level のような別の名前にします。","url":"https://shoujikireview.com/python-scope/param-global/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonの変数の範囲ノート","url":"https://shoujikireview.com/python-scope/","description":"Python の関数で「UnboundLocalError になる」「外の変数が変わらない」「作った関数が全部同じ値を返す」といった場面を、1ページ1つの問いで確かめるサイトです。コードと実行結果は Python 3.12.10 で実行し…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"引数とglobalが同名 確認クイズ","url":"https://shoujikireview.com/python-scope/param-global/#drill","hasPart":[{"@type":"Question","name":"Python 3.12で次のコードを実行した表示は？\nlevel = 1\ndef f(level):\n    level = level\nf(9)\nprint(level)","acceptedAnswer":{"@type":"Answer","text":"1"}},{"@type":"Question","name":"Python 3.12で次のコードを実行すると出る例外は？\ndef f(a):\n    global a","acceptedAnswer":{"@type":"Answer","text":"SyntaxError"}},{"@type":"Question","name":"引数名を変えずに外の変数を書きかえる方法として動くのは？","acceptedAnswer":{"@type":"Answer","text":"globals()[\"level\"] = level"}},{"@type":"Question","name":"「name is parameter and global」の SyntaxError が起きる条件は？","acceptedAnswer":{"@type":"Answer","text":"1つの関数で同じ名前が引数と global の対象になっている"}},{"@type":"Question","name":"引数と同じ名前のモジュール変数があるだけ (global なし) のとき、関数内のその名前は？","acceptedAnswer":{"@type":"Answer","text":"引数の値"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-scope/"},{"@type":"ListItem","position":2,"name":"global","item":"https://shoujikireview.com/python-scope/global/"},{"@type":"ListItem","position":3,"name":"引数とglobalが同名","item":"https://shoujikireview.com/python-scope/param-global/"}]}</script>
+</head>
+<body data-base="/python-scope/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-scope/"><img src="/python-scope/_kit/chars/owl.svg" alt="">Pythonの変数の範囲ノート</a>
+  <nav class="k-nav"><a href="/python-scope/kimaru/">名前の範囲の決まり方</a><a href="/python-scope/global/">global</a><a href="/python-scope/nonlocal/">nonlocal と内側の関数</a><a href="/python-scope/inner/">値を読む時点とループ</a><a href="/python-scope/hoka/">内包表記・クラス・locals</a><a href="/python-scope/ichiran/">索引</a><a href="/python-scope/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-scope/">トップ</a> › <a href="/python-scope/global/">global</a> › 引数とglobalが同名</div>
+<span class="k-tag">global</span>
+<h1>SyntaxError: name is parameter and global の直し方 (Python)</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-scope/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">引数で受けた値を、外の同じ名前の変数に入れたいの。</div></div><div class="k-say"><div class="k-who"><img src="/python-scope/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">引数の名前は global にできぬのじゃ。引数の名前を変えるのがよいぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>同じ名前を引数と global の両方にはできません</b>。引数を new_level のような別の名前にします。</div>
+<h2>引数名と宣言がぶつかる</h2>
+<p class="pl">引数名と宣言がぶつかる</p><pre class="code">level = 1&#10;&#10;def set_level(level):&#10;    global level</pre><p class="pl">実行結果</p><pre class="out">SyntaxError: name 'level' is parameter and global</pre>
+<h2>引数の名前を分ける</h2>
+<p class="pl">引数の名前を分ける</p><pre class="code">level = 1&#10;&#10;def set_level(new_level):&#10;    global level&#10;    level = new_level&#10;&#10;set_level(3)&#10;print(level)</pre><p class="pl">実行結果</p><pre class="out">3</pre>
+<h2>名前の2つの役</h2>
+<div class="k-table"><table><tr><th>名前</th><th>役</th></tr><tr><td>new_level</td><td>呼び出し元から受け取るローカル変数</td></tr><tr><td>level</td><td>モジュールに置いた変数</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-scope/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">global を書かずに level = level とすれば？</div></div><div class="k-say"><div class="k-who"><img src="/python-scope/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">ローカル同士の代入になるだけで、外は変わらぬのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>global を減らす設計を考えたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%AA%E3%83%BC%E3%83%80%E3%83%96%E3%83%AB%E3%82%B3%E3%83%BC%E3%83%89%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで読みやすいコードの本を探す</a></li><li><small>名前とスコープの仕組みまで知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%E5%85%A5%E9%96%80%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 中級者向けの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-scope/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="param-global-1"><div class="k-q">問1　Python 3.12で次のコードを実行した表示は？
+level = 1
+def f(level):
+    level = level
+f(9)
+print(level)</div><button type="button">9</button><button type="button">None</button><button type="button" data-ok>1</button><div class="k-exp" hidden>引数を引数に入れ直すだけで、外の level に触れません。</div></div>
+<div class="k-quiz" data-id="param-global-2"><div class="k-q">問2　Python 3.12で次のコードを実行すると出る例外は？
+def f(a):
+    global a</div><button type="button">NameError</button><button type="button">TypeError</button><button type="button" data-ok>SyntaxError</button><div class="k-exp" hidden>呼ぶ前の読み込みの段階で誤りになります。</div></div>
+<div class="k-quiz" data-id="param-global-3"><div class="k-q">問3　引数名を変えずに外の変数を書きかえる方法として動くのは？</div><button type="button">nonlocal level を書く</button><button type="button" data-ok>globals()[&quot;level&quot;] = level</button><button type="button">global level を関数の末尾に書く</button><div class="k-exp" hidden>辞書へ直接入れる形は宣言が要りません。名前を分ける方が読みやすい書き方です。</div></div>
+<div class="k-quiz" data-id="param-global-4"><div class="k-q">問4　「name is parameter and global」の SyntaxError が起きる条件は？</div><button type="button">別の関数の引数が、ある global 変数と同じ名前</button><button type="button" data-ok>1つの関数で同じ名前が引数と global の対象になっている</button><button type="button">引数の初期値に global 変数を使っている</button><div class="k-exp" hidden>範囲の区分が1つの関数の中でぶつかる場合だけです。</div></div>
+<div class="k-quiz" data-id="param-global-5"><div class="k-q">問5　引数と同じ名前のモジュール変数があるだけ (global なし) のとき、関数内のその名前は？</div><button type="button">モジュールの値</button><button type="button">文法の誤りになる</button><button type="button" data-ok>引数の値</button><div class="k-exp" hidden>引数はローカル変数なので、近い方が使われます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>どの名前がどの段にあるか紙に書いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>かっこやコロンの入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-scope/global-prior/"><b>宣言が後すぎる</b></a><a class="k-card" href="/python-scope/return-instead/"><b>globalを減らす</b></a></div>
+<div class="k-pager"><a href="/python-scope/global-create/">← 前: 関数で新しく作る</a><a href="/python-scope/global-module/">次: 別ファイルの値が古い →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12.10 で実行して確かめました。</li><li>エラー文や表示、内包表記の内部の動きは Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-scope/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-scope/about/">このサイトについて</a></div></div></footer>
+<script src="/python-scope/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonのtext = text.strip() が関数の中でUnboundLocalErrorになる理由 | Pythonの変数の範囲ノート</title>
+<meta name="description" content="同じ名前に入れ直す文があると、右辺の読み出しもローカル変数になります。外の値は引数で受け取り、結果は return します。">
+<link rel="canonical" href="https://shoujikireview.com/python-scope/strip-self/">
+<meta property="og:title" content="Pythonのtext = text.strip() が関数の中でUnboundLocalErrorになる理由 | Pythonの変数の範囲ノート"><meta property="og:description" content="同じ名前に入れ直す文があると、右辺の読み出しもローカル変数になります。外の値は引数で受け取り、結果は return します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-scope/strip-self/">
+<link rel="icon" href="/python-scope/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-scope/_kit/kit.css">
+<link rel="stylesheet" href="/python-scope/assets/site.css">
+<link rel="stylesheet" href="/python-scope/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonのtext = text.strip() が関数の中でUnboundLocalErrorになる理由","description":"同じ名前に入れ直す文があると、右辺の読み出しもローカル変数になります。外の値は引数で受け取り、結果は return します。","url":"https://shoujikireview.com/python-scope/strip-self/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonの変数の範囲ノート","url":"https://shoujikireview.com/python-scope/","description":"Python の関数で「UnboundLocalError になる」「外の変数が変わらない」「作った関数が全部同じ値を返す」といった場面を、1ページ1つの問いで確かめるサイトです。コードと実行結果は Python 3.12.10 で実行し…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"右辺で同じ名前を読む 確認クイズ","url":"https://shoujikireview.com/python-scope/strip-self/#drill","hasPart":[{"@type":"Question","name":"Python 3.12で次のコードを実行した表示は？\nt = \"a b\"\ndef f(t):\n    t = t.split()\n    return len(t)\nprint(f(t), t)","acceptedAnswer":{"@type":"Answer","text":"2 a b"}},{"@type":"Question","name":"Python 3.12で次のコードを実行すると出る例外は？\nitems = [3, 1]\ndef f():\n    items = sorted(items)\n    return items\nf()","acceptedAnswer":{"@type":"Answer","text":"UnboundLocalError"}},{"@type":"Question","name":"name = name.upper() が関数の中で失敗するとき、値が無いのはどれ？","acceptedAnswer":{"@type":"Answer","text":"ローカル変数の name"}},{"@type":"Question","name":"外の文字列を加工する関数で、呼ぶ順番や外の状態に左右されにくい書き方は？","acceptedAnswer":{"@type":"Answer","text":"引数で受け取って戻り値を返す"}},{"@type":"Question","name":"右辺を str(count) にして count = str(count) と書くと、関数の中ではどうなる？ (count は外の変数で global なし)","acceptedAnswer":{"@type":"Answer","text":"UnboundLocalError になる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-scope/"},{"@type":"ListItem","position":2,"name":"名前の範囲の決まり方","item":"https://shoujikireview.com/python-scope/kimaru/"},{"@type":"ListItem","position":3,"name":"右辺で同じ名前を読む","item":"https://shoujikireview.com/python-scope/strip-self/"}]}</script>
+</head>
+<body data-base="/python-scope/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-scope/"><img src="/python-scope/_kit/chars/owl.svg" alt="">Pythonの変数の範囲ノート</a>
+  <nav class="k-nav"><a href="/python-scope/kimaru/">名前の範囲の決まり方</a><a href="/python-scope/global/">global</a><a href="/python-scope/nonlocal/">nonlocal と内側の関数</a><a href="/python-scope/inner/">値を読む時点とループ</a><a href="/python-scope/hoka/">内包表記・クラス・locals</a><a href="/python-scope/ichiran/">索引</a><a href="/python-scope/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-scope/">トップ</a> › <a href="/python-scope/kimaru/">名前の範囲の決まり方</a> › 右辺で同じ名前を読む</div>
+<span class="k-tag">名前の範囲の決まり方</span>
+<h1>Pythonのtext = text.strip() が関数の中でUnboundLocalErrorになる理由</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-scope/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">外の text の空白を取って、同じ名前に入れ直しただけなのに。</div></div><div class="k-say"><div class="k-who"><img src="/python-scope/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">左に text があるから、右の text もローカルを指すのじゃ。まだ値が無いぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>同じ名前に入れ直す文があると、右辺の読み出しもローカル変数</b>になります。外の値は引数で受け取り、結果は return します。</div>
+<h2>右辺の読み出しで止まる</h2>
+<p class="pl">右辺の読み出しで止まる</p><pre class="code">text = "  abc  "&#10;&#10;def clean():&#10;    text = text.strip()&#10;    return text&#10;&#10;clean()</pre><p class="pl">実行結果</p><pre class="out">UnboundLocalError: cannot access local variable 'text' where it is not associated with a value</pre>
+<h2>引数で受けて返す</h2>
+<p class="pl">引数で受けて返す</p><pre class="code">text = "  abc  "&#10;&#10;def clean(value):&#10;    return value.strip()&#10;&#10;text = clean(text)&#10;print(text)</pre><p class="pl">実行結果</p><pre class="out">abc</pre>
+<h2>1行の中の順番</h2>
+<div class="k-table"><table><tr><th>順番</th><th>すること</th></tr><tr><td>1</td><td>右辺の text.strip() を計算する (ここで読む)</td></tr><tr><td>2</td><td>結果を左辺の text に入れる</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-scope/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">右辺は外の text、左辺は中の text になるのでは？</div></div><div class="k-say"><div class="k-who"><img src="/python-scope/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">1つの関数の中で、同じ名前は1つの範囲しか持てないのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>名前とスコープの仕組みまで知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%E5%85%A5%E9%96%80%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 中級者向けの本を探す</a></li><li><small>自分で短いコードを書いて試したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%20%E7%B7%B4%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-scope/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="strip-self-1"><div class="k-q">問1　Python 3.12で次のコードを実行した表示は？
+t = &quot;a b&quot;
+def f(t):
+    t = t.split()
+    return len(t)
+print(f(t), t)</div><button type="button" data-ok>2 a b</button><button type="button">2 2</button><button type="button">1 a b</button><div class="k-exp" hidden>引数 t はローカルで、外の t は文字列のままです。</div></div>
+<div class="k-quiz" data-id="strip-self-2"><div class="k-q">問2　Python 3.12で次のコードを実行すると出る例外は？
+items = [3, 1]
+def f():
+    items = sorted(items)
+    return items
+f()</div><button type="button">TypeError</button><button type="button">RecursionError</button><button type="button" data-ok>UnboundLocalError</button><div class="k-exp" hidden>sorted に渡す items が、値の無いローカル変数です。</div></div>
+<div class="k-quiz" data-id="strip-self-3"><div class="k-q">問3　name = name.upper() が関数の中で失敗するとき、値が無いのはどれ？</div><button type="button">upper というメソッド</button><button type="button">外で定義した name</button><button type="button" data-ok>ローカル変数の name</button><div class="k-exp" hidden>外の name はそのままですが、関数の中からは見えなくなっています。</div></div>
+<div class="k-quiz" data-id="strip-self-4"><div class="k-q">問4　外の文字列を加工する関数で、呼ぶ順番や外の状態に左右されにくい書き方は？</div><button type="button">関数の先頭で同じ名前に空文字を入れる</button><button type="button" data-ok>引数で受け取って戻り値を返す</button><button type="button">右辺だけ別の関数に分ける</button><div class="k-exp" hidden>空文字を先に入れるとエラーは消えても、外の値は使われません。</div></div>
+<div class="k-quiz" data-id="strip-self-5"><div class="k-q">問5　右辺を str(count) にして count = str(count) と書くと、関数の中ではどうなる？ (count は外の変数で global なし)</div><button type="button">型が変わるので成功する</button><button type="button" data-ok>UnboundLocalError になる</button><button type="button">外の count が文字列に変わる</button><div class="k-exp" hidden>型を変える入れ直しも代入なので、同じ決まりです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>かっこやコロンの入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li><li><small>どの名前がどの段にあるか紙に書いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-scope/unused-branch/"><b>通らない代入の影響</b></a><a class="k-card" href="/python-scope/return-instead/"><b>globalを減らす</b></a></div>
+<div class="k-pager"><a href="/python-scope/unused-branch/">← 前: 通らない代入の影響</a><a href="/python-scope/import-inside/">次: 中のimportで隠れる →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12.10 で実行して確かめました。</li><li>エラー文や表示、内包表記の内部の動きは Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-scope/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-scope/about/">このサイトについて</a></div></div></footer>
+<script src="/python-scope/assets/app.js" defer></script>
+</body>
+</html>

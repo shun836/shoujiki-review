@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonのループで作る関数に回ごとの値を覚えさせる3つの方法 | Pythonの変数の範囲ノート</title>
+<meta name="description" content="引数の初期値、関数を作る関数、functools.partial のいずれかで、その回の値を別に持たせます。">
+<link rel="canonical" href="https://shoujikireview.com/python-scope/freeze-value/">
+<meta property="og:title" content="Pythonのループで作る関数に回ごとの値を覚えさせる3つの方法 | Pythonの変数の範囲ノート"><meta property="og:description" content="引数の初期値、関数を作る関数、functools.partial のいずれかで、その回の値を別に持たせます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-scope/freeze-value/">
+<link rel="icon" href="/python-scope/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-scope/_kit/kit.css">
+<link rel="stylesheet" href="/python-scope/assets/site.css">
+<link rel="stylesheet" href="/python-scope/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonのループで作る関数に回ごとの値を覚えさせる3つの方法","description":"引数の初期値、関数を作る関数、functools.partial のいずれかで、その回の値を別に持たせます。","url":"https://shoujikireview.com/python-scope/freeze-value/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonの変数の範囲ノート","url":"https://shoujikireview.com/python-scope/","description":"Python の関数で「UnboundLocalError になる」「外の変数が変わらない」「作った関数が全部同じ値を返す」といった場面を、1ページ1つの問いで確かめるサイトです。コードと実行結果は Python 3.12.10 で実行し…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"回ごとの値を固定 確認クイズ","url":"https://shoujikireview.com/python-scope/freeze-value/#drill","hasPart":[{"@type":"Question","name":"Python 3.12で次のコードを実行した表示は？\nfs = []\nfor i in range(2):\n    fs.append(lambda i=i: i)\nprint(fs[0](), fs[0](9))","acceptedAnswer":{"@type":"Answer","text":"0 9"}},{"@type":"Question","name":"Python 3.12で次のコードを実行した表示は？\nfrom functools import partial\nx = 1\nf = partial(str, x)\nx = 2\nprint(f())","acceptedAnswer":{"@type":"Answer","text":"1"}},{"@type":"Question","name":"呼ぶ側がイベント情報を引数で渡してくる関数に、番号を初期値で持たせるときの形は？","acceptedAnswer":{"@type":"Answer","text":"def f(event, i=i)"}},{"@type":"Question","name":"make(i) を通すと値が分かれる理由は？","acceptedAnswer":{"@type":"Answer","text":"呼び出しごとに別のローカル変数 i ができるから"}},{"@type":"Question","name":"値がリストのとき、初期値で持たせれば中身の変更も切り離せる？","acceptedAnswer":{"@type":"Answer","text":"切り離せない。同じリストを指す"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-scope/"},{"@type":"ListItem","position":2,"name":"値を読む時点とループ","item":"https://shoujikireview.com/python-scope/inner/"},{"@type":"ListItem","position":3,"name":"回ごとの値を固定","item":"https://shoujikireview.com/python-scope/freeze-value/"}]}</script>
+</head>
+<body data-base="/python-scope/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-scope/"><img src="/python-scope/_kit/chars/owl.svg" alt="">Pythonの変数の範囲ノート</a>
+  <nav class="k-nav"><a href="/python-scope/kimaru/">名前の範囲の決まり方</a><a href="/python-scope/global/">global</a><a href="/python-scope/nonlocal/">nonlocal と内側の関数</a><a href="/python-scope/inner/">値を読む時点とループ</a><a href="/python-scope/hoka/">内包表記・クラス・locals</a><a href="/python-scope/ichiran/">索引</a><a href="/python-scope/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-scope/">トップ</a> › <a href="/python-scope/inner/">値を読む時点とループ</a> › 回ごとの値を固定</div>
+<span class="k-tag">値を読む時点とループ</span>
+<h1>Pythonのループで作る関数に回ごとの値を覚えさせる3つの方法</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-scope/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">それぞれ違う値を返す関数にするには？</div></div><div class="k-say"><div class="k-who"><img src="/python-scope/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">回ごとに別の入れ物へ値を移すのじゃ。初期値、作る関数、partial の3つがあるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>引数の初期値、関数を作る関数、functools.partial のいずれかで、その回の値を別に持たせます</b>。</div>
+<h2>作る関数を通す</h2>
+<p class="pl">作る関数を通す</p><pre class="code">def make(i):&#10;    def show():&#10;        return i&#10;    return show&#10;&#10;funcs = [make(i) for i in range(3)&#93;&#10;print([f() for f in funcs&#93;)</pre><p class="pl">実行結果</p><pre class="out">[0, 1, 2&#93;</pre>
+<h2>partialで値を渡しておく</h2>
+<p class="pl">partialで値を渡しておく</p><pre class="code">from functools import partial&#10;&#10;def show(i):&#10;    return i&#10;&#10;funcs = [&#93;&#10;for i in range(3):&#10;    funcs.append(partial(show, i))&#10;&#10;print([f() for f in funcs&#93;)</pre><p class="pl">実行結果</p><pre class="out">[0, 1, 2&#93;</pre>
+<h2>3つの方法の注意</h2>
+<div class="k-table"><table><tr><th>方法</th><th>注意</th></tr><tr><td>初期値 def f(i=i)</td><td>呼ぶ側が引数を渡すと上書きされる</td></tr><tr><td>作る関数 make(i)</td><td>定義が1段増える</td></tr><tr><td>partial(show, i)</td><td>値を受け取る関数が要る</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-scope/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">初期値の方法なら、どんな場面でも安全？</div></div><div class="k-say"><div class="k-who"><img src="/python-scope/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">呼ぶ側が引数を渡す場面では、覚えた値が消えるぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>名前とスコープの仕組みまで知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%E5%85%A5%E9%96%80%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 中級者向けの本を探す</a></li><li><small>自分で短いコードを書いて試したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%20%E7%B7%B4%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-scope/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="freeze-value-1"><div class="k-q">問1　Python 3.12で次のコードを実行した表示は？
+fs = []
+for i in range(2):
+    fs.append(lambda i=i: i)
+print(fs[0]&#40;), fs[0]&#40;9))</div><button type="button">0 0</button><button type="button">1 9</button><button type="button" data-ok>0 9</button><div class="k-exp" hidden>引数を渡した呼び出しでは、初期値が使われません。</div></div>
+<div class="k-quiz" data-id="freeze-value-2"><div class="k-q">問2　Python 3.12で次のコードを実行した表示は？
+from functools import partial
+x = 1
+f = partial(str, x)
+x = 2
+print(f())</div><button type="button">x</button><button type="button" data-ok>1</button><button type="button">2</button><div class="k-exp" hidden>partial は作った時の値を受け取っています。</div></div>
+<div class="k-quiz" data-id="freeze-value-3"><div class="k-q">問3　呼ぶ側がイベント情報を引数で渡してくる関数に、番号を初期値で持たせるときの形は？</div><button type="button" data-ok>def f(event, i=i)</button><button type="button">def f(event) の中で i = i</button><button type="button">def f(i=i)</button><div class="k-exp" hidden>渡される引数の後ろに、番号用の引数を分けて置きます。</div></div>
+<div class="k-quiz" data-id="freeze-value-4"><div class="k-q">問4　make(i) を通すと値が分かれる理由は？</div><button type="button">return が値をコピーして固定するから</button><button type="button">ループ変数が削除されるから</button><button type="button" data-ok>呼び出しごとに別のローカル変数 i ができるから</button><div class="k-exp" hidden>各関数は自分の呼び出しの i を参照します。</div></div>
+<div class="k-quiz" data-id="freeze-value-5"><div class="k-q">問5　値がリストのとき、初期値で持たせれば中身の変更も切り離せる？</div><button type="button">文法の誤りになる</button><button type="button" data-ok>切り離せない。同じリストを指す</button><button type="button">切り離せる。写しができる</button><div class="k-exp" hidden>固定されるのは指す相手で、中身の写しは作られません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>かっこやコロンの入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li><li><small>どの名前がどの段にあるか紙に書いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-scope/loop-same/"><b>全部同じ値になる</b></a><a class="k-card" href="/python-scope/late-read/"><b>読むのは呼んだ時</b></a></div>
+<div class="k-pager"><a href="/python-scope/loop-same/">← 前: 全部同じ値になる</a><a href="/python-scope/walrus-comp/">次: :=は外に残る →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12.10 で実行して確かめました。</li><li>エラー文や表示、内包表記の内部の動きは Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-scope/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-scope/about/">このサイトについて</a></div></div></footer>
+<script src="/python-scope/assets/app.js" defer></script>
+</body>
+</html>

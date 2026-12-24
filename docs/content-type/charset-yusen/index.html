@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>charset は meta とヘッダーのどちらが優先？Edge で確かめた順番 | Content-Typeの読み方ノート</title>
+<meta name="description" content="Windows 版 Edge で確かめると、BOM → Content-Type の charset → meta の charset の順に優先されました。HTML の文字コードは、この3か所を食い違わせないのが安全です。">
+<link rel="canonical" href="https://shoujikireview.com/content-type/charset-yusen/">
+<meta property="og:title" content="charset は meta とヘッダーのどちらが優先？Edge で確かめた順番 | Content-Typeの読み方ノート"><meta property="og:description" content="Windows 版 Edge で確かめると、BOM → Content-Type の charset → meta の charset の順に優先されました。HTML の文字コードは、この3か所を食い違わせないのが安全です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/content-type/charset-yusen/">
+<link rel="icon" href="/content-type/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/content-type/_kit/kit.css">
+<link rel="stylesheet" href="/content-type/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"charset は meta とヘッダーのどちらが優先？Edge で確かめた順番","description":"Windows 版 Edge で確かめると、BOM → Content-Type の charset → meta の charset の順に優先されました。HTML の文字コードは、この3か所を食い違わせないのが安全です。","url":"https://shoujikireview.com/content-type/charset-yusen/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Content-Typeの読み方ノート","url":"https://shoujikireview.com/content-type/","description":"HTTP の Content-Type を、1ページに1つの場面で読み解くサイトです。文字化け、JSON とフォームの違い、ダウンロードになる理由などを、登録表と仕様に沿って整理します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"charset の優先順 確認クイズ","url":"https://shoujikireview.com/content-type/charset-yusen/#drill","hasPart":[{"@type":"Question","name":"Windows 版 Edge で、応答が text/html; charset=utf-8、本文の meta が Shift_JIS、BOM なしのとき、使われる文字コードはどれ？","acceptedAnswer":{"@type":"Answer","text":"UTF-8"}},{"@type":"Question","name":"Windows 版 Edge で、応答が charset なしの text/html、meta が Shift_JIS、BOM なしのときは？","acceptedAnswer":{"@type":"Answer","text":"Shift_JIS"}},{"@type":"Question","name":"UTF-8 の BOM がある HTML に、ヘッダーで charset=shift_jis を付けました。Edge の結果は？","acceptedAnswer":{"@type":"Answer","text":"UTF-8"}},{"@type":"Question","name":"meta の charset を書き直しても文字化けが直らないとき、次に確かめる所はどれ？","acceptedAnswer":{"@type":"Answer","text":"応答の Content-Type の charset"}},{"@type":"Question","name":"ヘッダーで charset=utf-8 と書いても、ファイル本体を Shift_JIS で保存したままだと？","acceptedAnswer":{"@type":"Answer","text":"文字化けする"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/content-type/"},{"@type":"ListItem","position":2,"name":"文字コード (charset)","item":"https://shoujikireview.com/content-type/moji/"},{"@type":"ListItem","position":3,"name":"charset の優先順","item":"https://shoujikireview.com/content-type/charset-yusen/"}]}</script>
+</head>
+<body data-base="/content-type/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/content-type/"><img src="/content-type/_kit/chars/owl.svg" alt="">Content-Typeの読み方ノート</a>
+  <nav class="k-nav"><a href="/content-type/yomi/">ヘッダーの読み方</a><a href="/content-type/okuru/">データを送る・返す</a><a href="/content-type/file/">ファイルの種類名</a><a href="/content-type/moji/">文字コード (charset)</a><a href="/content-type/hyouji/">表示とダウンロード</a><a href="/content-type/ichiran/">索引</a><a href="/content-type/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/content-type/">トップ</a> › <a href="/content-type/moji/">文字コード (charset)</a> › charset の優先順</div>
+<span class="k-tag">文字コード (charset)</span>
+<h1>charset は meta とヘッダーのどちらが優先？Edge で確かめた順番</h1>
+<div class="k-meta"><span>種類の名前は公式の登録表で確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/content-type/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">meta に Shift_JIS と書いたのに、UTF-8 で読まれることはある？</div></div><div class="k-say"><div class="k-who"><img src="/content-type/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">あるぞ。ヘッダーの charset や BOM の方が先に使われることがあるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>Windows 版 Edge で確かめると、<b>BOM → Content-Type の charset → meta の charset</b> の順に優先されました。HTML の文字コードは、この3か所を食い違わせないのが安全です。</div>
+<h2>確かめた組み合わせ (meta はすべて Shift_JIS)</h2>
+<div class="k-table"><table><tr><th>ヘッダー</th><th>先頭の BOM</th><th>読まれた文字コード</th></tr><tr><td>text/html; charset=utf-8</td><td>なし</td><td>UTF-8</td></tr><tr><td>text/html (charset なし)</td><td>なし</td><td>Shift_JIS</td></tr><tr><td>text/html; charset=shift_jis</td><td>UTF-8 の BOM</td><td>UTF-8</td></tr></table></div>
+<p>上は Edge の動きです。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/content-type/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">meta を直したのに化けたまま！キャッシュのせいだね</div></div><div class="k-say"><div class="k-who"><img src="/content-type/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">ヘッダーの charset も見るのじゃ。そちらが勝っておるかもしれぬ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>文字コードの仕組みを知りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%87%E5%AD%97%E3%82%B3%E3%83%BC%E3%83%89%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで文字コードの本を探す</a></li><li><small>保存の文字コードを選べる道具を学ぶ人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88%E3%82%A8%E3%83%87%E3%82%A3%E3%82%BF%20%E4%BD%BF%E3%81%84%E6%96%B9%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでエディタの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/content-type/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="charset-yusen-1"><div class="k-q">問1　Windows 版 Edge で、応答が text/html; charset=utf-8、本文の meta が Shift_JIS、BOM なしのとき、使われる文字コードはどれ？</div><button type="button" data-ok>UTF-8</button><button type="button">ISO-8859-1</button><button type="button">Shift_JIS</button><div class="k-exp" hidden>ヘッダーの charset が meta より優先されました。</div></div>
+<div class="k-quiz" data-id="charset-yusen-2"><div class="k-q">問2　Windows 版 Edge で、応答が charset なしの text/html、meta が Shift_JIS、BOM なしのときは？</div><button type="button" data-ok>Shift_JIS</button><button type="button">読み込みエラー</button><button type="button">必ず UTF-8</button><div class="k-exp" hidden>ヘッダーに指定がないので meta が使われました。</div></div>
+<div class="k-quiz" data-id="charset-yusen-3"><div class="k-q">問3　UTF-8 の BOM がある HTML に、ヘッダーで charset=shift_jis を付けました。Edge の結果は？</div><button type="button">半分ずつ</button><button type="button">Shift_JIS</button><button type="button" data-ok>UTF-8</button><div class="k-exp" hidden>BOM がいちばん優先されました。</div></div>
+<div class="k-quiz" data-id="charset-yusen-4"><div class="k-q">問4　meta の charset を書き直しても文字化けが直らないとき、次に確かめる所はどれ？</div><button type="button">ページの title の長さ</button><button type="button">画像の大きさ</button><button type="button" data-ok>応答の Content-Type の charset</button><div class="k-exp" hidden>ヘッダーの指定が meta を上書きしていることがあります。</div></div>
+<div class="k-quiz" data-id="charset-yusen-5"><div class="k-q">問5　ヘッダーで charset=utf-8 と書いても、ファイル本体を Shift_JIS で保存したままだと？</div><button type="button" data-ok>文字化けする</button><button type="button">何も起きず正しく出る</button><button type="button">自動で UTF-8 に変換される</button><div class="k-exp" hidden>指定は読み方を伝えるだけで、バイトは変えません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>サーバー設定を直す人に</small><a href="https://www.amazon.co.jp/s?k=Web%E3%82%B5%E3%83%BC%E3%83%90%E3%83%BC%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWeb サーバーの本を探す</a></li><li><small>HTML を基礎から学ぶ人に</small><a href="https://www.amazon.co.jp/s?k=HTML%20CSS%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでHTML の入門書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/content-type/text-charset/"><b>text の既定の文字コード</b></a><a class="k-card" href="/content-type/json/"><b>JSON の Content-Type</b></a><a class="k-card" href="/content-type/yomikata/"><b>ヘッダーの読み方</b></a><a class="k-card" href="/mojibake-kata/html-charset/"><b>Web ページが文字化けするとき</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/content-type/xml/">← 前: XML の種類名</a><a href="/content-type/text-charset/">次: text の既定の文字コード →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>優先の順は Microsoft Edge で確かめました。</li><li>ブラウザの動きは仕様とは別で、版やブラウザによって違うことがあります。本文で Edge と書いた所は Windows 版 Microsoft Edge の結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/content-type/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/content-type/about/">このサイトについて</a></div></div></footer>
+<script src="/content-type/assets/app.js" defer></script>
+</body>
+</html>

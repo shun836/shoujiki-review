@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonのdelした後に読むとUnboundLocalErrorになる理由 | Pythonの変数の範囲ノート</title>
+<meta name="description" content="関数の中の del はローカル変数の値を外すだけで、名前は関数全体でローカルのままです。後で読むと UnboundLocalError になります。">
+<link rel="canonical" href="https://shoujikireview.com/python-scope/del-local/">
+<meta property="og:title" content="Pythonのdelした後に読むとUnboundLocalErrorになる理由 | Pythonの変数の範囲ノート"><meta property="og:description" content="関数の中の del はローカル変数の値を外すだけで、名前は関数全体でローカルのままです。後で読むと UnboundLocalError になります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-scope/del-local/">
+<link rel="icon" href="/python-scope/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-scope/_kit/kit.css">
+<link rel="stylesheet" href="/python-scope/assets/site.css">
+<link rel="stylesheet" href="/python-scope/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonのdelした後に読むとUnboundLocalErrorになる理由","description":"関数の中の del はローカル変数の値を外すだけで、名前は関数全体でローカルのままです。後で読むと UnboundLocalError になります。","url":"https://shoujikireview.com/python-scope/del-local/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonの変数の範囲ノート","url":"https://shoujikireview.com/python-scope/","description":"Python の関数で「UnboundLocalError になる」「外の変数が変わらない」「作った関数が全部同じ値を返す」といった場面を、1ページ1つの問いで確かめるサイトです。コードと実行結果は Python 3.12.10 で実行し…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"delの後で読む 確認クイズ","url":"https://shoujikireview.com/python-scope/del-local/#drill","hasPart":[{"@type":"Question","name":"Python 3.12で次のコードを実行すると出る例外は？\nn = 1\ndef f():\n    del n\nf()","acceptedAnswer":{"@type":"Answer","text":"UnboundLocalError"}},{"@type":"Question","name":"Python 3.12で次のコードを実行した表示は？\na = [1, 2]\ndef f():\n    del a[0]\nf()\nprint(a)","acceptedAnswer":{"@type":"Answer","text":"[2]"}},{"@type":"Question","name":"モジュールの変数を関数の中の del で消すのに必要なのは？","acceptedAnswer":{"@type":"Answer","text":"同じ関数で global を宣言する"}},{"@type":"Question","name":"del でローカルの x を消した直後、同じ名前の引数や外の変数との関係はどうなる？","acceptedAnswer":{"@type":"Answer","text":"外の x は見えないままになる"}},{"@type":"Question","name":"b = a の後で del a をしたとき、リストの中身はどうなる？","acceptedAnswer":{"@type":"Answer","text":"b からそのまま読める"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-scope/"},{"@type":"ListItem","position":2,"name":"名前の範囲の決まり方","item":"https://shoujikireview.com/python-scope/kimaru/"},{"@type":"ListItem","position":3,"name":"delの後で読む","item":"https://shoujikireview.com/python-scope/del-local/"}]}</script>
+</head>
+<body data-base="/python-scope/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-scope/"><img src="/python-scope/_kit/chars/owl.svg" alt="">Pythonの変数の範囲ノート</a>
+  <nav class="k-nav"><a href="/python-scope/kimaru/">名前の範囲の決まり方</a><a href="/python-scope/global/">global</a><a href="/python-scope/nonlocal/">nonlocal と内側の関数</a><a href="/python-scope/inner/">値を読む時点とループ</a><a href="/python-scope/hoka/">内包表記・クラス・locals</a><a href="/python-scope/ichiran/">索引</a><a href="/python-scope/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-scope/">トップ</a> › <a href="/python-scope/kimaru/">名前の範囲の決まり方</a> › delの後で読む</div>
+<span class="k-tag">名前の範囲の決まり方</span>
+<h1>Pythonのdelした後に読むとUnboundLocalErrorになる理由</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-scope/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">関数の中で del した名前は、外の同じ名前に戻るの？</div></div><div class="k-say"><div class="k-who"><img src="/python-scope/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">戻らぬ。範囲はローカルのまま、値だけが無くなるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>関数の中の del はローカル変数の値を外すだけ</b>で、名前は関数全体でローカルのままです。後で読むと UnboundLocalError になります。</div>
+<h2>消しても外には切りかわらない</h2>
+<p class="pl">消しても外には切りかわらない</p><pre class="code">size = 100&#10;&#10;def f():&#10;    size = 1&#10;    del size&#10;    return size&#10;&#10;f()</pre><p class="pl">実行結果</p><pre class="out">UnboundLocalError: cannot access local variable 'size' where it is not associated with a value</pre>
+<h2>消した後に入れ直せば読める</h2>
+<p class="pl">消した後に入れ直せば読める</p><pre class="code">def f():&#10;    size = 1&#10;    del size&#10;    size = 2&#10;    return size&#10;&#10;print(f())</pre><p class="pl">実行結果</p><pre class="out">2</pre>
+<h2>delで消える相手</h2>
+<div class="k-table"><table><tr><th>書き方</th><th>消えるもの</th></tr><tr><td>del x (ローカル)</td><td>関数内の名前と値の結びつき</td></tr><tr><td>del a[0]</td><td>リストの要素 (名前は残る)</td></tr><tr><td>global x の後の del x</td><td>モジュールの変数</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-scope/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">del も代入ではないから、外の変数を消すのよね？</div></div><div class="k-say"><div class="k-who"><img src="/python-scope/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">del も名前をローカルにする文じゃ。global が無ければ外は消えぬ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>仕事で書き方を何度も引く人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引きレシピ本を探す</a></li><li><small>def や return から学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8%20%E9%96%A2%E6%95%B0%20%E5%9F%BA%E7%A4%8E&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-scope/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="del-local-1"><div class="k-q">問1　Python 3.12で次のコードを実行すると出る例外は？
+n = 1
+def f():
+    del n
+f()</div><button type="button">NameError</button><button type="button" data-ok>UnboundLocalError</button><button type="button">SyntaxError</button><div class="k-exp" hidden>del があるので n はローカルで、まだ値がありません。</div></div>
+<div class="k-quiz" data-id="del-local-2"><div class="k-q">問2　Python 3.12で次のコードを実行した表示は？
+a = [1, 2]
+def f():
+    del a[0]
+f()
+print(a)</div><button type="button">[1]</button><button type="button">[1, 2]</button><button type="button" data-ok>[2]</button><div class="k-exp" hidden>要素の削除は名前をローカルにしないので、外のリストが変わります。</div></div>
+<div class="k-quiz" data-id="del-local-3"><div class="k-q">問3　モジュールの変数を関数の中の del で消すのに必要なのは？</div><button type="button">先に同じ名前へ None を入れる</button><button type="button">del を2回続けて書く</button><button type="button" data-ok>同じ関数で global を宣言する</button><div class="k-exp" hidden>宣言すると del がモジュールの名前を指します。</div></div>
+<div class="k-quiz" data-id="del-local-4"><div class="k-q">問4　del でローカルの x を消した直後、同じ名前の引数や外の変数との関係はどうなる？</div><button type="button">引数として渡した値が復活する</button><button type="button" data-ok>外の x は見えないままになる</button><button type="button">外の x が自動で使われる</button><div class="k-exp" hidden>ローカルという区分は変わらないので、値が無い状態が続きます。</div></div>
+<div class="k-quiz" data-id="del-local-5"><div class="k-q">問5　b = a の後で del a をしたとき、リストの中身はどうなる？</div><button type="button">空のリストになる</button><button type="button">a と一緒に消える</button><button type="button" data-ok>b からそのまま読める</button><div class="k-exp" hidden>del は名前を外すだけで、ほかの名前が指すオブジェクトは残ります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>長時間ノートPCで書く人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E9%AB%98%E3%81%95%E8%AA%BF%E6%95%B4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでノートパソコンスタンドを探す</a></li><li><small>エラー文とコードを並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-scope/except-as/"><b>eは抜けると消える</b></a><a class="k-card" href="/python-scope/unused-branch/"><b>通らない代入の影響</b></a></div>
+<div class="k-pager"><a href="/python-scope/shadow-builtin/">← 前: 組み込み名を隠す</a><a href="/python-scope/except-as/">次: eは抜けると消える →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12.10 で実行して確かめました。</li><li>エラー文や表示、内包表記の内部の動きは Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-scope/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-scope/about/">このサイトについて</a></div></div></footer>
+<script src="/python-scope/assets/app.js" defer></script>
+</body>
+</html>

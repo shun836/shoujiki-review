@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>group_concat で複数の行を1つの文字列にする｜順番と重複の指定 | SQLの文字列の関数ノート</title>
+<meta name="description" content="group_concat(列, 区切り) は グループの行の値を1つにつなぎます。順番を決めたい時は、かっこの中に ORDER BY を書きます (SQLite 3.44.0 から)。">
+<link rel="canonical" href="https://shoujikireview.com/sql-mojiretsu/group-concat/">
+<meta property="og:title" content="group_concat で複数の行を1つの文字列にする｜順番と重複の指定 | SQLの文字列の関数ノート"><meta property="og:description" content="group_concat(列, 区切り) は グループの行の値を1つにつなぎます。順番を決めたい時は、かっこの中に ORDER BY を書きます (SQLite 3.44.0 から)。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-mojiretsu/group-concat/">
+<link rel="icon" href="/sql-mojiretsu/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-mojiretsu/_kit/kit.css">
+<link rel="stylesheet" href="/sql-mojiretsu/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"group_concat で複数の行を1つの文字列にする｜順番と重複の指定","description":"group_concat(列, 区切り) は グループの行の値を1つにつなぎます。順番を決めたい時は、かっこの中に ORDER BY を書きます (SQLite 3.44.0 から)。","url":"https://shoujikireview.com/sql-mojiretsu/group-concat/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLの文字列の関数ノート","url":"https://shoujikireview.com/sql-mojiretsu/","description":"文字列をつなぐ、切り出す、数える、LIKE で探す。思った結果にならない場面を1ページに1つずつ、SQLite で実行した結果で確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"行をまとめて連結 確認クイズ","url":"https://shoujikireview.com/sql-mojiretsu/group-concat/#drill","hasPart":[{"@type":"Question","name":"SQLite で、表 t(s) の行が ('b')、('a')、(NULL) のとき、SELECT group_concat(s, '/' ORDER BY s) FROM t; の結果は？","acceptedAnswer":{"@type":"Answer","text":"a/b"}},{"@type":"Question","name":"SQLite で、表 t(s) の行が ('a')、('b') のとき、SELECT group_concat(s ORDER BY s DESC) FROM t; の結果は？","acceptedAnswer":{"@type":"Answer","text":"b,a"}},{"@type":"Question","name":"SQLite の表 t(s) の行が ('y')、('x')、('y') とする。重複を除いて SELECT group_concat(DISTINCT s) FROM t; と書いた。区切りを指定するときの注意は？","acceptedAnswer":{"@type":"Answer","text":"DISTINCT と区切りの引数は一緒に書けず、エラーになる"}},{"@type":"Question","name":"SQLite の表 t(s) の行が (NULL)、(NULL) とする。SELECT group_concat(s) FROM t; のように、値がすべて NULL の行を連結すると？","acceptedAnswer":{"@type":"Answer","text":"NULL が返る"}},{"@type":"Question","name":"SQLite の表 t(s) の行が ('a')、('b') とする。SELECT s, group_concat(s) FROM t GROUP BY s; が1行にまとまらない理由は？","acceptedAnswer":{"@type":"Answer","text":"GROUP BY s が値ごとに別のグループを作るから"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-mojiretsu/"},{"@type":"ListItem","position":2,"name":"つなぐ","item":"https://shoujikireview.com/sql-mojiretsu/tsunagu/"},{"@type":"ListItem","position":3,"name":"行をまとめて連結","item":"https://shoujikireview.com/sql-mojiretsu/group-concat/"}]}</script>
+</head>
+<body data-base="/sql-mojiretsu/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-mojiretsu/"><img src="/sql-mojiretsu/_kit/chars/owl.svg" alt="">SQLの文字列の関数ノート</a>
+  <nav class="k-nav"><a href="/sql-mojiretsu/tsunagu/">つなぐ</a><a href="/sql-mojiretsu/kiridashi/">切り出す</a><a href="/sql-mojiretsu/seiri/">空白と置き換え</a><a href="/sql-mojiretsu/nagasa/">長さと桁</a><a href="/sql-mojiretsu/like/">LIKE の検索</a><a href="/sql-mojiretsu/moji/">大文字小文字と並び順</a><a href="/sql-mojiretsu/ichiran/">索引</a><a href="/sql-mojiretsu/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-mojiretsu/">トップ</a> › <a href="/sql-mojiretsu/tsunagu/">つなぐ</a> › 行をまとめて連結</div>
+<span class="k-tag">つなぐ</span>
+<h1>group_concat で複数の行を1つの文字列にする｜順番と重複の指定</h1>
+<div class="k-meta"><span>SQLite で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-mojiretsu/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">1人の持っている本の題名を、1つの欄にまとめたいの。</div></div><div class="k-say"><div class="k-who"><img src="/sql-mojiretsu/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">行をまたいでつなぐのは集計の仕事じゃ。group_concat を使うのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>group_concat(列, 区切り) は <b>グループの行の値を1つにつなぎます</b>。順番を決めたい時は、かっこの中に ORDER BY を書きます (SQLite 3.44.0 から)。</div>
+<h2>はじめに書いた SQL</h2>
+<p class="pl"><b>準備の表</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">CREATE TABLE b(owner, title);&#10;INSERT INTO b VALUES ('林', '海'), ('林', '空'), ('林', '海');</pre><p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT owner, title FROM b;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">林 | 海&#10;林 | 空&#10;林 | 海</pre>
+<h2>目的に合わせた SQL</h2>
+<p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT owner, group_concat(title, '・' ORDER BY title) FROM b GROUP BY owner;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">林 | 海・海・空</pre>
+<h2>行をまとめて連結 で気をつける点</h2>
+<p>区切りを省くとカンマになります。NULL の値は飛ばされます。ORDER BY を書かない時の順番は決まっていないため、表示順を当てにしないようにします。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-mojiretsu/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">入れた順につながるんじゃないの？</div></div><div class="k-say"><div class="k-who"><img src="/sql-mojiretsu/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">たまたまそうなることはあっても、約束はされておらんのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>関数の書き方を手元で引きたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AA%E3%83%95%E3%82%A1%E3%83%AC%E3%83%B3%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の逆引き本を探す</a></li><li><small>SQLite をアプリから使う人に</small><a href="https://www.amazon.co.jp/s?k=SQLite%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQLite の本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-mojiretsu/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="group-concat-1"><div class="k-q">問1　SQLite で、表 t(s) の行が (&#x27;b&#x27;)、(&#x27;a&#x27;)、(NULL) のとき、SELECT group_concat(s, &#x27;/&#x27; ORDER BY s) FROM t; の結果は？</div><button type="button" data-ok>a/b</button><button type="button">b/a</button><button type="button">NULL</button><div class="k-exp" hidden>NULL は飛ばされ、残りを s の順に並べてつなぎます。</div></div>
+<div class="k-quiz" data-id="group-concat-2"><div class="k-q">問2　SQLite で、表 t(s) の行が (&#x27;a&#x27;)、(&#x27;b&#x27;) のとき、SELECT group_concat(s ORDER BY s DESC) FROM t; の結果は？</div><button type="button">エラー</button><button type="button" data-ok>b,a</button><button type="button">a,b</button><div class="k-exp" hidden>区切りを省くとカンマで、DESC で逆順です。</div></div>
+<div class="k-quiz" data-id="group-concat-3"><div class="k-q">問3　SQLite の表 t(s) の行が (&#x27;y&#x27;)、(&#x27;x&#x27;)、(&#x27;y&#x27;) とする。重複を除いて SELECT group_concat(DISTINCT s) FROM t; と書いた。区切りを指定するときの注意は？</div><button type="button">重複が残ったままになる</button><button type="button" data-ok>DISTINCT と区切りの引数は一緒に書けず、エラーになる</button><button type="button">区切りは無視されて空白になる</button><div class="k-exp" hidden>DISTINCT の集計は引数が1つの形に限られます。副問い合わせで重複を除いてから連結します。</div></div>
+<div class="k-quiz" data-id="group-concat-4"><div class="k-q">問4　SQLite の表 t(s) の行が (NULL)、(NULL) とする。SELECT group_concat(s) FROM t; のように、値がすべて NULL の行を連結すると？</div><button type="button">空文字が返る</button><button type="button">カンマだけが返る</button><button type="button" data-ok>NULL が返る</button><div class="k-exp" hidden>つなぐ値が1つもないので NULL です。</div></div>
+<div class="k-quiz" data-id="group-concat-5"><div class="k-q">問5　SQLite の表 t(s) の行が (&#x27;a&#x27;)、(&#x27;b&#x27;) とする。SELECT s, group_concat(s) FROM t GROUP BY s; が1行にまとまらない理由は？</div><button type="button" data-ok>GROUP BY s が値ごとに別のグループを作るから</button><button type="button">SELECT に s を書くと集計できないから</button><button type="button">group_concat は2行までしか扱えないから</button><div class="k-exp" hidden>まとめたい単位の列を GROUP BY に書きます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>問題を解いて身に付けたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>SQL と結果の表を並べて見比べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-mojiretsu/concat-ws/"><b>concat_ws の区切り</b></a><a class="k-card" href="/sql-mojiretsu/concat-null/"><b>NULL との連結</b></a><a class="k-card" href="/sql-nyumon/lessons/group-by/"><b>GROUP BY の基本</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-mojiretsu/concat-ws/">← 前: concat_ws の区切り</a><a href="/sql-mojiretsu/substr-start/">次: 開始位置は1から →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/lang_aggfunc.html" rel="noopener">SQLite「Built-in Aggregate Functions」</a> (2026年12月24日に確認)</li><li>例と問題の結果は SQLite のものです。ほかのデータベース製品は、公式文書で確かめた点だけを本文に製品名を添えて書いています。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-mojiretsu/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-mojiretsu/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-mojiretsu/assets/app.js" defer></script>
+</body>
+</html>

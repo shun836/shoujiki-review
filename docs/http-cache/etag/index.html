@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ETagと304の仕組み｜If-None-Matchで変化を確かめる | HTTPのキャッシュ Cache-Controlの読み方</title>
+<meta name="description" content="サーバーは応答に ETag (版の目印) を付けます。キャッシュは確認のとき If-None-Match で送り返し、一致すれば 304 Not Modified が返って保存分を使えます。">
+<link rel="canonical" href="https://shoujikireview.com/http-cache/etag/">
+<meta property="og:title" content="ETagと304の仕組み｜If-None-Matchで変化を確かめる | HTTPのキャッシュ Cache-Controlの読み方"><meta property="og:description" content="サーバーは応答に ETag (版の目印) を付けます。キャッシュは確認のとき If-None-Match で送り返し、一致すれば 304 Not Modified が返って保存分を使えます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/http-cache/etag/">
+<link rel="icon" href="/http-cache/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/http-cache/_kit/kit.css">
+<link rel="stylesheet" href="/http-cache/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"ETagと304の仕組み｜If-None-Matchで変化を確かめる","description":"サーバーは応答に ETag (版の目印) を付けます。キャッシュは確認のとき If-None-Match で送り返し、一致すれば 304 Not Modified が返って保存分を使えます。","url":"https://shoujikireview.com/http-cache/etag/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"HTTPのキャッシュ Cache-Controlの読み方","url":"https://shoujikireview.com/http-cache/","description":"「直したのに古い画面が残る」「no-cache と no-store はどう違う？」。Cache-Control と関連ヘッダーを、1ページ1つの問いで読めるようにまとめました。仕様 (RFC 9111・9110) の決まりと、ブラウザや…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"ETagと304の仕組み 確認クイズ","url":"https://shoujikireview.com/http-cache/etag/#drill","hasPart":[{"@type":"Question","name":"保存分の ETag が \"a7\" のとき、確認のリクエストに付けるのはどれ？","acceptedAnswer":{"@type":"Answer","text":"If-None-Match: \"a7\""}},{"@type":"Question","name":"確認の結果、中身が変わっていない。サーバーが返すのはどれ？","acceptedAnswer":{"@type":"Answer","text":"304 で本文なし"}},{"@type":"Question","name":"ETag があり max-age=0 の応答を使い直す。通信はどうなる？","acceptedAnswer":{"@type":"Answer","text":"毎回確認の往復があり、変化が無ければ本文は省ける"}},{"@type":"Question","name":"確認で If-None-Match が一致しなかったときの応答として適切なのはどれ？","acceptedAnswer":{"@type":"Answer","text":"200 と新しい中身"}},{"@type":"Question","name":"サーバー2台が同じファイルに別々の ETag を付けていた。起こりうることはどれ？","acceptedAnswer":{"@type":"Answer","text":"中身が同じでも 200 で送り直される"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/http-cache/"},{"@type":"ListItem","position":2,"name":"古くなった後の確認","item":"https://shoujikireview.com/http-cache/kakunin/"},{"@type":"ListItem","position":3,"name":"ETagと304の仕組み","item":"https://shoujikireview.com/http-cache/etag/"}]}</script>
+</head>
+<body data-base="/http-cache/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/http-cache/"><img src="/http-cache/_kit/chars/owl.svg" alt="">HTTPのキャッシュ Cache-Controlの読み方</a>
+  <nav class="k-nav"><a href="/http-cache/kiso/">保存と再利用の基本</a><a href="/http-cache/kikan/">どのくらいの期間使えるか</a><a href="/http-cache/hozon/">保存してよいか</a><a href="/http-cache/kakunin/">古くなった後の確認</a><a href="/http-cache/vary/">内容の出し分けとURL</a><a href="/http-cache/ichiran/">索引</a><a href="/http-cache/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/http-cache/">トップ</a> › <a href="/http-cache/kakunin/">古くなった後の確認</a> › ETagと304の仕組み</div>
+<span class="k-tag">古くなった後の確認</span>
+<h1>ETagと304の仕組み｜If-None-Matchで変化を確かめる</h1>
+<div class="k-meta"><span>出典つき・練習問題つき</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/http-cache/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">ETag の長い文字列は、何に使うの？</div></div><div class="k-say"><div class="k-who"><img src="/http-cache/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">中身の版の目印じゃ。次の確認でその目印を送り、同じなら本文を送らずに済む。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>サーバーは応答に <b>ETag (版の目印)</b> を付けます。キャッシュは確認のとき If-None-Match で送り返し、一致すれば <b>304 Not Modified</b> が返って保存分を使えます。</div>
+<div class="k-table"><table><tr><th>順番</th><th>送るもの</th></tr><tr><td>1回目の応答</td><td>200、ETag: &quot;v1&quot;、本文</td></tr><tr><td>確認のリクエスト</td><td>If-None-Match: &quot;v1&quot;</td></tr><tr><td>変化なしの応答</td><td>304、本文なし</td></tr><tr><td>変化ありの応答</td><td>200、新しい ETag と本文</td></tr></table></div>
+<h2>通信はなくならない</h2>
+<p>304 は本文の転送を省く仕組みで、問い合わせそのものは起こります。問い合わせも省きたい期間は max-age で決めます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/http-cache/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">ETag を付ければ、サーバーへの通信がゼロになるよね。</div></div><div class="k-say"><div class="k-who"><img src="/http-cache/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">ならぬ。確認の往復は残り、省けるのは本文じゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>確認の往復を図で追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8D%E3%83%83%E3%83%88%E3%83%AF%E3%83%BC%E3%82%AF%20%E5%9B%B3%E8%A7%A3%20%E5%85%A5%E9%96%80&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでネットワークの図解本を探す</a></li><li><small>ヘッダーを実際に書いて覚えたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/http-cache/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="etag-1"><div class="k-q">問1　保存分の ETag が &quot;a7&quot; のとき、確認のリクエストに付けるのはどれ？</div><button type="button" data-ok>If-None-Match: &quot;a7&quot;</button><button type="button">ETag: &quot;a7&quot;</button><button type="button">If-Modified-Since: &quot;a7&quot;</button><div class="k-exp" hidden>ETag は応答で受け取る名前で、確認には If-None-Match を使います。</div></div>
+<div class="k-quiz" data-id="etag-2"><div class="k-q">問2　確認の結果、中身が変わっていない。サーバーが返すのはどれ？</div><button type="button" data-ok>304 で本文なし</button><button type="button">200 で空の本文</button><button type="button">204 で本文なし</button><div class="k-exp" hidden>304 は保存分をそのまま使うよう示します。空の200だと中身が空だと扱われます。</div></div>
+<div class="k-quiz" data-id="etag-3"><div class="k-q">問3　ETag があり max-age=0 の応答を使い直す。通信はどうなる？</div><button type="button">通信はまったく起きない</button><button type="button" data-ok>毎回確認の往復があり、変化が無ければ本文は省ける</button><button type="button">毎回本文がすべて送られる</button><div class="k-exp" hidden>すぐ古くなるので確認が必要です。ETag で本文を省けます。</div></div>
+<div class="k-quiz" data-id="etag-4"><div class="k-q">問4　確認で If-None-Match が一致しなかったときの応答として適切なのはどれ？</div><button type="button" data-ok>200 と新しい中身</button><button type="button">412 で処理中止</button><button type="button">304 と古い中身</button><div class="k-exp" hidden>GET で一致しなければ通常どおり中身を返します。412 は更新系などの場合です。</div></div>
+<div class="k-quiz" data-id="etag-5"><div class="k-q">問5　サーバー2台が同じファイルに別々の ETag を付けていた。起こりうることはどれ？</div><button type="button" data-ok>中身が同じでも 200 で送り直される</button><button type="button">中身が違っても必ず 304 になる</button><button type="button">ETag が自動でそろえられる</button><div class="k-exp" hidden>目印が一致しなければ、変わったと扱われます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>サーバーの設定を学ぶ人に</small><a href="https://www.amazon.co.jp/s?k=Web%E3%82%B5%E3%83%BC%E3%83%90%E3%83%BC%20%E8%A8%AD%E5%AE%9A%20%E5%85%A5%E9%96%80&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWebサーバー設定の本を探す</a></li><li><small>通信の行き来をカードにしたい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%8D%98%E8%AA%9E%E3%82%AB%E3%83%BC%E3%83%89%20%E7%84%A1%E5%9C%B0%20%E5%A4%A7%E3%81%8D%E3%82%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで単語カードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/http-cache/last-modified/"><b>Last-ModifiedとIf-Modified-Since</b></a><a class="k-card" href="/http-cache/weak-etag/"><b>弱いETag (W/) と強いETagの違い</b></a><a class="k-card" href="/http-cache/koshin-304/"><b>304のあと期限はどうなる？保存ヘッダーの更新</b></a></div>
+<div class="k-pager"><a href="/http-cache/public-auth/">← 前: publicはいつ必要？Authorization付きの応答と共有キャッシュ</a><a href="/http-cache/last-modified/">次: Last-ModifiedとIf-Modified-Since →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.rfc-editor.org/rfc/rfc9110.html" rel="noopener">RFC 9110 HTTP Semantics (2022年6月)</a> (2026年12月24日に確認)</li><li>ブラウザや配信サービスの動きは、各ページに載せた公開文書の説明です。版や設定で変わるため、実際の通信の記録で確かめてください。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/http-cache/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/http-cache/about/">このサイトについて</a></div></div></footer>
+<script src="/http-cache/assets/app.js" defer></script>
+</body>
+</html>

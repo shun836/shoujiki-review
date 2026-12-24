@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonのglobalはまだ無い変数も作れるが呼ぶ前に読むとNameError | Pythonの変数の範囲ノート</title>
+<meta name="description" content="global を宣言して代入すると、モジュールに変数が新しくできます。宣言しただけではできません。">
+<link rel="canonical" href="https://shoujikireview.com/python-scope/global-create/">
+<meta property="og:title" content="Pythonのglobalはまだ無い変数も作れるが呼ぶ前に読むとNameError | Pythonの変数の範囲ノート"><meta property="og:description" content="global を宣言して代入すると、モジュールに変数が新しくできます。宣言しただけではできません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-scope/global-create/">
+<link rel="icon" href="/python-scope/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-scope/_kit/kit.css">
+<link rel="stylesheet" href="/python-scope/assets/site.css">
+<link rel="stylesheet" href="/python-scope/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonのglobalはまだ無い変数も作れるが呼ぶ前に読むとNameError","description":"global を宣言して代入すると、モジュールに変数が新しくできます。宣言しただけではできません。","url":"https://shoujikireview.com/python-scope/global-create/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonの変数の範囲ノート","url":"https://shoujikireview.com/python-scope/","description":"Python の関数で「UnboundLocalError になる」「外の変数が変わらない」「作った関数が全部同じ値を返す」といった場面を、1ページ1つの問いで確かめるサイトです。コードと実行結果は Python 3.12.10 で実行し…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"関数で新しく作る 確認クイズ","url":"https://shoujikireview.com/python-scope/global-create/#drill","hasPart":[{"@type":"Question","name":"Python 3.12で次のコードを実行した表示は？\ndef f():\n    global z\nf()\nprint(\"z\" in globals())","acceptedAnswer":{"@type":"Answer","text":"False"}},{"@type":"Question","name":"Python 3.12で次のコードを実行すると出る例外は？\ndef f(ok):\n    global w\n    if ok:\n        w = 1\nf(False)\nw","acceptedAnswer":{"@type":"Answer","text":"NameError"}},{"@type":"Question","name":"関数で作る global 変数の欠点として合うのは？","acceptedAnswer":{"@type":"Answer","text":"呼ぶ順番を守らないと名前が無い"}},{"@type":"Question","name":"呼び出し順に左右されないようにする書き方は？","acceptedAnswer":{"@type":"Answer","text":"モジュールの先頭で初期値を入れておく"}},{"@type":"Question","name":"global で作った変数は、関数が終わった後どうなる？","acceptedAnswer":{"@type":"Answer","text":"モジュールに残る"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-scope/"},{"@type":"ListItem","position":2,"name":"global","item":"https://shoujikireview.com/python-scope/global/"},{"@type":"ListItem","position":3,"name":"関数で新しく作る","item":"https://shoujikireview.com/python-scope/global-create/"}]}</script>
+</head>
+<body data-base="/python-scope/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-scope/"><img src="/python-scope/_kit/chars/owl.svg" alt="">Pythonの変数の範囲ノート</a>
+  <nav class="k-nav"><a href="/python-scope/kimaru/">名前の範囲の決まり方</a><a href="/python-scope/global/">global</a><a href="/python-scope/nonlocal/">nonlocal と内側の関数</a><a href="/python-scope/inner/">値を読む時点とループ</a><a href="/python-scope/hoka/">内包表記・クラス・locals</a><a href="/python-scope/ichiran/">索引</a><a href="/python-scope/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-scope/">トップ</a> › <a href="/python-scope/global/">global</a> › 関数で新しく作る</div>
+<span class="k-tag">global</span>
+<h1>Pythonのglobalはまだ無い変数も作れるが呼ぶ前に読むとNameError</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-scope/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">モジュールに書いていない変数も、global で作れるの？</div></div><div class="k-say"><div class="k-who"><img src="/python-scope/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">作れるぞ。ただし、その代入が実行されるまでは名前が無いのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>global を宣言して代入すると、モジュールに変数が新しくできます</b>。宣言しただけではできません。</div>
+<h2>呼ぶと変数ができる</h2>
+<p class="pl">呼ぶと変数ができる</p><pre class="code">def setup():&#10;    global ready&#10;    ready = True&#10;&#10;print("ready" in globals())&#10;setup()&#10;print("ready" in globals(), ready)</pre><p class="pl">実行結果</p><pre class="out">False&#10;True True</pre>
+<h2>呼ぶ前に読むとエラー</h2>
+<p class="pl">呼ぶ前に読むとエラー</p><pre class="code">def setup():&#10;    global config&#10;    config = &#123;&#125;&#10;&#10;print(config)</pre><p class="pl">実行結果</p><pre class="out">NameError: name 'config' is not defined</pre>
+<h2>どの時点で名前があるか</h2>
+<div class="k-table"><table><tr><th>時点</th><th>ready という名前</th></tr><tr><td>def を読み込んだ後</td><td>無い</td></tr><tr><td>呼んで代入した後</td><td>ある</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-scope/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">global の行だけで、None の変数ができると思っていた。</div></div><div class="k-say"><div class="k-who"><img src="/python-scope/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">値を入れる文が動くまで、何もできぬのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>仕事で書き方を何度も引く人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引きレシピ本を探す</a></li><li><small>def や return から学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8%20%E9%96%A2%E6%95%B0%20%E5%9F%BA%E7%A4%8E&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-scope/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="global-create-1"><div class="k-q">問1　Python 3.12で次のコードを実行した表示は？
+def f():
+    global z
+f()
+print(&quot;z&quot; in globals())</div><button type="button">True</button><button type="button">None</button><button type="button" data-ok>False</button><div class="k-exp" hidden>代入が無いので、名前は作られません。</div></div>
+<div class="k-quiz" data-id="global-create-2"><div class="k-q">問2　Python 3.12で次のコードを実行すると出る例外は？
+def f(ok):
+    global w
+    if ok:
+        w = 1
+f(False)
+w</div><button type="button">AttributeError</button><button type="button">UnboundLocalError</button><button type="button" data-ok>NameError</button><div class="k-exp" hidden>代入の行を通らず、モジュールに w がありません。</div></div>
+<div class="k-quiz" data-id="global-create-3"><div class="k-q">問3　関数で作る global 変数の欠点として合うのは？</div><button type="button">値が関数の終了で消える</button><button type="button">関数を2回呼べなくなる</button><button type="button" data-ok>呼ぶ順番を守らないと名前が無い</button><div class="k-exp" hidden>読む側のコードだけでは、いつできるのかが分かりません。</div></div>
+<div class="k-quiz" data-id="global-create-4"><div class="k-q">問4　呼び出し順に左右されないようにする書き方は？</div><button type="button">関数の中で global を2回書く</button><button type="button">読む場所で global を宣言する</button><button type="button" data-ok>モジュールの先頭で初期値を入れておく</button><div class="k-exp" hidden>先頭で代入しておけば、いつ読んでも名前があります。</div></div>
+<div class="k-quiz" data-id="global-create-5"><div class="k-q">問5　global で作った変数は、関数が終わった後どうなる？</div><button type="button">自動で削除される</button><button type="button" data-ok>モジュールに残る</button><button type="button">その関数からだけ読める</button><div class="k-exp" hidden>モジュールの変数なので、ほかの関数からも読めます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>長時間ノートPCで書く人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E9%AB%98%E3%81%95%E8%AA%BF%E6%95%B4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでノートパソコンスタンドを探す</a></li><li><small>エラー文とコードを並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-scope/global-whole/"><b>globalの範囲</b></a><a class="k-card" href="/python-scope/return-instead/"><b>globalを減らす</b></a></div>
+<div class="k-pager"><a href="/python-scope/global-prior/">← 前: 宣言が後すぎる</a><a href="/python-scope/param-global/">次: 引数とglobalが同名 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12.10 で実行して確かめました。</li><li>エラー文や表示、内包表記の内部の動きは Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-scope/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-scope/about/">このサイトについて</a></div></div></footer>
+<script src="/python-scope/assets/app.js" defer></script>
+</body>
+</html>

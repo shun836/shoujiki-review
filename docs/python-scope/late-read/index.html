@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonの内側の関数が読むのは定義した時でなく呼んだ時の値 | Pythonの変数の範囲ノート</title>
+<meta name="description" content="内側の関数は値の写しではなく変数を参照し、呼ばれた時点の値を読みます。">
+<link rel="canonical" href="https://shoujikireview.com/python-scope/late-read/">
+<meta property="og:title" content="Pythonの内側の関数が読むのは定義した時でなく呼んだ時の値 | Pythonの変数の範囲ノート"><meta property="og:description" content="内側の関数は値の写しではなく変数を参照し、呼ばれた時点の値を読みます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-scope/late-read/">
+<link rel="icon" href="/python-scope/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-scope/_kit/kit.css">
+<link rel="stylesheet" href="/python-scope/assets/site.css">
+<link rel="stylesheet" href="/python-scope/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonの内側の関数が読むのは定義した時でなく呼んだ時の値","description":"内側の関数は値の写しではなく変数を参照し、呼ばれた時点の値を読みます。","url":"https://shoujikireview.com/python-scope/late-read/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonの変数の範囲ノート","url":"https://shoujikireview.com/python-scope/","description":"Python の関数で「UnboundLocalError になる」「外の変数が変わらない」「作った関数が全部同じ値を返す」といった場面を、1ページ1つの問いで確かめるサイトです。コードと実行結果は Python 3.12.10 で実行し…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"読むのは呼んだ時 確認クイズ","url":"https://shoujikireview.com/python-scope/late-read/#drill","hasPart":[{"@type":"Question","name":"Python 3.12で次のコードを実行した表示は？\ndef a():\n    v = 1\n    f = lambda: v\n    v = 2\n    return f()\nprint(a())","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"Python 3.12で次のコードを実行すると出る例外は？\ndef a():\n    def f():\n        return v\n    f()\n    v = 1\na()","acceptedAnswer":{"@type":"Answer","text":"NameError"}},{"@type":"Question","name":"外側の変数を後から変えても結果を変えたくないときの書き方は？","acceptedAnswer":{"@type":"Answer","text":"引数の初期値に入れておく"}},{"@type":"Question","name":"内側の関数の定義より下で、外側の変数に初めて代入しても動くのはどんなとき？","acceptedAnswer":{"@type":"Answer","text":"内側の関数を代入の後で呼ぶとき"}},{"@type":"Question","name":"モジュールの関数でも、定義の後で変えた変数の値を読む？","acceptedAnswer":{"@type":"Answer","text":"呼んだ時の値を読む"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-scope/"},{"@type":"ListItem","position":2,"name":"値を読む時点とループ","item":"https://shoujikireview.com/python-scope/inner/"},{"@type":"ListItem","position":3,"name":"読むのは呼んだ時","item":"https://shoujikireview.com/python-scope/late-read/"}]}</script>
+</head>
+<body data-base="/python-scope/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-scope/"><img src="/python-scope/_kit/chars/owl.svg" alt="">Pythonの変数の範囲ノート</a>
+  <nav class="k-nav"><a href="/python-scope/kimaru/">名前の範囲の決まり方</a><a href="/python-scope/global/">global</a><a href="/python-scope/nonlocal/">nonlocal と内側の関数</a><a href="/python-scope/inner/">値を読む時点とループ</a><a href="/python-scope/hoka/">内包表記・クラス・locals</a><a href="/python-scope/ichiran/">索引</a><a href="/python-scope/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-scope/">トップ</a> › <a href="/python-scope/inner/">値を読む時点とループ</a> › 読むのは呼んだ時</div>
+<span class="k-tag">値を読む時点とループ</span>
+<h1>Pythonの内側の関数が読むのは定義した時でなく呼んだ時の値</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-scope/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">関数を作った後で変数を変えたら、結果も変わったの。</div></div><div class="k-say"><div class="k-who"><img src="/python-scope/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">中身は呼ばれてから実行される。その時の値を見に行くのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>内側の関数は値の写しではなく変数を参照</b>し、呼ばれた時点の値を読みます。</div>
+<h2>定義の後で入れ直す</h2>
+<p class="pl">定義の後で入れ直す</p><pre class="code">def outer():&#10;    word = "old"&#10;    def show():&#10;        return word&#10;    word = "new"&#10;    return show&#10;&#10;print(outer()())</pre><p class="pl">実行結果</p><pre class="out">new</pre>
+<h2>その時の値を残したいなら引数の初期値</h2>
+<p class="pl">その時の値を残したいなら引数の初期値</p><pre class="code">def outer():&#10;    word = "old"&#10;    def show(w=word):&#10;        return w&#10;    word = "new"&#10;    return show&#10;&#10;print(outer()())</pre><p class="pl">実行結果</p><pre class="out">old</pre>
+<h2>値が決まる時点</h2>
+<div class="k-table"><table><tr><th>書き方</th><th>値が決まる時</th></tr><tr><td>本体で word を読む</td><td>呼んだ時</td></tr><tr><td>def show(w=word)</td><td>def を実行した時</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-scope/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">def の行で、中の変数の値も固定されると思った。</div></div><div class="k-say"><div class="k-who"><img src="/python-scope/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">固定されるのは初期値だけじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>global を減らす設計を考えたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%AA%E3%83%BC%E3%83%80%E3%83%96%E3%83%AB%E3%82%B3%E3%83%BC%E3%83%89%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで読みやすいコードの本を探す</a></li><li><small>名前とスコープの仕組みまで知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%E5%85%A5%E9%96%80%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 中級者向けの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-scope/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="late-read-1"><div class="k-q">問1　Python 3.12で次のコードを実行した表示は？
+def a():
+    v = 1
+    f = lambda: v
+    v = 2
+    return f()
+print(a())</div><button type="button">3</button><button type="button">1</button><button type="button" data-ok>2</button><div class="k-exp" hidden>f を呼ぶ時点の v は 2 です。</div></div>
+<div class="k-quiz" data-id="late-read-2"><div class="k-q">問2　Python 3.12で次のコードを実行すると出る例外は？
+def a():
+    def f():
+        return v
+    f()
+    v = 1
+a()</div><button type="button">TypeError</button><button type="button" data-ok>NameError</button><button type="button">UnboundLocalError</button><div class="k-exp" hidden>呼んだ時に、外側の v にまだ値が入っていません。Python 3.12 では free variable の NameError です。</div></div>
+<div class="k-quiz" data-id="late-read-3"><div class="k-q">問3　外側の変数を後から変えても結果を変えたくないときの書き方は？</div><button type="button">本体に nonlocal を足す</button><button type="button" data-ok>引数の初期値に入れておく</button><button type="button">関数名を毎回変える</button><div class="k-exp" hidden>初期値は def を実行した時の値です。</div></div>
+<div class="k-quiz" data-id="late-read-4"><div class="k-q">問4　内側の関数の定義より下で、外側の変数に初めて代入しても動くのはどんなとき？</div><button type="button" data-ok>内側の関数を代入の後で呼ぶとき</button><button type="button">代入の前に呼ぶとき</button><button type="button">どんな呼び方でも動かない</button><div class="k-exp" hidden>定義の順ではなく、呼ぶ時に値があるかで決まります。</div></div>
+<div class="k-quiz" data-id="late-read-5"><div class="k-q">問5　モジュールの関数でも、定義の後で変えた変数の値を読む？</div><button type="button" data-ok>呼んだ時の値を読む</button><button type="button">最初に呼んだ時の値を覚える</button><button type="button">定義した時の値を読む</button><div class="k-exp" hidden>段が違っても、読む時点の決まりは同じです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>どの名前がどの段にあるか紙に書いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>かっこやコロンの入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-scope/loop-same/"><b>全部同じ値になる</b></a><a class="k-card" href="/python-scope/freeze-value/"><b>回ごとの値を固定</b></a><a class="k-card" href="/python-kansuu/default-once/"><b>引数の初期値が決まる時点</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-scope/call-separate/">← 前: 毎回0に戻る理由</a><a href="/python-scope/loop-same/">次: 全部同じ値になる →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12.10 で実行して確かめました。</li><li>エラー文や表示、内包表記の内部の動きは Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-scope/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-scope/about/">このサイトについて</a></div></div></footer>
+<script src="/python-scope/assets/app.js" defer></script>
+</body>
+</html>
