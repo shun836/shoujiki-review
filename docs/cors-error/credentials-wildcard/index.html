@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Allow-Origin の * は credentials include で使えない | CORSエラーの読み方</title>
+<meta name="description" content="credentials: &#x27;include&#x27; では、Allow-Origin に * は使えません。ページのオリジンを1つ返します。">
+<link rel="canonical" href="https://shoujikireview.com/cors-error/credentials-wildcard/">
+<meta property="og:title" content="Allow-Origin の * は credentials include で使えない | CORSエラーの読み方"><meta property="og:description" content="credentials: &#x27;include&#x27; では、Allow-Origin に * は使えません。ページのオリジンを1つ返します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/cors-error/credentials-wildcard/">
+<link rel="icon" href="/cors-error/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/cors-error/_kit/kit.css">
+<link rel="stylesheet" href="/cors-error/assets/site.css">
+<link rel="stylesheet" href="/cors-error/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Allow-Origin の * は credentials include で使えない","description":"credentials: 'include' では、Allow-Origin に * は使えません。ページのオリジンを1つ返します。","url":"https://shoujikireview.com/cors-error/credentials-wildcard/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"CORSエラーの読み方","url":"https://shoujikireview.com/cors-error/","description":"blocked by CORS policy と出たときに、エラー文のどこを読み、サーバーの返事の何を直すかを、1ページ1場面で確かめるサイトです。エラー文は、自分のパソコン内に立てた2つのサーバーで実際に出したものを載せています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"* と include 確認クイズ","url":"https://shoujikireview.com/cors-error/credentials-wildcard/#drill","hasPart":[{"@type":"Question","name":"Allow-Origin: * の返事を、credentials を指定しない GET で読むと？","acceptedAnswer":{"@type":"Answer","text":"読める"}},{"@type":"Question","name":"include の GET で、Allow-Origin: * と Allow-Credentials: true を返すと？","acceptedAnswer":{"@type":"Answer","text":"CORS エラーになる"}},{"@type":"Question","name":"include の要求で must not be the wildcard というエラーが出た。直し方として合うのは？","acceptedAnswer":{"@type":"Answer","text":"具体的なオリジンを返す"}},{"@type":"Question","name":"公開情報だけの API で * を使いたい。呼ぶ側の指定は？","acceptedAnswer":{"@type":"Answer","text":"include を付けない"}},{"@type":"Question","name":"* の代わりに、届いた Origin を何も調べずに返すのはなぜ避ける？","acceptedAnswer":{"@type":"Answer","text":"どのページにも Cookie 付きで読ませるから"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/cors-error/"},{"@type":"ListItem","position":2,"name":"Cookieと資格情報","item":"https://shoujikireview.com/cors-error/cred/"},{"@type":"ListItem","position":3,"name":"* と include","item":"https://shoujikireview.com/cors-error/credentials-wildcard/"}]}</script>
+</head>
+<body data-base="/cors-error/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/cors-error/"><img src="/cors-error/_kit/chars/owl.svg" alt="">CORSエラーの読み方</a>
+  <nav class="k-nav"><a href="/cors-error/origin/">オリジンと許可</a><a href="/cors-error/yomikata/">エラーの読み方</a><a href="/cors-error/jizen/">事前の確認</a><a href="/cors-error/cred/">Cookieと資格情報</a><a href="/cors-error/ichiran/">索引</a><a href="/cors-error/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/cors-error/">トップ</a> › <a href="/cors-error/cred/">Cookieと資格情報</a> › * と include</div>
+<span class="k-tag">Cookieと資格情報</span>
+<h1>Allow-Origin の * は credentials include で使えない</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/cors-error/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">全部許す * にしているのに、ログイン付きだと失敗するよ。</div></div><div class="k-say"><div class="k-who"><img src="/cors-error/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">Cookie を使う要求では、* は使えぬ。相手の名前を書くのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>credentials: &#x27;include&#x27; では、<b>Allow-Origin に * は使えません</b>。ページのオリジンを1つ返します。</div>
+<h2>再現した条件と実際の表示</h2>
+<p>返事は Allow-Origin: * と Allow-Credentials: true です。</p>
+<p class="pl">コード (http://127.0.0.1:8796 で開く)</p><pre class="code">try &#123;&#10;  const res = await fetch('http://127.0.0.1:8797/api/user', &#123;credentials: 'include'&#125;);&#10;  console.log(res.status, res.type);&#10;&#125; catch (e) &#123;&#10;  console.log(e.name, e.message);&#10;&#125;</pre><p class="pl">返事の中身</p><pre class="out">[返事&#93; 200&#10;Access-Control-Allow-Origin: &#42;&#10;Access-Control-Allow-Credentials: true&#10;Content-Type: application/json</pre><p class="pl">コンソールの赤字</p><pre class="err">Access to fetch at 'http://127.0.0.1:8797/api/user' from origin 'http://127.0.0.1:8796' has been blocked by CORS policy: The value of the 'Access-Control-Allow-Origin' header in the response must not be the wildcard '&#42;' when the request's credentials mode is 'include'.&#10;Failed to load resource: net::ERR_FAILED</pre><p class="pl">log の表示</p><pre class="out">TypeError Failed to fetch</pre><p class="pl">届いた要求</p><pre class="out">GET /api/user (Cookie あり)</pre>
+<h2>エラー文の読み方</h2>
+<div class="k-table"><table><tr><th>文の部分</th><th>意味</th></tr><tr><td>must not be the wildcard &#x27;*&#x27;</td><td>* は使えない</td></tr><tr><td>when the request&#x27;s credentials mode is &#x27;include&#x27;</td><td>include の要求が条件</td></tr></table></div>
+<h2>直し方 (サーバー側)</h2>
+<p>許可の一覧と Origin を照合し、一致した値を返します。あわせて Vary: Origin を付けます。</p>
+<p class="pl">コード (http://127.0.0.1:8796 で開く)</p><pre class="code">try &#123;&#10;  const res = await fetch('http://127.0.0.1:8797/api/user', &#123;credentials: 'include'&#125;);&#10;  console.log(res.status, res.type);&#10;&#125; catch (e) &#123;&#10;  console.log(e.name, e.message);&#10;&#125;</pre><p class="pl">返事の中身</p><pre class="out">[返事&#93; 200&#10;Access-Control-Allow-Origin: http://127.0.0.1:8796&#10;Access-Control-Allow-Credentials: true&#10;Content-Type: application/json</pre><p class="pl">コンソールの赤字</p><pre class="err">(エラーは出ない)</pre><p class="pl">log の表示</p><pre class="out">200 cors</pre><p class="pl">届いた要求</p><pre class="out">GET /api/user (Cookie あり)</pre>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>許可の範囲の決め方を学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Web%E3%82%BB%E3%82%AD%E3%83%A5%E3%83%AA%E3%83%86%E3%82%A3%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D%20CORS&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWebセキュリティの入門書を探す</a></li><li><small>長いエラー文を打ち込んで調べる人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<h2>背景: * と include</h2>
+<p>* は相手を選ばない許可です。ログイン中の内容を誰にでも読ませる組み合わせは、ブラウザが受け付けません。</p>
+<h2>確かめる順: * と include</h2>
+<ol class=steps><li>その API が Cookie を使うか決める</li><li>使うなら相手の一覧を作る</li><li>使わないなら include を外す</li></ol>
+<h2>間違えやすい点</h2>
+<p>誰でも読んでよい公開の情報なら、Cookie を送らず * を使う形もあります。用途で分けます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/cors-error/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">Allow-Credentials: true も付けたから * でいいでしょ？</div></div><div class="k-say"><div class="k-who"><img src="/cors-error/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">2つを合わせても通らぬ。* をやめるのじゃ。</div></div></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/cors-error/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="credentials-wildcard-1"><div class="k-q">問1　Allow-Origin: * の返事を、credentials を指定しない GET で読むと？</div><button type="button">失敗する</button><button type="button">Cookie が付いて失敗する</button><button type="button" data-ok>読める</button><button type="button">OPTIONS が必ず飛ぶ</button><div class="k-exp" hidden>資格情報を使わない要求には * が使えます。</div></div>
+<div class="k-quiz" data-id="credentials-wildcard-2"><div class="k-q">問2　include の GET で、Allow-Origin: * と Allow-Credentials: true を返すと？</div><button type="button" data-ok>CORS エラーになる</button><button type="button">読める</button><button type="button">Cookie を除いて読める</button><button type="button">401 になる</button><div class="k-exp" hidden>組み合わせとして認められません。</div></div>
+<div class="k-quiz" data-id="credentials-wildcard-3"><div class="k-q">問3　include の要求で must not be the wildcard というエラーが出た。直し方として合うのは？</div><button type="button" data-ok>具体的なオリジンを返す</button><button type="button">Cookie の名前を変える</button><button type="button">Allow-Credentials を false にする</button><button type="button">* を2回書く</button><div class="k-exp" hidden>include を使うなら相手を名指しします。</div></div>
+<div class="k-quiz" data-id="credentials-wildcard-4"><div class="k-q">問4　公開情報だけの API で * を使いたい。呼ぶ側の指定は？</div><button type="button">include を付ける</button><button type="button">mode を no-cors にする</button><button type="button">Cookie を URL に書く</button><button type="button" data-ok>include を付けない</button><div class="k-exp" hidden>Cookie を使わない要求にします。</div></div>
+<div class="k-quiz" data-id="credentials-wildcard-5"><div class="k-q">問5　* の代わりに、届いた Origin を何も調べずに返すのはなぜ避ける？</div><button type="button">値が長くなるから</button><button type="button">エラー文が変わるから</button><button type="button" data-ok>どのページにも Cookie 付きで読ませるから</button><button type="button">HTTP では返せないから</button><div class="k-exp" hidden>* の制限を形だけ外したのと同じです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>通信の順番を紙に書いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでA4の方眼ノートを探す</a></li><li><small>直した項目を付せんで管理したい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E6%AD%A3%E6%96%B9%E5%BD%A2%2075mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正方形の付せんを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/cors-error/credentials-preflight/"><b>確認の返事の資格情報</b></a><a class="k-card" href="/cors-error/wildcard-methods/"><b>include と * の一覧</b></a><a class="k-card" href="/js-fetch/res-ok/"><b>res.ok で成功を確かめる (fetchノート)</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/cors-error/allow-credentials/">← 前: Allow-Credentials の不足</a><a href="/cors-error/credentials-preflight/">次: 確認の返事の資格情報 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードとエラー文は当サイトで用意した2つのサーバーとブラウザで実行して確かめました。</li><li>エラー文と動きは、Windows 版の Microsoft Edge 158 で、同じパソコン内の2つの確認用サーバー (ページは 8796 番、API は 8797 番) を使って確かめた結果です。ほかのブラウザや版では文が違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/cors-error/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/cors-error/about/">このサイトについて</a></div></div></footer>
+<script src="/cors-error/assets/app.js" defer></script>
+</body>
+</html>

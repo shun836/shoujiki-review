@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>removeEventListener で capture の指定が必要な場合 | JavaScriptのイベントの伝わり方ノート</title>
+<meta name="description" content="capture の指定が違う登録は別物です。capture: true で登録した処理は、解除にも capture: true が必要です。">
+<link rel="canonical" href="https://shoujikireview.com/js-event/capture-remove/">
+<meta property="og:title" content="removeEventListener で capture の指定が必要な場合 | JavaScriptのイベントの伝わり方ノート"><meta property="og:description" content="capture の指定が違う登録は別物です。capture: true で登録した処理は、解除にも capture: true が必要です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-event/capture-remove/">
+<link rel="icon" href="/js-event/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-event/_kit/kit.css">
+<link rel="stylesheet" href="/js-event/assets/site.css">
+<link rel="stylesheet" href="/js-event/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"removeEventListener で capture の指定が必要な場合","description":"capture の指定が違う登録は別物です。capture: true で登録した処理は、解除にも capture: true が必要です。","url":"https://shoujikireview.com/js-event/capture-remove/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのイベントの伝わり方ノート","url":"https://shoujikireview.com/js-event/","description":"クリックの処理が思った順や回数で動かない場面を、1ページに1つずつ確かめるサイトです。伝わる順番、止め方、後から足した要素、二重の登録、変換中の Enter などを、短いコードと実行した表示で説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"解除と capture 確認クイズ","url":"https://shoujikireview.com/js-event/capture-remove/#drill","hasPart":[{"@type":"Question","name":"HTML <button id=\"btn\">OK<\/button> で、コードの変数は同じ id の要素とする。次を実行した表示は？　const f = () => console.log('A'); btn.addEventListener('click', f, { passive: true }); btn.removeEventListener('click', f); btn.click(); console.log('B');","acceptedAnswer":{"@type":"Answer","text":"B"}},{"@type":"Question","name":"解除するとき、登録と合わせる必要がある指定は？","acceptedAnswer":{"@type":"Answer","text":"capture"}},{"@type":"Question","name":"capture: true で登録した処理の解除として外れる書き方は？","acceptedAnswer":{"@type":"Answer","text":"第3引数に true を渡す"}},{"@type":"Question","name":"HTML <button id=\"btn\">OK<\/button> で、コードの変数は同じ id の要素とする。次を実行した表示は？　const f = () => console.log('A'); btn.addEventListener('click', f); btn.addEventListener('click', f, true); btn.removeEventListener('click', f, true); btn.click();","acceptedAnswer":{"@type":"Answer","text":"A"}},{"@type":"Question","name":"解除の行があるのに呼ばれ続ける。同じ関数を渡しているなら次に見るのは？","acceptedAnswer":{"@type":"Answer","text":"イベント名と capture の一致"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-event/"},{"@type":"ListItem","position":2,"name":"登録と解除","item":"https://shoujikireview.com/js-event/toroku/"},{"@type":"ListItem","position":3,"name":"解除と capture","item":"https://shoujikireview.com/js-event/capture-remove/"}]}</script>
+</head>
+<body data-base="/js-event/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-event/"><img src="/js-event/_kit/chars/owl.svg" alt="">JavaScriptのイベントの伝わり方ノート</a>
+  <nav class="k-nav"><a href="/js-event/jun/">伝わる順番</a><a href="/js-event/tome/">止め方</a><a href="/js-event/ato/">後から足した要素</a><a href="/js-event/toroku/">登録と解除</a><a href="/js-event/nyuryoku/">入力と独自イベント</a><a href="/js-event/ichiran/">索引</a><a href="/js-event/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-event/">トップ</a> › <a href="/js-event/toroku/">登録と解除</a> › 解除と capture</div>
+<span class="k-tag">登録と解除</span>
+<h1>removeEventListener で capture の指定が必要な場合</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-event/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">同じ関数を渡しているのに、解除できないことがあるの。</div></div><div class="k-say"><div class="k-who"><img src="/js-event/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">登録に capture: true を付けたなら、解除にも付けるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>capture の指定が違う登録は別物</b>です。capture: true で登録した処理は、解除にも capture: true が必要です。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">HTML</p><pre class="code">&lt;button id="btn"&gt;OK&lt;/button&gt;</pre><p class="pl">JavaScript (btn や box などは、同じ id の要素)</p><pre class="code">const f = () =&gt; console.log('呼ばれた');&#10;btn.addEventListener('click', f, true);&#10;btn.removeEventListener('click', f);&#10;btn.click();&#10;btn.removeEventListener('click', f, true);&#10;btn.click();&#10;console.log('終わり');</pre><p class="pl">コンソールの表示</p><pre class="out">呼ばれた&#10;終わり</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>呼ばれた</td><td>指定なしの解除では外れない。合わせた解除の後は出ない</td></tr><tr><td>2</td><td>終わり</td><td>2回目のクリックは何もしない</td></tr></table></div>
+<h2>ほかの指定は合わせなくてよい</h2>
+<p>解除で照合されるのは、イベントの種類、関数、capture の有無です。once や passive は解除の時に書かなくても、同じ登録を外せます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-event/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">passive を付けた登録は？</div></div><div class="k-say"><div class="k-who"><img src="/js-event/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">解除に passive を書く必要は無いのじゃ。見るのは capture だけじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>指定の違いを表にして残したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでA4の方眼ノートを探す</a></li><li><small>本を開いたままコードを打ちたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E6%9B%B8%E8%A6%8B%E5%8F%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでブックスタンドを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-event/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="capture-remove-1"><div class="k-q">問1　HTML &lt;button id=&quot;btn&quot;&gt;OK&lt;/button&gt; で、コードの変数は同じ id の要素とする。次を実行した表示は？　const f = () =&gt; console.log(&#x27;A&#x27;); btn.addEventListener(&#x27;click&#x27;, f, { passive: true }); btn.removeEventListener(&#x27;click&#x27;, f); btn.click(); console.log(&#x27;B&#x27;);</div><button type="button">何も表示しない</button><button type="button">A → B</button><button type="button" data-ok>B</button><button type="button">A</button><div class="k-exp" hidden>passive は照合に使われないので、指定なしの解除で外れます。</div></div>
+<div class="k-quiz" data-id="capture-remove-2"><div class="k-q">問2　解除するとき、登録と合わせる必要がある指定は？</div><button type="button">3つとも</button><button type="button">passive</button><button type="button" data-ok>capture</button><button type="button">once</button><div class="k-exp" hidden>once や passive の違いは、別の登録の扱いになりません。</div></div>
+<div class="k-quiz" data-id="capture-remove-3"><div class="k-q">問3　capture: true で登録した処理の解除として外れる書き方は？</div><button type="button">once: true を渡す</button><button type="button">第3引数を省く</button><button type="button">第3引数に false を渡す</button><button type="button" data-ok>第3引数に true を渡す</button><div class="k-exp" hidden>true は capture の指定と同じ意味です。</div></div>
+<div class="k-quiz" data-id="capture-remove-4"><div class="k-q">問4　HTML &lt;button id=&quot;btn&quot;&gt;OK&lt;/button&gt; で、コードの変数は同じ id の要素とする。次を実行した表示は？　const f = () =&gt; console.log(&#x27;A&#x27;); btn.addEventListener(&#x27;click&#x27;, f); btn.addEventListener(&#x27;click&#x27;, f, true); btn.removeEventListener(&#x27;click&#x27;, f, true); btn.click();</div><button type="button" data-ok>A</button><button type="button">A → A</button><button type="button">Error</button><button type="button">何も表示しない</button><div class="k-exp" hidden>外れたのは capture の登録だけで、指定なしの登録は残ります。</div></div>
+<div class="k-quiz" data-id="capture-remove-5"><div class="k-q">問5　解除の行があるのに呼ばれ続ける。同じ関数を渡しているなら次に見るのは？</div><button type="button" data-ok>イベント名と capture の一致</button><button type="button">script を書いた位置の字下げ</button><button type="button">関数の行数の多さ</button><button type="button">要素の表示の色</button><div class="k-exp" hidden>種類、関数、capture のどれかが違うと外れません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>出力を消して何度も予想したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20A4%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで手元用ホワイトボードを探す</a></li><li><small>記号やかっこを打ち間違える人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-event/once-option/"><b>1回だけ呼ぶ</b></a><a class="k-card" href="/js-event/abort-signal/"><b>signal でまとめて解除</b></a><a class="k-card" href="/javascript-drill/lessons/object-basics/"><b>オプションのオブジェクト (JavaScriptドリル)</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-event/remove-listener/">← 前: 解除が効かない</a><a href="/js-event/once-option/">次: 1回だけ呼ぶ →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で実行した結果です。クリックはコードから click() で起こしています。Node.js やほかのブラウザでは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-event/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-event/about/">このサイトについて</a></div></div></footer>
+<script src="/js-event/assets/app.js" defer></script>
+</body>
+</html>

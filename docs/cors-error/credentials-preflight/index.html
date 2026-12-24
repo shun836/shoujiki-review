@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>includeで事前の確認が失敗する｜OPTIONSにもAllow-Credentials | CORSエラーの読み方</title>
+<meta name="description" content="include で事前の確認が起きる要求は、OPTIONS の返事にも Allow-Credentials: true が必要です。">
+<link rel="canonical" href="https://shoujikireview.com/cors-error/credentials-preflight/">
+<meta property="og:title" content="includeで事前の確認が失敗する｜OPTIONSにもAllow-Credentials | CORSエラーの読み方"><meta property="og:description" content="include で事前の確認が起きる要求は、OPTIONS の返事にも Allow-Credentials: true が必要です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/cors-error/credentials-preflight/">
+<link rel="icon" href="/cors-error/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/cors-error/_kit/kit.css">
+<link rel="stylesheet" href="/cors-error/assets/site.css">
+<link rel="stylesheet" href="/cors-error/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"includeで事前の確認が失敗する｜OPTIONSにもAllow-Credentials","description":"include で事前の確認が起きる要求は、OPTIONS の返事にも Allow-Credentials: true が必要です。","url":"https://shoujikireview.com/cors-error/credentials-preflight/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"CORSエラーの読み方","url":"https://shoujikireview.com/cors-error/","description":"blocked by CORS policy と出たときに、エラー文のどこを読み、サーバーの返事の何を直すかを、1ページ1場面で確かめるサイトです。エラー文は、自分のパソコン内に立てた2つのサーバーで実際に出したものを載せています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"確認の返事の資格情報 確認クイズ","url":"https://shoujikireview.com/cors-error/credentials-preflight/#drill","hasPart":[{"@type":"Question","name":"include の PUT で、OPTIONS の返事に Allow-Credentials が無いと PUT は届く？","acceptedAnswer":{"@type":"Answer","text":"届かない"}},{"@type":"Question","name":"include の PUT が成功するとき、Cookie が付くのはどの要求？","acceptedAnswer":{"@type":"Answer","text":"PUT だけ"}},{"@type":"Question","name":"Allow-Credentials を本体にだけ付けると失敗する理由は？","acceptedAnswer":{"@type":"Answer","text":"確認の返事も単独で判定されるから"}},{"@type":"Question","name":"OPTIONS を前段が自動で答える構成で、確かめることは？","acceptedAnswer":{"@type":"Answer","text":"資格情報の許可まで返すか"}},{"@type":"Question","name":"OPTIONS の認証に Cookie を必須にすると失敗する理由は？","acceptedAnswer":{"@type":"Answer","text":"確認の要求に Cookie が無いから"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/cors-error/"},{"@type":"ListItem","position":2,"name":"Cookieと資格情報","item":"https://shoujikireview.com/cors-error/cred/"},{"@type":"ListItem","position":3,"name":"確認の返事の資格情報","item":"https://shoujikireview.com/cors-error/credentials-preflight/"}]}</script>
+</head>
+<body data-base="/cors-error/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/cors-error/"><img src="/cors-error/_kit/chars/owl.svg" alt="">CORSエラーの読み方</a>
+  <nav class="k-nav"><a href="/cors-error/origin/">オリジンと許可</a><a href="/cors-error/yomikata/">エラーの読み方</a><a href="/cors-error/jizen/">事前の確認</a><a href="/cors-error/cred/">Cookieと資格情報</a><a href="/cors-error/ichiran/">索引</a><a href="/cors-error/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/cors-error/">トップ</a> › <a href="/cors-error/cred/">Cookieと資格情報</a> › 確認の返事の資格情報</div>
+<span class="k-tag">Cookieと資格情報</span>
+<h1>includeで事前の確認が失敗する｜OPTIONSにもAllow-Credentials</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/cors-error/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">本体には Allow-Credentials を付けたのに、preflight のエラーが出るよ。</div></div><div class="k-say"><div class="k-who"><img src="/cors-error/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">事前の確認の返事にも、同じ1行がいるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>include で事前の確認が起きる要求は、<b>OPTIONS の返事にも Allow-Credentials: true</b> が必要です。</div>
+<h2>再現した条件と実際の表示</h2>
+<p>include を指定した PUT です。本体の返事には許可がそろっていますが、OPTIONS の返事に Allow-Credentials がありません。</p>
+<p class="pl">コード (http://127.0.0.1:8796 で開く)</p><pre class="code">try &#123;&#10;  const res = await fetch('http://127.0.0.1:8797/api/user', &#123;method: 'PUT', credentials: 'include'&#125;);&#10;  console.log(res.status, res.type);&#10;&#125; catch (e) &#123;&#10;  console.log(e.name, e.message);&#10;&#125;</pre><p class="pl">返事の中身</p><pre class="out">[OPTIONS への返事&#93; 204&#10;Access-Control-Allow-Origin: http://127.0.0.1:8796&#10;Access-Control-Allow-Methods: PUT&#10;&#10;[PUT への返事&#93; 200&#10;Access-Control-Allow-Origin: http://127.0.0.1:8796&#10;Access-Control-Allow-Credentials: true&#10;Content-Type: application/json</pre><p class="pl">コンソールの赤字</p><pre class="err">Access to fetch at 'http://127.0.0.1:8797/api/user' from origin 'http://127.0.0.1:8796' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: The value of the 'Access-Control-Allow-Credentials' header in the response is '' which must be 'true' when the request's credentials mode is 'include'.&#10;Failed to load resource: net::ERR_FAILED</pre><p class="pl">log の表示</p><pre class="out">TypeError Failed to fetch</pre><p class="pl">届いた要求</p><pre class="out">OPTIONS /api/user</pre>
+<h2>エラー文の読み方</h2>
+<div class="k-table"><table><tr><th>文の部分</th><th>意味</th></tr><tr><td>Response to preflight request</td><td>OPTIONS の返事が不足</td></tr><tr><td>Access-Control-Allow-Credentials&#x27; header in the response is &#x27;&#x27;</td><td>その返事にこのヘッダーが無い</td></tr><tr><td>credentials mode is &#x27;include&#x27;</td><td>include が条件</td></tr></table></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>2つの返事の条件を表にして覚えたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでA4の方眼ノートを探す</a></li><li><small>長いエラー文を打ち込んで調べる人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<h2>直し方 (サーバー側)</h2>
+<p>OPTIONS の返事に Allow-Origin、Allow-Credentials: true、必要な Allow-Methods や Allow-Headers をそろえます。</p>
+<p class="pl">コード (http://127.0.0.1:8796 で開く)</p><pre class="code">try &#123;&#10;  const res = await fetch('http://127.0.0.1:8797/api/user', &#123;method: 'PUT', credentials: 'include'&#125;);&#10;  console.log(res.status, res.type);&#10;&#125; catch (e) &#123;&#10;  console.log(e.name, e.message);&#10;&#125;</pre><p class="pl">返事の中身</p><pre class="out">[OPTIONS への返事&#93; 204&#10;Access-Control-Allow-Origin: http://127.0.0.1:8796&#10;Access-Control-Allow-Credentials: true&#10;Access-Control-Allow-Methods: PUT&#10;&#10;[PUT への返事&#93; 200&#10;Access-Control-Allow-Origin: http://127.0.0.1:8796&#10;Access-Control-Allow-Credentials: true&#10;Content-Type: application/json</pre><p class="pl">コンソールの赤字</p><pre class="err">(エラーは出ない)</pre><p class="pl">log の表示</p><pre class="out">200 cors</pre><p class="pl">届いた要求</p><pre class="out">OPTIONS /api/user&#10;PUT /api/user (Cookie あり)</pre>
+<h2>背景: 確認の返事の資格情報</h2>
+<p>include を指定すると、ブラウザは確認の段階でも、Cookie を扱ってよい相手かどうかを調べます。</p>
+<h2>確かめる順: 確認の返事の資格情報</h2>
+<ol class=steps><li>エラー文の preflight の有無を見る</li><li>OPTIONS の返事の行を本体と並べる</li><li>足りない行を OPTIONS の側に足す</li></ol>
+<h2>間違えやすい点</h2>
+<p>OPTIONS 自体に Cookie は付きません。それでも許可の行は必要です。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/cors-error/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">OPTIONS に Cookie が無いから、資格の許可も要らないよね？</div></div><div class="k-say"><div class="k-who"><img src="/cors-error/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">要る。本体が Cookie を使うかを先に確かめるのじゃ。</div></div></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/cors-error/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="credentials-preflight-1"><div class="k-q">問1　include の PUT で、OPTIONS の返事に Allow-Credentials が無いと PUT は届く？</div><button type="button">届く</button><button type="button" data-ok>届かない</button><button type="button">Cookie だけ届く</button><button type="button">GET で届く</button><div class="k-exp" hidden>確認が失敗すると本体は送られません。</div></div>
+<div class="k-quiz" data-id="credentials-preflight-2"><div class="k-q">問2　include の PUT が成功するとき、Cookie が付くのはどの要求？</div><button type="button">OPTIONS だけ</button><button type="button" data-ok>PUT だけ</button><button type="button">どちらにも付かない</button><button type="button">両方</button><div class="k-exp" hidden>事前の確認には資格情報が載りません。</div></div>
+<div class="k-quiz" data-id="credentials-preflight-3"><div class="k-q">問3　Allow-Credentials を本体にだけ付けると失敗する理由は？</div><button type="button">本体の値が打ち消されるから</button><button type="button" data-ok>確認の返事も単独で判定されるから</button><button type="button">PUT は Cookie 禁止だから</button><button type="button">順番が逆だから</button><div class="k-exp" hidden>先の返事が条件を満たす必要があります。</div></div>
+<div class="k-quiz" data-id="credentials-preflight-4"><div class="k-q">問4　OPTIONS を前段が自動で答える構成で、確かめることは？</div><button type="button">本文が JSON か</button><button type="button" data-ok>資格情報の許可まで返すか</button><button type="button">ログが日本語か</button><button type="button">返事が圧縮されるか</button><div class="k-exp" hidden>自動の返事には付かない設定があります。</div></div>
+<div class="k-quiz" data-id="credentials-preflight-5"><div class="k-q">問5　OPTIONS の認証に Cookie を必須にすると失敗する理由は？</div><button type="button">期限が切れるから</button><button type="button" data-ok>確認の要求に Cookie が無いから</button><button type="button">Cookie が2つ届くから</button><button type="button">確認は POST だから</button><div class="k-exp" hidden>確認は認証なしで答えます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>直した項目を付せんで管理したい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E6%AD%A3%E6%96%B9%E5%BD%A2%2075mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正方形の付せんを探す</a></li><li><small>2つの返事を書いて見比べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20A4%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで手元用ホワイトボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/cors-error/wildcard-methods/"><b>include と * の一覧</b></a><a class="k-card" href="/cors-error/cookie-okurarenai/"><b>Cookie が送られない</b></a><a class="k-card" href="/http-status/204/"><b>204 の意味 (HTTPステータスの本)</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/cors-error/credentials-wildcard/">← 前: * と include</a><a href="/cors-error/wildcard-methods/">次: include と * の一覧 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードとエラー文は当サイトで用意した2つのサーバーとブラウザで実行して確かめました。</li><li>エラー文と動きは、Windows 版の Microsoft Edge 158 で、同じパソコン内の2つの確認用サーバー (ページは 8796 番、API は 8797 番) を使って確かめた結果です。ほかのブラウザや版では文が違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/cors-error/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/cors-error/about/">このサイトについて</a></div></div></footer>
+<script src="/cors-error/assets/app.js" defer></script>
+</body>
+</html>

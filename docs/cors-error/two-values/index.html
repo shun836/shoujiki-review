@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>multiple values で CORS エラー｜Allow-Origin が2つ付く原因 | CORSエラーの読み方</title>
+<meta name="description" content="Access-Control-Allow-Origin は1つの値だけにします。2か所で付けるとつながって、multiple values のエラーになります。">
+<link rel="canonical" href="https://shoujikireview.com/cors-error/two-values/">
+<meta property="og:title" content="multiple values で CORS エラー｜Allow-Origin が2つ付く原因 | CORSエラーの読み方"><meta property="og:description" content="Access-Control-Allow-Origin は1つの値だけにします。2か所で付けるとつながって、multiple values のエラーになります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/cors-error/two-values/">
+<link rel="icon" href="/cors-error/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/cors-error/_kit/kit.css">
+<link rel="stylesheet" href="/cors-error/assets/site.css">
+<link rel="stylesheet" href="/cors-error/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"multiple values で CORS エラー｜Allow-Origin が2つ付く原因","description":"Access-Control-Allow-Origin は1つの値だけにします。2か所で付けるとつながって、multiple values のエラーになります。","url":"https://shoujikireview.com/cors-error/two-values/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"CORSエラーの読み方","url":"https://shoujikireview.com/cors-error/","description":"blocked by CORS policy と出たときに、エラー文のどこを読み、サーバーの返事の何を直すかを、1ページ1場面で確かめるサイトです。エラー文は、自分のパソコン内に立てた2つのサーバーで実際に出したものを載せています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"許可の値が2つ 確認クイズ","url":"https://shoujikireview.com/cors-error/two-values/#drill","hasPart":[{"@type":"Question","name":"アプリと前段のサーバーが同じ Allow-Origin を1行ずつ付けた返事は、どうなる？","acceptedAnswer":{"@type":"Answer","text":"multiple values のエラー"}},{"@type":"Question","name":"multiple values のエラーが出たとき、最初に調べることは？","acceptedAnswer":{"@type":"Answer","text":"許可を付けている場所がいくつあるか"}},{"@type":"Question","name":"curl などで返事のヘッダーを見て、二重付けを確かめる理由は？","acceptedAnswer":{"@type":"Answer","text":"どの値が実際に届いたか分かるから"}},{"@type":"Question","name":"Allow-Origin の値に2つのオリジンをカンマで並べた返事は、そのうちの1つのページから読める？","acceptedAnswer":{"@type":"Answer","text":"読めない"}},{"@type":"Question","name":"片方の設定を消したのに同じエラーが続く。疑うことは？","acceptedAnswer":{"@type":"Answer","text":"別の段でも付けている"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/cors-error/"},{"@type":"ListItem","position":2,"name":"オリジンと許可","item":"https://shoujikireview.com/cors-error/origin/"},{"@type":"ListItem","position":3,"name":"許可の値が2つ","item":"https://shoujikireview.com/cors-error/two-values/"}]}</script>
+</head>
+<body data-base="/cors-error/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/cors-error/"><img src="/cors-error/_kit/chars/owl.svg" alt="">CORSエラーの読み方</a>
+  <nav class="k-nav"><a href="/cors-error/origin/">オリジンと許可</a><a href="/cors-error/yomikata/">エラーの読み方</a><a href="/cors-error/jizen/">事前の確認</a><a href="/cors-error/cred/">Cookieと資格情報</a><a href="/cors-error/ichiran/">索引</a><a href="/cors-error/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/cors-error/">トップ</a> › <a href="/cors-error/origin/">オリジンと許可</a> › 許可の値が2つ</div>
+<span class="k-tag">オリジンと許可</span>
+<h1>multiple values で CORS エラー｜Allow-Origin が2つ付く原因</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/cors-error/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">念のためアプリと前段のサーバーの両方で許可を付けたら、かえって失敗したよ。</div></div><div class="k-say"><div class="k-who"><img src="/cors-error/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">返事の Allow-Origin に値が2つ並んでしまったのじゃ。片方に絞るのじゃよ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>Access-Control-Allow-Origin は<b>1つの値だけ</b>にします。2か所で付けるとつながって、multiple values のエラーになります。</div>
+<h2>再現した条件と実際の表示</h2>
+<p>アプリが個別の値を、前段の設定が * を付け、返事に2行並んでいます。</p>
+<p class="pl">コード (http://127.0.0.1:8796 で開く)</p><pre class="code">try &#123;&#10;  const res = await fetch('http://127.0.0.1:8797/api/user');&#10;  console.log(res.status, res.type);&#10;&#125; catch (e) &#123;&#10;  console.log(e.name, e.message);&#10;&#125;</pre><p class="pl">返事の中身</p><pre class="out">[返事&#93; 200&#10;Access-Control-Allow-Origin: http://127.0.0.1:8796&#10;Access-Control-Allow-Origin: &#42;&#10;Content-Type: application/json</pre><p class="pl">コンソールの赤字</p><pre class="err">Access to fetch at 'http://127.0.0.1:8797/api/user' from origin 'http://127.0.0.1:8796' has been blocked by CORS policy: The 'Access-Control-Allow-Origin' header contains multiple values 'http://127.0.0.1:8796, &#42;', but only one is allowed. Have the server send the header with a valid value.&#10;Failed to load resource: net::ERR_FAILED</pre><p class="pl">log の表示</p><pre class="out">TypeError Failed to fetch</pre><p class="pl">届いた要求</p><pre class="out">GET /api/user</pre>
+<h2>エラー文の読み方</h2>
+<div class="k-table"><table><tr><th>文の部分</th><th>意味</th></tr><tr><td>contains multiple values &#x27;http://127.0.0.1:8796, *&#x27;</td><td>届いた値が2つ、カンマでつながっている</td></tr><tr><td>but only one is allowed</td><td>使えるのは1つだけ</td></tr></table></div>
+<h2>直し方 (サーバー側)</h2>
+<p>許可を付ける場所を1つに決めます。アプリ、リバースプロキシ、CDN の順に、どこで付けているか設定を調べます。</p>
+<p class="pl">コード (http://127.0.0.1:8796 で開く)</p><pre class="code">try &#123;&#10;  const res = await fetch('http://127.0.0.1:8797/api/user');&#10;  console.log(res.status, res.type);&#10;&#125; catch (e) &#123;&#10;  console.log(e.name, e.message);&#10;&#125;</pre><p class="pl">返事の中身</p><pre class="out">[返事&#93; 200&#10;Access-Control-Allow-Origin: http://127.0.0.1:8796&#10;Content-Type: application/json</pre><p class="pl">コンソールの赤字</p><pre class="err">(エラーは出ない)</pre><p class="pl">log の表示</p><pre class="out">200 cors</pre><p class="pl">届いた要求</p><pre class="out">GET /api/user</pre>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>前段のサーバー設定を整理したい人に</small><a href="https://www.amazon.co.jp/s?k=nginx%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでリバースプロキシの解説書を探す</a></li><li><small>長いエラー文を打ち込んで調べる人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<h2>背景: 許可の値が2つ</h2>
+<p>アプリの部品、リバースプロキシ、CDN は、それぞれ許可を足す設定を持てます。1つずつは正しくても、通った順に行が増えていきます。</p>
+<h2>確かめる順: 許可の値が2つ</h2>
+<ol class=steps><li>返事のヘッダーを一覧で表示する</li><li>同じ名前の行を数える</li><li>1か所を残して他の設定を外す</li></ol>
+<h2>間違えやすい点</h2>
+<p>同じ値が2行でも数は2つです。値が正しくても起きます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/cors-error/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">同じ値を2回なら問題ないよね？</div></div><div class="k-say"><div class="k-who"><img src="/cors-error/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">値が同じでも2つは2つじゃ。1行にするのじゃ。</div></div></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/cors-error/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="two-values-1"><div class="k-q">問1　アプリと前段のサーバーが同じ Allow-Origin を1行ずつ付けた返事は、どうなる？</div><button type="button" data-ok>multiple values のエラー</button><button type="button">先の行だけが使われる</button><button type="button">後の行だけが使われる</button><button type="button">同じ値なので読める</button><div class="k-exp" hidden>同じ名前のヘッダーはカンマでつながった1つの値になります。</div></div>
+<div class="k-quiz" data-id="two-values-2"><div class="k-q">問2　multiple values のエラーが出たとき、最初に調べることは？</div><button type="button">JSON の書式</button><button type="button">Cookie の期限</button><button type="button" data-ok>許可を付けている場所がいくつあるか</button><button type="button">ページの文字コード</button><div class="k-exp" hidden>二重に付けているのが典型的な原因です。</div></div>
+<div class="k-quiz" data-id="two-values-3"><div class="k-q">問3　curl などで返事のヘッダーを見て、二重付けを確かめる理由は？</div><button type="button">許可が自動で直るから</button><button type="button" data-ok>どの値が実際に届いたか分かるから</button><button type="button">事前の確認が省けるから</button><button type="button">ブラウザの保護が止まるから</button><div class="k-exp" hidden>設定ファイルを読むより、届いた返事の方が確実です。</div></div>
+<div class="k-quiz" data-id="two-values-4"><div class="k-q">問4　Allow-Origin の値に2つのオリジンをカンマで並べた返事は、そのうちの1つのページから読める？</div><button type="button">末尾のオリジンだけ読める</button><button type="button" data-ok>読めない</button><button type="button">読める</button><button type="button">先頭のオリジンだけ読める</button><div class="k-exp" hidden>一覧の形の値は許可されません。</div></div>
+<div class="k-quiz" data-id="two-values-5"><div class="k-q">問5　片方の設定を消したのに同じエラーが続く。疑うことは？</div><button type="button">ポート番号が小さすぎる</button><button type="button">JSON が大きい</button><button type="button" data-ok>別の段でも付けている</button><button type="button">fetch の書き方が古い</button><div class="k-exp" hidden>返事が通る道の全部が候補です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>通信の順番を紙に書いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでA4の方眼ノートを探す</a></li><li><small>直した項目を付せんで管理したい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E6%AD%A3%E6%96%B9%E5%BD%A2%2075mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正方形の付せんを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/cors-error/kyoka-ichiran/"><b>複数オリジンの許可</b></a><a class="k-card" href="/cors-error/port-chigai/"><b>ポート違いとオリジン</b></a><a class="k-card" href="/js-fetch/headers-get/"><b>返事のヘッダーを読む (fetchノート)</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/cors-error/file-null/">← 前: origin &#x27;null&#x27;</a><a href="/cors-error/kyoka-ichiran/">次: 複数オリジンの許可 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードとエラー文は当サイトで用意した2つのサーバーとブラウザで実行して確かめました。</li><li>エラー文と動きは、Windows 版の Microsoft Edge 158 で、同じパソコン内の2つの確認用サーバー (ページは 8796 番、API は 8797 番) を使って確かめた結果です。ほかのブラウザや版では文が違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/cors-error/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/cors-error/about/">このサイトについて</a></div></div></footer>
+<script src="/cors-error/assets/app.js" defer></script>
+</body>
+</html>

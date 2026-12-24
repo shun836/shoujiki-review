@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CORSで複数のオリジンを許可する方法｜一覧と照合して1つだけ返す | CORSエラーの読み方</title>
+<meta name="description" content="サーバーで許可の一覧と Origin を照合し、一致した1つを返します。返事には Vary: Origin も付けます。">
+<link rel="canonical" href="https://shoujikireview.com/cors-error/kyoka-ichiran/">
+<meta property="og:title" content="CORSで複数のオリジンを許可する方法｜一覧と照合して1つだけ返す | CORSエラーの読み方"><meta property="og:description" content="サーバーで許可の一覧と Origin を照合し、一致した1つを返します。返事には Vary: Origin も付けます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/cors-error/kyoka-ichiran/">
+<link rel="icon" href="/cors-error/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/cors-error/_kit/kit.css">
+<link rel="stylesheet" href="/cors-error/assets/site.css">
+<link rel="stylesheet" href="/cors-error/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"CORSで複数のオリジンを許可する方法｜一覧と照合して1つだけ返す","description":"サーバーで許可の一覧と Origin を照合し、一致した1つを返します。返事には Vary: Origin も付けます。","url":"https://shoujikireview.com/cors-error/kyoka-ichiran/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"CORSエラーの読み方","url":"https://shoujikireview.com/cors-error/","description":"blocked by CORS policy と出たときに、エラー文のどこを読み、サーバーの返事の何を直すかを、1ページ1場面で確かめるサイトです。エラー文は、自分のパソコン内に立てた2つのサーバーで実際に出したものを載せています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"複数オリジンの許可 確認クイズ","url":"https://shoujikireview.com/cors-error/kyoka-ichiran/#drill","hasPart":[{"@type":"Question","name":"複数のページに読ませたいときの正しい返し方は？","acceptedAnswer":{"@type":"Answer","text":"一覧と一致した1つを返す"}},{"@type":"Question","name":"届いた Origin を調べずに返してはいけない理由は？","acceptedAnswer":{"@type":"Answer","text":"どのページにも許可することになるから"}},{"@type":"Question","name":"Origin によって Allow-Origin を変える返事に Vary: Origin を付ける理由は？","acceptedAnswer":{"@type":"Answer","text":"相手ごとに返事が違うと知らせる"}},{"@type":"Question","name":"許可の一覧が localhost:8796 と 127.0.0.1:8796 の2つ。localhost:8796 のページの GET はどうなる？","acceptedAnswer":{"@type":"Answer","text":"読める"}},{"@type":"Question","name":"Origin と許可の一覧の照合を「先頭が一致すれば許可」にすると、何が危ない？","acceptedAnswer":{"@type":"Answer","text":"似た名前の別ホストも通る"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/cors-error/"},{"@type":"ListItem","position":2,"name":"オリジンと許可","item":"https://shoujikireview.com/cors-error/origin/"},{"@type":"ListItem","position":3,"name":"複数オリジンの許可","item":"https://shoujikireview.com/cors-error/kyoka-ichiran/"}]}</script>
+</head>
+<body data-base="/cors-error/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/cors-error/"><img src="/cors-error/_kit/chars/owl.svg" alt="">CORSエラーの読み方</a>
+  <nav class="k-nav"><a href="/cors-error/origin/">オリジンと許可</a><a href="/cors-error/yomikata/">エラーの読み方</a><a href="/cors-error/jizen/">事前の確認</a><a href="/cors-error/cred/">Cookieと資格情報</a><a href="/cors-error/ichiran/">索引</a><a href="/cors-error/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/cors-error/">トップ</a> › <a href="/cors-error/origin/">オリジンと許可</a> › 複数オリジンの許可</div>
+<span class="k-tag">オリジンと許可</span>
+<h1>CORSで複数のオリジンを許可する方法｜一覧と照合して1つだけ返す</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/cors-error/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">開発用と確認用の2つのページから読ませたい。値を2つ書けないならどうするの？</div></div><div class="k-say"><div class="k-who"><img src="/cors-error/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">届いた Origin が一覧にあるか調べ、あればその1つだけを返すのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>サーバーで<b>許可の一覧と Origin を照合し、一致した1つを返します</b>。返事には Vary: Origin も付けます。</div>
+<h2>再現した条件と実際の表示</h2>
+<p>Allow-Origin に2つのオリジンをカンマで並べています。ページは http://localhost:8796 です。</p>
+<p class="pl">コード (http://localhost:8796 で開く)</p><pre class="code">try &#123;&#10;  const res = await fetch('http://127.0.0.1:8797/api/user');&#10;  console.log(res.status, res.type);&#10;&#125; catch (e) &#123;&#10;  console.log(e.name, e.message);&#10;&#125;</pre><p class="pl">返事の中身</p><pre class="out">[返事&#93; 200&#10;Access-Control-Allow-Origin: http://127.0.0.1:8796, http://localhost:8796&#10;Content-Type: application/json</pre><p class="pl">コンソールの赤字</p><pre class="err">Access to fetch at 'http://127.0.0.1:8797/api/user' from origin 'http://localhost:8796' has been blocked by CORS policy: The 'Access-Control-Allow-Origin' header contains multiple values 'http://127.0.0.1:8796, http://localhost:8796', but only one is allowed. Have the server send the header with a valid value.&#10;Failed to load resource: net::ERR_FAILED</pre><p class="pl">log の表示</p><pre class="out">TypeError Failed to fetch</pre><p class="pl">届いた要求</p><pre class="out">GET /api/user</pre>
+<h2>エラー文の読み方</h2>
+<div class="k-table"><table><tr><th>文の部分</th><th>意味</th></tr><tr><td>contains multiple values</td><td>値を並べた形は使えない</td></tr><tr><td>from origin &#x27;http://localhost:8796&#x27;</td><td>今回返すべき値</td></tr></table></div>
+<h2>直し方 (サーバー側)</h2>
+<p>サーバーは、リクエストの Origin が一覧に完全に一致するときだけ、その文字を Allow-Origin に返します。一覧に無ければ付けません。Vary: Origin は、相手ごとに返事が変わることを途中の保存の仕組みに知らせます。</p>
+<p class="pl">コード (http://localhost:8796 で開く)</p><pre class="code">try &#123;&#10;  const res = await fetch('http://127.0.0.1:8797/api/user');&#10;  console.log(res.status, res.type);&#10;&#125; catch (e) &#123;&#10;  console.log(e.name, e.message);&#10;&#125;</pre><p class="pl">返事の中身</p><pre class="out">[返事&#93; 200&#10;Access-Control-Allow-Origin: (Origin が http://127.0.0.1:8796 か http://localhost:8796 ならその値)&#10;Vary: Origin&#10;Content-Type: application/json</pre><p class="pl">コンソールの赤字</p><pre class="err">(エラーは出ない)</pre><p class="pl">log の表示</p><pre class="out">200 cors</pre><p class="pl">届いた要求</p><pre class="out">GET /api/user</pre>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>Web の守りの考え方を学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Web%E3%82%BB%E3%82%AD%E3%83%A5%E3%83%AA%E3%83%86%E3%82%A3%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWebセキュリティの解説書を探す</a></li><li><small>本を開いたまま設定を直したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E6%9B%B8%E8%A6%8B%E5%8F%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでブックスタンドを探す</a></li></ul></aside>
+<h2>背景: 複数オリジンの許可</h2>
+<p>この決まりがあるため、サーバーは相手を見てから返事を組み立てます。一覧は設定ファイルに持ち、開発用の値が本番に残らないように分けます。</p>
+<h2>確かめる順: 複数オリジンの許可</h2>
+<ol class=steps><li>許可したいオリジンを全部書き出す</li><li>比較は文字の完全一致にする</li><li>一覧に無い値で呼んで、許可が付かないことも確かめる</li></ol>
+<h2>間違えやすい点</h2>
+<p>届いた Origin を調べずにそのまま返すのは避けます。どのページにも許可を出すのと同じになります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/cors-error/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">届いた Origin をそのまま返せば一覧は要らないよね？</div></div><div class="k-say"><div class="k-who"><img src="/cors-error/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">それでは誰でも通るぞ。必ず一覧と照合するのじゃ。</div></div></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/cors-error/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="kyoka-ichiran-1"><div class="k-q">問1　複数のページに読ませたいときの正しい返し方は？</div><button type="button" data-ok>一覧と一致した1つを返す</button><button type="button">パスを付けて1つにまとめる</button><button type="button">全部をカンマで並べる</button><button type="button">ヘッダーを人数分の行にする</button><div class="k-exp" hidden>値は1回の返事に1つです。</div></div>
+<div class="k-quiz" data-id="kyoka-ichiran-2"><div class="k-q">問2　届いた Origin を調べずに返してはいけない理由は？</div><button type="button" data-ok>どのページにも許可することになるから</button><button type="button">値が長すぎるから</button><button type="button">Vary が使えなくなるから</button><button type="button">GET が遅くなるから</button><div class="k-exp" hidden>資格情報も許す場合は特に危険です。</div></div>
+<div class="k-quiz" data-id="kyoka-ichiran-3"><div class="k-q">問3　Origin によって Allow-Origin を変える返事に Vary: Origin を付ける理由は？</div><button type="button">Cookie を送らせる</button><button type="button">エラー文を日本語にする</button><button type="button">事前の確認を省く</button><button type="button" data-ok>相手ごとに返事が違うと知らせる</button><div class="k-exp" hidden>保存した返事が別のオリジンに使い回されるのを防ぐためです。</div></div>
+<div class="k-quiz" data-id="kyoka-ichiran-4"><div class="k-q">問4　許可の一覧が localhost:8796 と 127.0.0.1:8796 の2つ。localhost:8796 のページの GET はどうなる？</div><button type="button">multiple values になる</button><button type="button">一覧が2件なので失敗する</button><button type="button" data-ok>読める</button><button type="button">事前の確認で失敗する</button><div class="k-exp" hidden>一致した1つだけが返るためです。</div></div>
+<div class="k-quiz" data-id="kyoka-ichiran-5"><div class="k-q">問5　Origin と許可の一覧の照合を「先頭が一致すれば許可」にすると、何が危ない？</div><button type="button">localhost が使えない</button><button type="button" data-ok>似た名前の別ホストも通る</button><button type="button">返事が保存されない</button><button type="button">ヘッダーが2つになる</button><div class="k-exp" hidden>許可した名前の後ろに文字を足した別のドメインも当てはまるため、完全一致にします。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>直した項目を付せんで管理したい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E6%AD%A3%E6%96%B9%E5%BD%A2%2075mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正方形の付せんを探す</a></li><li><small>2つの返事を書いて見比べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20A4%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで手元用ホワイトボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/cors-error/port-chigai/"><b>ポート違いとオリジン</b></a><a class="k-card" href="/cors-error/localhost-127/"><b>localhost と 127.0.0.1</b></a><a class="k-card" href="/js-fetch/headers-get/"><b>返事のヘッダーを読む (fetchノート)</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/cors-error/two-values/">← 前: 許可の値が2つ</a><a href="/cors-error/failed-to-fetch/">次: Failed to fetch の正体 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードとエラー文は当サイトで用意した2つのサーバーとブラウザで実行して確かめました。</li><li>エラー文と動きは、Windows 版の Microsoft Edge 158 で、同じパソコン内の2つの確認用サーバー (ページは 8796 番、API は 8797 番) を使って確かめた結果です。ほかのブラウザや版では文が違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/cors-error/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/cors-error/about/">このサイトについて</a></div></div></footer>
+<script src="/cors-error/assets/app.js" defer></script>
+</body>
+</html>

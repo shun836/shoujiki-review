@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>innerHTML を足すとクリックが効かなくなる理由 | JavaScriptのイベントの伝わり方ノート</title>
+<meta name="description" content="innerHTML に += すると子の要素はすべて作り直され、addEventListener で付けた処理は新しい要素にありません。">
+<link rel="canonical" href="https://shoujikireview.com/js-event/innerhtml-lost/">
+<meta property="og:title" content="innerHTML を足すとクリックが効かなくなる理由 | JavaScriptのイベントの伝わり方ノート"><meta property="og:description" content="innerHTML に += すると子の要素はすべて作り直され、addEventListener で付けた処理は新しい要素にありません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-event/innerhtml-lost/">
+<link rel="icon" href="/js-event/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-event/_kit/kit.css">
+<link rel="stylesheet" href="/js-event/assets/site.css">
+<link rel="stylesheet" href="/js-event/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"innerHTML を足すとクリックが効かなくなる理由","description":"innerHTML に += すると子の要素はすべて作り直され、addEventListener で付けた処理は新しい要素にありません。","url":"https://shoujikireview.com/js-event/innerhtml-lost/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのイベントの伝わり方ノート","url":"https://shoujikireview.com/js-event/","description":"クリックの処理が思った順や回数で動かない場面を、1ページに1つずつ確かめるサイトです。伝わる順番、止め方、後から足した要素、二重の登録、変換中の Enter などを、短いコードと実行した表示で説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"innerHTML で登録が消える 確認クイズ","url":"https://shoujikireview.com/js-event/innerhtml-lost/#drill","hasPart":[{"@type":"Question","name":"HTML <div id=\"box\"><button id=\"old\">A<\/button><\/div> で、コードの変数は同じ id の要素とする。次を実行した表示は？　const b = document.getElementById('old'); b.addEventListener('click', () => console.log('押した')); box.insertAdjacentHTML('beforeend', '<p>追加<\/p>'); document.getElementById('old').click();","acceptedAnswer":{"@type":"Answer","text":"押した"}},{"@type":"Question","name":"innerHTML += の後も登録を保ちたい。使える方法は？","acceptedAnswer":{"@type":"Answer","text":"append で要素を足す"}},{"@type":"Question","name":"作り直されても親の委譲の処理が効き続けるのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"親の要素は作り直されないから"}},{"@type":"Question","name":"HTML <div id=\"box\"><button id=\"old\">A<\/button><\/div> で、コードの変数は同じ id の要素とする。次を実行した表示は？　const b = document.getElementById('old'); box.innerHTML += '<p>追加<\/p>'; console.log(b.isConnected);","acceptedAnswer":{"@type":"Answer","text":"false"}},{"@type":"Question","name":"ある要素の innerHTML に代入したとき、効かなくなるのはどれ？","acceptedAnswer":{"@type":"Answer","text":"子の要素に付けた登録"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-event/"},{"@type":"ListItem","position":2,"name":"後から足した要素","item":"https://shoujikireview.com/js-event/ato/"},{"@type":"ListItem","position":3,"name":"innerHTML で登録が消える","item":"https://shoujikireview.com/js-event/innerhtml-lost/"}]}</script>
+</head>
+<body data-base="/js-event/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-event/"><img src="/js-event/_kit/chars/owl.svg" alt="">JavaScriptのイベントの伝わり方ノート</a>
+  <nav class="k-nav"><a href="/js-event/jun/">伝わる順番</a><a href="/js-event/tome/">止め方</a><a href="/js-event/ato/">後から足した要素</a><a href="/js-event/toroku/">登録と解除</a><a href="/js-event/nyuryoku/">入力と独自イベント</a><a href="/js-event/ichiran/">索引</a><a href="/js-event/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-event/">トップ</a> › <a href="/js-event/ato/">後から足した要素</a> › innerHTML で登録が消える</div>
+<span class="k-tag">後から足した要素</span>
+<h1>innerHTML を足すとクリックが効かなくなる理由</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-event/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">一覧に innerHTML += で1行足したら、前のボタンが反応しなくなったの。</div></div><div class="k-say"><div class="k-who"><img src="/js-event/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">中身が文字から作り直されて、前のボタンは別の新しい要素に入れ替わったのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>innerHTML に += すると<b>子の要素はすべて作り直され</b>、addEventListener で付けた処理は新しい要素にありません。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">HTML</p><pre class="code">&lt;div id="box"&gt;&#10;&lt;button id="old"&gt;A&lt;/button&gt;&#10;&lt;/div&gt;</pre><p class="pl">JavaScript (btn や box などは、同じ id の要素)</p><pre class="code">const before = document.getElementById('old');&#10;before.addEventListener('click', () =&gt; console.log('押した'));&#10;box.innerHTML += '&lt;p&gt;追加&lt;/p&gt;';&#10;const after = document.getElementById('old');&#10;console.log(before === after);&#10;after.click();</pre><p class="pl">コンソールの表示</p><pre class="out">false</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>false</td><td>同じ id でも別の要素。処理が無いので「押した」は出ない</td></tr></table></div>
+<h2>足すだけなら append</h2>
+<p>既存の子を残したまま足すには、append や insertAdjacentHTML を使います。これらは前からある要素を作り直さないので、登録もそのまま残ります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-event/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">見た目は何も変わっていないのに？</div></div><div class="k-say"><div class="k-who"><img src="/js-event/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">見た目は同じでも中身は別物じゃ。変数に取っておいた古い要素は画面の外じゃよ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>作り直しの違いをコードで並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li><li><small>本を開いたままコードを打ちたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E6%9B%B8%E8%A6%8B%E5%8F%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでブックスタンドを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-event/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="innerhtml-lost-1"><div class="k-q">問1　HTML &lt;div id=&quot;box&quot;&gt;&lt;button id=&quot;old&quot;&gt;A&lt;/button&gt;&lt;/div&gt; で、コードの変数は同じ id の要素とする。次を実行した表示は？　const b = document.getElementById(&#x27;old&#x27;); b.addEventListener(&#x27;click&#x27;, () =&gt; console.log(&#x27;押した&#x27;)); box.insertAdjacentHTML(&#x27;beforeend&#x27;, &#x27;&lt;p&gt;追加&lt;/p&gt;&#x27;); document.getElementById(&#x27;old&#x27;).click();</div><button type="button">false</button><button type="button">何も表示しない</button><button type="button">null</button><button type="button" data-ok>押した</button><div class="k-exp" hidden>insertAdjacentHTML は既存の子を作り直さないので、登録が残ります。</div></div>
+<div class="k-quiz" data-id="innerhtml-lost-2"><div class="k-q">問2　innerHTML += の後も登録を保ちたい。使える方法は？</div><button type="button">id を大文字に変える</button><button type="button" data-ok>append で要素を足す</button><button type="button">innerHTML を2回続けて書く</button><button type="button">古い変数の click を呼ぶ</button><div class="k-exp" hidden>append は既存の要素をそのまま残します。</div></div>
+<div class="k-quiz" data-id="innerhtml-lost-3"><div class="k-q">問3　作り直されても親の委譲の処理が効き続けるのはなぜ？</div><button type="button">id が同じなら登録が移るから</button><button type="button">委譲は HTML の属性になるから</button><button type="button" data-ok>親の要素は作り直されないから</button><button type="button">innerHTML が処理を写すから</button><div class="k-exp" hidden>innerHTML が入れ替えるのは中身で、親そのものは残ります。</div></div>
+<div class="k-quiz" data-id="innerhtml-lost-4"><div class="k-q">問4　HTML &lt;div id=&quot;box&quot;&gt;&lt;button id=&quot;old&quot;&gt;A&lt;/button&gt;&lt;/div&gt; で、コードの変数は同じ id の要素とする。次を実行した表示は？　const b = document.getElementById(&#x27;old&#x27;); box.innerHTML += &#x27;&lt;p&gt;追加&lt;/p&gt;&#x27;; console.log(b.isConnected);</div><button type="button">&#117;ndefined</button><button type="button">null</button><button type="button" data-ok>false</button><button type="button">true</button><div class="k-exp" hidden>古いボタンは文書から外れています。isConnected は文書につながっているかを表します。</div></div>
+<div class="k-quiz" data-id="innerhtml-lost-5"><div class="k-q">問5　ある要素の innerHTML に代入したとき、効かなくなるのはどれ？</div><button type="button">window に付けた登録</button><button type="button">document に付けた登録</button><button type="button">代入した要素自身に付けた登録</button><button type="button" data-ok>子の要素に付けた登録</button><div class="k-exp" hidden>消えるのは入れ替えられる子の側の登録だけです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>通信の流れを紙に図で書きたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでA4の方眼ノートを探す</a></li><li><small>出力を消して何度も予想したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20A4%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで手元用ホワイトボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-event/path-fixed/"><b>削除しても伝わる</b></a><a class="k-card" href="/js-event/add-during-dispatch/"><b>実行中に足した処理</b></a><a class="k-card" href="/javascript-drill/lessons/string-search/"><b>文字列の扱い (JavaScriptドリル)</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-event/closest-outside/">← 前: 外側を拾う落とし穴</a><a href="/js-event/path-fixed/">次: 削除しても伝わる →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で実行した結果です。クリックはコードから click() で起こしています。Node.js やほかのブラウザでは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-event/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-event/about/">このサイトについて</a></div></div></footer>
+<script src="/js-event/assets/app.js" defer></script>
+</body>
+</html>

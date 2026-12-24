@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>処理の中で addEventListener すると、その回は呼ばれる？ | JavaScriptのイベントの伝わり方ノート</title>
+<meta name="description" content="実行中の要素に同じ段階で足した処理は、今回は呼ばれません。逆に、まだ順番の来ていない処理を解除すると、その回から呼ばれません。">
+<link rel="canonical" href="https://shoujikireview.com/js-event/add-during-dispatch/">
+<meta property="og:title" content="処理の中で addEventListener すると、その回は呼ばれる？ | JavaScriptのイベントの伝わり方ノート"><meta property="og:description" content="実行中の要素に同じ段階で足した処理は、今回は呼ばれません。逆に、まだ順番の来ていない処理を解除すると、その回から呼ばれません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-event/add-during-dispatch/">
+<link rel="icon" href="/js-event/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-event/_kit/kit.css">
+<link rel="stylesheet" href="/js-event/assets/site.css">
+<link rel="stylesheet" href="/js-event/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"処理の中で addEventListener すると、その回は呼ばれる？","description":"実行中の要素に同じ段階で足した処理は、今回は呼ばれません。逆に、まだ順番の来ていない処理を解除すると、その回から呼ばれません。","url":"https://shoujikireview.com/js-event/add-during-dispatch/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのイベントの伝わり方ノート","url":"https://shoujikireview.com/js-event/","description":"クリックの処理が思った順や回数で動かない場面を、1ページに1つずつ確かめるサイトです。伝わる順番、止め方、後から足した要素、二重の登録、変換中の Enter などを、短いコードと実行した表示で説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"実行中に足した処理 確認クイズ","url":"https://shoujikireview.com/js-event/add-during-dispatch/#drill","hasPart":[{"@type":"Question","name":"HTML <div id=\"box\"><button id=\"btn\">OK<\/button><\/div> で、コードの変数は同じ id の要素とする。次を実行した表示の順は？　btn.addEventListener('click', () => { console.log('開く'); box.addEventListener('click', () => console.log('閉じる')); }); btn.click();","acceptedAnswer":{"@type":"Answer","text":"開く → 閉じる"}},{"@type":"Question","name":"ボタンの処理で document に「外を押したら閉じる」を登録したら、開いた直後に閉じた。理由は？","acceptedAnswer":{"@type":"Answer","text":"同じクリックが document に届くから"}},{"@type":"Question","name":"同じ要素の処理の中で、同じ指定で足した登録が有効になるのは？","acceptedAnswer":{"@type":"Answer","text":"次に起きたイベントから"}},{"@type":"Question","name":"HTML <button id=\"btn\">OK<\/button> で、コードの変数は同じ id の要素とする。次を実行した表示は？　const f = () => console.log('後'); btn.addEventListener('click', () => { console.log('先'); btn.removeEventListener('click', f); }); btn.addEventListener('click', f); btn.click();","acceptedAnswer":{"@type":"Answer","text":"先"}},{"@type":"Question","name":"開いた直後に閉じる不具合の対策として効くのは？","acceptedAnswer":{"@type":"Answer","text":"開く処理で stopPropagation を呼ぶ"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-event/"},{"@type":"ListItem","position":2,"name":"後から足した要素","item":"https://shoujikireview.com/js-event/ato/"},{"@type":"ListItem","position":3,"name":"実行中に足した処理","item":"https://shoujikireview.com/js-event/add-during-dispatch/"}]}</script>
+</head>
+<body data-base="/js-event/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-event/"><img src="/js-event/_kit/chars/owl.svg" alt="">JavaScriptのイベントの伝わり方ノート</a>
+  <nav class="k-nav"><a href="/js-event/jun/">伝わる順番</a><a href="/js-event/tome/">止め方</a><a href="/js-event/ato/">後から足した要素</a><a href="/js-event/toroku/">登録と解除</a><a href="/js-event/nyuryoku/">入力と独自イベント</a><a href="/js-event/ichiran/">索引</a><a href="/js-event/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-event/">トップ</a> › <a href="/js-event/ato/">後から足した要素</a> › 実行中に足した処理</div>
+<span class="k-tag">後から足した要素</span>
+<h1>処理の中で addEventListener すると、その回は呼ばれる？</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-event/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">処理の中で同じボタンに登録を足したら、すぐ呼ばれるのかな？</div></div><div class="k-say"><div class="k-who"><img src="/js-event/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">今の回では呼ばれぬ。同じ要素に同じ指定で足した分は次の回からじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>実行中の要素に<b>同じ段階で足した処理は、今回は呼ばれません</b>。逆に、まだ順番の来ていない処理を解除すると、その回から呼ばれません。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">HTML</p><pre class="code">&lt;button id="btn"&gt;OK&lt;/button&gt;</pre><p class="pl">JavaScript (btn や box などは、同じ id の要素)</p><pre class="code">btn.addEventListener('click', () =&gt; &#123;&#10;  console.log('元');&#10;  btn.addEventListener('click', () =&gt; console.log('追加'));&#10;&#125;, &#123; once: true &#125;);&#10;btn.click();&#10;console.log('2回目');&#10;btn.click();</pre><p class="pl">コンソールの表示</p><pre class="out">元&#10;2回目&#10;追加</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>元</td><td>1回目は元の処理だけ</td></tr><tr><td>2</td><td>2回目</td><td>区切り</td></tr><tr><td>3</td><td>追加</td><td>2回目で足した処理が呼ばれる</td></tr></table></div>
+<h2>親に足した場合は別</h2>
+<p>呼ぶ処理の一覧は、要素に順番が回ってきた時に決まります。そのため、子の処理の中で親に足した登録は、同じクリックが親に着いた時に呼ばれます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-event/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">メニューを開く処理で足したら、すぐ閉じちゃったのはそれ？</div></div><div class="k-say"><div class="k-who"><img src="/js-event/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">上の要素に足すと、同じクリックが届いてしまう。それで開いた直後に閉じるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>開閉メニューの動きを順に追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E6%AD%A3%E6%96%B9%E5%BD%A2%2075mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正方形の付せんを探す</a></li><li><small>出力を消して何度も予想したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20A4%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで手元用ホワイトボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-event/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="add-during-dispatch-1"><div class="k-q">問1　HTML &lt;div id=&quot;box&quot;&gt;&lt;button id=&quot;btn&quot;&gt;OK&lt;/button&gt;&lt;/div&gt; で、コードの変数は同じ id の要素とする。次を実行した表示の順は？　btn.addEventListener(&#x27;click&#x27;, () =&gt; { console.log(&#x27;開く&#x27;); box.addEventListener(&#x27;click&#x27;, () =&gt; console.log(&#x27;閉じる&#x27;)); }); btn.click();</div><button type="button">閉じる → 開く</button><button type="button" data-ok>開く → 閉じる</button><button type="button">閉じる</button><button type="button">開く</button><div class="k-exp" hidden>親にはまだ順番が来ていないので、足した登録が同じクリックで呼ばれます。</div></div>
+<div class="k-quiz" data-id="add-during-dispatch-2"><div class="k-q">問2　ボタンの処理で document に「外を押したら閉じる」を登録したら、開いた直後に閉じた。理由は？</div><button type="button" data-ok>同じクリックが document に届くから</button><button type="button">document の処理は下りより先に呼ばれるから</button><button type="button">登録した処理はすぐ一度実行されるから</button><button type="button">ボタンの click が2回起きるから</button><div class="k-exp" hidden>まだ順番の来ていない上の要素への登録は、今回から有効です。</div></div>
+<div class="k-quiz" data-id="add-during-dispatch-3"><div class="k-q">問3　同じ要素の処理の中で、同じ指定で足した登録が有効になるのは？</div><button type="button">今の伝わりが親へ移る前</button><button type="button" data-ok>次に起きたイベントから</button><button type="button">今の処理の直後から</button><button type="button">ページを読み直してから</button><div class="k-exp" hidden>今の要素で呼ぶ一覧は、順番が来た時点で決まっています。</div></div>
+<div class="k-quiz" data-id="add-during-dispatch-4"><div class="k-q">問4　HTML &lt;button id=&quot;btn&quot;&gt;OK&lt;/button&gt; で、コードの変数は同じ id の要素とする。次を実行した表示は？　const f = () =&gt; console.log(&#x27;後&#x27;); btn.addEventListener(&#x27;click&#x27;, () =&gt; { console.log(&#x27;先&#x27;); btn.removeEventListener(&#x27;click&#x27;, f); }); btn.addEventListener(&#x27;click&#x27;, f); btn.click();</div><button type="button">後 → 先</button><button type="button">後</button><button type="button" data-ok>先</button><button type="button">先 → 後</button><div class="k-exp" hidden>順番が来る前に解除された処理は呼ばれません。</div></div>
+<div class="k-quiz" data-id="add-during-dispatch-5"><div class="k-q">問5　開いた直後に閉じる不具合の対策として効くのは？</div><button type="button" data-ok>開く処理で stopPropagation を呼ぶ</button><button type="button">閉じる処理を先に書くだけ</button><button type="button">開く処理を2回登録する</button><button type="button">閉じる処理に名前を付けるだけ</button><div class="k-exp" hidden>同じクリックが上へ進まなければ、足した登録には届きません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>記号やかっこを打ち間違える人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li><li><small>通信の流れを紙に図で書きたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでA4の方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-event/later-added/"><b>後から足した要素</b></a><a class="k-card" href="/js-event/delegation-closest/"><b>委譲の書き方</b></a><a class="k-card" href="/javascript-drill/lessons/promise-order/"><b>実行の順番 (JavaScriptドリル)</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-event/path-fixed/">← 前: 削除しても伝わる</a><a href="/js-event/duplicate-listener/">次: 二重の登録 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で実行した結果です。クリックはコードから click() で起こしています。Node.js やほかのブラウザでは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-event/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-event/about/">このサイトについて</a></div></div></footer>
+<script src="/js-event/assets/app.js" defer></script>
+</body>
+</html>

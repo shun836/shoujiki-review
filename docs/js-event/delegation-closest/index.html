@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>イベントの委譲の書き方。親に1つ付けて closest で絞る | JavaScriptのイベントの伝わり方ノート</title>
+<meta name="description" content="委譲では、closest で目的の要素を探し、null なら return します。関係ない場所のクリックはそこで終わります。">
+<link rel="canonical" href="https://shoujikireview.com/js-event/delegation-closest/">
+<meta property="og:title" content="イベントの委譲の書き方。親に1つ付けて closest で絞る | JavaScriptのイベントの伝わり方ノート"><meta property="og:description" content="委譲では、closest で目的の要素を探し、null なら return します。関係ない場所のクリックはそこで終わります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-event/delegation-closest/">
+<link rel="icon" href="/js-event/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-event/_kit/kit.css">
+<link rel="stylesheet" href="/js-event/assets/site.css">
+<link rel="stylesheet" href="/js-event/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"イベントの委譲の書き方。親に1つ付けて closest で絞る","description":"委譲では、closest で目的の要素を探し、null なら return します。関係ない場所のクリックはそこで終わります。","url":"https://shoujikireview.com/js-event/delegation-closest/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのイベントの伝わり方ノート","url":"https://shoujikireview.com/js-event/","description":"クリックの処理が思った順や回数で動かない場面を、1ページに1つずつ確かめるサイトです。伝わる順番、止め方、後から足した要素、二重の登録、変換中の Enter などを、短いコードと実行した表示で説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"委譲の書き方 確認クイズ","url":"https://shoujikireview.com/js-event/delegation-closest/#drill","hasPart":[{"@type":"Question","name":"HTML <ul id=\"list\"><li id=\"apple\"><b id=\"bold\">りんご<\/b><\/li><\/ul> で、コードの変数は同じ id の要素とする。次を実行した表示の順は？　list.addEventListener('click', e => console.log(e.target.tagName === 'LI')); bold.click(); apple.click();","acceptedAnswer":{"@type":"Answer","text":"false → true"}},{"@type":"Question","name":"委譲の処理で、closest の結果を確認せずに id を読んでいる。一致しない余白を押すと何が起きる？","acceptedAnswer":{"@type":"Answer","text":"null の項目を読んでエラー"}},{"@type":"Question","name":"closest が要素を探す向きは？","acceptedAnswer":{"@type":"Answer","text":"自分から祖先へ"}},{"@type":"Question","name":"HTML <ul id=\"list\"><li id=\"apple\">りんご<\/li><\/ul> で、コードの変数は同じ id の要素とする。次を実行した表示は？　list.addEventListener('click', e => console.log(e.target.closest('li'))); list.click();","acceptedAnswer":{"@type":"Answer","text":"null"}},{"@type":"Question","name":"委譲の利点として正しいのは？","acceptedAnswer":{"@type":"Answer","text":"子を足しても登録を増やさなくてよい"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-event/"},{"@type":"ListItem","position":2,"name":"後から足した要素","item":"https://shoujikireview.com/js-event/ato/"},{"@type":"ListItem","position":3,"name":"委譲の書き方","item":"https://shoujikireview.com/js-event/delegation-closest/"}]}</script>
+</head>
+<body data-base="/js-event/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-event/"><img src="/js-event/_kit/chars/owl.svg" alt="">JavaScriptのイベントの伝わり方ノート</a>
+  <nav class="k-nav"><a href="/js-event/jun/">伝わる順番</a><a href="/js-event/tome/">止め方</a><a href="/js-event/ato/">後から足した要素</a><a href="/js-event/toroku/">登録と解除</a><a href="/js-event/nyuryoku/">入力と独自イベント</a><a href="/js-event/ichiran/">索引</a><a href="/js-event/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-event/">トップ</a> › <a href="/js-event/ato/">後から足した要素</a> › 委譲の書き方</div>
+<span class="k-tag">後から足した要素</span>
+<h1>イベントの委譲の書き方。親に1つ付けて closest で絞る</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-event/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">親に付けると、ボタン以外の場所を押しても動いちゃうんじゃない？</div></div><div class="k-say"><div class="k-who"><img src="/js-event/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">動くから、中で絞るのじゃ。closest で目的の要素を探し、無ければ何もせぬ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>委譲では、<b>closest で目的の要素を探し、null なら return</b> します。関係ない場所のクリックはそこで終わります。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">HTML</p><pre class="code">&lt;ul id="list"&gt;&#10;&lt;li id="apple"&gt;&#10;&lt;b id="bold"&gt;りんご&lt;/b&gt;&#10;&lt;/li&gt;&#10;&lt;/ul&gt;</pre><p class="pl">JavaScript (btn や box などは、同じ id の要素)</p><pre class="code">list.addEventListener('click', e =&gt; &#123;&#10;  const li = e.target.closest('li');&#10;  if (!li) &#123; console.log('対象外'); return; &#125;&#10;  console.log(li.id);&#10;&#125;);&#10;bold.click();&#10;list.click();</pre><p class="pl">コンソールの表示</p><pre class="out">apple&#10;対象外</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>apple</td><td>太字を押しても行の li にたどり着く</td></tr><tr><td>2</td><td>対象外</td><td>一覧の余白には li が無い</td></tr></table></div>
+<h2>絞り込みの順番</h2>
+<p>最初に closest、次に null の確認、その後で本来の処理、の順に書きます。確認を飛ばすと、余白を押したときに null の項目を読もうとしてエラーになります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-event/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">target.tagName が LI かを見るだけじゃだめ？</div></div><div class="k-say"><div class="k-who"><img src="/js-event/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">中の太字を押すと B になって外れる。closest なら拾えるぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>表や一覧の画面を作りたい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20Web%E3%82%A2%E3%83%97%E3%83%AA%20%E4%BD%9C%E6%88%90%20%E5%85%A5%E9%96%80&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWebアプリ作成の入門書を探す</a></li><li><small>通信の流れを紙に図で書きたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでA4の方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-event/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="delegation-closest-1"><div class="k-q">問1　HTML &lt;ul id=&quot;list&quot;&gt;&lt;li id=&quot;apple&quot;&gt;&lt;b id=&quot;bold&quot;&gt;りんご&lt;/b&gt;&lt;/li&gt;&lt;/ul&gt; で、コードの変数は同じ id の要素とする。次を実行した表示の順は？　list.addEventListener(&#x27;click&#x27;, e =&gt; console.log(e.target.tagName === &#x27;LI&#x27;)); bold.click(); apple.click();</div><button type="button" data-ok>false → true</button><button type="button">false → false</button><button type="button">true → true</button><button type="button">true → false</button><div class="k-exp" hidden>太字を押すと target は B 要素、行を直接押すと LI 要素です。</div></div>
+<div class="k-quiz" data-id="delegation-closest-2"><div class="k-q">問2　委譲の処理で、closest の結果を確認せずに id を読んでいる。一致しない余白を押すと何が起きる？</div><button type="button">処理の登録が消える</button><button type="button">何事もなく終わる</button><button type="button" data-ok>null の項目を読んでエラー</button><button type="button">最初の行が選ばれる</button><div class="k-exp" hidden>一致が無いと closest は null を返します。</div></div>
+<div class="k-quiz" data-id="delegation-closest-3"><div class="k-q">問3　closest が要素を探す向きは？</div><button type="button">自分から子孫へ</button><button type="button">文書の先頭から順に</button><button type="button">前の兄弟へ</button><button type="button" data-ok>自分から祖先へ</button><div class="k-exp" hidden>子孫を探すのは querySelector です。</div></div>
+<div class="k-quiz" data-id="delegation-closest-4"><div class="k-q">問4　HTML &lt;ul id=&quot;list&quot;&gt;&lt;li id=&quot;apple&quot;&gt;りんご&lt;/li&gt;&lt;/ul&gt; で、コードの変数は同じ id の要素とする。次を実行した表示は？　list.addEventListener(&#x27;click&#x27;, e =&gt; console.log(e.target.closest(&#x27;li&#x27;))); list.click();</div><button type="button">ul 要素</button><button type="button" data-ok>null</button><button type="button">&#117;ndefined</button><button type="button">li 要素</button><div class="k-exp" hidden>closest は祖先の方向だけを調べるので、子の li は見つかりません。</div></div>
+<div class="k-quiz" data-id="delegation-closest-5"><div class="k-q">問5　委譲の利点として正しいのは？</div><button type="button">クリックが親へ上らなくなる</button><button type="button">子ごとの処理が下りで呼ばれる</button><button type="button">HTML の読み込みを省ける</button><button type="button" data-ok>子を足しても登録を増やさなくてよい</button><div class="k-exp" hidden>親の1つの登録が、今ある子も後の子も受け持ちます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>成功と失敗の道を付せんで並べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E6%AD%A3%E6%96%B9%E5%BD%A2%2075mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正方形の付せんを探す</a></li><li><small>コードと通信の記録を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-event/closest-outside/"><b>外側を拾う落とし穴</b></a><a class="k-card" href="/js-event/innerhtml-lost/"><b>innerHTML で登録が消える</b></a><a class="k-card" href="/javascript-drill/lessons/optional-chaining/"><b>null を安全に扱う (JavaScriptドリル)</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-event/later-added/">← 前: 後から足した要素</a><a href="/js-event/closest-outside/">次: 外側を拾う落とし穴 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で実行した結果です。クリックはコードから click() で起こしています。Node.js やほかのブラウザでは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-event/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-event/about/">このサイトについて</a></div></div></footer>
+<script src="/js-event/assets/app.js" defer></script>
+</body>
+</html>

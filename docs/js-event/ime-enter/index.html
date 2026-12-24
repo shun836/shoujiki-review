@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>日本語の変換確定の Enter で送信されないようにする isComposing | JavaScriptのイベントの伝わり方ノート</title>
+<meta name="description" content="Enter で送信する処理では、e.isComposing が true なら何もせず return します。isComposing は文字の変換の途中で起きたことを表します。">
+<link rel="canonical" href="https://shoujikireview.com/js-event/ime-enter/">
+<meta property="og:title" content="日本語の変換確定の Enter で送信されないようにする isComposing | JavaScriptのイベントの伝わり方ノート"><meta property="og:description" content="Enter で送信する処理では、e.isComposing が true なら何もせず return します。isComposing は文字の変換の途中で起きたことを表します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-event/ime-enter/">
+<link rel="icon" href="/js-event/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-event/_kit/kit.css">
+<link rel="stylesheet" href="/js-event/assets/site.css">
+<link rel="stylesheet" href="/js-event/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"日本語の変換確定の Enter で送信されないようにする isComposing","description":"Enter で送信する処理では、e.isComposing が true なら何もせず return します。isComposing は文字の変換の途中で起きたことを表します。","url":"https://shoujikireview.com/js-event/ime-enter/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのイベントの伝わり方ノート","url":"https://shoujikireview.com/js-event/","description":"クリックの処理が思った順や回数で動かない場面を、1ページに1つずつ確かめるサイトです。伝わる順番、止め方、後から足した要素、二重の登録、変換中の Enter などを、短いコードと実行した表示で説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"変換中の Enter 確認クイズ","url":"https://shoujikireview.com/js-event/ime-enter/#drill","hasPart":[{"@type":"Question","name":"HTML <input id=\"memo\"> で、コードの変数は同じ id の要素とする。次を実行した表示は？　memo.addEventListener('keydown', e => console.log(e.key)); memo.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true }));","acceptedAnswer":{"@type":"Answer","text":"Enter"}},{"@type":"Question","name":"日本語の入力欄で Enter 送信を付けた。テストで見落としやすい操作は？","acceptedAnswer":{"@type":"Answer","text":"変換を確定する Enter"}},{"@type":"Question","name":"isComposing が true の keydown に対して、送信の処理がとるべき動きは？","acceptedAnswer":{"@type":"Answer","text":"何もせずに戻る"}},{"@type":"Question","name":"HTML <input id=\"memo\"> で、コードの変数は同じ id の要素とする。次を実行した表示は？　memo.addEventListener('keydown', e => console.log(e.isComposing)); memo.dispatchEvent(new KeyboardEvent('keydown', { key: 'a' }));","acceptedAnswer":{"@type":"Answer","text":"false"}},{"@type":"Question","name":"keydown の処理で Enter 以外のキーを最初に除くのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"文字を打つたびに処理が進むのを防ぐ"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-event/"},{"@type":"ListItem","position":2,"name":"入力と独自イベント","item":"https://shoujikireview.com/js-event/nyuryoku/"},{"@type":"ListItem","position":3,"name":"変換中の Enter","item":"https://shoujikireview.com/js-event/ime-enter/"}]}</script>
+</head>
+<body data-base="/js-event/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-event/"><img src="/js-event/_kit/chars/owl.svg" alt="">JavaScriptのイベントの伝わり方ノート</a>
+  <nav class="k-nav"><a href="/js-event/jun/">伝わる順番</a><a href="/js-event/tome/">止め方</a><a href="/js-event/ato/">後から足した要素</a><a href="/js-event/toroku/">登録と解除</a><a href="/js-event/nyuryoku/">入力と独自イベント</a><a href="/js-event/ichiran/">索引</a><a href="/js-event/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-event/">トップ</a> › <a href="/js-event/nyuryoku/">入力と独自イベント</a> › 変換中の Enter</div>
+<span class="k-tag">入力と独自イベント</span>
+<h1>日本語の変換確定の Enter で送信されないようにする isComposing</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-event/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">日本語を変換して Enter で確定しただけで、送信されちゃったの。</div></div><div class="k-say"><div class="k-who"><img src="/js-event/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">keydown の処理で isComposing を確かめるのじゃ。変換中の Enter は見送る。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>Enter で送信する処理では、<b>e.isComposing が true なら何もせず return</b> します。isComposing は文字の変換の途中で起きたことを表します。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">HTML</p><pre class="code">&lt;input id="memo"&gt;</pre><p class="pl">JavaScript (btn や box などは、同じ id の要素)</p><pre class="code">memo.addEventListener('keydown', e =&gt; &#123;&#10;  if (e.key !== 'Enter') return;&#10;  if (e.isComposing) &#123; console.log('変換中'); return; &#125;&#10;  console.log('送信');&#10;&#125;);&#10;memo.dispatchEvent(new KeyboardEvent('keydown', &#123; key: 'Enter', isComposing: true &#125;));&#10;memo.dispatchEvent(new KeyboardEvent('keydown', &#123; key: 'Enter' &#125;));</pre><p class="pl">コンソールの表示</p><pre class="out">変換中&#10;送信</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>変換中</td><td>変換中の扱いなので送らない</td></tr><tr><td>2</td><td>送信</td><td>確定した後の Enter だけが送信</td></tr></table></div>
+<h2>確かめ方の範囲</h2>
+<p>このページの表示は、isComposing を true にした keydown をコードで作って実行した結果です。実際の日本語入力の操作では確かめていません。画面を公開する前に、使うブラウザと日本語入力で変換して確定する操作を試してください。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-event/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">英語で入力する人には関係ない？</div></div><div class="k-say"><div class="k-who"><img src="/js-event/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">変換を使わなければ false のままじゃ。条件を足しても困らぬぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>日本語入力で実際に試したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li><li><small>コードと通信の記録を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-event/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="ime-enter-1"><div class="k-q">問1　HTML &lt;input id=&quot;memo&quot;&gt; で、コードの変数は同じ id の要素とする。次を実行した表示は？　memo.addEventListener(&#x27;keydown&#x27;, e =&gt; console.log(e.key)); memo.dispatchEvent(new KeyboardEvent(&#x27;keydown&#x27;, { key: &#x27;Enter&#x27;, isComposing: true }));</div><button type="button">変換中</button><button type="button">true</button><button type="button" data-ok>Enter</button><button type="button">何も表示しない</button><div class="k-exp" hidden>変換中でも keydown の処理は呼ばれます。見送るかどうかはコードで決めます。</div></div>
+<div class="k-quiz" data-id="ime-enter-2"><div class="k-q">問2　日本語の入力欄で Enter 送信を付けた。テストで見落としやすい操作は？</div><button type="button">英字を打って Enter</button><button type="button" data-ok>変換を確定する Enter</button><button type="button">送信ボタンを押す</button><button type="button">空の欄で Enter</button><div class="k-exp" hidden>英字だけのテストでは変換が起きないため、不具合が出ません。</div></div>
+<div class="k-quiz" data-id="ime-enter-3"><div class="k-q">問3　isComposing が true の keydown に対して、送信の処理がとるべき動きは？</div><button type="button">すぐ送信する</button><button type="button">入力欄を空にする</button><button type="button">2回送信する</button><button type="button" data-ok>何もせずに戻る</button><div class="k-exp" hidden>文字を変換している途中の操作なので、送信の合図にはしません。</div></div>
+<div class="k-quiz" data-id="ime-enter-4"><div class="k-q">問4　HTML &lt;input id=&quot;memo&quot;&gt; で、コードの変数は同じ id の要素とする。次を実行した表示は？　memo.addEventListener(&#x27;keydown&#x27;, e =&gt; console.log(e.isComposing)); memo.dispatchEvent(new KeyboardEvent(&#x27;keydown&#x27;, { key: &#x27;a&#x27; }));</div><button type="button">true</button><button type="button" data-ok>false</button><button type="button">null</button><button type="button">&#117;ndefined</button><div class="k-exp" hidden>指定しなければ isComposing は false です。</div></div>
+<div class="k-quiz" data-id="ime-enter-5"><div class="k-q">問5　keydown の処理で Enter 以外のキーを最初に除くのはなぜ？</div><button type="button">Enter は keydown が起きないから</button><button type="button">ほかのキーは取り消せないから</button><button type="button" data-ok>文字を打つたびに処理が進むのを防ぐ</button><button type="button">isComposing が使えなくなるから</button><div class="k-exp" hidden>keydown はどのキーでも起きるため、対象のキーを先に絞ります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>本を開いたままコードを打ちたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E6%9B%B8%E8%A6%8B%E5%8F%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでブックスタンドを探す</a></li><li><small>成功と失敗の道を付せんで並べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E6%AD%A3%E6%96%B9%E5%BD%A2%2075mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正方形の付せんを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-event/value-no-event/"><b>代入ではイベントが起きない</b></a><a class="k-card" href="/js-event/custom-bubbles/"><b>独自イベントが届かない</b></a><a class="k-card" href="/javascript-drill/lessons/if-else/"><b>条件と return (JavaScriptドリル)</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-event/onclick-overwrite/">← 前: onclick は1つだけ</a><a href="/js-event/value-no-event/">次: 代入ではイベントが起きない →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で実行した結果です。クリックはコードから click() で起こしています。Node.js やほかのブラウザでは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-event/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-event/about/">このサイトについて</a></div></div></footer>
+<script src="/js-event/assets/app.js" defer></script>
+</body>
+</html>

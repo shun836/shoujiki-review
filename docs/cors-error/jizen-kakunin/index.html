@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OPTIONSが勝手に送られる理由｜プリフライトが起きる条件 | CORSエラーの読み方</title>
+<meta name="description" content="PUT や DELETE、独自ヘッダー、application/json の指定などがあると、本体の前に OPTIONS が送られます。">
+<link rel="canonical" href="https://shoujikireview.com/cors-error/jizen-kakunin/">
+<meta property="og:title" content="OPTIONSが勝手に送られる理由｜プリフライトが起きる条件 | CORSエラーの読み方"><meta property="og:description" content="PUT や DELETE、独自ヘッダー、application/json の指定などがあると、本体の前に OPTIONS が送られます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/cors-error/jizen-kakunin/">
+<link rel="icon" href="/cors-error/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/cors-error/_kit/kit.css">
+<link rel="stylesheet" href="/cors-error/assets/site.css">
+<link rel="stylesheet" href="/cors-error/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"OPTIONSが勝手に送られる理由｜プリフライトが起きる条件","description":"PUT や DELETE、独自ヘッダー、application/json の指定などがあると、本体の前に OPTIONS が送られます。","url":"https://shoujikireview.com/cors-error/jizen-kakunin/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"CORSエラーの読み方","url":"https://shoujikireview.com/cors-error/","description":"blocked by CORS policy と出たときに、エラー文のどこを読み、サーバーの返事の何を直すかを、1ページ1場面で確かめるサイトです。エラー文は、自分のパソコン内に立てた2つのサーバーで実際に出したものを載せています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"事前の確認の条件 確認クイズ","url":"https://shoujikireview.com/cors-error/jizen-kakunin/#drill","hasPart":[{"@type":"Question","name":"追加の指定が無い別オリジンへの GET で、サーバーに届くのは？","acceptedAnswer":{"@type":"Answer","text":"GET だけ"}},{"@type":"Question","name":"別オリジンへの GET に独自ヘッダーを足し、許可も正しいとき、届く順は？","acceptedAnswer":{"@type":"Answer","text":"OPTIONS の次に GET"}},{"@type":"Question","name":"事前の確認が失敗すると、本体のリクエストはどうなる？","acceptedAnswer":{"@type":"Answer","text":"送られない"}},{"@type":"Question","name":"Content-Type を指定せず文字列を POST する場合、事前の確認は起きる？","acceptedAnswer":{"@type":"Answer","text":"起きない"}},{"@type":"Question","name":"同じオリジンの API へ独自ヘッダーを付けて送るとき、CORS の事前の確認が要らない理由は？","acceptedAnswer":{"@type":"Answer","text":"別オリジンへの要求ではないから"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/cors-error/"},{"@type":"ListItem","position":2,"name":"事前の確認","item":"https://shoujikireview.com/cors-error/jizen/"},{"@type":"ListItem","position":3,"name":"事前の確認の条件","item":"https://shoujikireview.com/cors-error/jizen-kakunin/"}]}</script>
+</head>
+<body data-base="/cors-error/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/cors-error/"><img src="/cors-error/_kit/chars/owl.svg" alt="">CORSエラーの読み方</a>
+  <nav class="k-nav"><a href="/cors-error/origin/">オリジンと許可</a><a href="/cors-error/yomikata/">エラーの読み方</a><a href="/cors-error/jizen/">事前の確認</a><a href="/cors-error/cred/">Cookieと資格情報</a><a href="/cors-error/ichiran/">索引</a><a href="/cors-error/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/cors-error/">トップ</a> › <a href="/cors-error/jizen/">事前の確認</a> › 事前の確認の条件</div>
+<span class="k-tag">事前の確認</span>
+<h1>OPTIONSが勝手に送られる理由｜プリフライトが起きる条件</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/cors-error/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">GET しか書いていないのに、サーバーに OPTIONS が来ているよ。</div></div><div class="k-say"><div class="k-who"><img src="/cors-error/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">独自のヘッダーを足したからじゃ。ブラウザが先に、送ってよいかを尋ねるのじゃよ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>PUT や DELETE、独自ヘッダー、application/json の指定などがあると、<b>本体の前に OPTIONS</b> が送られます。</div>
+<h2>再現した条件と実際の表示</h2>
+<p>GET に X-Api-Version というヘッダーを足しています。サーバーは OPTIONS の処理を持っていません。</p>
+<p class="pl">コード (http://127.0.0.1:8796 で開く)</p><pre class="code">try &#123;&#10;  const res = await fetch('http://127.0.0.1:8797/api/user', &#123;headers: &#123;'X-Api-Version': '2'&#125;&#125;);&#10;  console.log(res.status, res.type);&#10;&#125; catch (e) &#123;&#10;  console.log(e.name, e.message);&#10;&#125;</pre><p class="pl">返事の中身</p><pre class="out">[GET への返事&#93; 200&#10;Access-Control-Allow-Origin: http://127.0.0.1:8796&#10;Content-Type: application/json&#10;&#10;[OPTIONS への返事&#93; 処理を書いていない (501)</pre><p class="pl">コンソールの赤字</p><pre class="err">Access to fetch at 'http://127.0.0.1:8797/api/user' from origin 'http://127.0.0.1:8796' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.&#10;Failed to load resource: net::ERR_FAILED</pre><p class="pl">log の表示</p><pre class="out">TypeError Failed to fetch</pre><p class="pl">届いた要求</p><pre class="out">OPTIONS /api/user</pre>
+<h2>エラー文の読み方</h2>
+<div class="k-table"><table><tr><th>文の部分</th><th>意味</th></tr><tr><td>Response to preflight request</td><td>失敗したのは事前の確認の返事</td></tr><tr><td>doesn&#x27;t pass access control check</td><td>その返事が許可の条件を満たさない</td></tr></table></div>
+<h2>直し方 (サーバー側)</h2>
+<p>OPTIONS に 2xx で答え、Allow-Origin と、求められたヘッダー名の許可を返します。不要な独自ヘッダーは外すと事前の確認も起きません。</p>
+<p class="pl">コード (http://127.0.0.1:8796 で開く)</p><pre class="code">try &#123;&#10;  const res = await fetch('http://127.0.0.1:8797/api/user', &#123;headers: &#123;'X-Api-Version': '2'&#125;&#125;);&#10;  console.log(res.status, res.type);&#10;&#125; catch (e) &#123;&#10;  console.log(e.name, e.message);&#10;&#125;</pre><p class="pl">返事の中身</p><pre class="out">[OPTIONS への返事&#93; 204&#10;Access-Control-Allow-Origin: http://127.0.0.1:8796&#10;Access-Control-Allow-Headers: x-api-version&#10;&#10;[GET への返事&#93; 200&#10;Access-Control-Allow-Origin: http://127.0.0.1:8796&#10;Content-Type: application/json</pre><p class="pl">コンソールの赤字</p><pre class="err">(エラーは出ない)</pre><p class="pl">log の表示</p><pre class="out">200 cors</pre><p class="pl">届いた要求</p><pre class="out">OPTIONS /api/user&#10;GET /api/user</pre>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>通信の順番を図にして覚えたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでA4の方眼ノートを探す</a></li><li><small>コードと通信の記録を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2>背景: 事前の確認の条件</h2>
+<p>古くからのフォームやリンクでは作れない形の要求を、いきなり別のサーバーへ送らないための手順です。確認で断れば、そのサーバーは本体を受け取らずに済みます。</p>
+<h2>確かめる順: 事前の確認の条件</h2>
+<ol class=steps><li>追加したヘッダーを数える</li><li>Content-Type の値を見る</li><li>記録に OPTIONS があるか調べる</li></ol>
+<h2>間違えやすい点</h2>
+<p>OPTIONS を送るのはブラウザです。fetch のコードには書きません。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/cors-error/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">fetch を2回呼んでしまったのかな？</div></div><div class="k-say"><div class="k-who"><img src="/cors-error/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">呼んでおらぬ。1回の fetch の前にブラウザが尋ねるのじゃ。</div></div></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/cors-error/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="jizen-kakunin-1"><div class="k-q">問1　追加の指定が無い別オリジンへの GET で、サーバーに届くのは？</div><button type="button" data-ok>GET だけ</button><button type="button">HEAD と GET</button><button type="button">OPTIONS と GET</button><button type="button">OPTIONS だけ</button><div class="k-exp" hidden>この形は事前の確認が要りません。</div></div>
+<div class="k-quiz" data-id="jizen-kakunin-2"><div class="k-q">問2　別オリジンへの GET に独自ヘッダーを足し、許可も正しいとき、届く順は？</div><button type="button">GET だけ</button><button type="button" data-ok>OPTIONS の次に GET</button><button type="button">GET が2回</button><button type="button">GET の次に OPTIONS</button><div class="k-exp" hidden>先に確認し、許可されたら本体を送ります。</div></div>
+<div class="k-quiz" data-id="jizen-kakunin-3"><div class="k-q">問3　事前の確認が失敗すると、本体のリクエストはどうなる？</div><button type="button">送られるが読めない</button><button type="button">GET に変わって送られる</button><button type="button" data-ok>送られない</button><button type="button">2回送られる</button><div class="k-exp" hidden>許可が出るまで本体は待たされます。</div></div>
+<div class="k-quiz" data-id="jizen-kakunin-4"><div class="k-q">問4　Content-Type を指定せず文字列を POST する場合、事前の確認は起きる？</div><button type="button">Cookie がある時だけ起きる</button><button type="button">2回起きる</button><button type="button" data-ok>起きない</button><button type="button">必ず起きる</button><div class="k-exp" hidden>文字列の body の既定は text/plain で、確認の要らない形です。</div></div>
+<div class="k-quiz" data-id="jizen-kakunin-5"><div class="k-q">問5　同じオリジンの API へ独自ヘッダーを付けて送るとき、CORS の事前の確認が要らない理由は？</div><button type="button" data-ok>別オリジンへの要求ではないから</button><button type="button">GET は常に省かれるから</button><button type="button">ヘッダー名が短いから</button><button type="button">サーバーが1台だから</button><div class="k-exp" hidden>CORS はオリジンをまたぐ時の決まりです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>本を開いたまま設定を直したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E6%9B%B8%E8%A6%8B%E5%8F%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでブックスタンドを探す</a></li><li><small>直した項目を付せんで管理したい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E6%AD%A3%E6%96%B9%E5%BD%A2%2075mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正方形の付せんを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/cors-error/json-options/"><b>JSON の POST</b></a><a class="k-card" href="/cors-error/options-401/"><b>OPTIONS が 401</b></a><a class="k-card" href="/js-fetch/post-json/"><b>JSON を POST する (fetchノート)</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/cors-error/tool-dewa-toreru/">← 前: ツールでは取れる</a><a href="/cors-error/json-options/">次: JSON の POST →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードとエラー文は当サイトで用意した2つのサーバーとブラウザで実行して確かめました。</li><li>エラー文と動きは、Windows 版の Microsoft Edge 158 で、同じパソコン内の2つの確認用サーバー (ページは 8796 番、API は 8797 番) を使って確かめた結果です。ほかのブラウザや版では文が違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/cors-error/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/cors-error/about/">このサイトについて</a></div></div></footer>
+<script src="/cors-error/assets/app.js" defer></script>
+</body>
+</html>
