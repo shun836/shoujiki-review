@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>最後に見たidより先を取るページ送り (WHERE id &gt; ?) | SQLのLIMITとページ送りノート</title>
+<meta name="description" content="WHERE id &gt; 最後の id ORDER BY id LIMIT 件数 と書きます。行の位置ではなく値を目印にします。">
+<link rel="canonical" href="https://shoujikireview.com/sql-limit/keyset-id/">
+<meta property="og:title" content="最後に見たidより先を取るページ送り (WHERE id &gt; ?) | SQLのLIMITとページ送りノート"><meta property="og:description" content="WHERE id &gt; 最後の id ORDER BY id LIMIT 件数 と書きます。行の位置ではなく値を目印にします。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-limit/keyset-id/">
+<link rel="icon" href="/sql-limit/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-limit/_kit/kit.css">
+<link rel="stylesheet" href="/sql-limit/assets/site.css">
+<link rel="stylesheet" href="/sql-limit/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"最後に見たidより先を取るページ送り (WHERE id > ?)","description":"WHERE id > 最後の id ORDER BY id LIMIT 件数 と書きます。行の位置ではなく値を目印にします。","url":"https://shoujikireview.com/sql-limit/keyset-id/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLのLIMITとページ送りノート","url":"https://shoujikireview.com/sql-limit/","description":"SQL で先頭の何件かだけを取るときに起きることを、1ページに1つの場面で整理しました。並び順、OFFSET のずれ、続きから取る書き方、ページ数の計算まで、SQLite 3.49.1 の実行結果つきです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"id で続きを取る 確認クイズ","url":"https://shoujikireview.com/sql-limit/keyset-id/#drill","hasPart":[{"@type":"Question","name":"id が 2、5、9、12、20 の表で、最後に見た id が 5 です。WHERE id > 5 ORDER BY id LIMIT 2 の結果は？","acceptedAnswer":{"@type":"Answer","text":"9・12"}},{"@type":"Question","name":"条件を id >= 最後の id にした場合の不具合は？","acceptedAnswer":{"@type":"Answer","text":"前のページの最後の行がもう一度出る"}},{"@type":"Question","name":"WHERE id > 最後の id ORDER BY id の書き方で、WHERE の列と ORDER BY の列をそろえる理由は？","acceptedAnswer":{"@type":"Answer","text":"並びの続きを条件で切り出すため"}},{"@type":"Question","name":"WHERE id > 最後の id で続きを取る書き方が苦手なのはどれ？","acceptedAnswer":{"@type":"Answer","text":"37ページ目へ番号で飛ぶこと"}},{"@type":"Question","name":"目印にする値として、次の呼び出しへ渡すのは？","acceptedAnswer":{"@type":"Answer","text":"今のページの最後の行の id"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-limit/"},{"@type":"ListItem","position":2,"name":"続きから取る","item":"https://shoujikireview.com/sql-limit/tsuzuki/"},{"@type":"ListItem","position":3,"name":"id で続きを取る","item":"https://shoujikireview.com/sql-limit/keyset-id/"}]}</script>
+</head>
+<body data-base="/sql-limit/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-limit/"><img src="/sql-limit/_kit/chars/owl.svg" alt="">SQLのLIMITとページ送りノート</a>
+  <nav class="k-nav"><a href="/sql-limit/kihon/">書き方</a><a href="/sql-limit/jun/">並び順</a><a href="/sql-limit/offset/">OFFSET の落とし穴</a><a href="/sql-limit/tsuzuki/">続きから取る</a><a href="/sql-limit/gamen/">件数と画面</a><a href="/sql-limit/ichiran/">索引</a><a href="/sql-limit/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-limit/">トップ</a> › <a href="/sql-limit/tsuzuki/">続きから取る</a> › id で続きを取る</div>
+<span class="k-tag">続きから取る</span>
+<h1>最後に見たidより先を取るページ送り (WHERE id &gt; ?)</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-limit/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">OFFSET を使わずに次の3件を出すには？</div></div><div class="k-say"><div class="k-who"><img src="/sql-limit/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">今のページの最後の id を覚えておき、それより大きい行を取るのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>WHERE id &gt; 最後の id ORDER BY id LIMIT 件数</b> と書きます。行の位置ではなく値を目印にします。</div>
+<h2>使う表: 文具の表 item</h2>
+<div class="k-table"><table><tr><th>id</th><th>name</th><th>price</th></tr><tr><td>1</td><td>ノート</td><td>200</td></tr><tr><td>2</td><td>消しゴム</td><td>100</td></tr><tr><td>3</td><td>定規</td><td>200</td></tr><tr><td>4</td><td>はさみ</td><td>500</td></tr><tr><td>5</td><td>のり</td><td>300</td></tr><tr><td>6</td><td>鉛筆</td><td>100</td></tr><tr><td>7</td><td>下敷き</td><td>400</td></tr><tr><td>8</td><td>付せん</td><td>200</td></tr><tr><td>9</td><td>筆箱</td><td>300</td></tr><tr><td>10</td><td>電卓</td><td>600</td></tr></table></div>
+<h2>SQL と実行結果</h2>
+<h3>id 3 の続きを3件</h3>
+<pre class="sql"><code>SELECT id, name FROM item WHERE id &gt; 3 ORDER BY id LIMIT 3;</code></pre>
+<div class="k-table"><table><tr><th>id</th><th>name</th></tr><tr><td>4</td><td>はさみ</td></tr><tr><td>5</td><td>のり</td></tr><tr><td>6</td><td>鉛筆</td></tr></table></div>
+<p>上の結果は SQLite 3.49.1 で実行したものです。</p>
+<p>3行目までを見た後なので、id 4 から3件が返りました。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-limit/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">id が連番じゃなくて、抜けがあっても使える？</div></div><div class="k-say"><div class="k-who"><img src="/sql-limit/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">大小を比べるだけなので、抜けがあってもよいのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>一覧画面の表と索引を設計する人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%87%E3%83%BC%E3%82%BF%E3%83%99%E3%83%BC%E3%82%B9%20%E8%A8%AD%E8%A8%88%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでデータベース設計の本を探す</a></li><li><small>手元の SQLite で動かして試す人に</small><a href="https://www.amazon.co.jp/s?k=SQLite%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQLite の解説書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-limit/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="keyset-id-1"><div class="k-q">問1　id が 2、5、9、12、20 の表で、最後に見た id が 5 です。WHERE id &gt; 5 ORDER BY id LIMIT 2 の結果は？</div><button type="button">12・20</button><button type="button">5・9</button><button type="button" data-ok>9・12</button><div class="k-exp" hidden>5は含まず、次に大きい2件です。</div></div>
+<div class="k-quiz" data-id="keyset-id-2"><div class="k-q">問2　条件を id &gt;= 最後の id にした場合の不具合は？</div><button type="button">次の1行が飛ぶ</button><button type="button" data-ok>前のページの最後の行がもう一度出る</button><button type="button">0行になる</button><div class="k-exp" hidden>等号があると、すでに見た行も条件に合います。</div></div>
+<div class="k-quiz" data-id="keyset-id-3"><div class="k-q">問3　WHERE id &gt; 最後の id ORDER BY id の書き方で、WHERE の列と ORDER BY の列をそろえる理由は？</div><button type="button">LIMIT を省くため</button><button type="button" data-ok>並びの続きを条件で切り出すため</button><button type="button">構文上そろえないと実行できないため</button><div class="k-exp" hidden>別の列で並べると、大小の条件が「続き」を表さなくなります。</div></div>
+<div class="k-quiz" data-id="keyset-id-4"><div class="k-q">問4　WHERE id &gt; 最後の id で続きを取る書き方が苦手なのはどれ？</div><button type="button">行の追加がある一覧を読むこと</button><button type="button">次の10件を出すこと</button><button type="button" data-ok>37ページ目へ番号で飛ぶこと</button><div class="k-exp" hidden>目印の値は直前のページを読まないと分かりません。</div></div>
+<div class="k-quiz" data-id="keyset-id-5"><div class="k-q">問5　目印にする値として、次の呼び出しへ渡すのは？</div><button type="button">今のページの最初の行の id</button><button type="button" data-ok>今のページの最後の行の id</button><button type="button">今のページ番号</button><div class="k-exp" hidden>最初の行を渡すと、同じ範囲をほぼ繰り返します。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>SQL と結果を左右に並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2024%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けモニターを探す</a></li><li><small>ノートPCで SQL を打つ時間が長い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-limit/keyset-desc/"><b>新着順の続き</b></a><a class="k-card" href="/sql-limit/offset-cost/"><b>深いページの負担</b></a><a class="k-card" href="/sql-index/rowid-pk/"><b>主キーで行を探す速さ</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-limit/offset-past-end/">← 前: 最後より後のページ</a><a href="/sql-limit/keyset-desc/">次: 新着順の続き →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/rowvalue.html" rel="noopener">SQLite公式「Row Values」</a> (2026年12月24日に確認)</li><li>例の結果は SQLite 3.49.1 で実行し、Python で別に計算した結果と照合しています。PostgreSQL と SQL Server の書き方は公式文書で確かめたもので、実行はしていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-limit/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-limit/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-limit/assets/app.js" defer></script>
+</body>
+</html>

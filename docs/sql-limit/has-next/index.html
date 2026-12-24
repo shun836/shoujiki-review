@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>次のページがあるかは1件多く取って調べる | SQLのLIMITとページ送りノート</title>
+<meta name="description" content="表示が3件なら LIMIT 4 で取り、4件返れば次があります。画面に出すのは先頭の3件です。">
+<link rel="canonical" href="https://shoujikireview.com/sql-limit/has-next/">
+<meta property="og:title" content="次のページがあるかは1件多く取って調べる | SQLのLIMITとページ送りノート"><meta property="og:description" content="表示が3件なら LIMIT 4 で取り、4件返れば次があります。画面に出すのは先頭の3件です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-limit/has-next/">
+<link rel="icon" href="/sql-limit/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-limit/_kit/kit.css">
+<link rel="stylesheet" href="/sql-limit/assets/site.css">
+<link rel="stylesheet" href="/sql-limit/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"次のページがあるかは1件多く取って調べる","description":"表示が3件なら LIMIT 4 で取り、4件返れば次があります。画面に出すのは先頭の3件です。","url":"https://shoujikireview.com/sql-limit/has-next/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLのLIMITとページ送りノート","url":"https://shoujikireview.com/sql-limit/","description":"SQL で先頭の何件かだけを取るときに起きることを、1ページに1つの場面で整理しました。並び順、OFFSET のずれ、続きから取る書き方、ページ数の計算まで、SQLite 3.49.1 の実行結果つきです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"次の有無 確認クイズ","url":"https://shoujikireview.com/sql-limit/has-next/#drill","hasPart":[{"@type":"Question","name":"1ページ20件で、次の有無を知るために指定する LIMIT は？","acceptedAnswer":{"@type":"Answer","text":"21"}},{"@type":"Question","name":"1ページ10件の一覧で LIMIT 11 を指定し、10件返りました。分かることは？","acceptedAnswer":{"@type":"Answer","text":"次のページはない"}},{"@type":"Question","name":"「返った件数が指定の件数と同じなら次がある」という判定が外れるのは？","acceptedAnswer":{"@type":"Answer","text":"残りがちょうど指定の件数のとき"}},{"@type":"Question","name":"1件多く取る方式で、次のページの OFFSET はどうする？","acceptedAnswer":{"@type":"Answer","text":"表示した件数の分だけ進める"}},{"@type":"Question","name":"1件多く取って次の有無を調べる方式だけでは分からないのは？","acceptedAnswer":{"@type":"Answer","text":"全部で何ページあるか"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-limit/"},{"@type":"ListItem","position":2,"name":"件数と画面","item":"https://shoujikireview.com/sql-limit/gamen/"},{"@type":"ListItem","position":3,"name":"次の有無","item":"https://shoujikireview.com/sql-limit/has-next/"}]}</script>
+</head>
+<body data-base="/sql-limit/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-limit/"><img src="/sql-limit/_kit/chars/owl.svg" alt="">SQLのLIMITとページ送りノート</a>
+  <nav class="k-nav"><a href="/sql-limit/kihon/">書き方</a><a href="/sql-limit/jun/">並び順</a><a href="/sql-limit/offset/">OFFSET の落とし穴</a><a href="/sql-limit/tsuzuki/">続きから取る</a><a href="/sql-limit/gamen/">件数と画面</a><a href="/sql-limit/ichiran/">索引</a><a href="/sql-limit/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-limit/">トップ</a> › <a href="/sql-limit/gamen/">件数と画面</a> › 次の有無</div>
+<span class="k-tag">件数と画面</span>
+<h1>次のページがあるかは1件多く取って調べる</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-limit/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">「次へ」ボタンを出すかどうか、毎回全部数えないとだめ？</div></div><div class="k-say"><div class="k-who"><img src="/sql-limit/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">次の有無だけなら、表示より1件多く取れば分かるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>表示が3件なら <b>LIMIT 4</b> で取り、4件返れば次があります。画面に出すのは先頭の3件です。</div>
+<h2>使う表: 文具の表 item</h2>
+<div class="k-table"><table><tr><th>id</th><th>name</th><th>price</th></tr><tr><td>1</td><td>ノート</td><td>200</td></tr><tr><td>2</td><td>消しゴム</td><td>100</td></tr><tr><td>3</td><td>定規</td><td>200</td></tr><tr><td>4</td><td>はさみ</td><td>500</td></tr><tr><td>5</td><td>のり</td><td>300</td></tr><tr><td>6</td><td>鉛筆</td><td>100</td></tr><tr><td>7</td><td>下敷き</td><td>400</td></tr><tr><td>8</td><td>付せん</td><td>200</td></tr><tr><td>9</td><td>筆箱</td><td>300</td></tr><tr><td>10</td><td>電卓</td><td>600</td></tr></table></div>
+<h2>SQL と実行結果</h2>
+<h3>3件表示するために4件取る (3ページ目)</h3>
+<pre class="sql"><code>SELECT id FROM item ORDER BY id LIMIT 4 OFFSET 6;</code></pre>
+<div class="k-table"><table><tr><th>id</th></tr><tr><td>7</td></tr><tr><td>8</td></tr><tr><td>9</td></tr><tr><td>10</td></tr></table></div>
+<h3>4ページ目</h3>
+<pre class="sql"><code>SELECT id FROM item ORDER BY id LIMIT 4 OFFSET 9;</code></pre>
+<div class="k-table"><table><tr><th>id</th></tr><tr><td>10</td></tr></table></div>
+<p>上の結果は SQLite 3.49.1 で実行したものです。</p>
+<p>3ページ目は4行返るので次があります。4ページ目は1行なので最後です。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-limit/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">返った行数がちょうど3なら、次があると考えていい？</div></div><div class="k-say"><div class="k-who"><img src="/sql-limit/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">3件で終わる場合もあるのじゃ。それで4件目を頼むのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>一覧画面をこれから作る人に</small><a href="https://www.amazon.co.jp/s?k=Web%E3%82%A2%E3%83%97%E3%83%AA%E9%96%8B%E7%99%BA%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWeb アプリ開発の本を探す</a></li><li><small>自分で問いを解いて覚えたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%95%8F%E9%A1%8C%E9%9B%86&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-limit/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="has-next-1"><div class="k-q">問1　1ページ20件で、次の有無を知るために指定する LIMIT は？</div><button type="button">20</button><button type="button" data-ok>21</button><button type="button">40</button><div class="k-exp" hidden>1件多ければ十分です。</div></div>
+<div class="k-quiz" data-id="has-next-2"><div class="k-q">問2　1ページ10件の一覧で LIMIT 11 を指定し、10件返りました。分かることは？</div><button type="button" data-ok>次のページはない</button><button type="button">次のページがある</button><button type="button">エラーが起きた</button><div class="k-exp" hidden>11件目がないので、今が最後です。</div></div>
+<div class="k-quiz" data-id="has-next-3"><div class="k-q">問3　「返った件数が指定の件数と同じなら次がある」という判定が外れるのは？</div><button type="button">残りが0件のとき</button><button type="button">残りが指定より多いとき</button><button type="button" data-ok>残りがちょうど指定の件数のとき</button><div class="k-exp" hidden>その場合は次を開くと0行になります。</div></div>
+<div class="k-quiz" data-id="has-next-4"><div class="k-q">問4　1件多く取る方式で、次のページの OFFSET はどうする？</div><button type="button" data-ok>表示した件数の分だけ進める</button><button type="button">変えない</button><button type="button">取得した件数の分だけ進める</button><div class="k-exp" hidden>余分の1件は次のページの先頭になるので、進めすぎると抜けます。</div></div>
+<div class="k-quiz" data-id="has-next-5"><div class="k-q">問5　1件多く取って次の有無を調べる方式だけでは分からないのは？</div><button type="button" data-ok>全部で何ページあるか</button><button type="button">次があるかどうか</button><button type="button">今のページの行</button><div class="k-exp" hidden>総数は数えていないためです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ノートPCで SQL を打つ時間が長い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li><li><small>行の位置を書き出して確かめる人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-limit/total-pages/"><b>総ページ数</b></a><a class="k-card" href="/sql-limit/offset-past-end/"><b>最後より後のページ</b></a></div>
+<div class="k-pager"><a href="/sql-limit/count-and-limit/">← 前: COUNT と LIMIT</a><a href="/sql-limit/page-number/">次: おかしなページ番号 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>SQLite で実行した例です。</li><li>例の結果は SQLite 3.49.1 で実行し、Python で別に計算した結果と照合しています。PostgreSQL と SQL Server の書き方は公式文書で確かめたもので、実行はしていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-limit/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-limit/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-limit/assets/app.js" defer></script>
+</body>
+</html>

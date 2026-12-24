@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ページ番号が0や負のとき｜OFFSETが負になる場合の動き | SQLのLIMITとページ送りノート</title>
+<meta name="description" content="番号は SQL に渡す前に1以上の整数かを確かめます。SQLite は負の OFFSET でエラーを出さないので、誤りに気づきにくくなります。">
+<link rel="canonical" href="https://shoujikireview.com/sql-limit/page-number/">
+<meta property="og:title" content="ページ番号が0や負のとき｜OFFSETが負になる場合の動き | SQLのLIMITとページ送りノート"><meta property="og:description" content="番号は SQL に渡す前に1以上の整数かを確かめます。SQLite は負の OFFSET でエラーを出さないので、誤りに気づきにくくなります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-limit/page-number/">
+<link rel="icon" href="/sql-limit/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-limit/_kit/kit.css">
+<link rel="stylesheet" href="/sql-limit/assets/site.css">
+<link rel="stylesheet" href="/sql-limit/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"ページ番号が0や負のとき｜OFFSETが負になる場合の動き","description":"番号は SQL に渡す前に1以上の整数かを確かめます。SQLite は負の OFFSET でエラーを出さないので、誤りに気づきにくくなります。","url":"https://shoujikireview.com/sql-limit/page-number/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLのLIMITとページ送りノート","url":"https://shoujikireview.com/sql-limit/","description":"SQL で先頭の何件かだけを取るときに起きることを、1ページに1つの場面で整理しました。並び順、OFFSET のずれ、続きから取る書き方、ページ数の計算まで、SQLite 3.49.1 の実行結果つきです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"おかしなページ番号 確認クイズ","url":"https://shoujikireview.com/sql-limit/page-number/#drill","hasPart":[{"@type":"Question","name":"1ページ10件で、番号 −2 を (番号−1)×10 に入れ、SQLite の OFFSET にすると何ページ目の内容になる？","acceptedAnswer":{"@type":"Answer","text":"1ページ目"}},{"@type":"Question","name":"1ページの件数を利用者が指定できる一覧で、上限を決めて確かめる理由は？","acceptedAnswer":{"@type":"Answer","text":"大きな値や負の値で大量の行が返るのを防ぐ"}},{"@type":"Question","name":"番号の確認を画面の入力欄だけで行うと足りないのは？","acceptedAnswer":{"@type":"Answer","text":"URL を直接書き換えて送れるから"}},{"@type":"Question","name":"番号を文字列のまま SQL の文につなげる書き方を避け、使うべきなのは？","acceptedAnswer":{"@type":"Answer","text":"値を後から渡すプレースホルダ"}},{"@type":"Question","name":"正しい番号でも0行になる可能性があるのは？","acceptedAnswer":{"@type":"Answer","text":"総ページ数より大きい番号"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-limit/"},{"@type":"ListItem","position":2,"name":"件数と画面","item":"https://shoujikireview.com/sql-limit/gamen/"},{"@type":"ListItem","position":3,"name":"おかしなページ番号","item":"https://shoujikireview.com/sql-limit/page-number/"}]}</script>
+</head>
+<body data-base="/sql-limit/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-limit/"><img src="/sql-limit/_kit/chars/owl.svg" alt="">SQLのLIMITとページ送りノート</a>
+  <nav class="k-nav"><a href="/sql-limit/kihon/">書き方</a><a href="/sql-limit/jun/">並び順</a><a href="/sql-limit/offset/">OFFSET の落とし穴</a><a href="/sql-limit/tsuzuki/">続きから取る</a><a href="/sql-limit/gamen/">件数と画面</a><a href="/sql-limit/ichiran/">索引</a><a href="/sql-limit/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-limit/">トップ</a> › <a href="/sql-limit/gamen/">件数と画面</a> › おかしなページ番号</div>
+<span class="k-tag">件数と画面</span>
+<h1>ページ番号が0や負のとき｜OFFSETが負になる場合の動き</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-limit/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">URL の番号を0に書き換えられたら、どうなるの？</div></div><div class="k-say"><div class="k-who"><img src="/sql-limit/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">式の OFFSET が負になる。SQLite は0と同じに扱うから、1ページ目が出るのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>番号は <b>SQL に渡す前に1以上の整数かを確かめます</b>。SQLite は負の OFFSET でエラーを出さないので、誤りに気づきにくくなります。</div>
+<h2>使う表: 文具の表 item</h2>
+<div class="k-table"><table><tr><th>id</th><th>name</th><th>price</th></tr><tr><td>1</td><td>ノート</td><td>200</td></tr><tr><td>2</td><td>消しゴム</td><td>100</td></tr><tr><td>3</td><td>定規</td><td>200</td></tr><tr><td>4</td><td>はさみ</td><td>500</td></tr><tr><td>5</td><td>のり</td><td>300</td></tr><tr><td>6</td><td>鉛筆</td><td>100</td></tr><tr><td>7</td><td>下敷き</td><td>400</td></tr><tr><td>8</td><td>付せん</td><td>200</td></tr><tr><td>9</td><td>筆箱</td><td>300</td></tr><tr><td>10</td><td>電卓</td><td>600</td></tr></table></div>
+<h2>SQL と実行結果</h2>
+<h3>ページ番号 0 をそのまま式に入れた結果 (OFFSET は -3)</h3>
+<pre class="sql"><code>SELECT id, price FROM item ORDER BY price, id LIMIT 3 OFFSET (0 - 1) * 3;</code></pre>
+<div class="k-table"><table><tr><th>id</th><th>price</th></tr><tr><td>2</td><td>100</td></tr><tr><td>6</td><td>100</td></tr><tr><td>1</td><td>200</td></tr></table></div>
+<p>上の結果は SQLite 3.49.1 で実行したものです。</p>
+<p>ページ番号0でも、1ページ目と同じ3行が返りました。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-limit/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">エラーが出ないなら、そのままでいいんじゃない？</div></div><div class="k-say"><div class="k-who"><img src="/sql-limit/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">件数のほうが負になれば、全件が返ることもあるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>一覧画面をこれから作る人に</small><a href="https://www.amazon.co.jp/s?k=Web%E3%82%A2%E3%83%97%E3%83%AA%E9%96%8B%E7%99%BA%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWeb アプリ開発の本を探す</a></li><li><small>自分で問いを解いて覚えたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%95%8F%E9%A1%8C%E9%9B%86&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-limit/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="page-number-1"><div class="k-q">問1　1ページ10件で、番号 −2 を (番号−1)×10 に入れ、SQLite の OFFSET にすると何ページ目の内容になる？</div><button type="button" data-ok>1ページ目</button><button type="button">3ページ目</button><button type="button">最後のページ</button><div class="k-exp" hidden>−30は0と同じ扱いです。</div></div>
+<div class="k-quiz" data-id="page-number-2"><div class="k-q">問2　1ページの件数を利用者が指定できる一覧で、上限を決めて確かめる理由は？</div><button type="button" data-ok>大きな値や負の値で大量の行が返るのを防ぐ</button><button type="button">索引を作るため</button><button type="button">並び順を決めるため</button><div class="k-exp" hidden>SQLite では負の LIMIT は上限なしです。</div></div>
+<div class="k-quiz" data-id="page-number-3"><div class="k-q">問3　番号の確認を画面の入力欄だけで行うと足りないのは？</div><button type="button">入力欄は数字を送れないから</button><button type="button">SQL が番号を丸めるから</button><button type="button" data-ok>URL を直接書き換えて送れるから</button><div class="k-exp" hidden>受け取る側でも確かめます。</div></div>
+<div class="k-quiz" data-id="page-number-4"><div class="k-q">問4　番号を文字列のまま SQL の文につなげる書き方を避け、使うべきなのは？</div><button type="button">文字列を2回つなげること</button><button type="button" data-ok>値を後から渡すプレースホルダ</button><button type="button">コメントを足すこと</button><div class="k-exp" hidden>値と SQL の文を分けて渡します。整数の確認も合わせて行います。</div></div>
+<div class="k-quiz" data-id="page-number-5"><div class="k-q">問5　正しい番号でも0行になる可能性があるのは？</div><button type="button" data-ok>総ページ数より大きい番号</button><button type="button">総ページ数と同じ番号 (行があるとき)</button><button type="button">1番</button><div class="k-exp" hidden>上限の確認には総件数が要ります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ノートPCで SQL を打つ時間が長い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li><li><small>行の位置を書き出して確かめる人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-limit/negative-limit/"><b>負の LIMIT</b></a><a class="k-card" href="/sql-limit/offset-past-end/"><b>最後より後のページ</b></a></div>
+<div class="k-pager"><a href="/sql-limit/has-next/">← 前: 次の有無</a><a href="/sql-limit/postgres-limit/">次: PostgreSQL →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/lang_select.html" rel="noopener">SQLite公式「SELECT」</a> (2026年12月24日に確認)</li><li>例の結果は SQLite 3.49.1 で実行し、Python で別に計算した結果と照合しています。PostgreSQL と SQL Server の書き方は公式文書で確かめたもので、実行はしていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-limit/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-limit/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-limit/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OFFSETが大きいと遅くなりやすいのはなぜ | SQLのLIMITとページ送りノート</title>
+<meta name="description" content="OFFSET で 読み飛ばす行もデータベースの中では計算されます。飛ばす数が増えるほど仕事が増えます。">
+<link rel="canonical" href="https://shoujikireview.com/sql-limit/offset-cost/">
+<meta property="og:title" content="OFFSETが大きいと遅くなりやすいのはなぜ | SQLのLIMITとページ送りノート"><meta property="og:description" content="OFFSET で 読み飛ばす行もデータベースの中では計算されます。飛ばす数が増えるほど仕事が増えます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-limit/offset-cost/">
+<link rel="icon" href="/sql-limit/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-limit/_kit/kit.css">
+<link rel="stylesheet" href="/sql-limit/assets/site.css">
+<link rel="stylesheet" href="/sql-limit/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"OFFSETが大きいと遅くなりやすいのはなぜ","description":"OFFSET で 読み飛ばす行もデータベースの中では計算されます。飛ばす数が増えるほど仕事が増えます。","url":"https://shoujikireview.com/sql-limit/offset-cost/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLのLIMITとページ送りノート","url":"https://shoujikireview.com/sql-limit/","description":"SQL で先頭の何件かだけを取るときに起きることを、1ページに1つの場面で整理しました。並び順、OFFSET のずれ、続きから取る書き方、ページ数の計算まで、SQLite 3.49.1 の実行結果つきです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"深いページの負担 確認クイズ","url":"https://shoujikireview.com/sql-limit/offset-cost/#drill","hasPart":[{"@type":"Question","name":"SQLite の文書の説明では、LIMIT 7 OFFSET 700 は内部でどう処理される？","acceptedAnswer":{"@type":"Answer","text":"707行を求めて先頭700行を捨てる"}},{"@type":"Question","name":"1ページ目は速いのに500ページ目が遅い一覧で、まず疑うのは？","acceptedAnswer":{"@type":"Answer","text":"読み飛ばす行の多さ"}},{"@type":"Question","name":"深いページでも手間が増えにくい取り方は？","acceptedAnswer":{"@type":"Answer","text":"最後に見た値より先を条件で指定する"}},{"@type":"Question","name":"値の条件で続きを取るとき、始点を速く探すために必要なのは？","acceptedAnswer":{"@type":"Answer","text":"並び順の列に使える索引"}},{"@type":"Question","name":"OFFSET を使っても困りにくいのはどの場面？","acceptedAnswer":{"@type":"Answer","text":"行が少なく浅いページしか見ない一覧"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-limit/"},{"@type":"ListItem","position":2,"name":"OFFSET の落とし穴","item":"https://shoujikireview.com/sql-limit/offset/"},{"@type":"ListItem","position":3,"name":"深いページの負担","item":"https://shoujikireview.com/sql-limit/offset-cost/"}]}</script>
+</head>
+<body data-base="/sql-limit/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-limit/"><img src="/sql-limit/_kit/chars/owl.svg" alt="">SQLのLIMITとページ送りノート</a>
+  <nav class="k-nav"><a href="/sql-limit/kihon/">書き方</a><a href="/sql-limit/jun/">並び順</a><a href="/sql-limit/offset/">OFFSET の落とし穴</a><a href="/sql-limit/tsuzuki/">続きから取る</a><a href="/sql-limit/gamen/">件数と画面</a><a href="/sql-limit/ichiran/">索引</a><a href="/sql-limit/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-limit/">トップ</a> › <a href="/sql-limit/offset/">OFFSET の落とし穴</a> › 深いページの負担</div>
+<span class="k-tag">OFFSET の落とし穴</span>
+<h1>OFFSETが大きいと遅くなりやすいのはなぜ</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-limit/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">返すのは2件だけなのに、後ろのページほど重いのはなぜ？</div></div><div class="k-say"><div class="k-who"><img src="/sql-limit/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">飛ばす行も、いったん求めてから捨てているのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>OFFSET で <b>読み飛ばす行もデータベースの中では計算されます</b>。飛ばす数が増えるほど仕事が増えます。</div>
+<h2>使う表: 文具の表 item</h2>
+<div class="k-table"><table><tr><th>id</th><th>name</th><th>price</th></tr><tr><td>1</td><td>ノート</td><td>200</td></tr><tr><td>2</td><td>消しゴム</td><td>100</td></tr><tr><td>3</td><td>定規</td><td>200</td></tr><tr><td>4</td><td>はさみ</td><td>500</td></tr><tr><td>5</td><td>のり</td><td>300</td></tr><tr><td>6</td><td>鉛筆</td><td>100</td></tr><tr><td>7</td><td>下敷き</td><td>400</td></tr><tr><td>8</td><td>付せん</td><td>200</td></tr><tr><td>9</td><td>筆箱</td><td>300</td></tr><tr><td>10</td><td>電卓</td><td>600</td></tr></table></div>
+<h2>SQL と実行結果</h2>
+<h3>8件を読み飛ばして2件</h3>
+<pre class="sql"><code>SELECT id, price FROM item ORDER BY price, id LIMIT 2 OFFSET 8;</code></pre>
+<div class="k-table"><table><tr><th>id</th><th>price</th></tr><tr><td>4</td><td>500</td></tr><tr><td>10</td><td>600</td></tr></table></div>
+<p>上の結果は SQLite 3.49.1 で実行したものです。</p>
+<p>返るのは2行ですが、その前の8行も順にたどっています。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-limit/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">索引があれば、OFFSET の位置へ直接飛べるんじゃない？</div></div><div class="k-say"><div class="k-who"><img src="/sql-limit/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">索引は値を探すには速いが、「何番目か」はたどって数えることになりがちじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>一覧画面の表と索引を設計する人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%87%E3%83%BC%E3%82%BF%E3%83%99%E3%83%BC%E3%82%B9%20%E8%A8%AD%E8%A8%88%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでデータベース設計の本を探す</a></li><li><small>仕事のクエリを直す立場の人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%AE%9F%E8%B7%B5%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の実践書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-limit/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="offset-cost-1"><div class="k-q">問1　SQLite の文書の説明では、LIMIT 7 OFFSET 700 は内部でどう処理される？</div><button type="button">7行を求めて700回くり返す</button><button type="button">701行目へ直接移って7行だけ読む</button><button type="button" data-ok>707行を求めて先頭700行を捨てる</button><div class="k-exp" hidden>LIMIT と OFFSET の和まで計算してから捨てます。</div></div>
+<div class="k-quiz" data-id="offset-cost-2"><div class="k-q">問2　1ページ目は速いのに500ページ目が遅い一覧で、まず疑うのは？</div><button type="button" data-ok>読み飛ばす行の多さ</button><button type="button">返す列の名前の長さ</button><button type="button">LIMIT の件数の多さ</button><div class="k-exp" hidden>返す件数は同じでも、手前の行の数が違います。</div></div>
+<div class="k-quiz" data-id="offset-cost-3"><div class="k-q">問3　深いページでも手間が増えにくい取り方は？</div><button type="button">OFFSET の代わりにカンマの形を使う</button><button type="button">LIMIT を2倍にする</button><button type="button" data-ok>最後に見た値より先を条件で指定する</button><div class="k-exp" hidden>カンマの形も中身は OFFSET です。値の条件なら索引で始点を探せます。</div></div>
+<div class="k-quiz" data-id="offset-cost-4"><div class="k-q">問4　値の条件で続きを取るとき、始点を速く探すために必要なのは？</div><button type="button">索引を全部消すこと</button><button type="button" data-ok>並び順の列に使える索引</button><button type="button">表の全列への索引</button><div class="k-exp" hidden>索引がなければ、条件があっても行を調べて回ります。</div></div>
+<div class="k-quiz" data-id="offset-cost-5"><div class="k-q">問5　OFFSET を使っても困りにくいのはどの場面？</div><button type="button">追加が絶えず起きる深い一覧</button><button type="button">数百万行を最後まで順に出力する処理</button><button type="button" data-ok>行が少なく浅いページしか見ない一覧</button><div class="k-exp" hidden>飛ばす数が小さいうちは負担も小さく、番号で移れる利点があります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>行の位置を書き出して確かめる人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>SQL と結果を左右に並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2024%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けモニターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-limit/keyset-id/"><b>id で続きを取る</b></a><a class="k-card" href="/sql-limit/offset-past-end/"><b>最後より後のページ</b></a><a class="k-card" href="/sql-index/sort/"><b>並べ替えと索引</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-limit/delete-shift/">← 前: 削除で抜け</a><a href="/sql-limit/offset-past-end/">次: 最後より後のページ →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/rowvalue.html" rel="noopener">SQLite公式「Row Values」</a> (2026年12月24日に確認)</li><li><a href="https://www.postgresql.org/docs/current/queries-limit.html" rel="noopener">PostgreSQL公式「LIMIT and OFFSET」</a> (2026年12月24日に確認)</li><li>例の結果は SQLite 3.49.1 で実行し、Python で別に計算した結果と照合しています。PostgreSQL と SQL Server の書き方は公式文書で確かめたもので、実行はしていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-limit/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-limit/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-limit/assets/app.js" defer></script>
+</body>
+</html>

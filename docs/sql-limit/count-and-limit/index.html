@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COUNT(*)にLIMITを付けても件数は絞られない | SQLのLIMITとページ送りノート</title>
+<meta name="description" content="LIMIT は結果の行数を絞る ので、集計の元の行は減りません。先に絞って数えるには、内側の SELECT に LIMIT を書きます。">
+<link rel="canonical" href="https://shoujikireview.com/sql-limit/count-and-limit/">
+<meta property="og:title" content="COUNT(*)にLIMITを付けても件数は絞られない | SQLのLIMITとページ送りノート"><meta property="og:description" content="LIMIT は結果の行数を絞る ので、集計の元の行は減りません。先に絞って数えるには、内側の SELECT に LIMIT を書きます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-limit/count-and-limit/">
+<link rel="icon" href="/sql-limit/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-limit/_kit/kit.css">
+<link rel="stylesheet" href="/sql-limit/assets/site.css">
+<link rel="stylesheet" href="/sql-limit/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"COUNT(*)にLIMITを付けても件数は絞られない","description":"LIMIT は結果の行数を絞る ので、集計の元の行は減りません。先に絞って数えるには、内側の SELECT に LIMIT を書きます。","url":"https://shoujikireview.com/sql-limit/count-and-limit/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLのLIMITとページ送りノート","url":"https://shoujikireview.com/sql-limit/","description":"SQL で先頭の何件かだけを取るときに起きることを、1ページに1つの場面で整理しました。並び順、OFFSET のずれ、続きから取る書き方、ページ数の計算まで、SQLite 3.49.1 の実行結果つきです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"COUNT と LIMIT 確認クイズ","url":"https://shoujikireview.com/sql-limit/count-and-limit/#drill","hasPart":[{"@type":"Question","name":"9行の表で、COUNT(*) を求める文の最後に LIMIT 2 を付けると、値は？","acceptedAnswer":{"@type":"Answer","text":"9"}},{"@type":"Question","name":"GROUP BY の集計に LIMIT 5 を付けると、何が5に絞られる？","acceptedAnswer":{"@type":"Answer","text":"結果のグループの行"}},{"@type":"Question","name":"「条件に合う行が101件以上か」を調べる数え方は？","acceptedAnswer":{"@type":"Answer","text":"内側で LIMIT 101 して外で COUNT"}},{"@type":"Question","name":"一覧の文をそのまま内側に置き、LIMIT 20 を残して数えると、総件数の代わりに得られるのは？","acceptedAnswer":{"@type":"Answer","text":"そのページに出る件数"}},{"@type":"Question","name":"COUNT(*) の文に OFFSET 1 を付けた LIMIT 1 を書くと、結果は？","acceptedAnswer":{"@type":"Answer","text":"0行"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-limit/"},{"@type":"ListItem","position":2,"name":"件数と画面","item":"https://shoujikireview.com/sql-limit/gamen/"},{"@type":"ListItem","position":3,"name":"COUNT と LIMIT","item":"https://shoujikireview.com/sql-limit/count-and-limit/"}]}</script>
+</head>
+<body data-base="/sql-limit/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-limit/"><img src="/sql-limit/_kit/chars/owl.svg" alt="">SQLのLIMITとページ送りノート</a>
+  <nav class="k-nav"><a href="/sql-limit/kihon/">書き方</a><a href="/sql-limit/jun/">並び順</a><a href="/sql-limit/offset/">OFFSET の落とし穴</a><a href="/sql-limit/tsuzuki/">続きから取る</a><a href="/sql-limit/gamen/">件数と画面</a><a href="/sql-limit/ichiran/">索引</a><a href="/sql-limit/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-limit/">トップ</a> › <a href="/sql-limit/gamen/">件数と画面</a> › COUNT と LIMIT</div>
+<span class="k-tag">件数と画面</span>
+<h1>COUNT(*)にLIMITを付けても件数は絞られない</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-limit/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">COUNT の文に LIMIT 3 を付けたら、3まで数えて止まる？</div></div><div class="k-say"><div class="k-who"><img src="/sql-limit/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">止まらぬ。数えた結果は1行で、LIMIT はその結果の行にかかるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>LIMIT は結果の行数を絞る</b> ので、集計の元の行は減りません。先に絞って数えるには、内側の SELECT に LIMIT を書きます。</div>
+<h2>使う表: 文具の表 item</h2>
+<div class="k-table"><table><tr><th>id</th><th>name</th><th>price</th></tr><tr><td>1</td><td>ノート</td><td>200</td></tr><tr><td>2</td><td>消しゴム</td><td>100</td></tr><tr><td>3</td><td>定規</td><td>200</td></tr><tr><td>4</td><td>はさみ</td><td>500</td></tr><tr><td>5</td><td>のり</td><td>300</td></tr><tr><td>6</td><td>鉛筆</td><td>100</td></tr><tr><td>7</td><td>下敷き</td><td>400</td></tr><tr><td>8</td><td>付せん</td><td>200</td></tr><tr><td>9</td><td>筆箱</td><td>300</td></tr><tr><td>10</td><td>電卓</td><td>600</td></tr></table></div>
+<h2>SQL と実行結果</h2>
+<h3>COUNT に LIMIT を付ける</h3>
+<pre class="sql"><code>SELECT COUNT(*) AS n FROM item WHERE price &lt;= 300 LIMIT 3;</code></pre>
+<div class="k-table"><table><tr><th>n</th></tr><tr><td>7</td></tr></table></div>
+<h3>LIMIT した後を数える</h3>
+<pre class="sql"><code>SELECT COUNT(*) AS n FROM (SELECT id FROM item WHERE price &lt;= 300 LIMIT 3);</code></pre>
+<div class="k-table"><table><tr><th>n</th></tr><tr><td>3</td></tr></table></div>
+<p>上の結果は SQLite 3.49.1 で実行したものです。</p>
+<p>300円以下の行は7件です。上は7のまま、下は3になります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-limit/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">「4件以上あるか」だけ知りたいときは？</div></div><div class="k-say"><div class="k-who"><img src="/sql-limit/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">内側で LIMIT 4 してから数えればよいのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>一覧画面をこれから作る人に</small><a href="https://www.amazon.co.jp/s?k=Web%E3%82%A2%E3%83%97%E3%83%AA%E9%96%8B%E7%99%BA%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWeb アプリ開発の本を探す</a></li><li><small>自分で問いを解いて覚えたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%95%8F%E9%A1%8C%E9%9B%86&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-limit/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="count-and-limit-1"><div class="k-q">問1　9行の表で、COUNT(*) を求める文の最後に LIMIT 2 を付けると、値は？</div><button type="button">2</button><button type="button">0</button><button type="button" data-ok>9</button><div class="k-exp" hidden>結果は1行なので、LIMIT 2 では何も変わりません。</div></div>
+<div class="k-quiz" data-id="count-and-limit-2"><div class="k-q">問2　GROUP BY の集計に LIMIT 5 を付けると、何が5に絞られる？</div><button type="button" data-ok>結果のグループの行</button><button type="button">各グループの件数の上限</button><button type="button">集計する元の行</button><div class="k-exp" hidden>集計した後の行にかかります。</div></div>
+<div class="k-quiz" data-id="count-and-limit-3"><div class="k-q">問3　「条件に合う行が101件以上か」を調べる数え方は？</div><button type="button" data-ok>内側で LIMIT 101 して外で COUNT</button><button type="button">LIMIT 101 の後ろに COUNT</button><button type="button">COUNT の文に LIMIT 101</button><div class="k-exp" hidden>内側なら101件で打ち切った集まりを数えます。</div></div>
+<div class="k-quiz" data-id="count-and-limit-4"><div class="k-q">問4　一覧の文をそのまま内側に置き、LIMIT 20 を残して数えると、総件数の代わりに得られるのは？</div><button type="button">総ページ数</button><button type="button">条件に合う全件数</button><button type="button" data-ok>そのページに出る件数</button><div class="k-exp" hidden>切った後を数えるので、最大20になります。</div></div>
+<div class="k-quiz" data-id="count-and-limit-5"><div class="k-q">問5　COUNT(*) の文に OFFSET 1 を付けた LIMIT 1 を書くと、結果は？</div><button type="button">件数そのまま</button><button type="button">件数から1引いた値</button><button type="button" data-ok>0行</button><div class="k-exp" hidden>1行しかない結果を1行飛ばします。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ノートPCで SQL を打つ時間が長い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li><li><small>行の位置を書き出して確かめる人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-limit/total-pages/"><b>総ページ数</b></a><a class="k-card" href="/sql-limit/filter-first/"><b>絞り込みと LIMIT の順</b></a><a class="k-card" href="/sql-window/total-with-limit/"><b>全件数と先頭の数件を一度に取る</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-limit/total-pages/">← 前: 総ページ数</a><a href="/sql-limit/has-next/">次: 次の有無 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/lang_select.html" rel="noopener">SQLite公式「SELECT」</a> (2026年12月24日に確認)</li><li>例の結果は SQLite 3.49.1 で実行し、Python で別に計算した結果と照合しています。PostgreSQL と SQL Server の書き方は公式文書で確かめたもので、実行はしていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-limit/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-limit/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-limit/assets/app.js" defer></script>
+</body>
+</html>

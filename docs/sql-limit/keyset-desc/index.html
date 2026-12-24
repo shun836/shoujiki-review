@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>新着順の続きは id &lt; ? で取る｜追加があってもずれない | SQLのLIMITとページ送りノート</title>
+<meta name="description" content="新しい順では WHERE id &lt; 最後の id ORDER BY id DESC です。先頭に追加があっても、続きの範囲は変わりません。">
+<link rel="canonical" href="https://shoujikireview.com/sql-limit/keyset-desc/">
+<meta property="og:title" content="新着順の続きは id &lt; ? で取る｜追加があってもずれない | SQLのLIMITとページ送りノート"><meta property="og:description" content="新しい順では WHERE id &lt; 最後の id ORDER BY id DESC です。先頭に追加があっても、続きの範囲は変わりません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-limit/keyset-desc/">
+<link rel="icon" href="/sql-limit/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-limit/_kit/kit.css">
+<link rel="stylesheet" href="/sql-limit/assets/site.css">
+<link rel="stylesheet" href="/sql-limit/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"新着順の続きは id < ? で取る｜追加があってもずれない","description":"新しい順では WHERE id < 最後の id ORDER BY id DESC です。先頭に追加があっても、続きの範囲は変わりません。","url":"https://shoujikireview.com/sql-limit/keyset-desc/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLのLIMITとページ送りノート","url":"https://shoujikireview.com/sql-limit/","description":"SQL で先頭の何件かだけを取るときに起きることを、1ページに1つの場面で整理しました。並び順、OFFSET のずれ、続きから取る書き方、ページ数の計算まで、SQLite 3.49.1 の実行結果つきです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"新着順の続き 確認クイズ","url":"https://shoujikireview.com/sql-limit/keyset-desc/#drill","hasPart":[{"@type":"Question","name":"id が 3、4、8、10、15 の表を新しい順に読み、最後に見たのが 10 です。WHERE id < 10 ORDER BY id DESC LIMIT 2 の結果は？","acceptedAnswer":{"@type":"Answer","text":"8・4"}},{"@type":"Question","name":"新着順なのに条件を id > 最後の id にすると、返るのはどんな行？","acceptedAnswer":{"@type":"Answer","text":"すでに通り過ぎた新しい側の行"}},{"@type":"Question","name":"降順の続きを取るとき、ORDER BY id DESC を省くとどうなる？","acceptedAnswer":{"@type":"Answer","text":"どの行が返るか保証されない"}},{"@type":"Question","name":"WHERE id < 最後の id で続きを取る方法で、先頭への追加があっても重複しないのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"条件が値の範囲で、行数を数えていないから"}},{"@type":"Question","name":"id が登録順に大きくなる前提が崩れ、後から小さい id が入りうる表では？","acceptedAnswer":{"@type":"Answer","text":"新着順の目印に id だけを使えない"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-limit/"},{"@type":"ListItem","position":2,"name":"続きから取る","item":"https://shoujikireview.com/sql-limit/tsuzuki/"},{"@type":"ListItem","position":3,"name":"新着順の続き","item":"https://shoujikireview.com/sql-limit/keyset-desc/"}]}</script>
+</head>
+<body data-base="/sql-limit/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-limit/"><img src="/sql-limit/_kit/chars/owl.svg" alt="">SQLのLIMITとページ送りノート</a>
+  <nav class="k-nav"><a href="/sql-limit/kihon/">書き方</a><a href="/sql-limit/jun/">並び順</a><a href="/sql-limit/offset/">OFFSET の落とし穴</a><a href="/sql-limit/tsuzuki/">続きから取る</a><a href="/sql-limit/gamen/">件数と画面</a><a href="/sql-limit/ichiran/">索引</a><a href="/sql-limit/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-limit/">トップ</a> › <a href="/sql-limit/tsuzuki/">続きから取る</a> › 新着順の続き</div>
+<span class="k-tag">続きから取る</span>
+<h1>新着順の続きは id &lt; ? で取る｜追加があってもずれない</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-limit/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">新着順だと、続きの条件の向きはどうなるの？</div></div><div class="k-say"><div class="k-who"><img src="/sql-limit/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">古いほうへ進むから、最後に見た id より小さい行じゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>新しい順では <b>WHERE id &lt; 最後の id ORDER BY id DESC</b> です。先頭に追加があっても、続きの範囲は変わりません。</div>
+<h2>使う表: お知らせの表 post (id が大きいほど新しい)</h2>
+<div class="k-table"><table><tr><th>id</th><th>title</th></tr><tr><td>1</td><td>お知らせ1</td></tr><tr><td>2</td><td>お知らせ2</td></tr><tr><td>3</td><td>お知らせ3</td></tr><tr><td>4</td><td>お知らせ4</td></tr><tr><td>5</td><td>お知らせ5</td></tr><tr><td>6</td><td>お知らせ6</td></tr></table></div>
+<h2>SQL と実行結果</h2>
+<h3>1ページ目</h3>
+<pre class="sql"><code>SELECT id, title FROM post ORDER BY id DESC LIMIT 3;</code></pre>
+<div class="k-table"><table><tr><th>id</th><th>title</th></tr><tr><td>6</td><td>お知らせ6</td></tr><tr><td>5</td><td>お知らせ5</td></tr><tr><td>4</td><td>お知らせ4</td></tr></table></div>
+<h3>新しいお知らせが1件入る</h3>
+<pre class="sql"><code>INSERT INTO post VALUES (7, &#x27;お知らせ7&#x27;);</code></pre>
+<h3>続き (最後に見た id は 4)</h3>
+<pre class="sql"><code>SELECT id, title FROM post WHERE id &lt; 4 ORDER BY id DESC LIMIT 3;</code></pre>
+<div class="k-table"><table><tr><th>id</th><th>title</th></tr><tr><td>3</td><td>お知らせ3</td></tr><tr><td>2</td><td>お知らせ2</td></tr><tr><td>1</td><td>お知らせ1</td></tr></table></div>
+<p>上の結果は SQLite 3.49.1 で実行したものです。</p>
+<p>id 7 が増えても、続きは 3、2、1 のままで重複がありません。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-limit/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">追加された7は、もう見られないの？</div></div><div class="k-say"><div class="k-who"><img src="/sql-limit/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">先頭のページを読み直せば出るぞ。続きの取得とは別の話じゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>一覧画面の表と索引を設計する人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%87%E3%83%BC%E3%82%BF%E3%83%99%E3%83%BC%E3%82%B9%20%E8%A8%AD%E8%A8%88%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでデータベース設計の本を探す</a></li><li><small>手元の SQLite で動かして試す人に</small><a href="https://www.amazon.co.jp/s?k=SQLite%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQLite の解説書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-limit/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="keyset-desc-1"><div class="k-q">問1　id が 3、4、8、10、15 の表を新しい順に読み、最後に見たのが 10 です。WHERE id &lt; 10 ORDER BY id DESC LIMIT 2 の結果は？</div><button type="button">3・4</button><button type="button">15・8</button><button type="button" data-ok>8・4</button><div class="k-exp" hidden>10より小さい行を大きい順に2件です。</div></div>
+<div class="k-quiz" data-id="keyset-desc-2"><div class="k-q">問2　新着順なのに条件を id &gt; 最後の id にすると、返るのはどんな行？</div><button type="button">次に見るべき古い行</button><button type="button" data-ok>すでに通り過ぎた新しい側の行</button><button type="button">全部の行</button><div class="k-exp" hidden>並びの向きと条件の向きは組にします。</div></div>
+<div class="k-quiz" data-id="keyset-desc-3"><div class="k-q">問3　降順の続きを取るとき、ORDER BY id DESC を省くとどうなる？</div><button type="button">条件が無効になる</button><button type="button">自動で降順になる</button><button type="button" data-ok>どの行が返るか保証されない</button><div class="k-exp" hidden>条件は対象を絞るだけで、切り取る順は決めません。</div></div>
+<div class="k-quiz" data-id="keyset-desc-4"><div class="k-q">問4　WHERE id &lt; 最後の id で続きを取る方法で、先頭への追加があっても重複しないのはなぜ？</div><button type="button">追加された行が id を持たないから</button><button type="button" data-ok>条件が値の範囲で、行数を数えていないから</button><button type="button">追加の間は表が固定されるから</button><div class="k-exp" hidden>目印より小さい範囲の中身は、追加では変わりません。</div></div>
+<div class="k-quiz" data-id="keyset-desc-5"><div class="k-q">問5　id が登録順に大きくなる前提が崩れ、後から小さい id が入りうる表では？</div><button type="button" data-ok>新着順の目印に id だけを使えない</button><button type="button">id &lt; ? は構文エラーになる</button><button type="button">OFFSET と同じ動きになる</button><div class="k-exp" hidden>値の順が新しさの順と一致しなくなります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>SQL と結果を左右に並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2024%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けモニターを探す</a></li><li><small>ノートPCで SQL を打つ時間が長い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-limit/keyset-id/"><b>id で続きを取る</b></a><a class="k-card" href="/sql-limit/insert-shift/"><b>追加で重複</b></a></div>
+<div class="k-pager"><a href="/sql-limit/keyset-id/">← 前: id で続きを取る</a><a href="/sql-limit/keyset-row-value/">次: 2列の続き →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/rowvalue.html" rel="noopener">SQLite公式「Row Values」</a> (2026年12月24日に確認)</li><li>例の結果は SQLite 3.49.1 で実行し、Python で別に計算した結果と照合しています。PostgreSQL と SQL Server の書き方は公式文書で確かめたもので、実行はしていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-limit/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-limit/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-limit/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OFFSETが件数を超えるとエラーではなく0行になる | SQLのLIMITとページ送りノート</title>
+<meta name="description" content="OFFSET が行数以上なら結果は0行 です。最後のページは、残りの件数だけが返ります。">
+<link rel="canonical" href="https://shoujikireview.com/sql-limit/offset-past-end/">
+<meta property="og:title" content="OFFSETが件数を超えるとエラーではなく0行になる | SQLのLIMITとページ送りノート"><meta property="og:description" content="OFFSET が行数以上なら結果は0行 です。最後のページは、残りの件数だけが返ります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-limit/offset-past-end/">
+<link rel="icon" href="/sql-limit/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-limit/_kit/kit.css">
+<link rel="stylesheet" href="/sql-limit/assets/site.css">
+<link rel="stylesheet" href="/sql-limit/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"OFFSETが件数を超えるとエラーではなく0行になる","description":"OFFSET が行数以上なら結果は0行 です。最後のページは、残りの件数だけが返ります。","url":"https://shoujikireview.com/sql-limit/offset-past-end/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLのLIMITとページ送りノート","url":"https://shoujikireview.com/sql-limit/","description":"SQL で先頭の何件かだけを取るときに起きることを、1ページに1つの場面で整理しました。並び順、OFFSET のずれ、続きから取る書き方、ページ数の計算まで、SQLite 3.49.1 の実行結果つきです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"最後より後のページ 確認クイズ","url":"https://shoujikireview.com/sql-limit/offset-past-end/#drill","hasPart":[{"@type":"Question","name":"23行の表で LIMIT 10 OFFSET 20 を実行すると何行返る？","acceptedAnswer":{"@type":"Answer","text":"3行"}},{"@type":"Question","name":"画面が「結果が0行ならデータなし」と表示する作りだと、誤表示になるのは？","acceptedAnswer":{"@type":"Answer","text":"行があるのにページ番号が大きすぎたとき"}},{"@type":"Question","name":"30行を1ページ10件で表示します。4ページ目の結果は？","acceptedAnswer":{"@type":"Answer","text":"0行"}},{"@type":"Question","name":"見ている間に削除が進んで総ページ数が減りました。開いていた最後のページを読み直すと起こりうるのは？","acceptedAnswer":{"@type":"Answer","text":"0行になる"}},{"@type":"Question","name":"最後のページより先の番号が指定されたときの扱いとして筋が通るのは？","acceptedAnswer":{"@type":"Answer","text":"総ページ数と比べて最後のページへ直す"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-limit/"},{"@type":"ListItem","position":2,"name":"OFFSET の落とし穴","item":"https://shoujikireview.com/sql-limit/offset/"},{"@type":"ListItem","position":3,"name":"最後より後のページ","item":"https://shoujikireview.com/sql-limit/offset-past-end/"}]}</script>
+</head>
+<body data-base="/sql-limit/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-limit/"><img src="/sql-limit/_kit/chars/owl.svg" alt="">SQLのLIMITとページ送りノート</a>
+  <nav class="k-nav"><a href="/sql-limit/kihon/">書き方</a><a href="/sql-limit/jun/">並び順</a><a href="/sql-limit/offset/">OFFSET の落とし穴</a><a href="/sql-limit/tsuzuki/">続きから取る</a><a href="/sql-limit/gamen/">件数と画面</a><a href="/sql-limit/ichiran/">索引</a><a href="/sql-limit/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-limit/">トップ</a> › <a href="/sql-limit/offset/">OFFSET の落とし穴</a> › 最後より後のページ</div>
+<span class="k-tag">OFFSET の落とし穴</span>
+<h1>OFFSETが件数を超えるとエラーではなく0行になる</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-limit/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">10件しかないのに5ページ目を開いたら、何が返るの？</div></div><div class="k-say"><div class="k-who"><img src="/sql-limit/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">何も返らぬ。飛ばすだけで行が尽きるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>OFFSET が行数以上なら結果は0行</b> です。最後のページは、残りの件数だけが返ります。</div>
+<h2>使う表: 文具の表 item</h2>
+<div class="k-table"><table><tr><th>id</th><th>name</th><th>price</th></tr><tr><td>1</td><td>ノート</td><td>200</td></tr><tr><td>2</td><td>消しゴム</td><td>100</td></tr><tr><td>3</td><td>定規</td><td>200</td></tr><tr><td>4</td><td>はさみ</td><td>500</td></tr><tr><td>5</td><td>のり</td><td>300</td></tr><tr><td>6</td><td>鉛筆</td><td>100</td></tr><tr><td>7</td><td>下敷き</td><td>400</td></tr><tr><td>8</td><td>付せん</td><td>200</td></tr><tr><td>9</td><td>筆箱</td><td>300</td></tr><tr><td>10</td><td>電卓</td><td>600</td></tr></table></div>
+<h2>SQL と実行結果</h2>
+<h3>最後のページ (4ページ目)</h3>
+<pre class="sql"><code>SELECT id, price FROM item ORDER BY price, id LIMIT 3 OFFSET 9;</code></pre>
+<div class="k-table"><table><tr><th>id</th><th>price</th></tr><tr><td>10</td><td>600</td></tr></table></div>
+<h3>その次 (5ページ目)</h3>
+<pre class="sql"><code>SELECT id, price FROM item ORDER BY price, id LIMIT 3 OFFSET 12;</code></pre>
+<p>結果は0行です。</p>
+<p>上の結果は SQLite 3.49.1 で実行したものです。</p>
+<p>4ページ目は残った1行だけ、5ページ目は0行です。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-limit/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">0行なら、データが1件もないってことだよね？</div></div><div class="k-say"><div class="k-who"><img src="/sql-limit/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">違うこともあるのじゃ。行き過ぎただけかもしれぬ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>一覧画面の表と索引を設計する人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%87%E3%83%BC%E3%82%BF%E3%83%99%E3%83%BC%E3%82%B9%20%E8%A8%AD%E8%A8%88%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでデータベース設計の本を探す</a></li><li><small>仕事のクエリを直す立場の人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%AE%9F%E8%B7%B5%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の実践書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-limit/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="offset-past-end-1"><div class="k-q">問1　23行の表で LIMIT 10 OFFSET 20 を実行すると何行返る？</div><button type="button">10行</button><button type="button">0行</button><button type="button" data-ok>3行</button><div class="k-exp" hidden>20行を飛ばした残りは3行です。</div></div>
+<div class="k-quiz" data-id="offset-past-end-2"><div class="k-q">問2　画面が「結果が0行ならデータなし」と表示する作りだと、誤表示になるのは？</div><button type="button">LIMIT が10のとき</button><button type="button" data-ok>行があるのにページ番号が大きすぎたとき</button><button type="button">表が本当に空のとき</button><div class="k-exp" hidden>0行の理由が2つあるので、総件数で区別します。</div></div>
+<div class="k-quiz" data-id="offset-past-end-3"><div class="k-q">問3　30行を1ページ10件で表示します。4ページ目の結果は？</div><button type="button">先頭の10件</button><button type="button" data-ok>0行</button><button type="button">最後の10件</button><div class="k-exp" hidden>OFFSET 30 は行数と同じなので、残りがありません。</div></div>
+<div class="k-quiz" data-id="offset-past-end-4"><div class="k-q">問4　見ている間に削除が進んで総ページ数が減りました。開いていた最後のページを読み直すと起こりうるのは？</div><button type="button" data-ok>0行になる</button><button type="button">必ずエラーになる</button><button type="button">自動で前のページが返る</button><div class="k-exp" hidden>データベースは番号を直してくれないので、画面側で対応します。</div></div>
+<div class="k-quiz" data-id="offset-past-end-5"><div class="k-q">問5　最後のページより先の番号が指定されたときの扱いとして筋が通るのは？</div><button type="button">SQL のエラーを待つ</button><button type="button">OFFSET を負にする</button><button type="button" data-ok>総ページ数と比べて最後のページへ直す</button><div class="k-exp" hidden>エラーは出ないため、自分で比べる必要があります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>行の位置を書き出して確かめる人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>SQL と結果を左右に並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2024%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けモニターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-limit/total-pages/"><b>総ページ数</b></a><a class="k-card" href="/sql-limit/has-next/"><b>次の有無</b></a></div>
+<div class="k-pager"><a href="/sql-limit/offset-cost/">← 前: 深いページの負担</a><a href="/sql-limit/keyset-id/">次: id で続きを取る →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/lang_select.html" rel="noopener">SQLite公式「SELECT」</a> (2026年12月24日に確認)</li><li>例の結果は SQLite 3.49.1 で実行し、Python で別に計算した結果と照合しています。PostgreSQL と SQL Server の書き方は公式文書で確かめたもので、実行はしていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-limit/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-limit/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-limit/assets/app.js" defer></script>
+</body>
+</html>

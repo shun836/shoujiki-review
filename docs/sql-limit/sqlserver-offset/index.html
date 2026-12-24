@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SQL ServerのOFFSET FETCHの書き方とORDER BY | SQLのLIMITとページ送りノート</title>
+<meta name="description" content="ORDER BY ... OFFSET n ROWS FETCH NEXT m ROWS ONLY の形です。OFFSET と FETCH は ORDER BY の一部なので、並び順の指定が必要です。">
+<link rel="canonical" href="https://shoujikireview.com/sql-limit/sqlserver-offset/">
+<meta property="og:title" content="SQL ServerのOFFSET FETCHの書き方とORDER BY | SQLのLIMITとページ送りノート"><meta property="og:description" content="ORDER BY ... OFFSET n ROWS FETCH NEXT m ROWS ONLY の形です。OFFSET と FETCH は ORDER BY の一部なので、並び順の指定が必要です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-limit/sqlserver-offset/">
+<link rel="icon" href="/sql-limit/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-limit/_kit/kit.css">
+<link rel="stylesheet" href="/sql-limit/assets/site.css">
+<link rel="stylesheet" href="/sql-limit/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"SQL ServerのOFFSET FETCHの書き方とORDER BY","description":"ORDER BY ... OFFSET n ROWS FETCH NEXT m ROWS ONLY の形です。OFFSET と FETCH は ORDER BY の一部なので、並び順の指定が必要です。","url":"https://shoujikireview.com/sql-limit/sqlserver-offset/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLのLIMITとページ送りノート","url":"https://shoujikireview.com/sql-limit/","description":"SQL で先頭の何件かだけを取るときに起きることを、1ページに1つの場面で整理しました。並び順、OFFSET のずれ、続きから取る書き方、ページ数の計算まで、SQLite 3.49.1 の実行結果つきです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"SQL Server の OFFSET FETCH 確認クイズ","url":"https://shoujikireview.com/sql-limit/sqlserver-offset/#drill","hasPart":[{"@type":"Question","name":"SQL Server で21件目から10件を取る指定は？","acceptedAnswer":{"@type":"Answer","text":"OFFSET 20 ROWS FETCH NEXT 10 ROWS ONLY"}},{"@type":"Question","name":"SQL Server の FETCH NEXT だけを書き、OFFSET を省くとどうなる？","acceptedAnswer":{"@type":"Answer","text":"構文として認められない"}},{"@type":"Question","name":"SQL Server で OFFSET を使う文に必要な句は？","acceptedAnswer":{"@type":"Answer","text":"ORDER BY"}},{"@type":"Question","name":"SQL Server の公式文書が、ページの取得を何度も行うときの安定のために挙げる条件は？","acceptedAnswer":{"@type":"Answer","text":"一意な並びと、同じトランザクションでの実行"}},{"@type":"Question","name":"SQL Server で2回のページ取得の間に行が追加されうる理由は？","acceptedAnswer":{"@type":"Answer","text":"各回の問い合わせが独立しているから"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-limit/"},{"@type":"ListItem","position":2,"name":"製品ごとの書き方","item":"https://shoujikireview.com/sql-limit/seihin/"},{"@type":"ListItem","position":3,"name":"SQL Server の OFFSET FETCH","item":"https://shoujikireview.com/sql-limit/sqlserver-offset/"}]}</script>
+</head>
+<body data-base="/sql-limit/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-limit/"><img src="/sql-limit/_kit/chars/owl.svg" alt="">SQLのLIMITとページ送りノート</a>
+  <nav class="k-nav"><a href="/sql-limit/kihon/">書き方</a><a href="/sql-limit/jun/">並び順</a><a href="/sql-limit/offset/">OFFSET の落とし穴</a><a href="/sql-limit/tsuzuki/">続きから取る</a><a href="/sql-limit/gamen/">件数と画面</a><a href="/sql-limit/ichiran/">索引</a><a href="/sql-limit/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-limit/">トップ</a> › <a href="/sql-limit/seihin/">製品ごとの書き方</a> › SQL Server の OFFSET FETCH</div>
+<span class="k-tag">製品ごとの書き方</span>
+<h1>SQL ServerのOFFSET FETCHの書き方とORDER BY</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-limit/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">SQL Server で LIMIT と書いたら動かなかったの。</div></div><div class="k-say"><div class="k-who"><img src="/sql-limit/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">SQL Server では ORDER BY の後ろに OFFSET と FETCH を書くのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>ORDER BY ... OFFSET n ROWS FETCH NEXT m ROWS ONLY</b> の形です。OFFSET と FETCH は ORDER BY の一部なので、並び順の指定が必要です。</div>
+<div class="k-table"><table><tr><th>やりたいこと</th><th>SQLite の形</th><th>SQL Server の形</th></tr><tr><td>先頭の10件</td><td>ORDER BY id LIMIT 10</td><td>ORDER BY id OFFSET 0 ROWS FETCH NEXT 10 ROWS ONLY</td></tr><tr><td>11件目から10件</td><td>ORDER BY id LIMIT 10 OFFSET 10</td><td>ORDER BY id OFFSET 10 ROWS FETCH NEXT 10 ROWS ONLY</td></tr><tr><td>11件目から最後まで</td><td>ORDER BY id LIMIT -1 OFFSET 10</td><td>ORDER BY id OFFSET 10 ROWS</td></tr></table></div>
+<p>SQL Server の列は公式文書の書き方に沿ったもので、実行して確かめたものではありません。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-limit/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">安定した結果にするには、それだけで足りるの？</div></div><div class="k-say"><div class="k-who"><img src="/sql-limit/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">並びに使う列が一意であることも、公式文書は条件に挙げておるぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>PostgreSQL や SQL Server を使う現場の人に</small><a href="https://www.amazon.co.jp/s?k=PostgreSQL%20SQL%20Server%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでデータベース製品の解説書を探す</a></li><li><small>仕事のクエリを直す立場の人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%AE%9F%E8%B7%B5%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の実践書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-limit/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="sqlserver-offset-1"><div class="k-q">問1　SQL Server で21件目から10件を取る指定は？</div><button type="button" data-ok>OFFSET 20 ROWS FETCH NEXT 10 ROWS ONLY</button><button type="button">OFFSET 10 ROWS FETCH NEXT 20 ROWS ONLY</button><button type="button">OFFSET 21 ROWS FETCH NEXT 10 ROWS ONLY</button><div class="k-exp" hidden>飛ばすのは20行、取るのは10行です。</div></div>
+<div class="k-quiz" data-id="sqlserver-offset-2"><div class="k-q">問2　SQL Server の FETCH NEXT だけを書き、OFFSET を省くとどうなる？</div><button type="button">先頭から取る</button><button type="button">末尾から取る</button><button type="button" data-ok>構文として認められない</button><div class="k-exp" hidden>FETCH は OFFSET の後ろに書く形なので、先頭からは OFFSET 0 ROWS と書きます。</div></div>
+<div class="k-quiz" data-id="sqlserver-offset-3"><div class="k-q">問3　SQL Server で OFFSET を使う文に必要な句は？</div><button type="button" data-ok>ORDER BY</button><button type="button">GROUP BY</button><button type="button">HAVING</button><div class="k-exp" hidden>OFFSET と FETCH は ORDER BY 句の指定です。</div></div>
+<div class="k-quiz" data-id="sqlserver-offset-4"><div class="k-q">問4　SQL Server の公式文書が、ページの取得を何度も行うときの安定のために挙げる条件は？</div><button type="button">TOP の併用と、DISTINCT</button><button type="button" data-ok>一意な並びと、同じトランザクションでの実行</button><button type="button">LIMIT の併用と、索引の削除</button><div class="k-exp" hidden>分離レベルは snapshot か serializable が挙げられています。</div></div>
+<div class="k-quiz" data-id="sqlserver-offset-5"><div class="k-q">問5　SQL Server で2回のページ取得の間に行が追加されうる理由は？</div><button type="button">FETCH が行を固定するから</button><button type="button" data-ok>各回の問い合わせが独立しているから</button><button type="button">OFFSET が結果を保存するから</button><div class="k-exp" hidden>公式文書は、それぞれの問い合わせは互いに関係しないと述べています。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>本の構文の箇所にすぐ戻りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E3%82%A4%E3%83%B3%E3%83%87%E3%83%83%E3%82%AF%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで付せんを探す</a></li><li><small>SQL と結果を左右に並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2024%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けモニターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-limit/sqlserver-top/"><b>SQL Server の TOP</b></a><a class="k-card" href="/sql-limit/postgres-limit/"><b>PostgreSQL</b></a></div>
+<div class="k-pager"><a href="/sql-limit/postgres-limit/">← 前: PostgreSQL</a><a href="/sql-limit/sqlserver-top/">次: SQL Server の TOP →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://learn.microsoft.com/en-us/sql/t-sql/queries/select-order-by-clause-transact-sql?view=sql-server-ver17" rel="noopener">Microsoft公式「ORDER BY 句 (Transact-SQL)」</a> (2026年12月24日に確認)</li><li>例の結果は SQLite 3.49.1 で実行し、Python で別に計算した結果と照合しています。PostgreSQL と SQL Server の書き方は公式文書で確かめたもので、実行はしていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-limit/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-limit/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-limit/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SQLのLIMITで先頭の3件だけを取り出す書き方 | SQLのLIMITとページ送りノート</title>
+<meta name="description" content="ORDER BY の後ろに LIMIT 件数 を書きます。件数は上限なので、行が足りなければある分だけ返ります。">
+<link rel="canonical" href="https://shoujikireview.com/sql-limit/limit-kihon/">
+<meta property="og:title" content="SQLのLIMITで先頭の3件だけを取り出す書き方 | SQLのLIMITとページ送りノート"><meta property="og:description" content="ORDER BY の後ろに LIMIT 件数 を書きます。件数は上限なので、行が足りなければある分だけ返ります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-limit/limit-kihon/">
+<link rel="icon" href="/sql-limit/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-limit/_kit/kit.css">
+<link rel="stylesheet" href="/sql-limit/assets/site.css">
+<link rel="stylesheet" href="/sql-limit/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"SQLのLIMITで先頭の3件だけを取り出す書き方","description":"ORDER BY の後ろに LIMIT 件数 を書きます。件数は上限なので、行が足りなければある分だけ返ります。","url":"https://shoujikireview.com/sql-limit/limit-kihon/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLのLIMITとページ送りノート","url":"https://shoujikireview.com/sql-limit/","description":"SQL で先頭の何件かだけを取るときに起きることを、1ページに1つの場面で整理しました。並び順、OFFSET のずれ、続きから取る書き方、ページ数の計算まで、SQLite 3.49.1 の実行結果つきです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"LIMIT の基本 確認クイズ","url":"https://shoujikireview.com/sql-limit/limit-kihon/#drill","hasPart":[{"@type":"Question","name":"1から8までの数が1行ずつある表で ORDER BY n LIMIT 4 を実行すると、返る n は？","acceptedAnswer":{"@type":"Answer","text":"1・2・3・4"}},{"@type":"Question","name":"行が2つだけの表に LIMIT 5 を付けた SELECT は何行返す？","acceptedAnswer":{"@type":"Answer","text":"2行"}},{"@type":"Question","name":"安い順の先頭3件がほしいのに ORDER BY price を書き忘れると、何が起きる？","acceptedAnswer":{"@type":"Answer","text":"どの3行が返るか決まらない"}},{"@type":"Question","name":"SELECT で ORDER BY と LIMIT の両方を書くとき、書く順番は？","acceptedAnswer":{"@type":"Answer","text":"ORDER BY を先、LIMIT を後"}},{"@type":"Question","name":"高い順の先頭3件を取るには、どこを変える？","acceptedAnswer":{"@type":"Answer","text":"ORDER BY price DESC にする"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-limit/"},{"@type":"ListItem","position":2,"name":"書き方","item":"https://shoujikireview.com/sql-limit/kihon/"},{"@type":"ListItem","position":3,"name":"LIMIT の基本","item":"https://shoujikireview.com/sql-limit/limit-kihon/"}]}</script>
+</head>
+<body data-base="/sql-limit/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-limit/"><img src="/sql-limit/_kit/chars/owl.svg" alt="">SQLのLIMITとページ送りノート</a>
+  <nav class="k-nav"><a href="/sql-limit/kihon/">書き方</a><a href="/sql-limit/jun/">並び順</a><a href="/sql-limit/offset/">OFFSET の落とし穴</a><a href="/sql-limit/tsuzuki/">続きから取る</a><a href="/sql-limit/gamen/">件数と画面</a><a href="/sql-limit/ichiran/">索引</a><a href="/sql-limit/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-limit/">トップ</a> › <a href="/sql-limit/kihon/">書き方</a> › LIMIT の基本</div>
+<span class="k-tag">書き方</span>
+<h1>SQLのLIMITで先頭の3件だけを取り出す書き方</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-limit/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">安い順に3つだけ見たいとき、どこに何を書くの？</div></div><div class="k-say"><div class="k-who"><img src="/sql-limit/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">ORDER BY で並べて、文の最後に LIMIT 3 を付けるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>ORDER BY の後ろに LIMIT 件数</b> を書きます。件数は上限なので、行が足りなければある分だけ返ります。</div>
+<h2>使う表: 文具の表 item</h2>
+<div class="k-table"><table><tr><th>id</th><th>name</th><th>price</th></tr><tr><td>1</td><td>ノート</td><td>200</td></tr><tr><td>2</td><td>消しゴム</td><td>100</td></tr><tr><td>3</td><td>定規</td><td>200</td></tr><tr><td>4</td><td>はさみ</td><td>500</td></tr><tr><td>5</td><td>のり</td><td>300</td></tr><tr><td>6</td><td>鉛筆</td><td>100</td></tr><tr><td>7</td><td>下敷き</td><td>400</td></tr><tr><td>8</td><td>付せん</td><td>200</td></tr><tr><td>9</td><td>筆箱</td><td>300</td></tr><tr><td>10</td><td>電卓</td><td>600</td></tr></table></div>
+<h2>SQL と実行結果</h2>
+<h3>安い順の先頭3件</h3>
+<pre class="sql"><code>SELECT id, price FROM item ORDER BY price, id LIMIT 3;</code></pre>
+<div class="k-table"><table><tr><th>id</th><th>price</th></tr><tr><td>2</td><td>100</td></tr><tr><td>6</td><td>100</td></tr><tr><td>1</td><td>200</td></tr></table></div>
+<p>上の結果は SQLite 3.49.1 で実行したものです。</p>
+<p>price が200の行は3つありますが、id の順も指定したので、3件目は id 1 の行に決まります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-limit/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">LIMIT 3 は、必ず3行返すという意味だよね？</div></div><div class="k-say"><div class="k-who"><img src="/sql-limit/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">多くても3行という意味じゃ。条件に合う行が1つなら1行になるぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>SQL を最初から読み直したい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の入門書を探す</a></li><li><small>自分で問いを解いて覚えたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%95%8F%E9%A1%8C%E9%9B%86&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-limit/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="limit-kihon-1"><div class="k-q">問1　1から8までの数が1行ずつある表で ORDER BY n LIMIT 4 を実行すると、返る n は？</div><button type="button" data-ok>1・2・3・4</button><button type="button">5・6・7・8</button><button type="button">4</button><div class="k-exp" hidden>小さい順に並べた先頭から4行です。</div></div>
+<div class="k-quiz" data-id="limit-kihon-2"><div class="k-q">問2　行が2つだけの表に LIMIT 5 を付けた SELECT は何行返す？</div><button type="button" data-ok>2行</button><button type="button">0行</button><button type="button">5行</button><div class="k-exp" hidden>LIMIT は上限なので、ある行がそのまま返ります。</div></div>
+<div class="k-quiz" data-id="limit-kihon-3"><div class="k-q">問3　安い順の先頭3件がほしいのに ORDER BY price を書き忘れると、何が起きる？</div><button type="button">構文エラーになる</button><button type="button" data-ok>どの3行が返るか決まらない</button><button type="button">自動で安い順になる</button><div class="k-exp" hidden>並び順を指定しない結果の順は定められていません。</div></div>
+<div class="k-quiz" data-id="limit-kihon-4"><div class="k-q">問4　SELECT で ORDER BY と LIMIT の両方を書くとき、書く順番は？</div><button type="button" data-ok>ORDER BY を先、LIMIT を後</button><button type="button">どちらの順でも同じ</button><button type="button">LIMIT を先、ORDER BY を後</button><div class="k-exp" hidden>LIMIT は文の最後に置きます。逆に書くと構文エラーです。</div></div>
+<div class="k-quiz" data-id="limit-kihon-5"><div class="k-q">問5　高い順の先頭3件を取るには、どこを変える？</div><button type="button">LIMIT 3 DESC と書く</button><button type="button" data-ok>ORDER BY price DESC にする</button><button type="button">LIMIT -3 にする</button><div class="k-exp" hidden>向きは並べ替えの側で指定します。LIMIT は件数だけを受け取ります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>SQL と結果を左右に並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2024%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けモニターを探す</a></li><li><small>行の位置を書き出して確かめる人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-limit/offset-page/"><b>OFFSET とページ番号</b></a><a class="k-card" href="/sql-limit/tie-unique/"><b>同じ値の順</b></a><a class="k-card" href="/sql-index/order-by/"><b>ORDER BY と索引</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><span></span><a href="/sql-limit/offset-page/">次: OFFSET とページ番号 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/lang_select.html" rel="noopener">SQLite公式「SELECT」</a> (2026年12月24日に確認)</li><li>例の結果は SQLite 3.49.1 で実行し、Python で別に計算した結果と照合しています。PostgreSQL と SQL Server の書き方は公式文書で確かめたもので、実行はしていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-limit/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-limit/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-limit/assets/app.js" defer></script>
+</body>
+</html>
