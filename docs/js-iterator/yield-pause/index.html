@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ジェネレータ関数を呼んでも中身が動かないのはなぜ？ | JavaScriptのイテレータとジェネレータノート</title>
+<meta name="description" content="ジェネレータ関数は呼んだ時点では実行されず、next() のたびに次の yield まで進んで止まります。">
+<link rel="canonical" href="https://shoujikireview.com/js-iterator/yield-pause/">
+<meta property="og:title" content="ジェネレータ関数を呼んでも中身が動かないのはなぜ？ | JavaScriptのイテレータとジェネレータノート"><meta property="og:description" content="ジェネレータ関数は呼んだ時点では実行されず、next() のたびに次の yield まで進んで止まります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-iterator/yield-pause/">
+<link rel="icon" href="/js-iterator/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-iterator/_kit/kit.css">
+<link rel="stylesheet" href="/js-iterator/assets/site.css">
+<link rel="stylesheet" href="/js-iterator/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"ジェネレータ関数を呼んでも中身が動かないのはなぜ？","description":"ジェネレータ関数は呼んだ時点では実行されず、next() のたびに次の yield まで進んで止まります。","url":"https://shoujikireview.com/js-iterator/yield-pause/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"JavaScriptのイテレータとジェネレータノート","url":"https://shoujikireview.com/js-iterator/","description":"for of で回せる値、next の戻り値、yield、途中でやめたときの動き。JavaScript の反復で迷う場面を、1ページに1つずつ実行結果つきでまとめました。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"呼んだだけでは動かない 確認クイズ","url":"https://shoujikireview.com/js-iterator/yield-pause/#drill","hasPart":[{"@type":"Question","name":"次の JavaScript を実行すると表示されるのはどれ？ function* g() { console.log(\"x\"); yield 1; } g(); console.log(\"y\");","acceptedAnswer":{"@type":"Answer","text":"y"}},{"@type":"Question","name":"次の JavaScript を実行すると表示されるのはどれ？ function* g() { let n = 0; while (true) yield ++n; } const it = g(); it.next(); it.next(); console.log(it.next().value);","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"次の JavaScript を実行すると表示されるのはどれ？ function* g() { console.log(\"a\"); yield; console.log(\"b\"); } g().next();","acceptedAnswer":{"@type":"Answer","text":"a"}},{"@type":"Question","name":"次の JavaScript を実行すると表示されるのはどれ？ function f() { return 1; } function* g() { yield 1; } console.log(typeof f(), typeof g());","acceptedAnswer":{"@type":"Answer","text":"number object"}},{"@type":"Question","name":"yield を書けるのはどの場所？","acceptedAnswer":{"@type":"Answer","text":"function* で定義した関数の本体の中"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-iterator/"},{"@type":"ListItem","position":2,"name":"yield","item":"https://shoujikireview.com/js-iterator/yield/"},{"@type":"ListItem","position":3,"name":"呼んだだけでは動かない","item":"https://shoujikireview.com/js-iterator/yield-pause/"}]}</script>
+</head>
+<body data-base="/js-iterator/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-iterator/"><img src="/js-iterator/_kit/chars/owl.svg" alt="">JavaScriptのイテレータとジェネレータノート</a>
+  <nav class="k-nav"><a href="/js-iterator/mawaru/">回せる値</a><a href="/js-iterator/next/">next の戻り値</a><a href="/js-iterator/yield/">yield</a><a href="/js-iterator/tochu/">途中でやめる</a><a href="/js-iterator/ikkai/">1回しか回せない</a><a href="/js-iterator/ichiran/">索引</a><a href="/js-iterator/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-iterator/">トップ</a> › <a href="/js-iterator/yield/">yield</a> › 呼んだだけでは動かない</div>
+<span class="k-tag">yield</span>
+<h1>ジェネレータ関数を呼んでも中身が動かないのはなぜ？</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-iterator/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">function* の中に console.log を書いて呼んだのに、何も出ないよ。</div></div><div class="k-say"><div class="k-who"><img src="/js-iterator/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">呼び出しは読み手を作るだけじゃ。next を呼んで初めて、次の yield まで進むのじゃよ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>ジェネレータ関数は呼んだ時点では実行されず、<b>next() のたびに次の yield まで進んで止まります。</b></div>
+<h2>実行して確かめた例</h2>
+<p class="pl">コード</p><pre class="code">function&#42; steps() &#123;&#10;  console.log("A");&#10;  yield 1;&#10;  console.log("B");&#10;  yield 2;&#10;&#125;&#10;const it = steps();&#10;console.log("start");&#10;it.next();&#10;console.log("middle");&#10;it.next();</pre><p class="pl">コンソールの表示</p><pre class="out">start&#10;A&#10;middle&#10;B</pre>
+<div class="k-point"><b>yield は一時停止の位置</b>止まっている間も、関数の中の変数はそのまま残ります。次の next で直後の行から続きます。</div>
+<h2>使い分けと動き方</h2>
+<div class="k-table"><table><tr><th>操作</th><th>実行される部分</th><th>表示</th></tr><tr><td>steps()</td><td>なし</td><td>なし</td></tr><tr><td>1回目の next</td><td>最初から yield 1 まで</td><td>A</td></tr><tr><td>2回目の next</td><td>yield 1 の後から yield 2 まで</td><td>B</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-iterator/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">return と何が違うの？</div></div><div class="k-say"><div class="k-who"><img src="/js-iterator/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">return は関数を終える。yield は値を渡して待つだけで、続きがあるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>反復やジェネレータを基礎から学び直す人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScript の入門書を探す</a></li><li><small>呼ぶ側と中の行き来を矢印で描きたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20%E5%8D%93%E4%B8%8A%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで卓上ホワイトボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-iterator/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="yield-pause-1"><div class="k-q">問1　次の JavaScript を実行すると表示されるのはどれ？ function* g() { console.log(&quot;x&quot;); yield 1; } g(); console.log(&quot;y&quot;);</div><button type="button">x
+y</button><button type="button">x</button><button type="button">y
+x</button><button type="button" data-ok>y</button><div class="k-exp" hidden>g() は実行を始めないので、x は表示されません。</div></div>
+<div class="k-quiz" data-id="yield-pause-2"><div class="k-q">問2　次の JavaScript を実行すると表示されるのはどれ？ function* g() { let n = 0; while (true) yield ++n; } const it = g(); it.next(); it.next(); console.log(it.next().value);</div><button type="button">2</button><button type="button">&#117;ndefined</button><button type="button">1</button><button type="button" data-ok>3</button><div class="k-exp" hidden>変数 n は停止中も残り、呼ぶたびに1増えます。</div></div>
+<div class="k-quiz" data-id="yield-pause-3"><div class="k-q">問3　次の JavaScript を実行すると表示されるのはどれ？ function* g() { console.log(&quot;a&quot;); yield; console.log(&quot;b&quot;); } g().next();</div><button type="button">&#117;ndefined</button><button type="button">a
+b</button><button type="button">b</button><button type="button" data-ok>a</button><div class="k-exp" hidden>1回の next では最初の yield で止まります。</div></div>
+<div class="k-quiz" data-id="yield-pause-4"><div class="k-q">問4　次の JavaScript を実行すると表示されるのはどれ？ function f() { return 1; } function* g() { yield 1; } console.log(typeof f(), typeof g());</div><button type="button">number function</button><button type="button" data-ok>number object</button><button type="button">number number</button><button type="button">object object</button><div class="k-exp" hidden>g() が返すのは yield の値ではなく、ジェネレータオブジェクトです。</div></div>
+<div class="k-quiz" data-id="yield-pause-5"><div class="k-q">問5　yield を書けるのはどの場所？</div><button type="button">ふつうの function の中</button><button type="button">ジェネレータ内の forEach のコールバック</button><button type="button">アロー関数の中</button><button type="button" data-ok>function* で定義した関数の本体の中</button><div class="k-exp" hidden>コールバックは別の関数なので yield できません。ジェネレータ内で繰り返すときは for of を使います。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>メソッドの戻り値を手元で引きたい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E3%83%AA%E3%83%95%E3%82%A1%E3%83%AC%E3%83%B3%E3%82%B9%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScript のリファレンス本を探す</a></li><li><small>コードと実行結果を横に並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-iterator/yield-return/"><b>return の値は出ない</b></a><a class="k-card" href="/js-iterator/next-arg/"><b>next に値を渡す</b></a><a class="k-card" href="/js-iterator/infinite/"><b>必要な分だけ取る</b></a><a class="k-card" href="/python-generator/function-twice/"><b>Python のジェネレータを呼んだ直後</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-iterator/own-iterable/">← 前: Symbol.iterator を自作</a><a href="/js-iterator/yield-return/">次: return の値は出ない →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例とクイズのコードは Microsoft Edge で実行し、表示内容を照合しました。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-iterator/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-iterator/about/">このサイトについて</a></div></div></footer>
+<script src="/js-iterator/assets/app.js" defer></script>
+</body>
+</html>

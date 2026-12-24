@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>総当たりの対戦表を SQL で作る｜組数は n×(n−1)÷2 | SQLの自己結合ノート</title>
+<meta name="description" content="n チームの1回戦総当たりは n×(n−1)÷2 行です。a.id &lt; b.id の自己結合がそのまま対戦表になります。">
+<link rel="canonical" href="https://shoujikireview.com/sql-self-join/round-robin/">
+<meta property="og:title" content="総当たりの対戦表を SQL で作る｜組数は n×(n−1)÷2 | SQLの自己結合ノート"><meta property="og:description" content="n チームの1回戦総当たりは n×(n−1)÷2 行です。a.id &lt; b.id の自己結合がそのまま対戦表になります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-self-join/round-robin/">
+<link rel="icon" href="/sql-self-join/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-self-join/_kit/kit.css">
+<link rel="stylesheet" href="/sql-self-join/assets/site.css">
+<link rel="stylesheet" href="/sql-self-join/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"総当たりの対戦表を SQL で作る｜組数は n×(n−1)÷2","description":"n チームの1回戦総当たりは n×(n−1)÷2 行です。a.id < b.id の自己結合がそのまま対戦表になります。","url":"https://shoujikireview.com/sql-self-join/round-robin/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"SQLの自己結合ノート","url":"https://shoujikireview.com/sql-self-join/","description":"SQL の自己結合 (同じ表を別名で2回読む書き方) を、社員と上司、前の行との差、組み合わせ、重複、連続した日などの場面ごとに整理しました。結果の表は SQLite 3.49.1 で実行したものです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"総当たりの表 確認クイズ","url":"https://shoujikireview.com/sql-self-join/round-robin/#drill","hasPart":[{"@type":"Question","name":"6チームを a.id < b.id で結ぶと何行？","acceptedAnswer":{"@type":"Answer","text":"15"}},{"@type":"Question","name":"2回ずつ対戦する総当たりを作るとき、結果の行数は1回戦総当たりの何倍？","acceptedAnswer":{"@type":"Answer","text":"2倍"}},{"@type":"Question","name":"対戦表を作る条件で、a.id <= b.id と書くと何がまずい？","acceptedAnswer":{"@type":"Answer","text":"自分どうしの試合が入る"}},{"@type":"Question","name":"チームが1つだけの表を a.id < b.id で結ぶと？","acceptedAnswer":{"@type":"Answer","text":"0行"}},{"@type":"Question","name":"チームを1つ増やして n から n+1 にすると、試合は何試合増える？","acceptedAnswer":{"@type":"Answer","text":"n"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-self-join/"},{"@type":"ListItem","position":2,"name":"組を作る","item":"https://shoujikireview.com/sql-self-join/kumi/"},{"@type":"ListItem","position":3,"name":"総当たりの表","item":"https://shoujikireview.com/sql-self-join/round-robin/"}]}</script>
+</head>
+<body data-base="/sql-self-join/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-self-join/"><img src="/sql-self-join/_kit/chars/owl.svg" alt="">SQLの自己結合ノート</a>
+  <nav class="k-nav"><a href="/sql-self-join/joshi/">社員と上司</a><a href="/sql-self-join/mae/">前の行と比べる</a><a href="/sql-self-join/kumi/">組を作る</a><a href="/sql-self-join/onaji/">同じ値の行</a><a href="/sql-self-join/renzoku/">連続と重なり</a><a href="/sql-self-join/ichiran/">索引</a><a href="/sql-self-join/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-self-join/">トップ</a> › <a href="/sql-self-join/kumi/">組を作る</a> › 総当たりの表</div>
+<span class="k-tag">組を作る</span>
+<h1>総当たりの対戦表を SQL で作る｜組数は n×(n−1)÷2</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-self-join/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">6チームの総当たりは何試合？ 表も作れる？</div></div><div class="k-say"><div class="k-who"><img src="/sql-self-join/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">a.id &lt; b.id の自己結合で1試合ずつ出るのじゃ。6チームなら15試合じゃな。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>n チームの1回戦総当たりは <b>n×(n−1)÷2</b> 行です。a.id &lt; b.id の自己結合がそのまま対戦表になります。</div>
+<h2>使う表: チーム team</h2>
+<div class="k-table"><table><tr><th>id</th><th>name</th></tr><tr><td>1</td><td>赤</td></tr><tr><td>2</td><td>青</td></tr><tr><td>3</td><td>緑</td></tr><tr><td>4</td><td>黄</td></tr></table></div>
+<h2>SQL と実行結果</h2>
+<pre class="sql"><code>SELECT a.name || &#x27; 対 &#x27; || b.name AS game
+FROM team AS a
+JOIN team AS b ON a.id &lt; b.id
+ORDER BY a.id, b.id;</code></pre>
+<div class="k-table"><table><tr><th>game</th></tr><tr><td>赤 対 青</td></tr><tr><td>赤 対 緑</td></tr><tr><td>赤 対 黄</td></tr><tr><td>青 対 緑</td></tr><tr><td>青 対 黄</td></tr><tr><td>緑 対 黄</td></tr></table></div>
+<p>上の結果は SQLite 3.49.1 で実行したものです。</p>
+<p>4チームでは 4×3÷2 で6試合です。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-self-join/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">n×n じゃないの？</div></div><div class="k-say"><div class="k-who"><img src="/sql-self-join/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">自分との対戦と順番違いを除くので、半分より少なくなるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>手を動かして書く数を増やしたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>手元の SQLite で試したい人に</small><a href="https://www.amazon.co.jp/s?k=SQLite%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQLite の解説書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-self-join/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="round-robin-1"><div class="k-q">問1　6チームを a.id &lt; b.id で結ぶと何行？</div><button type="button">30</button><button type="button" data-ok>15</button><button type="button">36</button><div class="k-exp" hidden>6×5÷2 です。</div></div>
+<div class="k-quiz" data-id="round-robin-2"><div class="k-q">問2　2回ずつ対戦する総当たりを作るとき、結果の行数は1回戦総当たりの何倍？</div><button type="button">同じ</button><button type="button" data-ok>2倍</button><button type="button">4倍</button><div class="k-exp" hidden>どの組も2試合になります。</div></div>
+<div class="k-quiz" data-id="round-robin-3"><div class="k-q">問3　対戦表を作る条件で、a.id &lt;= b.id と書くと何がまずい？</div><button type="button">0行になる</button><button type="button">試合が半分になる</button><button type="button" data-ok>自分どうしの試合が入る</button><div class="k-exp" hidden>= の場合を含むためです。</div></div>
+<div class="k-quiz" data-id="round-robin-4"><div class="k-q">問4　チームが1つだけの表を a.id &lt; b.id で結ぶと？</div><button type="button">1行</button><button type="button">エラー</button><button type="button" data-ok>0行</button><div class="k-exp" hidden>相手になる別の行がありません。</div></div>
+<div class="k-quiz" data-id="round-robin-5"><div class="k-q">問5　チームを1つ増やして n から n+1 にすると、試合は何試合増える？</div><button type="button">n+1</button><button type="button" data-ok>n</button><button type="button">2n</button><div class="k-exp" hidden>新しいチームは既存の n チームと1試合ずつします。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>行がどう集計されるかを手で追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>印刷した表で範囲に色を付けて追う人に</small><a href="https://www.amazon.co.jp/s?k=%E8%9B%8D%E5%85%89%E3%83%9A%E3%83%B3%20%E3%82%BB%E3%83%83%E3%83%88&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで蛍光ペンを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-self-join/pair-once/"><b>組が2回出る</b></a><a class="k-card" href="/sql-self-join/three-combo/"><b>3人の組</b></a></div>
+<div class="k-pager"><a href="/sql-self-join/self-pair/">← 前: 自分との組</a><a href="/sql-self-join/home-away/">次: 順番ありの組 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/lang_select.html" rel="noopener">SQLite公式「SELECT」の結合の説明</a> (2026年12月25日に確認)</li><li>例の結果は SQLite 3.49.1 で実行し、Python で別に計算した結果と照合しています。ほかのデータベース製品での動きは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-self-join/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-self-join/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-self-join/assets/app.js" defer></script>
+</body>
+</html>

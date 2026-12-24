@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>next() に渡した値はどこに届く？ | JavaScriptのイテレータとジェネレータノート</title>
+<meta name="description" content="next(v) の v は、止まっていた yield 式の値になります。最初の next に渡した値は使われません。">
+<link rel="canonical" href="https://shoujikireview.com/js-iterator/next-arg/">
+<meta property="og:title" content="next() に渡した値はどこに届く？ | JavaScriptのイテレータとジェネレータノート"><meta property="og:description" content="next(v) の v は、止まっていた yield 式の値になります。最初の next に渡した値は使われません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-iterator/next-arg/">
+<link rel="icon" href="/js-iterator/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-iterator/_kit/kit.css">
+<link rel="stylesheet" href="/js-iterator/assets/site.css">
+<link rel="stylesheet" href="/js-iterator/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"next() に渡した値はどこに届く？","description":"next(v) の v は、止まっていた yield 式の値になります。最初の next に渡した値は使われません。","url":"https://shoujikireview.com/js-iterator/next-arg/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"JavaScriptのイテレータとジェネレータノート","url":"https://shoujikireview.com/js-iterator/","description":"for of で回せる値、next の戻り値、yield、途中でやめたときの動き。JavaScript の反復で迷う場面を、1ページに1つずつ実行結果つきでまとめました。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"next に値を渡す 確認クイズ","url":"https://shoujikireview.com/js-iterator/next-arg/#drill","hasPart":[{"@type":"Question","name":"次の JavaScript を実行すると表示されるのはどれ？ function* g() { const x = yield 1; console.log(x); } const it = g(); it.next(); it.next(2);","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"次の JavaScript を実行すると表示されるのはどれ？ function* g() { const x = yield 1; console.log(x); } for (const v of g()) {}","acceptedAnswer":{"@type":"Answer","text":"undefined"}},{"@type":"Question","name":"次の JavaScript を実行すると表示されるのはどれ？ function* sum() { let t = 0; while (true) t += yield t; } const it = sum(); it.next(100); it.next(5); console.log(it.next(3).value);","acceptedAnswer":{"@type":"Answer","text":"8"}},{"@type":"Question","name":"次の JavaScript を実行すると表示されるのはどれ？ function* g() { const a = yield; const b = yield; console.log(a, b); } const it = g(); it.next(1); it.next(2); it.next(3);","acceptedAnswer":{"@type":"Answer","text":"2 3"}},{"@type":"Question","name":"const x = yield 1 の x に入る値はどれ？","acceptedAnswer":{"@type":"Answer","text":"再開させた next() の引数"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-iterator/"},{"@type":"ListItem","position":2,"name":"yield","item":"https://shoujikireview.com/js-iterator/yield/"},{"@type":"ListItem","position":3,"name":"next に値を渡す","item":"https://shoujikireview.com/js-iterator/next-arg/"}]}</script>
+</head>
+<body data-base="/js-iterator/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-iterator/"><img src="/js-iterator/_kit/chars/owl.svg" alt="">JavaScriptのイテレータとジェネレータノート</a>
+  <nav class="k-nav"><a href="/js-iterator/mawaru/">回せる値</a><a href="/js-iterator/next/">next の戻り値</a><a href="/js-iterator/yield/">yield</a><a href="/js-iterator/tochu/">途中でやめる</a><a href="/js-iterator/ikkai/">1回しか回せない</a><a href="/js-iterator/ichiran/">索引</a><a href="/js-iterator/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-iterator/">トップ</a> › <a href="/js-iterator/yield/">yield</a> › next に値を渡す</div>
+<span class="k-tag">yield</span>
+<h1>next() に渡した値はどこに届く？</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-iterator/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">const x = yield 1 って書き方を見たけど、x には1が入るの？</div></div><div class="k-say"><div class="k-who"><img src="/js-iterator/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">入らぬ。1 は外へ出る値で、x に入るのは次の next に渡した値じゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>next(v) の v は、止まっていた yield 式の値</b>になります。最初の next に渡した値は使われません。</div>
+<h2>実行して確かめた例</h2>
+<p class="pl">コード</p><pre class="code">function&#42; chat() &#123;&#10;  const name = yield "name?";&#10;  console.log("hi " + name);&#10;&#125;&#10;const it = chat();&#10;console.log(it.next("A").value);&#10;it.next("mimi");</pre><p class="pl">コンソールの表示</p><pre class="out">name?&#10;hi mimi</pre>
+<div class="k-point"><b>最初の next の引数は捨てられる</b>1回目の時点ではまだ止まっている yield がないので、受け取る場所がありません。</div>
+<h2>使い分けと動き方</h2>
+<div class="k-table"><table><tr><th>呼び出し</th><th>中で起きること</th><th>戻る value</th></tr><tr><td>next(&quot;A&quot;)</td><td>最初の yield まで進む (A は使わない)</td><td>name?</td></tr><tr><td>next(&quot;mimi&quot;)</td><td>name に mimi が入って続行</td><td>&#117;ndefined</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-iterator/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">for of でも値を送れる？</div></div><div class="k-say"><div class="k-who"><img src="/js-iterator/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">送れぬ。for of は引数なしで next を呼ぶから、yield 式は &#117;ndefined になるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>メソッドの戻り値を手元で引きたい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E3%83%AA%E3%83%95%E3%82%A1%E3%83%AC%E3%83%B3%E3%82%B9%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScript のリファレンス本を探す</a></li><li><small>値が1件ずつ渡る順番を手で並べて確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%83%85%E5%A0%B1%E3%82%AB%E3%83%BC%E3%83%89%20%E7%84%A1%E5%9C%B0%20%E5%90%8D%E5%88%BA%E3%82%B5%E3%82%A4%E3%82%BA&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで無地の情報カードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-iterator/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="next-arg-1"><div class="k-q">問1　次の JavaScript を実行すると表示されるのはどれ？ function* g() { const x = yield 1; console.log(x); } const it = g(); it.next(); it.next(2);</div><button type="button">&#117;ndefined</button><button type="button" data-ok>2</button><button type="button">3</button><button type="button">1</button><div class="k-exp" hidden>2回目に渡した 2 が x に入ります。</div></div>
+<div class="k-quiz" data-id="next-arg-2"><div class="k-q">問2　次の JavaScript を実行すると表示されるのはどれ？ function* g() { const x = yield 1; console.log(x); } for (const v of g()) {}</div><button type="button">null</button><button type="button" data-ok>&#117;ndefined</button><button type="button">1</button><button type="button">0</button><div class="k-exp" hidden>for of は値を送らないので、x は &#117;ndefined です。</div></div>
+<div class="k-quiz" data-id="next-arg-3"><div class="k-q">問3　次の JavaScript を実行すると表示されるのはどれ？ function* sum() { let t = 0; while (true) t += yield t; } const it = sum(); it.next(100); it.next(5); console.log(it.next(3).value);</div><button type="button">5</button><button type="button">3</button><button type="button">108</button><button type="button" data-ok>8</button><div class="k-exp" hidden>最初の 100 は捨てられ、5 と 3 だけが足されます。</div></div>
+<div class="k-quiz" data-id="next-arg-4"><div class="k-q">問4　次の JavaScript を実行すると表示されるのはどれ？ function* g() { const a = yield; const b = yield; console.log(a, b); } const it = g(); it.next(1); it.next(2); it.next(3);</div><button type="button" data-ok>2 3</button><button type="button">1 3</button><button type="button">1 2</button><button type="button">3 2</button><div class="k-exp" hidden>1 は使われず、a に 2、b に 3 が入ります。</div></div>
+<div class="k-quiz" data-id="next-arg-5"><div class="k-q">問5　const x = yield 1 の x に入る値はどれ？</div><button type="button" data-ok>再開させた next() の引数</button><button type="button">ジェネレータ関数の引数</button><button type="button">1回目の next() の戻り値</button><button type="button">yield の右に書いた 1</button><div class="k-exp" hidden>右側の値は外へ出て、式の値は再開のときに決まります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>待ち合わせのある処理まで学びたい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E9%9D%9E%E5%90%8C%E6%9C%9F%E5%87%A6%E7%90%86%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで非同期処理を扱う JavaScript の本を探す</a></li><li><small>かっこや * の記号を打ち間違える人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列のキーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-iterator/yield-pause/"><b>呼んだだけでは動かない</b></a><a class="k-card" href="/js-iterator/return-throw/"><b>return と throw</b></a><a class="k-card" href="/js-iterator/next-value/"><b>next の戻り値</b></a><a class="k-card" href="/python-generator/send-value/"><b>Python の send で値を送る</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-iterator/infinite/">← 前: 必要な分だけ取る</a><a href="/js-iterator/break-finally/">次: break と finally →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例とクイズのコードは Microsoft Edge で実行し、表示内容を照合しました。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-iterator/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-iterator/about/">このサイトについて</a></div></div></footer>
+<script src="/js-iterator/assets/app.js" defer></script>
+</body>
+</html>

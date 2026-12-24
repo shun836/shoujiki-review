@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>名前の大小で組を作ると同姓が落ちる｜id で絞る | SQLの自己結合ノート</title>
+<meta name="description" content="順番を決める列は 重複のない id にします。名前の大小で絞ると、同じ名前どうしは &lt; でも &gt; でも結ばれません。">
+<link rel="canonical" href="https://shoujikireview.com/sql-self-join/name-order/">
+<meta property="og:title" content="名前の大小で組を作ると同姓が落ちる｜id で絞る | SQLの自己結合ノート"><meta property="og:description" content="順番を決める列は 重複のない id にします。名前の大小で絞ると、同じ名前どうしは &lt; でも &gt; でも結ばれません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-self-join/name-order/">
+<link rel="icon" href="/sql-self-join/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-self-join/_kit/kit.css">
+<link rel="stylesheet" href="/sql-self-join/assets/site.css">
+<link rel="stylesheet" href="/sql-self-join/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"名前の大小で組を作ると同姓が落ちる｜id で絞る","description":"順番を決める列は 重複のない id にします。名前の大小で絞ると、同じ名前どうしは < でも > でも結ばれません。","url":"https://shoujikireview.com/sql-self-join/name-order/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"SQLの自己結合ノート","url":"https://shoujikireview.com/sql-self-join/","description":"SQL の自己結合 (同じ表を別名で2回読む書き方) を、社員と上司、前の行との差、組み合わせ、重複、連続した日などの場面ごとに整理しました。結果の表は SQLite 3.49.1 で実行したものです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"名前で絞る落とし穴 確認クイズ","url":"https://shoujikireview.com/sql-self-join/name-order/#drill","hasPart":[{"@type":"Question","name":"名前が 田中, 佐藤, 佐藤 の3人を a.name < b.name で結ぶと何行？","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"名前が 田中, 佐藤, 佐藤 (id は 1,2,3) の3人を a.id < b.id で結ぶと何行？","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"同じ名前の2人の組が a.name < b.name で消える理由は？","acceptedAnswer":{"@type":"Answer","text":"等しい値は < が偽になる"}},{"@type":"Question","name":"組を作る条件に使う列として向くのは？","acceptedAnswer":{"@type":"Answer","text":"主キー"}},{"@type":"Question","name":"結果を名前順に表示したいとき、どうする？","acceptedAnswer":{"@type":"Answer","text":"ORDER BY a.name を足す"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-self-join/"},{"@type":"ListItem","position":2,"name":"組を作る","item":"https://shoujikireview.com/sql-self-join/kumi/"},{"@type":"ListItem","position":3,"name":"名前で絞る落とし穴","item":"https://shoujikireview.com/sql-self-join/name-order/"}]}</script>
+</head>
+<body data-base="/sql-self-join/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-self-join/"><img src="/sql-self-join/_kit/chars/owl.svg" alt="">SQLの自己結合ノート</a>
+  <nav class="k-nav"><a href="/sql-self-join/joshi/">社員と上司</a><a href="/sql-self-join/mae/">前の行と比べる</a><a href="/sql-self-join/kumi/">組を作る</a><a href="/sql-self-join/onaji/">同じ値の行</a><a href="/sql-self-join/renzoku/">連続と重なり</a><a href="/sql-self-join/ichiran/">索引</a><a href="/sql-self-join/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-self-join/">トップ</a> › <a href="/sql-self-join/kumi/">組を作る</a> › 名前で絞る落とし穴</div>
+<span class="k-tag">組を作る</span>
+<h1>名前の大小で組を作ると同姓が落ちる｜id で絞る</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-self-join/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">a.name &lt; b.name でも組は1回ずつになるよね？</div></div><div class="k-say"><div class="k-who"><img src="/sql-self-join/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">同じ名前の2人がいると、その2人の組が消えるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>順番を決める列は <b>重複のない id</b> にします。名前の大小で絞ると、同じ名前どうしは &lt; でも &gt; でも結ばれません。</div>
+<h2>使う表: 参加者 player</h2>
+<div class="k-table"><table><tr><th>id</th><th>name</th></tr><tr><td>1</td><td>田中</td></tr><tr><td>2</td><td>佐藤</td></tr><tr><td>3</td><td>佐藤</td></tr></table></div>
+<h2>SQL と実行結果</h2>
+<pre class="sql"><code>SELECT a.id, a.name, b.id AS id2, b.name AS name2
+FROM player AS a
+JOIN player AS b ON a.id &lt; b.id
+ORDER BY a.id, b.id;</code></pre>
+<div class="k-table"><table><tr><th>id</th><th>name</th><th>id2</th><th>name2</th></tr><tr><td>1</td><td>田中</td><td>2</td><td>佐藤</td></tr><tr><td>1</td><td>田中</td><td>3</td><td>佐藤</td></tr><tr><td>2</td><td>佐藤</td><td>3</td><td>佐藤</td></tr></table></div>
+<p>上の結果は SQLite 3.49.1 で実行したものです。</p>
+<p>佐藤さん2人の組 (id 2 と 3) も出ています。名前で絞ると2行になります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-self-join/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">名前の順で並べたいだけなのに？</div></div><div class="k-say"><div class="k-who"><img src="/sql-self-join/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">並べ順は ORDER BY で決め、組の絞りは id でするのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>手を動かして書く数を増やしたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>手元の SQLite で試したい人に</small><a href="https://www.amazon.co.jp/s?k=SQLite%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQLite の解説書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-self-join/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="name-order-1"><div class="k-q">問1　名前が 田中, 佐藤, 佐藤 の3人を a.name &lt; b.name で結ぶと何行？</div><button type="button" data-ok>2</button><button type="button">3</button><button type="button">6</button><div class="k-exp" hidden>佐藤どうしは等しいので結ばれず、佐藤と田中の2行です。</div></div>
+<div class="k-quiz" data-id="name-order-2"><div class="k-q">問2　名前が 田中, 佐藤, 佐藤 (id は 1,2,3) の3人を a.id &lt; b.id で結ぶと何行？</div><button type="button">2</button><button type="button" data-ok>3</button><button type="button">9</button><div class="k-exp" hidden>3人から2人を選ぶ組の数です。</div></div>
+<div class="k-quiz" data-id="name-order-3"><div class="k-q">問3　同じ名前の2人の組が a.name &lt; b.name で消える理由は？</div><button type="button">名前の列は比較できない</button><button type="button">重複した行は読まれない</button><button type="button" data-ok>等しい値は &lt; が偽になる</button><div class="k-exp" hidden>どちらを左にしても &lt; になりません。</div></div>
+<div class="k-quiz" data-id="name-order-4"><div class="k-q">問4　組を作る条件に使う列として向くのは？</div><button type="button">名前</button><button type="button">部署名</button><button type="button" data-ok>主キー</button><div class="k-exp" hidden>行ごとに必ず違う値が必要です。</div></div>
+<div class="k-quiz" data-id="name-order-5"><div class="k-q">問5　結果を名前順に表示したいとき、どうする？</div><button type="button">ON を a.name &lt; b.name に変える</button><button type="button" data-ok>ORDER BY a.name を足す</button><button type="button">GROUP BY a.name を足す</button><div class="k-exp" hidden>表示順と、組の絞り方は別です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>行がどう集計されるかを手で追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>印刷した表で範囲に色を付けて追う人に</small><a href="https://www.amazon.co.jp/s?k=%E8%9B%8D%E5%85%89%E3%83%9A%E3%83%B3%20%E3%82%BB%E3%83%83%E3%83%88&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで蛍光ペンを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-self-join/pair-once/"><b>組が2回出る</b></a><a class="k-card" href="/sql-self-join/same-pairs/"><b>同じ値の対</b></a></div>
+<div class="k-pager"><a href="/sql-self-join/three-combo/">← 前: 3人の組</a><a href="/sql-self-join/same-pairs/">次: 同じ値の対 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/lang_select.html" rel="noopener">SQLite公式「SELECT」の結合の説明</a> (2026年12月25日に確認)</li><li>例の結果は SQLite 3.49.1 で実行し、Python で別に計算した結果と照合しています。ほかのデータベース製品での動きは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-self-join/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-self-join/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-self-join/assets/app.js" defer></script>
+</body>
+</html>

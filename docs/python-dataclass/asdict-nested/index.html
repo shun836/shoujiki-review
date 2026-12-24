@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>dataclassを辞書に変換するasdict。入れ子とリストも変わる | Pythonのdataclassの場面帳</title>
+<meta name="description" content="asdict(インスタンス) は、入れ子の dataclass やリストの中も辞書にします。結果は元と切り離した写しです。">
+<link rel="canonical" href="https://shoujikireview.com/python-dataclass/asdict-nested/">
+<meta property="og:title" content="dataclassを辞書に変換するasdict。入れ子とリストも変わる | Pythonのdataclassの場面帳"><meta property="og:description" content="asdict(インスタンス) は、入れ子の dataclass やリストの中も辞書にします。結果は元と切り離した写しです。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-dataclass/asdict-nested/">
+<link rel="icon" href="/python-dataclass/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-dataclass/_kit/kit.css">
+<link rel="stylesheet" href="/python-dataclass/assets/site.css">
+<link rel="stylesheet" href="/python-dataclass/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"dataclassを辞書に変換するasdict。入れ子とリストも変わる","description":"asdict(インスタンス) は、入れ子の dataclass やリストの中も辞書にします。結果は元と切り離した写しです。","url":"https://shoujikireview.com/python-dataclass/asdict-nested/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのdataclassの場面帳","url":"https://shoujikireview.com/python-dataclass/","description":"Python の dataclass を「初期値が全部の分で同じ値になる」「set に入れられない」のように1場面1ページでまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"辞書に変える 確認クイズ","url":"https://shoujikireview.com/python-dataclass/asdict-nested/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nfrom dataclasses import dataclass, asdict\n@dataclass\nclass A:\n    v: list\na = A([1])\nasdict(a)[\"v\"].append(2)\nprint(a.v)","acceptedAnswer":{"@type":"Answer","text":"[1]"}},{"@type":"Question","name":"次のコードの表示は？\nfrom dataclasses import dataclass\n@dataclass\nclass A:\n    v: list\na = A([1])\nvars(a)[\"v\"].append(2)\nprint(a.v)","acceptedAnswer":{"@type":"Answer","text":"[1, 2]"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\nfrom dataclasses import dataclass, asdict\n@dataclass\nclass A:\n    x: int\nasdict(A)","acceptedAnswer":{"@type":"Answer","text":"TypeError"}},{"@type":"Question","name":"dataclass の入れ子を vars() で辞書にした時に困るのは？","acceptedAnswer":{"@type":"Answer","text":"中の dataclass が辞書にならない"}},{"@type":"Question","name":"asdict の結果を書き換えても元が変わらないのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"中の入れ物も写して作るから"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-dataclass/"},{"@type":"ListItem","position":2,"name":"変換とコピー","item":"https://shoujikireview.com/python-dataclass/convert/"},{"@type":"ListItem","position":3,"name":"辞書に変える","item":"https://shoujikireview.com/python-dataclass/asdict-nested/"}]}</script>
+</head>
+<body data-base="/python-dataclass/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-dataclass/"><img src="/python-dataclass/_kit/chars/owl.svg" alt="">Pythonのdataclassの場面帳</a>
+  <nav class="k-nav"><a href="/python-dataclass/init/">初期値と項目の設定</a><a href="/python-dataclass/show/">表示と比べ方</a><a href="/python-dataclass/frozen/">固定とハッシュ</a><a href="/python-dataclass/order/">並べかえ</a><a href="/python-dataclass/convert/">変換とコピー</a><a href="/python-dataclass/ichiran/">索引</a><a href="/python-dataclass/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-dataclass/">トップ</a> › <a href="/python-dataclass/convert/">変換とコピー</a> › 辞書に変える</div>
+<span class="k-tag">変換とコピー</span>
+<h1>dataclassを辞書に変換するasdict。入れ子とリストも変わる</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-dataclass/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">dataclass の中に dataclass がある形を、まるごと辞書にしたいの。</div></div><div class="k-say"><div class="k-who"><img src="/python-dataclass/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">dataclasses の asdict() を使うのじゃ。中まで順にたどるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>asdict(インスタンス) は、入れ子の dataclass やリストの中も辞書にします</b>。結果は元と切り離した写しです。</div>
+<h2>入れ子を変換</h2>
+<p class="pl">入れ子を変換</p><pre class="code">from dataclasses import dataclass, asdict&#10;&#10;@dataclass&#10;class Item:&#10;    name: str&#10;&#10;@dataclass&#10;class Order:&#10;    items: list&#10;&#10;o = Order([Item("米"), Item("塩")&#93;)&#10;d = asdict(o)&#10;print(d)&#10;d["items"&#93;.append("追加")&#10;print(len(o.items))</pre><p class="pl">実行結果</p><pre class="out">&#123;'items': [&#123;'name': '米'&#125;, &#123;'name': '塩'&#125;&#93;&#125;&#10;2</pre>
+<h2>asdict と vars の違い</h2>
+<div class="k-table"><table><tr><th>関数</th><th>中の dataclass</th></tr><tr><td>asdict(o)</td><td>辞書に変わる</td></tr><tr><td>vars(o)</td><td>そのまま</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-dataclass/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">返った辞書を直すと、元も直るの？</div></div><div class="k-say"><div class="k-who"><img src="/python-dataclass/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">直らぬのじゃ。asdict は中のリストも作り直すぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>仕事で書き方を何度も引く人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引きレシピ本を探す</a></li><li><small>標準ライブラリの部品を調べたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A8%99%E6%BA%96%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 標準ライブラリの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-dataclass/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="asdict-nested-1"><div class="k-q">問1　次のコードの表示は？
+from dataclasses import dataclass, asdict
+@dataclass
+class A:
+    v: list
+a = A([1])
+asdict(a)[&quot;v&quot;].append(2)
+print(a.v)</div><button type="button">[1, 2]</button><button type="button">[2]</button><button type="button" data-ok>[1]</button><div class="k-exp" hidden>追加したのは写しのリストです。</div></div>
+<div class="k-quiz" data-id="asdict-nested-2"><div class="k-q">問2　次のコードの表示は？
+from dataclasses import dataclass
+@dataclass
+class A:
+    v: list
+a = A([1])
+vars(a)[&quot;v&quot;].append(2)
+print(a.v)</div><button type="button" data-ok>[1, 2]</button><button type="button">[2]</button><button type="button">[1]</button><div class="k-exp" hidden>vars は属性の辞書そのもので、同じリストを指します。</div></div>
+<div class="k-quiz" data-id="asdict-nested-3"><div class="k-q">問3　次のコードを実行するとどうなる？
+from dataclasses import dataclass, asdict
+@dataclass
+class A:
+    x: int
+asdict(A)</div><button type="button">AttributeError</button><button type="button">ValueError</button><button type="button" data-ok>TypeError</button><div class="k-exp" hidden>asdict に渡すのはインスタンスです。クラスは受け付けません。</div></div>
+<div class="k-quiz" data-id="asdict-nested-4"><div class="k-q">問4　dataclass の入れ子を vars() で辞書にした時に困るのは？</div><button type="button">値がすべて文字列になる</button><button type="button">外側の項目名が消える</button><button type="button" data-ok>中の dataclass が辞書にならない</button><div class="k-exp" hidden>vars は1段目の属性を見せるだけです。</div></div>
+<div class="k-quiz" data-id="asdict-nested-5"><div class="k-q">問5　asdict の結果を書き換えても元が変わらないのはなぜ？</div><button type="button" data-ok>中の入れ物も写して作るから</button><button type="button">元が自動で frozen になるから</button><button type="button">辞書は書き換えできないから</button><div class="k-exp" hidden>リストや辞書は作り直されます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>データの持ち方を読みやすく直したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%AA%E3%83%BC%E3%83%80%E3%83%96%E3%83%AB%E3%82%B3%E3%83%BC%E3%83%89%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで読みやすいコードの本を探す</a></li><li><small>下線やかっこの入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-dataclass/astuple-values/"><b>タプルに変える</b></a><a class="k-card" href="/python-dataclass/json-dumps-error/"><b>JSONに書き出す</b></a></div>
+<div class="k-pager"><a href="/python-dataclass/sort-none-value/">← 前: Noneを含む並べかえ</a><a href="/python-dataclass/astuple-values/">次: タプルに変える →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/dataclasses.html" rel="noopener">Python 公式ドキュメント「dataclasses」</a> (2026年12月24日に確認)</li><li>表示やエラー文は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-dataclass/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-dataclass/about/">このサイトについて</a></div></div></footer>
+<script src="/python-dataclass/assets/app.js" defer></script>
+</body>
+</html>

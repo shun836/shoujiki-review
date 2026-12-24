@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APIキーなどの環境変数を画面に出さずに確認する | Pythonの環境変数ノート</title>
+<meta name="description" content="秘密の値は print(os.environ) などで丸ごと出さず、有無と長さだけを確認します。">
+<link rel="canonical" href="https://shoujikireview.com/python-kankyou/secret-mask/">
+<meta property="og:title" content="APIキーなどの環境変数を画面に出さずに確認する | Pythonの環境変数ノート"><meta property="og:description" content="秘密の値は print(os.environ) などで丸ごと出さず、有無と長さだけを確認します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-kankyou/secret-mask/">
+<link rel="icon" href="/python-kankyou/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-kankyou/_kit/kit.css">
+<link rel="stylesheet" href="/python-kankyou/assets/site.css">
+<link rel="stylesheet" href="/python-kankyou/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"APIキーなどの環境変数を画面に出さずに確認する","description":"秘密の値は print(os.environ) などで丸ごと出さず、有無と長さだけを確認します。","url":"https://shoujikireview.com/python-kankyou/secret-mask/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"Pythonの環境変数ノート","url":"https://shoujikireview.com/python-kankyou/","description":"os.environ と getenv の使い分け、値がないときの例外、数や真偽への直し方、子のプログラムへの渡り方、設定の優先順を、1場面1ページで説明します。例の名前と値はすべて作りもので、実際に動かして出力を確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"鍵を表示しない 確認クイズ","url":"https://shoujikireview.com/python-kankyou/secret-mask/#drill","hasPart":[{"@type":"Question","name":"len(\"dummy-key\") の値は？","acceptedAnswer":{"@type":"Answer","text":"9"}},{"@type":"Question","name":"t が空の文字列のとき、\"あり\" if t else \"未設定\" の値は？","acceptedAnswer":{"@type":"Answer","text":"未設定"}},{"@type":"Question","name":"鍵が設定されたかを記録に残すとき、合う内容は？","acceptedAnswer":{"@type":"Answer","text":"名前と設定の有無"}},{"@type":"Question","name":"コードに鍵を直接書かず環境変数から読む利点は？","acceptedAnswer":{"@type":"Answer","text":"コードを共有しても鍵が一緒に渡らない"}},{"@type":"Question","name":"print(os.environ) を不具合の調査で使うと困る理由は？","acceptedAnswer":{"@type":"Answer","text":"関係ない秘密の値まで表示される"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-kankyou/"},{"@type":"ListItem","position":2,"name":"設定としての使い方","item":"https://shoujikireview.com/python-kankyou/config/"},{"@type":"ListItem","position":3,"name":"鍵を表示しない","item":"https://shoujikireview.com/python-kankyou/secret-mask/"}]}</script>
+</head>
+<body data-base="/python-kankyou/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-kankyou/"><img src="/python-kankyou/_kit/chars/owl.svg" alt="">Pythonの環境変数ノート</a>
+  <nav class="k-nav"><a href="/python-kankyou/read/">値を読み取る</a><a href="/python-kankyou/convert/">文字列を型に直す</a><a href="/python-kankyou/write/">書き換えと子への渡り方</a><a href="/python-kankyou/config/">設定としての使い方</a><a href="/python-kankyou/ichiran/">索引</a><a href="/python-kankyou/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-kankyou/">トップ</a> › <a href="/python-kankyou/config/">設定としての使い方</a> › 鍵を表示しない</div>
+<span class="k-tag">設定としての使い方</span>
+<h1>APIキーなどの環境変数を画面に出さずに確認する</h1>
+<div class="k-meta"><span>Python 3.12 (Windows) で動作を確認</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-kankyou/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">鍵が読めているか確かめたくて、print してもいい？</div></div><div class="k-say"><div class="k-who"><img src="/python-kankyou/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">値は出さぬほうがよい。設定の有無や文字数で確かめるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>秘密の値は <b>print(os.environ)</b> などで丸ごと出さず、<b>有無と長さ</b>だけを確認します。</div>
+<h2>値を見せずに確かめる</h2>
+<p class="pl">実行前に入っている環境変数 (作りもの)</p><pre class="out">APP_TOKEN=dummy-token-123</pre><p class="pl">値を出さずに、設定の有無と長さだけを確かめる</p><pre class="code">import os&#10;token = os.environ.get("APP_TOKEN")&#10;if token:&#10;    print("APP_TOKEN: 設定あり", len(token), "文字")&#10;else:&#10;    print("APP_TOKEN: 未設定")</pre><p class="pl">画面の出力</p><pre class="out">APP_TOKEN: 設定あり 15 文字</pre>
+<p>dummy-token-123 はこの例で作った値です。環境変数は暗号化された入れ物ではないので、画面の記録、エラー報告、共有するログに値が入らないようにします。</p>
+<ul><li>os.environ 全体を print しない</li><li>例外の報告に環境の一覧を添えない</li><li>鍵を書いたファイルを共有の置き場に入れない</li></ul>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-kankyou/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">環境変数に入れれば、絶対に漏れないよね？</div></div><div class="k-say"><div class="k-who"><img src="/python-kankyou/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">そうではない。出力すれば残るのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>失敗したときのメッセージを書き留めたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>書き方をすぐ引きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-kankyou/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="secret-mask-1"><div class="k-q">問1　len(&quot;dummy-key&quot;) の値は？</div><button type="button">10</button><button type="button" data-ok>9</button><button type="button">8</button><div class="k-exp" hidden>dummy の5字、ハイフン、key の3字です。</div></div>
+<div class="k-quiz" data-id="secret-mask-2"><div class="k-q">問2　t が空の文字列のとき、&quot;あり&quot; if t else &quot;未設定&quot; の値は？</div><button type="button">空の文字列</button><button type="button">あり</button><button type="button" data-ok>未設定</button><div class="k-exp" hidden>空は偽なので else の側になります。</div></div>
+<div class="k-quiz" data-id="secret-mask-3"><div class="k-q">問3　鍵が設定されたかを記録に残すとき、合う内容は？</div><button type="button" data-ok>名前と設定の有無</button><button type="button">鍵の全文</button><button type="button">os.environ の全体</button><div class="k-exp" hidden>確認に必要な情報だけを残します。</div></div>
+<div class="k-quiz" data-id="secret-mask-4"><div class="k-q">問4　コードに鍵を直接書かず環境変数から読む利点は？</div><button type="button" data-ok>コードを共有しても鍵が一緒に渡らない</button><button type="button">鍵の期限がなくなる</button><button type="button">鍵が暗号化される</button><div class="k-exp" hidden>値とコードを分けて管理できます。</div></div>
+<div class="k-quiz" data-id="secret-mask-5"><div class="k-q">問5　print(os.environ) を不具合の調査で使うと困る理由は？</div><button type="button" data-ok>関係ない秘密の値まで表示される</button><button type="button">os.environ が空になる</button><button type="button">例外が必ず出る</button><div class="k-exp" hidden>一覧には、ほかの用途の値も含まれます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>問題を解いて覚えたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E6%BC%94%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li><li><small>ファイル操作を基礎から学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 入門書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-kankyou/required/"><b>必須をまとめて確認</b></a><a class="k-card" href="/python-kankyou/child-remove/"><b>子に渡さない</b></a></div>
+<div class="k-pager"><a href="/python-kankyou/read-timing/">← 前: 読むタイミング</a><a href="/python-kankyou/prefix/">次: 接頭辞で集める →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/ja/3.12/library/os.html" rel="noopener">Python 3.12 ドキュメント os</a> (2026年12月25日に確認)</li><li>出力は Windows の Python 3.12 で、作りものの環境変数だけを渡して実行した結果です。Linux と Mac の実機では実行していません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-kankyou/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-kankyou/about/">このサイトについて</a></div></div></footer>
+<script src="/python-kankyou/assets/app.js" defer></script>
+</body>
+</html>

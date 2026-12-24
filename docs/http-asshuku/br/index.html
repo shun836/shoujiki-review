@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>br (Brotli) とgzipの違い｜名前と中身の仕組み | HTTPの圧縮Content-Encodingノート</title>
+<meta name="description" content="br は Brotli 形式の符号化名で、gzip とは互換がありません。gzip しか知らない受け手は br を解けません。">
+<link rel="canonical" href="https://shoujikireview.com/http-asshuku/br/">
+<meta property="og:title" content="br (Brotli) とgzipの違い｜名前と中身の仕組み | HTTPの圧縮Content-Encodingノート"><meta property="og:description" content="br は Brotli 形式の符号化名で、gzip とは互換がありません。gzip しか知らない受け手は br を解けません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/http-asshuku/br/">
+<link rel="icon" href="/http-asshuku/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/http-asshuku/_kit/kit.css">
+<link rel="stylesheet" href="/http-asshuku/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"br (Brotli) とgzipの違い｜名前と中身の仕組み","description":"br は Brotli 形式の符号化名で、gzip とは互換がありません。gzip しか知らない受け手は br を解けません。","url":"https://shoujikireview.com/http-asshuku/br/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"HTTPの圧縮Content-Encodingノート","url":"https://shoujikireview.com/http-asshuku/","description":"「圧縮を有効にしたのに小さくならない」「gzip が二重になって文字化けする」。HTTP の圧縮を、1ページ1つの問いで読めるようにまとめました。仕様の決まりと、大きさを測った例を分けて書いています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"br (Brotli) とは 確認クイズ","url":"https://shoujikireview.com/http-asshuku/br/#drill","hasPart":[{"@type":"Question","name":"Brotli で圧縮した応答の Content-Encoding に書く名前はどれ？","acceptedAnswer":{"@type":"Answer","text":"br"}},{"@type":"Question","name":"gzip にだけ対応する受け手に br の本文を送った。起こることはどれ？","acceptedAnswer":{"@type":"Answer","text":"解くことができない"}},{"@type":"Question","name":"br が持つ静的辞書の説明として正しいのはどれ？","acceptedAnswer":{"@type":"Answer","text":"仕様に含まれる語の集まりを参照できる"}},{"@type":"Question","name":"Accept-Encoding: gzip, deflate だけが来た。サーバーが br の版を持つときの扱いはどれ？","acceptedAnswer":{"@type":"Answer","text":"br 以外で返す"}},{"@type":"Question","name":"br と gzip の大きさを比べるときの方法として妥当なのはどれ？","acceptedAnswer":{"@type":"Answer","text":"配る実際のファイルを両方で圧縮して測る"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/http-asshuku/"},{"@type":"ListItem","position":2,"name":"圧縮の方式","item":"https://shoujikireview.com/http-asshuku/houshiki/"},{"@type":"ListItem","position":3,"name":"br (Brotli) とは","item":"https://shoujikireview.com/http-asshuku/br/"}]}</script>
+</head>
+<body data-base="/http-asshuku/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/http-asshuku/"><img src="/http-asshuku/_kit/chars/owl.svg" alt="">HTTPの圧縮Content-Encodingノート</a>
+  <nav class="k-nav"><a href="/http-asshuku/yaritori/">ヘッダーのやりとり</a><a href="/http-asshuku/houshiki/">圧縮の方式</a><a href="/http-asshuku/ookisa/">大きさと向き不向き</a><a href="/http-asshuku/wana/">キャッシュと範囲の落とし穴</a><a href="/http-asshuku/kakunin/">確かめ方と不具合</a><a href="/http-asshuku/ichiran/">索引</a><a href="/http-asshuku/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/http-asshuku/">トップ</a> › <a href="/http-asshuku/houshiki/">圧縮の方式</a> › br (Brotli) とは</div>
+<span class="k-tag">圧縮の方式</span>
+<h1>br (Brotli) とgzipの違い｜名前と中身の仕組み</h1>
+<div class="k-meta"><span>出典つき・練習問題つき</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/http-asshuku/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">br は gzip の新しい版なの？</div></div><div class="k-say"><div class="k-who"><img src="/http-asshuku/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">別の形式じゃ。名前は Content-Encoding で br と書き、中身の決まりは RFC 7932 にある。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>br は <b>Brotli 形式の符号化名</b>で、gzip とは互換がありません。gzip しか知らない受け手は br を解けません。</div>
+<div class="k-table"><table><tr><th>比べる点</th><th>gzip</th><th>br</th></tr><tr><td>符号化の名前</td><td>gzip</td><td>br</td></tr><tr><td>仕様</td><td>RFC 1952</td><td>RFC 7932</td></tr><tr><td>あらかじめ持つ語の辞書</td><td>なし</td><td>あり (静的辞書)</td></tr></table></div>
+<h2>大きさは測っていません</h2>
+<p>Python の標準機能に Brotli が無いため、このサイトでは br の大きさを測っていません。「何割小さい」は内容と段階で変わるので、実際に配るファイルで比べてください。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/http-asshuku/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">br にすれば、どんなファイルでも半分になるんだよね？</div></div><div class="k-say"><div class="k-who"><img src="/http-asshuku/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">約束はできぬ。内容と設定しだいで、もう圧縮済みのデータはほとんど縮まぬ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>圧縮方式の違いを学びたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%87%E3%83%BC%E3%82%BF%E5%9C%A7%E7%B8%AE%20%E5%85%A5%E9%96%80&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでデータ圧縮の入門書を探す</a></li><li><small>比較の結果を表に残したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%20A4%20%E6%96%B9%E7%9C%BC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでA4のノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/http-asshuku/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="br-1"><div class="k-q">問1　Brotli で圧縮した応答の Content-Encoding に書く名前はどれ？</div><button type="button">bz</button><button type="button" data-ok>br</button><button type="button">brotli</button><div class="k-exp" hidden>登録されている符号化の名前は br です。</div></div>
+<div class="k-quiz" data-id="br-2"><div class="k-q">問2　gzip にだけ対応する受け手に br の本文を送った。起こることはどれ？</div><button type="button">文字だけは読める</button><button type="button">gzip として自動で解ける</button><button type="button" data-ok>解くことができない</button><div class="k-exp" hidden>形式が別なので互換はありません。</div></div>
+<div class="k-quiz" data-id="br-3"><div class="k-q">問3　br が持つ静的辞書の説明として正しいのはどれ？</div><button type="button">応答ごとに辞書を必ず送る</button><button type="button" data-ok>仕様に含まれる語の集まりを参照できる</button><button type="button">利用者の辞書ソフトを使う</button><div class="k-exp" hidden>仕様の付録に辞書が載っていて、圧縮側と展開側が同じものを持ちます。</div></div>
+<div class="k-quiz" data-id="br-4"><div class="k-q">問4　Accept-Encoding: gzip, deflate だけが来た。サーバーが br の版を持つときの扱いはどれ？</div><button type="button" data-ok>br 以外で返す</button><button type="button">br で返す</button><button type="button">br と gzip を重ねて返す</button><div class="k-exp" hidden>一覧に無い方式は使いません。</div></div>
+<div class="k-quiz" data-id="br-5"><div class="k-q">問5　br と gzip の大きさを比べるときの方法として妥当なのはどれ？</div><button type="button">方式名の新しさで決める</button><button type="button" data-ok>配る実際のファイルを両方で圧縮して測る</button><button type="button">一度測った割合をすべてに当てはめる</button><div class="k-exp" hidden>縮み方は内容と段階で変わります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>配信の高速化を調べている人に</small><a href="https://www.amazon.co.jp/s?k=Web%E3%82%B5%E3%82%A4%E3%83%88%20%E9%AB%98%E9%80%9F%E5%8C%96%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWeb高速化の本を探す</a></li><li><small>測定の手順を貼っておきたい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E5%A4%A7%E3%81%8D%E3%82%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで大きめの付箋を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/http-asshuku/zstd/"><b>zstd (Zstandard)</b></a><a class="k-card" href="/http-asshuku/gzip/"><b>gzip形式の形</b></a><a class="k-card" href="/http-asshuku/deflate/"><b>deflateとzlibの関係</b></a></div>
+<div class="k-pager"><a href="/http-asshuku/deflate/">← 前: deflateとzlibの関係</a><a href="/http-asshuku/zstd/">次: zstd (Zstandard) →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.rfc-editor.org/rfc/rfc7932.html" rel="noopener">RFC 7932 Brotli Compressed Data Format (2016年7月)</a> (2026年12月24日に確認)</li><li>大きさの例は Python 3.12 の gzip・zlib で、各ページに書いたデータと圧縮の段階で測った値です。中身や段階、ライブラリの版が変わると値は変わります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/http-asshuku/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/http-asshuku/about/">このサイトについて</a></div></div></footer>
+<script src="/http-asshuku/assets/app.js" defer></script>
+</body>
+</html>

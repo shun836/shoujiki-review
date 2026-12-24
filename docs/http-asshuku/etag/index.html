@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>gzip版と無圧縮版のETagは分ける｜同じ強いETagの問題 | HTTPの圧縮Content-Encodingノート</title>
+<meta name="description" content="Content-Encoding が違えば表現データが違うので、圧縮版の強い ETag は無圧縮版と別にする必要があります。">
+<link rel="canonical" href="https://shoujikireview.com/http-asshuku/etag/">
+<meta property="og:title" content="gzip版と無圧縮版のETagは分ける｜同じ強いETagの問題 | HTTPの圧縮Content-Encodingノート"><meta property="og:description" content="Content-Encoding が違えば表現データが違うので、圧縮版の強い ETag は無圧縮版と別にする必要があります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/http-asshuku/etag/">
+<link rel="icon" href="/http-asshuku/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/http-asshuku/_kit/kit.css">
+<link rel="stylesheet" href="/http-asshuku/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"gzip版と無圧縮版のETagは分ける｜同じ強いETagの問題","description":"Content-Encoding が違えば表現データが違うので、圧縮版の強い ETag は無圧縮版と別にする必要があります。","url":"https://shoujikireview.com/http-asshuku/etag/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"HTTPの圧縮Content-Encodingノート","url":"https://shoujikireview.com/http-asshuku/","description":"「圧縮を有効にしたのに小さくならない」「gzip が二重になって文字化けする」。HTTP の圧縮を、1ページ1つの問いで読めるようにまとめました。仕様の決まりと、大きさを測った例を分けて書いています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"圧縮版のETag 確認クイズ","url":"https://shoujikireview.com/http-asshuku/etag/#drill","hasPart":[{"@type":"Question","name":"gzip 版と無圧縮版に同じ ETag を付けている。この値の性質はどれ？","acceptedAnswer":{"@type":"Answer","text":"弱い検証子になる"}},{"@type":"Question","name":"圧縮版の ETag を分ける目的として合うのはどれ？","acceptedAnswer":{"@type":"Answer","text":"キャッシュ更新や部分取得の食い違いを防ぐ"}},{"@type":"Question","name":"弱い ETag を使えないのはどの場面？","acceptedAnswer":{"@type":"Answer","text":"バイト単位の一致が必要な部分取得"}},{"@type":"Question","name":"同じ表現を chunked の有無だけ変えて運ぶ。強い ETag を分ける必要は？","acceptedAnswer":{"@type":"Answer","text":"ない"}},{"@type":"Question","name":"同じ内容を毎回 gzip し直すと、見出しの日時が変わる場合がある。強い ETag に起こる問題はどれ？","acceptedAnswer":{"@type":"Answer","text":"同じ値のままだとバイト列と対応しない"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/http-asshuku/"},{"@type":"ListItem","position":2,"name":"キャッシュと範囲の落とし穴","item":"https://shoujikireview.com/http-asshuku/wana/"},{"@type":"ListItem","position":3,"name":"圧縮版のETag","item":"https://shoujikireview.com/http-asshuku/etag/"}]}</script>
+</head>
+<body data-base="/http-asshuku/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/http-asshuku/"><img src="/http-asshuku/_kit/chars/owl.svg" alt="">HTTPの圧縮Content-Encodingノート</a>
+  <nav class="k-nav"><a href="/http-asshuku/yaritori/">ヘッダーのやりとり</a><a href="/http-asshuku/houshiki/">圧縮の方式</a><a href="/http-asshuku/ookisa/">大きさと向き不向き</a><a href="/http-asshuku/wana/">キャッシュと範囲の落とし穴</a><a href="/http-asshuku/kakunin/">確かめ方と不具合</a><a href="/http-asshuku/ichiran/">索引</a><a href="/http-asshuku/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/http-asshuku/">トップ</a> › <a href="/http-asshuku/wana/">キャッシュと範囲の落とし穴</a> › 圧縮版のETag</div>
+<span class="k-tag">キャッシュと範囲の落とし穴</span>
+<h1>gzip版と無圧縮版のETagは分ける｜同じ強いETagの問題</h1>
+<div class="k-meta"><span>出典つき・練習問題つき</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/http-asshuku/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">同じファイルなんだから、ETag も同じでいいよね？</div></div><div class="k-say"><div class="k-who"><img src="/http-asshuku/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">バイト列が違うからいけない。強い ETag は版ごとに分けるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>Content-Encoding が違えば表現データが違うので、<b>圧縮版の強い ETag は無圧縮版と別</b>にする必要があります。</div>
+<div class="k-table"><table><tr><th>応答</th><th>強い ETag の例</th></tr><tr><td>無圧縮版</td><td>&quot;v5&quot;</td></tr><tr><td>gzip 版</td><td>&quot;v5-gz&quot;</td></tr><tr><td>br 版</td><td>&quot;v5-br&quot;</td></tr></table></div>
+<h2>同じ値を使うとどうなるか</h2>
+<p>違うバイト列の版が同じ値を共有すると、その値は弱い検証子です。部分取得の継ぎ足しなど、バイト単位の一致が要る場面で食い違いの原因になります。上の値は当サイトで作った例で、付け方に決まった形はありません。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/http-asshuku/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">解凍すれば同じ中身だから、強い ETag も同じでしょ。</div></div><div class="k-say"><div class="k-who"><img src="/http-asshuku/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">強い ETag は、解凍後ではなく送る表現そのものについての値なのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>検証子の考え方を詳しく知りたい人に</small><a href="https://www.amazon.co.jp/s?k=HTTP%20%E8%A9%B3%E8%A7%A3%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでHTTPの詳しい解説書を探す</a></li><li><small>版の名前の付け方を書き出したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでA4のノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/http-asshuku/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="etag-1"><div class="k-q">問1　gzip 版と無圧縮版に同じ ETag を付けている。この値の性質はどれ？</div><button type="button">検証子として禁止される</button><button type="button">強い検証子のまま</button><button type="button" data-ok>弱い検証子になる</button><div class="k-exp" hidden>表現データが違う版で共有すると弱いとされます。</div></div>
+<div class="k-quiz" data-id="etag-2"><div class="k-q">問2　圧縮版の ETag を分ける目的として合うのはどれ？</div><button type="button">圧縮率を上げる</button><button type="button" data-ok>キャッシュ更新や部分取得の食い違いを防ぐ</button><button type="button">通信を暗号化する</button><div class="k-exp" hidden>違うバイト列を同じ版と取り違えないためです。</div></div>
+<div class="k-quiz" data-id="etag-3"><div class="k-q">問3　弱い ETag を使えないのはどの場面？</div><button type="button">更新があったかの大まかな確認</button><button type="button" data-ok>バイト単位の一致が必要な部分取得</button><button type="button">保存分が新しいかの確認</button><div class="k-exp" hidden>弱い値は、厳密な一致を求める用途には使えません。</div></div>
+<div class="k-quiz" data-id="etag-4"><div class="k-q">問4　同じ表現を chunked の有無だけ変えて運ぶ。強い ETag を分ける必要は？</div><button type="button">ETag 自体が使えない</button><button type="button">ある</button><button type="button" data-ok>ない</button><div class="k-exp" hidden>分ける必要があるのは Content-Encoding による違いです。</div></div>
+<div class="k-quiz" data-id="etag-5"><div class="k-q">問5　同じ内容を毎回 gzip し直すと、見出しの日時が変わる場合がある。強い ETag に起こる問題はどれ？</div><button type="button" data-ok>同じ値のままだとバイト列と対応しない</button><button type="button">gzip が解けなくなる</button><button type="button">長さの欄が使えなくなる</button><div class="k-exp" hidden>日時を固定するか、圧縮結果を使い回すと版がそろいます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>版の管理を学びたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%90%E3%83%BC%E3%82%B8%E3%83%A7%E3%83%B3%E7%AE%A1%E7%90%86%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでバージョン管理の入門書を探す</a></li><li><small>版ごとに色で分けて覚えたい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E3%82%AB%E3%83%A9%E3%83%BC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで色つきの付箋を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/http-asshuku/content-length/"><b>Content-Lengthと圧縮</b></a><a class="k-card" href="/http-asshuku/range/"><b>圧縮とRange</b></a><a class="k-card" href="/http-asshuku/vary/"><b>Vary: Accept-Encoding</b></a><a class="k-card" href="/http-cache/etag/"><b>ETagと304の仕組み</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/http-asshuku/vary/">← 前: Vary: Accept-Encoding</a><a href="/http-asshuku/content-length/">次: Content-Lengthと圧縮 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.rfc-editor.org/rfc/rfc9110.html" rel="noopener">RFC 9110 HTTP Semantics (2022年6月)</a> (2026年12月24日に確認)</li><li>大きさの例は Python 3.12 の gzip・zlib で、各ページに書いたデータと圧縮の段階で測った値です。中身や段階、ライブラリの版が変わると値は変わります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/http-asshuku/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/http-asshuku/about/">このサイトについて</a></div></div></footer>
+<script src="/http-asshuku/assets/app.js" defer></script>
+</body>
+</html>

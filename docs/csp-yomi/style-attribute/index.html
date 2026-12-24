@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Applying inline style violates の読み方｜CSP で style 属性が効かない | Content-Security-Policyの読み方ノート</title>
+<meta name="description" content="style-src (無ければ default-src) に合わないと、style 属性と style 要素は適用されません。 CSS ファイルの class に移します。">
+<link rel="canonical" href="https://shoujikireview.com/csp-yomi/style-attribute/">
+<meta property="og:title" content="Applying inline style violates の読み方｜CSP で style 属性が効かない | Content-Security-Policyの読み方ノート"><meta property="og:description" content="style-src (無ければ default-src) に合わないと、style 属性と style 要素は適用されません。 CSS ファイルの class に移します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/csp-yomi/style-attribute/">
+<link rel="icon" href="/csp-yomi/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/csp-yomi/_kit/kit.css">
+<link rel="stylesheet" href="/csp-yomi/assets/site.css">
+<link rel="stylesheet" href="/csp-yomi/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Applying inline style violates の読み方｜CSP で style 属性が効かない","description":"style-src (無ければ default-src) に合わないと、style 属性と style 要素は適用されません。 CSS ファイルの class に移します。","url":"https://shoujikireview.com/csp-yomi/style-attribute/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Content-Security-Policyの読み方ノート","url":"https://shoujikireview.com/csp-yomi/","description":"violates the following Content Security Policy directive と出たときに、どの指定が止めたのか、自分のページの何を直すのかを、1ページ1場面で確かめるサイトです。エラー文は、自分のパソ…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"style 属性が効かない 確認クイズ","url":"https://shoujikireview.com/csp-yomi/style-attribute/#drill","hasPart":[{"@type":"Question","name":"default-src 'self' のページの <style> 要素に書いた色指定は？","acceptedAnswer":{"@type":"Answer","text":"適用されない"}},{"@type":"Question","name":"default-src 'self' で、許可された script から element.style.color = 'red' と設定すると？","acceptedAnswer":{"@type":"Answer","text":"色が変わる"}},{"@type":"Question","name":"style 属性が止まったとき、ページの画面に出る表示はどれ？","acceptedAnswer":{"@type":"Answer","text":"特に何も出ない"}},{"@type":"Question","name":"CSS ファイルを別の配信元から読むとき、足す指定はどれ？","acceptedAnswer":{"@type":"Answer","text":"style-src にその配信元"}},{"@type":"Question","name":"default-src 'self' で同じオリジンの CSS ファイルを link で読むと？","acceptedAnswer":{"@type":"Answer","text":"適用される"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/csp-yomi/"},{"@type":"ListItem","position":2,"name":"画像・通信・枠・送信","item":"https://shoujikireview.com/csp-yomi/resource/"},{"@type":"ListItem","position":3,"name":"style 属性が効かない","item":"https://shoujikireview.com/csp-yomi/style-attribute/"}]}</script>
+</head>
+<body data-base="/csp-yomi/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/csp-yomi/"><img src="/csp-yomi/_kit/chars/owl.svg" alt="">Content-Security-Policyの読み方ノート</a>
+  <nav class="k-nav"><a href="/csp-yomi/kihon/">指定の基本</a><a href="/csp-yomi/script/">script が止まる</a><a href="/csp-yomi/resource/">画像・通信・枠・送信</a><a href="/csp-yomi/yomikata/">読み方と確かめ方</a><a href="/csp-yomi/ichiran/">索引</a><a href="/csp-yomi/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/csp-yomi/">トップ</a> › <a href="/csp-yomi/resource/">画像・通信・枠・送信</a> › style 属性が効かない</div>
+<span class="k-tag">画像・通信・枠・送信</span>
+<h1>Applying inline style violates の読み方｜CSP で style 属性が効かない</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/csp-yomi/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">style=&quot;color:red&quot; を書いたのに黒いままだよ。画面には何も出ない。</div></div><div class="k-say"><div class="k-who"><img src="/csp-yomi/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">style 属性もインライン扱いじゃ。コンソールを見れば理由が書いてある。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>style-src (無ければ default-src) に合わないと、style 属性と style 要素は適用されません。</b> CSS ファイルの class に移します。</div>
+<h2>直す前: 指定と実際の表示</h2>
+<p class="pl">返事のヘッダー</p><pre class="out">Content-Security-Policy: default-src 'self'</pre><p class="pl">ページの HTML (http://127.0.0.1:8798/ で開く)</p><pre class="code">&lt;p id=t style=color:red&gt;a&lt;/p&gt;</pre><p class="pl">コンソールの表示</p><pre class="err">Applying inline style violates the following Content Security Policy directive 'default-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-8f935d27GvUutRyY9yWScUMiFUk4WTdZURISiYfPOeQ='), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. Note also that 'style-src' was not explicitly set, so 'default-src' is used as a fallback. The action has been blocked.</pre><p class="pl">結果</p><pre class="out">文字 a の色: rgb(0, 0, 0)</pre>
+<h2>エラー文や指定の読み方</h2>
+<div class="k-table"><table><tr><th>文の部分</th><th>意味</th></tr><tr><td>Applying inline style violates</td><td>直接書いた見た目の指定を止めた</td></tr><tr><td>&#x27;style-src&#x27; was not explicitly set</td><td>style-src が無いので default-src で判定</td></tr></table></div>
+<h2>直し方</h2>
+<p>色や余白は同じオリジンの CSS ファイルに書き、要素には class や id を付けます。直した後の例では緑になります。</p>
+<p class="pl">返事のヘッダー</p><pre class="out">Content-Security-Policy: default-src 'self'</pre><p class="pl">ページの HTML (http://127.0.0.1:8798/ で開く)</p><pre class="code">&lt;link rel=stylesheet href=/style.css&gt;&lt;p id=t&gt;a&lt;/p&gt;</pre><p class="pl">コンソールの表示</p><pre class="err">(何も出ない)</pre><p class="pl">結果</p><pre class="out">文字 a の色: rgb(0, 128, 0)&#10;サーバーに届いた要求: GET /style.css</pre>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>返事のヘッダーの仕組みから読みたい人に</small><a href="https://www.amazon.co.jp/s?k=HTTP%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D%20%E3%83%98%E3%83%83%E3%83%80%E3%83%BC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでHTTPの入門書を探す</a></li><li><small>指定と配信元の対応を書き出したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでA4の方眼ノートを探す</a></li></ul></aside>
+<h2>背景: style 属性が効かない</h2>
+<p>見た目の指定は止まってもページが崩れるだけで、表示にはエラーが出ません。気づくのはコンソールです。</p>
+<h2>確かめる順: style 属性が効かない</h2>
+<ol class=steps><li>効かない指定が style 属性か CSS ファイルか見る</li><li>コンソールの inline style を探す</li><li>class の指定に置きかえる</li></ol>
+<h2>間違えやすい点</h2>
+<p>script から element.style.color のように1つずつ設定する形は、style 属性の文字を HTML に書くのとは扱いが違います。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/csp-yomi/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">style タグの中なら大丈夫？</div></div><div class="k-say"><div class="k-who"><img src="/csp-yomi/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">style 要素もインラインじゃ。同じく止まる。</div></div></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/csp-yomi/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="style-attribute-1"><div class="k-q">問1　default-src &#x27;self&#x27; のページの &lt;style&gt; 要素に書いた色指定は？</div><button type="button">head 内なら適用される</button><button type="button">要素に書けば適用される</button><button type="button" data-ok>適用されない</button><button type="button">class なら適用される</button><div class="k-exp" hidden>style 要素もインラインの見た目指定です。</div></div>
+<div class="k-quiz" data-id="style-attribute-2"><div class="k-q">問2　default-src &#x27;self&#x27; で、許可された script から element.style.color = &#x27;red&#x27; と設定すると？</div><button type="button" data-ok>色が変わる</button><button type="button">CSS ファイルが消える</button><button type="button">style 属性と同じく必ず止まる</button><button type="button">EvalError になる</button><div class="k-exp" hidden>プロパティへの代入は、属性の文字列を書く形ではないため通ります。</div></div>
+<div class="k-quiz" data-id="style-attribute-3"><div class="k-q">問3　style 属性が止まったとき、ページの画面に出る表示はどれ？</div><button type="button">赤いエラー画面</button><button type="button">再読み込みの案内</button><button type="button" data-ok>特に何も出ない</button><button type="button">403 の表示</button><div class="k-exp" hidden>見た目が当たらないだけで、理由はコンソールに出ます。</div></div>
+<div class="k-quiz" data-id="style-attribute-4"><div class="k-q">問4　CSS ファイルを別の配信元から読むとき、足す指定はどれ？</div><button type="button">form-action にその配信元</button><button type="button">script-src にその配信元</button><button type="button">img-src にその配信元</button><button type="button" data-ok>style-src にその配信元</button><div class="k-exp" hidden>CSS ファイルは style の種類で判定されます。</div></div>
+<div class="k-quiz" data-id="style-attribute-5"><div class="k-q">問5　default-src &#x27;self&#x27; で同じオリジンの CSS ファイルを link で読むと？</div><button type="button">nonce が無いので止まる</button><button type="button">インライン扱いで止まる</button><button type="button">style-src が無いので止まる</button><button type="button" data-ok>適用される</button><div class="k-exp" hidden>ファイルの出どころが &#x27;self&#x27; に合います。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>タグと属性を引きながら直したい人に</small><a href="https://www.amazon.co.jp/s?k=HTML%20CSS%20%E8%BE%9E%E5%85%B8%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでHTMLとCSSの辞典を探す</a></li><li><small>本を開いたまま手を動かしたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E5%8D%93%E4%B8%8A%20%E6%9B%B8%E8%A6%8B%E5%8F%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでブックスタンドを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/csp-yomi/default-src-hikitsugi/"><b>default-src の引きつぎ</b></a><a class="k-card" href="/csp-yomi/inline-script/"><b>インラインの script</b></a></div>
+<div class="k-pager"><a href="/csp-yomi/unsafe-inline-mushi/">← 前: unsafe-inline の無視</a><a href="/csp-yomi/img-data/">次: data: の画像 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>指定とコンソールの文は、当サイトで用意した確認用のサーバーとブラウザで実行して確かめました。</li><li>エラー文と動きは、Windows 版の Microsoft Edge 158 で、同じパソコン内の確認用サーバー (8798 番) を使って確かめた結果です。別のオリジンの例には localhost:8798 を使っています。ほかのブラウザや版では文や動きが違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/csp-yomi/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/csp-yomi/about/">このサイトについて</a></div></div></footer>
+<script src="/csp-yomi/assets/app.js" defer></script>
+</body>
+</html>

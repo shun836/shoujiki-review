@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>時計のずれとleeway｜発行直後や期限ぎわのエラー | JWTの中身の読み方ノート</title>
+<meta name="description" content="仕様は、時計のずれを考えて 少しの猶予 (leeway) を認めています。多くても数分までが目安です。">
+<link rel="canonical" href="https://shoujikireview.com/jwt-yomi/clock-skew/">
+<meta property="og:title" content="時計のずれとleeway｜発行直後や期限ぎわのエラー | JWTの中身の読み方ノート"><meta property="og:description" content="仕様は、時計のずれを考えて 少しの猶予 (leeway) を認めています。多くても数分までが目安です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/jwt-yomi/clock-skew/">
+<link rel="icon" href="/jwt-yomi/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/jwt-yomi/_kit/kit.css">
+<link rel="stylesheet" href="/jwt-yomi/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"時計のずれとleeway｜発行直後や期限ぎわのエラー","description":"仕様は、時計のずれを考えて 少しの猶予 (leeway) を認めています。多くても数分までが目安です。","url":"https://shoujikireview.com/jwt-yomi/clock-skew/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JWTの中身の読み方ノート","url":"https://shoujikireview.com/jwt-yomi/","description":"手元の JWT に何が書いてあるのか、いつ切れるのか、署名は何を確かめているのか。開発する側が読んで確かめるための内容を、1ページ1つの問いでまとめました。鍵とトークンは説明用の例の値です。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"時計のずれとleeway 確認クイズ","url":"https://shoujikireview.com/jwt-yomi/clock-skew/#drill","hasPart":[{"@type":"Question","name":"exp が 1804640400、猶予 60秒。今が 1804640430 なら？","acceptedAnswer":{"@type":"Answer","text":"受け付ける"}},{"@type":"Question","name":"exp が 1804640400、猶予 60秒。拒み始める今の値は？","acceptedAnswer":{"@type":"Answer","text":"1804640460"}},{"@type":"Question","name":"nbf が 1804636800、猶予 60秒。受け付け始める値は？","acceptedAnswer":{"@type":"Answer","text":"1804636740"}},{"@type":"Question","name":"受け取り側の時計が5分進んでいる。起きやすいのは？","acceptedAnswer":{"@type":"Answer","text":"期限内のはずのトークンが期限切れになる"}},{"@type":"Question","name":"leeway の扱いとして RFC 7519 の説明に合うのは？","acceptedAnswer":{"@type":"Answer","text":"使ってよいが、ふつう数分以内の小さな幅"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/jwt-yomi/"},{"@type":"ListItem","position":2,"name":"時刻 (exp・nbf・iat)","item":"https://shoujikireview.com/jwt-yomi/jikan/"},{"@type":"ListItem","position":3,"name":"時計のずれとleeway","item":"https://shoujikireview.com/jwt-yomi/clock-skew/"}]}</script>
+</head>
+<body data-base="/jwt-yomi/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/jwt-yomi/"><img src="/jwt-yomi/_kit/chars/owl.svg" alt="">JWTの中身の読み方ノート</a>
+  <nav class="k-nav"><a href="/jwt-yomi/katachi/">形と中身</a><a href="/jwt-yomi/jikan/">時刻 (exp・nbf・iat)</a><a href="/jwt-yomi/claim/">だれの・だれ宛て</a><a href="/jwt-yomi/shomei/">署名を確かめる</a><a href="/jwt-yomi/komaru/">困ったとき・扱い方</a><a href="/jwt-yomi/ichiran/">索引</a><a href="/jwt-yomi/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/jwt-yomi/">トップ</a> › <a href="/jwt-yomi/jikan/">時刻 (exp・nbf・iat)</a> › 時計のずれとleeway</div>
+<span class="k-tag">時刻 (exp・nbf・iat)</span>
+<h1>時計のずれとleeway｜発行直後や期限ぎわのエラー</h1>
+<div class="k-meta"><span>出典つき・練習問題つき</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/jwt-yomi/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">たまにだけ「まだ使えない」や「期限切れ」が出るの。時刻は合ってるはずなのに。</div></div><div class="k-say"><div class="k-who"><img src="/jwt-yomi/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">発行側と受け取り側の時計が少しずれているのかもしれぬ。わずかな猶予を置く方法があるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>仕様は、時計のずれを考えて <b>少しの猶予 (leeway)</b> を認めています。多くても数分までが目安です。</div>
+<div class="k-table"><table><tr><th>条件</th><th>猶予 60秒のときの式</th></tr><tr><td>期限</td><td>now &lt; exp + 60</td></tr><tr><td>開始</td><td>now &gt;= nbf − 60</td></tr></table></div>
+<p>例: exp が 1804640400 なら、猶予60秒では 1804640459 まで通り、1804640460 で拒みます。</p>
+<h2>猶予より先に時計を直す</h2>
+<p>猶予はずれを吸収するための小さな幅です。何十分もずれるときは、サーバーの時刻合わせを直します。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/jwt-yomi/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">エラーが出ないように猶予を1日にしよう。</div></div><div class="k-say"><div class="k-who"><img src="/jwt-yomi/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">それでは期限が1日延びたのと同じじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>サーバーの時刻合わせを学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Linux%20%E3%82%B5%E3%83%BC%E3%83%90%E3%83%BC%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでLinuxサーバーの本を探す</a></li><li><small>手元の時計の秒を見比べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E9%9B%BB%E6%B3%A2%E6%99%82%E8%A8%88%20%E7%A7%92%E8%A1%A8%E7%A4%BA&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで電波時計を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/jwt-yomi/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="clock-skew-1"><div class="k-q">問1　exp が 1804640400、猶予 60秒。今が 1804640430 なら？</div><button type="button">まだ使えないと拒む</button><button type="button">期限切れで拒む</button><button type="button" data-ok>受け付ける</button><div class="k-exp" hidden>条件は now &lt; 1804640460 です。</div></div>
+<div class="k-quiz" data-id="clock-skew-2"><div class="k-q">問2　exp が 1804640400、猶予 60秒。拒み始める今の値は？</div><button type="button" data-ok>1804640460</button><button type="button">1804640400</button><button type="button">1804640340</button><div class="k-exp" hidden>期限に60を足した時刻からです。60を引くと逆に早く切れます。</div></div>
+<div class="k-quiz" data-id="clock-skew-3"><div class="k-q">問3　nbf が 1804636800、猶予 60秒。受け付け始める値は？</div><button type="button">1804636800</button><button type="button" data-ok>1804636740</button><button type="button">1804636860</button><div class="k-exp" hidden>開始の側は猶予の分だけ早めます。</div></div>
+<div class="k-quiz" data-id="clock-skew-4"><div class="k-q">問4　受け取り側の時計が5分進んでいる。起きやすいのは？</div><button type="button" data-ok>期限内のはずのトークンが期限切れになる</button><button type="button">期限切れのトークンがいつまでも通る</button><button type="button">署名が合わなくなる</button><div class="k-exp" hidden>今の時刻が大きく見えるので、exp を早く超えます。署名の計算は時計を使いません。</div></div>
+<div class="k-quiz" data-id="clock-skew-5"><div class="k-q">問5　leeway の扱いとして RFC 7519 の説明に合うのは？</div><button type="button" data-ok>使ってよいが、ふつう数分以内の小さな幅</button><button type="button">1日単位で大きく取る</button><button type="button">必ず10分入れる</button><div class="k-exp" hidden>任意の扱いで、大きな幅は想定していません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>再現の手順を記録したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20B5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>境目の試験を書きたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%BD%E3%83%95%E3%83%88%E3%82%A6%E3%82%A7%E3%82%A2%E3%83%86%E3%82%B9%E3%83%88%20%E6%8A%80%E6%B3%95%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでテストの書き方の本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/jwt-yomi/exp/"><b>JWTの期限切れはいつから？expちょうどの扱い</b></a><a class="k-card" href="/jwt-yomi/kigengire/"><b>「期限切れ」「署名が合わない」の切り分け方</b></a></div>
+<div class="k-pager"><a href="/jwt-yomi/iat/">← 前: iatとexpから有効時間を読む</a><a href="/jwt-yomi/iss/">次: issの確かめ方 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.rfc-editor.org/rfc/rfc7519.html" rel="noopener">RFC 7519 JSON Web Token (2015年5月)</a> (2026年12月24日に確認)</li><li>ページに出てくる鍵とトークンは説明のためにこのサイトで作った例の値で、実際のサービスでは使いません。コードと計算結果は2026年12月24日に Python の標準ライブラリだけで実行して確かめました。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/jwt-yomi/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/jwt-yomi/about/">このサイトについて</a></div></div></footer>
+<script src="/jwt-yomi/assets/app.js" defer></script>
+</body>
+</html>

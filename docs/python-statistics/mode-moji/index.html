@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>文字のリストで一番多いものを出す｜modeと回数の数え方 | Pythonのstatisticsノート</title>
+<meta name="description" content="mode は文字列のような数でないデータにも使えます。回数まで必要なら collections.Counter の most_common を使います。">
+<link rel="canonical" href="https://shoujikireview.com/python-statistics/mode-moji/">
+<meta property="og:title" content="文字のリストで一番多いものを出す｜modeと回数の数え方 | Pythonのstatisticsノート"><meta property="og:description" content="mode は文字列のような数でないデータにも使えます。回数まで必要なら collections.Counter の most_common を使います。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-statistics/mode-moji/">
+<link rel="icon" href="/python-statistics/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-statistics/_kit/kit.css">
+<link rel="stylesheet" href="/python-statistics/assets/site.css">
+<link rel="stylesheet" href="/python-statistics/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"文字のリストで一番多いものを出す｜modeと回数の数え方","description":"mode は文字列のような数でないデータにも使えます。回数まで必要なら collections.Counter の most_common を使います。","url":"https://shoujikireview.com/python-statistics/mode-moji/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"Pythonのstatisticsノート","url":"https://shoujikireview.com/python-statistics/","description":"平均、中央値、最頻値、標準偏差、分位点を Python の statistics で出すときの困りごとを、1ページ1つの問いでまとめたサイトです。コードと実行結果は Python 3.12.10 で確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"文字の最頻値 確認クイズ","url":"https://shoujikireview.com/python-statistics/mode-moji/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nfrom statistics import mode; print(mode('mississippi'))","acceptedAnswer":{"@type":"Answer","text":"i"}},{"@type":"Question","name":"次のコードの表示は？\nfrom statistics import mode; print(mode(['OK', 'ng', 'ok', 'ng']))","acceptedAnswer":{"@type":"Answer","text":"ng"}},{"@type":"Question","name":"次のコードを実行した結果は？\nfrom statistics import mode; print(mode([[1], [1]]))","acceptedAnswer":{"@type":"Answer","text":"TypeError"}},{"@type":"Question","name":"一番多い値とその回数を一緒に知りたいときに使うのは？","acceptedAnswer":{"@type":"Answer","text":"Counter の most_common"}},{"@type":"Question","name":"座標のリスト [[0, 0], [1, 1]] の最頻値を mode で数えるには？","acceptedAnswer":{"@type":"Answer","text":"各座標をタプルに変える"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-statistics/"},{"@type":"ListItem","position":2,"name":"中央値と最頻値","item":"https://shoujikireview.com/python-statistics/chuuou/"},{"@type":"ListItem","position":3,"name":"文字の最頻値","item":"https://shoujikireview.com/python-statistics/mode-moji/"}]}</script>
+</head>
+<body data-base="/python-statistics/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-statistics/"><img src="/python-statistics/_kit/chars/owl.svg" alt="">Pythonのstatisticsノート</a>
+  <nav class="k-nav"><a href="/python-statistics/heikin/">平均</a><a href="/python-statistics/chuuou/">中央値と最頻値</a><a href="/python-statistics/chirabari/">散らばり</a><a href="/python-statistics/bunii/">分位点と関係</a><a href="/python-statistics/data/">データと例外</a><a href="/python-statistics/ichiran/">索引</a><a href="/python-statistics/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-statistics/">トップ</a> › <a href="/python-statistics/chuuou/">中央値と最頻値</a> › 文字の最頻値</div>
+<span class="k-tag">中央値と最頻値</span>
+<h1>文字のリストで一番多いものを出す｜modeと回数の数え方</h1>
+<div class="k-meta"><span>Python 3.12.10 で確認</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-statistics/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">アンケートの回答で一番多い言葉を出したいの。</div></div><div class="k-say"><div class="k-who"><img src="/python-statistics/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">mode は数でない言葉の列にも使えるぞ。回数も知りたければ Counter を使う。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>mode は文字列のような数でないデータにも使えます</b>。回数まで必要なら collections.Counter の most_common を使います。</div>
+<h2>渡せるデータ</h2>
+<div class="k-table"><table><tr><th>データ</th><th>mode に渡せるか</th></tr><tr><td>文字列・数</td><td>渡せる</td></tr><tr><td>タプル</td><td>渡せる</td></tr><tr><td>リストのリスト</td><td>ハッシュできず渡せない</td></tr></table></div>
+<h2>コードと実行結果</h2>
+<p class="pl">一番多い回答</p><pre class="code">from statistics import mode&#10;kaitou = ['犬', '猫', '猫', '鳥'&#93;&#10;print(mode(kaitou))</pre><p class="pl">実行結果</p><pre class="out">猫</pre>
+<p class="pl">回数も出す</p><pre class="code">from collections import Counter&#10;c = Counter(['犬', '猫', '猫', '鳥'&#93;)&#10;print(c.most_common(1))</pre><p class="pl">実行結果</p><pre class="out">[('猫', 2)&#93;</pre>
+<p class="pl">表記ゆれをそろえる</p><pre class="code">from statistics import mode&#10;raw = ['Yes', 'no', 'yes ', 'No', 'yes'&#93;&#10;print(mode(s.strip().lower() for s in raw))</pre><p class="pl">実行結果</p><pre class="out">yes</pre>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-statistics/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">&#x27;Yes&#x27; と &#x27;yes&#x27; は同じ回答として数えてくれる？</div></div><div class="k-say"><div class="k-who"><img src="/python-statistics/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">別の値として数えるぞ。lower や strip でそろえてから渡すのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>コードを試しながら統計の関数を覚えたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E7%B5%B1%E8%A8%88%E5%AD%A6%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython で学ぶ統計の本を探す</a></li><li><small>手計算で答えを確かめる人に</small><a href="https://www.amazon.co.jp/s?k=%E9%96%A2%E6%95%B0%E9%9B%BB%E5%8D%93%20%E7%B5%B1%E8%A8%88%E8%A8%88%E7%AE%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで関数電卓を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-statistics/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="mode-moji-1"><div class="k-q">問1　次のコードの表示は？
+from statistics import mode; print(mode(&#x27;mississippi&#x27;))</div><button type="button" data-ok>i</button><button type="button">p</button><button type="button">m</button><button type="button">s</button><div class="k-exp" hidden>i と s は4回ずつで、先に現れる i が返ります。</div></div>
+<div class="k-quiz" data-id="mode-moji-2"><div class="k-q">問2　次のコードの表示は？
+from statistics import mode; print(mode([&#x27;OK&#x27;, &#x27;ng&#x27;, &#x27;ok&#x27;, &#x27;ng&#x27;]))</div><button type="button">StatisticsError</button><button type="button">2</button><button type="button" data-ok>ng</button><button type="button">ok</button><div class="k-exp" hidden>大文字の OK と小文字の ok は別の値なので、2回あるのは ng だけです。</div></div>
+<div class="k-quiz" data-id="mode-moji-3"><div class="k-q">問3　次のコードを実行した結果は？
+from statistics import mode; print(mode([[1], [1]]))</div><button type="button">2</button><button type="button">StatisticsError</button><button type="button">[1]</button><button type="button" data-ok>TypeError</button><div class="k-exp" hidden>リストはハッシュできないため数えられません。</div></div>
+<div class="k-quiz" data-id="mode-moji-4"><div class="k-q">問4　一番多い値とその回数を一緒に知りたいときに使うのは？</div><button type="button">fmean の weights</button><button type="button" data-ok>Counter の most_common</button><button type="button">pvariance</button><button type="button">median_high</button><div class="k-exp" hidden>most_common は値と回数の組を返します。</div></div>
+<div class="k-quiz" data-id="mode-moji-5"><div class="k-q">問5　座標のリスト [[0, 0], [1, 1]] の最頻値を mode で数えるには？</div><button type="button">float に変える</button><button type="button">並べ替える</button><button type="button">各座標を文字の長さに変える</button><button type="button" data-ok>各座標をタプルに変える</button><div class="k-exp" hidden>タプルはハッシュできるので数えられます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>Python の文法を手元で引きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li><li><small>数を打ち込んで試すことが多い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%86%E3%83%B3%E3%82%AD%E3%83%BC%20USB%20%E6%9C%89%E7%B7%9A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでテンキーを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-statistics/mode-douritsu/"><b>同率のmode</b></a><a class="k-card" href="/python-statistics/multimode/"><b>multimode</b></a></div>
+<div class="k-pager"><a href="/python-statistics/multimode/">← 前: multimode</a><a href="/python-statistics/stdev-pstdev/">次: stdevとpstdev →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/statistics.html" rel="noopener">Python 公式ドキュメント「statistics」</a> (2026年12月25日に確認)</li><li>表示やエラー文は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-statistics/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-statistics/about/">このサイトについて</a></div></div></footer>
+<script src="/python-statistics/assets/app.js" defer></script>
+</body>
+</html>

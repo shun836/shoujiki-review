@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>compose.override.yaml の書き方｜重ねたときの上書きと追加 | Docker Composeの書き方ノート</title>
+<meta name="description" content="既定では compose.yaml と compose.override.yaml を重ねて読みます。別の名前のファイルは -f を順に並べ、後ろのファイルが追加や上書きをします。">
+<link rel="canonical" href="https://shoujikireview.com/compose-kakikata/override-file/">
+<meta property="og:title" content="compose.override.yaml の書き方｜重ねたときの上書きと追加 | Docker Composeの書き方ノート"><meta property="og:description" content="既定では compose.yaml と compose.override.yaml を重ねて読みます。別の名前のファイルは -f を順に並べ、後ろのファイルが追加や上書きをします。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/compose-kakikata/override-file/">
+<link rel="icon" href="/compose-kakikata/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/compose-kakikata/_kit/kit.css">
+<link rel="stylesheet" href="/compose-kakikata/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"compose.override.yaml の書き方｜重ねたときの上書きと追加","description":"既定では compose.yaml と compose.override.yaml を重ねて読みます。別の名前のファイルは -f を順に並べ、後ろのファイルが追加や上書きをします。","url":"https://shoujikireview.com/compose-kakikata/override-file/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"Docker Composeの書き方ノート","url":"https://shoujikireview.com/compose-kakikata/","description":"compose.yaml の書き方でつまずく場面を、1ページに1つずつ。Docker 公式の案内をもとに、短い見本と確認クイズで確かめられます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"override の重ね方 確認クイズ","url":"https://shoujikireview.com/compose-kakikata/override-file/#drill","hasPart":[{"@type":"Question","name":"指定なしの docker compose が compose.yaml と一緒に読むファイルは？","acceptedAnswer":{"@type":"Answer","text":"compose.override.yaml"}},{"@type":"Question","name":"重ねた2つのファイルに別々の command がある場合は？","acceptedAnswer":{"@type":"Answer","text":"後のファイルの command に置きかわる"}},{"@type":"Question","name":"compose.admin.yaml を compose.yaml に重ねる指定は？","acceptedAnswer":{"@type":"Answer","text":"-f compose.yaml -f compose.admin.yaml"}},{"@type":"Question","name":"複数の Compose ファイルを使うとき、相対パスの基準は？","acceptedAnswer":{"@type":"Answer","text":"最初に指定したファイル"}},{"@type":"Question","name":"重ねた結果を確かめるコマンドは？","acceptedAnswer":{"@type":"Answer","text":"docker compose config"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/compose-kakikata/"},{"@type":"ListItem","position":2,"name":"切り替えと使い回し","item":"https://shoujikireview.com/compose-kakikata/split/"},{"@type":"ListItem","position":3,"name":"override の重ね方","item":"https://shoujikireview.com/compose-kakikata/override-file/"}]}</script>
+</head>
+<body data-base="/compose-kakikata/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/compose-kakikata/"><img src="/compose-kakikata/_kit/chars/owl.svg" alt="">Docker Composeの書き方ノート</a>
+  <nav class="k-nav"><a href="/compose-kakikata/kihon/">ファイルの形とサービス</a><a href="/compose-kakikata/net/">ポートとネットワーク</a><a href="/compose-kakikata/data/">ボリュームとマウント</a><a href="/compose-kakikata/order/">起動の順と再起動</a><a href="/compose-kakikata/env/">環境変数と .env</a><a href="/compose-kakikata/ichiran/">索引</a><a href="/compose-kakikata/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/compose-kakikata/">トップ</a> › <a href="/compose-kakikata/split/">切り替えと使い回し</a> › override の重ね方</div>
+<span class="k-tag">切り替えと使い回し</span>
+<h1>compose.override.yaml の書き方｜重ねたときの上書きと追加</h1>
+<div class="k-meta"><span>Docker 公式の案内で確認</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/compose-kakikata/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">開発のときだけ設定を足したいけど、元のファイルは汚したくないの。</div></div><div class="k-say"><div class="k-who"><img src="/compose-kakikata/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">compose.override.yaml を置くのじゃ。何も指定しなければ、2つを合わせて読むぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>既定では <b>compose.yaml と compose.override.yaml</b> を重ねて読みます。別の名前のファイルは <b>-f</b> を順に並べ、<b>後ろのファイル</b>が追加や上書きをします。</div>
+<h2>書き方の見本 2例</h2>
+<div class="ex"><div class="ex-h"><b>1. compose.yaml</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">services:
+  webapp:
+    image: examples/web
+    ports:
+      - &quot;8000:8000&quot;</div></div>
+<div class="ex"><div class="ex-h"><b>2. compose.override.yaml</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">services:
+  webapp:
+    environment:
+      - DEBUG=1</div></div>
+<div class="k-table"><table><tr><th>項目の種類</th><th>重ね方</th></tr><tr><td>対応表 (キーと値)</td><td>足りない分を追加し、重なるキーは後の値</td></tr><tr><td>多くのリスト</td><td>後の値を後ろに追加</td></tr><tr><td>command、entrypoint、healthcheck の test</td><td>後のファイルで置きかわる</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/compose-kakikata/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">command も後ろにつながるのかな？</div></div><div class="k-say"><div class="k-who"><img src="/compose-kakikata/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">command は置きかわるのじゃ。つながるわけではないぞ。</div></div></div>
+<div class="k-warn"><b>相対パス</b>複数のファイルを重ねるとき、パスは最初のファイルを基準にして書きます。</div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>compose の書き方を通して学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Docker%20Compose%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでDockerの入門書を探す</a></li><li><small>YAML と公式の説明を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/compose-kakikata/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="override-file-1"><div class="k-q">問1　指定なしの docker compose が compose.yaml と一緒に読むファイルは？</div><button type="button">compose.local.json</button><button type="button">Dockerfile.override</button><button type="button" data-ok>compose.override.yaml</button><div class="k-exp" hidden>置いてあれば自動で重ねます。</div></div>
+<div class="k-quiz" data-id="override-file-2"><div class="k-q">問2　重ねた2つのファイルに別々の command がある場合は？</div><button type="button" data-ok>後のファイルの command に置きかわる</button><button type="button">2つが順に実行される</button><button type="button">先の command が残る</button><div class="k-exp" hidden>command は追加ではなく上書きです。</div></div>
+<div class="k-quiz" data-id="override-file-3"><div class="k-q">問3　compose.admin.yaml を compose.yaml に重ねる指定は？</div><button type="button">-p compose.yaml compose.admin.yaml</button><button type="button">--add compose.admin.yaml</button><button type="button" data-ok>-f compose.yaml -f compose.admin.yaml</button><div class="k-exp" hidden>-f を順に並べます。</div></div>
+<div class="k-quiz" data-id="override-file-4"><div class="k-q">問4　複数の Compose ファイルを使うとき、相対パスの基準は？</div><button type="button">最後に指定したファイル</button><button type="button" data-ok>最初に指定したファイル</button><button type="button">各ファイルのある場所</button><div class="k-exp" hidden>すべて基準ファイルからの相対で書きます。</div></div>
+<div class="k-quiz" data-id="override-file-5"><div class="k-q">問5　重ねた結果を確かめるコマンドは？</div><button type="button">docker compose images</button><button type="button">docker compose top</button><button type="button" data-ok>docker compose config</button><div class="k-exp" hidden>config は合成と置き換え後の内容を表示します。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>プロジェクトごとのポート番号を控える人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>記号を打ち間違えやすい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/compose-kakikata/merge-lists/"><b>ports と volumes の合成</b></a><a class="k-card" href="/compose-kakikata/profiles/"><b>profiles</b></a></div>
+<div class="k-pager"><a href="/compose-kakikata/project-name/">← 前: プロジェクト名</a><a href="/compose-kakikata/merge-lists/">次: ports と volumes の合成 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.docker.com/compose/how-tos/multiple-compose-files/merge/" rel="noopener">Docker Docs「Merge Compose files (how-to)」</a> (2026年12月25日に確認)</li><li><a href="https://docs.docker.com/reference/compose-file/merge/" rel="noopener">Docker Docs「Merge Compose files」</a> (2026年12月25日に確認)</li><li>Compose の版によって使える項目が違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/compose-kakikata/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/compose-kakikata/about/">このサイトについて</a></div></div></footer>
+<script src="/compose-kakikata/assets/app.js" defer></script>
+</body>
+</html>

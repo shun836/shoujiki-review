@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>hasattr()はpropertyのgetterを実行する (Falseになる時) | Pythonのpropertyと属性ノート</title>
+<meta name="description" content="hasattr(obj, &quot;x&quot;) は getattr を試し、AttributeError なら False を返します。property では中身が実行され、中の AttributeError も False になります。">
+<link rel="canonical" href="https://shoujikireview.com/python-property/has-attr/">
+<meta property="og:title" content="hasattr()はpropertyのgetterを実行する (Falseになる時) | Pythonのpropertyと属性ノート"><meta property="og:description" content="hasattr(obj, &quot;x&quot;) は getattr を試し、AttributeError なら False を返します。property では中身が実行され、中の AttributeError も False になります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-property/has-attr/">
+<link rel="icon" href="/python-property/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-property/_kit/kit.css">
+<link rel="stylesheet" href="/python-property/assets/site.css">
+<link rel="stylesheet" href="/python-property/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"hasattr()はpropertyのgetterを実行する (Falseになる時)","description":"hasattr(obj, \"x\") は getattr を試し、AttributeError なら False を返します。property では中身が実行され、中の AttributeError も False になります。","url":"https://shoujikireview.com/python-property/has-attr/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのpropertyと属性ノート","url":"https://shoujikireview.com/python-property/","description":"Python で「property に代入できない」「setter の確かめが効かない」「__slots__ を付けたら vars() が使えない」といった場面を、1ページ1つの問いで確かめるサイトです。コードと実行結果は Python …","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"hasattrと実行 確認クイズ","url":"https://shoujikireview.com/python-property/has-attr/#drill","hasPart":[{"@type":"Question","name":"Python 3.12で次のコードを実行した表示は？\nclass C:\n    @property\n    def v(self):\n        print(\"run\")\n        return None\nprint(hasattr(C(), \"v\"))","acceptedAnswer":{"@type":"Answer","text":"run / True"}},{"@type":"Question","name":"Python 3.12で次のコードを実行すると出る例外は？\nclass C:\n    @property\n    def v(self):\n        return 1 / 0\nhasattr(C(), \"v\")","acceptedAnswer":{"@type":"Answer","text":"ZeroDivisionError"}},{"@type":"Question","name":"定義してある property なのに hasattr(obj, 名前) が False になるのは？","acceptedAnswer":{"@type":"Answer","text":"getter の中で AttributeError が起きた場合"}},{"@type":"Question","name":"getter を実行せずに、クラスに property があるか調べる方法は？","acceptedAnswer":{"@type":"Answer","text":"hasattr(type(obj), 名前) のようにクラスを調べる"}},{"@type":"Question","name":"getattr(obj, 名前, 0) で、getter の中の打ち間違いが起きると何が返る？","acceptedAnswer":{"@type":"Answer","text":"0 が返り、間違いに気づきにくい"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-property/"},{"@type":"ListItem","position":2,"name":"計算する属性","item":"https://shoujikireview.com/python-property/calc/"},{"@type":"ListItem","position":3,"name":"hasattrと実行","item":"https://shoujikireview.com/python-property/has-attr/"}]}</script>
+</head>
+<body data-base="/python-property/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-property/"><img src="/python-property/_kit/chars/owl.svg" alt="">Pythonのpropertyと属性ノート</a>
+  <nav class="k-nav"><a href="/python-property/ro/">読むだけの属性</a><a href="/python-property/check/">値の確かめ</a><a href="/python-property/calc/">計算する属性</a><a href="/python-property/cv/">クラス変数との違い</a><a href="/python-property/slots/">__slots__</a><a href="/python-property/ichiran/">索引</a><a href="/python-property/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-property/">トップ</a> › <a href="/python-property/calc/">計算する属性</a> › hasattrと実行</div>
+<span class="k-tag">計算する属性</span>
+<h1>hasattr()はpropertyのgetterを実行する (Falseになる時)</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-property/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">あるか調べただけなのに、重い計算が走ったの。</div></div><div class="k-say"><div class="k-who"><img src="/python-property/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">hasattr は実際に読んでみる関数じゃ。property なら getter が動くのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>hasattr(obj, &quot;x&quot;) は getattr を試し、AttributeError なら False</b> を返します。property では中身が実行され、中の AttributeError も False になります。</div>
+<h2>調べるだけで動く</h2>
+<p class="pl">調べるだけで動く</p><pre class="code">class Report:&#10;    @property&#10;    def data(self):&#10;        print("loading")&#10;        return [1, 2&#93;&#10;&#10;print(hasattr(Report(), "data"))</pre><p class="pl">実行結果</p><pre class="out">loading&#10;True</pre>
+<h2>中の失敗がFalseになる</h2>
+<p class="pl">中の失敗がFalseになる</p><pre class="code">class Report:&#10;    @property&#10;    def data(self):&#10;        return self._rows&#10;&#10;r = Report()&#10;print(hasattr(r, "data"))&#10;print(hasattr(Report, "data"))</pre><p class="pl">実行結果</p><pre class="out">False&#10;True</pre>
+<h2>調べ方の違い</h2>
+<div class="k-table"><table><tr><th>書き方</th><th>getter</th></tr><tr><td>hasattr(obj, &quot;data&quot;)</td><td>実行される</td></tr><tr><td>hasattr(クラス, &quot;data&quot;)</td><td>実行されない</td></tr><tr><td>&quot;data&quot; in vars(クラス)</td><td>実行されない (継承分は見ない)</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-property/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">False なら、data は定義されていないのね？</div></div><div class="k-say"><div class="k-who"><img src="/python-property/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">そうとは限らぬ。中で失敗しても False になるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>値の守り方を含めたクラス設計を考えたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AA%E3%83%96%E3%82%B8%E3%82%A7%E3%82%AF%E3%83%88%E6%8C%87%E5%90%91%20%E8%A8%AD%E8%A8%88%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでオブジェクト指向設計の本を探す</a></li><li><small>属性を探す仕組みや特殊メソッドまで知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%E5%85%A5%E9%96%80%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 中級者向けの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-property/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="has-attr-1"><div class="k-q">問1　Python 3.12で次のコードを実行した表示は？
+class C:
+    @property
+    def v(self):
+        print(&quot;run&quot;)
+        return None
+print(hasattr(C(), &quot;v&quot;))</div><button type="button" data-ok>run / True</button><button type="button">True</button><button type="button">run / False</button><div class="k-exp" hidden>getter が動き、返り値が None でも属性はあります。</div></div>
+<div class="k-quiz" data-id="has-attr-2"><div class="k-q">問2　Python 3.12で次のコードを実行すると出る例外は？
+class C:
+    @property
+    def v(self):
+        return 1 / 0
+hasattr(C(), &quot;v&quot;)</div><button type="button">ValueError</button><button type="button" data-ok>ZeroDivisionError</button><button type="button">AttributeError</button><div class="k-exp" hidden>hasattr が False にするのは AttributeError だけで、他の例外は外へ出ます。</div></div>
+<div class="k-quiz" data-id="has-attr-3"><div class="k-q">問3　定義してある property なのに hasattr(obj, 名前) が False になるのは？</div><button type="button">getter が None を返した場合</button><button type="button" data-ok>getter の中で AttributeError が起きた場合</button><button type="button">getter が False を返した場合</button><div class="k-exp" hidden>返り値の中身は関係なく、例外で判定します。</div></div>
+<div class="k-quiz" data-id="has-attr-4"><div class="k-q">問4　getter を実行せずに、クラスに property があるか調べる方法は？</div><button type="button">getattr(obj, 名前, None) を使う</button><button type="button" data-ok>hasattr(type(obj), 名前) のようにクラスを調べる</button><button type="button">hasattr(obj, 名前) を使う</button><div class="k-exp" hidden>クラスから読むと property そのものが返り、getter は動きません。</div></div>
+<div class="k-quiz" data-id="has-attr-5"><div class="k-q">問5　getattr(obj, 名前, 0) で、getter の中の打ち間違いが起きると何が返る？</div><button type="button" data-ok>0 が返り、間違いに気づきにくい</button><button type="button">None が返る</button><button type="button">打ち間違いを知らせる例外が出る</button><div class="k-exp" hidden>中の AttributeError でも、第3引数の値が使われます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>どの名前がどこに保存されるか図に描いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>下線やかっこの入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-property/getattr-mask/"><b>エラー名がすり替わる</b></a><a class="k-card" href="/python-property/class-access/"><b>クラスから読む</b></a></div>
+<div class="k-pager"><a href="/python-property/getattr-mask/">← 前: エラー名がすり替わる</a><a href="/python-property/class-access/">次: クラスから読む →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12.10 で実行して確かめました。</li><li>エラー文や表示は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-property/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-property/about/">このサイトについて</a></div></div></footer>
+<script src="/python-property/assets/app.js" defer></script>
+</body>
+</html>

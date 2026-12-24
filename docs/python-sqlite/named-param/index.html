@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>sqlite3の:nameとは？値を辞書で渡す書き方 | Pythonのsqlite3の使い方ノート</title>
+<meta name="description" content="SQL に :name の形で書き、{&quot;name&quot;: 値} のような辞書を渡すと、名前で対応します。同じ名前は何度でも使えます。">
+<link rel="canonical" href="https://shoujikireview.com/python-sqlite/named-param/">
+<meta property="og:title" content="sqlite3の:nameとは？値を辞書で渡す書き方 | Pythonのsqlite3の使い方ノート"><meta property="og:description" content="SQL に :name の形で書き、{&quot;name&quot;: 値} のような辞書を渡すと、名前で対応します。同じ名前は何度でも使えます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-sqlite/named-param/">
+<link rel="icon" href="/python-sqlite/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-sqlite/_kit/kit.css">
+<link rel="stylesheet" href="/python-sqlite/assets/site.css">
+<link rel="stylesheet" href="/python-sqlite/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"sqlite3の:nameとは？値を辞書で渡す書き方","description":"SQL に :name の形で書き、{\"name\": 値} のような辞書を渡すと、名前で対応します。同じ名前は何度でも使えます。","url":"https://shoujikireview.com/python-sqlite/named-param/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"Pythonのsqlite3の使い方ノート","url":"https://shoujikireview.com/python-sqlite/","description":"Python の sqlite3 でつまずく場面を、「表がないと言われる」「? に値を渡せない」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"名前で渡す 確認クイズ","url":"https://shoujikireview.com/python-sqlite/named-param/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nimport sqlite3\ncon = sqlite3.connect(\":memory:\")\nd = {\"x\": 3, \"y\": 8, \"z\": 9}\nprint(con.execute(\"SELECT :y - :x\", d).fetchone()[0])","acceptedAnswer":{"@type":"Answer","text":"5"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\nimport sqlite3\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"SELECT :a, :b\", {\"a\": 1})","acceptedAnswer":{"@type":"Answer","text":"ProgrammingError"}},{"@type":"Question","name":"sqlite3 の SQL で :price と書いたとき、辞書のキーはどう書く？","acceptedAnswer":{"@type":"Answer","text":"\"price\""}},{"@type":"Question","name":"同じ値を SQL の2か所で使うとき、:name の利点は？","acceptedAnswer":{"@type":"Answer","text":"値を1回渡せば両方に入る"}},{"@type":"Question","name":"Python 3.12 で、:name を使う SQL に辞書でなくタプルを渡すと出るのは？","acceptedAnswer":{"@type":"Answer","text":"DeprecationWarning（非推奨の警告）"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-sqlite/"},{"@type":"ListItem","position":2,"name":"値を渡す","item":"https://shoujikireview.com/python-sqlite/atai/"},{"@type":"ListItem","position":3,"name":"名前で渡す","item":"https://shoujikireview.com/python-sqlite/named-param/"}]}</script>
+</head>
+<body data-base="/python-sqlite/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-sqlite/"><img src="/python-sqlite/_kit/chars/owl.svg" alt="">Pythonのsqlite3の使い方ノート</a>
+  <nav class="k-nav"><a href="/python-sqlite/tsunagu/">つなぐ・閉じる</a><a href="/python-sqlite/atai/">値を渡す</a><a href="/python-sqlite/yomu/">結果を読む</a><a href="/python-sqlite/kaku/">書き込む</a><a href="/python-sqlite/kata/">型と日付</a><a href="/python-sqlite/ichiran/">索引</a><a href="/python-sqlite/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-sqlite/">トップ</a> › <a href="/python-sqlite/atai/">値を渡す</a> › 名前で渡す</div>
+<span class="k-tag">値を渡す</span>
+<h1>sqlite3の:nameとは？値を辞書で渡す書き方</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-sqlite/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">? が5つも並ぶと、順番を間違えそう。</div></div><div class="k-say"><div class="k-who"><img src="/python-sqlite/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble"><b>:name と書いて辞書で渡す</b>のじゃ。順番を気にせずに済むぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>SQL に :name の形で書き、<b>{&quot;name&quot;: 値} のような辞書</b>を渡すと、名前で対応します。同じ名前は何度でも使えます。</div>
+<h2>名前で対応させる</h2>
+<p class="pl">辞書の順番は自由</p><pre class="code">import sqlite3&#10;con = sqlite3.connect(":memory:")&#10;data = &#123;"b": 2, "a": 1&#125;&#10;print(con.execute("SELECT :a, :b, :a", data).fetchone())</pre><p class="pl">実行結果</p><pre class="out">(1, 2, 1)</pre>
+<h2>2つの書き方</h2>
+<div class="k-table"><table><tr><th>SQL</th><th>渡す物</th><th>対応の決め方</th></tr><tr><td>?</td><td>タプルやリスト</td><td>順番</td></tr><tr><td>:name</td><td>辞書</td><td>名前</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-sqlite/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">辞書に余分なキーがあると失敗する？</div></div><div class="k-say"><div class="k-who"><img src="/python-sqlite/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">使わぬキーは無視される。足りないキーはエラーになるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>SELECT や INSERT の書き方を調べながら進める人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%E6%9B%B8%20SQLite&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の入門書を探す</a></li><li><small>仕事で書き方を何度も引く人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引きレシピ本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-sqlite/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="named-param-1"><div class="k-q">問1　次のコードの表示は？
+import sqlite3
+con = sqlite3.connect(&quot;:memory:&quot;)
+d = {&quot;x&quot;: 3, &quot;y&quot;: 8, &quot;z&quot;: 9}
+print(con.execute(&quot;SELECT :y - :x&quot;, d).fetchone()[0])</div><button type="button">-5</button><button type="button" data-ok>5</button><button type="button">ProgrammingError</button><div class="k-exp" hidden>名前で対応するので 8 - 3 になり、使わない z は無視されます。</div></div>
+<div class="k-quiz" data-id="named-param-2"><div class="k-q">問2　次のコードを実行するとどうなる？
+import sqlite3
+con = sqlite3.connect(&quot;:memory:&quot;)
+con.execute(&quot;SELECT :a, :b&quot;, {&quot;a&quot;: 1})</div><button type="button" data-ok>ProgrammingError</button><button type="button">KeyError</button><button type="button">OperationalError</button><div class="k-exp" hidden>SQL にある :b の値が辞書に無いので ProgrammingError です。</div></div>
+<div class="k-quiz" data-id="named-param-3"><div class="k-q">問3　sqlite3 の SQL で :price と書いたとき、辞書のキーはどう書く？</div><button type="button" data-ok>&quot;price&quot;</button><button type="button">&quot;1&quot;</button><button type="button">&quot;value&quot;</button><div class="k-exp" hidden>キーには : を付けません。</div></div>
+<div class="k-quiz" data-id="named-param-4"><div class="k-q">問4　同じ値を SQL の2か所で使うとき、:name の利点は？</div><button type="button">値が自動で大文字になる</button><button type="button" data-ok>値を1回渡せば両方に入る</button><button type="button">SQL の実行が2回になる</button><div class="k-exp" hidden>? だと同じ値を2回並べる必要があります。</div></div>
+<div class="k-quiz" data-id="named-param-5"><div class="k-q">問5　Python 3.12 で、:name を使う SQL に辞書でなくタプルを渡すと出るのは？</div><button type="button">自動で commit した通知</button><button type="button">SyntaxError</button><button type="button" data-ok>DeprecationWarning（非推奨の警告）</button><div class="k-exp" hidden>3.12 では非推奨で、名前の指定には辞書を渡します。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>記号の多いコードを長く打つ人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでキーボードを探す</a></li><li><small>表の形を紙に書いて考える人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-sqlite/quote-value/"><b>引用符を含む値</b></a><a class="k-card" href="/python-sqlite/executemany-dict/"><b>辞書のリスト</b></a></div>
+<div class="k-pager"><a href="/python-sqlite/tuple-comma/">← 前: 個数が合わない</a><a href="/python-sqlite/table-name/">次: 表の名前は?不可 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/sqlite3.html" rel="noopener">Python 公式ドキュメント「sqlite3」</a> (2026年12月25日に確認)</li><li>エラー文や表示は Python と SQLite の版で変わることがあります。このサイトは Python 3.12.10 (SQLite 3.49.1、Windows) で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-sqlite/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-sqlite/about/">このサイトについて</a></div></div></footer>
+<script src="/python-sqlite/assets/app.js" defer></script>
+</body>
+</html>

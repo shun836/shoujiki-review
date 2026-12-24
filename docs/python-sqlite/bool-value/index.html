@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>sqlite3でTrueを保存すると1で返る？真偽値の扱い | Pythonのsqlite3の使い方ノート</title>
+<meta name="description" content="True は 1、False は 0 として保存され、読むと int で返ります。真偽値が必要な所では bool(値) で戻します。">
+<link rel="canonical" href="https://shoujikireview.com/python-sqlite/bool-value/">
+<meta property="og:title" content="sqlite3でTrueを保存すると1で返る？真偽値の扱い | Pythonのsqlite3の使い方ノート"><meta property="og:description" content="True は 1、False は 0 として保存され、読むと int で返ります。真偽値が必要な所では bool(値) で戻します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-sqlite/bool-value/">
+<link rel="icon" href="/python-sqlite/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-sqlite/_kit/kit.css">
+<link rel="stylesheet" href="/python-sqlite/assets/site.css">
+<link rel="stylesheet" href="/python-sqlite/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"sqlite3でTrueを保存すると1で返る？真偽値の扱い","description":"True は 1、False は 0 として保存され、読むと int で返ります。真偽値が必要な所では bool(値) で戻します。","url":"https://shoujikireview.com/python-sqlite/bool-value/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"Pythonのsqlite3の使い方ノート","url":"https://shoujikireview.com/python-sqlite/","description":"Python の sqlite3 でつまずく場面を、「表がないと言われる」「? に値を渡せない」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"Trueが1になる 確認クイズ","url":"https://shoujikireview.com/python-sqlite/bool-value/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nv = 1\nprint(v == True, v is True)","acceptedAnswer":{"@type":"Answer","text":"True False"}},{"@type":"Question","name":"次のコードの表示は？\nimport sqlite3\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE t(done)\")\ncon.executemany(\"INSERT INTO t VALUES(?)\", [(True,), (False,), (True,)])\nprint(con.execute(\"SELECT SUM(done) FROM t\").fetchone()[0])","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"次のコードの表示は？\nprint(bool(\"0\"), bool(0))","acceptedAnswer":{"@type":"Answer","text":"True False"}},{"@type":"Question","name":"sqlite3 に保存した真偽値が NULL の可能性もあるとき、bool() で変換すると何が困る？","acceptedAnswer":{"@type":"Answer","text":"未入力の None も False になって区別できない"}},{"@type":"Question","name":"sqlite3 の真偽値の列に 0 と 1 以外が入らないようにする方法は？","acceptedAnswer":{"@type":"Answer","text":"表に CHECK (done IN (0, 1)) を付ける"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-sqlite/"},{"@type":"ListItem","position":2,"name":"型と日付","item":"https://shoujikireview.com/python-sqlite/kata/"},{"@type":"ListItem","position":3,"name":"Trueが1になる","item":"https://shoujikireview.com/python-sqlite/bool-value/"}]}</script>
+</head>
+<body data-base="/python-sqlite/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-sqlite/"><img src="/python-sqlite/_kit/chars/owl.svg" alt="">Pythonのsqlite3の使い方ノート</a>
+  <nav class="k-nav"><a href="/python-sqlite/tsunagu/">つなぐ・閉じる</a><a href="/python-sqlite/atai/">値を渡す</a><a href="/python-sqlite/yomu/">結果を読む</a><a href="/python-sqlite/kaku/">書き込む</a><a href="/python-sqlite/kata/">型と日付</a><a href="/python-sqlite/ichiran/">索引</a><a href="/python-sqlite/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-sqlite/">トップ</a> › <a href="/python-sqlite/kata/">型と日付</a> › Trueが1になる</div>
+<span class="k-tag">型と日付</span>
+<h1>sqlite3でTrueを保存すると1で返る？真偽値の扱い</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-sqlite/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">True を保存したのに、読んだら 1 だったの。</div></div><div class="k-say"><div class="k-who"><img src="/python-sqlite/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble"><b>SQLite では真偽値は整数の 1 と 0</b> じゃ。要るなら bool() で戻すのじゃよ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>True は 1、False は 0 として保存され、<b>読むと int で返ります</b>。真偽値が必要な所では bool(値) で戻します。</div>
+<h2>保存して読む</h2>
+<p class="pl">True と False を往復する</p><pre class="code">import sqlite3&#10;con = sqlite3.connect(":memory:")&#10;row = con.execute("SELECT ?, ?", (True, False)).fetchone()&#10;print(row)&#10;print(bool(row[0&#93;), bool(row[1&#93;))</pre><p class="pl">実行結果</p><pre class="out">(1, 0)&#10;True False</pre>
+<h2>値の対応</h2>
+<div class="k-table"><table><tr><th>Python で渡す</th><th>読んだ値</th></tr><tr><td>True</td><td>1</td></tr><tr><td>False</td><td>0</td></tr><tr><td>None</td><td>None</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-sqlite/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">読んだ値を is True で調べたら、外れたの。</div></div><div class="k-say"><div class="k-who"><img src="/python-sqlite/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">1 は True そのものではない。if 値: か bool(値) を使うのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>表の列の分け方から決めたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%87%E3%83%BC%E3%82%BF%E3%83%99%E3%83%BC%E3%82%B9%E8%A8%AD%E8%A8%88%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでデータベース設計の入門書を探す</a></li><li><small>Python の基本から確かめ直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-sqlite/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="bool-value-1"><div class="k-q">問1　次のコードの表示は？
+v = 1
+print(v == True, v is True)</div><button type="button">False False</button><button type="button">True True</button><button type="button" data-ok>True False</button><div class="k-exp" hidden>1 と True は値としては等しいですが、同じオブジェクトではありません。</div></div>
+<div class="k-quiz" data-id="bool-value-2"><div class="k-q">問2　次のコードの表示は？
+import sqlite3
+con = sqlite3.connect(&quot;:memory:&quot;)
+con.execute(&quot;CREATE TABLE t(done)&quot;)
+con.executemany(&quot;INSERT INTO t VALUES(?)&quot;, [(True,), (False,), (True,)])
+print(con.execute(&quot;SELECT SUM(done) FROM t&quot;).fetchone()[0])</div><button type="button">3</button><button type="button">True</button><button type="button" data-ok>2</button><div class="k-exp" hidden>1 と 0 で保存されるので、合計が True の件数になります。</div></div>
+<div class="k-quiz" data-id="bool-value-3"><div class="k-q">問3　次のコードの表示は？
+print(bool(&quot;0&quot;), bool(0))</div><button type="button">True True</button><button type="button" data-ok>True False</button><button type="button">False False</button><div class="k-exp" hidden>文字列の &quot;0&quot; は空でないので真、整数の 0 は偽です。</div></div>
+<div class="k-quiz" data-id="bool-value-4"><div class="k-q">問4　sqlite3 に保存した真偽値が NULL の可能性もあるとき、bool() で変換すると何が困る？</div><button type="button" data-ok>未入力の None も False になって区別できない</button><button type="button">TypeError で止まる</button><button type="button">None が True になる</button><div class="k-exp" hidden>bool(None) は False です。区別するなら先に None かを調べます。</div></div>
+<div class="k-quiz" data-id="bool-value-5"><div class="k-q">問5　sqlite3 の真偽値の列に 0 と 1 以外が入らないようにする方法は？</div><button type="button">列の名前を bool にする</button><button type="button">SELECT のたびに commit する</button><button type="button" data-ok>表に CHECK (done IN (0, 1)) を付ける</button><div class="k-exp" hidden>制約に反する値の追加はエラーになります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>表の形を紙に書いて考える人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>記号の多いコードを長く打つ人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでキーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-sqlite/null-is/"><b>Noneの検索</b></a><a class="k-card" href="/python-sqlite/list-bind/"><b>リストを保存</b></a></div>
+<div class="k-pager"><a href="/python-sqlite/null-is/">← 前: Noneの検索</a><a href="/python-sqlite/list-bind/">次: リストを保存 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/datatype3.html" rel="noopener">SQLite 公式ドキュメント「Datatypes In SQLite」</a> (2026年12月25日に確認)</li><li>エラー文や表示は Python と SQLite の版で変わることがあります。このサイトは Python 3.12.10 (SQLite 3.49.1、Windows) で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-sqlite/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-sqlite/about/">このサイトについて</a></div></div></footer>
+<script src="/python-sqlite/assets/app.js" defer></script>
+</body>
+</html>

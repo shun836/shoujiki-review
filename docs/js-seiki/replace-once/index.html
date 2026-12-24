@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>replace が最初の1つしか変えないとき。g と replaceAll | JavaScriptの正規表現ノート</title>
+<meta name="description" content="全部を置きかえるには /パターン/g にするか replaceAll を使います。replaceAll に正規表現を渡すときは g が必要です。">
+<link rel="canonical" href="https://shoujikireview.com/js-seiki/replace-once/">
+<meta property="og:title" content="replace が最初の1つしか変えないとき。g と replaceAll | JavaScriptの正規表現ノート"><meta property="og:description" content="全部を置きかえるには /パターン/g にするか replaceAll を使います。replaceAll に正規表現を渡すときは g が必要です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-seiki/replace-once/">
+<link rel="icon" href="/js-seiki/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-seiki/_kit/kit.css">
+<link rel="stylesheet" href="/js-seiki/assets/site.css">
+<link rel="stylesheet" href="/js-seiki/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"replace が最初の1つしか変えないとき。g と replaceAll","description":"全部を置きかえるには /パターン/g にするか replaceAll を使います。replaceAll に正規表現を渡すときは g が必要です。","url":"https://shoujikireview.com/js-seiki/replace-once/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptの正規表現ノート","url":"https://shoujikireview.com/js-seiki/","description":"JavaScript で正規表現を使っていてつまずく場面を、1ページに1つずつ確かめるサイトです。test と match の違い、g を付けたときの続きから探す動き、replace の関数、日本語の文字種を、短いコードと表示の結果で説明…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"1つしか変わらない 確認クイズ","url":"https://shoujikireview.com/js-seiki/replace-once/#drill","hasPart":[{"@type":"Question","name":"文字列は a.b.c とする。次のコードで表示されるのは？　console.log('a.b.c'.replace('.', '/'));","acceptedAnswer":{"@type":"Answer","text":"a/b.c"}},{"@type":"Question","name":"replaceAll に /,/ を渡して例外になった。直し方は？","acceptedAnswer":{"@type":"Answer","text":"/,/g にする"}},{"@type":"Question","name":"replace('.', '') と replace(/./g, '') で、後者だけが全部消えるのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"正規表現の . は任意の文字だから"}},{"@type":"Question","name":"戻り値を受け取らない。次のコードで表示されるのは？　let s = 'aaa'; s.replace(/a/g, 'b'); console.log(s);","acceptedAnswer":{"@type":"Answer","text":"aaa"}},{"@type":"Question","name":"price = price.replace(/,/g, '') と左辺に書く理由は？","acceptedAnswer":{"@type":"Answer","text":"replace が元の値を変えないから"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-seiki/"},{"@type":"ListItem","position":2,"name":"置き換えと分割","item":"https://shoujikireview.com/js-seiki/okikae/"},{"@type":"ListItem","position":3,"name":"1つしか変わらない","item":"https://shoujikireview.com/js-seiki/replace-once/"}]}</script>
+</head>
+<body data-base="/js-seiki/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-seiki/"><img src="/js-seiki/_kit/chars/owl.svg" alt="">JavaScriptの正規表現ノート</a>
+  <nav class="k-nav"><a href="/js-seiki/shiraberu/">調べる・取り出す</a><a href="/js-seiki/tsuzuki/">続きから探す</a><a href="/js-seiki/okikae/">置き換えと分割</a><a href="/js-seiki/tsukuru/">パターンを作る</a><a href="/js-seiki/nihongo/">日本語の文字</a><a href="/js-seiki/ichiran/">索引</a><a href="/js-seiki/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-seiki/">トップ</a> › <a href="/js-seiki/okikae/">置き換えと分割</a> › 1つしか変わらない</div>
+<span class="k-tag">置き換えと分割</span>
+<h1>replace が最初の1つしか変えないとき。g と replaceAll</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-seiki/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">ハイフンを全部消したいのに、1個目しか消えないの。</div></div><div class="k-say"><div class="k-who"><img src="/js-seiki/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">replace は g が無ければ1回で終わりじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>全部を置きかえるには /パターン/g</b> にするか replaceAll を使います。<b>replaceAll に正規表現を渡すときは g が必要</b>です。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">コード</p><pre class="code">const tel = '00-0000-0000';&#10;console.log(tel.replace('-', ''));&#10;console.log(tel.replace(/-/, ''));&#10;console.log(tel.replace(/-/g, ''));&#10;console.log(tel.replaceAll('-', ''));&#10;try &#123; tel.replaceAll(/-/, ''); &#125; catch (e) &#123; console.log(e.name); &#125;</pre><p class="pl">コンソールの表示</p><pre class="out">000000-0000&#10;000000-0000&#10;0000000000&#10;0000000000&#10;TypeError</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>000000-0000</td><td>文字列指定は1回だけ</td></tr><tr><td>2</td><td>000000-0000</td><td>g なしの正規表現も1回</td></tr><tr><td>3</td><td>0000000000</td><td>g ありは全部</td></tr><tr><td>4</td><td>0000000000</td><td>replaceAll は文字列でも全部</td></tr><tr><td>5</td><td>TypeError</td><td>g なしを渡すと例外</td></tr></table></div>
+<h2>元の文字列は変わらない</h2>
+<p>replace は新しい文字列を返すだけです。結果を変数に入れ直さないと、画面の値は前のままになります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-seiki/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">replace を呼んだのに元の変数が変わらないのはなぜ？</div></div><div class="k-say"><div class="k-who"><img src="/js-seiki/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">文字列は書きかえられぬ。戻り値を受け取るのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>置換前後を見比べて校正したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9C%E3%83%BC%E3%83%AB%E3%83%9A%E3%83%B3%20%E8%B5%A4%20%E9%9D%92%20%E7%B4%B0%E5%AD%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで赤と青のボールペンを探す</a></li><li><small>成功と失敗の例を並べて貼りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E6%AD%A3%E6%96%B9%E5%BD%A2%2075mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正方形の付せんを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-seiki/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="replace-once-1"><div class="k-q">問1　文字列は a.b.c とする。次のコードで表示されるのは？　console.log(&#x27;a.b.c&#x27;.replace(&#x27;.&#x27;, &#x27;/&#x27;));</div><button type="button">a.b/c</button><button type="button">/////</button><button type="button">a/b/c</button><button type="button" data-ok>a/b.c</button><div class="k-exp" hidden>文字列を指定した replace は、最初の . だけを変えます。</div></div>
+<div class="k-quiz" data-id="replace-once-2"><div class="k-q">問2　replaceAll に /,/ を渡して例外になった。直し方は？</div><button type="button">/,/i にする</button><button type="button">/,/s にする</button><button type="button" data-ok>/,/g にする</button><button type="button">/,/m にする</button><div class="k-exp" hidden>replaceAll は g の無い正規表現を受け付けません。</div></div>
+<div class="k-quiz" data-id="replace-once-3"><div class="k-q">問3　replace(&#x27;.&#x27;, &#x27;&#x27;) と replace(/./g, &#x27;&#x27;) で、後者だけが全部消えるのはなぜ？</div><button type="button">文字列指定は空白も消すから</button><button type="button">g は . だけを2回消すから</button><button type="button">replace は . を無視するから</button><button type="button" data-ok>正規表現の . は任意の文字だから</button><div class="k-exp" hidden>正規表現では . が改行以外の1文字に当たります。点を指すには \. と書きます。</div></div>
+<div class="k-quiz" data-id="replace-once-4"><div class="k-q">問4　戻り値を受け取らない。次のコードで表示されるのは？　let s = &#x27;aaa&#x27;; s.replace(/a/g, &#x27;b&#x27;); console.log(s);</div><button type="button">b</button><button type="button">bbb</button><button type="button" data-ok>aaa</button><button type="button">baa</button><div class="k-exp" hidden>置きかえた結果は捨てられ、s はそのままです。</div></div>
+<div class="k-quiz" data-id="replace-once-5"><div class="k-q">問5　price = price.replace(/,/g, &#x27;&#x27;) と左辺に書く理由は？</div><button type="button">const では replace が使えないから</button><button type="button">カンマは2回消す必要があるから</button><button type="button" data-ok>replace が元の値を変えないから</button><button type="button">g が戻り値を消すから</button><div class="k-exp" hidden>返ってきた新しい文字列を使わないと、置きかえが反映されません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>出力の予想を書いてから試したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでA4の方眼ノートを探す</a></li><li><small>長い時間コードを読む人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E6%8A%98%E3%82%8A%E3%81%9F%E3%81%9F%E3%81%BF&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでノートパソコンスタンドを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-seiki/replace-dollar/"><b>$ の記号</b></a><a class="k-card" href="/js-seiki/replace-named/"><b>名前で並べかえ</b></a></div>
+<div class="k-pager"><a href="/js-seiki/zero-length/">← 前: 空の一致</a><a href="/js-seiki/replace-dollar/">次: $ の記号 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で実行した結果です。Node.js やほかのブラウザでは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-seiki/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-seiki/about/">このサイトについて</a></div></div></footer>
+<script src="/js-seiki/assets/app.js" defer></script>
+</body>
+</html>

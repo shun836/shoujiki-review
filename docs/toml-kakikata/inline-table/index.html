@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TOMLのインライン表 { } の書き方と制限 | TOMLの書き方ノート</title>
+<meta name="description" content="{ x = 1, y = 2 } で表を1行に書けます。後からキーを足せず、TOML 1.0.0 では改行と末尾のコンマが使えません。">
+<link rel="canonical" href="https://shoujikireview.com/toml-kakikata/inline-table/">
+<meta property="og:title" content="TOMLのインライン表 { } の書き方と制限 | TOMLの書き方ノート"><meta property="og:description" content="{ x = 1, y = 2 } で表を1行に書けます。後からキーを足せず、TOML 1.0.0 では改行と末尾のコンマが使えません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/toml-kakikata/inline-table/">
+<link rel="icon" href="/toml-kakikata/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/toml-kakikata/_kit/kit.css">
+<link rel="stylesheet" href="/toml-kakikata/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"TOMLのインライン表 { } の書き方と制限","description":"{ x = 1, y = 2 } で表を1行に書けます。後からキーを足せず、TOML 1.0.0 では改行と末尾のコンマが使えません。","url":"https://shoujikireview.com/toml-kakikata/inline-table/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"TOMLの書き方ノート","url":"https://shoujikireview.com/toml-kakikata/","description":"TOML のつまずきを1場面1ページで。書いた文字と Python の tomllib で読み込んだ結果を並べて、採点つきの問題で確かめられます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"インライン表 確認クイズ","url":"https://shoujikireview.com/toml-kakikata/inline-table/#drill","hasPart":[{"@type":"Question","name":"TOML「u = { id = 7, tag = \"a\" }⏎」を tomllib.loads で読むと、u の id の値は？ (⏎は改行)","acceptedAnswer":{"@type":"Answer","text":"整数の 7"}},{"@type":"Question","name":"TOML「u = { a.b = 1 }⏎」を tomllib.loads で読むと、キー u の値は？ (⏎は改行)","acceptedAnswer":{"@type":"Answer","text":"{'a': {'b': 1}}"}},{"@type":"Question","name":"TOML の type = { name = \"Nail\" } の後に type.edible = false を書くと？","acceptedAnswer":{"@type":"Answer","text":"エラーになる"}},{"@type":"Question","name":"項目が多くて1行に収まらない組を、TOML 1.0.0 で書くには？","acceptedAnswer":{"@type":"Answer","text":"[見出し] の表にする"}},{"@type":"Question","name":"TOML のインライン表の中で改行や末尾のコンマを認めるのは、どの版？","acceptedAnswer":{"@type":"Answer","text":"1.1.0"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/toml-kakikata/"},{"@type":"ListItem","position":2,"name":"表と配列","item":"https://shoujikireview.com/toml-kakikata/hyo/"},{"@type":"ListItem","position":3,"name":"インライン表","item":"https://shoujikireview.com/toml-kakikata/inline-table/"}]}</script>
+</head>
+<body data-base="/toml-kakikata/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/toml-kakikata/"><img src="/toml-kakikata/_kit/chars/owl.svg" alt="">TOMLの書き方ノート</a>
+  <nav class="k-nav"><a href="/toml-kakikata/kagi/">キーと値</a><a href="/toml-kakikata/moji/">文字列</a><a href="/toml-kakikata/hi/">日付と時刻</a><a href="/toml-kakikata/hyo/">表と配列</a><a href="/toml-kakikata/tsukau/">読むと書き分け</a><a href="/toml-kakikata/ichiran/">索引</a><a href="/toml-kakikata/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/toml-kakikata/">トップ</a> › <a href="/toml-kakikata/hyo/">表と配列</a> › インライン表</div>
+<span class="k-tag">表と配列</span>
+<h1>TOMLのインライン表 { } の書き方と制限</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/toml-kakikata/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">小さな組を1行で書けると聞いたけど、後から足せるの？</div></div><div class="k-say"><div class="k-who"><img src="/toml-kakikata/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">足せぬのじゃ。波かっこの中で定義が終わるからのう。1.0.0 では改行もできぬぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>{ x = 1, y = 2 }</b> で表を1行に書けます。<b>後からキーを足せず</b>、TOML 1.0.0 では改行と末尾のコンマが使えません。</div>
+<h2>そのまま使える文例 4例</h2>
+<div class="ex"><div class="ex-h"><b>1. 1行で書く</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">point = { x = 1, y = 2 }</div><p class="ex-note">[point] に x と y を書くのと同じです。</p></div>
+<div class="ex"><div class="ex-h"><b>2. 1行で書く → tomllib の結果</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">読み込んだ Python の値は {&#x27;point&#x27;: {&#x27;x&#x27;: 1, &#x27;y&#x27;: 2}}</div></div>
+<div class="ex"><div class="ex-h"><b>3. 末尾にコンマ</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t"># 画面の大きさ
+size = { w = 640, h = 480, }</div><p class="ex-note">1.0.0 を読む tomllib では失敗します。</p></div>
+<div class="ex"><div class="ex-h"><b>4. 末尾にコンマ → tomllib の結果</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">先頭行が「# 画面の大きさ」のこの例は失敗し、TOMLDecodeError: Invalid initial character for a key part (at line 2, column 28)</div></div>
+<h2>後から足せない</h2>
+<h2>読める形と読めない形</h2>
+<div class="k-table"><table><tr><th>書き方</th><th>tomllib の結果</th></tr><tr><td>p = { n = &quot;a&quot; }⏎p.e = 1</td><td>TOMLDecodeError: Cannot mutate immutable namespace (&#x27;p&#x27;,) (at end of document)</td></tr><tr><td>p = { n = &quot;a&quot; }⏎[p.sub]</td><td>TOMLDecodeError: Cannot declare (&#x27;p&#x27;, &#x27;sub&#x27;) twice (at line 2, column 7)</td></tr><tr><td>p = {}</td><td>{&#x27;p&#x27;: {}}</td></tr><tr><td>p = { a.b = 1 }</td><td>{&#x27;p&#x27;: {&#x27;a&#x27;: {&#x27;b&#x27;: 1}}}</td></tr></table></div>
+<p>TOML 1.1.0 の仕様では、波かっこの中の改行と末尾のコンマが認められています。</p>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>Python の設定ファイルを扱う人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPythonの入門書を探す</a></li><li><small>引用符やかっこを打ち分ける人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<h2>避けたい言い方と直した例</h2><div class="k-table ng"><table><tr><th>避けたい</th><th>直した例</th><th>理由</th></tr><tr><td>波かっこの最後の組にもコンマを付ける</td><td>最後のコンマを消す</td><td>1.0.0 のインライン表は末尾のコンマが使えません。</td></tr></table></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/toml-kakikata/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="inline-table-1"><div class="k-q">問1　TOML「u = { id = 7, tag = &quot;a&quot; }⏎」を tomllib.loads で読むと、u の id の値は？ (⏎は改行)</div><button type="button">エラーになる</button><button type="button">文字列の 7</button><button type="button" data-ok>整数の 7</button><div class="k-exp" hidden>インライン表の中も、値の型は通常の行と同じです。</div></div>
+<div class="k-quiz" data-id="inline-table-2"><div class="k-q">問2　TOML「u = { a.b = 1 }⏎」を tomllib.loads で読むと、キー u の値は？ (⏎は改行)</div><button type="button">{&#x27;b&#x27;: 1}</button><button type="button">エラーになる</button><button type="button" data-ok>{&#x27;a&#x27;: {&#x27;b&#x27;: 1}}</button><div class="k-exp" hidden>インライン表の中でも、引用符の無い点は区切りなので、a の中に b ができます。</div></div>
+<div class="k-quiz" data-id="inline-table-3"><div class="k-q">問3　TOML の type = { name = &quot;Nail&quot; } の後に type.edible = false を書くと？</div><button type="button">type が置きかわる</button><button type="button">type にキーが増える</button><button type="button" data-ok>エラーになる</button><div class="k-exp" hidden>インライン表は自己完結で、外から足せません。</div></div>
+<div class="k-quiz" data-id="inline-table-4"><div class="k-q">問4　項目が多くて1行に収まらない組を、TOML 1.0.0 で書くには？</div><button type="button">波かっこの中で改行する</button><button type="button">行末に \ を置く</button><button type="button" data-ok>[見出し] の表にする</button><div class="k-exp" hidden>仕様も、分けたくなったら通常の表を使うとしています。</div></div>
+<div class="k-quiz" data-id="inline-table-5"><div class="k-q">問5　TOML のインライン表の中で改行や末尾のコンマを認めるのは、どの版？</div><button type="button">1.0.0</button><button type="button" data-ok>1.1.0</button><button type="button">どの版も認めない</button><div class="k-exp" hidden>1.1.0 の仕様で追加されました。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>見本と設定を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li><li><small>設定の変更を履歴で残す人に</small><a href="https://www.amazon.co.jp/s?k=Git%20GitHub%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGitの入門書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/toml-kakikata/array/"><b>配列の書き方</b></a><a class="k-card" href="/toml-kakikata/nested-table/"><b>入れ子の表</b></a><a class="k-card" href="/toml-kakikata/seconds/"><b>秒の省略と版の違い</b></a></div>
+<div class="k-pager"><a href="/toml-kakikata/redefine-table/">← 前: 表の二重定義</a><a href="/toml-kakikata/array/">次: 配列の書き方 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://toml.io/en/v1.0.0" rel="noopener">TOML v1.0.0 仕様 (toml.io)</a> (2026年12月24日に確認)</li><li><a href="https://toml.io/en/v1.1.0" rel="noopener">TOML v1.1.0 仕様 (toml.io)</a> (2026年12月24日に確認)</li><li>読み込み結果は Python 3.12.10 の tomllib (TOML 1.0.0 を読む版) のものです。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/toml-kakikata/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/toml-kakikata/about/">このサイトについて</a></div></div></footer>
+<script src="/toml-kakikata/assets/app.js" defer></script>
+</body>
+</html>

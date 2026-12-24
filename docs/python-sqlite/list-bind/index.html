@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>sqlite3でError binding parameter｜リストや辞書を保存するには | Pythonのsqlite3の使い方ノート</title>
+<meta name="description" content="リストや辞書はそのままでは渡せません。json.dumps() で文字列にして保存し、読むときに json.loads() で戻します。要素で検索するなら、別の表に分けます。">
+<link rel="canonical" href="https://shoujikireview.com/python-sqlite/list-bind/">
+<meta property="og:title" content="sqlite3でError binding parameter｜リストや辞書を保存するには | Pythonのsqlite3の使い方ノート"><meta property="og:description" content="リストや辞書はそのままでは渡せません。json.dumps() で文字列にして保存し、読むときに json.loads() で戻します。要素で検索するなら、別の表に分けます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-sqlite/list-bind/">
+<link rel="icon" href="/python-sqlite/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-sqlite/_kit/kit.css">
+<link rel="stylesheet" href="/python-sqlite/assets/site.css">
+<link rel="stylesheet" href="/python-sqlite/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"sqlite3でError binding parameter｜リストや辞書を保存するには","description":"リストや辞書はそのままでは渡せません。json.dumps() で文字列にして保存し、読むときに json.loads() で戻します。要素で検索するなら、別の表に分けます。","url":"https://shoujikireview.com/python-sqlite/list-bind/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"Pythonのsqlite3の使い方ノート","url":"https://shoujikireview.com/python-sqlite/","description":"Python の sqlite3 でつまずく場面を、「表がないと言われる」「? に値を渡せない」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"リストを保存 確認クイズ","url":"https://shoujikireview.com/python-sqlite/list-bind/#drill","hasPart":[{"@type":"Question","name":"次のコードを実行するとどうなる？\nimport sqlite3\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"SELECT ?\", ({\"a\": 1},))","acceptedAnswer":{"@type":"Answer","text":"ProgrammingError"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\nimport sqlite3\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"SELECT ?\", (2**63,))","acceptedAnswer":{"@type":"Answer","text":"OverflowError"}},{"@type":"Question","name":"次のコードの表示は？\nimport json\ns = json.dumps((1, 2))\nprint(json.loads(s))","acceptedAnswer":{"@type":"Answer","text":"[1, 2]"}},{"@type":"Question","name":"sqlite3 にリストを JSON の文字列で保存する形が向かないのはどんなとき？","acceptedAnswer":{"@type":"Answer","text":"要素の1つを条件にして頻繁に検索するとき"}},{"@type":"Question","name":"sqlite3 に画像などのバイト列を渡すときの Python の型は？","acceptedAnswer":{"@type":"Answer","text":"bytes"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-sqlite/"},{"@type":"ListItem","position":2,"name":"型と日付","item":"https://shoujikireview.com/python-sqlite/kata/"},{"@type":"ListItem","position":3,"name":"リストを保存","item":"https://shoujikireview.com/python-sqlite/list-bind/"}]}</script>
+</head>
+<body data-base="/python-sqlite/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-sqlite/"><img src="/python-sqlite/_kit/chars/owl.svg" alt="">Pythonのsqlite3の使い方ノート</a>
+  <nav class="k-nav"><a href="/python-sqlite/tsunagu/">つなぐ・閉じる</a><a href="/python-sqlite/atai/">値を渡す</a><a href="/python-sqlite/yomu/">結果を読む</a><a href="/python-sqlite/kaku/">書き込む</a><a href="/python-sqlite/kata/">型と日付</a><a href="/python-sqlite/ichiran/">索引</a><a href="/python-sqlite/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-sqlite/">トップ</a> › <a href="/python-sqlite/kata/">型と日付</a> › リストを保存</div>
+<span class="k-tag">型と日付</span>
+<h1>sqlite3でError binding parameter｜リストや辞書を保存するには</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-sqlite/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">タグのリストをそのまま入れたら、Error binding parameter と出たの。</div></div><div class="k-say"><div class="k-who"><img src="/python-sqlite/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble"><b>SQLite に渡せる型は限られておる</b>のじゃ。json.dumps で文字列にするとよいぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>リストや辞書はそのままでは渡せません。<b>json.dumps() で文字列にして保存</b>し、読むときに json.loads() で戻します。要素で検索するなら、別の表に分けます。</div>
+<h2>JSON で往復する</h2>
+<p class="pl">そのままと JSON</p><pre class="code">import json, sqlite3&#10;con = sqlite3.connect(":memory:")&#10;tags = ["赤", "新"&#93;&#10;try:&#10;    con.execute("SELECT ?", (tags,))&#10;except sqlite3.ProgrammingError:&#10;    print("ProgrammingError")&#10;s = con.execute("SELECT ?", (json.dumps(tags),)).fetchone()[0&#93;&#10;print(json.loads(s))</pre><p class="pl">実行結果</p><pre class="out">ProgrammingError&#10;['赤', '新'&#93;</pre>
+<h2>そのまま渡せる型</h2>
+<div class="k-table"><table><tr><th>Python</th><th>SQLite</th></tr><tr><td>None</td><td>NULL</td></tr><tr><td>int</td><td>INTEGER</td></tr><tr><td>float</td><td>REAL</td></tr><tr><td>str</td><td>TEXT</td></tr><tr><td>bytes</td><td>BLOB</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-sqlite/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">str(リスト) で入れれば、もっと簡単じゃない？</div></div><div class="k-say"><div class="k-who"><img src="/python-sqlite/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">戻すのが難しくなる。決まった形の JSON にするのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>表の列の分け方から決めたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%87%E3%83%BC%E3%82%BF%E3%83%99%E3%83%BC%E3%82%B9%E8%A8%AD%E8%A8%88%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでデータベース設計の入門書を探す</a></li><li><small>集めたデータの保存を自動化する人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 業務自動化の本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-sqlite/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="list-bind-1"><div class="k-q">問1　次のコードを実行するとどうなる？
+import sqlite3
+con = sqlite3.connect(&quot;:memory:&quot;)
+con.execute(&quot;SELECT ?&quot;, ({&quot;a&quot;: 1},))</div><button type="button">ValueError</button><button type="button" data-ok>ProgrammingError</button><button type="button">TypeError</button><div class="k-exp" hidden>辞書は SQLite の値に直せないため ProgrammingError です。</div></div>
+<div class="k-quiz" data-id="list-bind-2"><div class="k-q">問2　次のコードを実行するとどうなる？
+import sqlite3
+con = sqlite3.connect(&quot;:memory:&quot;)
+con.execute(&quot;SELECT ?&quot;, (2&#42;&#42;63,))</div><button type="button">ValueError</button><button type="button" data-ok>OverflowError</button><button type="button">ProgrammingError</button><div class="k-exp" hidden>SQLite の整数の範囲を超える値は OverflowError になります。</div></div>
+<div class="k-quiz" data-id="list-bind-3"><div class="k-q">問3　次のコードの表示は？
+import json
+s = json.dumps((1, 2))
+print(json.loads(s))</div><button type="button" data-ok>[1, 2]</button><button type="button">[1, 2, None]</button><button type="button">TypeError</button><div class="k-exp" hidden>JSON にタプルの区別はないので、戻すとリストになります。</div></div>
+<div class="k-quiz" data-id="list-bind-4"><div class="k-q">問4　sqlite3 にリストを JSON の文字列で保存する形が向かないのはどんなとき？</div><button type="button" data-ok>要素の1つを条件にして頻繁に検索するとき</button><button type="button">読むときに毎回全体を使うとき</button><button type="button">要素が文字列のとき</button><div class="k-exp" hidden>要素で検索や集計をするなら、1要素を1行にした別の表が扱いやすくなります。</div></div>
+<div class="k-quiz" data-id="list-bind-5"><div class="k-q">問5　sqlite3 に画像などのバイト列を渡すときの Python の型は？</div><button type="button" data-ok>bytes</button><button type="button">dict</button><button type="button">list</button><div class="k-exp" hidden>bytes は BLOB として保存されます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>表どうしの関係を図にする人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20%E5%8D%93%E4%B8%8A%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで卓上ホワイトボードを探す</a></li><li><small>大きめのデータを控えに取る人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91SSD%20%E3%83%9D%E3%83%BC%E3%82%BF%E3%83%96%E3%83%AB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けSSDを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-sqlite/bool-value/"><b>Trueが1になる</b></a><a class="k-card" href="/python-sqlite/row-dict/"><b>辞書にする</b></a></div>
+<div class="k-pager"><a href="/python-sqlite/bool-value/">← 前: Trueが1になる</a><span></span></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/sqlite3.html" rel="noopener">Python 公式ドキュメント「sqlite3」</a> (2026年12月25日に確認)</li><li>エラー文や表示は Python と SQLite の版で変わることがあります。このサイトは Python 3.12.10 (SQLite 3.49.1、Windows) で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-sqlite/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-sqlite/about/">このサイトについて</a></div></div></footer>
+<script src="/python-sqlite/assets/app.js" defer></script>
+</body>
+</html>

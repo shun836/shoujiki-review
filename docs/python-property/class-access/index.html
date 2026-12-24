@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>クラス名.属性で読むとproperty objectになる理由 | Pythonのpropertyと属性ノート</title>
+<meta name="description" content="getter はインスタンスから読んだときに動きます。クラス名から読むと property オブジェクトが返るので、インスタンスを作って読みます。">
+<link rel="canonical" href="https://shoujikireview.com/python-property/class-access/">
+<meta property="og:title" content="クラス名.属性で読むとproperty objectになる理由 | Pythonのpropertyと属性ノート"><meta property="og:description" content="getter はインスタンスから読んだときに動きます。クラス名から読むと property オブジェクトが返るので、インスタンスを作って読みます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-property/class-access/">
+<link rel="icon" href="/python-property/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-property/_kit/kit.css">
+<link rel="stylesheet" href="/python-property/assets/site.css">
+<link rel="stylesheet" href="/python-property/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"クラス名.属性で読むとproperty objectになる理由","description":"getter はインスタンスから読んだときに動きます。クラス名から読むと property オブジェクトが返るので、インスタンスを作って読みます。","url":"https://shoujikireview.com/python-property/class-access/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのpropertyと属性ノート","url":"https://shoujikireview.com/python-property/","description":"Python で「property に代入できない」「setter の確かめが効かない」「__slots__ を付けたら vars() が使えない」といった場面を、1ページ1つの問いで確かめるサイトです。コードと実行結果は Python …","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"クラスから読む 確認クイズ","url":"https://shoujikireview.com/python-property/class-access/#drill","hasPart":[{"@type":"Question","name":"Python 3.12で次のコードを実行すると出る例外は？\nclass C:\n    @property\n    def n(self):\n        return 3\nprint(C.n + 1)","acceptedAnswer":{"@type":"Answer","text":"TypeError"}},{"@type":"Question","name":"Python 3.12で次のコードを実行した表示は？\nclass C:\n    @property\n    def n(self):\n        return 3\nprint(bool(C.n), C().n)","acceptedAnswer":{"@type":"Answer","text":"True 3"}},{"@type":"Question","name":"クラス名から property を読むと値にならない理由は？","acceptedAnswer":{"@type":"Answer","text":"getter に渡すインスタンス (self) が無いから"}},{"@type":"Question","name":"インスタンスを作らずに呼べる「クラスについての値」を用意する方法は？","acceptedAnswer":{"@type":"Answer","text":"classmethod にして、かっこを付けて呼ぶ"}},{"@type":"Question","name":"if User.is_admin: のようにクラス名で property を調べると起きることは？","acceptedAnswer":{"@type":"Answer","text":"property オブジェクトが真なので、いつも条件に入る"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-property/"},{"@type":"ListItem","position":2,"name":"計算する属性","item":"https://shoujikireview.com/python-property/calc/"},{"@type":"ListItem","position":3,"name":"クラスから読む","item":"https://shoujikireview.com/python-property/class-access/"}]}</script>
+</head>
+<body data-base="/python-property/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-property/"><img src="/python-property/_kit/chars/owl.svg" alt="">Pythonのpropertyと属性ノート</a>
+  <nav class="k-nav"><a href="/python-property/ro/">読むだけの属性</a><a href="/python-property/check/">値の確かめ</a><a href="/python-property/calc/">計算する属性</a><a href="/python-property/cv/">クラス変数との違い</a><a href="/python-property/slots/">__slots__</a><a href="/python-property/ichiran/">索引</a><a href="/python-property/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-property/">トップ</a> › <a href="/python-property/calc/">計算する属性</a> › クラスから読む</div>
+<span class="k-tag">計算する属性</span>
+<h1>クラス名.属性で読むとproperty objectになる理由</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-property/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">Circle.area を表示したら、property object と出たの。</div></div><div class="k-say"><div class="k-who"><img src="/python-property/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">クラスから読むと計算する相手がおらぬ。property そのものが返るのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>getter はインスタンスから読んだときに動きます</b>。クラス名から読むと property オブジェクトが返るので、インスタンスを作って読みます。</div>
+<h2>クラスから読んだ型</h2>
+<p class="pl">クラスから読んだ型</p><pre class="code">class Circle:&#10;    def __init__(self, r):&#10;        self.r = r&#10;&#10;    @property&#10;    def area(self):&#10;        return 3 &#42; self.r &#42;&#42; 2&#10;&#10;print(type(Circle.area).__name__)&#10;print(Circle(2).area)</pre><p class="pl">実行結果</p><pre class="out">property&#10;12</pre>
+<h2>中の関数はfgetにある</h2>
+<p class="pl">中の関数はfgetにある</p><pre class="code">class Circle:&#10;    def __init__(self, r):&#10;        self.r = r&#10;&#10;    @property&#10;    def area(self):&#10;        return 3 &#42; self.r &#42;&#42; 2&#10;&#10;print(Circle.area.fget(Circle(3)))</pre><p class="pl">実行結果</p><pre class="out">27</pre>
+<h2>読む相手による違い</h2>
+<div class="k-table"><table><tr><th>書き方</th><th>返る物</th></tr><tr><td>Circle.area</td><td>property オブジェクト</td></tr><tr><td>Circle(2).area</td><td>getter の戻り値</td></tr><tr><td>Circle.area.fget</td><td>getter の関数</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-property/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">クラス全体の合計を property にできる？</div></div><div class="k-say"><div class="k-who"><img src="/python-property/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">ふつうの @property はインスタンス用じゃ。クラスなら classmethod を使うのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>class や def から学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8%20%E3%82%AF%E3%83%A9%E3%82%B9%20%E5%9F%BA%E7%A4%8E&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li><li><small>どの名前がどこに保存されるか図に描いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-property/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="class-access-1"><div class="k-q">問1　Python 3.12で次のコードを実行すると出る例外は？
+class C:
+    @property
+    def n(self):
+        return 3
+print(C.n + 1)</div><button type="button" data-ok>TypeError</button><button type="button">NameError</button><button type="button">AttributeError</button><div class="k-exp" hidden>C.n は property オブジェクトなので、数と足せません。</div></div>
+<div class="k-quiz" data-id="class-access-2"><div class="k-q">問2　Python 3.12で次のコードを実行した表示は？
+class C:
+    @property
+    def n(self):
+        return 3
+print(bool(C.n), C().n)</div><button type="button" data-ok>True 3</button><button type="button">False 3</button><button type="button">3 3</button><div class="k-exp" hidden>property オブジェクトは真と扱われ、インスタンスからは 3 です。</div></div>
+<div class="k-quiz" data-id="class-access-3"><div class="k-q">問3　クラス名から property を読むと値にならない理由は？</div><button type="button">クラスから読むと getter が2回動くから</button><button type="button">property はクラスに定義されていないから</button><button type="button" data-ok>getter に渡すインスタンス (self) が無いから</button><div class="k-exp" hidden>計算の相手がいないので、property 自身が返ります。</div></div>
+<div class="k-quiz" data-id="class-access-4"><div class="k-q">問4　インスタンスを作らずに呼べる「クラスについての値」を用意する方法は？</div><button type="button">@property の引数を cls にする</button><button type="button" data-ok>classmethod にして、かっこを付けて呼ぶ</button><button type="button">setter を足す</button><div class="k-exp" hidden>引数の名前を変えても、property はインスタンス用のままです。</div></div>
+<div class="k-quiz" data-id="class-access-5"><div class="k-q">問5　if User.is_admin: のようにクラス名で property を調べると起きることは？</div><button type="button">getter が実行されて値で判定される</button><button type="button" data-ok>property オブジェクトが真なので、いつも条件に入る</button><button type="button">いつも条件に入らない</button><div class="k-exp" hidden>インスタンスで読まないと、値では判定されません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>クラスの定義とエラー文を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li><li><small>小さなクラスを自分で書いて試したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%20%E7%B7%B4%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-property/truthy-method/"><b>付け忘れと真偽</b></a><a class="k-card" href="/python-property/has-attr/"><b>hasattrと実行</b></a></div>
+<div class="k-pager"><a href="/python-property/has-attr/">← 前: hasattrと実行</a><a href="/python-property/truthy-method/">次: 付け忘れと真偽 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12.10 で実行して確かめました。</li><li>エラー文や表示は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-property/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-property/about/">このサイトについて</a></div></div></footer>
+<script src="/python-property/assets/app.js" defer></script>
+</body>
+</html>

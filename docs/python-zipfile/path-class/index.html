@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>zipfile.Pathでzipの中をフォルダのようにたどる（3.8以降） | Pythonのzipfileノート</title>
+<meta name="description" content="zipfile.Path(z) (Python 3.8 以降) を使うと、root / &quot;docs&quot; / &quot;a.txt&quot; のようにつないで読めます。iterdir() で直下の一覧も取れます。">
+<link rel="canonical" href="https://shoujikireview.com/python-zipfile/path-class/">
+<meta property="og:title" content="zipfile.Pathでzipの中をフォルダのようにたどる（3.8以降） | Pythonのzipfileノート"><meta property="og:description" content="zipfile.Path(z) (Python 3.8 以降) を使うと、root / &quot;docs&quot; / &quot;a.txt&quot; のようにつないで読めます。iterdir() で直下の一覧も取れます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-zipfile/path-class/">
+<link rel="icon" href="/python-zipfile/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-zipfile/_kit/kit.css">
+<link rel="stylesheet" href="/python-zipfile/assets/site.css">
+<link rel="stylesheet" href="/python-zipfile/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"zipfile.Pathでzipの中をフォルダのようにたどる（3.8以降）","description":"zipfile.Path(z) (Python 3.8 以降) を使うと、root / \"docs\" / \"a.txt\" のようにつないで読めます。iterdir() で直下の一覧も取れます。","url":"https://shoujikireview.com/python-zipfile/path-class/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"Pythonのzipfileノート","url":"https://shoujikireview.com/python-zipfile/","description":"Python の zipfile で手が止まる場面を、「フォルダを入れたのに中身がない」「同じ名前が2つできた」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"zipfile.Path 確認クイズ","url":"https://shoujikireview.com/python-zipfile/path-class/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nimport zipfile\nwith zipfile.ZipFile(\"q.zip\", \"w\") as z:\n    z.writestr(\"d/e.txt\", \"\")\nprint((zipfile.Path(\"q.zip\") / \"d\").is_dir())","acceptedAnswer":{"@type":"Answer","text":"True"}},{"@type":"Question","name":"次のコードの表示は？\nimport zipfile\nwith zipfile.ZipFile(\"r.zip\", \"w\") as z:\n    z.writestr(\"a.txt\", \"\")\nprint((zipfile.Path(\"r.zip\") / \"none.txt\").exists())","acceptedAnswer":{"@type":"Answer","text":"False"}},{"@type":"Question","name":"zipfile.Path の iterdir() が返すのは？","acceptedAnswer":{"@type":"Answer","text":"その場所の直下の項目"}},{"@type":"Question","name":"read_text に encoding=\"utf-8\" を付ける理由は？","acceptedAnswer":{"@type":"Answer","text":"省くと環境の既定の文字コードが使われることがあるから"}},{"@type":"Question","name":"zipfile.Path が使える最初の版は？","acceptedAnswer":{"@type":"Answer","text":"Python 3.8"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-zipfile/"},{"@type":"ListItem","position":2,"name":"読む・取り出す","item":"https://shoujikireview.com/python-zipfile/yomu/"},{"@type":"ListItem","position":3,"name":"zipfile.Path","item":"https://shoujikireview.com/python-zipfile/path-class/"}]}</script>
+</head>
+<body data-base="/python-zipfile/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-zipfile/"><img src="/python-zipfile/_kit/chars/owl.svg" alt="">Pythonのzipfileノート</a>
+  <nav class="k-nav"><a href="/python-zipfile/miru/">中を確かめる</a><a href="/python-zipfile/yomu/">読む・取り出す</a><a href="/python-zipfile/ireru/">入れて作る</a><a href="/python-zipfile/mode/">開き方と追記</a><a href="/python-zipfile/chijimeru/">圧縮の種類</a><a href="/python-zipfile/ichiran/">索引</a><a href="/python-zipfile/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-zipfile/">トップ</a> › <a href="/python-zipfile/yomu/">読む・取り出す</a> › zipfile.Path</div>
+<span class="k-tag">読む・取り出す</span>
+<h1>zipfile.Pathでzipの中をフォルダのようにたどる（3.8以降）</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-zipfile/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">zip の中を、pathlib みたいに書いて読みたいの。</div></div><div class="k-say"><div class="k-who"><img src="/python-zipfile/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble"><b>zipfile.Path</b> があるのじゃ。/ でつないで read_text で読めるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>zipfile.Path(z)</b> (Python 3.8 以降) を使うと、<b>root / &quot;docs&quot; / &quot;a.txt&quot;</b> のようにつないで読めます。iterdir() で直下の一覧も取れます。</div>
+<h2>つないで読み、直下を一覧にする</h2>
+<p class="pl">docs フォルダをたどる</p><pre class="code">import zipfile&#10;with zipfile.ZipFile("a.zip", "w") as z:&#10;    z.writestr("docs/a.txt", "A")&#10;    z.writestr("docs/b.txt", "B")&#10;    z.writestr("top.txt", "T")&#10;with zipfile.ZipFile("a.zip") as z:&#10;    root = zipfile.Path(z)&#10;    print((root / "docs" / "a.txt").read_text(encoding="utf-8"))&#10;    print(sorted(p.name for p in root.iterdir()))&#10;    print(sorted(p.name for p in (root / "docs").iterdir()))</pre><p class="pl">実行結果</p><pre class="out">A&#10;['docs', 'top.txt'&#93;&#10;['a.txt', 'b.txt'&#93;</pre>
+<p>pathlib.Path とは別の型で、使えるメソッドは一部です。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-zipfile/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">docs/ という項目を作っていないのに、たどれるの？</div></div><div class="k-say"><div class="k-who"><img src="/python-zipfile/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">中の名前の道筋から、フォルダがあるものとして扱ってくれるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>手元で文法を引きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%9D%E3%82%B1%E3%83%83%E3%83%88%E3%83%AA%E3%83%95%E3%82%A1%E3%83%AC%E3%83%B3%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython のリファレンス本を探す</a></li><li><small>標準ライブラリを使いこなしたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%20%E6%9C%AC%20%E6%A8%99%E6%BA%96%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の中級者向けの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-zipfile/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="path-class-1"><div class="k-q">問1　次のコードの表示は？
+import zipfile
+with zipfile.ZipFile(&quot;q.zip&quot;, &quot;w&quot;) as z:
+    z.writestr(&quot;d/e.txt&quot;, &quot;&quot;)
+print((zipfile.Path(&quot;q.zip&quot;) / &quot;d&quot;).is_dir())</div><button type="button" data-ok>True</button><button type="button">None</button><button type="button">False</button><div class="k-exp" hidden>d/ の項目がなくても、下に項目があるのでフォルダとして扱われます。</div></div>
+<div class="k-quiz" data-id="path-class-2"><div class="k-q">問2　次のコードの表示は？
+import zipfile
+with zipfile.ZipFile(&quot;r.zip&quot;, &quot;w&quot;) as z:
+    z.writestr(&quot;a.txt&quot;, &quot;&quot;)
+print((zipfile.Path(&quot;r.zip&quot;) / &quot;none.txt&quot;).exists())</div><button type="button" data-ok>False</button><button type="button">True</button><button type="button">KeyError</button><div class="k-exp" hidden>無い場所も Path は作れて、exists() が False になります。</div></div>
+<div class="k-quiz" data-id="path-class-3"><div class="k-q">問3　zipfile.Path の iterdir() が返すのは？</div><button type="button">名前の文字列だけ</button><button type="button" data-ok>その場所の直下の項目</button><button type="button">すべての階層のファイル</button><div class="k-exp" hidden>下の階層は、さらにたどります。</div></div>
+<div class="k-quiz" data-id="path-class-4"><div class="k-q">問4　read_text に encoding=&quot;utf-8&quot; を付ける理由は？</div><button type="button">付けないと bytes が返るから</button><button type="button">付けないと書き込みになるから</button><button type="button" data-ok>省くと環境の既定の文字コードが使われることがあるから</button><div class="k-exp" hidden>環境で結果が変わらないように指定します。</div></div>
+<div class="k-quiz" data-id="path-class-5"><div class="k-q">問5　zipfile.Path が使える最初の版は？</div><button type="button">Python 3.12</button><button type="button">Python 2.7</button><button type="button" data-ok>Python 3.8</button><div class="k-exp" hidden>公式の文書に 3.8 で追加とあります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>コードと実行結果を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li><li><small>Python の基本から確かめ直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-zipfile/nested/"><b>zipの中のzip</b></a><a class="k-card" href="/python-zipfile/open-lines/"><b>1行ずつ読む</b></a></div>
+<div class="k-pager"><a href="/python-zipfile/nested/">← 前: zipの中のzip</a><a href="/python-zipfile/extract-flat/">次: 階層なしで取り出す →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題は Python 3.12.10 で実行して確かめました。</li><li>版によって使える機能が違う所は、本文に版を書いています。表示している実行結果は Python 3.12.10 (Windows) で確かめたものです。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-zipfile/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-zipfile/about/">このサイトについて</a></div></div></footer>
+<script src="/python-zipfile/assets/app.js" defer></script>
+</body>
+</html>

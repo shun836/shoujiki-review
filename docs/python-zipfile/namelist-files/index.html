@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonでzipの中身の一覧を出す（namelistにはフォルダの行も混ざる） | Pythonのzipfileノート</title>
+<meta name="description" content="namelist() は中の名前をリストで返します。フォルダの項目は名前が / で終わるので、ファイルだけ欲しいときは is_dir() が False のものを選びます。">
+<link rel="canonical" href="https://shoujikireview.com/python-zipfile/namelist-files/">
+<meta property="og:title" content="Pythonでzipの中身の一覧を出す（namelistにはフォルダの行も混ざる） | Pythonのzipfileノート"><meta property="og:description" content="namelist() は中の名前をリストで返します。フォルダの項目は名前が / で終わるので、ファイルだけ欲しいときは is_dir() が False のものを選びます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-zipfile/namelist-files/">
+<link rel="icon" href="/python-zipfile/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-zipfile/_kit/kit.css">
+<link rel="stylesheet" href="/python-zipfile/assets/site.css">
+<link rel="stylesheet" href="/python-zipfile/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonでzipの中身の一覧を出す（namelistにはフォルダの行も混ざる）","description":"namelist() は中の名前をリストで返します。フォルダの項目は名前が / で終わるので、ファイルだけ欲しいときは is_dir() が False のものを選びます。","url":"https://shoujikireview.com/python-zipfile/namelist-files/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"Pythonのzipfileノート","url":"https://shoujikireview.com/python-zipfile/","description":"Python の zipfile で手が止まる場面を、「フォルダを入れたのに中身がない」「同じ名前が2つできた」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"中の一覧を出す 確認クイズ","url":"https://shoujikireview.com/python-zipfile/namelist-files/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nimport zipfile\nwith zipfile.ZipFile(\"b.zip\", \"w\") as z:\n    z.writestr(\"d/x.txt\", \"1\")\nprint(zipfile.ZipFile(\"b.zip\").namelist())","acceptedAnswer":{"@type":"Answer","text":"['d/x.txt']"}},{"@type":"Question","name":"次のコードの表示は？\nimport zipfile\nwith zipfile.ZipFile(\"c.zip\", \"w\") as z:\n    z.writestr(\"log/\", \"\")\n    z.writestr(\"log/1.txt\", \"a\")\nprint(len(zipfile.ZipFile(\"c.zip\").namelist()))","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"zip 内の項目がフォルダかどうかを調べる ZipInfo のメソッドは？","acceptedAnswer":{"@type":"Answer","text":"is_dir()"}},{"@type":"Question","name":"namelist() の結果にフォルダ名の項目が出ない zip があるのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"ファイルの名前に道筋が含まれていれば、フォルダの項目はなくても展開できるから"}},{"@type":"Question","name":"名前だけでなく大きさも一緒に一覧にしたいときに使うのは？","acceptedAnswer":{"@type":"Answer","text":"infolist()"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-zipfile/"},{"@type":"ListItem","position":2,"name":"中を確かめる","item":"https://shoujikireview.com/python-zipfile/miru/"},{"@type":"ListItem","position":3,"name":"中の一覧を出す","item":"https://shoujikireview.com/python-zipfile/namelist-files/"}]}</script>
+</head>
+<body data-base="/python-zipfile/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-zipfile/"><img src="/python-zipfile/_kit/chars/owl.svg" alt="">Pythonのzipfileノート</a>
+  <nav class="k-nav"><a href="/python-zipfile/miru/">中を確かめる</a><a href="/python-zipfile/yomu/">読む・取り出す</a><a href="/python-zipfile/ireru/">入れて作る</a><a href="/python-zipfile/mode/">開き方と追記</a><a href="/python-zipfile/chijimeru/">圧縮の種類</a><a href="/python-zipfile/ichiran/">索引</a><a href="/python-zipfile/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-zipfile/">トップ</a> › <a href="/python-zipfile/miru/">中を確かめる</a> › 中の一覧を出す</div>
+<span class="k-tag">中を確かめる</span>
+<h1>Pythonでzipの中身の一覧を出す（namelistにはフォルダの行も混ざる）</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-zipfile/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">zip の中のファイル数を数えたら、1つ多いの。</div></div><div class="k-say"><div class="k-who"><img src="/python-zipfile/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble"><b>フォルダだけの項目</b>が混ざっているのじゃろう。名前の最後が / かを見るのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>namelist()</b> は中の名前をリストで返します。フォルダの項目は名前が <b>/</b> で終わるので、ファイルだけ欲しいときは <b>is_dir()</b> が False のものを選びます。</div>
+<h2>フォルダの項目を除く</h2>
+<p class="pl">images/ という項目がある zip</p><pre class="code">import zipfile&#10;with zipfile.ZipFile("a.zip", "w") as z:&#10;    z.writestr("images/", "")&#10;    z.writestr("images/cat.txt", "neko")&#10;    z.writestr("memo.txt", "m")&#10;with zipfile.ZipFile("a.zip") as z:&#10;    print(z.namelist())&#10;    print([i.filename for i in z.infolist() if not i.is_dir()&#93;)</pre><p class="pl">実行結果</p><pre class="out">['images/', 'images/cat.txt', 'memo.txt'&#93;&#10;['images/cat.txt', 'memo.txt'&#93;</pre>
+<h2>一覧に使うもの</h2>
+<div class="k-table"><table><tr><th>書き方</th><th>返るもの</th></tr><tr><td>namelist()</td><td>名前の文字列のリスト</td></tr><tr><td>infolist()</td><td>大きさや日時も持つ ZipInfo のリスト</td></tr><tr><td>printdir()</td><td>表の形で画面に表示 (戻り値は None)</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-zipfile/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">namelist の数がそのままファイル数よね？</div></div><div class="k-say"><div class="k-who"><img src="/python-zipfile/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">フォルダの項目が入っている zip では多くなるのじゃ。/ で終わる名前を除いて数えるのじゃよ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>Python の基本から確かめ直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li><li><small>手元で文法を引きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%9D%E3%82%B1%E3%83%83%E3%83%88%E3%83%AA%E3%83%95%E3%82%A1%E3%83%AC%E3%83%B3%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython のリファレンス本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-zipfile/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="namelist-files-1"><div class="k-q">問1　次のコードの表示は？
+import zipfile
+with zipfile.ZipFile(&quot;b.zip&quot;, &quot;w&quot;) as z:
+    z.writestr(&quot;d/x.txt&quot;, &quot;1&quot;)
+print(zipfile.ZipFile(&quot;b.zip&quot;).namelist())</div><button type="button">[&#x27;d/&#x27;, &#x27;d/x.txt&#x27;]</button><button type="button">[&#x27;x.txt&#x27;]</button><button type="button" data-ok>[&#x27;d/x.txt&#x27;]</button><div class="k-exp" hidden>d/x.txt という名前で1件書いただけなので、d/ の項目は自動では増えません。</div></div>
+<div class="k-quiz" data-id="namelist-files-2"><div class="k-q">問2　次のコードの表示は？
+import zipfile
+with zipfile.ZipFile(&quot;c.zip&quot;, &quot;w&quot;) as z:
+    z.writestr(&quot;log/&quot;, &quot;&quot;)
+    z.writestr(&quot;log/1.txt&quot;, &quot;a&quot;)
+print(len(zipfile.ZipFile(&quot;c.zip&quot;).namelist()))</div><button type="button" data-ok>2</button><button type="button">1</button><button type="button">0</button><div class="k-exp" hidden>log/ というフォルダの項目も1件として数えられます。</div></div>
+<div class="k-quiz" data-id="namelist-files-3"><div class="k-q">問3　zip 内の項目がフォルダかどうかを調べる ZipInfo のメソッドは？</div><button type="button">is_file()</button><button type="button" data-ok>is_dir()</button><button type="button">testzip()</button><div class="k-exp" hidden>ZipInfo.is_dir() は、名前が / で終わる項目で True になります。</div></div>
+<div class="k-quiz" data-id="namelist-files-4"><div class="k-q">問4　namelist() の結果にフォルダ名の項目が出ない zip があるのはなぜ？</div><button type="button" data-ok>ファイルの名前に道筋が含まれていれば、フォルダの項目はなくても展開できるから</button><button type="button">フォルダは namelist() が必ず取り除くから</button><button type="button">zip はフォルダを持てないから</button><div class="k-exp" hidden>フォルダの項目を書くかどうかは、zip を作った側しだいです。</div></div>
+<div class="k-quiz" data-id="namelist-files-5"><div class="k-q">問5　名前だけでなく大きさも一緒に一覧にしたいときに使うのは？</div><button type="button">testzip()</button><button type="button" data-ok>infolist()</button><button type="button">namelist()</button><div class="k-exp" hidden>infolist() の各要素は file_size などを持っています。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>コードと実行結果を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li><li><small>作った zip を持ち運ぶ人に</small><a href="https://www.amazon.co.jp/s?k=USB%E3%83%A1%E3%83%A2%E3%83%AA%2064GB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでUSBメモリを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-zipfile/size/"><b>大きさを調べる</b></a><a class="k-card" href="/python-zipfile/exists/"><b>入っているか調べる</b></a></div>
+<div class="k-pager"><span></span><a href="/python-zipfile/size/">次: 大きさを調べる →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題は Python 3.12.10 で実行して確かめました。</li><li>版によって使える機能が違う所は、本文に版を書いています。表示している実行結果は Python 3.12.10 (Windows) で確かめたものです。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-zipfile/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-zipfile/about/">このサイトについて</a></div></div></footer>
+<script src="/python-zipfile/assets/app.js" defer></script>
+</body>
+</html>

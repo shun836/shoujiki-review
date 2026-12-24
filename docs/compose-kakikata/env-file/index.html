@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>.env と env_file の違い｜.env に書いただけではコンテナに入らない | Docker Composeの書き方ノート</title>
+<meta name="description" content=".env は compose.yaml の変数の置き換え用です。コンテナの環境変数にするには environment か env_file で指定します。">
+<link rel="canonical" href="https://shoujikireview.com/compose-kakikata/env-file/">
+<meta property="og:title" content=".env と env_file の違い｜.env に書いただけではコンテナに入らない | Docker Composeの書き方ノート"><meta property="og:description" content=".env は compose.yaml の変数の置き換え用です。コンテナの環境変数にするには environment か env_file で指定します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/compose-kakikata/env-file/">
+<link rel="icon" href="/compose-kakikata/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/compose-kakikata/_kit/kit.css">
+<link rel="stylesheet" href="/compose-kakikata/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":".env と env_file の違い｜.env に書いただけではコンテナに入らない","description":".env は compose.yaml の変数の置き換え用です。コンテナの環境変数にするには environment か env_file で指定します。","url":"https://shoujikireview.com/compose-kakikata/env-file/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"Docker Composeの書き方ノート","url":"https://shoujikireview.com/compose-kakikata/","description":"compose.yaml の書き方でつまずく場面を、1ページに1つずつ。Docker 公式の案内をもとに、短い見本と確認クイズで確かめられます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":".env と env_file 確認クイズ","url":"https://shoujikireview.com/compose-kakikata/env-file/#drill","hasPart":[{"@type":"Question","name":".env に書いた値をコンテナの環境変数にするために、compose.yaml で必要なことは？","acceptedAnswer":{"@type":"Answer","text":"environment か env_file で指定する"}},{"@type":"Question","name":"env_file に2つのファイルを並べ、同じ変数があった場合に使われる値は？","acceptedAnswer":{"@type":"Answer","text":"後ろのファイルの値"}},{"@type":"Question","name":"env_file の相対パスの基準は？","acceptedAnswer":{"@type":"Answer","text":"Compose ファイルのあるフォルダ"}},{"@type":"Question","name":"env_file のファイルが無くても起動を進める指定は？","acceptedAnswer":{"@type":"Answer","text":"required: false"}},{"@type":"Question","name":".env を置く基本の場所は？","acceptedAnswer":{"@type":"Answer","text":"compose.yaml と同じ、プロジェクトの直下"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/compose-kakikata/"},{"@type":"ListItem","position":2,"name":"環境変数と .env","item":"https://shoujikireview.com/compose-kakikata/env/"},{"@type":"ListItem","position":3,"name":".env と env_file","item":"https://shoujikireview.com/compose-kakikata/env-file/"}]}</script>
+</head>
+<body data-base="/compose-kakikata/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/compose-kakikata/"><img src="/compose-kakikata/_kit/chars/owl.svg" alt="">Docker Composeの書き方ノート</a>
+  <nav class="k-nav"><a href="/compose-kakikata/kihon/">ファイルの形とサービス</a><a href="/compose-kakikata/net/">ポートとネットワーク</a><a href="/compose-kakikata/data/">ボリュームとマウント</a><a href="/compose-kakikata/order/">起動の順と再起動</a><a href="/compose-kakikata/env/">環境変数と .env</a><a href="/compose-kakikata/ichiran/">索引</a><a href="/compose-kakikata/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/compose-kakikata/">トップ</a> › <a href="/compose-kakikata/env/">環境変数と .env</a> › .env と env_file</div>
+<span class="k-tag">環境変数と .env</span>
+<h1>.env と env_file の違い｜.env に書いただけではコンテナに入らない</h1>
+<div class="k-meta"><span>Docker 公式の案内で確認</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/compose-kakikata/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">.env に DEBUG=1 と書いたのに、コンテナの中で DEBUG が空なの。</div></div><div class="k-say"><div class="k-who"><img src="/compose-kakikata/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">.env は、まず compose.yaml の置き換えに使うものじゃ。コンテナに渡すには environment か env_file の指定がいるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>.env</b> は compose.yaml の<b>変数の置き換え</b>用です。コンテナの環境変数にするには <b>environment</b> か <b>env_file</b> で指定します。</div>
+<h2>書き方の見本 1例</h2>
+<div class="ex"><div class="ex-h"><b>1. compose.yaml</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">services:
+  web:
+    image: myapp
+    environment:
+      - DEBUG=${DEBUG}
+  api:
+    image: myapi
+    env_file:
+      - path: ./api.env
+        required: false</div></div>
+<div class="k-table"><table><tr><th>指定</th><th>役割</th></tr><tr><td>.env (自動で読む)</td><td>compose.yaml の変数に値を入れる</td></tr><tr><td>environment</td><td>名前を挙げてコンテナに設定する</td></tr><tr><td>env_file</td><td>ファイルの中身をコンテナに渡す</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/compose-kakikata/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">env_file のパスは、今いるフォルダからだよね？</div></div><div class="k-say"><div class="k-who"><img src="/compose-kakikata/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">Compose ファイルの親フォルダから見たパスじゃよ。</div></div></div>
+<div class="k-point"><b>ファイルが無くてもよいとき</b>required: false を付けると、env_file が無くても黙って飛ばします。</div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>compose の書き方を通して学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Docker%20Compose%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでDockerの入門書を探す</a></li><li><small>プロジェクトごとのポート番号を控える人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/compose-kakikata/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="env-file-1"><div class="k-q">問1　.env に書いた値をコンテナの環境変数にするために、compose.yaml で必要なことは？</div><button type="button">何もしなくてよい</button><button type="button">ports に書く</button><button type="button" data-ok>environment か env_file で指定する</button><div class="k-exp" hidden>コンテナの環境は、サービス設定に明示して初めて決まります。</div></div>
+<div class="k-quiz" data-id="env-file-2"><div class="k-q">問2　env_file に2つのファイルを並べ、同じ変数があった場合に使われる値は？</div><button type="button">エラーになる</button><button type="button">先のファイルの値</button><button type="button" data-ok>後ろのファイルの値</button><div class="k-exp" hidden>上から順に処理し、後の値が残ります。</div></div>
+<div class="k-quiz" data-id="env-file-3"><div class="k-q">問3　env_file の相対パスの基準は？</div><button type="button">コンテナの /</button><button type="button">ホストのホーム</button><button type="button" data-ok>Compose ファイルのあるフォルダ</button><div class="k-exp" hidden>Compose ファイルの親フォルダから解決します。</div></div>
+<div class="k-quiz" data-id="env-file-4"><div class="k-q">問4　env_file のファイルが無くても起動を進める指定は？</div><button type="button" data-ok>required: false</button><button type="button">optional: yes</button><button type="button">ignore: all</button><div class="k-exp" hidden>required を false にすると黙って無視します。</div></div>
+<div class="k-quiz" data-id="env-file-5"><div class="k-q">問5　.env を置く基本の場所は？</div><button type="button" data-ok>compose.yaml と同じ、プロジェクトの直下</button><button type="button">Docker Hub</button><button type="button">コンテナの中の /etc</button><div class="k-exp" hidden>.env はプロジェクトのフォルダに置きます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>コンテナの中の操作に慣れたい人に</small><a href="https://www.amazon.co.jp/s?k=Linux%20%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでLinuxの入門書を探す</a></li><li><small>記号を打ち間違えやすい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/compose-kakikata/env-format/"><b>.env の書式</b></a><a class="k-card" href="/compose-kakikata/default-value/"><b>既定値の指定</b></a><a class="k-card" href="/compose-kakikata/env-priority/"><b>値の優先順位</b></a></div>
+<div class="k-pager"><a href="/compose-kakikata/environment/">← 前: environment</a><a href="/compose-kakikata/env-format/">次: .env の書式 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/" rel="noopener">Docker Docs「Set, use, and manage variables in a Compose file with interpolation」</a> (2026年12月25日に確認)</li><li><a href="https://docs.docker.com/compose/how-tos/environment-variables/set-environment-variables/" rel="noopener">Docker Docs「Set environment variables within your container&#x27;s environment」</a> (2026年12月25日に確認)</li><li>Compose の版によって使える項目が違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/compose-kakikata/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/compose-kakikata/about/">このサイトについて</a></div></div></footer>
+<script src="/compose-kakikata/assets/app.js" defer></script>
+</body>
+</html>

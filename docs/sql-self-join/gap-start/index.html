@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>番号の抜けを自己結合で見つける｜次の番号がない行を出す | SQLの自己結合ノート</title>
+<meta name="description" content="LEFT JOIN t b ON b.no = a.no + 1 のあと WHERE b.no IS NULL で、抜けの直前の番号が出ます。最後の番号も混じるので除きます。">
+<link rel="canonical" href="https://shoujikireview.com/sql-self-join/gap-start/">
+<meta property="og:title" content="番号の抜けを自己結合で見つける｜次の番号がない行を出す | SQLの自己結合ノート"><meta property="og:description" content="LEFT JOIN t b ON b.no = a.no + 1 のあと WHERE b.no IS NULL で、抜けの直前の番号が出ます。最後の番号も混じるので除きます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-self-join/gap-start/">
+<link rel="icon" href="/sql-self-join/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-self-join/_kit/kit.css">
+<link rel="stylesheet" href="/sql-self-join/assets/site.css">
+<link rel="stylesheet" href="/sql-self-join/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"番号の抜けを自己結合で見つける｜次の番号がない行を出す","description":"LEFT JOIN t b ON b.no = a.no + 1 のあと WHERE b.no IS NULL で、抜けの直前の番号が出ます。最後の番号も混じるので除きます。","url":"https://shoujikireview.com/sql-self-join/gap-start/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"SQLの自己結合ノート","url":"https://shoujikireview.com/sql-self-join/","description":"SQL の自己結合 (同じ表を別名で2回読む書き方) を、社員と上司、前の行との差、組み合わせ、重複、連続した日などの場面ごとに整理しました。結果の表は SQLite 3.49.1 で実行したものです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"番号の抜け 確認クイズ","url":"https://shoujikireview.com/sql-self-join/gap-start/#drill","hasPart":[{"@type":"Question","name":"番号が 1,2,5 の表で、次の番号がない行を全部出すと何が出る？","acceptedAnswer":{"@type":"Answer","text":"2と5"}},{"@type":"Question","name":"最大の番号を除く条件はどれ？","acceptedAnswer":{"@type":"Answer","text":"a.no < (SELECT MAX(no) FROM t)"}},{"@type":"Question","name":"抜けの直前の番号が3、次にある番号が6のとき、抜けている番号は？","acceptedAnswer":{"@type":"Answer","text":"4と5"}},{"@type":"Question","name":"前の番号がない行を探すには、条件をどうする？","acceptedAnswer":{"@type":"Answer","text":"b.no = a.no - 1"}},{"@type":"Question","name":"b.no = a.no + 1 の LEFT JOIN で抜けを探すとき、番号に重複があると結果は？","acceptedAnswer":{"@type":"Answer","text":"重複の分だけ同じ番号が2回出ることがある"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-self-join/"},{"@type":"ListItem","position":2,"name":"連続と重なり","item":"https://shoujikireview.com/sql-self-join/renzoku/"},{"@type":"ListItem","position":3,"name":"番号の抜け","item":"https://shoujikireview.com/sql-self-join/gap-start/"}]}</script>
+</head>
+<body data-base="/sql-self-join/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-self-join/"><img src="/sql-self-join/_kit/chars/owl.svg" alt="">SQLの自己結合ノート</a>
+  <nav class="k-nav"><a href="/sql-self-join/joshi/">社員と上司</a><a href="/sql-self-join/mae/">前の行と比べる</a><a href="/sql-self-join/kumi/">組を作る</a><a href="/sql-self-join/onaji/">同じ値の行</a><a href="/sql-self-join/renzoku/">連続と重なり</a><a href="/sql-self-join/ichiran/">索引</a><a href="/sql-self-join/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-self-join/">トップ</a> › <a href="/sql-self-join/renzoku/">連続と重なり</a> › 番号の抜け</div>
+<span class="k-tag">連続と重なり</span>
+<h1>番号の抜けを自己結合で見つける｜次の番号がない行を出す</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-self-join/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">連番の抜けている所を探したいの。</div></div><div class="k-say"><div class="k-who"><img src="/sql-self-join/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">「次の番号の行がない」行を選ぶと、抜けの手前が分かるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>LEFT JOIN t b ON b.no = a.no + 1</b> のあと <b>WHERE b.no IS NULL</b> で、抜けの直前の番号が出ます。最後の番号も混じるので除きます。</div>
+<h2>使う表: 整理番号 ticket</h2>
+<div class="k-table"><table><tr><th>no</th></tr><tr><td>1</td></tr><tr><td>2</td></tr><tr><td>3</td></tr><tr><td>5</td></tr><tr><td>6</td></tr><tr><td>7</td></tr><tr><td>9</td></tr><tr><td>10</td></tr></table></div>
+<h2>SQL と実行結果</h2>
+<pre class="sql"><code>SELECT a.no AS before_gap
+FROM ticket AS a
+LEFT JOIN ticket AS b ON b.no = a.no + 1
+WHERE b.no IS NULL
+  AND a.no &lt; (SELECT MAX(no) FROM ticket)
+ORDER BY a.no;</code></pre>
+<div class="k-table"><table><tr><th>before_gap</th></tr><tr><td>3</td></tr><tr><td>7</td></tr></table></div>
+<p>上の結果は SQLite 3.49.1 で実行したものです。</p>
+<p>3の次の4と、7の次の8が抜けています。最大の番号10は除きました。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-self-join/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">最後の番号まで出るのはなぜ？</div></div><div class="k-say"><div class="k-who"><img src="/sql-self-join/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">その次がないのは当たり前じゃが、条件は同じに当てはまるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>読みやすいクエリに直したい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%AE%9F%E8%B7%B5%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL 実践テクニックの本を探す</a></li><li><small>売上やログの集計を仕事で書く人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E3%83%87%E3%83%BC%E3%82%BF%E5%88%86%E6%9E%90%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL データ分析の本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-self-join/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="gap-start-1"><div class="k-q">問1　番号が 1,2,5 の表で、次の番号がない行を全部出すと何が出る？</div><button type="button">3と4</button><button type="button" data-ok>2と5</button><button type="button">2だけ</button><div class="k-exp" hidden>抜けた番号そのものは、表にないので出ません。</div></div>
+<div class="k-quiz" data-id="gap-start-2"><div class="k-q">問2　最大の番号を除く条件はどれ？</div><button type="button">a.no &gt; (SELECT MIN(no) FROM t)</button><button type="button" data-ok>a.no &lt; (SELECT MAX(no) FROM t)</button><button type="button">a.no &lt;&gt; 1</button><div class="k-exp" hidden>最大の行は次がないだけで、抜けではありません。</div></div>
+<div class="k-quiz" data-id="gap-start-3"><div class="k-q">問3　抜けの直前の番号が3、次にある番号が6のとき、抜けている番号は？</div><button type="button">4だけ</button><button type="button" data-ok>4と5</button><button type="button">3と6</button><div class="k-exp" hidden>3と6の間の整数です。</div></div>
+<div class="k-quiz" data-id="gap-start-4"><div class="k-q">問4　前の番号がない行を探すには、条件をどうする？</div><button type="button">b.no &lt;&gt; a.no</button><button type="button" data-ok>b.no = a.no - 1</button><button type="button">b.no = a.no + 2</button><div class="k-exp" hidden>1つ前の行を結び、なければ残します。</div></div>
+<div class="k-quiz" data-id="gap-start-5"><div class="k-q">問5　b.no = a.no + 1 の LEFT JOIN で抜けを探すとき、番号に重複があると結果は？</div><button type="button">抜けが見えなくなる</button><button type="button" data-ok>重複の分だけ同じ番号が2回出ることがある</button><button type="button">エラーになる</button><div class="k-exp" hidden>直前の番号の行が2つあれば、2つとも残ります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>長時間の集計作業で画面が低い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%20%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでノートPCスタンドを探す</a></li><li><small>行がどう集計されるかを手で追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-self-join/empty-seats/"><b>隣の空席</b></a><a class="k-card" href="/sql-self-join/no-reports/"><b>部下がいない人</b></a></div>
+<div class="k-pager"><a href="/sql-self-join/time-overlap/">← 前: 時間の重なり</a><span></span></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/lang_select.html" rel="noopener">SQLite公式「SELECT」の結合の説明</a> (2026年12月25日に確認)</li><li>例の結果は SQLite 3.49.1 で実行し、Python で別に計算した結果と照合しています。ほかのデータベース製品での動きは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-self-join/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-self-join/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-self-join/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>canvasを画像で保存する方法｜toDataURLは透明を残すPNG | JavaScriptのcanvasの描き方ノート</title>
+<meta name="description" content="canvas.toDataURL() は指定がなければ PNG を返し、透明な部分は透明のままです。">
+<link rel="canonical" href="https://shoujikireview.com/js-canvas/export-png/">
+<meta property="og:title" content="canvasを画像で保存する方法｜toDataURLは透明を残すPNG | JavaScriptのcanvasの描き方ノート"><meta property="og:description" content="canvas.toDataURL() は指定がなければ PNG を返し、透明な部分は透明のままです。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-canvas/export-png/">
+<link rel="icon" href="/js-canvas/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-canvas/_kit/kit.css">
+<link rel="stylesheet" href="/js-canvas/assets/site.css">
+<link rel="stylesheet" href="/js-canvas/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"canvasを画像で保存する方法｜toDataURLは透明を残すPNG","description":"canvas.toDataURL() は指定がなければ PNG を返し、透明な部分は透明のままです。","url":"https://shoujikireview.com/js-canvas/export-png/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"JavaScriptのcanvasの描き方ノート","url":"https://shoujikireview.com/js-canvas/","description":"canvas でつまずきやすい場面を1ページに1つずつ取り上げ、短いコード、描いた結果の拡大図、画素の値を並べたサイトです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"PNGで書き出す 確認クイズ","url":"https://shoujikireview.com/js-canvas/export-png/#drill","hasPart":[{"@type":"Question","name":"幅40・高さ30の canvas で、引数なしの toDataURL() が返す文字の先頭はどれ？","acceptedAnswer":{"@type":"Answer","text":"data:image/png"}},{"@type":"Question","name":"左上だけを塗った幅40・高さ30の canvas を PNG に書き出して読み直し、空の canvas に描いた。塗っていなかった画素 (30, 20) の不透明度はどれ？","acceptedAnswer":{"@type":"Answer","text":"0"}},{"@type":"Question","name":"保存するファイル名を付ける a 要素の属性はどれ？","acceptedAnswer":{"@type":"Answer","text":"download"}},{"@type":"Question","name":"幅40・高さ30の canvas で、toDataURL('image/abc') のように未対応の形式を指定すると、返る形式はどれ？","acceptedAnswer":{"@type":"Answer","text":"image/png"}},{"@type":"Question","name":"大きな画像の書き出しで、文字列でなくバイナリを受け取る命令はどれ？","acceptedAnswer":{"@type":"Answer","text":"toBlob"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-canvas/"},{"@type":"ListItem","position":2,"name":"画素と画像","item":"https://shoujikireview.com/js-canvas/gazo/"},{"@type":"ListItem","position":3,"name":"PNGで書き出す","item":"https://shoujikireview.com/js-canvas/export-png/"}]}</script>
+</head>
+<body data-base="/js-canvas/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-canvas/"><img src="/js-canvas/_kit/chars/owl.svg" alt="">JavaScriptのcanvasの描き方ノート</a>
+  <nav class="k-nav"><a href="/js-canvas/zahyo/">座標と大きさ</a><a href="/js-canvas/path/">パスと図形</a><a href="/js-canvas/sen/">線の見え方</a><a href="/js-canvas/jotai/">色と設定</a><a href="/js-canvas/kesu/">消し方と描き直し</a><a href="/js-canvas/ichiran/">索引</a><a href="/js-canvas/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-canvas/">トップ</a> › <a href="/js-canvas/gazo/">画素と画像</a> › PNGで書き出す</div>
+<span class="k-tag">画素と画像</span>
+<h1>canvasを画像で保存する方法｜toDataURLは透明を残すPNG</h1>
+<div class="k-meta"><span>Microsoft Edge で動作を確認</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-canvas/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">描いた絵を画像ファイルにするには？</div></div><div class="k-say"><div class="k-who"><img src="/js-canvas/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">toDataURL で画像のデータを文字にして、a 要素の download で保存させるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>canvas.toDataURL()</b> は指定がなければ PNG を返し、<b>透明な部分は透明のまま</b>です。</div>
+<h2>コードと描いた結果</h2>
+<p class="pl">HTML</p><pre class="code">&lt;canvas width=&quot;40&quot; height=&quot;30&quot;&gt;&lt;/canvas&gt;</pre><p class="pl">JavaScript</p><pre class="code">const canvas = document.querySelector(&#x27;canvas&#x27;);&#10;const ctx = canvas.getContext(&#x27;2d&#x27;);&#10;ctx.fillStyle=&#x27;red&#x27;; ctx.fillRect(5, 5, 15, 15);&#10;const url = canvas.toDataURL();&#10;const img = new Image();&#10;img.src = url;&#10;await img.decode(); // async 関数の中で使う&#10;ctx.clearRect(0,0,40,30);&#10;ctx.drawImage(img, 0, 0);</pre>
+<figure class="fig"><img src="/js-canvas/assets/export-png.png" alt="PNGで書き出すの例を拡大した図。数字は下の表の点、市松模様は透明な所です" loading="lazy"><figcaption>PNGで書き出すの例を拡大した図。数字は下の表の点、市松模様は透明な所です</figcaption></figure>
+<h2>実行後の画素の値</h2>
+<div class="k-table"><table><tr><th>点</th><th>座標 (x, y)</th><th>R,G,B,A の値</th><th>色</th></tr><tr><td>1</td><td>(10, 10)</td><td>255,0,0,255</td><td>赤</td></tr><tr><td>2</td><td>(30, 10)</td><td>0,0,0,0</td><td>透明</td></tr></table></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>JavaScript を順に学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScript の入門書を探す</a></li><li><small>描画を画面の操作とつなげたい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E5%AE%9F%E8%B7%B5%20%E6%9B%B8%E7%B1%8D%20DOM&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScript の実践書を探す</a></li></ul></aside>
+<h2>覚えておくこと</h2>
+<p>保存のボタンでは a.href = canvas.toDataURL(); a.download = &#x27;pic.png&#x27;; a.click(); と書きます。大きい画像は toBlob が向きます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-canvas/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">透明の所は白で保存されるよね？</div></div><div class="k-say"><div class="k-who"><img src="/js-canvas/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">PNG では透明のままじゃ。白くしたいなら先に白で塗る。</div></div></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-canvas/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="export-png-1"><div class="k-q">問1　幅40・高さ30の canvas で、引数なしの toDataURL() が返す文字の先頭はどれ？</div><button type="button">data:image/jpeg</button><button type="button">data:image/gif</button><button type="button" data-ok>data:image/png</button><button type="button">data:text/plain</button><div class="k-exp" hidden>指定がないときの形式は PNG です。</div></div>
+<div class="k-quiz" data-id="export-png-2"><div class="k-q">問2　左上だけを塗った幅40・高さ30の canvas を PNG に書き出して読み直し、空の canvas に描いた。塗っていなかった画素 (30, 20) の不透明度はどれ？</div><button type="button">255</button><button type="button">128</button><button type="button" data-ok>0</button><button type="button">1</button><div class="k-exp" hidden>PNG は透明の情報を持てます。</div></div>
+<div class="k-quiz" data-id="export-png-3"><div class="k-q">問3　保存するファイル名を付ける a 要素の属性はどれ？</div><button type="button" data-ok>download</button><button type="button">href</button><button type="button">alt</button><button type="button">name</button><div class="k-exp" hidden>href にはデータの URL、download にはファイル名を入れます。</div></div>
+<div class="k-quiz" data-id="export-png-4"><div class="k-q">問4　幅40・高さ30の canvas で、toDataURL(&#x27;image/abc&#x27;) のように未対応の形式を指定すると、返る形式はどれ？</div><button type="button" data-ok>image/png</button><button type="button">image/abc</button><button type="button">text/plain</button><button type="button">image/jpeg</button><div class="k-exp" hidden>対応していない形式は PNG になります。</div></div>
+<div class="k-quiz" data-id="export-png-5"><div class="k-q">問5　大きな画像の書き出しで、文字列でなくバイナリを受け取る命令はどれ？</div><button type="button">toDataURL</button><button type="button">getImageData</button><button type="button" data-ok>toBlob</button><button type="button">drawImage</button><div class="k-exp" hidden>toBlob は結果を Blob としてコールバックに渡します。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>canvas で動くゲームを作りたい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20canvas%20%E3%82%B2%E3%83%BC%E3%83%A0%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでcanvas のゲーム制作の本を探す</a></li><li><small>スマホ実機で見え方を確かめる人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%B9%E3%83%9E%E3%83%9B%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでスマホスタンドを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-canvas/export-jpeg/"><b>JPEGの黒い背景</b></a><a class="k-card" href="/js-canvas/draw-image/"><b>drawImageの引数</b></a><a class="k-card" href="/js-canvas/clear-rect/"><b>clearRectで消す</b></a></div>
+<div class="k-pager"><a href="/js-canvas/draw-image/">← 前: drawImageの引数</a><a href="/js-canvas/export-jpeg/">次: JPEGの黒い背景 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と実行して答える問いは Microsoft Edge で動かして確かめました。</li><li>図と画素の値は Windows 版の Microsoft Edge で実行した結果です。線の縁の中間の色は、ブラウザや端末で少し違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-canvas/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-canvas/about/">このサイトについて</a></div></div></footer>
+<script src="/js-canvas/assets/app.js" defer></script>
+</body>
+</html>

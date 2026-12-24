@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>空のリストを必ずテストする（平均でゼロ除算になる） | テストの値の選び方ノート</title>
+<meta name="description" content="平均を sum(x) / len(x) だけで書くと、空のリストで ZeroDivisionError になります。1件や3件では分かりません。">
+<link rel="canonical" href="https://shoujikireview.com/kyoukaichi-test/kara-heikin/">
+<meta property="og:title" content="空のリストを必ずテストする（平均でゼロ除算になる） | テストの値の選び方ノート"><meta property="og:description" content="平均を sum(x) / len(x) だけで書くと、空のリストで ZeroDivisionError になります。1件や3件では分かりません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/kyoukaichi-test/kara-heikin/">
+<link rel="icon" href="/kyoukaichi-test/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/kyoukaichi-test/_kit/kit.css">
+<link rel="stylesheet" href="/kyoukaichi-test/assets/site.css">
+<link rel="stylesheet" href="/kyoukaichi-test/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"空のリストを必ずテストする（平均でゼロ除算になる）","description":"平均を sum(x) / len(x) だけで書くと、空のリストで ZeroDivisionError になります。1件や3件では分かりません。","url":"https://shoujikireview.com/kyoukaichi-test/kara-heikin/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"テストの値の選び方ノート","url":"https://shoujikireview.com/kyoukaichi-test/","description":"以上と未満、月末、空の入力、条件の組み合わせなど、どの値を入れれば誤りが見つかるかを1場面ずつまとめたサイトです。正しい版と誤りの版のコードを Python 3.12.10 で実行して比べています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"空の入力 確認クイズ","url":"https://shoujikireview.com/kyoukaichi-test/kara-heikin/#drill","hasPart":[{"@type":"Question","name":"平均を sum(x) / len(x) だけで求める誤り (空なら None を返す仕様) を見つけられる入力は？","acceptedAnswer":{"@type":"Answer","text":"[]"}},{"@type":"Question","name":"平均を求める関数で、合計を常に len(x) でなく3で割った誤りを見つけられる入力は？","acceptedAnswer":{"@type":"Answer","text":"[30, 30]"}},{"@type":"Question","name":"一覧を処理する関数の件数の選び方で基本になるのは？","acceptedAnswer":{"@type":"Answer","text":"0件・1件・複数件"}},{"@type":"Question","name":"Python で sum([]) / len([]) を実行すると？","acceptedAnswer":{"@type":"Answer","text":"ZeroDivisionError"}},{"@type":"Question","name":"空のリストのときの期待値を決めずにテストを書くと困ることは？","acceptedAnswer":{"@type":"Answer","text":"通すべき結果が判定できない"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/kyoukaichi-test/"},{"@type":"ListItem","position":2,"name":"空と特別な値","item":"https://shoujikireview.com/kyoukaichi-test/kara/"},{"@type":"ListItem","position":3,"name":"空の入力","item":"https://shoujikireview.com/kyoukaichi-test/kara-heikin/"}]}</script>
+</head>
+<body data-base="/kyoukaichi-test/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/kyoukaichi-test/"><img src="/kyoukaichi-test/_kit/chars/owl.svg" alt="">テストの値の選び方ノート</a>
+  <nav class="k-nav"><a href="/kyoukaichi-test/kyoukai/">境界値</a><a href="/kyoukaichi-test/douchi/">同値クラス</a><a href="/kyoukaichi-test/hiduke/">日付</a><a href="/kyoukaichi-test/kara/">空と特別な値</a><a href="/kyoukaichi-test/kumi/">条件の組み合わせ</a><a href="/kyoukaichi-test/ichiran/">索引</a><a href="/kyoukaichi-test/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/kyoukaichi-test/">トップ</a> › <a href="/kyoukaichi-test/kara/">空と特別な値</a> › 空の入力</div>
+<span class="k-tag">空と特別な値</span>
+<h1>空のリストを必ずテストする（平均でゼロ除算になる）</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/kyoukaichi-test/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">点数の平均を出す関数は、3件で正しく動いたの。</div></div><div class="k-say"><div class="k-who"><img src="/kyoukaichi-test/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">0件のときはどうなる？空の一覧は必ず1件入れるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>平均を <b>sum(x) / len(x)</b> だけで書くと、<b>空のリスト</b>で ZeroDivisionError になります。1件や3件では分かりません。</div>
+<h2>空を考えていない版</h2>
+<p class="pl">正しい版</p><pre class="code">def f(x):&#10;    if not x:&#10;        return None&#10;    return sum(x) / len(x)</pre><p class="pl">誤りを入れた版</p><pre class="code">def f(x):&#10;    return sum(x) / len(x)</pre><div class="k-table"><table><tr><th>入れた値</th><th>正しい版</th><th>誤りの版</th><th>誤りに</th></tr><tr><th>&#91;&#93;</th><td>None</td><td>ZeroDivisionError</td><td>気づく</td></tr><tr><th>&#91;80&#93;</th><td>80.0</td><td>80.0</td><td>×</td></tr><tr><th>&#91;60, 80, 100&#93;</th><td>80.0</td><td>80.0</td><td>×</td></tr></table></div>
+<h2>値を選ぶときの手順</h2>
+<ul><li>空・1件・複数件の3通り</li><li>空のときに返す値は仕様で決める (ここでは None)</li><li>絞り込みの結果が0件になる場面も同じ</li></ul>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/kyoukaichi-test/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">空の一覧を渡す人なんていないよね？</div></div><div class="k-say"><div class="k-who"><img src="/kyoukaichi-test/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">絞り込んで0件はよく起きる。どう返すか決めて試すのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>集計の処理を学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%9B%86%E8%A8%88%20%E3%83%87%E3%83%BC%E3%82%BF%E5%88%86%E6%9E%90%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の集計の本を探す</a></li><li><small>件数ごとの例を書き分ける人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%20%E3%82%A4%E3%83%B3%E3%83%87%E3%83%83%E3%82%AF%E3%82%B9%E4%BB%98%E3%81%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで仕切り付きノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/kyoukaichi-test/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="kara-heikin-1"><div class="k-q">問1　平均を sum(x) / len(x) だけで求める誤り (空なら None を返す仕様) を見つけられる入力は？</div><button type="button">[0, 0]</button><button type="button" data-ok>[]</button><button type="button">[0]</button><button type="button">[5]</button><div class="k-exp" hidden>空では長さが0なので、ゼロ除算の例外が出ます。</div></div>
+<div class="k-quiz" data-id="kara-heikin-2"><div class="k-q">問2　平均を求める関数で、合計を常に len(x) でなく3で割った誤りを見つけられる入力は？</div><button type="button">[1, 2, 3]</button><button type="button" data-ok>[30, 30]</button><button type="button">[30, 30, 30]</button><div class="k-exp" hidden>2件を3で割ると20になり、30と食い違います。</div></div>
+<div class="k-quiz" data-id="kara-heikin-3"><div class="k-q">問3　一覧を処理する関数の件数の選び方で基本になるのは？</div><button type="button">2件・4件・8件</button><button type="button">10件・20件・30件</button><button type="button" data-ok>0件・1件・複数件</button><button type="button">奇数件だけ</button><div class="k-exp" hidden>空と1件は、複数件とは違う動きになりやすい場合です。</div></div>
+<div class="k-quiz" data-id="kara-heikin-4"><div class="k-q">問4　Python で sum([]) / len([]) を実行すると？</div><button type="button">None になる</button><button type="button">0になる</button><button type="button">nan になる</button><button type="button" data-ok>ZeroDivisionError</button><div class="k-exp" hidden>sum([]) は0、len([]) も0なので、0を0で割ることになります。</div></div>
+<div class="k-quiz" data-id="kara-heikin-5"><div class="k-q">問5　空のリストのときの期待値を決めずにテストを書くと困ることは？</div><button type="button" data-ok>通すべき結果が判定できない</button><button type="button">空のリストが作れない</button><button type="button">関数名が決まらない</button><button type="button">複数件のテストが消える</button><div class="k-exp" hidden>0を返すのか、None なのか、例外なのかで、正しい版が変わります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>例外の扱いまで読みたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の実践の本を探す</a></li><li><small>テストの一覧を紙で持つ人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AF%E3%83%AA%E3%83%83%E3%83%97%E3%83%9C%E3%83%BC%E3%83%89%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでクリップボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/kyoukaichi-test/kuuhaku-nyuuryoku/"><b>空白だけの入力</b></a><a class="k-card" href="/kyoukaichi-test/zero-none/"><b>0 と未指定</b></a><a class="k-card" href="/kyoukaichi-test/juufuku-atai/"><b>重なる値</b></a></div>
+<div class="k-pager"><a href="/kyoukaichi-test/nenrei-tanjoubi/">← 前: 誕生日の当日</a><a href="/kyoukaichi-test/saidai-shokichi/">次: 最大値の初期値 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと値は当サイトで作った例です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/kyoukaichi-test/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/kyoukaichi-test/about/">このサイトについて</a></div></div></footer>
+<script src="/kyoukaichi-test/assets/app.js" defer></script>
+</body>
+</html>

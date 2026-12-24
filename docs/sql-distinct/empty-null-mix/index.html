@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NULL を含む2列の組と DISTINCT｜NULL どうしは重複、空文字は別 | SQLの重複を除くDISTINCTノート</title>
+<meta name="description" content="DISTINCT は、NULL を含む組でも列ごとに NULL どうしを同じとみなします。&#x27;&#x27; と NULL は別なので、そろえるには NULLIF(列, &#x27;&#x27;) を使います。">
+<link rel="canonical" href="https://shoujikireview.com/sql-distinct/empty-null-mix/">
+<meta property="og:title" content="NULL を含む2列の組と DISTINCT｜NULL どうしは重複、空文字は別 | SQLの重複を除くDISTINCTノート"><meta property="og:description" content="DISTINCT は、NULL を含む組でも列ごとに NULL どうしを同じとみなします。&#x27;&#x27; と NULL は別なので、そろえるには NULLIF(列, &#x27;&#x27;) を使います。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-distinct/empty-null-mix/">
+<link rel="icon" href="/sql-distinct/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-distinct/_kit/kit.css">
+<link rel="stylesheet" href="/sql-distinct/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"NULL を含む2列の組と DISTINCT｜NULL どうしは重複、空文字は別","description":"DISTINCT は、NULL を含む組でも列ごとに NULL どうしを同じとみなします。'' と NULL は別なので、そろえるには NULLIF(列, '') を使います。","url":"https://shoujikireview.com/sql-distinct/empty-null-mix/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"SQLの重複を除くDISTINCTノート","url":"https://shoujikireview.com/sql-distinct/","description":"DISTINCT を付けても行が減らない、数が合わない。SQL の重複を除く場面を1ページに1つずつ、実行した結果で確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"NULL を含む組 確認クイズ","url":"https://shoujikireview.com/sql-distinct/empty-null-mix/#drill","hasPart":[{"@type":"Question","name":"SQLite では、表 t(a, b) の行が (NULL, NULL)、(NULL, NULL)、(NULL, 1)、(1, NULL)のとき、SELECT count(*) FROM (SELECT DISTINCT a, b FROM t); の結果は？","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"SQLite では、表 t(a, b) の行が (NULL, NULL)、(NULL, NULL)、(NULL, 1)、(1, NULL)のとき、SELECT count(*) FROM (SELECT DISTINCT a FROM t); の結果は？","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"SQLite では、表 t(a, b) の行が (NULL, NULL)、(NULL, NULL)、(NULL, 1)、(1, NULL)のとき、SELECT count(*) FROM t WHERE a = b; の結果は？","acceptedAnswer":{"@type":"Answer","text":"0"}},{"@type":"Question","name":"SQLite で、NULLIF('', '') の結果はどれですか。","acceptedAnswer":{"@type":"Answer","text":"NULL"}},{"@type":"Question","name":"SQLite で、SELECT DISTINCT tel が NULL の行と空文字の行を別々に返します。1つにまとめる指定はどれですか。","acceptedAnswer":{"@type":"Answer","text":"DISTINCT NULLIF(tel, '')"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-distinct/"},{"@type":"ListItem","position":2,"name":"同じ値の判定","item":"https://shoujikireview.com/sql-distinct/onaji/"},{"@type":"ListItem","position":3,"name":"NULL を含む組","item":"https://shoujikireview.com/sql-distinct/empty-null-mix/"}]}</script>
+</head>
+<body data-base="/sql-distinct/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-distinct/"><img src="/sql-distinct/_kit/chars/owl.svg" alt="">SQLの重複を除くDISTINCTノート</a>
+  <nav class="k-nav"><a href="/sql-distinct/hani/">重複とみなす範囲</a><a href="/sql-distinct/onaji/">同じ値の判定</a><a href="/sql-distinct/kazoe/">重複を数える</a><a href="/sql-distinct/atode/">ほかの句との順番</a><a href="/sql-distinct/nokosu/">1行だけ取り出す</a><a href="/sql-distinct/ichiran/">索引</a><a href="/sql-distinct/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-distinct/">トップ</a> › <a href="/sql-distinct/onaji/">同じ値の判定</a> › NULL を含む組</div>
+<span class="k-tag">同じ値の判定</span>
+<h1>NULL を含む2列の組と DISTINCT｜NULL どうしは重複、空文字は別</h1>
+<div class="k-meta"><span>SQLite で動作を確認</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-distinct/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">電話番号が空の人が、2行出たり1行になったりするの。</div></div><div class="k-say"><div class="k-who"><img src="/sql-distinct/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">NULL どうしは重複とみなすが、空文字 &#x27;&#x27; は NULL とは別の値なのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>DISTINCT は、NULL を含む組でも<b>列ごとに NULL どうしを同じ</b>とみなします。&#x27;&#x27; と NULL は別なので、そろえるには NULLIF(列, &#x27;&#x27;) を使います。</div>
+<h2>思ったとおりにならない SQL</h2>
+<p class="pl"><b>準備の表</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">CREATE TABLE t(name, tel);&#10;INSERT INTO t VALUES ('森', NULL), ('森', NULL), ('森', ''), ('林', '03');</pre><p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT DISTINCT name, tel FROM t ORDER BY name, tel;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">林 | 03&#10;森 | NULL&#10;森 | ''</pre>
+<h2>書き直した SQL</h2>
+<p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT DISTINCT name, NULLIF(tel, '') FROM t ORDER BY name;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">林 | 03&#10;森 | NULL</pre>
+<h2>= での比較とは違う</h2>
+<p>WHERE の NULL = NULL は真になりませんが、重複を除く場面では NULL の行がまとまります。比べる式を書いて確かめると、この2つを混同しやすいので分けて覚えます。NULLIF(tel, &#x27;&#x27;) は tel が &#x27;&#x27; のとき NULL を返す式です。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-distinct/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">NULL = NULL が真でないなら、NULL の行は全部残るよね？</div></div><div class="k-say"><div class="k-who"><img src="/sql-distinct/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">DISTINCT の判定は = とは別で、NULL どうしはまとまるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>関数や構文を手元で引きたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AA%E3%83%95%E3%82%A1%E3%83%AC%E3%83%B3%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の逆引き本を探す</a></li><li><small>引用符やかっこを打ち直すことが多い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで打ちやすいキーボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-distinct/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="empty-null-mix-1"><div class="k-q">問1　SQLite では、表 t(a, b) の行が (NULL, NULL)、(NULL, NULL)、(NULL, 1)、(1, NULL)のとき、SELECT count(*) FROM (SELECT DISTINCT a, b FROM t); の結果は？</div><button type="button">1</button><button type="button" data-ok>3</button><button type="button">4</button><div class="k-exp" hidden>(NULL, NULL) の2行だけが重なります。</div></div>
+<div class="k-quiz" data-id="empty-null-mix-2"><div class="k-q">問2　SQLite では、表 t(a, b) の行が (NULL, NULL)、(NULL, NULL)、(NULL, 1)、(1, NULL)のとき、SELECT count(*) FROM (SELECT DISTINCT a FROM t); の結果は？</div><button type="button">3</button><button type="button">1</button><button type="button" data-ok>2</button><div class="k-exp" hidden>a は NULL と 1 の2つです。</div></div>
+<div class="k-quiz" data-id="empty-null-mix-3"><div class="k-q">問3　SQLite では、表 t(a, b) の行が (NULL, NULL)、(NULL, NULL)、(NULL, 1)、(1, NULL)のとき、SELECT count(*) FROM t WHERE a = b; の結果は？</div><button type="button">2</button><button type="button">4</button><button type="button" data-ok>0</button><div class="k-exp" hidden>NULL を含む比較は真にならず、両方が非 NULL で等しい行はありません。</div></div>
+<div class="k-quiz" data-id="empty-null-mix-4"><div class="k-q">問4　SQLite で、NULLIF(&#x27;&#x27;, &#x27;&#x27;) の結果はどれですか。</div><button type="button">0</button><button type="button">空文字</button><button type="button" data-ok>NULL</button><div class="k-exp" hidden>2つの引数が等しいので NULL が返ります。</div></div>
+<div class="k-quiz" data-id="empty-null-mix-5"><div class="k-q">問5　SQLite で、SELECT DISTINCT tel が NULL の行と空文字の行を別々に返します。1つにまとめる指定はどれですか。</div><button type="button">DISTINCT count(tel)</button><button type="button" data-ok>DISTINCT NULLIF(tel, &#x27;&#x27;)</button><button type="button">DISTINCT tel = &#x27;&#x27;</button><div class="k-exp" hidden>空文字を NULL に置きかえてから比べます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>SQL を WHERE の条件から学び直す人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL 入門書を探す</a></li><li><small>本の集計の項目に目印を付ける人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E3%82%A4%E3%83%B3%E3%83%87%E3%83%83%E3%82%AF%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで付せんを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-distinct/trailing-space/"><b>DISTINCT と空白</b></a><a class="k-card" href="/sql-distinct/concat-null-lost/"><b>NULL の組を数える</b></a></div>
+<div class="k-pager"><a href="/sql-distinct/int-real/">← 前: 型と DISTINCT</a><a href="/sql-distinct/concat-null-lost/">次: NULL の組を数える →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は SQLite で実行して確かめました。</li><li>例と問題の結果は SQLite のものです。ほかのデータベース製品では結果が変わる場合があります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-distinct/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-distinct/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-distinct/assets/app.js" defer></script>
+</body>
+</html>

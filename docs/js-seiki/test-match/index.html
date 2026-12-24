@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>test と match の違い。あるかどうかと、何が当たったか | JavaScriptの正規表現ノート</title>
+<meta name="description" content="test は true か false を返し、match は当たった文字を入れた配列を返します。呼び方も逆で、re.test(文字列) と 文字列.match(re) です。">
+<link rel="canonical" href="https://shoujikireview.com/js-seiki/test-match/">
+<meta property="og:title" content="test と match の違い。あるかどうかと、何が当たったか | JavaScriptの正規表現ノート"><meta property="og:description" content="test は true か false を返し、match は当たった文字を入れた配列を返します。呼び方も逆で、re.test(文字列) と 文字列.match(re) です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-seiki/test-match/">
+<link rel="icon" href="/js-seiki/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-seiki/_kit/kit.css">
+<link rel="stylesheet" href="/js-seiki/assets/site.css">
+<link rel="stylesheet" href="/js-seiki/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"test と match の違い。あるかどうかと、何が当たったか","description":"test は true か false を返し、match は当たった文字を入れた配列を返します。呼び方も逆で、re.test(文字列) と 文字列.match(re) です。","url":"https://shoujikireview.com/js-seiki/test-match/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptの正規表現ノート","url":"https://shoujikireview.com/js-seiki/","description":"JavaScript で正規表現を使っていてつまずく場面を、1ページに1つずつ確かめるサイトです。test と match の違い、g を付けたときの続きから探す動き、replace の関数、日本語の文字種を、短いコードと表示の結果で説明…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"test と match 確認クイズ","url":"https://shoujikireview.com/js-seiki/test-match/#drill","hasPart":[{"@type":"Question","name":"文字列は ab12cd34 とする。次のコードで表示されるのは？　console.log('ab12cd34'.match(/\\d+/)[0]);","acceptedAnswer":{"@type":"Answer","text":"12"}},{"@type":"Question","name":"入力欄に @ があるかだけを if で分けたい。戻り値が true か false になる書き方は？","acceptedAnswer":{"@type":"Answer","text":"/@/.test(value)"}},{"@type":"Question","name":"g の無い match の戻り値の index は何を表す？","acceptedAnswer":{"@type":"Answer","text":"当たった部分の開始位置"}},{"@type":"Question","name":"abc という文字列を調べる。次のコードで表示されるのは？　console.log(/b/.test('abc'));","acceptedAnswer":{"@type":"Answer","text":"true"}},{"@type":"Question","name":"文字列 12-34 の中の数字の並びを画面に出したい。test だけでは足りないのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"当たった文字を返さないから"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-seiki/"},{"@type":"ListItem","position":2,"name":"調べる・取り出す","item":"https://shoujikireview.com/js-seiki/shiraberu/"},{"@type":"ListItem","position":3,"name":"test と match","item":"https://shoujikireview.com/js-seiki/test-match/"}]}</script>
+</head>
+<body data-base="/js-seiki/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-seiki/"><img src="/js-seiki/_kit/chars/owl.svg" alt="">JavaScriptの正規表現ノート</a>
+  <nav class="k-nav"><a href="/js-seiki/shiraberu/">調べる・取り出す</a><a href="/js-seiki/tsuzuki/">続きから探す</a><a href="/js-seiki/okikae/">置き換えと分割</a><a href="/js-seiki/tsukuru/">パターンを作る</a><a href="/js-seiki/nihongo/">日本語の文字</a><a href="/js-seiki/ichiran/">索引</a><a href="/js-seiki/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-seiki/">トップ</a> › <a href="/js-seiki/shiraberu/">調べる・取り出す</a> › test と match</div>
+<span class="k-tag">調べる・取り出す</span>
+<h1>test と match の違い。あるかどうかと、何が当たったか</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-seiki/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">郵便番号が文に入っているか調べたいだけなのに、match と test のどっちを使うの？</div></div><div class="k-say"><div class="k-who"><img src="/js-seiki/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">有る無しだけなら test じゃ。当たった文字が欲しいときに match を呼ぶ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>test は true か false</b> を返し、<b>match は当たった文字を入れた配列</b>を返します。呼び方も逆で、re.test(文字列) と 文字列.match(re) です。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">コード</p><pre class="code">const text = '会場は3階の12番';&#10;console.log(/\d+/.test(text));&#10;const m = text.match(/\d+/);&#10;console.log(m[0&#93;);&#10;console.log(m.index);</pre><p class="pl">コンソールの表示</p><pre class="out">true&#10;3&#10;3</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>true</td><td>数字がどこかにあるので true</td></tr><tr><td>2</td><td>3</td><td>最初に当たった文字列</td></tr><tr><td>3</td><td>3</td><td>先頭を0と数えた開始位置</td></tr></table></div>
+<h2>どちらを呼ぶかは後で使う値で決める</h2>
+<p>if の条件にするだけなら test で足ります。当たった部分を表示や計算に使うなら match か exec にします。g の無い match は、最初の1件と位置をまとめて返します。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-seiki/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">test に文字列を渡して、後ろに正規表現を書いてもいい？</div></div><div class="k-say"><div class="k-who"><img src="/js-seiki/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">逆じゃ。test は正規表現の持ち物なので、点の左に正規表現を置く。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>書いた正規表現をすぐ引き直したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%AD%A3%E8%A6%8F%E8%A1%A8%E7%8F%BE%20%E6%9C%AC%20JavaScript&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正規表現の本を探す</a></li><li><small>JavaScript を基礎から引き直したい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E6%9C%AC%20%E5%85%A5%E9%96%80&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScriptの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-seiki/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="test-match-1"><div class="k-q">問1　文字列は ab12cd34 とする。次のコードで表示されるのは？　console.log(&#x27;ab12cd34&#x27;.match(/\d+/)[0]);</div><button type="button">34</button><button type="button">1234</button><button type="button">1</button><button type="button" data-ok>12</button><div class="k-exp" hidden>g が無いので最初の並び 12 で止まります。+ は続く数字をまとめて取ります。</div></div>
+<div class="k-quiz" data-id="test-match-2"><div class="k-q">問2　入力欄に @ があるかだけを if で分けたい。戻り値が true か false になる書き方は？</div><button type="button">value.match(&#x27;x&#x27;).test</button><button type="button">value.test(/@/)</button><button type="button" data-ok>/@/.test(value)</button><button type="button">/@/.match(value)</button><div class="k-exp" hidden>test は正規表現側のメソッドで、引数に調べる文字列を渡します。</div></div>
+<div class="k-quiz" data-id="test-match-3"><div class="k-q">問3　g の無い match の戻り値の index は何を表す？</div><button type="button">当たった文字の長さ</button><button type="button" data-ok>当たった部分の開始位置</button><button type="button">当たった件数</button><button type="button">次に調べ始める行</button><div class="k-exp" hidden>index は元の文字列の中の位置で、先頭を0と数えます。</div></div>
+<div class="k-quiz" data-id="test-match-4"><div class="k-q">問4　abc という文字列を調べる。次のコードで表示されるのは？　console.log(/b/.test(&#x27;abc&#x27;));</div><button type="button">b</button><button type="button">false</button><button type="button">1</button><button type="button" data-ok>true</button><div class="k-exp" hidden>test の戻り値は真偽値だけです。当たった文字や位置は返りません。</div></div>
+<div class="k-quiz" data-id="test-match-5"><div class="k-q">問5　文字列 12-34 の中の数字の並びを画面に出したい。test だけでは足りないのはなぜ？</div><button type="button">最後の1文字しか見ないから</button><button type="button">文字列を書き換えてしまうから</button><button type="button">数字を調べられないから</button><button type="button" data-ok>当たった文字を返さないから</button><div class="k-exp" hidden>test の答えは有る無しだけです。文字が要るときは match や exec を使います。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>成功と失敗の例を並べて貼りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E6%AD%A3%E6%96%B9%E5%BD%A2%2075mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正方形の付せんを探す</a></li><li><small>本を開いたままコードを打ちたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E6%9B%B8%E8%A6%8B%E5%8F%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでブックスタンドを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-seiki/match-g/"><b>g 付きの match</b></a><a class="k-card" href="/js-seiki/match-null/"><b>当たらない match</b></a></div>
+<div class="k-pager"><span></span><a href="/js-seiki/match-g/">次: g 付きの match →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で実行した結果です。Node.js やほかのブラウザでは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-seiki/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-seiki/about/">このサイトについて</a></div></div></footer>
+<script src="/js-seiki/assets/app.js" defer></script>
+</body>
+</html>

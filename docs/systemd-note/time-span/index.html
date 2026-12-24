@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>systemdの時間の書き方｜5h 30min、mとMの違い | systemdのタイマーとサービスノート</title>
+<meta name="description" content="単位を省くとたいてい秒です。5h 30min のように並べた値は足し算になります。m は分、M は月です。">
+<link rel="canonical" href="https://shoujikireview.com/systemd-note/time-span/">
+<meta property="og:title" content="systemdの時間の書き方｜5h 30min、mとMの違い | systemdのタイマーとサービスノート"><meta property="og:description" content="単位を省くとたいてい秒です。5h 30min のように並べた値は足し算になります。m は分、M は月です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/systemd-note/time-span/">
+<link rel="icon" href="/systemd-note/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/systemd-note/_kit/kit.css">
+<link rel="stylesheet" href="/systemd-note/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"systemdの時間の書き方｜5h 30min、mとMの違い","description":"単位を省くとたいてい秒です。5h 30min のように並べた値は足し算になります。m は分、M は月です。","url":"https://shoujikireview.com/systemd-note/time-span/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"systemdのタイマーとサービスノート","url":"https://shoujikireview.com/systemd-note/","description":"systemd の .timer と .service の書き方を、1ページに1つの場面で。OnCalendar の式と次に当てはまる時刻、Persistent=、After= と Requires= の違いを、練習問題で確かめられます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"時間の長さの書き方 確認クイズ","url":"https://shoujikireview.com/systemd-note/time-span/#drill","hasPart":[{"@type":"Question","name":"OnUnitActiveSec=90 が表す長さは？","acceptedAnswer":{"@type":"Answer","text":"1分30秒"}},{"@type":"Question","name":"systemd の時間指定で 1h 15min を分にすると？","acceptedAnswer":{"@type":"Answer","text":"75分"}},{"@type":"Question","name":"systemd の時間の単位で、大文字の M が表すのは？","acceptedAnswer":{"@type":"Answer","text":"月"}},{"@type":"Question","name":"OnBootSec=2min 30s は起動から何秒後？","acceptedAnswer":{"@type":"Answer","text":"150秒"}},{"@type":"Question","name":"systemd の時間指定で 2d 12h は何時間？","acceptedAnswer":{"@type":"Answer","text":"60時間"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/systemd-note/"},{"@type":"ListItem","position":2,"name":"OnCalendarと時間の書き方","item":"https://shoujikireview.com/systemd-note/cal/"},{"@type":"ListItem","position":3,"name":"時間の長さの書き方","item":"https://shoujikireview.com/systemd-note/time-span/"}]}</script>
+</head>
+<body data-base="/systemd-note/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/systemd-note/"><img src="/systemd-note/_kit/chars/owl.svg" alt="">systemdのタイマーとサービスノート</a>
+  <nav class="k-nav"><a href="/systemd-note/cal/">OnCalendarと時間の書き方</a><a href="/systemd-note/timer/">タイマーの設定</a><a href="/systemd-note/service/">サービスの設定</a><a href="/systemd-note/unit/">順番と置き場所</a><a href="/systemd-note/ichiran/">索引</a><a href="/systemd-note/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/systemd-note/">トップ</a> › <a href="/systemd-note/cal/">OnCalendarと時間の書き方</a> › 時間の長さの書き方</div>
+<span class="k-tag">OnCalendarと時間の書き方</span>
+<h1>systemdの時間の書き方｜5h 30min、mとMの違い</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/systemd-note/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">OnBootSec=50 の50は、分？秒？</div></div><div class="k-say"><div class="k-who"><img src="/systemd-note/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">単位が無ければ、たいてい秒じゃ。分なら min や m を付けるのじゃよ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>単位を省くと<b>たいてい秒</b>です。5h 30min のように並べた値は<b>足し算</b>になります。<b>m は分、M は月</b>です。</div>
+<div class="k-table"><table><tr><th>書き方</th><th>意味</th></tr><tr><td>50</td><td>50秒</td></tr><tr><td>2h 30min</td><td>2時間30分 (150分)</td></tr><tr><td>1m</td><td>1分</td></tr><tr><td>1M</td><td>1か月 (30.44日)</td></tr><tr><td>1y</td><td>1年 (365.25日)</td></tr></table></div>
+<h2>空白は省ける</h2>
+<p>55s500ms や 300ms20s のように、空白を詰めても読まれます。単位の名前は英語だけです。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/systemd-note/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">30m は30か月？</div></div><div class="k-say"><div class="k-who"><img src="/systemd-note/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">小文字の m は分じゃ。月は大文字の M じゃぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>待ち時間を実際に計って感覚をつかみたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%83%E3%83%81%E3%83%B3%E3%82%BF%E3%82%A4%E3%83%9E%E3%83%BC%20%E6%99%82%E9%96%93%20%E5%88%86%20%E7%A7%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでキッチンタイマーを探す</a></li><li><small>秒を測る練習をしたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%B9%E3%83%88%E3%83%83%E3%83%97%E3%82%A6%E3%82%A9%E3%83%83%E3%83%81%20%E3%83%87%E3%82%B8%E3%82%BF%E3%83%AB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでストップウォッチを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/systemd-note/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="time-span-1"><div class="k-q">問1　OnUnitActiveSec=90 が表す長さは？</div><button type="button">90分</button><button type="button" data-ok>1分30秒</button><button type="button">90時間</button><div class="k-exp" hidden>単位が無いので90秒です。</div></div>
+<div class="k-quiz" data-id="time-span-2"><div class="k-q">問2　systemd の時間指定で 1h 15min を分にすると？</div><button type="button" data-ok>75分</button><button type="button">16分</button><button type="button">115分</button><div class="k-exp" hidden>並べた値は足し合わせます。</div></div>
+<div class="k-quiz" data-id="time-span-3"><div class="k-q">問3　systemd の時間の単位で、大文字の M が表すのは？</div><button type="button">ミリ秒</button><button type="button">分</button><button type="button" data-ok>月</button><div class="k-exp" hidden>M は月です。</div></div>
+<div class="k-quiz" data-id="time-span-4"><div class="k-q">問4　OnBootSec=2min 30s は起動から何秒後？</div><button type="button">32秒</button><button type="button">230秒</button><button type="button" data-ok>150秒</button><div class="k-exp" hidden>120秒と30秒の合計です。</div></div>
+<div class="k-quiz" data-id="time-span-5"><div class="k-q">問5　systemd の時間指定で 2d 12h は何時間？</div><button type="button">14時間</button><button type="button">36時間</button><button type="button" data-ok>60時間</button><div class="k-exp" hidden>2日の48時間に12時間を足します。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>単位の扱いを調べながら学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Linux%20%E8%BE%9E%E5%85%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでLinuxの辞典を探す</a></li><li><small>単位の表を手元に置きたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AB%E3%83%BC%E3%83%89%E3%82%B1%E3%83%BC%E3%82%B9%20B7&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでカードケースを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/systemd-note/monotonic/"><b>OnBootSecなど</b></a><a class="k-card" href="/systemd-note/step-slash/"><b>スラッシュの繰り返し</b></a></div>
+<div class="k-pager"><a href="/systemd-note/timezone/">← 前: タイムゾーンの指定</a><a href="/systemd-note/timer-pair/">次: timerとserviceの対 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://man7.org/linux/man-pages/man7/systemd.time.7.html" rel="noopener">Linux man-pages「systemd.time」</a> (2026年12月25日に確認)</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/systemd-note/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/systemd-note/about/">このサイトについて</a></div></div></footer>
+<script src="/systemd-note/assets/app.js" defer></script>
+</body>
+</html>

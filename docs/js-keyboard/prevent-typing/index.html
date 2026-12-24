@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>keydown の preventDefault で文字が入らない。数字だけの欄の注意 | JavaScriptのキーボード入力ノート</title>
+<meta name="description" content="keydown で preventDefault を呼ぶと、文字の入力も削除も取り消されます。止めるのは1文字のキーだけに絞ります。keyup では間に合いません。">
+<link rel="canonical" href="https://shoujikireview.com/js-keyboard/prevent-typing/">
+<meta property="og:title" content="keydown の preventDefault で文字が入らない。数字だけの欄の注意 | JavaScriptのキーボード入力ノート"><meta property="og:description" content="keydown で preventDefault を呼ぶと、文字の入力も削除も取り消されます。止めるのは1文字のキーだけに絞ります。keyup では間に合いません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-keyboard/prevent-typing/">
+<link rel="icon" href="/js-keyboard/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-keyboard/_kit/kit.css">
+<link rel="stylesheet" href="/js-keyboard/assets/site.css">
+<link rel="stylesheet" href="/js-keyboard/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"keydown の preventDefault で文字が入らない。数字だけの欄の注意","description":"keydown で preventDefault を呼ぶと、文字の入力も削除も取り消されます。止めるのは1文字のキーだけに絞ります。keyup では間に合いません。","url":"https://shoujikireview.com/js-keyboard/prevent-typing/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"JavaScriptのキーボード入力ノート","url":"https://shoujikireview.com/js-keyboard/","description":"キー入力の処理が思った通りに動かない場面を、1ページに1つずつ確かめるサイトです。key と code の違い、同時押し、押しっぱなし、日本語の変換中、入力欄、矢印やスペースの既定の動きを、短いコードで説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"入力を止める場所 確認クイズ","url":"https://shoujikireview.com/js-keyboard/prevent-typing/#drill","hasPart":[{"@type":"Question","name":"HTML <input id=\"memo\"> で、コードの変数は同じ id の要素とする。次のコードを実行してからh、i の順に押します。表示は？　memo.focus(); memo.addEventListener('keyup', e => e.preventDefault());　操作の後で実行するコードは console.log(memo.value);","acceptedAnswer":{"@type":"Answer","text":"hi"}},{"@type":"Question","name":"入力欄の文字の挿入を取り消せるのは、どのキーイベントの preventDefault？","acceptedAnswer":{"@type":"Answer","text":"keydown"}},{"@type":"Question","name":"Enter や Backspace のような名前のキーを除いて、1文字のキーだけ見る条件は？","acceptedAnswer":{"@type":"Answer","text":"e.key.length === 1"}},{"@type":"Question","name":"HTML <input id=\"memo\"> で、コードの変数は同じ id の要素とする。次のコードを実行してからa、x、c の順に押します。表示は？　memo.focus(); memo.addEventListener('keydown', e => { if (e.key === 'x') e.preventDefault(); });　操作の後で実行するコードは console.log(memo.value);","acceptedAnswer":{"@type":"Answer","text":"ac"}},{"@type":"Question","name":"keydown で数字以外を止めても、別の文字が入り得る操作は？","acceptedAnswer":{"@type":"Answer","text":"貼り付け"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-keyboard/"},{"@type":"ListItem","position":2,"name":"入力欄とフォーカス","item":"https://shoujikireview.com/js-keyboard/nyuryoku/"},{"@type":"ListItem","position":3,"name":"入力を止める場所","item":"https://shoujikireview.com/js-keyboard/prevent-typing/"}]}</script>
+</head>
+<body data-base="/js-keyboard/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-keyboard/"><img src="/js-keyboard/_kit/chars/owl.svg" alt="">JavaScriptのキーボード入力ノート</a>
+  <nav class="k-nav"><a href="/js-keyboard/kiso/">key と code</a><a href="/js-keyboard/kumiawase/">同時押し</a><a href="/js-keyboard/renda/">押しっぱなしと順番</a><a href="/js-keyboard/ime/">日本語の変換中</a><a href="/js-keyboard/nyuryoku/">入力欄とフォーカス</a><a href="/js-keyboard/ichiran/">索引</a><a href="/js-keyboard/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-keyboard/">トップ</a> › <a href="/js-keyboard/nyuryoku/">入力欄とフォーカス</a> › 入力を止める場所</div>
+<span class="k-tag">入力欄とフォーカス</span>
+<h1>keydown の preventDefault で文字が入らない。数字だけの欄の注意</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-keyboard/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">数字だけ入る欄を keydown で作ったら、Backspace も効かなくなったの。</div></div><div class="k-say"><div class="k-who"><img src="/js-keyboard/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">取り消す条件が広すぎるのじゃ。消すキーや移動キーは通すこと。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>keydown で preventDefault を呼ぶと、<b>文字の入力も削除も取り消されます</b>。止めるのは1文字のキーだけに絞ります。keyup では間に合いません。</div>
+<h2>押して確かめるコード</h2>
+<p class="pl">HTML</p><pre class="code">&lt;input id="memo"&gt;</pre><p class="pl">JavaScript (btn や memo などは、同じ id の要素)</p><pre class="code">memo.focus();&#10;memo.addEventListener('keydown', e =&gt; &#123;&#10;  if (e.key.length === 1 &amp;&amp; !e.ctrlKey &amp;&amp; !e.metaKey &amp;&amp; !/\d/.test(e.key)) e.preventDefault();&#10;&#125;);&#10;// 操作の後に実行&#10;console.log(memo.value);</pre><p class="pl">操作: 1 → a → 2 → Backspace</p><p class="pl">コンソールの表示</p><pre class="out">1</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>1</td><td>a は入らず、2 は入ってから Backspace で消えた</td></tr></table></div>
+<h2>キーだけでは防ぎきれない</h2>
+<p>貼り付けやドラッグでは keydown の条件を通らずに文字が入ります。送信前にも値を検査してください。数値の入力には inputmode や type の指定も使えます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-keyboard/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">keyup で preventDefault すれば？</div></div><div class="k-say"><div class="k-who"><img src="/js-keyboard/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">文字はもう入った後じゃ。取り消せぬ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>数字の入力を何度も試したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%86%E3%83%B3%E3%82%AD%E3%83%BC%20Bluetooth&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで数字を打ちやすいテンキーを探す</a></li><li><small>長く打つと手首が疲れる人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%AA%E3%82%B9%E3%83%88%E3%83%AC%E3%82%B9%E3%83%88%20%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでキーボード用のリストレストを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-keyboard/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="prevent-typing-1"><div class="k-q">問1　HTML &lt;input id=&quot;memo&quot;&gt; で、コードの変数は同じ id の要素とする。次のコードを実行してからh、i の順に押します。表示は？　memo.focus(); memo.addEventListener(&#x27;keyup&#x27;, e =&gt; e.preventDefault());　操作の後で実行するコードは console.log(memo.value);</div><button type="button" data-ok>hi</button><button type="button">h</button><button type="button">i</button><button type="button">ih</button><div class="k-exp" hidden>keyup の取り消しでは入力は止まりません。</div></div>
+<div class="k-quiz" data-id="prevent-typing-2"><div class="k-q">問2　入力欄の文字の挿入を取り消せるのは、どのキーイベントの preventDefault？</div><button type="button">blur</button><button type="button">keyup</button><button type="button">change</button><button type="button" data-ok>keydown</button><div class="k-exp" hidden>keyup は文字が入った後です。</div></div>
+<div class="k-quiz" data-id="prevent-typing-3"><div class="k-q">問3　Enter や Backspace のような名前のキーを除いて、1文字のキーだけ見る条件は？</div><button type="button">e.key === 1</button><button type="button">e.code.length === 1</button><button type="button">e.repeat === false</button><button type="button" data-ok>e.key.length === 1</button><div class="k-exp" hidden>名前を持つキーの key は2文字以上です。code は KeyA のように長い名前です。</div></div>
+<div class="k-quiz" data-id="prevent-typing-4"><div class="k-q">問4　HTML &lt;input id=&quot;memo&quot;&gt; で、コードの変数は同じ id の要素とする。次のコードを実行してからa、x、c の順に押します。表示は？　memo.focus(); memo.addEventListener(&#x27;keydown&#x27;, e =&gt; { if (e.key === &#x27;x&#x27;) e.preventDefault(); });　操作の後で実行するコードは console.log(memo.value);</div><button type="button">axc</button><button type="button">x</button><button type="button">a</button><button type="button" data-ok>ac</button><div class="k-exp" hidden>x の keydown だけが取り消されます。</div></div>
+<div class="k-quiz" data-id="prevent-typing-5"><div class="k-q">問5　keydown で数字以外を止めても、別の文字が入り得る操作は？</div><button type="button" data-ok>貼り付け</button><button type="button">a のキーを短く押す</button><button type="button">a のキーを長押しする</button><button type="button">Shift と a を押す</button><div class="k-exp" hidden>貼り付けは文字キーの入力ではないため、別に検査が必要です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>本を開いたままコードを打ちたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E6%9B%B8%E8%A6%8B%E5%8F%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでブックスタンドを探す</a></li><li><small>同時押しの割り当てを付せんで並べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E6%AD%A3%E6%96%B9%E5%BD%A2%2075mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正方形の付せんを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-keyboard/enter-form/"><b>Enter でフォーム送信</b></a><a class="k-card" href="/js-keyboard/shortcut-in-input/"><b>入力中は無効にする</b></a><a class="k-card" href="/javascript-drill/lessons/function-basics/"><b>関数の基本 (JavaScriptドリル)</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-keyboard/value-timing/">← 前: keydown の value は1つ前</a><a href="/js-keyboard/enter-form/">次: Enter でフォーム送信 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.w3.org/TR/uievents/" rel="noopener">W3C UI Events</a> (2026年12月25日に確認)</li><li>コードの表示は、Windows 版の Microsoft Edge にキー操作を送って確かめた結果です。手でキーを押した確認、日本語入力、Mac や Firefox、Safari では確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-keyboard/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-keyboard/about/">このサイトについて</a></div></div></footer>
+<script src="/js-keyboard/assets/app.js" defer></script>
+</body>
+</html>

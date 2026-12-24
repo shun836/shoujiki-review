@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>dataclassの項目の一覧を取り出すfields()。名前と初期値を調べる | Pythonのdataclassの場面帳</title>
+<meta name="description" content="fields(クラス) は項目の情報を順に返します。名前は .name、初期値は .default です。">
+<link rel="canonical" href="https://shoujikireview.com/python-dataclass/list-fields/">
+<meta property="og:title" content="dataclassの項目の一覧を取り出すfields()。名前と初期値を調べる | Pythonのdataclassの場面帳"><meta property="og:description" content="fields(クラス) は項目の情報を順に返します。名前は .name、初期値は .default です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-dataclass/list-fields/">
+<link rel="icon" href="/python-dataclass/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-dataclass/_kit/kit.css">
+<link rel="stylesheet" href="/python-dataclass/assets/site.css">
+<link rel="stylesheet" href="/python-dataclass/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"dataclassの項目の一覧を取り出すfields()。名前と初期値を調べる","description":"fields(クラス) は項目の情報を順に返します。名前は .name、初期値は .default です。","url":"https://shoujikireview.com/python-dataclass/list-fields/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのdataclassの場面帳","url":"https://shoujikireview.com/python-dataclass/","description":"Python の dataclass を「初期値が全部の分で同じ値になる」「set に入れられない」のように1場面1ページでまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"項目の一覧 確認クイズ","url":"https://shoujikireview.com/python-dataclass/list-fields/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nfrom dataclasses import dataclass, fields, MISSING\n@dataclass\nclass A:\n    x: int = None\n    y: int = 0\nprint(fields(A)[0].default is MISSING)","acceptedAnswer":{"@type":"Answer","text":"False"}},{"@type":"Question","name":"次のコードの表示は？\nfrom dataclasses import dataclass, fields\n@dataclass\nclass A:\n    b: int\n    a: str\n    c = 3\nprint([f.name for f in fields(A)])","acceptedAnswer":{"@type":"Answer","text":"['b', 'a']"}},{"@type":"Question","name":"次のコードの表示は？\nfrom dataclasses import dataclass, fields\n@dataclass\nclass A:\n    x: int = 1\na = A(9)\nprint([getattr(a, f.name) for f in fields(a)], fields(a)[0].default)","acceptedAnswer":{"@type":"Answer","text":"[9] 1"}},{"@type":"Question","name":"dataclass の項目の今の値を、名前を書き並べずに読むには？","acceptedAnswer":{"@type":"Answer","text":"fields() の name を getattr に渡す"}},{"@type":"Question","name":"fields() の default が MISSING でも、作る時に省ける項目があるのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"default_factory の方に関数があるから"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-dataclass/"},{"@type":"ListItem","position":2,"name":"初期値と項目の設定","item":"https://shoujikireview.com/python-dataclass/init/"},{"@type":"ListItem","position":3,"name":"項目の一覧","item":"https://shoujikireview.com/python-dataclass/list-fields/"}]}</script>
+</head>
+<body data-base="/python-dataclass/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-dataclass/"><img src="/python-dataclass/_kit/chars/owl.svg" alt="">Pythonのdataclassの場面帳</a>
+  <nav class="k-nav"><a href="/python-dataclass/init/">初期値と項目の設定</a><a href="/python-dataclass/show/">表示と比べ方</a><a href="/python-dataclass/frozen/">固定とハッシュ</a><a href="/python-dataclass/order/">並べかえ</a><a href="/python-dataclass/convert/">変換とコピー</a><a href="/python-dataclass/ichiran/">索引</a><a href="/python-dataclass/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-dataclass/">トップ</a> › <a href="/python-dataclass/init/">初期値と項目の設定</a> › 項目の一覧</div>
+<span class="k-tag">初期値と項目の設定</span>
+<h1>dataclassの項目の一覧を取り出すfields()。名前と初期値を調べる</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-dataclass/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">項目名を全部くり返して、表の見出しにしたいの。</div></div><div class="k-say"><div class="k-who"><img src="/python-dataclass/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">dataclasses の fields() を使うのじゃ。書いた順に返るぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>fields(クラス) は項目の情報を順に返します</b>。名前は .name、初期値は .default です。</div>
+<h2>名前と初期値</h2>
+<p class="pl">名前と初期値</p><pre class="code">from dataclasses import dataclass, fields, MISSING&#10;&#10;@dataclass&#10;class Book:&#10;    title: str&#10;    price: int = 500&#10;&#10;for f in fields(Book):&#10;    shown = "なし" if f.default is MISSING else f.default&#10;    print(f.name, shown)</pre><p class="pl">実行結果</p><pre class="out">title なし&#10;price 500</pre>
+<h2>fields() で分かること</h2>
+<div class="k-table"><table><tr><th>属性</th><th>中身</th></tr><tr><td>name</td><td>項目名の文字列</td></tr><tr><td>type</td><td>注記した型</td></tr><tr><td>default</td><td>初期値。無ければ MISSING</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-dataclass/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">初期値が無い項目の default は None かな？</div></div><div class="k-say"><div class="k-who"><img src="/python-dataclass/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">None ではないのじゃ。None を初期値にした項目と区別するため、MISSING という印が入るぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>自分で書いて練習したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%20%E7%B7%B4%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li><li><small>下線やかっこの入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-dataclass/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="list-fields-1"><div class="k-q">問1　次のコードの表示は？
+from dataclasses import dataclass, fields, MISSING
+@dataclass
+class A:
+    x: int = None
+    y: int = 0
+print(fields(A)[0].default is MISSING)</div><button type="button" data-ok>False</button><button type="button">True</button><button type="button">None</button><div class="k-exp" hidden>x には None という初期値があるので、MISSING ではありません。</div></div>
+<div class="k-quiz" data-id="list-fields-2"><div class="k-q">問2　次のコードの表示は？
+from dataclasses import dataclass, fields
+@dataclass
+class A:
+    b: int
+    a: str
+    c = 3
+print([f.name for f in fields(A)])</div><button type="button" data-ok>[&#x27;b&#x27;, &#x27;a&#x27;]</button><button type="button">[&#x27;b&#x27;, &#x27;a&#x27;, &#x27;c&#x27;]</button><button type="button">[&#x27;a&#x27;, &#x27;b&#x27;]</button><div class="k-exp" hidden>書いた順です。型の注記が無い c は項目ではありません。</div></div>
+<div class="k-quiz" data-id="list-fields-3"><div class="k-q">問3　次のコードの表示は？
+from dataclasses import dataclass, fields
+@dataclass
+class A:
+    x: int = 1
+a = A(9)
+print([getattr(a, f.name) for f in fields(a)], fields(a)[0].default)</div><button type="button" data-ok>[9] 1</button><button type="button">[1] 1</button><button type="button">[9] 9</button><div class="k-exp" hidden>今の値は getattr で読みます。default は定義の時の初期値です。</div></div>
+<div class="k-quiz" data-id="list-fields-4"><div class="k-q">問4　dataclass の項目の今の値を、名前を書き並べずに読むには？</div><button type="button">fields() の default を読む</button><button type="button" data-ok>fields() の name を getattr に渡す</button><button type="button">fields() の type を呼び出す</button><div class="k-exp" hidden>default は定義の時の値なので、今の値とは限りません。</div></div>
+<div class="k-quiz" data-id="list-fields-5"><div class="k-q">問5　fields() の default が MISSING でも、作る時に省ける項目があるのはなぜ？</div><button type="button">型が str の項目は空文字になるから</button><button type="button" data-ok>default_factory の方に関数があるから</button><button type="button">MISSING は 0 として扱われるから</button><div class="k-exp" hidden>default と default_factory は別の欄です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>class や import を最初から学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li><li><small>仕事で書き方を何度も引く人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引きレシピ本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-dataclass/asdict-nested/"><b>辞書に変える</b></a><a class="k-card" href="/python-dataclass/field-init-false/"><b>引数に出さない項目</b></a></div>
+<div class="k-pager"><a href="/python-dataclass/inherit-defaults/">← 前: 継承と項目の順番</a><a href="/python-dataclass/field-repr-false/">次: 表示から外す →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/dataclasses.html" rel="noopener">Python 公式ドキュメント「dataclasses」</a> (2026年12月24日に確認)</li><li>表示やエラー文は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-dataclass/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-dataclass/about/">このサイトについて</a></div></div></footer>
+<script src="/python-dataclass/assets/app.js" defer></script>
+</body>
+</html>

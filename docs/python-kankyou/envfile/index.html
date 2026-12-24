@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>.envのようなファイルをライブラリなしで読み込む | Pythonの環境変数ノート</title>
+<meta name="description" content="単純な 名前=値 の行なら、split(&quot;=&quot;, 1) で分けて os.environ.setdefault で入れられます。">
+<link rel="canonical" href="https://shoujikireview.com/python-kankyou/envfile/">
+<meta property="og:title" content=".envのようなファイルをライブラリなしで読み込む | Pythonの環境変数ノート"><meta property="og:description" content="単純な 名前=値 の行なら、split(&quot;=&quot;, 1) で分けて os.environ.setdefault で入れられます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-kankyou/envfile/">
+<link rel="icon" href="/python-kankyou/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-kankyou/_kit/kit.css">
+<link rel="stylesheet" href="/python-kankyou/assets/site.css">
+<link rel="stylesheet" href="/python-kankyou/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":".envのようなファイルをライブラリなしで読み込む","description":"単純な 名前=値 の行なら、split(\"=\", 1) で分けて os.environ.setdefault で入れられます。","url":"https://shoujikireview.com/python-kankyou/envfile/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"Pythonの環境変数ノート","url":"https://shoujikireview.com/python-kankyou/","description":"os.environ と getenv の使い分け、値がないときの例外、数や真偽への直し方、子のプログラムへの渡り方、設定の優先順を、1場面1ページで説明します。例の名前と値はすべて作りもので、実際に動かして出力を確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":".env 形式を読む 確認クイズ","url":"https://shoujikireview.com/python-kankyou/envfile/#drill","hasPart":[{"@type":"Question","name":"len(\"K=a=b\".split(\"=\", 1)) の値は？","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"name, value = \"K=a=b\".split(\"=\") で起きる例外は？","acceptedAnswer":{"@type":"Answer","text":"ValueError"}},{"@type":"Question","name":"APP_F が空の文字列で設定済みのとき、os.environ.setdefault(\"APP_F\", \"x\") の後の repr は？","acceptedAnswer":{"@type":"Answer","text":"''"}},{"@type":"Question","name":"ファイルの値で、設定済みの環境変数も上書きしたい場合の書き方は？","acceptedAnswer":{"@type":"Answer","text":"os.environ[name] = value"}},{"@type":"Question","name":"鍵を書いた .env の扱いとして合うのは？","acceptedAnswer":{"@type":"Answer","text":"共有するコードの管理から除く"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-kankyou/"},{"@type":"ListItem","position":2,"name":"設定としての使い方","item":"https://shoujikireview.com/python-kankyou/config/"},{"@type":"ListItem","position":3,"name":".env 形式を読む","item":"https://shoujikireview.com/python-kankyou/envfile/"}]}</script>
+</head>
+<body data-base="/python-kankyou/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-kankyou/"><img src="/python-kankyou/_kit/chars/owl.svg" alt="">Pythonの環境変数ノート</a>
+  <nav class="k-nav"><a href="/python-kankyou/read/">値を読み取る</a><a href="/python-kankyou/convert/">文字列を型に直す</a><a href="/python-kankyou/write/">書き換えと子への渡り方</a><a href="/python-kankyou/config/">設定としての使い方</a><a href="/python-kankyou/ichiran/">索引</a><a href="/python-kankyou/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-kankyou/">トップ</a> › <a href="/python-kankyou/config/">設定としての使い方</a> › .env 形式を読む</div>
+<span class="k-tag">設定としての使い方</span>
+<h1>.envのようなファイルをライブラリなしで読み込む</h1>
+<div class="k-meta"><span>Python 3.12 (Windows) で動作を確認</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-kankyou/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">プロジェクトに .env を置けば、Python が自動で読んでくれるの？</div></div><div class="k-say"><div class="k-who"><img src="/python-kankyou/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">標準の Python は読まぬ。自分で行を分けるか、専用のライブラリを使うのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>単純な <b>名前=値</b> の行なら、<b>split(&quot;=&quot;, 1)</b> で分けて <b>os.environ.setdefault</b> で入れられます。</div>
+<h2>設定済みの値は上書きしない</h2>
+<p class="pl">実行前に入っている環境変数 (作りもの)</p><pre class="out">APP_MODE=prod</pre><p class="pl">NAME=値 の行を読み、未設定の名前だけ入れる</p><pre class="code">import os&#10;text = """# 開発用&#10;APP_MODE=dev&#10;APP_GREETING=a=b&#10;"""&#10;for line in text.splitlines():&#10;    if line and not line.startswith("#"):&#10;        name, value = line.split("=", 1)&#10;        os.environ.setdefault(name, value)&#10;print(os.environ["APP_MODE"&#93;)&#10;print(os.environ["APP_GREETING"&#93;)</pre><p class="pl">画面の出力</p><pre class="out">prod&#10;a=b</pre>
+<p>例ではファイルの代わりに文字列を使っています。setdefault なので、先に入っていた APP_MODE の prod が残ります。引用符や複数行の値には対応していない、単純な形だけの読み方です。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-kankyou/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">split(&quot;=&quot;) で十分じゃない？</div></div><div class="k-say"><div class="k-who"><img src="/python-kankyou/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">値に = があると3つに分かれて失敗するのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>書き方をすぐ引きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li><li><small>失敗したときのメッセージを書き留めたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-kankyou/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="envfile-1"><div class="k-q">問1　len(&quot;K=a=b&quot;.split(&quot;=&quot;, 1)) の値は？</div><button type="button" data-ok>2</button><button type="button">1</button><button type="button">3</button><div class="k-exp" hidden>左から1回だけ分けるので、K と a=b の2つになります。</div></div>
+<div class="k-quiz" data-id="envfile-2"><div class="k-q">問2　name, value = &quot;K=a=b&quot;.split(&quot;=&quot;) で起きる例外は？</div><button type="button">KeyError</button><button type="button" data-ok>ValueError</button><button type="button">TypeError</button><div class="k-exp" hidden>3つの要素を2つの変数に入れられません。</div></div>
+<div class="k-quiz" data-id="envfile-3"><div class="k-q">問3　APP_F が空の文字列で設定済みのとき、os.environ.setdefault(&quot;APP_F&quot;, &quot;x&quot;) の後の repr は？</div><button type="button">&#x27;x&#x27;</button><button type="button" data-ok>&#x27;&#x27;</button><button type="button">None</button><div class="k-exp" hidden>名前があるので上書きしません。</div></div>
+<div class="k-quiz" data-id="envfile-4"><div class="k-q">問4　ファイルの値で、設定済みの環境変数も上書きしたい場合の書き方は？</div><button type="button" data-ok>os.environ[name] = value</button><button type="button">os.environ.setdefault(name, value)</button><button type="button">os.environ.get(name, value)</button><div class="k-exp" hidden>代入は、名前があっても置き換えます。</div></div>
+<div class="k-quiz" data-id="envfile-5"><div class="k-q">問5　鍵を書いた .env の扱いとして合うのは？</div><button type="button" data-ok>共有するコードの管理から除く</button><button type="button">起動のたびに画面へ表示する</button><button type="button">公開の場所に置いて配る</button><div class="k-exp" hidden>値が他の人に渡らないようにします。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ファイル操作を基礎から学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 入門書を探す</a></li><li><small>問題を解いて覚えたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E6%BC%94%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-kankyou/priority/"><b>優先順位</b></a><a class="k-card" href="/python-kankyou/secret-mask/"><b>鍵を表示しない</b></a></div>
+<div class="k-pager"><a href="/python-kankyou/prefix/">← 前: 接頭辞で集める</a><a href="/python-kankyou/expandvars/">次: expandvars で展開 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/ja/3.12/library/os.html" rel="noopener">Python 3.12 ドキュメント os</a> (2026年12月25日に確認)</li><li>出力は Windows の Python 3.12 で、作りものの環境変数だけを渡して実行した結果です。Linux と Mac の実機では実行していません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-kankyou/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-kankyou/about/">このサイトについて</a></div></div></footer>
+<script src="/python-kankyou/assets/app.js" defer></script>
+</body>
+</html>

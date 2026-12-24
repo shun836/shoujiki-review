@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JavaScript で作る CSV に BOM を付ける書き方 | JavaScriptでファイルを読む・保存するノート</title>
+<meta name="description" content="new Blob([&#x27;\uFEFF&#x27; + csv], { type: &#x27;text/csv&#x27; }) とします。先頭に EF BB BF の3バイトが付きます。開き方の結果はソフトと版で違うので、実物で確かめます。">
+<link rel="canonical" href="https://shoujikireview.com/js-file/bom-kaku/">
+<meta property="og:title" content="JavaScript で作る CSV に BOM を付ける書き方 | JavaScriptでファイルを読む・保存するノート"><meta property="og:description" content="new Blob([&#x27;\uFEFF&#x27; + csv], { type: &#x27;text/csv&#x27; }) とします。先頭に EF BB BF の3バイトが付きます。開き方の結果はソフトと版で違うので、実物で確かめます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-file/bom-kaku/">
+<link rel="icon" href="/js-file/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-file/_kit/kit.css">
+<link rel="stylesheet" href="/js-file/assets/site.css">
+<link rel="stylesheet" href="/js-file/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"JavaScript で作る CSV に BOM を付ける書き方","description":"new Blob(['\\uFEFF' + csv], { type: 'text/csv' }) とします。先頭に EF BB BF の3バイトが付きます。開き方の結果はソフトと版で違うので、実物で確かめます。","url":"https://shoujikireview.com/js-file/bom-kaku/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"JavaScriptでファイルを読む・保存するノート","url":"https://shoujikireview.com/js-file/","description":"File と Blob の作り方、中身の読み方、文字化け、大きさと種類の確かめ、ダウンロードを、1ページに1場面ずつ短いコードと表示の結果で説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"BOM を付けて作る 確認クイズ","url":"https://shoujikireview.com/js-file/bom-kaku/#drill","hasPart":[{"@type":"Question","name":"次の JavaScript の表示を順に並べると？　const e = new TextEncoder('shift_jis'); console.log(e.encoding); console.log(e.encode('あ').length);","acceptedAnswer":{"@type":"Answer","text":"utf-8 → 3"}},{"@type":"Question","name":"CSV の中身の先頭に BOM を付ける書き方は？ csv は文字列とする。","acceptedAnswer":{"@type":"Answer","text":"'\\uFEFF' + csv"}},{"@type":"Question","name":"TextEncoder で作れる文字コードは？","acceptedAnswer":{"@type":"Answer","text":"UTF-8 だけ"}},{"@type":"Question","name":"次の JavaScript で表示されるのは？　console.log(new Blob(['\\uFEFF']).size);","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"ダウンロードさせるファイルに、UTF-8 の目印を残す方法は？","acceptedAnswer":{"@type":"Answer","text":"中身の先頭に BOM を入れる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-file/"},{"@type":"ListItem","position":2,"name":"文字化けと BOM","item":"https://shoujikireview.com/js-file/mojibake/"},{"@type":"ListItem","position":3,"name":"BOM を付けて作る","item":"https://shoujikireview.com/js-file/bom-kaku/"}]}</script>
+</head>
+<body data-base="/js-file/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-file/"><img src="/js-file/_kit/chars/owl.svg" alt="">JavaScriptでファイルを読む・保存するノート</a>
+  <nav class="k-nav"><a href="/js-file/tsukuru/">File と Blob を作る</a><a href="/js-file/yomu/">中身を読む</a><a href="/js-file/mojibake/">文字化けと BOM</a><a href="/js-file/tashikame/">大きさと種類を確かめる</a><a href="/js-file/hozon/">ダウンロードして保存する</a><a href="/js-file/ichiran/">索引</a><a href="/js-file/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-file/">トップ</a> › <a href="/js-file/mojibake/">文字化けと BOM</a> › BOM を付けて作る</div>
+<span class="k-tag">文字化けと BOM</span>
+<h1>JavaScript で作る CSV に BOM を付ける書き方</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-file/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">作った CSV を表計算ソフトで開くと、日本語が化けることがあるの。</div></div><div class="k-say"><div class="k-who"><img src="/js-file/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">先頭に BOM を付けて、UTF-8 だと知らせる方法がよく使われるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>new Blob([&#x27;\uFEFF&#x27; + csv], { type: &#x27;text/csv&#x27; })</b> とします。先頭に EF BB BF の3バイトが付きます。開き方の結果はソフトと版で違うので、実物で確かめます。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">コード</p><pre class="code">const csv = '名前,点\nミミ,90\n';&#10;const plain = new Blob([csv&#93;, &#123; type: 'text/csv' &#125;);&#10;const bom = new Blob(['\uFEFF' + csv&#93;, &#123; type: 'text/csv' &#125;);&#10;console.log(bom.size - plain.size);&#10;const u = new Uint8Array(await bom.arrayBuffer());&#10;console.log(u.slice(0, 3).join(' '));</pre><p class="pl">コンソールの表示</p><pre class="out">3&#10;239 187 191</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>3</td><td>増えるのは3バイトだけ</td></tr><tr><td>2</td><td>239 187 191</td><td>先頭の3バイトが BOM</td></tr></table></div>
+<h2>Shift_JIS への変換は TextEncoder ではできない</h2>
+<p>TextEncoder が作るのは UTF-8 だけです。引数に shift_jis を渡しても無視されます。ブラウザの標準機能だけで書き出すなら UTF-8 にして、必要に応じて BOM を付けます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-file/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">type に charset=utf-8 と書けば保存後も効く？</div></div><div class="k-say"><div class="k-who"><img src="/js-file/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">保存したファイルに残るのは中身だけじゃ。目印は中身に入れるのじゃよ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>文字コードの仕組みから知りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%87%E5%AD%97%E3%82%B3%E3%83%BC%E3%83%89%20UTF-8%20%E8%A7%A3%E8%AA%AC%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで文字コードの解説書を探す</a></li><li><small>コードと出力を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-file/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="bom-kaku-1"><div class="k-q">問1　次の JavaScript の表示を順に並べると？　const e = new TextEncoder(&#x27;shift_jis&#x27;); console.log(e.encoding); console.log(e.encode(&#x27;あ&#x27;).length);</div><button type="button" data-ok>utf-8 → 3</button><button type="button">shift_jis → 2</button><button type="button">utf-8 → 2</button><button type="button">shift_jis → 3</button><div class="k-exp" hidden>TextEncoder は引数を使わず、常に UTF-8 の3バイトにします。</div></div>
+<div class="k-quiz" data-id="bom-kaku-2"><div class="k-q">問2　CSV の中身の先頭に BOM を付ける書き方は？ csv は文字列とする。</div><button type="button">&#x27;BOM&#x27; + csv</button><button type="button">&#x27;\n&#x27; + csv</button><button type="button">csv + &#x27;\uFEFF&#x27;</button><button type="button" data-ok>&#x27;\uFEFF&#x27; + csv</button><div class="k-exp" hidden>BOM はファイルの先頭に置きます。</div></div>
+<div class="k-quiz" data-id="bom-kaku-3"><div class="k-q">問3　TextEncoder で作れる文字コードは？</div><button type="button" data-ok>UTF-8 だけ</button><button type="button">UTF-16 だけ</button><button type="button">指定した任意の文字コード</button><button type="button">Shift_JIS と UTF-8</button><div class="k-exp" hidden>読み込み側の TextDecoder と違い、書き出し側は UTF-8 に限られます。</div></div>
+<div class="k-quiz" data-id="bom-kaku-4"><div class="k-q">問4　次の JavaScript で表示されるのは？　console.log(new Blob([&#x27;\uFEFF&#x27;]).size);</div><button type="button" data-ok>3</button><button type="button">2</button><button type="button">0</button><button type="button">1</button><div class="k-exp" hidden>U+FEFF は UTF-8 で3バイトです。</div></div>
+<div class="k-quiz" data-id="bom-kaku-5"><div class="k-q">問5　ダウンロードさせるファイルに、UTF-8 の目印を残す方法は？</div><button type="button" data-ok>中身の先頭に BOM を入れる</button><button type="button">ファイル名に utf8 を入れる</button><button type="button">Blob の type にだけ書く</button><button type="button">lastModified を指定する</button><div class="k-exp" hidden>保存したファイルに残るのは中身で、Blob の type は中身に含まれません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>かっこや引用符の対応を色で追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E8%9B%8D%E5%85%89%E3%83%9A%E3%83%B3%20%E3%82%BB%E3%83%83%E3%83%88%206%E8%89%B2&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで多色の蛍光ペンを探す</a></li><li><small>読む順番を図に描いて整理したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20A4%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで手元用ホワイトボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-file/shift-jis/"><b>Shift_JIS を読む</b></a><a class="k-card" href="/js-file/fatal/"><b>UTF-8 かを調べる</b></a><a class="k-card" href="/javascript-drill/"><b>JavaScriptドリル</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-file/bom-yomu/">← 前: BOM の扱い</a><a href="/js-file/size-check/">次: 大きさの上限 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で実行した結果です。ほかのブラウザや Node.js では確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-file/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-file/about/">このサイトについて</a></div></div></footer>
+<script src="/js-file/assets/app.js" defer></script>
+</body>
+</html>

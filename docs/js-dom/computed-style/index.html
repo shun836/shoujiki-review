@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>style で色が読めない｜getComputedStyle で今の値を取る | JavaScriptの要素の取り出しと書きかえノート</title>
+<meta name="description" content="el.style は style 属性の指定だけを返します。CSS を反映した値は getComputedStyle(el) です。">
+<link rel="canonical" href="https://shoujikireview.com/js-dom/computed-style/">
+<meta property="og:title" content="style で色が読めない｜getComputedStyle で今の値を取る | JavaScriptの要素の取り出しと書きかえノート"><meta property="og:description" content="el.style は style 属性の指定だけを返します。CSS を反映した値は getComputedStyle(el) です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-dom/computed-style/">
+<link rel="icon" href="/js-dom/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-dom/_kit/kit.css">
+<link rel="stylesheet" href="/js-dom/assets/site.css">
+<link rel="stylesheet" href="/js-dom/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"style で色が読めない｜getComputedStyle で今の値を取る","description":"el.style は style 属性の指定だけを返します。CSS を反映した値は getComputedStyle(el) です。","url":"https://shoujikireview.com/js-dom/computed-style/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"JavaScriptの要素の取り出しと書きかえノート","url":"https://shoujikireview.com/js-dom/","description":"画面の要素が取れない、書きかえたら別の物が消えた、という場面を1ページに1つずつ確かめるサイトです。取り出し方、文字と HTML、class や属性、追加と削除を、短いコードと実行した表示で説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"今の見た目を読む 確認クイズ","url":"https://shoujikireview.com/js-dom/computed-style/#drill","hasPart":[{"@type":"Question","name":"HTML <style>#p { display: none }<\/style><p id=\"p\">文<\/p> で、コードの変数は同じ id の要素とする。次を実行した表示は？　console.log(getComputedStyle(p).display, p.style.display === '');","acceptedAnswer":{"@type":"Answer","text":"none true"}},{"@type":"Question","name":"CSS ファイルで決めた幅を JavaScript で読む関数は？","acceptedAnswer":{"@type":"Answer","text":"getComputedStyle"}},{"@type":"Question","name":"色で状態を判定するより確実な方法は？","acceptedAnswer":{"@type":"Answer","text":"class が付いているかを調べる"}},{"@type":"Question","name":"HTML <style>p { color: blue }<\/style><p id=\"p\" style=\"color: lime\">文<\/p> で、コードの変数は同じ id の要素とする。次を実行した表示は？　console.log(getComputedStyle(p).color);","acceptedAnswer":{"@type":"Answer","text":"rgb(0, 255, 0)"}},{"@type":"Question","name":"el.style.display が空の文字のとき、分かることは？","acceptedAnswer":{"@type":"Answer","text":"style 属性に display の指定が無い"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-dom/"},{"@type":"ListItem","position":2,"name":"class と属性と見た目","item":"https://shoujikireview.com/js-dom/zokusei/"},{"@type":"ListItem","position":3,"name":"今の見た目を読む","item":"https://shoujikireview.com/js-dom/computed-style/"}]}</script>
+</head>
+<body data-base="/js-dom/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-dom/"><img src="/js-dom/_kit/chars/owl.svg" alt="">JavaScriptの要素の取り出しと書きかえノート</a>
+  <nav class="k-nav"><a href="/js-dom/sagasu/">要素を取り出す</a><a href="/js-dom/nakami/">文字と中身</a><a href="/js-dom/zokusei/">class と属性と見た目</a><a href="/js-dom/tsuika/">追加と削除</a><a href="/js-dom/ichiran/">索引</a><a href="/js-dom/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-dom/">トップ</a> › <a href="/js-dom/zokusei/">class と属性と見た目</a> › 今の見た目を読む</div>
+<span class="k-tag">class と属性と見た目</span>
+<h1>style で色が読めない｜getComputedStyle で今の値を取る</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-dom/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">CSS で赤にしたのに、style.color を読むと空なの。</div></div><div class="k-say"><div class="k-who"><img src="/js-dom/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">style が持つのは要素の style 属性の分だけじゃ。実際の値は getComputedStyle で読む。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>el.style は style 属性の指定だけ</b>を返します。CSS を反映した値は getComputedStyle(el) です。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">HTML</p><pre class="code">&lt;style&gt;.warn &#123; color: red &#125;&lt;/style&gt;&#10;&lt;p id="p" class="warn"&gt;注意&lt;/p&gt;</pre><p class="pl">JavaScript (list や p などは、同じ id の要素)</p><pre class="code">console.log('[' + p.style.color + '&#93;');&#10;console.log(getComputedStyle(p).color);&#10;p.classList.remove('warn');&#10;console.log(getComputedStyle(p).color);</pre><p class="pl">コンソールの表示</p><pre class="out">[&#93;&#10;rgb(255, 0, 0)&#10;rgb(0, 0, 0)</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>[]</td><td>style 属性には指定が無い</td></tr><tr><td>2</td><td>rgb(255, 0, 0)</td><td>CSS の赤が rgb の形で返る</td></tr><tr><td>3</td><td>rgb(0, 0, 0)</td><td>class を外すと既定の黒</td></tr></table></div>
+<h2>返る書き方は CSS と違うことがある</h2>
+<p>色は red と書いても rgb の形で返ります。色の名前の文字列と比べると合わないので、状態の判定は classList.contains を使うほうが確実です。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-dom/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">getComputedStyle の結果に代入すれば色が変わる？</div></div><div class="k-say"><div class="k-who"><img src="/js-dom/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">読むための値で、書きかえはできぬ。代入は el.style か class にするのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>画面の確認を広い表示で行いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2013.3%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li><li><small>やり取りの流れを紙に図で書きたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでA4の方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-dom/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="computed-style-1"><div class="k-q">問1　HTML &lt;style&gt;#p { display: none }&lt;/style&gt;&lt;p id=&quot;p&quot;&gt;文&lt;/p&gt; で、コードの変数は同じ id の要素とする。次を実行した表示は？　console.log(getComputedStyle(p).display, p.style.display === &#x27;&#x27;);</div><button type="button">block true</button><button type="button" data-ok>none true</button><button type="button">block false</button><button type="button">none false</button><div class="k-exp" hidden>CSS で隠れているので計算後は none ですが、style 属性の指定は空です。</div></div>
+<div class="k-quiz" data-id="computed-style-2"><div class="k-q">問2　CSS ファイルで決めた幅を JavaScript で読む関数は？</div><button type="button">setAttribute</button><button type="button">createElement</button><button type="button">querySelectorAll</button><button type="button" data-ok>getComputedStyle</button><div class="k-exp" hidden>適用後の値を調べる関数です。</div></div>
+<div class="k-quiz" data-id="computed-style-3"><div class="k-q">問3　色で状態を判定するより確実な方法は？</div><button type="button">textContent を読む</button><button type="button" data-ok>class が付いているかを調べる</button><button type="button">style 属性の長さを数える</button><button type="button">rgb の文字を red と比べる</button><div class="k-exp" hidden>色の指定を後で変えても、判定が壊れません。</div></div>
+<div class="k-quiz" data-id="computed-style-4"><div class="k-q">問4　HTML &lt;style&gt;p { color: blue }&lt;/style&gt;&lt;p id=&quot;p&quot; style=&quot;color: lime&quot;&gt;文&lt;/p&gt; で、コードの変数は同じ id の要素とする。次を実行した表示は？　console.log(getComputedStyle(p).color);</div><button type="button">blue</button><button type="button">rgb(0, 0, 255)</button><button type="button">lime</button><button type="button" data-ok>rgb(0, 255, 0)</button><div class="k-exp" hidden>style 属性の lime が優先され、rgb の形で返ります。</div></div>
+<div class="k-quiz" data-id="computed-style-5"><div class="k-q">問5　el.style.display が空の文字のとき、分かることは？</div><button type="button" data-ok>style 属性に display の指定が無い</button><button type="button">要素が画面に無い</button><button type="button">CSS が読めていない</button><button type="button">display が none だ</button><div class="k-exp" hidden>CSS ファイルの指定は、ここには現れません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>成功と失敗の道を付せんで並べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E6%AD%A3%E6%96%B9%E5%BD%A2%2075mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正方形の付せんを探す</a></li><li><small>記号やかっこを打ち間違える人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-dom/classlist-add/"><b>足す・外す</b></a><a class="k-card" href="/js-dom/classlist-toggle/"><b>toggle で切りかえ</b></a><a class="k-card" href="/javascript-drill/lessons/string-search/"><b>文字の検索 (JavaScriptドリル)</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-dom/style-unit/">← 前: style と単位</a><a href="/js-dom/create-append/">次: 作って足す →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で実行した結果です。Node.js やほかのブラウザでは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-dom/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-dom/about/">このサイトについて</a></div></div></footer>
+<script src="/js-dom/assets/app.js" defer></script>
+</body>
+</html>

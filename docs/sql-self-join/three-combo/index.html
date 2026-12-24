@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3人の組み合わせを SQL で全部出す｜表を3回読んで大小で並べる | SQLの自己結合ノート</title>
+<meta name="description" content="a.id &lt; b.id AND b.id &lt; c.id で、3人の組が1回ずつ出ます。">
+<link rel="canonical" href="https://shoujikireview.com/sql-self-join/three-combo/">
+<meta property="og:title" content="3人の組み合わせを SQL で全部出す｜表を3回読んで大小で並べる | SQLの自己結合ノート"><meta property="og:description" content="a.id &lt; b.id AND b.id &lt; c.id で、3人の組が1回ずつ出ます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-self-join/three-combo/">
+<link rel="icon" href="/sql-self-join/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-self-join/_kit/kit.css">
+<link rel="stylesheet" href="/sql-self-join/assets/site.css">
+<link rel="stylesheet" href="/sql-self-join/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"3人の組み合わせを SQL で全部出す｜表を3回読んで大小で並べる","description":"a.id < b.id AND b.id < c.id で、3人の組が1回ずつ出ます。","url":"https://shoujikireview.com/sql-self-join/three-combo/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"SQLの自己結合ノート","url":"https://shoujikireview.com/sql-self-join/","description":"SQL の自己結合 (同じ表を別名で2回読む書き方) を、社員と上司、前の行との差、組み合わせ、重複、連続した日などの場面ごとに整理しました。結果の表は SQLite 3.49.1 で実行したものです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"3人の組 確認クイズ","url":"https://shoujikireview.com/sql-self-join/three-combo/#drill","hasPart":[{"@type":"Question","name":"3人組を1回ずつ出す条件はどれ？","acceptedAnswer":{"@type":"Answer","text":"a.id < b.id AND b.id < c.id"}},{"@type":"Question","name":"a.id < b.id AND a.id < c.id では、id が1,2,3の3人組は何回出る？","acceptedAnswer":{"@type":"Answer","text":"2回"}},{"@type":"Question","name":"4行の表から3人組を作ると何組？","acceptedAnswer":{"@type":"Answer","text":"4"}},{"@type":"Question","name":"3人組の自己結合で、表は何回読む？","acceptedAnswer":{"@type":"Answer","text":"3回"}},{"@type":"Question","name":"a.id <> b.id AND b.id <> c.id だけだと、何が混じる？","acceptedAnswer":{"@type":"Answer","text":"a と c が同じ行の組"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-self-join/"},{"@type":"ListItem","position":2,"name":"組を作る","item":"https://shoujikireview.com/sql-self-join/kumi/"},{"@type":"ListItem","position":3,"name":"3人の組","item":"https://shoujikireview.com/sql-self-join/three-combo/"}]}</script>
+</head>
+<body data-base="/sql-self-join/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-self-join/"><img src="/sql-self-join/_kit/chars/owl.svg" alt="">SQLの自己結合ノート</a>
+  <nav class="k-nav"><a href="/sql-self-join/joshi/">社員と上司</a><a href="/sql-self-join/mae/">前の行と比べる</a><a href="/sql-self-join/kumi/">組を作る</a><a href="/sql-self-join/onaji/">同じ値の行</a><a href="/sql-self-join/renzoku/">連続と重なり</a><a href="/sql-self-join/ichiran/">索引</a><a href="/sql-self-join/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-self-join/">トップ</a> › <a href="/sql-self-join/kumi/">組を作る</a> › 3人の組</div>
+<span class="k-tag">組を作る</span>
+<h1>3人の組み合わせを SQL で全部出す｜表を3回読んで大小で並べる</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-self-join/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">4人から3人を選ぶ組は、SQL で出せる？</div></div><div class="k-say"><div class="k-who"><img src="/sql-self-join/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">表を3回読んで、a、b、c の番号が小さい順になるように絞るのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>a.id &lt; b.id AND b.id &lt; c.id</b> で、3人の組が1回ずつ出ます。</div>
+<h2>使う表: チーム team</h2>
+<div class="k-table"><table><tr><th>id</th><th>name</th></tr><tr><td>1</td><td>赤</td></tr><tr><td>2</td><td>青</td></tr><tr><td>3</td><td>緑</td></tr><tr><td>4</td><td>黄</td></tr></table></div>
+<h2>SQL と実行結果</h2>
+<pre class="sql"><code>SELECT a.name AS x, b.name AS y, c.name AS z
+FROM team AS a
+JOIN team AS b ON a.id &lt; b.id
+JOIN team AS c ON b.id &lt; c.id
+ORDER BY a.id, b.id, c.id;</code></pre>
+<div class="k-table"><table><tr><th>x</th><th>y</th><th>z</th></tr><tr><td>赤</td><td>青</td><td>緑</td></tr><tr><td>赤</td><td>青</td><td>黄</td></tr><tr><td>赤</td><td>緑</td><td>黄</td></tr><tr><td>青</td><td>緑</td><td>黄</td></tr></table></div>
+<p>上の結果は SQLite 3.49.1 で実行したものです。</p>
+<p>4チームから3つ選ぶと4組です。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-self-join/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">a.id &lt; b.id と a.id &lt; c.id の2つで足りる？</div></div><div class="k-say"><div class="k-who"><img src="/sql-self-join/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">b と c の順番が決まらず、同じ3人が2回出るのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>手を動かして書く数を増やしたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>手元の SQLite で試したい人に</small><a href="https://www.amazon.co.jp/s?k=SQLite%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQLite の解説書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-self-join/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="three-combo-1"><div class="k-q">問1　3人組を1回ずつ出す条件はどれ？</div><button type="button">a.id &lt;&gt; b.id AND b.id &lt;&gt; c.id</button><button type="button" data-ok>a.id &lt; b.id AND b.id &lt; c.id</button><button type="button">a.id &lt; b.id AND a.id &lt; c.id</button><div class="k-exp" hidden>3つが一列の大小になるのは最初の書き方だけです。</div></div>
+<div class="k-quiz" data-id="three-combo-2"><div class="k-q">問2　a.id &lt; b.id AND a.id &lt; c.id では、id が1,2,3の3人組は何回出る？</div><button type="button">6回</button><button type="button" data-ok>2回</button><button type="button">1回</button><div class="k-exp" hidden>(1,2,3) と (1,3,2) の2回です。b と c が同じ行の組も別に出ます。</div></div>
+<div class="k-quiz" data-id="three-combo-3"><div class="k-q">問3　4行の表から3人組を作ると何組？</div><button type="button">6</button><button type="button">12</button><button type="button" data-ok>4</button><div class="k-exp" hidden>4人から1人を外す方法が4通りです。</div></div>
+<div class="k-quiz" data-id="three-combo-4"><div class="k-q">問4　3人組の自己結合で、表は何回読む？</div><button type="button" data-ok>3回</button><button type="button">1回</button><button type="button">2回</button><div class="k-exp" hidden>1人分の列につき1回です。</div></div>
+<div class="k-quiz" data-id="three-combo-5"><div class="k-q">問5　a.id &lt;&gt; b.id AND b.id &lt;&gt; c.id だけだと、何が混じる？</div><button type="button" data-ok>a と c が同じ行の組</button><button type="button">NULL の行</button><button type="button">何も混じらない</button><div class="k-exp" hidden>a と c は比べていないためです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>行がどう集計されるかを手で追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>印刷した表で範囲に色を付けて追う人に</small><a href="https://www.amazon.co.jp/s?k=%E8%9B%8D%E5%85%89%E3%83%9A%E3%83%B3%20%E3%82%BB%E3%83%83%E3%83%88&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで蛍光ペンを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-self-join/pair-once/"><b>組が2回出る</b></a><a class="k-card" href="/sql-self-join/round-robin/"><b>総当たりの表</b></a></div>
+<div class="k-pager"><a href="/sql-self-join/home-away/">← 前: 順番ありの組</a><a href="/sql-self-join/name-order/">次: 名前で絞る落とし穴 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/lang_select.html" rel="noopener">SQLite公式「SELECT」の結合の説明</a> (2026年12月25日に確認)</li><li>例の結果は SQLite 3.49.1 で実行し、Python で別に計算した結果と照合しています。ほかのデータベース製品での動きは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-self-join/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-self-join/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-self-join/assets/app.js" defer></script>
+</body>
+</html>

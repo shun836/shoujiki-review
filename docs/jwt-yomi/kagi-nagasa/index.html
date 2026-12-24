@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HS256の鍵の長さと置き場所｜短い合言葉ではだめな理由 | JWTの中身の読み方ノート</title>
+<meta name="description" content="RFC 7518 は、HS256 の鍵は256ビット以上 と定めています。長さだけでなく、推測できないランダムな値にします。">
+<link rel="canonical" href="https://shoujikireview.com/jwt-yomi/kagi-nagasa/">
+<meta property="og:title" content="HS256の鍵の長さと置き場所｜短い合言葉ではだめな理由 | JWTの中身の読み方ノート"><meta property="og:description" content="RFC 7518 は、HS256 の鍵は256ビット以上 と定めています。長さだけでなく、推測できないランダムな値にします。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/jwt-yomi/kagi-nagasa/">
+<link rel="icon" href="/jwt-yomi/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/jwt-yomi/_kit/kit.css">
+<link rel="stylesheet" href="/jwt-yomi/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"HS256の鍵の長さと置き場所｜短い合言葉ではだめな理由","description":"RFC 7518 は、HS256 の鍵は256ビット以上 と定めています。長さだけでなく、推測できないランダムな値にします。","url":"https://shoujikireview.com/jwt-yomi/kagi-nagasa/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JWTの中身の読み方ノート","url":"https://shoujikireview.com/jwt-yomi/","description":"手元の JWT に何が書いてあるのか、いつ切れるのか、署名は何を確かめているのか。開発する側が読んで確かめるための内容を、1ページ1つの問いでまとめました。鍵とトークンは説明用の例の値です。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"HS256の鍵の長さと置き場所 確認クイズ","url":"https://shoujikireview.com/jwt-yomi/kagi-nagasa/#drill","hasPart":[{"@type":"Question","name":"HS256 の鍵に RFC 7518 が求める長さは？","acceptedAnswer":{"@type":"Answer","text":"256ビット以上"}},{"@type":"Question","name":"256ビットは何バイト？","acceptedAnswer":{"@type":"Answer","text":"32バイト"}},{"@type":"Question","name":"ブラウザで動くプログラムに HS256 の鍵を入れて確かめる設計の問題は？","acceptedAnswer":{"@type":"Answer","text":"利用者が鍵を読め、正しい署名を作れる立場になる"}},{"@type":"Question","name":"HS512 の鍵の下限は？","acceptedAnswer":{"@type":"Answer","text":"512ビット"}},{"@type":"Question","name":"鍵の作り方として合うのは？","acceptedAnswer":{"@type":"Answer","text":"暗号用の乱数で作る"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/jwt-yomi/"},{"@type":"ListItem","position":2,"name":"署名を確かめる","item":"https://shoujikireview.com/jwt-yomi/shomei/"},{"@type":"ListItem","position":3,"name":"HS256の鍵の長さと置き場所","item":"https://shoujikireview.com/jwt-yomi/kagi-nagasa/"}]}</script>
+</head>
+<body data-base="/jwt-yomi/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/jwt-yomi/"><img src="/jwt-yomi/_kit/chars/owl.svg" alt="">JWTの中身の読み方ノート</a>
+  <nav class="k-nav"><a href="/jwt-yomi/katachi/">形と中身</a><a href="/jwt-yomi/jikan/">時刻 (exp・nbf・iat)</a><a href="/jwt-yomi/claim/">だれの・だれ宛て</a><a href="/jwt-yomi/shomei/">署名を確かめる</a><a href="/jwt-yomi/komaru/">困ったとき・扱い方</a><a href="/jwt-yomi/ichiran/">索引</a><a href="/jwt-yomi/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/jwt-yomi/">トップ</a> › <a href="/jwt-yomi/shomei/">署名を確かめる</a> › HS256の鍵の長さと置き場所</div>
+<span class="k-tag">署名を確かめる</span>
+<h1>HS256の鍵の長さと置き場所｜短い合言葉ではだめな理由</h1>
+<div class="k-meta"><span>出典つき・練習問題つき</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/jwt-yomi/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">鍵は secret みたいな覚えやすい言葉でいい？</div></div><div class="k-say"><div class="k-who"><img src="/jwt-yomi/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">いかぬ。HS256 は256ビット以上、32バイト以上の鍵が要るのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>RFC 7518 は、<b>HS256 の鍵は256ビット以上</b> と定めています。長さだけでなく、推測できないランダムな値にします。</div>
+<h2>そのまま使える文例 1例</h2>
+<div class="ex"><div class="ex-h"><b>1. 鍵を作る例</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">import secrets
+print(secrets.token_urlsafe(32))</div></div>
+<div class="k-table"><table><tr><th>方式</th><th>鍵の下限</th></tr><tr><td>HS256</td><td>256ビット (32バイト)</td></tr><tr><td>HS384</td><td>384ビット (48バイト)</td></tr><tr><td>HS512</td><td>512ビット (64バイト)</td></tr></table></div>
+<h2>コードに書き込まない</h2>
+<p>このサイトの鍵は、結果を再現してもらうための例の値で、実際のサービスでは使いません。本物の鍵はソースコードや画面側のプログラムに置かず、サーバー側の秘密の管理の仕組みに入れます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/jwt-yomi/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">32文字の好きな文にすれば十分だよね。</div></div><div class="k-say"><div class="k-who"><img src="/jwt-yomi/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">文は推測されやすい。乱数で作るのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>鍵の管理を学びたい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%AE%89%E5%85%A8%E3%81%AAWeb%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%20%E4%BD%9C%E3%82%8A%E6%96%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWebアプリのセキュリティの本を探す</a></li><li><small>乱数と鍵の話を知りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%9A%97%E5%8F%B7%E6%8A%80%E8%A1%93%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで暗号技術の入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/jwt-yomi/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="kagi-nagasa-1"><div class="k-q">問1　HS256 の鍵に RFC 7518 が求める長さは？</div><button type="button" data-ok>256ビット以上</button><button type="button">256バイトちょうど</button><button type="button">8ビット以上</button><div class="k-exp" hidden>256ビットは32バイトです。</div></div>
+<div class="k-quiz" data-id="kagi-nagasa-2"><div class="k-q">問2　256ビットは何バイト？</div><button type="button" data-ok>32バイト</button><button type="button">16バイト</button><button type="button">64バイト</button><div class="k-exp" hidden>8ビットで1バイトです。</div></div>
+<div class="k-quiz" data-id="kagi-nagasa-3"><div class="k-q">問3　ブラウザで動くプログラムに HS256 の鍵を入れて確かめる設計の問題は？</div><button type="button">署名が短くなる</button><button type="button" data-ok>利用者が鍵を読め、正しい署名を作れる立場になる</button><button type="button">exp が使えなくなる</button><div class="k-exp" hidden>HS256 は確かめる鍵と作る鍵が同じです。</div></div>
+<div class="k-quiz" data-id="kagi-nagasa-4"><div class="k-q">問4　HS512 の鍵の下限は？</div><button type="button">128ビット</button><button type="button">256ビット</button><button type="button" data-ok>512ビット</button><div class="k-exp" hidden>ハッシュの出力の大きさ以上が必要です。</div></div>
+<div class="k-quiz" data-id="kagi-nagasa-5"><div class="k-q">問5　鍵の作り方として合うのは？</div><button type="button">サービス名と年を並べる</button><button type="button" data-ok>暗号用の乱数で作る</button><button type="button">トークンの sub をそのまま使う</button><div class="k-exp" hidden>長くても推測できる値は弱くなります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>サーバーの設定の扱いを学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Linux%20%E3%82%B5%E3%83%BC%E3%83%90%E3%83%BC%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでLinuxサーバーの本を探す</a></li><li><small>確認項目を書き出したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/jwt-yomi/hs256-tashikame/"><b>HS256の署名をPythonで確かめる</b></a><a class="k-card" href="/jwt-yomi/hs256-rs256/"><b>HS256とRS256・ES256の違い</b></a></div>
+<div class="k-pager"><a href="/jwt-yomi/hs256-tashikame/">← 前: HS256の署名をPythonで確かめる</a><a href="/jwt-yomi/hs256-rs256/">次: HS256とRS256・ES256の違い →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.rfc-editor.org/rfc/rfc7518.html" rel="noopener">RFC 7518 JSON Web Algorithms (2015年5月)</a> (2026年12月24日に確認)</li><li>ページに出てくる鍵とトークンは説明のためにこのサイトで作った例の値で、実際のサービスでは使いません。コードと計算結果は2026年12月24日に Python の標準ライブラリだけで実行して確かめました。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/jwt-yomi/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/jwt-yomi/about/">このサイトについて</a></div></div></footer>
+<script src="/jwt-yomi/assets/app.js" defer></script>
+</body>
+</html>

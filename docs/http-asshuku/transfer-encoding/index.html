@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transfer-EncodingとContent-Encodingの違い｜転送中だけか表現の性質か | HTTPの圧縮Content-Encodingノート</title>
+<meta name="description" content="Content-Encoding は表現そのものの性質、Transfer-Encoding はそのメッセージを運ぶ間だけの符号化です。">
+<link rel="canonical" href="https://shoujikireview.com/http-asshuku/transfer-encoding/">
+<meta property="og:title" content="Transfer-EncodingとContent-Encodingの違い｜転送中だけか表現の性質か | HTTPの圧縮Content-Encodingノート"><meta property="og:description" content="Content-Encoding は表現そのものの性質、Transfer-Encoding はそのメッセージを運ぶ間だけの符号化です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/http-asshuku/transfer-encoding/">
+<link rel="icon" href="/http-asshuku/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/http-asshuku/_kit/kit.css">
+<link rel="stylesheet" href="/http-asshuku/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Transfer-EncodingとContent-Encodingの違い｜転送中だけか表現の性質か","description":"Content-Encoding は表現そのものの性質、Transfer-Encoding はそのメッセージを運ぶ間だけの符号化です。","url":"https://shoujikireview.com/http-asshuku/transfer-encoding/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"HTTPの圧縮Content-Encodingノート","url":"https://shoujikireview.com/http-asshuku/","description":"「圧縮を有効にしたのに小さくならない」「gzip が二重になって文字化けする」。HTTP の圧縮を、1ページ1つの問いで読めるようにまとめました。仕様の決まりと、大きさを測った例を分けて書いています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"Transfer-Encodingとの違い 確認クイズ","url":"https://shoujikireview.com/http-asshuku/transfer-encoding/#drill","hasPart":[{"@type":"Question","name":"応答に Transfer-Encoding: chunked だけがある。圧縮について言えることはどれ？","acceptedAnswer":{"@type":"Answer","text":"この指定だけでは圧縮を意味しない"}},{"@type":"Question","name":"同じ表現を、転送の符号化の有無だけ変えて送る。強い ETag はどうする？","acceptedAnswer":{"@type":"Answer","text":"同じでよい"}},{"@type":"Question","name":"Content-Encoding: gzip の応答で、長さや範囲の基準になるのはどれ？","acceptedAnswer":{"@type":"Answer","text":"gzip 後のバイト列"}},{"@type":"Question","name":"表現データの持ち主が圧縮済みの形で保管し、そのまま配る。これを表す欄はどれ？","acceptedAnswer":{"@type":"Answer","text":"Content-Encoding"}},{"@type":"Question","name":"長さが前もって分からない応答を HTTP/1.1 で区切って送る指定はどれ？","acceptedAnswer":{"@type":"Answer","text":"Transfer-Encoding: chunked"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/http-asshuku/"},{"@type":"ListItem","position":2,"name":"ヘッダーのやりとり","item":"https://shoujikireview.com/http-asshuku/yaritori/"},{"@type":"ListItem","position":3,"name":"Transfer-Encodingとの違い","item":"https://shoujikireview.com/http-asshuku/transfer-encoding/"}]}</script>
+</head>
+<body data-base="/http-asshuku/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/http-asshuku/"><img src="/http-asshuku/_kit/chars/owl.svg" alt="">HTTPの圧縮Content-Encodingノート</a>
+  <nav class="k-nav"><a href="/http-asshuku/yaritori/">ヘッダーのやりとり</a><a href="/http-asshuku/houshiki/">圧縮の方式</a><a href="/http-asshuku/ookisa/">大きさと向き不向き</a><a href="/http-asshuku/wana/">キャッシュと範囲の落とし穴</a><a href="/http-asshuku/kakunin/">確かめ方と不具合</a><a href="/http-asshuku/ichiran/">索引</a><a href="/http-asshuku/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/http-asshuku/">トップ</a> › <a href="/http-asshuku/yaritori/">ヘッダーのやりとり</a> › Transfer-Encodingとの違い</div>
+<span class="k-tag">ヘッダーのやりとり</span>
+<h1>Transfer-EncodingとContent-Encodingの違い｜転送中だけか表現の性質か</h1>
+<div class="k-meta"><span>出典つき・練習問題つき</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/http-asshuku/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">chunked と gzip は、同じ欄に書くものなの？</div></div><div class="k-say"><div class="k-who"><img src="/http-asshuku/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">分けて考える。chunked は運ぶときの区切り方で、Transfer-Encoding の側じゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>Content-Encoding は<b>表現そのものの性質</b>、Transfer-Encoding は<b>そのメッセージを運ぶ間だけ</b>の符号化です。</div>
+<div class="k-table"><table><tr><th>比べる点</th><th>Content-Encoding</th><th>Transfer-Encoding</th></tr><tr><td>かかる対象</td><td>表現データ</td><td>転送中のメッセージ本文</td></tr><tr><td>ETag などの基準</td><td>圧縮後の形</td><td>影響しない</td></tr><tr><td>よく見る値</td><td>gzip、br</td><td>chunked</td></tr></table></div>
+<h2>ほかの情報は圧縮後の形を指す</h2>
+<p>Content-Encoding を付けると、長さや部分取得の位置などの表現の情報は、特に断りが無ければ圧縮後の形について述べます。転送の符号化では ETag を分ける必要がありません。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/http-asshuku/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">chunked で届いたら圧縮されているってことだよね？</div></div><div class="k-say"><div class="k-who"><img src="/http-asshuku/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">区切って送っているだけじゃ。圧縮の有無は Content-Encoding などを別に見る。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>通信の層ごとの役割を整理したい人に</small><a href="https://www.amazon.co.jp/s?k=TCP%20IP%20%E5%9B%B3%E8%A7%A3%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでTCP/IPの解説書を探す</a></li><li><small>2つの欄の違いを図にしたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでホワイトボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/http-asshuku/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="transfer-encoding-1"><div class="k-q">問1　応答に Transfer-Encoding: chunked だけがある。圧縮について言えることはどれ？</div><button type="button">gzip で圧縮されている</button><button type="button" data-ok>この指定だけでは圧縮を意味しない</button><button type="button">br で圧縮されている</button><div class="k-exp" hidden>chunked は本文を分けて運ぶ方法です。</div></div>
+<div class="k-quiz" data-id="transfer-encoding-2"><div class="k-q">問2　同じ表現を、転送の符号化の有無だけ変えて送る。強い ETag はどうする？</div><button type="button">必ず別にする</button><button type="button" data-ok>同じでよい</button><button type="button">ETag を付けてはならない</button><div class="k-exp" hidden>転送の符号化は表現を変えないので、別の ETag にはなりません。</div></div>
+<div class="k-quiz" data-id="transfer-encoding-3"><div class="k-q">問3　Content-Encoding: gzip の応答で、長さや範囲の基準になるのはどれ？</div><button type="button">画面の表示量</button><button type="button">展開後の文字数</button><button type="button" data-ok>gzip 後のバイト列</button><div class="k-exp" hidden>表現は符号化された形で定義されます。</div></div>
+<div class="k-quiz" data-id="transfer-encoding-4"><div class="k-q">問4　表現データの持ち主が圧縮済みの形で保管し、そのまま配る。これを表す欄はどれ？</div><button type="button">Transfer-Encoding</button><button type="button">Accept-Ranges</button><button type="button" data-ok>Content-Encoding</button><div class="k-exp" hidden>保管した符号化済みの形をそのまま送る使い方は Content-Encoding の説明にあります。</div></div>
+<div class="k-quiz" data-id="transfer-encoding-5"><div class="k-q">問5　長さが前もって分からない応答を HTTP/1.1 で区切って送る指定はどれ？</div><button type="button">Accept-Encoding: chunked</button><button type="button">Content-Encoding: chunked</button><button type="button" data-ok>Transfer-Encoding: chunked</button><div class="k-exp" hidden>運び方の指定なので転送側の欄です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>HTTP/1.1の形を読み慣れたい人に</small><a href="https://www.amazon.co.jp/s?k=HTTP%20%E8%A7%A3%E8%AA%AC%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでHTTPの解説書を探す</a></li><li><small>図を色分けして描きたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AB%E3%83%A9%E3%83%BC%E3%83%9A%E3%83%B3%20%E3%82%BB%E3%83%83%E3%83%88&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで色ペンを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/http-asshuku/request-asshuku/"><b>リクエストの圧縮と415</b></a><a class="k-card" href="/http-asshuku/accept-encoding/"><b>Accept-Encodingの役目</b></a><a class="k-card" href="/http-asshuku/content-encoding/"><b>Content-Encodingの読み方</b></a></div>
+<div class="k-pager"><a href="/http-asshuku/type-to-chigai/">← 前: TypeとEncodingの違い</a><a href="/http-asshuku/request-asshuku/">次: リクエストの圧縮と415 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.rfc-editor.org/rfc/rfc9110.html" rel="noopener">RFC 9110 HTTP Semantics (2022年6月)</a> (2026年12月24日に確認)</li><li>大きさの例は Python 3.12 の gzip・zlib で、各ページに書いたデータと圧縮の段階で測った値です。中身や段階、ライブラリの版が変わると値は変わります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/http-asshuku/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/http-asshuku/about/">このサイトについて</a></div></div></footer>
+<script src="/http-asshuku/assets/app.js" defer></script>
+</body>
+</html>

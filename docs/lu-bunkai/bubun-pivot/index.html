@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>部分ピボット選択はなぜ必要？小さい数で割ると答えが崩れる | 行列のLU分解ノート</title>
+<meta name="description" content="部分ピボット選択は、各列の対角以下で絶対値が最大の行を持ってきてから消去する方法です。丸め誤差の拡大を抑えます。">
+<link rel="canonical" href="https://shoujikireview.com/lu-bunkai/bubun-pivot/">
+<meta property="og:title" content="部分ピボット選択はなぜ必要？小さい数で割ると答えが崩れる | 行列のLU分解ノート"><meta property="og:description" content="部分ピボット選択は、各列の対角以下で絶対値が最大の行を持ってきてから消去する方法です。丸め誤差の拡大を抑えます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/lu-bunkai/bubun-pivot/">
+<link rel="icon" href="/lu-bunkai/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/lu-bunkai/_kit/kit.css">
+<link rel="stylesheet" href="/lu-bunkai/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"部分ピボット選択はなぜ必要？小さい数で割ると答えが崩れる","description":"部分ピボット選択は、各列の対角以下で絶対値が最大の行を持ってきてから消去する方法です。丸め誤差の拡大を抑えます。","url":"https://shoujikireview.com/lu-bunkai/bubun-pivot/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"行列のLU分解ノート","url":"https://shoujikireview.com/lu-bunkai/","description":"LU分解の手順、分解できない行列と行の入れ替え、前進代入と後退代入、行列式、計算の回数まで、大学1〜2年の内容を1ページに1つずつ。例と採点つきの練習で確かめられます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"部分ピボット選択 確認クイズ","url":"https://shoujikireview.com/lu-bunkai/bubun-pivot/#drill","hasPart":[{"@type":"Question","name":"部分ピボット選択で枢軸にする行の選び方は？","acceptedAnswer":{"@type":"Answer","text":"その列の対角以下で絶対値が最大の行"}},{"@type":"Question","name":"部分ピボット選択をしたとき、L の対角より下の成分について言えることは？","acceptedAnswer":{"@type":"Answer","text":"絶対値が1以下"}},{"@type":"Question","name":"1列目が (2, -7, 4) の行列で、部分ピボット選択が最初に枢軸にする数は？","acceptedAnswer":{"@type":"Answer","text":"-7"}},{"@type":"Question","name":"0でない小さい枢軸を使うと丸め計算で困る理由は？","acceptedAnswer":{"@type":"Answer","text":"倍率が大きくなり、他の数が丸めで消える"}},{"@type":"Question","name":"部分ピボット選択で行を入れ替えた分解は、どの形になる？","acceptedAnswer":{"@type":"Answer","text":"PA＝LU"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/lu-bunkai/"},{"@type":"ListItem","position":2,"name":"行の入れ替えと条件","item":"https://shoujikireview.com/lu-bunkai/irekae/"},{"@type":"ListItem","position":3,"name":"部分ピボット選択","item":"https://shoujikireview.com/lu-bunkai/bubun-pivot/"}]}</script>
+</head>
+<body data-base="/lu-bunkai/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/lu-bunkai/"><img src="/lu-bunkai/_kit/chars/owl.svg" alt="">行列のLU分解ノート</a>
+  <nav class="k-nav"><a href="/lu-bunkai/tsukuri/">分解の作り方</a><a href="/lu-bunkai/irekae/">行の入れ替えと条件</a><a href="/lu-bunkai/toku/">方程式と行列式</a><a href="/lu-bunkai/kaisuu/">計算の回数</a><a href="/lu-bunkai/ichiran/">索引</a><a href="/lu-bunkai/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/lu-bunkai/">トップ</a> › <a href="/lu-bunkai/irekae/">行の入れ替えと条件</a> › 部分ピボット選択</div>
+<span class="k-tag">行の入れ替えと条件</span>
+<h1>部分ピボット選択はなぜ必要？小さい数で割ると答えが崩れる</h1>
+<div class="k-meta"><span>問題はすべて自作</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/lu-bunkai/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">枢軸が0でなければ、入れ替えはしなくてよいですよね？</div></div><div class="k-say"><div class="k-who"><img src="/lu-bunkai/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">紙の上の分数ならな。桁を丸める計算機では、小さい数で割ると大事な数が消えてしまうのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>部分ピボット選択は、<b>各列の対角以下で絶対値が最大の行を持ってきてから消去する</b>方法です。丸め誤差の拡大を抑えます。</div>
+<p>0.0001x＋y＝1、x＋y＝2 を、有効数字3桁で解きます。正しい答えは x も y もほぼ1です。</p>
+<div class="k-table"><table><tr><th>解き方</th><th>倍率</th><th>3桁で出る答え</th></tr><tr><td>入れ替えなし</td><td>10000</td><td>x＝0、y＝1.00</td></tr><tr><td>行を入れ替える</td><td>0.0001</td><td>x＝1.00、y＝1.00</td></tr></table></div>
+<h2>どこで情報が消えた？</h2>
+<p>入れ替えなしでは、2行目の 1−10000 が −1.00×10⁴ に丸められ、元の1が消えます。最後に x＝(1−y)÷0.0001 で0になります。</p>
+<div class="k-point"><b>倍率の大きさ</b>部分ピボット選択をすると、倍率の絶対値は1以下になります。</div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>桁を丸める計算を試したい人に</small><a href="https://www.amazon.co.jp/s?k=%E9%96%A2%E6%95%B0%E9%9B%BB%E5%8D%93%20%E6%9C%89%E5%8A%B9%E6%95%B0%E5%AD%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで関数電卓を探す</a></li><li><small>行を入れ替えて書き直したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%B6%88%E3%81%9B%E3%82%8B%E3%83%9C%E3%83%BC%E3%83%AB%E3%83%9A%E3%83%B3%203%E8%89%B2&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで消せるボールペンを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/lu-bunkai/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="bubun-pivot-1"><div class="k-q">問1　部分ピボット選択で枢軸にする行の選び方は？</div><button type="button">行の合計が最大の行</button><button type="button">その列で値が最小の行</button><button type="button">右辺が0の行</button><button type="button" data-ok>その列の対角以下で絶対値が最大の行</button><div class="k-exp" hidden>大きい数で割ることで倍率を小さく保ちます。</div></div>
+<div class="k-quiz" data-id="bubun-pivot-2"><div class="k-q">問2　部分ピボット選択をしたとき、L の対角より下の成分について言えることは？</div><button type="button">必ず正</button><button type="button" data-ok>絶対値が1以下</button><button type="button">絶対値が1以上</button><button type="button">必ず整数</button><div class="k-exp" hidden>最大のもので割るので、比の大きさは1を超えません。</div></div>
+<div class="k-quiz" data-id="bubun-pivot-3"><div class="k-q">問3　1列目が (2, -7, 4) の行列で、部分ピボット選択が最初に枢軸にする数は？</div><button type="button" data-ok>-7</button><button type="button">4</button><button type="button">-3</button><button type="button">2</button><div class="k-exp" hidden>符号ではなく絶対値で比べます。</div></div>
+<div class="k-quiz" data-id="bubun-pivot-4"><div class="k-q">問4　0でない小さい枢軸を使うと丸め計算で困る理由は？</div><button type="button">掛け算ができなくなる</button><button type="button" data-ok>倍率が大きくなり、他の数が丸めで消える</button><button type="button">行列式が必ず0になる</button><button type="button">L が上三角になる</button><div class="k-exp" hidden>大きな倍率を掛けた数に比べて元の数が小さく、有効桁から落ちます。</div></div>
+<div class="k-quiz" data-id="bubun-pivot-5"><div class="k-q">問5　部分ピボット選択で行を入れ替えた分解は、どの形になる？</div><button type="button">AP＝UL</button><button type="button">A＝LU</button><button type="button" data-ok>PA＝LU</button><button type="button">A＝UL</button><div class="k-exp" hidden>行の交換は置換行列 P を左から掛けて記録します。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>誤差の話を詳しく読みたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%95%B0%E5%80%A4%E8%A7%A3%E6%9E%90%20%E4%B8%B8%E3%82%81%E8%AA%A4%E5%B7%AE%20%E5%85%A5%E9%96%80&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで数値解析の本を探す</a></li><li><small>反例を見返したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%9A%97%E8%A8%98%E3%82%AB%E3%83%BC%E3%83%89%20B7&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで暗記用のカードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/lu-bunkai/pa-lu/"><b>PA＝LU</b></a><a class="k-card" href="/lu-bunkai/kaisuu-bunkai/"><b>分解の計算回数</b></a></div>
+<div class="k-pager"><a href="/lu-bunkai/irekae-l/">← 前: 途中の入れ替え</a><a href="/lu-bunkai/nidan-kaihou/">次: 2段で解く →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と練習は当サイトの自作です。数の答えは分数の厳密な計算で照合しています</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/lu-bunkai/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/lu-bunkai/about/">このサイトについて</a></div></div></footer>
+<script src="/lu-bunkai/assets/app.js" defer></script>
+</body>
+</html>

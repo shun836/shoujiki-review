@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>子クラスで__slots__を書かないと属性が自由に足せる | Pythonのpropertyと属性ノート</title>
+<meta name="description" content="継承した子クラスにも __slots__ を書かないと、__dict__ ができて名前を自由に足せます。足す属性が無い子は __slots__ = () と書きます。">
+<link rel="canonical" href="https://shoujikireview.com/python-property/slots-inherit/">
+<meta property="og:title" content="子クラスで__slots__を書かないと属性が自由に足せる | Pythonのpropertyと属性ノート"><meta property="og:description" content="継承した子クラスにも __slots__ を書かないと、__dict__ ができて名前を自由に足せます。足す属性が無い子は __slots__ = () と書きます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-property/slots-inherit/">
+<link rel="icon" href="/python-property/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-property/_kit/kit.css">
+<link rel="stylesheet" href="/python-property/assets/site.css">
+<link rel="stylesheet" href="/python-property/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"子クラスで__slots__を書かないと属性が自由に足せる","description":"継承した子クラスにも __slots__ を書かないと、__dict__ ができて名前を自由に足せます。足す属性が無い子は __slots__ = () と書きます。","url":"https://shoujikireview.com/python-property/slots-inherit/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのpropertyと属性ノート","url":"https://shoujikireview.com/python-property/","description":"Python で「property に代入できない」「setter の確かめが効かない」「__slots__ を付けたら vars() が使えない」といった場面を、1ページ1つの問いで確かめるサイトです。コードと実行結果は Python …","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"子で制限が外れる 確認クイズ","url":"https://shoujikireview.com/python-property/slots-inherit/#drill","hasPart":[{"@type":"Question","name":"Python 3.12で次のコードを実行した表示は？\nclass A:\n    __slots__ = (\"x\",)\nclass B(A):\n    pass\nb = B()\nb.x = 1\nb.y = 2\nprint(vars(b))","acceptedAnswer":{"@type":"Answer","text":"{'y': 2}"}},{"@type":"Question","name":"Python 3.12で次のコードを実行すると出る例外は？\nclass A:\n    __slots__ = (\"x\",)\nclass B(A):\n    __slots__ = (\"y\",)\nb = B()\nb.z = 1","acceptedAnswer":{"@type":"Answer","text":"AttributeError"}},{"@type":"Question","name":"親に __slots__ があるのに、子のインスタンスへ好きな名前を足せる理由は？","acceptedAnswer":{"@type":"Answer","text":"__slots__ を書かない子クラスには __dict__ ができるから"}},{"@type":"Question","name":"属性を増やさない子クラスでも、追加の禁止を保つ書き方は？","acceptedAnswer":{"@type":"Answer","text":"__slots__ = () を書く"}},{"@type":"Question","name":"子の __slots__ に書くのは、どの名前？","acceptedAnswer":{"@type":"Answer","text":"子で新しく増やす名前だけ"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-property/"},{"@type":"ListItem","position":2,"name":"__slots__","item":"https://shoujikireview.com/python-property/slots/"},{"@type":"ListItem","position":3,"name":"子で制限が外れる","item":"https://shoujikireview.com/python-property/slots-inherit/"}]}</script>
+</head>
+<body data-base="/python-property/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-property/"><img src="/python-property/_kit/chars/owl.svg" alt="">Pythonのpropertyと属性ノート</a>
+  <nav class="k-nav"><a href="/python-property/ro/">読むだけの属性</a><a href="/python-property/check/">値の確かめ</a><a href="/python-property/calc/">計算する属性</a><a href="/python-property/cv/">クラス変数との違い</a><a href="/python-property/slots/">__slots__</a><a href="/python-property/ichiran/">索引</a><a href="/python-property/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-property/">トップ</a> › <a href="/python-property/slots/">__slots__</a> › 子で制限が外れる</div>
+<span class="k-tag">__slots__</span>
+<h1>子クラスで__slots__を書かないと属性が自由に足せる</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-property/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">親は __slots__ なのに、子では打ち間違いの属性が足せたの。</div></div><div class="k-say"><div class="k-who"><img src="/python-property/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">子に __slots__ が無いと、子のインスタンスは __dict__ を持つのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>継承した子クラスにも __slots__ を書かないと、__dict__ ができて</b>名前を自由に足せます。足す属性が無い子は __slots__ = () と書きます。</div>
+<h2>子に書かないと足せる</h2>
+<p class="pl">子に書かないと足せる</p><pre class="code">class Base:&#10;    __slots__ = ("x",)&#10;&#10;class Child(Base):&#10;    pass&#10;&#10;c = Child()&#10;c.typo = 1&#10;print(c.typo, vars(c))</pre><p class="pl">実行結果</p><pre class="out">1 &#123;'typo': 1&#125;</pre>
+<h2>空の__slots__を書く</h2>
+<p class="pl">空の__slots__を書く</p><pre class="code">class Base:&#10;    __slots__ = ("x",)&#10;&#10;class Child(Base):&#10;    __slots__ = ()&#10;&#10;Child().typo = 1</pre><p class="pl">実行結果</p><pre class="out">AttributeError: 'Child' object has no attribute 'typo'</pre>
+<h2>子の書き方と追加</h2>
+<div class="k-table"><table><tr><th>子クラス</th><th>新しい名前の追加</th></tr><tr><td>__slots__ を書かない</td><td>できる</td></tr><tr><td>__slots__ = ()</td><td>できない</td></tr><tr><td>__slots__ = (&quot;y&quot;,)</td><td>y だけ増える</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-property/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">親の制限は、子にもそのまま効くと思ったの。</div></div><div class="k-say"><div class="k-who"><img src="/python-property/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">親の枠は受け継ぐが、子が辞書を持てば自由になるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>属性を探す仕組みや特殊メソッドまで知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%E5%85%A5%E9%96%80%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 中級者向けの本を探す</a></li><li><small>小さなクラスを自分で書いて試したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%20%E7%B7%B4%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-property/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="slots-inherit-1"><div class="k-q">問1　Python 3.12で次のコードを実行した表示は？
+class A:
+    __slots__ = (&quot;x&quot;,)
+class B(A):
+    pass
+b = B()
+b.x = 1
+b.y = 2
+print(vars(b))</div><button type="button">{&#x27;x&#x27;: 1, &#x27;y&#x27;: 2}</button><button type="button" data-ok>{&#x27;y&#x27;: 2}</button><button type="button">{}</button><div class="k-exp" hidden>x は親の枠に、y は子の __dict__ に入ります。</div></div>
+<div class="k-quiz" data-id="slots-inherit-2"><div class="k-q">問2　Python 3.12で次のコードを実行すると出る例外は？
+class A:
+    __slots__ = (&quot;x&quot;,)
+class B(A):
+    __slots__ = (&quot;y&quot;,)
+b = B()
+b.z = 1</div><button type="button">TypeError</button><button type="button" data-ok>AttributeError</button><button type="button">NameError</button><div class="k-exp" hidden>x と y 以外の枠は無く、__dict__ もありません。</div></div>
+<div class="k-quiz" data-id="slots-inherit-3"><div class="k-q">問3　親に __slots__ があるのに、子のインスタンスへ好きな名前を足せる理由は？</div><button type="button" data-ok>__slots__ を書かない子クラスには __dict__ ができるから</button><button type="button">__slots__ は継承すると親でも無効になるから</button><button type="button">子では枠の名前がすべて消えるから</button><div class="k-exp" hidden>親のインスタンスの制限は変わりません。</div></div>
+<div class="k-quiz" data-id="slots-inherit-4"><div class="k-q">問4　属性を増やさない子クラスでも、追加の禁止を保つ書き方は？</div><button type="button">__slots__ を省く</button><button type="button">__dict__ = () を書く</button><button type="button" data-ok>__slots__ = () を書く</button><div class="k-exp" hidden>空のタプルは「新しい枠も辞書も作らない」指定になります。</div></div>
+<div class="k-quiz" data-id="slots-inherit-5"><div class="k-q">問5　子の __slots__ に書くのは、どの名前？</div><button type="button">メソッドの名前</button><button type="button" data-ok>子で新しく増やす名前だけ</button><button type="button">親の名前もすべて書き直す</button><div class="k-exp" hidden>親の枠は受け継がれるので、書き直しは不要です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>下線やかっこの入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li><li><small>どの名前がどこに保存されるか図に描いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-property/slots-no-dict/"><b>vars()が使えない</b></a><a class="k-card" href="/python-property/slots-property/"><b>保存先の枠忘れ</b></a></div>
+<div class="k-pager"><a href="/python-property/slots-unset/">← 前: 枠だけでは空</a><a href="/python-property/slots-property/">次: 保存先の枠忘れ →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12.10 で実行して確かめました。</li><li>エラー文や表示は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-property/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-property/about/">このサイトについて</a></div></div></footer>
+<script src="/python-property/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>sqlite3で追加した行のidを取得するには？cursor.lastrowid | Pythonのsqlite3の使い方ノート</title>
+<meta name="description" content="cur = con.execute(&quot;INSERT ...&quot;) の後の cur.lastrowid が、追加した行の rowid です。INTEGER PRIMARY KEY の列は、この値と同じになります。">
+<link rel="canonical" href="https://shoujikireview.com/python-sqlite/lastrowid/">
+<meta property="og:title" content="sqlite3で追加した行のidを取得するには？cursor.lastrowid | Pythonのsqlite3の使い方ノート"><meta property="og:description" content="cur = con.execute(&quot;INSERT ...&quot;) の後の cur.lastrowid が、追加した行の rowid です。INTEGER PRIMARY KEY の列は、この値と同じになります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-sqlite/lastrowid/">
+<link rel="icon" href="/python-sqlite/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-sqlite/_kit/kit.css">
+<link rel="stylesheet" href="/python-sqlite/assets/site.css">
+<link rel="stylesheet" href="/python-sqlite/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"sqlite3で追加した行のidを取得するには？cursor.lastrowid","description":"cur = con.execute(\"INSERT ...\") の後の cur.lastrowid が、追加した行の rowid です。INTEGER PRIMARY KEY の列は、この値と同じになります。","url":"https://shoujikireview.com/python-sqlite/lastrowid/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"Pythonのsqlite3の使い方ノート","url":"https://shoujikireview.com/python-sqlite/","description":"Python の sqlite3 でつまずく場面を、「表がないと言われる」「? に値を渡せない」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"追加した行のid 確認クイズ","url":"https://shoujikireview.com/python-sqlite/lastrowid/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nimport sqlite3\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE t(id INTEGER PRIMARY KEY, x)\")\ncon.execute(\"INSERT INTO t VALUES(10, 'a')\")\nprint(con.execute(\"INSERT INTO t(x) VALUES('b')\").lastrowid)","acceptedAnswer":{"@type":"Answer","text":"11"}},{"@type":"Question","name":"次のコードの表示は？\nimport sqlite3\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE t(x)\")\nprint(con.cursor().lastrowid)","acceptedAnswer":{"@type":"Answer","text":"None"}},{"@type":"Question","name":"sqlite3 で追加直後の番号を SELECT MAX(id) で調べるより lastrowid がよい理由は？","acceptedAnswer":{"@type":"Answer","text":"ほかの接続が追加した行の番号と取り違えないから"}},{"@type":"Question","name":"INTEGER PRIMARY KEY の id を自動で付けるための INSERT は？","acceptedAnswer":{"@type":"Answer","text":"id の列を指定せずに追加する"}},{"@type":"Question","name":"親の表に追加した id を子の表に使うとき、正しい順は？","acceptedAnswer":{"@type":"Answer","text":"親を INSERT、lastrowid を読む、子を INSERT"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-sqlite/"},{"@type":"ListItem","position":2,"name":"書き込む","item":"https://shoujikireview.com/python-sqlite/kaku/"},{"@type":"ListItem","position":3,"name":"追加した行のid","item":"https://shoujikireview.com/python-sqlite/lastrowid/"}]}</script>
+</head>
+<body data-base="/python-sqlite/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-sqlite/"><img src="/python-sqlite/_kit/chars/owl.svg" alt="">Pythonのsqlite3の使い方ノート</a>
+  <nav class="k-nav"><a href="/python-sqlite/tsunagu/">つなぐ・閉じる</a><a href="/python-sqlite/atai/">値を渡す</a><a href="/python-sqlite/yomu/">結果を読む</a><a href="/python-sqlite/kaku/">書き込む</a><a href="/python-sqlite/kata/">型と日付</a><a href="/python-sqlite/ichiran/">索引</a><a href="/python-sqlite/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-sqlite/">トップ</a> › <a href="/python-sqlite/kaku/">書き込む</a> › 追加した行のid</div>
+<span class="k-tag">書き込む</span>
+<h1>sqlite3で追加した行のidを取得するには？cursor.lastrowid</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-sqlite/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">INSERT した行に付いた id を知りたいの。</div></div><div class="k-say"><div class="k-who"><img src="/python-sqlite/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble"><b>execute が返すカーソルの lastrowid</b> を読むのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>cur = con.execute(&quot;INSERT ...&quot;) の後の <b>cur.lastrowid</b> が、追加した行の rowid です。INTEGER PRIMARY KEY の列は、この値と同じになります。</div>
+<h2>親の id を子の行に使う</h2>
+<p class="pl">2件追加して番号を読む</p><pre class="code">import sqlite3&#10;con = sqlite3.connect(":memory:")&#10;con.execute("CREATE TABLE u(id INTEGER PRIMARY KEY, name)")&#10;a = con.execute("INSERT INTO u(name) VALUES('a')").lastrowid&#10;b = con.execute("INSERT INTO u(name) VALUES('b')").lastrowid&#10;print(a, b)</pre><p class="pl">実行結果</p><pre class="out">1 2</pre>
+<h2>使う場面</h2>
+<div class="k-table"><table><tr><th>知りたいもの</th><th>読むもの</th></tr><tr><td>1件追加した行の番号</td><td>lastrowid</td></tr><tr><td>変わった行の数</td><td>rowcount</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-sqlite/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">executemany の後に lastrowid を読めば、全部の番号が分かる？</div></div><div class="k-say"><div class="k-who"><img src="/python-sqlite/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">executemany では当てにできぬ。番号が要るなら1件ずつ execute するのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>表の列の分け方から決めたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%87%E3%83%BC%E3%82%BF%E3%83%99%E3%83%BC%E3%82%B9%E8%A8%AD%E8%A8%88%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでデータベース設計の入門書を探す</a></li><li><small>SELECT や INSERT の書き方を調べながら進める人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%E6%9B%B8%20SQLite&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-sqlite/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="lastrowid-1"><div class="k-q">問1　次のコードの表示は？
+import sqlite3
+con = sqlite3.connect(&quot;:memory:&quot;)
+con.execute(&quot;CREATE TABLE t(id INTEGER PRIMARY KEY, x)&quot;)
+con.execute(&quot;INSERT INTO t VALUES(10, &#x27;a&#x27;)&quot;)
+print(con.execute(&quot;INSERT INTO t(x) VALUES(&#x27;b&#x27;)&quot;).lastrowid)</div><button type="button">10</button><button type="button">2</button><button type="button" data-ok>11</button><div class="k-exp" hidden>id を省くと、この表では今ある最大の次の番号が付きます。</div></div>
+<div class="k-quiz" data-id="lastrowid-2"><div class="k-q">問2　次のコードの表示は？
+import sqlite3
+con = sqlite3.connect(&quot;:memory:&quot;)
+con.execute(&quot;CREATE TABLE t(x)&quot;)
+print(con.cursor().lastrowid)</div><button type="button" data-ok>None</button><button type="button">0</button><button type="button">1</button><div class="k-exp" hidden>まだ何も実行していない新しいカーソルの lastrowid は None です。</div></div>
+<div class="k-quiz" data-id="lastrowid-3"><div class="k-q">問3　sqlite3 で追加直後の番号を SELECT MAX(id) で調べるより lastrowid がよい理由は？</div><button type="button">lastrowid は commit の代わりになるから</button><button type="button" data-ok>ほかの接続が追加した行の番号と取り違えないから</button><button type="button">MAX は整数の列に使えないから</button><div class="k-exp" hidden>lastrowid は、そのカーソルで追加した行の番号です。</div></div>
+<div class="k-quiz" data-id="lastrowid-4"><div class="k-q">問4　INTEGER PRIMARY KEY の id を自動で付けるための INSERT は？</div><button type="button">id に文字列の auto を入れる</button><button type="button">id に ? を引用符付きで書く</button><button type="button" data-ok>id の列を指定せずに追加する</button><div class="k-exp" hidden>列を省くか NULL を渡すと、番号が付きます。</div></div>
+<div class="k-quiz" data-id="lastrowid-5"><div class="k-q">問5　親の表に追加した id を子の表に使うとき、正しい順は？</div><button type="button">子を INSERT、lastrowid を読む、親を INSERT</button><button type="button">lastrowid を読む、親と子を INSERT</button><button type="button" data-ok>親を INSERT、lastrowid を読む、子を INSERT</button><div class="k-exp" hidden>番号は親を追加した後で決まります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>表どうしの関係を図にする人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20%E5%8D%93%E4%B8%8A%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで卓上ホワイトボードを探す</a></li><li><small>表の形を紙に書いて考える人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-sqlite/executemany/"><b>まとめて入れる</b></a><a class="k-card" href="/python-sqlite/unique-error/"><b>重複のエラー</b></a></div>
+<div class="k-pager"><a href="/python-sqlite/executemany-dict/">← 前: 辞書のリスト</a><a href="/python-sqlite/one-statement/">次: 2文はだめ →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/sqlite3.html" rel="noopener">Python 公式ドキュメント「sqlite3」</a> (2026年12月25日に確認)</li><li>エラー文や表示は Python と SQLite の版で変わることがあります。このサイトは Python 3.12.10 (SQLite 3.49.1、Windows) で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-sqlite/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-sqlite/about/">このサイトについて</a></div></div></footer>
+<script src="/python-sqlite/assets/app.js" defer></script>
+</body>
+</html>

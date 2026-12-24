@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>gitignore の ! が効かない原因｜親フォルダごと無視している | gitignoreの書き方ノート</title>
+<meta name="description" content="無視されたフォルダの中のファイルは、! で戻せません。logs/ ではなく logs/* と書きます。">
+<link rel="canonical" href="https://shoujikireview.com/gitignore-note/excluded-parent/">
+<meta property="og:title" content="gitignore の ! が効かない原因｜親フォルダごと無視している | gitignoreの書き方ノート"><meta property="og:description" content="無視されたフォルダの中のファイルは、! で戻せません。logs/ ではなく logs/* と書きます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/gitignore-note/excluded-parent/">
+<link rel="icon" href="/gitignore-note/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/gitignore-note/_kit/kit.css">
+<link rel="stylesheet" href="/gitignore-note/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"gitignore の ! が効かない原因｜親フォルダごと無視している","description":"無視されたフォルダの中のファイルは、! で戻せません。logs/ ではなく logs/* と書きます。","url":"https://shoujikireview.com/gitignore-note/excluded-parent/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"gitignoreの書き方ノート","url":"https://shoujikireview.com/gitignore-note/","description":".gitignore の書き方を1ページに1つの場面ずつ取り上げます。スラッシュ、 と *、! での打ち消しなどを、例の行と「どのパスが無視されるか」の表で確かめられます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"親を無視すると ! が効かない 確認クイズ","url":"https://shoujikireview.com/gitignore-note/excluded-parent/#drill","hasPart":[{"@type":"Question","name":".gitignore が「data/」「!data/a.csv」の2行のとき、ファイル data/a.csv はどうなる？","acceptedAnswer":{"@type":"Answer","text":"無視される"}},{"@type":"Question","name":"data の中の a.csv だけを残せる .gitignore はどれ？ (「、」は改行)","acceptedAnswer":{"@type":"Answer","text":"data/*、!data/a.csv"}},{"@type":"Question","name":".gitignore が「logs/*」「!logs/old/keep.txt」の2行のとき、ファイル logs/old/keep.txt はどうなる？","acceptedAnswer":{"@type":"Answer","text":"無視される"}},{"@type":"Question","name":"「vendor/」の下で !vendor/lib.js が効かない理由はどれ？","acceptedAnswer":{"@type":"Answer","text":"無視したフォルダの中を git が調べないから"}},{"@type":"Question","name":".gitignore が「bin/」「!bin/」の順の2行のとき、ファイル bin/run はどうなる？","acceptedAnswer":{"@type":"Answer","text":"無視されない"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/gitignore-note/"},{"@type":"ListItem","position":2,"name":"! で残す","item":"https://shoujikireview.com/gitignore-note/negate/"},{"@type":"ListItem","position":3,"name":"親を無視すると ! が効かない","item":"https://shoujikireview.com/gitignore-note/excluded-parent/"}]}</script>
+</head>
+<body data-base="/gitignore-note/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/gitignore-note/"><img src="/gitignore-note/_kit/chars/owl.svg" alt="">gitignoreの書き方ノート</a>
+  <nav class="k-nav"><a href="/gitignore-note/kihon/">パターンの基本</a><a href="/gitignore-note/slash/">スラッシュと階層</a><a href="/gitignore-note/negate/">! で残す</a><a href="/gitignore-note/place/">書く場所と優先順位</a><a href="/gitignore-note/check/">効かない時の確かめ方</a><a href="/gitignore-note/ichiran/">索引</a><a href="/gitignore-note/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/gitignore-note/">トップ</a> › <a href="/gitignore-note/negate/">! で残す</a> › 親を無視すると ! が効かない</div>
+<span class="k-tag">! で残す</span>
+<h1>gitignore の ! が効かない原因｜親フォルダごと無視している</h1>
+<div class="k-meta"><span>git 2.56.1 (Windows版) で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/gitignore-note/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">logs/ を無視して !logs/keep.txt と書いたのに、戻らない！</div></div><div class="k-say"><div class="k-who"><img src="/gitignore-note/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">親のフォルダを無視すると、git は中をのぞかぬのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>無視されたフォルダの中のファイルは、! で戻せません。logs/ ではなく logs/* と書きます。</div>
+<h2>.gitignore の例 1例</h2>
+<div class="ex"><div class="ex-h"><b>1. 戻せる形の .gitignore</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">logs/*
+!logs/keep.txt</div></div>
+<h2>logs/ と logs/* の違い</h2>
+<p>「logs/」はフォルダそのものが対象です。「logs/*」はフォルダの直下の1つ1つが対象なので、logs は開かれ、後ろの ! の行が直下のファイルに届きます。</p>
+<div class="k-table"><table><tr><th>パス</th><th>git の扱い</th></tr><tr><td>logs/keep.txt</td><td>無視されない</td></tr><tr><td>logs/a.log</td><td>無視される</td></tr><tr><td>logs/old/b.log</td><td>無視される</td></tr><tr><td>logs/old/keep.txt</td><td>無視される</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/gitignore-note/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">! の行を一番下に書けば、何でも戻せるよね？</div></div><div class="k-say"><div class="k-who"><img src="/gitignore-note/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">順番が正しくても、親ごと無視されておれば届かぬのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>エディタで設定ファイルを直す人に</small><a href="https://www.amazon.co.jp/s?k=Visual%20Studio%20Code%20%E8%A7%A3%E8%AA%AC%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでVS Code の解説書を探す</a></li><li><small>パターンを書き出して整理したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/gitignore-note/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="excluded-parent-1"><div class="k-q">問1　.gitignore が「data/」「!data/a.csv」の2行のとき、ファイル data/a.csv はどうなる？</div><button type="button" data-ok>無視される</button><button type="button">無視されない</button><button type="button">追跡済みになる</button><div class="k-exp" hidden>親の data が無視されているので、打ち消しは届きません。</div></div>
+<div class="k-quiz" data-id="excluded-parent-2"><div class="k-q">問2　data の中の a.csv だけを残せる .gitignore はどれ？ (「、」は改行)</div><button type="button">data/、!data/a.csv、!data/</button><button type="button" data-ok>data/*、!data/a.csv</button><button type="button">*.csv、!data/*.csv</button><div class="k-exp" hidden>data/ を打ち消すと中の全部が残り、!data/*.csv は b.csv も戻してしまいます。</div></div>
+<div class="k-quiz" data-id="excluded-parent-3"><div class="k-q">問3　.gitignore が「logs/*」「!logs/old/keep.txt」の2行のとき、ファイル logs/old/keep.txt はどうなる？</div><button type="button" data-ok>無視される</button><button type="button">無視されない</button><button type="button">old ごと追跡される</button><div class="k-exp" hidden>logs/* は old フォルダにも当たるので、old の中は開かれません。</div></div>
+<div class="k-quiz" data-id="excluded-parent-4"><div class="k-q">問4　「vendor/」の下で !vendor/lib.js が効かない理由はどれ？</div><button type="button">! の行は .js に使えないから</button><button type="button">打ち消しは一番上のファイルだけに働くから</button><button type="button" data-ok>無視したフォルダの中を git が調べないから</button><div class="k-exp" hidden>vendor/* にすると直下の lib.js を戻せます。</div></div>
+<div class="k-quiz" data-id="excluded-parent-5"><div class="k-q">問5　.gitignore が「bin/」「!bin/」の順の2行のとき、ファイル bin/run はどうなる？</div><button type="button" data-ok>無視されない</button><button type="button">bin が空になる</button><button type="button">無視される</button><div class="k-exp" hidden>フォルダそのものを打ち消すと、フォルダは再び開かれます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>チームで GitHub を使い始める人に</small><a href="https://www.amazon.co.jp/s?k=GitHub%20%E5%AE%9F%E8%B7%B5%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGitHub の解説書を探す</a></li><li><small>コマンドを打つ時間が長い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97%20%E6%9C%89%E7%B7%9A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列のキーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/gitignore-note/keep-one-deep/"><b>全部無視して一部だけ残す</b></a><a class="k-card" href="/gitignore-note/double-star-tail/"><b>末尾の /&#42;&#42; は中身すべて</b></a></div>
+<div class="k-pager"><a href="/gitignore-note/negate-basic/">← 前: ! は無視の打ち消し</a><a href="/gitignore-note/line-order/">次: 後ろの行ほど強い →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>表と問題の結果は git 2.56.1 (Windows版) の一時リポジトリで実行して確かめました。書き方の決まりは Git 公式ドキュメント「gitignore」も参照してください。</li><li>表の結果は、グローバル設定を読まない一時リポジトリで core.ignorecase を false にして確かめたものです (大文字小文字のページは両方)。お使いの設定によって結果が変わることがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/gitignore-note/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/gitignore-note/about/">このサイトについて</a></div></div></footer>
+<script src="/gitignore-note/assets/app.js" defer></script>
+</body>
+</html>

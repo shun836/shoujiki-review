@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Executing inline event handler violates｜CSP で onclick が動かないときの直し方 | Content-Security-Policyの読み方ノート</title>
+<meta name="description" content="onclick 属性に書いた処理は、nonce では許可されません。 許可された script の中で addEventListener を使います。">
+<link rel="canonical" href="https://shoujikireview.com/csp-yomi/onclick/">
+<meta property="og:title" content="Executing inline event handler violates｜CSP で onclick が動かないときの直し方 | Content-Security-Policyの読み方ノート"><meta property="og:description" content="onclick 属性に書いた処理は、nonce では許可されません。 許可された script の中で addEventListener を使います。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/csp-yomi/onclick/">
+<link rel="icon" href="/csp-yomi/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/csp-yomi/_kit/kit.css">
+<link rel="stylesheet" href="/csp-yomi/assets/site.css">
+<link rel="stylesheet" href="/csp-yomi/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Executing inline event handler violates｜CSP で onclick が動かないときの直し方","description":"onclick 属性に書いた処理は、nonce では許可されません。 許可された script の中で addEventListener を使います。","url":"https://shoujikireview.com/csp-yomi/onclick/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Content-Security-Policyの読み方ノート","url":"https://shoujikireview.com/csp-yomi/","description":"violates the following Content Security Policy directive と出たときに、どの指定が止めたのか、自分のページの何を直すのかを、1ページ1場面で確かめるサイトです。エラー文は、自分のパソ…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"onclick が動かない 確認クイズ","url":"https://shoujikireview.com/csp-yomi/onclick/#drill","hasPart":[{"@type":"Question","name":"<button nonce=r4nd0m onclick=…> を script-src 'nonce-r4nd0m' で押すと？","acceptedAnswer":{"@type":"Answer","text":"処理は実行されない"}},{"@type":"Question","name":"CSP のある画面でボタンの処理を登録する、属性を使わない書き方はどれ？","acceptedAnswer":{"@type":"Answer","text":"addEventListener"}},{"@type":"Question","name":"onclick の違反がページを開いた直後に出ないことがあるのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"押すまで処理を実行しないから"}},{"@type":"Question","name":"script-src 'self' の HTML にある onload=\"…\" 属性は、どう扱われる？","acceptedAnswer":{"@type":"Answer","text":"onclick と同じく止まる"}},{"@type":"Question","name":"別ファイルの script に移すとき、HTML のボタンに残してよいのはどれ？","acceptedAnswer":{"@type":"Answer","text":"id や class の名前"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/csp-yomi/"},{"@type":"ListItem","position":2,"name":"script が止まる","item":"https://shoujikireview.com/csp-yomi/script/"},{"@type":"ListItem","position":3,"name":"onclick が動かない","item":"https://shoujikireview.com/csp-yomi/onclick/"}]}</script>
+</head>
+<body data-base="/csp-yomi/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/csp-yomi/"><img src="/csp-yomi/_kit/chars/owl.svg" alt="">Content-Security-Policyの読み方ノート</a>
+  <nav class="k-nav"><a href="/csp-yomi/kihon/">指定の基本</a><a href="/csp-yomi/script/">script が止まる</a><a href="/csp-yomi/resource/">画像・通信・枠・送信</a><a href="/csp-yomi/yomikata/">読み方と確かめ方</a><a href="/csp-yomi/ichiran/">索引</a><a href="/csp-yomi/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/csp-yomi/">トップ</a> › <a href="/csp-yomi/script/">script が止まる</a> › onclick が動かない</div>
+<span class="k-tag">script が止まる</span>
+<h1>Executing inline event handler violates｜CSP で onclick が動かないときの直し方</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/csp-yomi/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">ボタンの onclick だけ反応しないよ。nonce は付けたのに。</div></div><div class="k-say"><div class="k-who"><img src="/csp-yomi/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">onclick などの属性には nonce が効かぬ。addEventListener に書き直すのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>onclick 属性に書いた処理は、nonce では許可されません。</b> 許可された script の中で addEventListener を使います。</div>
+<h2>直す前: 指定と実際の表示</h2>
+<p class="pl">返事のヘッダー</p><pre class="out">Content-Security-Policy: script-src 'nonce-r4nd0m'</pre><p class="pl">ページの HTML (http://127.0.0.1:8798/ で開く)</p><pre class="code">&lt;button onclick="(window.L ||= [&#93;).push('click')"&gt;ok&lt;/button&gt;</pre><p class="pl">コンソールの表示</p><pre class="err">Executing inline event handler violates the following Content Security Policy directive 'script-src 'nonce-r4nd0m''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.</pre><p class="pl">結果</p><pre class="out">script が残した記録 window.L: (なし)&#10;(開いたあと、ボタンまたはリンクを1回押しています)</pre>
+<h2>エラー文や指定の読み方</h2>
+<div class="k-table"><table><tr><th>文の部分</th><th>意味</th></tr><tr><td>Executing inline event handler</td><td>属性に書いた処理を止めた</td></tr><tr><td>hashes do not apply to event handlers</td><td>ハッシュもそのままでは属性に効かない</td></tr></table></div>
+<h2>直し方</h2>
+<p>属性を消し、nonce つきの script かファイルで addEventListener を登録します。</p>
+<p class="pl">返事のヘッダー</p><pre class="out">Content-Security-Policy: script-src 'nonce-r4nd0m'</pre><p class="pl">ページの HTML (http://127.0.0.1:8798/ で開く)</p><pre class="code">&lt;button&gt;ok&lt;/button&gt;&lt;script nonce=r4nd0m&gt;document.querySelector('button').addEventListener('click', () =&gt; (window.L ||= [&#93;).push('click'))&lt;/script&gt;</pre><p class="pl">コンソールの表示</p><pre class="err">(何も出ない)</pre><p class="pl">結果</p><pre class="out">script が残した記録 window.L: click&#10;(開いたあと、ボタンまたはリンクを1回押しています)</pre>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>開発者ツールの画面の見方を覚えたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%96%E3%83%A9%E3%82%A6%E3%82%B6%20%E9%96%8B%E7%99%BA%E8%80%85%E3%83%84%E3%83%BC%E3%83%AB%20%E8%A7%A3%E8%AA%AC%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで開発者ツールの解説書を探す</a></li><li><small>指定と配信元の対応を書き出したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでA4の方眼ノートを探す</a></li></ul></aside>
+<h2>背景: onclick が動かない</h2>
+<p>イベントの属性は、タグの中に直接書いた処理の一種です。ボタンを押した時に初めてエラーが出ます。</p>
+<h2>確かめる順: onclick が動かない</h2>
+<ol class=steps><li>ボタンを押した直後のコンソールを見る</li><li>HTML 内の on で始まる属性を探す</li><li>script 側の登録に書き換える</li></ol>
+<h2>間違えやすい点</h2>
+<p>開いた直後にエラーが無くても安心できません。操作してから確かめます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/csp-yomi/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">onclick のタグにも nonce を書けばいい？</div></div><div class="k-say"><div class="k-who"><img src="/csp-yomi/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">効かぬ。nonce は script などの要素用じゃ。</div></div></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/csp-yomi/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="onclick-1"><div class="k-q">問1　&lt;button nonce=r4nd0m onclick=…&gt; を script-src &#x27;nonce-r4nd0m&#x27; で押すと？</div><button type="button" data-ok>処理は実行されない</button><button type="button">1回だけ実行される</button><button type="button">nonce が合うので実行される</button><button type="button">ボタンが画面から消える</button><div class="k-exp" hidden>nonce は属性の処理を許可しません。</div></div>
+<div class="k-quiz" data-id="onclick-2"><div class="k-q">問2　CSP のある画面でボタンの処理を登録する、属性を使わない書き方はどれ？</div><button type="button">属性に eval を書く</button><button type="button" data-ok>addEventListener</button><button type="button">onclick 属性</button><button type="button">href の javascript: の形</button><div class="k-exp" hidden>許可された script の中なら登録できます。</div></div>
+<div class="k-quiz" data-id="onclick-3"><div class="k-q">問3　onclick の違反がページを開いた直後に出ないことがあるのはなぜ？</div><button type="button" data-ok>押すまで処理を実行しないから</button><button type="button">エラーは1分後に出るから</button><button type="button">ボタンは制限の対象外だから</button><button type="button">ヘッダーが遅れて届くから</button><div class="k-exp" hidden>実行しようとした時点で止められます。</div></div>
+<div class="k-quiz" data-id="onclick-4"><div class="k-q">問4　script-src &#x27;self&#x27; の HTML にある onload=&quot;…&quot; 属性は、どう扱われる？</div><button type="button">画像が無ければ動く</button><button type="button">同じオリジンなので動く</button><button type="button">読み込みの属性なので動く</button><button type="button" data-ok>onclick と同じく止まる</button><div class="k-exp" hidden>on で始まる属性はまとめてインラインの処理です。</div></div>
+<div class="k-quiz" data-id="onclick-5"><div class="k-q">問5　別ファイルの script に移すとき、HTML のボタンに残してよいのはどれ？</div><button type="button">onclick の処理</button><button type="button" data-ok>id や class の名前</button><button type="button">onmouseover の処理</button><button type="button">javascript: の URL</button><div class="k-exp" hidden>目印の属性は処理ではないので制限されません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ヘッダーを出すサーバーの設定を学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Web%E3%82%B5%E3%83%BC%E3%83%90%E3%83%BC%20%E8%A8%AD%E5%AE%9A%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWebサーバー設定の本を探す</a></li><li><small>記号の多いヘッダーを打つ時間が長い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/csp-yomi/inline-script/"><b>インラインの script</b></a><a class="k-card" href="/csp-yomi/javascript-url/"><b>javascript: のリンク</b></a><a class="k-card" href="/csp-yomi/nonce/"><b>nonce の一致</b></a></div>
+<div class="k-pager"><a href="/csp-yomi/inline-script/">← 前: インラインの script</a><a href="/csp-yomi/javascript-url/">次: javascript: のリンク →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>指定とコンソールの文は、当サイトで用意した確認用のサーバーとブラウザで実行して確かめました。</li><li>エラー文と動きは、Windows 版の Microsoft Edge 158 で、同じパソコン内の確認用サーバー (8798 番) を使って確かめた結果です。別のオリジンの例には localhost:8798 を使っています。ほかのブラウザや版では文や動きが違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/csp-yomi/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/csp-yomi/about/">このサイトについて</a></div></div></footer>
+<script src="/csp-yomi/assets/app.js" defer></script>
+</body>
+</html>

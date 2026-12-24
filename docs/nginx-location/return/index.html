@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>return の書き方｜番号・本文・転送先 | nginxのlocationとproxy_passノート</title>
+<meta name="description" content="return は処理を止めて、指定した番号を返します。番号によって続けて転送先URLか本文を書けます。">
+<link rel="canonical" href="https://shoujikireview.com/nginx-location/return/">
+<meta property="og:title" content="return の書き方｜番号・本文・転送先 | nginxのlocationとproxy_passノート"><meta property="og:description" content="return は処理を止めて、指定した番号を返します。番号によって続けて転送先URLか本文を書けます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/nginx-location/return/">
+<link rel="icon" href="/nginx-location/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/nginx-location/_kit/kit.css">
+<link rel="stylesheet" href="/nginx-location/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"return の書き方｜番号・本文・転送先","description":"return は処理を止めて、指定した番号を返します。番号によって続けて転送先URLか本文を書けます。","url":"https://shoujikireview.com/nginx-location/return/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"nginxのlocationとproxy_passノート","url":"https://shoujikireview.com/nginx-location/","description":"nginxで「書いたlocationが使われない」「中継先に届くURLが思ったのと違う」と困ったときに、公式文書の決まりを1場面1ページで確かめるノートです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"return の書き方 確認クイズ","url":"https://shoujikireview.com/nginx-location/return/#drill","hasPart":[{"@type":"Question","name":"return https://example.com/; と番号を省くと、返るのは？","acceptedAnswer":{"@type":"Answer","text":"302で https://example.com/"}},{"@type":"Question","name":"return 301 https://example.com/new; が返すのは？","acceptedAnswer":{"@type":"Answer","text":"301で https://example.com/new"}},{"@type":"Question","name":"return 200 \"ok\"; が返すのは？","acceptedAnswer":{"@type":"Answer","text":"200 と本文 ok"}},{"@type":"Question","name":"応答ヘッダーを送らずに接続を閉じる、標準でない番号は？","acceptedAnswer":{"@type":"Answer","text":"444"}},{"@type":"Question","name":"転送先URLを続けて書ける番号の組は？","acceptedAnswer":{"@type":"Answer","text":"301、302、303、307、308"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/nginx-location/"},{"@type":"ListItem","position":2,"name":"rewrite と設定の反映","item":"https://shoujikireview.com/nginx-location/rewrite/"},{"@type":"ListItem","position":3,"name":"return の書き方","item":"https://shoujikireview.com/nginx-location/return/"}]}</script>
+</head>
+<body data-base="/nginx-location/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/nginx-location/"><img src="/nginx-location/_kit/chars/owl.svg" alt="">nginxのlocationとproxy_passノート</a>
+  <nav class="k-nav"><a href="/nginx-location/location/">location の選ばれ方</a><a href="/nginx-location/file/">ファイルの場所と内部の移動</a><a href="/nginx-location/proxy/">proxy_pass と中継</a><a href="/nginx-location/rewrite/">rewrite と設定の反映</a><a href="/nginx-location/ichiran/">索引</a><a href="/nginx-location/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/nginx-location/">トップ</a> › <a href="/nginx-location/rewrite/">rewrite と設定の反映</a> › return の書き方</div>
+<span class="k-tag">rewrite と設定の反映</span>
+<h1>return の書き方｜番号・本文・転送先</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/nginx-location/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">転送だけなら rewrite より簡単な書き方はある？</div></div><div class="k-say"><div class="k-who"><img src="/nginx-location/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">return じゃ。番号を返してそこで処理を終えるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>return</b> は処理を止めて、指定した<b>番号</b>を返します。番号によって続けて<b>転送先URL</b>か<b>本文</b>を書けます。</div>
+<div class="k-table"><table><tr><th>書き方</th><th>返るもの</th></tr><tr><td>return 301 URL;</td><td>301の転送</td></tr><tr><td>return URL;</td><td>302の転送 (http:// などで始まる)</td></tr><tr><td>return 200 &quot;ok&quot;;</td><td>200と本文 ok</td></tr><tr><td>return 403;</td><td>403</td></tr><tr><td>return 444;</td><td>何も返さず接続を閉じる</td></tr></table></div>
+<h2>転送先を書ける番号</h2>
+<p>301、302、303、307、308です。それ以外の番号に続けて書くと本文として扱います。</p>
+<div class="ex"><div class="ex-h"><b>1. ホスト名をそろえる (自作)</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">return 301 https://www.example.com$request_uri;</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>番号や転送の仕組みから確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=HTTP%20%E4%BB%95%E7%B5%84%E3%81%BF%20%E8%A7%A3%E8%AA%AC%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでHTTPの本を探す</a></li><li><small>nginxの設定を本で通して読みたい人に</small><a href="https://www.amazon.co.jp/s?k=nginx%20%E5%85%A5%E9%96%80%20%E8%A8%AD%E5%AE%9A%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでnginxの解説書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/nginx-location/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="return-1"><div class="k-q">問1　return https://example.com/; と番号を省くと、返るのは？</div><button type="button" data-ok>302で https://example.com/</button><button type="button">200 と本文 https://example.com/</button><button type="button">301で https://example.com/</button><div class="k-exp" hidden>URLだけの指定は302の一時的な転送です。</div></div>
+<div class="k-quiz" data-id="return-2"><div class="k-q">問2　return 301 https://example.com/new; が返すのは？</div><button type="button">302で https://example.com/new</button><button type="button">301 と本文 https://example.com/new</button><button type="button" data-ok>301で https://example.com/new</button><div class="k-exp" hidden>301は転送先URLを続けて書く番号です。</div></div>
+<div class="k-quiz" data-id="return-3"><div class="k-q">問3　return 200 &quot;ok&quot;; が返すのは？</div><button type="button">302で ok</button><button type="button">200</button><button type="button" data-ok>200 と本文 ok</button><div class="k-exp" hidden>転送の番号ではないので、続く文字は本文です。</div></div>
+<div class="k-quiz" data-id="return-4"><div class="k-q">問4　応答ヘッダーを送らずに接続を閉じる、標準でない番号は？</div><button type="button" data-ok>444</button><button type="button">418</button><button type="button">499</button><div class="k-exp" hidden>公式文書は444を非標準の番号として説明しています。</div></div>
+<div class="k-quiz" data-id="return-5"><div class="k-q">問5　転送先URLを続けて書ける番号の組は？</div><button type="button">200、201、204</button><button type="button" data-ok>301、302、303、307、308</button><button type="button">400、403、404</button><div class="k-exp" hidden>この5つが転送の番号として挙げられています。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>Webサーバー全体を組み立てたい人に</small><a href="https://www.amazon.co.jp/s?k=Web%E3%82%B5%E3%83%BC%E3%83%90%E3%83%BC%20%E6%A7%8B%E7%AF%89%20%E5%85%A5%E9%96%80&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWebサーバー構築の本を探す</a></li><li><small>家に常時動かす検証機を置く人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9F%E3%83%8BPC%20%E5%B0%8F%E5%9E%8B%20%E3%83%87%E3%82%B9%E3%82%AF%E3%83%88%E3%83%83%E3%83%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで小型のミニPCを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/nginx-location/rewrite-args/"><b>rewrite で引数はどうなる</b></a><a class="k-card" href="/nginx-location/error-page/"><b>error_page で内部に移る</b></a><a class="k-card" href="/http-status/307/"><b>307 Temporary Redirectの意味</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/nginx-location/rewrite-args/">← 前: rewrite で引数はどうなる</a><a href="/nginx-location/hanei/">次: 設定の確かめ方と反映 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://nginx.org/en/docs/http/ngx_http_rewrite_module.html" rel="noopener">nginx公式文書「Module ngx_http_rewrite_module」</a> (2026年12月25日に確認)</li><li>nginx.org の公式文書を2026年12月に読んでまとめました。版が違うと動きが違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/nginx-location/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>非公式のまとめです。本番の設定を変える前に、お使いの版の公式文書を確かめ、手元の環境で試してください。キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/nginx-location/about/">このサイトについて</a></div></div></footer>
+<script src="/nginx-location/assets/app.js" defer></script>
+</body>
+</html>

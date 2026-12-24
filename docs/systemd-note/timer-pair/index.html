@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>.timerと.serviceは同じ名前で対にする｜Unit=の役割 | systemdのタイマーとサービスノート</title>
+<meta name="description" content="backup.timer は、何も指定しなければ同じ名前の backup.service を起こします。別の名前を起こすときは Unit= を書きます。">
+<link rel="canonical" href="https://shoujikireview.com/systemd-note/timer-pair/">
+<meta property="og:title" content=".timerと.serviceは同じ名前で対にする｜Unit=の役割 | systemdのタイマーとサービスノート"><meta property="og:description" content="backup.timer は、何も指定しなければ同じ名前の backup.service を起こします。別の名前を起こすときは Unit= を書きます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/systemd-note/timer-pair/">
+<link rel="icon" href="/systemd-note/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/systemd-note/_kit/kit.css">
+<link rel="stylesheet" href="/systemd-note/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":".timerと.serviceは同じ名前で対にする｜Unit=の役割","description":"backup.timer は、何も指定しなければ同じ名前の backup.service を起こします。別の名前を起こすときは Unit= を書きます。","url":"https://shoujikireview.com/systemd-note/timer-pair/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"systemdのタイマーとサービスノート","url":"https://shoujikireview.com/systemd-note/","description":"systemd の .timer と .service の書き方を、1ページに1つの場面で。OnCalendar の式と次に当てはまる時刻、Persistent=、After= と Requires= の違いを、練習問題で確かめられます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"timerとserviceの対 確認クイズ","url":"https://shoujikireview.com/systemd-note/timer-pair/#drill","hasPart":[{"@type":"Question","name":"clean.timer に Unit= が無い場合、時間が来ると起こされるのは？","acceptedAnswer":{"@type":"Answer","text":"clean.service"}},{"@type":"Question","name":"タイマー固有の設定を書く区画の名前は？","acceptedAnswer":{"@type":"Answer","text":"[Timer]"}},{"@type":"Question","name":"a.timer で b.service を起こすときに使う指定は？","acceptedAnswer":{"@type":"Answer","text":"Unit=b.service"}},{"@type":"Question","name":"実行するコマンドを書くのはどのファイル？","acceptedAnswer":{"@type":"Answer","text":".service"}},{"@type":"Question","name":"Unit= に指定できないのは、末尾がどれの名前？","acceptedAnswer":{"@type":"Answer","text":".timer"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/systemd-note/"},{"@type":"ListItem","position":2,"name":"タイマーの設定","item":"https://shoujikireview.com/systemd-note/timer/"},{"@type":"ListItem","position":3,"name":"timerとserviceの対","item":"https://shoujikireview.com/systemd-note/timer-pair/"}]}</script>
+</head>
+<body data-base="/systemd-note/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/systemd-note/"><img src="/systemd-note/_kit/chars/owl.svg" alt="">systemdのタイマーとサービスノート</a>
+  <nav class="k-nav"><a href="/systemd-note/cal/">OnCalendarと時間の書き方</a><a href="/systemd-note/timer/">タイマーの設定</a><a href="/systemd-note/service/">サービスの設定</a><a href="/systemd-note/unit/">順番と置き場所</a><a href="/systemd-note/ichiran/">索引</a><a href="/systemd-note/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/systemd-note/">トップ</a> › <a href="/systemd-note/timer/">タイマーの設定</a> › timerとserviceの対</div>
+<span class="k-tag">タイマーの設定</span>
+<h1>.timerと.serviceは同じ名前で対にする｜Unit=の役割</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/systemd-note/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">タイマーのファイルに、実行するコマンドを書けばいいの？</div></div><div class="k-say"><div class="k-who"><img src="/systemd-note/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">コマンドは .service に書くのじゃ。タイマーはいつ起こすかだけを受け持つぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>backup.timer は、何も指定しなければ<b>同じ名前の backup.service</b> を起こします。別の名前を起こすときは Unit= を書きます。</div>
+<div class="k-table"><table><tr><th>ファイル</th><th>書く区画</th><th>中身</th></tr><tr><td>backup.timer</td><td>[Timer]</td><td>いつ起こすか</td></tr><tr><td>backup.service</td><td>[Service]</td><td>何を実行するか</td></tr></table></div>
+<h2>最小の例</h2>
+<div class="ex"><div class="ex-h"><b>1. backup.timer</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">[Unit]
+Description=Daily backup timer
+[Timer]
+OnCalendar=daily
+[Install]
+WantedBy=timers.target</div></div>
+<div class="ex"><div class="ex-h"><b>2. backup.service</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">[Unit]
+Description=Backup
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/backup.sh</div></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/systemd-note/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">名前は違っていても自動でつながる？</div></div><div class="k-say"><div class="k-who"><img src="/systemd-note/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">自動でつながるのは同じ名前の時じゃ。違うなら Unit= で指定するのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>自宅で定期バックアップを試したい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91SSD%20500GB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けSSDを探す</a></li><li><small>バックアップ先を分けたい人に</small><a href="https://www.amazon.co.jp/s?k=USB%E3%83%A1%E3%83%A2%E3%83%AA%20128GB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでUSBメモリを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/systemd-note/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="timer-pair-1"><div class="k-q">問1　clean.timer に Unit= が無い場合、時間が来ると起こされるのは？</div><button type="button">clean.socket</button><button type="button">crontab の clean の行</button><button type="button" data-ok>clean.service</button><div class="k-exp" hidden>拡張子を除いて同じ名前のサービスです。</div></div>
+<div class="k-quiz" data-id="timer-pair-2"><div class="k-q">問2　タイマー固有の設定を書く区画の名前は？</div><button type="button">[Service]</button><button type="button" data-ok>[Timer]</button><button type="button">[Time]</button><div class="k-exp" hidden>.timer ファイルには [Timer] 区画が必要です。</div></div>
+<div class="k-quiz" data-id="timer-pair-3"><div class="k-q">問3　a.timer で b.service を起こすときに使う指定は？</div><button type="button">ExecStart=b.service</button><button type="button">Exec=b</button><button type="button" data-ok>Unit=b.service</button><div class="k-exp" hidden>Unit= で起こす対象を変えます。</div></div>
+<div class="k-quiz" data-id="timer-pair-4"><div class="k-q">問4　実行するコマンドを書くのはどのファイル？</div><button type="button">.target</button><button type="button" data-ok>.service</button><button type="button">.timer</button><div class="k-exp" hidden>ExecStart= はサービス側の設定です。</div></div>
+<div class="k-quiz" data-id="timer-pair-5"><div class="k-q">問5　Unit= に指定できないのは、末尾がどれの名前？</div><button type="button">.target</button><button type="button">.service</button><button type="button" data-ok>.timer</button><div class="k-exp" hidden>対象は .timer 以外のユニットです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ユニットの書き方を通して学びたい人に</small><a href="https://www.amazon.co.jp/s?k=systemd%20%E5%85%A5%E9%96%80&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでsystemdの解説書を探す</a></li><li><small>ファイル名の対を書き出したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%A4%E3%83%B3%E3%83%87%E3%83%83%E3%82%AF%E3%82%B9%20%E4%BB%98%E7%AE%8B&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでインデックス付せんを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/systemd-note/monotonic/"><b>OnBootSecなど</b></a><a class="k-card" href="/systemd-note/oneshot/"><b>Type=oneshot</b></a><a class="k-card" href="/cron-kakikata/five-fields/"><b>cronの5つの欄の順番</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/systemd-note/time-span/">← 前: 時間の長さの書き方</a><a href="/systemd-note/monotonic/">次: OnBootSecなど →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://man7.org/linux/man-pages/man5/systemd.timer.5.html" rel="noopener">Linux man-pages「systemd.timer」</a> (2026年12月25日に確認)</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/systemd-note/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/systemd-note/about/">このサイトについて</a></div></div></footer>
+<script src="/systemd-note/assets/app.js" defer></script>
+</body>
+</html>

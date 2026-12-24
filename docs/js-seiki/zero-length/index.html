@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>空文字に一致する正規表現は exec が進まない。lastIndex を足す | JavaScriptの正規表現ノート</title>
+<meta name="description" content="0文字で一致すると lastIndex が増えません。手書きのループでは lastIndex++ を入れるか、+ で1文字以上にします。">
+<link rel="canonical" href="https://shoujikireview.com/js-seiki/zero-length/">
+<meta property="og:title" content="空文字に一致する正規表現は exec が進まない。lastIndex を足す | JavaScriptの正規表現ノート"><meta property="og:description" content="0文字で一致すると lastIndex が増えません。手書きのループでは lastIndex++ を入れるか、+ で1文字以上にします。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-seiki/zero-length/">
+<link rel="icon" href="/js-seiki/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-seiki/_kit/kit.css">
+<link rel="stylesheet" href="/js-seiki/assets/site.css">
+<link rel="stylesheet" href="/js-seiki/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"空文字に一致する正規表現は exec が進まない。lastIndex を足す","description":"0文字で一致すると lastIndex が増えません。手書きのループでは lastIndex++ を入れるか、+ で1文字以上にします。","url":"https://shoujikireview.com/js-seiki/zero-length/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptの正規表現ノート","url":"https://shoujikireview.com/js-seiki/","description":"JavaScript で正規表現を使っていてつまずく場面を、1ページに1つずつ確かめるサイトです。test と match の違い、g を付けたときの続きから探す動き、replace の関数、日本語の文字種を、短いコードと表示の結果で説明…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"空の一致 確認クイズ","url":"https://shoujikireview.com/js-seiki/zero-length/#drill","hasPart":[{"@type":"Question","name":"abc という文字列に使う。次のコードで表示されるのは？　console.log('abc'.replace(/x*/g, '-'));","acceptedAnswer":{"@type":"Answer","text":"-a-b-c-"}},{"@type":"Question","name":"exec の手書きループで、空の一致に備える1行は？","acceptedAnswer":{"@type":"Answer","text":"if (m[0] === '') re.lastIndex++;"}},{"@type":"Question","name":"一致が必ず1文字以上になるように \\d* を直すには、* を何に変える？","acceptedAnswer":{"@type":"Answer","text":"1回以上を表す +"}},{"@type":"Question","name":"文字列は a1 とする。次のコードで表示されるのは？　console.log('a1'.match(/\\d*/g).join('/'));","acceptedAnswer":{"@type":"Answer","text":"/1/"}},{"@type":"Question","name":"空の入力欄を /^\\d*$/ で調べた結果は？","acceptedAnswer":{"@type":"Answer","text":"true"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-seiki/"},{"@type":"ListItem","position":2,"name":"続きから探す","item":"https://shoujikireview.com/js-seiki/tsuzuki/"},{"@type":"ListItem","position":3,"name":"空の一致","item":"https://shoujikireview.com/js-seiki/zero-length/"}]}</script>
+</head>
+<body data-base="/js-seiki/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-seiki/"><img src="/js-seiki/_kit/chars/owl.svg" alt="">JavaScriptの正規表現ノート</a>
+  <nav class="k-nav"><a href="/js-seiki/shiraberu/">調べる・取り出す</a><a href="/js-seiki/tsuzuki/">続きから探す</a><a href="/js-seiki/okikae/">置き換えと分割</a><a href="/js-seiki/tsukuru/">パターンを作る</a><a href="/js-seiki/nihongo/">日本語の文字</a><a href="/js-seiki/ichiran/">索引</a><a href="/js-seiki/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-seiki/">トップ</a> › <a href="/js-seiki/tsuzuki/">続きから探す</a> › 空の一致</div>
+<span class="k-tag">続きから探す</span>
+<h1>空文字に一致する正規表現は exec が進まない。lastIndex を足す</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-seiki/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">/\d*/g を exec で回したら、同じ位置で止まらなくなったよ。</div></div><div class="k-say"><div class="k-who"><img src="/js-seiki/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">0文字の一致では lastIndex が動かぬ。自分で1つ進めるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>0文字で一致すると lastIndex が増えません</b>。手書きのループでは lastIndex++ を入れるか、+ で1文字以上にします。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">コード</p><pre class="code">const re = /\d&#42;/g;&#10;const m = re.exec('ab');&#10;console.log(m[0&#93;.length);&#10;console.log(re.lastIndex);&#10;console.log('ab'.match(/\d&#42;/g).length);&#10;console.log('ab'.match(/\d+/g));</pre><p class="pl">コンソールの表示</p><pre class="out">0&#10;0&#10;3&#10;null</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>0</td><td>0文字でも一致になる</td></tr><tr><td>2</td><td>0</td><td>位置が進んでいない</td></tr><tr><td>3</td><td>3</td><td>match は自分で進めて3件になる</td></tr><tr><td>4</td><td>null</td><td>1文字以上なら当たらない</td></tr></table></div>
+<h2>match と matchAll は自分で進む</h2>
+<p>match や matchAll、replace は、空の一致のあと内部で位置を進めます。止まらなくなるのは exec を手で繰り返すときです。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-seiki/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">* は0回でもいいから、数字の無い所も当たりなの？</div></div><div class="k-say"><div class="k-who"><img src="/js-seiki/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">そのとおりじゃ。0回の繰り返しは空の一致になる。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>打ち間違いを減らして試したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li><li><small>JavaScript を基礎から引き直したい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E6%9C%AC%20%E5%85%A5%E9%96%80&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScriptの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-seiki/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="zero-length-1"><div class="k-q">問1　abc という文字列に使う。次のコードで表示されるのは？　console.log(&#x27;abc&#x27;.replace(/x*/g, &#x27;-&#x27;));</div><button type="button">-abc</button><button type="button">abc</button><button type="button" data-ok>-a-b-c-</button><button type="button">a-b-c</button><div class="k-exp" hidden>x は無くても0回で一致するため、各文字の前と末尾に差し込まれます。</div></div>
+<div class="k-quiz" data-id="zero-length-2"><div class="k-q">問2　exec の手書きループで、空の一致に備える1行は？</div><button type="button" data-ok>if (m[0] === &#x27;&#x27;) re.lastIndex++;</button><button type="button">if (m === null) re.lastIndex++;</button><button type="button">if (m[0] === &#x27;&#x27;) re.lastIndex = 0;</button><button type="button">if (m.index === 0) break;</button><div class="k-exp" hidden>空の一致のときだけ位置を1つ進めます。0を入れると同じ所へ戻ります。</div></div>
+<div class="k-quiz" data-id="zero-length-3"><div class="k-q">問3　一致が必ず1文字以上になるように \d* を直すには、* を何に変える？</div><button type="button">0回か1回を表す ?</button><button type="button">( ) で囲んでから *</button><button type="button" data-ok>1回以上を表す +</button><button type="button">短く取る *?</button><div class="k-exp" hidden>? も *? も0回を許します。+ は1回以上です。</div></div>
+<div class="k-quiz" data-id="zero-length-4"><div class="k-q">問4　文字列は a1 とする。次のコードで表示されるのは？　console.log(&#x27;a1&#x27;.match(/\d*/g).join(&#x27;/&#x27;));</div><button type="button">1</button><button type="button">a/1</button><button type="button" data-ok>/1/</button><button type="button">0/1</button><div class="k-exp" hidden>位置0の空、1、末尾の空の3件です。区切り文字で並べると前後に空が出ます。</div></div>
+<div class="k-quiz" data-id="zero-length-5"><div class="k-q">問5　空の入力欄を /^\d*$/ で調べた結果は？</div><button type="button" data-ok>true</button><button type="button">null</button><button type="button">false</button><button type="button">例外</button><div class="k-exp" hidden>0文字も数字の0回の並びです。未入力を弾くには + を使います。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>成功と失敗の例を並べて貼りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E6%AD%A3%E6%96%B9%E5%BD%A2%2075mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正方形の付せんを探す</a></li><li><small>本を開いたままコードを打ちたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E6%9B%B8%E8%A6%8B%E5%8F%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでブックスタンドを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-seiki/test-lastindex/"><b>test が交互になる</b></a><a class="k-card" href="/js-seiki/shared-re/"><b>使い回しの取りこぼし</b></a></div>
+<div class="k-pager"><a href="/js-seiki/sticky-y/">← 前: y フラグ</a><a href="/js-seiki/replace-once/">次: 1つしか変わらない →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で実行した結果です。Node.js やほかのブラウザでは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-seiki/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-seiki/about/">このサイトについて</a></div></div></footer>
+<script src="/js-seiki/assets/app.js" defer></script>
+</body>
+</html>

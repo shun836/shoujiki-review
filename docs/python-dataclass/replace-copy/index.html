@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>dataclasses.replaceで一部だけ変えた写しを作る時の注意 | Pythonのdataclassの場面帳</title>
+<meta name="description" content="replace(元, 項目=値) は新しいインスタンスを作ります。渡さない項目は同じオブジェクトを引き継ぎ、__post_init__ も動きます。">
+<link rel="canonical" href="https://shoujikireview.com/python-dataclass/replace-copy/">
+<meta property="og:title" content="dataclasses.replaceで一部だけ変えた写しを作る時の注意 | Pythonのdataclassの場面帳"><meta property="og:description" content="replace(元, 項目=値) は新しいインスタンスを作ります。渡さない項目は同じオブジェクトを引き継ぎ、__post_init__ も動きます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-dataclass/replace-copy/">
+<link rel="icon" href="/python-dataclass/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-dataclass/_kit/kit.css">
+<link rel="stylesheet" href="/python-dataclass/assets/site.css">
+<link rel="stylesheet" href="/python-dataclass/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"dataclasses.replaceで一部だけ変えた写しを作る時の注意","description":"replace(元, 項目=値) は新しいインスタンスを作ります。渡さない項目は同じオブジェクトを引き継ぎ、__post_init__ も動きます。","url":"https://shoujikireview.com/python-dataclass/replace-copy/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのdataclassの場面帳","url":"https://shoujikireview.com/python-dataclass/","description":"Python の dataclass を「初期値が全部の分で同じ値になる」「set に入れられない」のように1場面1ページでまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"一部を変えた写し 確認クイズ","url":"https://shoujikireview.com/python-dataclass/replace-copy/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nfrom dataclasses import dataclass, replace\n@dataclass\nclass A:\n    v: list\n    n: int = 0\na = A([])\nb = replace(a, n=1)\nb.v.append(5)\nprint(a.v, a.n)","acceptedAnswer":{"@type":"Answer","text":"[5] 0"}},{"@type":"Question","name":"次のコードの表示は？\nfrom dataclasses import dataclass, replace\n@dataclass\nclass A:\n    n: int\n    def __post_init__(self):\n        self.n += 1\na = A(1)\nprint(replace(a).n)","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\nfrom dataclasses import dataclass, replace, field\n@dataclass\nclass A:\n    x: int\n    s: int = field(init=False, default=0)\nreplace(A(1), s=5)","acceptedAnswer":{"@type":"Answer","text":"ValueError"}},{"@type":"Question","name":"中のリストも別にした写しを作るには？","acceptedAnswer":{"@type":"Answer","text":"replace でリストも新しく渡す"}},{"@type":"Question","name":"replace で値を2回足してしまうことがあるのは、どんな時？","acceptedAnswer":{"@type":"Answer","text":"__post_init__ が受け取った値に加工する時"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-dataclass/"},{"@type":"ListItem","position":2,"name":"変換とコピー","item":"https://shoujikireview.com/python-dataclass/convert/"},{"@type":"ListItem","position":3,"name":"一部を変えた写し","item":"https://shoujikireview.com/python-dataclass/replace-copy/"}]}</script>
+</head>
+<body data-base="/python-dataclass/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-dataclass/"><img src="/python-dataclass/_kit/chars/owl.svg" alt="">Pythonのdataclassの場面帳</a>
+  <nav class="k-nav"><a href="/python-dataclass/init/">初期値と項目の設定</a><a href="/python-dataclass/show/">表示と比べ方</a><a href="/python-dataclass/frozen/">固定とハッシュ</a><a href="/python-dataclass/order/">並べかえ</a><a href="/python-dataclass/convert/">変換とコピー</a><a href="/python-dataclass/ichiran/">索引</a><a href="/python-dataclass/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-dataclass/">トップ</a> › <a href="/python-dataclass/convert/">変換とコピー</a> › 一部を変えた写し</div>
+<span class="k-tag">変換とコピー</span>
+<h1>dataclasses.replaceで一部だけ変えた写しを作る時の注意</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-dataclass/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">1つの値だけ違う版を作りたいの。</div></div><div class="k-say"><div class="k-who"><img src="/python-dataclass/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">replace() に、変える項目だけを渡すのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>replace(元, 項目=値) は新しいインスタンスを作ります</b>。渡さない項目は同じオブジェクトを引き継ぎ、__post_init__ も動きます。</div>
+<h2>浅い写し</h2>
+<p class="pl">浅い写し</p><pre class="code">from dataclasses import dataclass, replace&#10;&#10;@dataclass&#10;class Team:&#10;    name: str&#10;    members: list&#10;&#10;a = Team("A", ["ミミ"&#93;)&#10;b = replace(a, name="B")&#10;b.members.append("ふくろう")&#10;print(a.members)&#10;print(a.members is b.members)</pre><p class="pl">実行結果</p><pre class="out">['ミミ', 'ふくろう'&#93;&#10;True</pre>
+<h2>replace の動き</h2>
+<div class="k-table"><table><tr><th>対象</th><th>扱い</th></tr><tr><td>渡した項目</td><td>新しい値</td></tr><tr><td>渡さない項目</td><td>同じオブジェクト</td></tr><tr><td>__post_init__</td><td>もう一度動く</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-dataclass/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">replace なら中のリストも写されるよね？</div></div><div class="k-say"><div class="k-who"><img src="/python-dataclass/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">写されぬのじゃ。リストは元と同じ物を指すぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>データの持ち方を読みやすく直したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%AA%E3%83%BC%E3%83%80%E3%83%96%E3%83%AB%E3%82%B3%E3%83%BC%E3%83%89%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで読みやすいコードの本を探す</a></li><li><small>下線やかっこの入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-dataclass/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="replace-copy-1"><div class="k-q">問1　次のコードの表示は？
+from dataclasses import dataclass, replace
+@dataclass
+class A:
+    v: list
+    n: int = 0
+a = A([])
+b = replace(a, n=1)
+b.v.append(5)
+print(a.v, a.n)</div><button type="button" data-ok>[5] 0</button><button type="button">[5] 1</button><button type="button">[] 0</button><div class="k-exp" hidden>リストは共有し、n は写しだけが 1 です。</div></div>
+<div class="k-quiz" data-id="replace-copy-2"><div class="k-q">問2　次のコードの表示は？
+from dataclasses import dataclass, replace
+@dataclass
+class A:
+    n: int
+    def __post_init__(self):
+        self.n += 1
+a = A(1)
+print(replace(a).n)</div><button type="button">1</button><button type="button" data-ok>3</button><button type="button">2</button><div class="k-exp" hidden>a.n は 2 で、replace がそれを渡して __post_init__ がまた 1 を足します。</div></div>
+<div class="k-quiz" data-id="replace-copy-3"><div class="k-q">問3　次のコードを実行するとどうなる？
+from dataclasses import dataclass, replace, field
+@dataclass
+class A:
+    x: int
+    s: int = field(init=False, default=0)
+replace(A(1), s=5)</div><button type="button">AttributeError</button><button type="button" data-ok>ValueError</button><button type="button">FrozenInstanceError</button><div class="k-exp" hidden>init=False の項目は replace で指定できません。</div></div>
+<div class="k-quiz" data-id="replace-copy-4"><div class="k-q">問4　中のリストも別にした写しを作るには？</div><button type="button" data-ok>replace でリストも新しく渡す</button><button type="button">== で比べてから使う</button><button type="button">replace を2回続けて呼ぶ</button><div class="k-exp" hidden>例えば members=list(a.members) と渡します。</div></div>
+<div class="k-quiz" data-id="replace-copy-5"><div class="k-q">問5　replace で値を2回足してしまうことがあるのは、どんな時？</div><button type="button" data-ok>__post_init__ が受け取った値に加工する時</button><button type="button">項目が文字列だけの時</button><button type="button">eq=False にした時</button><div class="k-exp" hidden>replace は新しく作るので、加工がもう一度かかります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>仕事で書き方を何度も引く人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引きレシピ本を探す</a></li><li><small>標準ライブラリの部品を調べたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A8%99%E6%BA%96%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 標準ライブラリの本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-dataclass/post-init-derive/"><b>計算した項目</b></a><a class="k-card" href="/python-dataclass/frozen-post-init/"><b>frozenで値を作る</b></a></div>
+<div class="k-pager"><a href="/python-dataclass/astuple-values/">← 前: タプルに変える</a><a href="/python-dataclass/dict-to-dataclass/">次: 辞書から作る →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/dataclasses.html" rel="noopener">Python 公式ドキュメント「dataclasses」</a> (2026年12月24日に確認)</li><li>表示やエラー文は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-dataclass/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-dataclass/about/">このサイトについて</a></div></div></footer>
+<script src="/python-dataclass/assets/app.js" defer></script>
+</body>
+</html>

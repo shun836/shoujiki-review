@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>frozenのdataclassで__post_init__から値を入れる。object.__setattr__ | Pythonのdataclassの場面帳</title>
+<meta name="description" content="frozen の dataclass では object.__setattr__(self, &quot;名前&quot;, 値) で入れます。使うのは作る時の準備だけにします。">
+<link rel="canonical" href="https://shoujikireview.com/python-dataclass/frozen-post-init/">
+<meta property="og:title" content="frozenのdataclassで__post_init__から値を入れる。object.__setattr__ | Pythonのdataclassの場面帳"><meta property="og:description" content="frozen の dataclass では object.__setattr__(self, &quot;名前&quot;, 値) で入れます。使うのは作る時の準備だけにします。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-dataclass/frozen-post-init/">
+<link rel="icon" href="/python-dataclass/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-dataclass/_kit/kit.css">
+<link rel="stylesheet" href="/python-dataclass/assets/site.css">
+<link rel="stylesheet" href="/python-dataclass/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"frozenのdataclassで__post_init__から値を入れる。object.__setattr__","description":"frozen の dataclass では object.__setattr__(self, \"名前\", 値) で入れます。使うのは作る時の準備だけにします。","url":"https://shoujikireview.com/python-dataclass/frozen-post-init/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのdataclassの場面帳","url":"https://shoujikireview.com/python-dataclass/","description":"Python の dataclass を「初期値が全部の分で同じ値になる」「set に入れられない」のように1場面1ページでまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"frozenで値を作る 確認クイズ","url":"https://shoujikireview.com/python-dataclass/frozen-post-init/#drill","hasPart":[{"@type":"Question","name":"次のコードを実行するとどうなる？\nfrom dataclasses import dataclass\n@dataclass(frozen=True)\nclass A:\n    x: int\n    def __post_init__(self):\n        self.x = abs(self.x)\nA(-1)","acceptedAnswer":{"@type":"Answer","text":"FrozenInstanceError"}},{"@type":"Question","name":"次のコードの表示は？\nfrom dataclasses import dataclass\n@dataclass(frozen=True)\nclass A:\n    x: int\n    def __post_init__(self):\n        object.__setattr__(self, \"x\", abs(self.x))\nprint(A(-4).x)","acceptedAnswer":{"@type":"Answer","text":"4"}},{"@type":"Question","name":"次のコードの表示は？\nfrom dataclasses import dataclass\n@dataclass(frozen=True)\nclass A:\n    s: str\n    def __post_init__(self):\n        self.s.strip()\nprint(len(A(\" a \").s))","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"frozen の dataclass で setattr(self, \"x\", 1) が失敗するのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"クラスの __setattr__ が呼ばれて止めるから"}},{"@type":"Question","name":"frozen のクラスで object.__setattr__ を使う場所として向くのは？","acceptedAnswer":{"@type":"Answer","text":"__post_init__ で最初の値を整える所"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-dataclass/"},{"@type":"ListItem","position":2,"name":"作った直後の処理","item":"https://shoujikireview.com/python-dataclass/post/"},{"@type":"ListItem","position":3,"name":"frozenで値を作る","item":"https://shoujikireview.com/python-dataclass/frozen-post-init/"}]}</script>
+</head>
+<body data-base="/python-dataclass/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-dataclass/"><img src="/python-dataclass/_kit/chars/owl.svg" alt="">Pythonのdataclassの場面帳</a>
+  <nav class="k-nav"><a href="/python-dataclass/init/">初期値と項目の設定</a><a href="/python-dataclass/show/">表示と比べ方</a><a href="/python-dataclass/frozen/">固定とハッシュ</a><a href="/python-dataclass/order/">並べかえ</a><a href="/python-dataclass/convert/">変換とコピー</a><a href="/python-dataclass/ichiran/">索引</a><a href="/python-dataclass/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-dataclass/">トップ</a> › <a href="/python-dataclass/post/">作った直後の処理</a> › frozenで値を作る</div>
+<span class="k-tag">作った直後の処理</span>
+<h1>frozenのdataclassで__post_init__から値を入れる。object.__setattr__</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-dataclass/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">frozen にしたら、__post_init__ の self.total = で FrozenInstanceError が出たの。</div></div><div class="k-say"><div class="k-who"><img src="/python-dataclass/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">作っている最中でも、普通の代入は止められるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>frozen の dataclass では object.__setattr__(self, &quot;名前&quot;, 値) で入れます</b>。使うのは作る時の準備だけにします。</div>
+<h2>合計を作る</h2>
+<p class="pl">合計を作る</p><pre class="code">from dataclasses import dataclass, field&#10;&#10;@dataclass(frozen=True)&#10;class Cart:&#10;    price: int&#10;    qty: int&#10;    total: int = field(init=False)&#10;&#10;    def __post_init__(self):&#10;        object.__setattr__(self, "total", self.price &#42; self.qty)&#10;&#10;print(Cart(120, 3))</pre><p class="pl">実行結果</p><pre class="out">Cart(price=120, qty=3, total=360)</pre>
+<h2>frozen での代入</h2>
+<div class="k-table"><table><tr><th>書き方</th><th>結果</th></tr><tr><td>self.total = 1</td><td>FrozenInstanceError</td></tr><tr><td>setattr(self, &quot;total&quot;, 1)</td><td>FrozenInstanceError</td></tr><tr><td>object.__setattr__(...)</td><td>入る</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-dataclass/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">setattr() なら通り抜けられるのでは？</div></div><div class="k-say"><div class="k-who"><img src="/python-dataclass/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">通れぬ。setattr はクラスの禁止の処理を通るからじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>クラスの仕組みまで合わせて知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%E5%85%A5%E9%96%80%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 中級者向けの本を探す</a></li><li><small>データの持ち方を読みやすく直したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%AA%E3%83%BC%E3%83%80%E3%83%96%E3%83%AB%E3%82%B3%E3%83%BC%E3%83%89%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで読みやすいコードの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-dataclass/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="frozen-post-init-1"><div class="k-q">問1　次のコードを実行するとどうなる？
+from dataclasses import dataclass
+@dataclass(frozen=True)
+class A:
+    x: int
+    def __post_init__(self):
+        self.x = abs(self.x)
+A(-1)</div><button type="button">TypeError</button><button type="button">ValueError</button><button type="button" data-ok>FrozenInstanceError</button><div class="k-exp" hidden>__post_init__ の中でも、属性への代入は禁止されています。</div></div>
+<div class="k-quiz" data-id="frozen-post-init-2"><div class="k-q">問2　次のコードの表示は？
+from dataclasses import dataclass
+@dataclass(frozen=True)
+class A:
+    x: int
+    def __post_init__(self):
+        object.__setattr__(self, &quot;x&quot;, abs(self.x))
+print(A(-4).x)</div><button type="button">-4</button><button type="button">0</button><button type="button" data-ok>4</button><div class="k-exp" hidden>object の __setattr__ は、dataclass の禁止を通らずに入れます。</div></div>
+<div class="k-quiz" data-id="frozen-post-init-3"><div class="k-q">問3　次のコードの表示は？
+from dataclasses import dataclass
+@dataclass(frozen=True)
+class A:
+    s: str
+    def __post_init__(self):
+        self.s.strip()
+print(len(A(&quot; a &quot;).s))</div><button type="button">2</button><button type="button">1</button><button type="button" data-ok>3</button><div class="k-exp" hidden>strip は新しい文字列を返すだけで、項目には入っていません。</div></div>
+<div class="k-quiz" data-id="frozen-post-init-4"><div class="k-q">問4　frozen の dataclass で setattr(self, &quot;x&quot;, 1) が失敗するのはなぜ？</div><button type="button">setattr は新しい名前しか扱えないから</button><button type="button">x の型の注記と違う値だから</button><button type="button" data-ok>クラスの __setattr__ が呼ばれて止めるから</button><div class="k-exp" hidden>setattr は代入文と同じ道を通ります。</div></div>
+<div class="k-quiz" data-id="frozen-post-init-5"><div class="k-q">問5　frozen のクラスで object.__setattr__ を使う場所として向くのは？</div><button type="button">比べるたびに値を変える所</button><button type="button">利用者がいつでも呼ぶ更新用の所</button><button type="button" data-ok>__post_init__ で最初の値を整える所</button><div class="k-exp" hidden>作った後に変えると、固定の約束もハッシュも崩れます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>自分で書いて練習したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%20%E7%B7%B4%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li><li><small>標準ライブラリの部品を調べたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A8%99%E6%BA%96%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 標準ライブラリの本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-dataclass/replace-copy/"><b>一部を変えた写し</b></a><a class="k-card" href="/python-dataclass/post-init-derive/"><b>計算した項目</b></a></div>
+<div class="k-pager"><a href="/python-dataclass/json-dumps-error/">← 前: JSONに書き出す</a><a href="/python-dataclass/post-init-derive/">次: 計算した項目 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/dataclasses.html" rel="noopener">Python 公式ドキュメント「dataclasses」</a> (2026年12月24日に確認)</li><li>表示やエラー文は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-dataclass/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-dataclass/about/">このサイトについて</a></div></div></footer>
+<script src="/python-dataclass/assets/app.js" defer></script>
+</body>
+</html>

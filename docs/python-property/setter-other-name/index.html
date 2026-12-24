@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>setterが呼ばれないのはメソッド名がpropertyと違うから | Pythonのpropertyと属性ノート</title>
+<meta name="description" content="setter のメソッド名は property と同じにします。別名にすると、setter 付きの property は別名の方にでき、元の名前は読むだけのままです。">
+<link rel="canonical" href="https://shoujikireview.com/python-property/setter-other-name/">
+<meta property="og:title" content="setterが呼ばれないのはメソッド名がpropertyと違うから | Pythonのpropertyと属性ノート"><meta property="og:description" content="setter のメソッド名は property と同じにします。別名にすると、setter 付きの property は別名の方にでき、元の名前は読むだけのままです。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-property/setter-other-name/">
+<link rel="icon" href="/python-property/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-property/_kit/kit.css">
+<link rel="stylesheet" href="/python-property/assets/site.css">
+<link rel="stylesheet" href="/python-property/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"setterが呼ばれないのはメソッド名がpropertyと違うから","description":"setter のメソッド名は property と同じにします。別名にすると、setter 付きの property は別名の方にでき、元の名前は読むだけのままです。","url":"https://shoujikireview.com/python-property/setter-other-name/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのpropertyと属性ノート","url":"https://shoujikireview.com/python-property/","description":"Python で「property に代入できない」「setter の確かめが効かない」「__slots__ を付けたら vars() が使えない」といった場面を、1ページ1つの問いで確かめるサイトです。コードと実行結果は Python …","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"setter名の違い 確認クイズ","url":"https://shoujikireview.com/python-property/setter-other-name/#drill","hasPart":[{"@type":"Question","name":"Python 3.12で次のコードを実行すると出る例外は？\nclass C:\n    @property\n    def a(self):\n        return 1\n    @a.setter\n    def set_a(self, v):\n        pass\nC().a = 2","acceptedAnswer":{"@type":"Answer","text":"AttributeError"}},{"@type":"Question","name":"Python 3.12で次のコードを実行すると出る例外は？\nclass C:\n    def __init__(self):\n        self._a = 1\n    @property\n    def a(self):\n        return self._a\n    @a.setter\n    def set_a(self, v):\n        self._a = v\nC().set_a(5)","acceptedAnswer":{"@type":"Answer","text":"TypeError"}},{"@type":"Question","name":"@price.setter を付けたメソッドを set_price という名前にすると、setter を持つ property はどの名前になる？","acceptedAnswer":{"@type":"Answer","text":"set_price"}},{"@type":"Question","name":"setter を書いたのに「has no setter」と出る時、まず確かめることは？","acceptedAnswer":{"@type":"Answer","text":"setter のメソッド名が property の名前と同じか"}},{"@type":"Question","name":"@price.setter のメソッドも price という名前にする理由は？","acceptedAnswer":{"@type":"Answer","text":"setter を足した新しい property で price を置きかえるため"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-property/"},{"@type":"ListItem","position":2,"name":"値の確かめ","item":"https://shoujikireview.com/python-property/check/"},{"@type":"ListItem","position":3,"name":"setter名の違い","item":"https://shoujikireview.com/python-property/setter-other-name/"}]}</script>
+</head>
+<body data-base="/python-property/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-property/"><img src="/python-property/_kit/chars/owl.svg" alt="">Pythonのpropertyと属性ノート</a>
+  <nav class="k-nav"><a href="/python-property/ro/">読むだけの属性</a><a href="/python-property/check/">値の確かめ</a><a href="/python-property/calc/">計算する属性</a><a href="/python-property/cv/">クラス変数との違い</a><a href="/python-property/slots/">__slots__</a><a href="/python-property/ichiran/">索引</a><a href="/python-property/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-property/">トップ</a> › <a href="/python-property/check/">値の確かめ</a> › setter名の違い</div>
+<span class="k-tag">値の確かめ</span>
+<h1>setterが呼ばれないのはメソッド名がpropertyと違うから</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-property/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">@price.setter を付けたのに、price への代入がエラーになるの。</div></div><div class="k-say"><div class="k-who"><img src="/python-property/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">メソッドの名前を set_price にしておらぬか。名前は price にそろえるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>setter のメソッド名は property と同じ</b>にします。別名にすると、setter 付きの property は別名の方にでき、元の名前は読むだけのままです。</div>
+<h2>別の名前にすると</h2>
+<p class="pl">別の名前にすると</p><pre class="code">class Item:&#10;    def __init__(self):&#10;        self._price = 0&#10;&#10;    @property&#10;    def price(self):&#10;        return self._price&#10;&#10;    @price.setter&#10;    def set_price(self, v):&#10;        self._price = v&#10;&#10;i = Item()&#10;i.set_price = 50&#10;print(i.price)&#10;i.price = 80</pre><p class="pl">実行結果</p><pre class="out">50&#10;AttributeError: property 'price' of 'Item' object has no setter</pre>
+<h2>できあがる2つの名前</h2>
+<div class="k-table"><table><tr><th>名前</th><th>読む</th><th>代入</th></tr><tr><td>price</td><td>できる</td><td>できない</td></tr><tr><td>set_price</td><td>できる</td><td>できる</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-property/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">set_price(50) と呼ぶのでは？</div></div><div class="k-say"><div class="k-who"><img src="/python-property/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">それも違う。set_price は property じゃから、代入で使う形になってしまうのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>属性を探す仕組みや特殊メソッドまで知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%E5%85%A5%E9%96%80%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 中級者向けの本を探す</a></li><li><small>小さなクラスを自分で書いて試したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%20%E7%B7%B4%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-property/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="setter-other-name-1"><div class="k-q">問1　Python 3.12で次のコードを実行すると出る例外は？
+class C:
+    @property
+    def a(self):
+        return 1
+    @a.setter
+    def set_a(self, v):
+        pass
+C().a = 2</div><button type="button" data-ok>AttributeError</button><button type="button">TypeError</button><button type="button">RecursionError</button><div class="k-exp" hidden>a の方には setter がありません。</div></div>
+<div class="k-quiz" data-id="setter-other-name-2"><div class="k-q">問2　Python 3.12で次のコードを実行すると出る例外は？
+class C:
+    def __init__(self):
+        self._a = 1
+    @property
+    def a(self):
+        return self._a
+    @a.setter
+    def set_a(self, v):
+        self._a = v
+C().set_a(5)</div><button type="button">NameError</button><button type="button" data-ok>TypeError</button><button type="button">AttributeError</button><div class="k-exp" hidden>set_a を読むと値の 1 が返り、1(5) を呼ぶことになります。</div></div>
+<div class="k-quiz" data-id="setter-other-name-3"><div class="k-q">問3　@price.setter を付けたメソッドを set_price という名前にすると、setter を持つ property はどの名前になる？</div><button type="button">どちらにもできない</button><button type="button" data-ok>set_price</button><button type="button">price</button><div class="k-exp" hidden>デコレータの結果は、その下で定義した名前に入ります。</div></div>
+<div class="k-quiz" data-id="setter-other-name-4"><div class="k-q">問4　setter を書いたのに「has no setter」と出る時、まず確かめることは？</div><button type="button" data-ok>setter のメソッド名が property の名前と同じか</button><button type="button">setter が return しているか</button><button type="button">setter がクラスの先頭にあるか</button><div class="k-exp" hidden>名前が違うと、元の property は読むだけのままです。</div></div>
+<div class="k-quiz" data-id="setter-other-name-5"><div class="k-q">問5　@price.setter のメソッドも price という名前にする理由は？</div><button type="button" data-ok>setter を足した新しい property で price を置きかえるため</button><button type="button">同じ名前でないと文法エラーになるため</button><button type="button">同じ名前の関数は自動でまとめて呼ばれるため</button><div class="k-exp" hidden>price.setter は setter を加えた property を返し、それが定義した名前に入ります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>下線やかっこの入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li><li><small>どの名前がどこに保存されるか図に描いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-property/init-bypass/"><b>作る時に素通り</b></a><a class="k-card" href="/python-property/subclass-setter/"><b>子でsetterを足す</b></a></div>
+<div class="k-pager"><a href="/python-property/init-bypass/">← 前: 作る時に素通り</a><a href="/python-property/convert-input/">次: 文字列の変換 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12.10 で実行して確かめました。</li><li>エラー文や表示は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-property/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-property/about/">このサイトについて</a></div></div></footer>
+<script src="/python-property/assets/app.js" defer></script>
+</body>
+</html>

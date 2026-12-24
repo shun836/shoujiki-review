@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>圧縮応答のContent-Lengthはどちらの大きさ？HEADの読み方 | HTTPの圧縮Content-Encodingノート</title>
+<meta name="description" content="Content-Encoding を付けた応答の Content-Length は圧縮後のバイト数です。この例では欄が1114、展開後が7385バイトでした。">
+<link rel="canonical" href="https://shoujikireview.com/http-asshuku/content-length/">
+<meta property="og:title" content="圧縮応答のContent-Lengthはどちらの大きさ？HEADの読み方 | HTTPの圧縮Content-Encodingノート"><meta property="og:description" content="Content-Encoding を付けた応答の Content-Length は圧縮後のバイト数です。この例では欄が1114、展開後が7385バイトでした。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/http-asshuku/content-length/">
+<link rel="icon" href="/http-asshuku/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/http-asshuku/_kit/kit.css">
+<link rel="stylesheet" href="/http-asshuku/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"圧縮応答のContent-Lengthはどちらの大きさ？HEADの読み方","description":"Content-Encoding を付けた応答の Content-Length は圧縮後のバイト数です。この例では欄が1114、展開後が7385バイトでした。","url":"https://shoujikireview.com/http-asshuku/content-length/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"HTTPの圧縮Content-Encodingノート","url":"https://shoujikireview.com/http-asshuku/","description":"「圧縮を有効にしたのに小さくならない」「gzip が二重になって文字化けする」。HTTP の圧縮を、1ページ1つの問いで読めるようにまとめました。仕様の決まりと、大きさを測った例を分けて書いています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"Content-Lengthと圧縮 確認クイズ","url":"https://shoujikireview.com/http-asshuku/content-length/#drill","hasPart":[{"@type":"Question","name":"Content-Encoding: gzip で Content-Length: 1114 の応答。1114が数えるのはどれ？","acceptedAnswer":{"@type":"Answer","text":"圧縮後の本文のバイト数"}},{"@type":"Question","name":"展開後7385バイトの本文を gzip で1114バイトにして送る。欄に7385と書くと何が起こる？","acceptedAnswer":{"@type":"Answer","text":"受け手が足りない分を待つなどの不具合になる"}},{"@type":"Question","name":"Python の urllib で gzip の応答を読んだ (追加の設定なし)。read() の長さと一致するのはどれ？","acceptedAnswer":{"@type":"Answer","text":"Content-Length の値"}},{"@type":"Question","name":"HEAD の応答に Content-Encoding: gzip がある。本文は？","acceptedAnswer":{"@type":"Answer","text":"送られない"}},{"@type":"Question","name":"ダウンロードの進み具合を、展開後の量と Content-Length の割り算で出した。gzip 応答で起こることはどれ？","acceptedAnswer":{"@type":"Answer","text":"100%を超えうる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/http-asshuku/"},{"@type":"ListItem","position":2,"name":"キャッシュと範囲の落とし穴","item":"https://shoujikireview.com/http-asshuku/wana/"},{"@type":"ListItem","position":3,"name":"Content-Lengthと圧縮","item":"https://shoujikireview.com/http-asshuku/content-length/"}]}</script>
+</head>
+<body data-base="/http-asshuku/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/http-asshuku/"><img src="/http-asshuku/_kit/chars/owl.svg" alt="">HTTPの圧縮Content-Encodingノート</a>
+  <nav class="k-nav"><a href="/http-asshuku/yaritori/">ヘッダーのやりとり</a><a href="/http-asshuku/houshiki/">圧縮の方式</a><a href="/http-asshuku/ookisa/">大きさと向き不向き</a><a href="/http-asshuku/wana/">キャッシュと範囲の落とし穴</a><a href="/http-asshuku/kakunin/">確かめ方と不具合</a><a href="/http-asshuku/ichiran/">索引</a><a href="/http-asshuku/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/http-asshuku/">トップ</a> › <a href="/http-asshuku/wana/">キャッシュと範囲の落とし穴</a> › Content-Lengthと圧縮</div>
+<span class="k-tag">キャッシュと範囲の落とし穴</span>
+<h1>圧縮応答のContent-Lengthはどちらの大きさ？HEADの読み方</h1>
+<div class="k-meta"><span>出典つき・練習問題つき</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/http-asshuku/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">Content-Length が1114なのに、受け取った文章は7385バイトだったの。</div></div><div class="k-say"><div class="k-who"><img src="/http-asshuku/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">長さの欄は圧縮後を数える。展開した後の大きさとは違うのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>Content-Encoding を付けた応答の Content-Length は<b>圧縮後のバイト数</b>です。この例では欄が1114、展開後が7385バイトでした。</div>
+<div class="k-table"><table><tr><th>確かめた値 (手元の試験用サーバー)</th><th>結果</th></tr><tr><td>Content-Length</td><td>1114</td></tr><tr><td>届いた本文</td><td>1114バイト</td></tr><tr><td>展開した本文</td><td>7385バイト</td></tr></table></div>
+<h2>HEAD でも圧縮版の情報</h2>
+<p>HEAD は本文を返さず、同じ GET なら返る表現の情報を伝えます。試験用サーバーの HEAD では、Content-Length が1114、Content-Encoding が gzip、本文は0バイトでした。実際のサーバーが HEAD で圧縮後の長さを返すかは、実装で確かめてください。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/http-asshuku/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">長さと受け取った文字の量が違うのは、通信が欠けた印だね。</div></div><div class="k-say"><div class="k-who"><img src="/http-asshuku/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">自動で展開する道具なら、違うのがふつうじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ヘッダーと本文の長さを手元で確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%91%E3%82%B1%E3%83%83%E3%83%88%E8%A7%A3%E6%9E%90%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでネットワーク解析の本を探す</a></li><li><small>割合の計算を確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E9%9B%BB%E5%8D%93%20%E5%A4%A7%E3%81%8D%E3%81%84&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで電卓を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/http-asshuku/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="content-length-1"><div class="k-q">問1　Content-Encoding: gzip で Content-Length: 1114 の応答。1114が数えるのはどれ？</div><button type="button">展開後のバイト数</button><button type="button">ヘッダーを含む全体</button><button type="button" data-ok>圧縮後の本文のバイト数</button><div class="k-exp" hidden>表現は符号化した形で定義されます。</div></div>
+<div class="k-quiz" data-id="content-length-2"><div class="k-q">問2　展開後7385バイトの本文を gzip で1114バイトにして送る。欄に7385と書くと何が起こる？</div><button type="button">自動で圧縮後の値に直される</button><button type="button" data-ok>受け手が足りない分を待つなどの不具合になる</button><button type="button">何も影響しない</button><div class="k-exp" hidden>長さは本文の区切りに使うので、実際に送る量と合わせます。</div></div>
+<div class="k-quiz" data-id="content-length-3"><div class="k-q">問3　Python の urllib で gzip の応答を読んだ (追加の設定なし)。read() の長さと一致するのはどれ？</div><button type="button" data-ok>Content-Length の値</button><button type="button">0</button><button type="button">展開後の大きさ</button><div class="k-exp" hidden>urllib は自動で展開しないので、1114バイトがそのまま返りました。</div></div>
+<div class="k-quiz" data-id="content-length-4"><div class="k-q">問4　HEAD の応答に Content-Encoding: gzip がある。本文は？</div><button type="button" data-ok>送られない</button><button type="button">gzip の本文が付く</button><button type="button">展開した本文が付く</button><div class="k-exp" hidden>HEAD は内容を送らないメソッドです。</div></div>
+<div class="k-quiz" data-id="content-length-5"><div class="k-q">問5　ダウンロードの進み具合を、展開後の量と Content-Length の割り算で出した。gzip 応答で起こることはどれ？</div><button type="button" data-ok>100%を超えうる</button><button type="button">常に0%になる</button><button type="button">常に正しい</button><div class="k-exp" hidden>分母は圧縮後、分子は展開後だと合いません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>Pythonの通信を学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%8D%E3%83%83%E3%83%88%E3%83%AF%E3%83%BC%E3%82%AF%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPythonのネットワークの本を探す</a></li><li><small>確認した値を書き残したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%20B6&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで小さめのノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/http-asshuku/range/"><b>圧縮とRange</b></a><a class="k-card" href="/http-asshuku/vary/"><b>Vary: Accept-Encoding</b></a><a class="k-card" href="/http-asshuku/etag/"><b>圧縮版のETag</b></a></div>
+<div class="k-pager"><a href="/http-asshuku/etag/">← 前: 圧縮版のETag</a><a href="/http-asshuku/range/">次: 圧縮とRange →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.rfc-editor.org/rfc/rfc9110.html" rel="noopener">RFC 9110 HTTP Semantics (2022年6月)</a> (2026年12月24日に確認)</li><li>大きさの例は Python 3.12 の gzip・zlib で、各ページに書いたデータと圧縮の段階で測った値です。中身や段階、ライブラリの版が変わると値は変わります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/http-asshuku/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/http-asshuku/about/">このサイトについて</a></div></div></footer>
+<script src="/http-asshuku/assets/app.js" defer></script>
+</body>
+</html>

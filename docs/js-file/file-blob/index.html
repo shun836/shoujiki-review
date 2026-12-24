@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>File と Blob の違い。File は Blob の一種 | JavaScriptでファイルを読む・保存するノート</title>
+<meta name="description" content="File は Blob を引き継いでいるので、text() や slice() がそのまま使えます。逆に、Blob には name がありません。">
+<link rel="canonical" href="https://shoujikireview.com/js-file/file-blob/">
+<meta property="og:title" content="File と Blob の違い。File は Blob の一種 | JavaScriptでファイルを読む・保存するノート"><meta property="og:description" content="File は Blob を引き継いでいるので、text() や slice() がそのまま使えます。逆に、Blob には name がありません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-file/file-blob/">
+<link rel="icon" href="/js-file/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-file/_kit/kit.css">
+<link rel="stylesheet" href="/js-file/assets/site.css">
+<link rel="stylesheet" href="/js-file/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"File と Blob の違い。File は Blob の一種","description":"File は Blob を引き継いでいるので、text() や slice() がそのまま使えます。逆に、Blob には name がありません。","url":"https://shoujikireview.com/js-file/file-blob/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"JavaScriptでファイルを読む・保存するノート","url":"https://shoujikireview.com/js-file/","description":"File と Blob の作り方、中身の読み方、文字化け、大きさと種類の確かめ、ダウンロードを、1ページに1場面ずつ短いコードと表示の結果で説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"File と Blob の違い 確認クイズ","url":"https://shoujikireview.com/js-file/file-blob/#drill","hasPart":[{"@type":"Question","name":"次の JavaScript で表示されるのは？　const b = new Blob(['a']); b.name = 'a.txt'; console.log(b instanceof File);","acceptedAnswer":{"@type":"Answer","text":"false"}},{"@type":"Question","name":"File にあって Blob にない項目は？","acceptedAnswer":{"@type":"Answer","text":"name"}},{"@type":"Question","name":"引数に Blob を受け取る関数に、入力欄で選んだ File を渡すとどうなる？","acceptedAnswer":{"@type":"Answer","text":"そのまま使える"}},{"@type":"Question","name":"次の JavaScript の表示を順に並べると？　const b = new Blob(['{}'], { type: 'application/json' }); const f = new File([b], 'd.json'); console.log(f.size); console.log(f.type === '');","acceptedAnswer":{"@type":"Answer","text":"2 → true"}},{"@type":"Question","name":"Blob に file という名前を付けて File にする正しい書き方は？ b は Blob とする。","acceptedAnswer":{"@type":"Answer","text":"new File([b], 'file', { type: b.type })"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-file/"},{"@type":"ListItem","position":2,"name":"File と Blob を作る","item":"https://shoujikireview.com/js-file/tsukuru/"},{"@type":"ListItem","position":3,"name":"File と Blob の違い","item":"https://shoujikireview.com/js-file/file-blob/"}]}</script>
+</head>
+<body data-base="/js-file/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-file/"><img src="/js-file/_kit/chars/owl.svg" alt="">JavaScriptでファイルを読む・保存するノート</a>
+  <nav class="k-nav"><a href="/js-file/tsukuru/">File と Blob を作る</a><a href="/js-file/yomu/">中身を読む</a><a href="/js-file/mojibake/">文字化けと BOM</a><a href="/js-file/tashikame/">大きさと種類を確かめる</a><a href="/js-file/hozon/">ダウンロードして保存する</a><a href="/js-file/ichiran/">索引</a><a href="/js-file/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-file/">トップ</a> › <a href="/js-file/tsukuru/">File と Blob を作る</a> › File と Blob の違い</div>
+<span class="k-tag">File と Blob を作る</span>
+<h1>File と Blob の違い。File は Blob の一種</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-file/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">Blob 用の関数に File を渡しても大丈夫？</div></div><div class="k-say"><div class="k-who"><img src="/js-file/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">大丈夫じゃ。File は Blob に名前などを足したものだからのう。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>File は Blob を引き継いでいる</b>ので、text() や slice() がそのまま使えます。逆に、Blob には name がありません。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">コード</p><pre class="code">const f = new File(['hi'&#93;, 'a.txt');&#10;const b = new Blob(['hi'&#93;);&#10;console.log(f instanceof Blob);&#10;console.log(b instanceof File);&#10;console.log('name' in b);&#10;console.log(await f.text());</pre><p class="pl">コンソールの表示</p><pre class="out">true&#10;false&#10;false&#10;hi</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>true</td><td>File は Blob でもある</td></tr><tr><td>2</td><td>false</td><td>Blob は File ではない</td></tr><tr><td>3</td><td>false</td><td>Blob には name がない</td></tr><tr><td>4</td><td>hi</td><td>Blob の text() が File で使える</td></tr></table></div>
+<h2>Blob に名前を付けて File にする</h2>
+<p>Blob しかないときに名前を持たせるには、new File([blob], &#x27;x.txt&#x27;, { type: blob.type }) とします。type は引き継がれないので、ここで指定します。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-file/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">Blob にも name を代入すれば File になる？</div></div><div class="k-say"><div class="k-who"><img src="/js-file/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">項目が増えるだけで File にはならぬ。new File で作り直すのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>JavaScriptを基礎から読み直したい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScriptの入門書を探す</a></li><li><small>記号やかっこを打ち間違える人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-file/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="file-blob-1"><div class="k-q">問1　次の JavaScript で表示されるのは？　const b = new Blob([&#x27;a&#x27;]); b.name = &#x27;a.txt&#x27;; console.log(b instanceof File);</div><button type="button" data-ok>false</button><button type="button">a.txt</button><button type="button">TypeError</button><button type="button">true</button><div class="k-exp" hidden>name を足しても型は Blob のままです。</div></div>
+<div class="k-quiz" data-id="file-blob-2"><div class="k-q">問2　File にあって Blob にない項目は？</div><button type="button">slice</button><button type="button">type</button><button type="button">size</button><button type="button" data-ok>name</button><div class="k-exp" hidden>name と lastModified が File で増える項目です。</div></div>
+<div class="k-quiz" data-id="file-blob-3"><div class="k-q">問3　引数に Blob を受け取る関数に、入力欄で選んだ File を渡すとどうなる？</div><button type="button">先に文字列へ変換が必要</button><button type="button" data-ok>そのまま使える</button><button type="button">name だけが渡る</button><button type="button">TypeError になる</button><div class="k-exp" hidden>File は Blob の一種なので、Blob が使える所で使えます。</div></div>
+<div class="k-quiz" data-id="file-blob-4"><div class="k-q">問4　次の JavaScript の表示を順に並べると？　const b = new Blob([&#x27;{}&#x27;], { type: &#x27;application/json&#x27; }); const f = new File([b], &#x27;d.json&#x27;); console.log(f.size); console.log(f.type === &#x27;&#x27;);</div><button type="button">0 → false</button><button type="button">2 → false</button><button type="button">0 → true</button><button type="button" data-ok>2 → true</button><div class="k-exp" hidden>中身は引き継がれますが、type はオプションで指定しないと空になります。</div></div>
+<div class="k-quiz" data-id="file-blob-5"><div class="k-q">問5　Blob に file という名前を付けて File にする正しい書き方は？ b は Blob とする。</div><button type="button">new File(b.name, &#x27;file&#x27;)</button><button type="button">File.from(b)</button><button type="button">b.toFile(&#x27;file&#x27;)</button><button type="button" data-ok>new File([b], &#x27;file&#x27;, { type: b.type })</button><div class="k-exp" hidden>中身は配列に入れて渡します。toFile や File.from というメソッドはありません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>予想と結果を書き比べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでA4の方眼ノートを探す</a></li><li><small>かっこや引用符の対応を色で追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E8%9B%8D%E5%85%89%E3%83%9A%E3%83%B3%20%E3%82%BB%E3%83%83%E3%83%88%206%E8%89%B2&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで多色の蛍光ペンを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-file/blob-slice/"><b>slice で切り出す</b></a><a class="k-card" href="/js-file/blob-tsukuru/"><b>Blob の作り方</b></a><a class="k-card" href="/javascript-drill/"><b>JavaScriptドリル</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-file/file-tsukuru/">← 前: File の作り方</a><a href="/js-file/blob-slice/">次: slice で切り出す →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で実行した結果です。ほかのブラウザや Node.js では確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-file/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-file/about/">このサイトについて</a></div></div></footer>
+<script src="/js-file/assets/app.js" defer></script>
+</body>
+</html>

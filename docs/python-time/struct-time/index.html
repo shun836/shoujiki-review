@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonのtime.gmtime・localtimeとtime.strftimeの使い方 | Pythonの時間計測とsleepノート</title>
+<meta name="description" content="time.localtime() は手元の地域の時刻、time.gmtime() は UTC の struct_time を返し、time.strftime(書式, t) で文字列にします。">
+<link rel="canonical" href="https://shoujikireview.com/python-time/struct-time/">
+<meta property="og:title" content="Pythonのtime.gmtime・localtimeとtime.strftimeの使い方 | Pythonの時間計測とsleepノート"><meta property="og:description" content="time.localtime() は手元の地域の時刻、time.gmtime() は UTC の struct_time を返し、time.strftime(書式, t) で文字列にします。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-time/struct-time/">
+<link rel="icon" href="/python-time/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-time/_kit/kit.css">
+<link rel="stylesheet" href="/python-time/assets/site.css">
+<link rel="stylesheet" href="/python-time/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonのtime.gmtime・localtimeとtime.strftimeの使い方","description":"time.localtime() は手元の地域の時刻、time.gmtime() は UTC の struct_time を返し、time.strftime(書式, t) で文字列にします。","url":"https://shoujikireview.com/python-time/struct-time/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"Pythonの時間計測とsleepノート","url":"https://shoujikireview.com/python-time/","description":"time・perf_counter・monotonic の違い、sleep の待ち方、timeit の使い方、経過時間の表示を、1場面1ページでまとめたサイトです。例の出力は Python 3.12 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"struct_timeと書式 確認クイズ","url":"https://shoujikireview.com/python-time/struct-time/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nimport time\nprint(time.gmtime(86400).tm_mday)","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"次のコードの表示は？\nimport time\nprint(time.strftime('%H:%M', time.gmtime(3660)))","acceptedAnswer":{"@type":"Answer","text":"01:01"}},{"@type":"Question","name":"次のコードの表示は？\nimport time\nprint(time.strftime('%H時', time.gmtime(90000)))","acceptedAnswer":{"@type":"Answer","text":"01時"}},{"@type":"Question","name":"次のコードの表示は？\nimport time, calendar\nprint(calendar.timegm(time.gmtime(500)))","acceptedAnswer":{"@type":"Answer","text":"500"}},{"@type":"Question","name":"画面に手元の地域の現在時刻を出したい。struct_time を作る関数は？","acceptedAnswer":{"@type":"Answer","text":"time.localtime()"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-time/"},{"@type":"ListItem","position":2,"name":"時間を表示する","item":"https://shoujikireview.com/python-time/miseru/"},{"@type":"ListItem","position":3,"name":"struct_timeと書式","item":"https://shoujikireview.com/python-time/struct-time/"}]}</script>
+</head>
+<body data-base="/python-time/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-time/"><img src="/python-time/_kit/chars/owl.svg" alt="">Pythonの時間計測とsleepノート</a>
+  <nav class="k-nav"><a href="/python-time/tokei/">時計を選んで測る</a><a href="/python-time/matsu/">sleepで待つ</a><a href="/python-time/kurabe/">timeitで比べる</a><a href="/python-time/miseru/">時間を表示する</a><a href="/python-time/ichiran/">索引</a><a href="/python-time/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-time/">トップ</a> › <a href="/python-time/miseru/">時間を表示する</a> › struct_timeと書式</div>
+<span class="k-tag">時間を表示する</span>
+<h1>Pythonのtime.gmtime・localtimeとtime.strftimeの使い方</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-time/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">time.localtime() の結果から、年や月だけ取り出せる？</div></div><div class="k-say"><div class="k-who"><img src="/python-time/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">できるぞ。tm_year や tm_mon という名前で読めるのじゃ。文字にするには time.strftime じゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>time.localtime()</b> は手元の地域の時刻、<b>time.gmtime()</b> は UTC の struct_time を返し、<b>time.strftime(書式, t)</b> で文字列にします。</div>
+<h2>名前で取り出す</h2>
+<p class="pl">エポックの瞬間を UTC で見る</p><pre class="code">import time&#10;t = time.gmtime(0)&#10;print(t.tm_year, t.tm_mon, t.tm_mday)&#10;print(t.tm_wday, t.tm_yday)&#10;print(time.strftime('%Y-%m-%d %H:%M:%S', t))</pre><p class="pl">実行結果</p><pre class="out">1970 1 1&#10;3 1&#10;1970-01-01 00:00:00</pre>
+<p>tm_wday は月曜日が0です。1970年1月1日は木曜日なので3になります。</p>
+<div class="k-table"><table><tr><th>属性</th><th>内容</th></tr><tr><td>tm_year</td><td>年</td></tr><tr><td>tm_mon</td><td>月 (1〜12)</td></tr><tr><td>tm_wday</td><td>曜日 (月曜が0)</td></tr><tr><td>tm_yday</td><td>1月1日を1とした通算の日</td></tr></table></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>曜日や通算日を見比べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AB%E3%83%AC%E3%83%B3%E3%83%80%E3%83%BC%202027%20%E5%8D%93%E4%B8%8A%20%E9%80%9A%E7%AE%97%E6%97%A5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで通算日の分かるカレンダーを探す</a></li><li><small>時差も合わせて確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%B8%96%E7%95%8C%E6%99%82%E8%A8%88%20%E7%BD%AE%E3%81%8D%E6%99%82%E8%A8%88&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで世界時計つきの置き時計を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-time/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="struct-time-1"><div class="k-q">問1　次のコードの表示は？
+import time
+print(time.gmtime(86400).tm_mday)</div><button type="button">86400</button><button type="button">1</button><button type="button" data-ok>2</button><button type="button">0</button><div class="k-exp" hidden>エポックの1日後は1月2日です。</div></div>
+<div class="k-quiz" data-id="struct-time-2"><div class="k-q">問2　次のコードの表示は？
+import time
+print(time.strftime(&#x27;%H:%M&#x27;, time.gmtime(3660)))</div><button type="button" data-ok>01:01</button><button type="button">36:60</button><button type="button">1:1</button><button type="button">61:00</button><div class="k-exp" hidden>3660秒は1時間1分で、2桁にそろえて表示します。</div></div>
+<div class="k-quiz" data-id="struct-time-3"><div class="k-q">問3　次のコードの表示は？
+import time
+print(time.strftime(&#x27;%H時&#x27;, time.gmtime(90000)))</div><button type="button">25時</button><button type="button" data-ok>01時</button><button type="button">90時</button><button type="button">00時</button><div class="k-exp" hidden>%H は時刻の時なので、24時間を超えた分は日に繰り上がります。</div></div>
+<div class="k-quiz" data-id="struct-time-4"><div class="k-q">問4　次のコードの表示は？
+import time, calendar
+print(calendar.timegm(time.gmtime(500)))</div><button type="button">1970</button><button type="button">0</button><button type="button" data-ok>500</button><button type="button">-500</button><div class="k-exp" hidden>calendar.timegm は gmtime の逆向きの変換です。</div></div>
+<div class="k-quiz" data-id="struct-time-5"><div class="k-q">問5　画面に手元の地域の現在時刻を出したい。struct_time を作る関数は？</div><button type="button">time.monotonic()</button><button type="button">time.gmtime()</button><button type="button">time.process_time()</button><button type="button" data-ok>time.localtime()</button><div class="k-exp" hidden>gmtime は UTC なので、地域の時差が反映されません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>書式の記号を手元で引きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A8%99%E6%BA%96%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の標準ライブラリの本を探す</a></li><li><small>日付の処理を深めたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E5%8B%99%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の実務向けの本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-time/time-time/"><b>time.time()の戻り値</b></a><a class="k-card" href="/python-hizuke/strftime/"><b>datetime の日付を文字列にする</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-time/with-timer/">← 前: with文で測る</a><span></span></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/time.html" rel="noopener">Python 公式ドキュメント「time」</a> (2026年12月25日に確認)</li><li>例と問題は Python 3.12.10 (Windows) で実行して確かめました。版や OS で時計の細かさは変わります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-time/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-time/about/">このサイトについて</a></div></div></footer>
+<script src="/python-time/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>辞書からdataclassを作る。余分なキーでTypeErrorになる時 | Pythonのdataclassの場面帳</title>
+<meta name="description" content="辞書のキーと項目名が合えば Cls(&#42;&#42;辞書) で作れます。余分なキーがある時は、項目名にあるものだけを取り出します。">
+<link rel="canonical" href="https://shoujikireview.com/python-dataclass/dict-to-dataclass/">
+<meta property="og:title" content="辞書からdataclassを作る。余分なキーでTypeErrorになる時 | Pythonのdataclassの場面帳"><meta property="og:description" content="辞書のキーと項目名が合えば Cls(&#42;&#42;辞書) で作れます。余分なキーがある時は、項目名にあるものだけを取り出します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-dataclass/dict-to-dataclass/">
+<link rel="icon" href="/python-dataclass/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-dataclass/_kit/kit.css">
+<link rel="stylesheet" href="/python-dataclass/assets/site.css">
+<link rel="stylesheet" href="/python-dataclass/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"辞書からdataclassを作る。余分なキーでTypeErrorになる時","description":"辞書のキーと項目名が合えば Cls(\u002a\u002a辞書) で作れます。余分なキーがある時は、項目名にあるものだけを取り出します。","url":"https://shoujikireview.com/python-dataclass/dict-to-dataclass/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのdataclassの場面帳","url":"https://shoujikireview.com/python-dataclass/","description":"Python の dataclass を「初期値が全部の分で同じ値になる」「set に入れられない」のように1場面1ページでまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"辞書から作る 確認クイズ","url":"https://shoujikireview.com/python-dataclass/dict-to-dataclass/#drill","hasPart":[{"@type":"Question","name":"次のコードを実行するとどうなる？\nfrom dataclasses import dataclass\n@dataclass\nclass A:\n    x: int\nA(**{\"x\": 1, \"y\": 2})","acceptedAnswer":{"@type":"Answer","text":"TypeError"}},{"@type":"Question","name":"次のコードの表示は？\nfrom dataclasses import dataclass\n@dataclass\nclass A:\n    x: int\n    y: int = 7\nprint(A(**{\"x\": \"1\"}))","acceptedAnswer":{"@type":"Answer","text":"A(x='1', y=7)"}},{"@type":"Question","name":"次のコードの表示は？\nfrom dataclasses import dataclass\n@dataclass\nclass B:\n    n: int\n@dataclass\nclass A:\n    b: B\na = A(**{\"b\": {\"n\": 1}})\nprint(type(a.b).__name__)","acceptedAnswer":{"@type":"Answer","text":"dict"}},{"@type":"Question","name":"asdict で辞書にした入れ子の dataclass を Cls(**辞書) で戻すと？","acceptedAnswer":{"@type":"Answer","text":"中の部分は辞書のまま入る"}},{"@type":"Question","name":"辞書の余分なキーを捨てる時に、項目名の一覧として使えるのは？","acceptedAnswer":{"@type":"Answer","text":"fields(クラス) の name"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-dataclass/"},{"@type":"ListItem","position":2,"name":"変換とコピー","item":"https://shoujikireview.com/python-dataclass/convert/"},{"@type":"ListItem","position":3,"name":"辞書から作る","item":"https://shoujikireview.com/python-dataclass/dict-to-dataclass/"}]}</script>
+</head>
+<body data-base="/python-dataclass/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-dataclass/"><img src="/python-dataclass/_kit/chars/owl.svg" alt="">Pythonのdataclassの場面帳</a>
+  <nav class="k-nav"><a href="/python-dataclass/init/">初期値と項目の設定</a><a href="/python-dataclass/show/">表示と比べ方</a><a href="/python-dataclass/frozen/">固定とハッシュ</a><a href="/python-dataclass/order/">並べかえ</a><a href="/python-dataclass/convert/">変換とコピー</a><a href="/python-dataclass/ichiran/">索引</a><a href="/python-dataclass/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-dataclass/">トップ</a> › <a href="/python-dataclass/convert/">変換とコピー</a> › 辞書から作る</div>
+<span class="k-tag">変換とコピー</span>
+<h1>辞書からdataclassを作る。余分なキーでTypeErrorになる時</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-dataclass/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">読み込んだ辞書から作ったら、unexpected keyword argument と出たの。</div></div><div class="k-say"><div class="k-who"><img src="/python-dataclass/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">項目に無いキーは渡せないのじゃ。fields() でしぼるとよいぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>辞書のキーと項目名が合えば Cls(&#42;&#42;辞書) で作れます</b>。余分なキーがある時は、項目名にあるものだけを取り出します。</div>
+<h2>項目名でしぼる</h2>
+<p class="pl">項目名でしぼる</p><pre class="code">from dataclasses import dataclass, fields&#10;&#10;@dataclass&#10;class User:&#10;    name: str&#10;    age: int = 0&#10;&#10;row = &#123;"name": "ミミ", "age": 3, "color": "白"&#125;&#10;names = &#123;f.name for f in fields(User)&#125;&#10;print(User(&#42;&#42;&#123;k: v for k, v in row.items() if k in names&#125;))</pre><p class="pl">実行結果</p><pre class="out">User(name='ミミ', age=3)</pre>
+<h2>辞書の中身と結果</h2>
+<div class="k-table"><table><tr><th>辞書</th><th>結果</th></tr><tr><td>必須のキーがそろう</td><td>作れる</td></tr><tr><td>余分なキーがある</td><td>TypeError</td></tr><tr><td>必須のキーが無い</td><td>TypeError</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-dataclass/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">型が違う値は、変換してくれるの？</div></div><div class="k-say"><div class="k-who"><img src="/python-dataclass/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">変換はせぬ。文字列は文字列のまま入るのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>下線やかっこの入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li><li><small>仕事で書き方を何度も引く人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引きレシピ本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-dataclass/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="dict-to-dataclass-1"><div class="k-q">問1　次のコードを実行するとどうなる？
+from dataclasses import dataclass
+@dataclass
+class A:
+    x: int
+A(&#42;&#42;{&quot;x&quot;: 1, &quot;y&quot;: 2})</div><button type="button">KeyError</button><button type="button">ValueError</button><button type="button" data-ok>TypeError</button><div class="k-exp" hidden>引数に y が無いので、呼び出しで失敗します。</div></div>
+<div class="k-quiz" data-id="dict-to-dataclass-2"><div class="k-q">問2　次のコードの表示は？
+from dataclasses import dataclass
+@dataclass
+class A:
+    x: int
+    y: int = 7
+print(A(&#42;&#42;{&quot;x&quot;: &quot;1&quot;}))</div><button type="button" data-ok>A(x=&#x27;1&#x27;, y=7)</button><button type="button">A(x=&#x27;1&#x27;)</button><button type="button">TypeError になる</button><div class="k-exp" hidden>無い y は初期値で、文字列の &quot;1&quot; は変換されません。</div></div>
+<div class="k-quiz" data-id="dict-to-dataclass-3"><div class="k-q">問3　次のコードの表示は？
+from dataclasses import dataclass
+@dataclass
+class B:
+    n: int
+@dataclass
+class A:
+    b: B
+a = A(&#42;&#42;{&quot;b&quot;: {&quot;n&quot;: 1}})
+print(type(a.b).__name__)</div><button type="button">int</button><button type="button" data-ok>dict</button><button type="button">B</button><div class="k-exp" hidden>入れ子の辞書は、自動では B になりません。</div></div>
+<div class="k-quiz" data-id="dict-to-dataclass-4"><div class="k-q">問4　asdict で辞書にした入れ子の dataclass を Cls(&#42;&#42;辞書) で戻すと？</div><button type="button">必ず TypeError になる</button><button type="button">中の部分も元の型に戻る</button><button type="button" data-ok>中の部分は辞書のまま入る</button><div class="k-exp" hidden>中の型に直す処理は自分で書きます。</div></div>
+<div class="k-quiz" data-id="dict-to-dataclass-5"><div class="k-q">問5　辞書の余分なキーを捨てる時に、項目名の一覧として使えるのは？</div><button type="button">辞書の keys()</button><button type="button" data-ok>fields(クラス) の name</button><button type="button">dir(クラス) の全部</button><div class="k-exp" hidden>dir にはメソッドなども含まれ、keys は辞書の側の名前です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>標準ライブラリの部品を調べたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A8%99%E6%BA%96%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 標準ライブラリの本を探す</a></li><li><small>データの持ち方を読みやすく直したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%AA%E3%83%BC%E3%83%80%E3%83%96%E3%83%AB%E3%82%B3%E3%83%BC%E3%83%89%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで読みやすいコードの本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-dataclass/asdict-nested/"><b>辞書に変える</b></a><a class="k-card" href="/python-dataclass/post-init-convert/"><b>型をそろえる</b></a></div>
+<div class="k-pager"><a href="/python-dataclass/replace-copy/">← 前: 一部を変えた写し</a><a href="/python-dataclass/json-dumps-error/">次: JSONに書き出す →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/dataclasses.html" rel="noopener">Python 公式ドキュメント「dataclasses」</a> (2026年12月24日に確認)</li><li>表示やエラー文は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-dataclass/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-dataclass/about/">このサイトについて</a></div></div></footer>
+<script src="/python-dataclass/assets/app.js" defer></script>
+</body>
+</html>

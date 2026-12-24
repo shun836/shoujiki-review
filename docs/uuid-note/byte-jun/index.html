@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UUIDのバイト順｜GUIDで先頭がひっくり返る理由 | UUIDの読み方ノート</title>
+<meta name="description" content="RFC 9562 は大きい桁のバイトから順 (ビッグエンディアン) で並べます。Microsoft の GUID の保存形式は、一部をリトルエンディアンにします。">
+<link rel="canonical" href="https://shoujikireview.com/uuid-note/byte-jun/">
+<meta property="og:title" content="UUIDのバイト順｜GUIDで先頭がひっくり返る理由 | UUIDの読み方ノート"><meta property="og:description" content="RFC 9562 は大きい桁のバイトから順 (ビッグエンディアン) で並べます。Microsoft の GUID の保存形式は、一部をリトルエンディアンにします。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/uuid-note/byte-jun/">
+<link rel="icon" href="/uuid-note/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/uuid-note/_kit/kit.css">
+<link rel="stylesheet" href="/uuid-note/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"UUIDのバイト順｜GUIDで先頭がひっくり返る理由","description":"RFC 9562 は大きい桁のバイトから順 (ビッグエンディアン) で並べます。Microsoft の GUID の保存形式は、一部をリトルエンディアンにします。","url":"https://shoujikireview.com/uuid-note/byte-jun/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"UUIDの読み方ノート","url":"https://shoujikireview.com/uuid-note/","description":"ログやデータベースで見かける36文字のIDはどう読むのか。けたの並び、版の数字、版4と版7の違い、並べた時の順、衝突の確率、保存のしかたを、RFC 9562 をもとに1ページに1つずつ確かめる学習サイトです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"UUIDのバイト順 確認クイズ","url":"https://shoujikireview.com/uuid-note/byte-jun/#drill","hasPart":[{"@type":"Question","name":"RFC 9562 がバイナリにする時のバイトの順はどれですか","acceptedAnswer":{"@type":"Answer","text":"大きい桁のバイトが先"}},{"@type":"Question","name":"0a1b2c3d で始まる UUID を GUID の順 (リトルエンディアンの欄あり) で保存すると、先頭4バイトはどれですか","acceptedAnswer":{"@type":"Answer","text":"3d2c1b0a"}},{"@type":"Question","name":"GUID の順にした時に、並びが変わらないのはどの部分ですか","acceptedAnswer":{"@type":"Answer","text":"4つ目と5つ目の組"}},{"@type":"Question","name":"ある言語で書いたバイナリの ID を別の言語で読むと、版の数字の位置がおかしく見えます。まず確かめることはどれですか","acceptedAnswer":{"@type":"Answer","text":"両方が同じバイト順で変換しているか"}},{"@type":"Question","name":"大きい桁から並べることが、版7の並べ替えに都合がよいのはなぜですか","acceptedAnswer":{"@type":"Answer","text":"バイトを先頭から比べるだけで時刻順になる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/uuid-note/"},{"@type":"ListItem","position":2,"name":"データベースでの扱い","item":"https://shoujikireview.com/uuid-note/db/"},{"@type":"ListItem","position":3,"name":"UUIDのバイト順","item":"https://shoujikireview.com/uuid-note/byte-jun/"}]}</script>
+</head>
+<body data-base="/uuid-note/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/uuid-note/"><img src="/uuid-note/_kit/chars/owl.svg" alt="">UUIDの読み方ノート</a>
+  <nav class="k-nav"><a href="/uuid-note/yomi/">文字の読み方</a><a href="/uuid-note/ban/">版の違い</a><a href="/uuid-note/narabi/">時刻と並び順</a><a href="/uuid-note/shoutotsu/">衝突の確率</a><a href="/uuid-note/db/">データベースでの扱い</a><a href="/uuid-note/ichiran/">索引</a><a href="/uuid-note/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/uuid-note/">トップ</a> › <a href="/uuid-note/db/">データベースでの扱い</a> › UUIDのバイト順</div>
+<span class="k-tag">データベースでの扱い</span>
+<h1>UUIDのバイト順｜GUIDで先頭がひっくり返る理由</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/uuid-note/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">バイナリで入れたIDを読んだら、先頭の並びが逆になったの。</div></div><div class="k-say"><div class="k-who"><img src="/uuid-note/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">バイトの順の違いじゃ。一部の欄を小さい方から並べる流儀があるのう。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>RFC 9562 は<b>大きい桁のバイトから順</b> (ビッグエンディアン) で並べます。Microsoft の GUID の保存形式は、一部をリトルエンディアンにします。</div>
+<div class="k-table"><table><tr><th>並べ方</th><th>0a1b2c3d-4e5f-4678-9abc-def012345678 の16バイト</th></tr><tr><td>RFC の順</td><td>0a1b2c3d4e5f46789abcdef012345678</td></tr><tr><td>GUID の順 (Python の bytes_le)</td><td>3d2c1b0a5f4e78469abcdef012345678</td></tr></table></div>
+<h2>入れ替わる範囲</h2>
+<p>1つ目の組の4バイト、2つ目と3つ目の組の各2バイトが、それぞれ中で逆順になります。4つ目と5つ目の組は変わりません。</p>
+<h2>起きる事故</h2>
+<p>片方の順で書いたバイト列を、もう片方の順で読むと、別の UUID に見えます。書く側と読む側の約束をそろえます。</p>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>プログラムで扱うバイトの並びから学び直す人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%B3%E3%83%B3%E3%83%94%E3%83%A5%E3%83%BC%E3%82%BF%20%E4%BB%95%E7%B5%84%E3%81%BF%20%E5%85%A5%E9%96%80%20%E3%83%90%E3%82%A4%E3%83%88&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでコンピュータの仕組みの本を探す</a></li><li><small>試験勉強で2進数と16進数を練習する人に</small><a href="https://www.amazon.co.jp/s?k=%E5%9F%BA%E6%9C%AC%E6%83%85%E5%A0%B1%E6%8A%80%E8%A1%93%E8%80%85%20%E5%8F%82%E8%80%83%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで基本情報技術者の参考書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/uuid-note/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="byte-jun-1"><div class="k-q">問1　RFC 9562 がバイナリにする時のバイトの順はどれですか</div><button type="button" data-ok>大きい桁のバイトが先</button><button type="button">小さい桁のバイトが先</button><button type="button">機器ごとに自由</button><div class="k-exp" hidden>ネットワークバイト順 (ビッグエンディアン) です。</div></div>
+<div class="k-quiz" data-id="byte-jun-2"><div class="k-q">問2　0a1b2c3d で始まる UUID を GUID の順 (リトルエンディアンの欄あり) で保存すると、先頭4バイトはどれですか</div><button type="button">d3c2b1a0</button><button type="button">0a1b2c3d</button><button type="button" data-ok>3d2c1b0a</button><div class="k-exp" hidden>逆になるのはバイトの単位で、1バイトの中の2文字は入れ替わりません。</div></div>
+<div class="k-quiz" data-id="byte-jun-3"><div class="k-q">問3　GUID の順にした時に、並びが変わらないのはどの部分ですか</div><button type="button">2つ目と3つ目の組</button><button type="button" data-ok>4つ目と5つ目の組</button><button type="button">1つ目の組</button><div class="k-exp" hidden>最後の8バイトはそのままです。</div></div>
+<div class="k-quiz" data-id="byte-jun-4"><div class="k-q">問4　ある言語で書いたバイナリの ID を別の言語で読むと、版の数字の位置がおかしく見えます。まず確かめることはどれですか</div><button type="button" data-ok>両方が同じバイト順で変換しているか</button><button type="button">両方の画面の文字の大きさ</button><button type="button">両方の時計の時間帯</button><div class="k-exp" hidden>3つ目の組の2バイトが逆になると、版の位置がずれて見えます。</div></div>
+<div class="k-quiz" data-id="byte-jun-5"><div class="k-q">問5　大きい桁から並べることが、版7の並べ替えに都合がよいのはなぜですか</div><button type="button" data-ok>バイトを先頭から比べるだけで時刻順になる</button><button type="button">版の数字が先頭に来る</button><button type="button">乱数が先頭に来て分散する</button><div class="k-exp" hidden>先頭バイトが時刻の最上位になります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>表の主キーを決める立場の人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%87%E3%83%BC%E3%82%BF%E3%83%99%E3%83%BC%E3%82%B9%20%E8%A8%AD%E8%A8%88%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでデータベース設計の本を探す</a></li><li><small>SQL で列の型を試したい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の練習問題集を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/uuid-note/moji-to-binary/"><b>UUIDは文字とバイナリのどちらで保存する？16と36の差</b></a><a class="k-card" href="/uuid-note/v7-narabi/"><b>版7はなぜ作った順に並ぶ？版4との違い</b></a><a class="k-card" href="/uuid-note/keta-no-narabi/"><b>UUIDのけたの並び</b></a></div>
+<div class="k-pager"><a href="/uuid-note/moji-to-binary/">← 前: UUIDは文字とバイナリのどちらで保存する？16と36の差</a><a href="/uuid-note/v4-v7-chigai/">次: 版4と版7の違い →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.rfc-editor.org/rfc/rfc9562.txt" rel="noopener">IETF「RFC 9562 Universally Unique IDentifiers (UUIDs)」</a> (2026年12月24日に確認)</li><li>例の UUID と日時は説明用の値です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/uuid-note/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/uuid-note/about/">このサイトについて</a></div></div></footer>
+<script src="/uuid-note/assets/app.js" defer></script>
+</body>
+</html>

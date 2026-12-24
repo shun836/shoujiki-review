@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>sqlite3のexecutemanyの使い方｜複数行をまとめてINSERTする | Pythonのsqlite3の使い方ノート</title>
+<meta name="description" content="con.executemany(&quot;INSERT INTO t VALUES(?, ?)&quot;, rows) の rows は [(値, 値), ...] の形です。最後に commit() で確定します。">
+<link rel="canonical" href="https://shoujikireview.com/python-sqlite/executemany/">
+<meta property="og:title" content="sqlite3のexecutemanyの使い方｜複数行をまとめてINSERTする | Pythonのsqlite3の使い方ノート"><meta property="og:description" content="con.executemany(&quot;INSERT INTO t VALUES(?, ?)&quot;, rows) の rows は [(値, 値), ...] の形です。最後に commit() で確定します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-sqlite/executemany/">
+<link rel="icon" href="/python-sqlite/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-sqlite/_kit/kit.css">
+<link rel="stylesheet" href="/python-sqlite/assets/site.css">
+<link rel="stylesheet" href="/python-sqlite/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"sqlite3のexecutemanyの使い方｜複数行をまとめてINSERTする","description":"con.executemany(\"INSERT INTO t VALUES(?, ?)\", rows) の rows は [(値, 値), ...] の形です。最後に commit() で確定します。","url":"https://shoujikireview.com/python-sqlite/executemany/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"Pythonのsqlite3の使い方ノート","url":"https://shoujikireview.com/python-sqlite/","description":"Python の sqlite3 でつまずく場面を、「表がないと言われる」「? に値を渡せない」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"まとめて入れる 確認クイズ","url":"https://shoujikireview.com/python-sqlite/executemany/#drill","hasPart":[{"@type":"Question","name":"次のコードを実行するとどうなる？\nimport sqlite3\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE t(n)\")\ncon.executemany(\"INSERT INTO t VALUES(?)\", [1, 2])","acceptedAnswer":{"@type":"Answer","text":"ProgrammingError"}},{"@type":"Question","name":"次のコードの表示は？\nimport sqlite3\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE t(x, y)\")\ncon.executemany(\"INSERT INTO t VALUES(?, ?)\", [\"ab\", \"cd\"])\nprint(con.execute(\"SELECT * FROM t\").fetchall())","acceptedAnswer":{"@type":"Answer","text":"[('a', 'b'), ('c', 'd')]"}},{"@type":"Question","name":"次のコードの表示は？\nnums = [4, 5]\nprint([(n,) for n in nums])","acceptedAnswer":{"@type":"Answer","text":"[(4,), (5,)]"}},{"@type":"Question","name":"sqlite3 の executemany に渡せるのは？","acceptedAnswer":{"@type":"Answer","text":"行を順に返すジェネレーターやリスト"}},{"@type":"Question","name":"executemany で入れた行を別の接続からも読めるようにするには？","acceptedAnswer":{"@type":"Answer","text":"commit() する"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-sqlite/"},{"@type":"ListItem","position":2,"name":"書き込む","item":"https://shoujikireview.com/python-sqlite/kaku/"},{"@type":"ListItem","position":3,"name":"まとめて入れる","item":"https://shoujikireview.com/python-sqlite/executemany/"}]}</script>
+</head>
+<body data-base="/python-sqlite/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-sqlite/"><img src="/python-sqlite/_kit/chars/owl.svg" alt="">Pythonのsqlite3の使い方ノート</a>
+  <nav class="k-nav"><a href="/python-sqlite/tsunagu/">つなぐ・閉じる</a><a href="/python-sqlite/atai/">値を渡す</a><a href="/python-sqlite/yomu/">結果を読む</a><a href="/python-sqlite/kaku/">書き込む</a><a href="/python-sqlite/kata/">型と日付</a><a href="/python-sqlite/ichiran/">索引</a><a href="/python-sqlite/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-sqlite/">トップ</a> › <a href="/python-sqlite/kaku/">書き込む</a> › まとめて入れる</div>
+<span class="k-tag">書き込む</span>
+<h1>sqlite3のexecutemanyの使い方｜複数行をまとめてINSERTする</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-sqlite/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">100件あるけど、execute を100回書くの？</div></div><div class="k-say"><div class="k-who"><img src="/python-sqlite/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble"><b>executemany に、行のリストを渡す</b>のじゃ。1件が1つのタプルじゃぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>con.executemany(&quot;INSERT INTO t VALUES(?, ?)&quot;, rows) の rows は <b>[(値, 値), ...] の形</b>です。最後に commit() で確定します。</div>
+<h2>3行を入れる</h2>
+<p class="pl">タプルのリストを渡す</p><pre class="code">import sqlite3&#10;con = sqlite3.connect(":memory:")&#10;con.execute("CREATE TABLE t(name, n)")&#10;rows = [("a", 1), ("b", 2), ("c", 3)&#93;&#10;cur = con.executemany("INSERT INTO t VALUES(?, ?)", rows)&#10;con.commit()&#10;print(cur.rowcount)&#10;print(con.execute("SELECT SUM(n) FROM t").fetchone()[0&#93;)</pre><p class="pl">実行結果</p><pre class="out">3&#10;6</pre>
+<h2>渡す形</h2>
+<div class="k-table"><table><tr><th>渡す物</th><th>結果</th></tr><tr><td>[(&quot;a&quot;,), (&quot;b&quot;,)]</td><td>2行入る</td></tr><tr><td>[&quot;ab&quot;, &quot;cd&quot;]</td><td>1文字ずつに分けられる</td></tr><tr><td>[1, 2]</td><td>エラー</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-sqlite/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">1列だから、数字のリストでいいよね？</div></div><div class="k-say"><div class="k-who"><img src="/python-sqlite/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">1件ずつが並びでないといかん。[(n,) for n in nums] と直すのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>集めたデータの保存を自動化する人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 業務自動化の本を探す</a></li><li><small>仕事で書き方を何度も引く人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引きレシピ本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-sqlite/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="executemany-1"><div class="k-q">問1　次のコードを実行するとどうなる？
+import sqlite3
+con = sqlite3.connect(&quot;:memory:&quot;)
+con.execute(&quot;CREATE TABLE t(n)&quot;)
+con.executemany(&quot;INSERT INTO t VALUES(?)&quot;, [1, 2])</div><button type="button">TypeError</button><button type="button">IntegrityError</button><button type="button" data-ok>ProgrammingError</button><div class="k-exp" hidden>各要素が並びでも辞書でもないため、値を渡せません。</div></div>
+<div class="k-quiz" data-id="executemany-2"><div class="k-q">問2　次のコードの表示は？
+import sqlite3
+con = sqlite3.connect(&quot;:memory:&quot;)
+con.execute(&quot;CREATE TABLE t(x, y)&quot;)
+con.executemany(&quot;INSERT INTO t VALUES(?, ?)&quot;, [&quot;ab&quot;, &quot;cd&quot;])
+print(con.execute(&quot;SELECT * FROM t&quot;).fetchall())</div><button type="button">[(&#x27;ab&#x27;, &#x27;ab&#x27;), (&#x27;cd&#x27;, &#x27;cd&#x27;)]</button><button type="button">ProgrammingError</button><button type="button" data-ok>[(&#x27;a&#x27;, &#x27;b&#x27;), (&#x27;c&#x27;, &#x27;d&#x27;)]</button><div class="k-exp" hidden>文字列も並びなので、1文字ずつが各列に入ります。</div></div>
+<div class="k-quiz" data-id="executemany-3"><div class="k-q">問3　次のコードの表示は？
+nums = [4, 5]
+print([(n,) for n in nums])</div><button type="button" data-ok>[(4,), (5,)]</button><button type="button">TypeError</button><button type="button">[(4,), (4,)]</button><div class="k-exp" hidden>1件ごとに要素1つのタプルを作ります。</div></div>
+<div class="k-quiz" data-id="executemany-4"><div class="k-q">問4　sqlite3 の executemany に渡せるのは？</div><button type="button" data-ok>行を順に返すジェネレーターやリスト</button><button type="button">列名を並べた1つの文字列</button><button type="button">SELECT 文の結果を表示する関数名</button><div class="k-exp" hidden>繰り返せるものなら渡せます。1回の繰り返しが1行分です。</div></div>
+<div class="k-quiz" data-id="executemany-5"><div class="k-q">問5　executemany で入れた行を別の接続からも読めるようにするには？</div><button type="button" data-ok>commit() する</button><button type="button">rowcount を読む</button><button type="button">もう一度 executemany する</button><div class="k-exp" hidden>既定の設定では、INSERT の後に確定が必要です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>データベースのファイルを控えに取る人に</small><a href="https://www.amazon.co.jp/s?k=USB%E3%83%A1%E3%83%A2%E3%83%AA%2064GB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでUSBメモリを探す</a></li><li><small>コードと実行結果を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-sqlite/executemany-dict/"><b>辞書のリスト</b></a><a class="k-card" href="/python-sqlite/lastrowid/"><b>追加した行のid</b></a><a class="k-card" href="/sql-transaction/python-implicit/"><b>commit() を呼ばずに保存されない場合</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-sqlite/row-dict/">← 前: 辞書にする</a><a href="/python-sqlite/executemany-dict/">次: 辞書のリスト →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/sqlite3.html" rel="noopener">Python 公式ドキュメント「sqlite3」</a> (2026年12月25日に確認)</li><li>エラー文や表示は Python と SQLite の版で変わることがあります。このサイトは Python 3.12.10 (SQLite 3.49.1、Windows) で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-sqlite/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-sqlite/about/">このサイトについて</a></div></div></footer>
+<script src="/python-sqlite/assets/app.js" defer></script>
+</body>
+</html>

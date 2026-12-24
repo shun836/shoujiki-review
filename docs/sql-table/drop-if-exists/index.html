@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DROP TABLE IF EXISTS｜表がなくても止まらない書き方 | SQLの表の作り方と変え方ノート</title>
+<meta name="description" content="DROP TABLE IF EXISTS 表名; は、表があれば消し、なければ何もしません。">
+<link rel="canonical" href="https://shoujikireview.com/sql-table/drop-if-exists/">
+<meta property="og:title" content="DROP TABLE IF EXISTS｜表がなくても止まらない書き方 | SQLの表の作り方と変え方ノート"><meta property="og:description" content="DROP TABLE IF EXISTS 表名; は、表があれば消し、なければ何もしません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-table/drop-if-exists/">
+<link rel="icon" href="/sql-table/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-table/_kit/kit.css">
+<link rel="stylesheet" href="/sql-table/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"DROP TABLE IF EXISTS｜表がなくても止まらない書き方","description":"DROP TABLE IF EXISTS 表名; は、表があれば消し、なければ何もしません。","url":"https://shoujikireview.com/sql-table/drop-if-exists/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"SQLの表の作り方と変え方ノート","url":"https://shoujikireview.com/sql-table/","description":"CREATE TABLE と ALTER TABLE で、列が増えない、制約が消えた、列が足せない・消せない。そんな場面を1ページに1つずつ、実行した結果で確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"IF EXISTS の働き 確認クイズ","url":"https://shoujikireview.com/sql-table/drop-if-exists/#drill","hasPart":[{"@type":"Question","name":"SQLite の空のデータベースで考えます。次の文の結果はどれ？ DROP TABLE nashi;","acceptedAnswer":{"@type":"Answer","text":"エラー"}},{"@type":"Question","name":"SQLite の空のデータベースで考えます。次の文を順に実行すると (途中でエラーが出ても続ける)、最後の SELECT の結果はどれ？ DROP TABLE IF EXISTS nashi; SELECT 'next';","acceptedAnswer":{"@type":"Answer","text":"next"}},{"@type":"Question","name":"SQLite で、表 t(a) の行が (1)です。次の文を順に実行すると (途中でエラーが出ても続ける)、最後の SELECT の結果はどれ？ DROP TABLE IF EXISTS tt; SELECT COUNT(*) FROM t;","acceptedAnswer":{"@type":"Answer","text":"1"}},{"@type":"Question","name":"SQLite で、表 t(a) の行が (1)です。次の文を順に実行すると (途中でエラーが出ても続ける)、最後の SELECT の結果はどれ？ DROP TABLE IF EXISTS t; CREATE TABLE t(a); SELECT COUNT(*) FROM t;","acceptedAnswer":{"@type":"Answer","text":"0"}},{"@type":"Question","name":"SQLite で DROP TABLE IF EXISTS を流した後、表が本当に消えたかを一覧で確かめる先はどれ？","acceptedAnswer":{"@type":"Answer","text":"sqlite_schema"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-table/"},{"@type":"ListItem","position":2,"name":"表を消す・空にする","item":"https://shoujikireview.com/sql-table/drop/"},{"@type":"ListItem","position":3,"name":"IF EXISTS の働き","item":"https://shoujikireview.com/sql-table/drop-if-exists/"}]}</script>
+</head>
+<body data-base="/sql-table/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-table/"><img src="/sql-table/_kit/chars/owl.svg" alt="">SQLの表の作り方と変え方ノート</a>
+  <nav class="k-nav"><a href="/sql-table/make/">表を作る (CREATE TABLE)</a><a href="/sql-table/copy/">別の表から作る</a><a href="/sql-table/add/">列を足す (ADD COLUMN)</a><a href="/sql-table/change/">名前や型を変える・列を消す</a><a href="/sql-table/drop/">表を消す・空にする</a><a href="/sql-table/ichiran/">索引</a><a href="/sql-table/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-table/">トップ</a> › <a href="/sql-table/drop/">表を消す・空にする</a> › IF EXISTS の働き</div>
+<span class="k-tag">表を消す・空にする</span>
+<h1>DROP TABLE IF EXISTS｜表がなくても止まらない書き方</h1>
+<div class="k-meta"><span>SQLite で動作を確認</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-table/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">初期化の SQL が、表がない日だけエラーで止まるの。</div></div><div class="k-say"><div class="k-who"><img src="/sql-table/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">IF EXISTS を付ければ、なければ何もせず次へ進むのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>DROP TABLE IF EXISTS 表名;</b> は、表があれば消し、なければ何もしません。</div>
+<h2>思ったとおりにならない SQL</h2>
+<p class="pl"><b>準備の表</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">CREATE TABLE tmp_a(x);&#10;INSERT INTO tmp_a VALUES (1);</pre><p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">DROP TABLE tmp_a;&#10;DROP TABLE tmp_a;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">エラー: no such table: tmp_a</pre>
+<h2>書き直した SQL</h2>
+<p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">DROP TABLE IF EXISTS tmp_a;&#10;DROP TABLE IF EXISTS tmp_a;&#10;SELECT COUNT(&#42;) FROM sqlite_schema WHERE type = 'table';</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">-- SELECT の結果&#10;0</pre>
+<h2>使いどころと注意</h2>
+<p>作り直す前の掃除に使います。あると行ごと消えるので、残したいデータがある環境では流さないでください。打ち間違えた名前でもエラーにならず、消したつもりの表が残ることがあります。実行後は sqlite_schema で表の一覧を確かめます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-table/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">いつも付けておけば安心だね。</div></div><div class="k-say"><div class="k-who"><img src="/sql-table/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">名前の間違いに気付けなくなる面もあるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>書き換える前にデータの控えを取る人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91SSD%20500GB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付け SSDを探す</a></li><li><small>作業前の控えを持ち運びたい人に</small><a href="https://www.amazon.co.jp/s?k=USB%E3%83%A1%E3%83%A2%E3%83%AA%2064GB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでUSBメモリを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-table/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="drop-if-exists-1"><div class="k-q">問1　SQLite の空のデータベースで考えます。次の文の結果はどれ？ DROP TABLE nashi;</div><button type="button">nashi</button><button type="button">0行</button><button type="button" data-ok>エラー</button><button type="button">0</button><div class="k-exp" hidden>ない表を IF EXISTS なしで消すと失敗します。</div></div>
+<div class="k-quiz" data-id="drop-if-exists-2"><div class="k-q">問2　SQLite の空のデータベースで考えます。次の文を順に実行すると (途中でエラーが出ても続ける)、最後の SELECT の結果はどれ？ DROP TABLE IF EXISTS nashi; SELECT &#x27;next&#x27;;</div><button type="button">エラー</button><button type="button">0行</button><button type="button">nashi</button><button type="button" data-ok>next</button><div class="k-exp" hidden>何もせずに、次の SELECT が実行されます。</div></div>
+<div class="k-quiz" data-id="drop-if-exists-3"><div class="k-q">問3　SQLite で、表 t(a) の行が (1)です。次の文を順に実行すると (途中でエラーが出ても続ける)、最後の SELECT の結果はどれ？ DROP TABLE IF EXISTS tt; SELECT COUNT(*) FROM t;</div><button type="button" data-ok>1</button><button type="button">エラー</button><button type="button">0</button><button type="button">NULL</button><div class="k-exp" hidden>名前を打ち間違えても止まらず、t は残ったままです。</div></div>
+<div class="k-quiz" data-id="drop-if-exists-4"><div class="k-q">問4　SQLite で、表 t(a) の行が (1)です。次の文を順に実行すると (途中でエラーが出ても続ける)、最後の SELECT の結果はどれ？ DROP TABLE IF EXISTS t; CREATE TABLE t(a); SELECT COUNT(*) FROM t;</div><button type="button">1</button><button type="button">エラー</button><button type="button" data-ok>0</button><button type="button">2</button><div class="k-exp" hidden>古い行は消え、新しい空の表になります。</div></div>
+<div class="k-quiz" data-id="drop-if-exists-5"><div class="k-q">問5　SQLite で DROP TABLE IF EXISTS を流した後、表が本当に消えたかを一覧で確かめる先はどれ？</div><button type="button">sqlite_stat1</button><button type="button">sqlite_sequence</button><button type="button" data-ok>sqlite_schema</button><button type="button">PRAGMA foreign_keys</button><div class="k-exp" hidden>スキーマの表に、今ある表と索引の名前が並びます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>SQL を基本の SELECT から学び直す人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL 入門書を探す</a></li><li><small>問題を解いて身に付けたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-table/drop-vs-delete/"><b>DROP と DELETE</b></a><a class="k-card" href="/sql-table/if-not-exists/"><b>IF NOT EXISTS の働き</b></a><a class="k-card" href="/sql-nyumon/lessons/create-table/"><b>CREATE TABLE の基本</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-table/drop-vs-delete/">← 前: DROP と DELETE</a><a href="/sql-table/drop-side/">次: 一緒に消えるもの →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/lang_droptable.html" rel="noopener">SQLite「DROP TABLE」</a> (2026年12月25日に確認)</li><li>例と問題の結果は SQLite のものです。ほかのデータベース製品では結果や書ける構文が変わる場合があります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-table/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-table/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-table/assets/app.js" defer></script>
+</body>
+</html>

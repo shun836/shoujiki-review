@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>math.iscloseが違う整数を同じと言う｜大きな数の注意 | Pythonの丸めと誤差ノート</title>
+<meta name="description" content="isclose の初期の rel_tol=1e-09 は、大きい値では差1以上も許します。整数は == で比べ、許す差を決めたいなら rel_tol=0 と abs_tol を指定します。">
+<link rel="canonical" href="https://shoujikireview.com/python-marume/isclose-ookii/">
+<meta property="og:title" content="math.iscloseが違う整数を同じと言う｜大きな数の注意 | Pythonの丸めと誤差ノート"><meta property="og:description" content="isclose の初期の rel_tol=1e-09 は、大きい値では差1以上も許します。整数は == で比べ、許す差を決めたいなら rel_tol=0 と abs_tol を指定します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-marume/isclose-ookii/">
+<link rel="icon" href="/python-marume/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-marume/_kit/kit.css">
+<link rel="stylesheet" href="/python-marume/assets/site.css">
+<link rel="stylesheet" href="/python-marume/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"math.iscloseが違う整数を同じと言う｜大きな数の注意","description":"isclose の初期の rel_tol=1e-09 は、大きい値では差1以上も許します。整数は == で比べ、許す差を決めたいなら rel_tol=0 と abs_tol を指定します。","url":"https://shoujikireview.com/python-marume/isclose-ookii/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonの丸めと誤差ノート","url":"https://shoujikireview.com/python-marume/","description":"Python の round や表示の桁、割り算、小数の比較で困る場面を、1ページ1つの問いでまとめたサイトです。コードと実行結果は Python 3.12.10 で確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"大きな数のisclose 確認クイズ","url":"https://shoujikireview.com/python-marume/isclose-ookii/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nimport math\nprint(math.isclose(10000000000, 10000000005))","acceptedAnswer":{"@type":"Answer","text":"True"}},{"@type":"Question","name":"次のコードの表示は？\nimport math\nprint(math.isclose(1000000000, 1000000001, abs_tol=0.5))","acceptedAnswer":{"@type":"Answer","text":"True"}},{"@type":"Question","name":"整数の伝票番号が同じかを調べる方法は？","acceptedAnswer":{"@type":"Answer","text":"== で比べる"}},{"@type":"Question","name":"rel_tol の許す差は、何を基準に決まる？","acceptedAnswer":{"@type":"Answer","text":"2つの値の大きい方の絶対値"}},{"@type":"Question","name":"rel_tol=0 にして abs_tol=0.5 を指定したときの意味は？","acceptedAnswer":{"@type":"Answer","text":"差が0.5以下なら近いとみなす"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-marume/"},{"@type":"ListItem","position":2,"name":"比較と判定","item":"https://shoujikireview.com/python-marume/hikaku/"},{"@type":"ListItem","position":3,"name":"大きな数のisclose","item":"https://shoujikireview.com/python-marume/isclose-ookii/"}]}</script>
+</head>
+<body data-base="/python-marume/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-marume/"><img src="/python-marume/_kit/chars/owl.svg" alt="">Pythonの丸めと誤差ノート</a>
+  <nav class="k-nav"><a href="/python-marume/marume/">丸め</a><a href="/python-marume/hyouji/">表示の桁</a><a href="/python-marume/seisuu/">整数と割り算</a><a href="/python-marume/hikaku/">比較と判定</a><a href="/python-marume/shuukei/">集計</a><a href="/python-marume/ichiran/">索引</a><a href="/python-marume/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-marume/">トップ</a> › <a href="/python-marume/hikaku/">比較と判定</a> › 大きな数のisclose</div>
+<span class="k-tag">比較と判定</span>
+<h1>math.iscloseが違う整数を同じと言う｜大きな数の注意</h1>
+<div class="k-meta"><span>Python 3.12.10 で確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-marume/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">10億と10億1 を isclose で比べたら True になったの。</div></div><div class="k-say"><div class="k-who"><img src="/python-marume/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">初期値は相対誤差 1e-9 じゃ。値が大きいほど、許す差も大きくなる。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>isclose の初期の <b>rel_tol=1e-09 は、大きい値では差1以上も許します</b>。整数は == で比べ、許す差を決めたいなら rel_tol=0 と abs_tol を指定します。</div>
+<h2>値の大きさで変わる</h2>
+<p class="pl">既定の判定</p><pre class="code">import math&#10;&#10;print(math.isclose(100, 101))&#10;print(math.isclose(1000000000, 1000000001))&#10;print(math.isclose(1000000000, 1000000001, rel_tol=0, abs_tol=0.5))</pre><p class="pl">実行結果</p><pre class="out">False&#10;True&#10;False</pre>
+<div class="k-table"><table><tr><th>値の大きさ</th><th>既定で許す差の目安</th></tr><tr><td>100</td><td>約0.0000001</td></tr><tr><td>10億</td><td>約1</td></tr><tr><td>1兆</td><td>約1000</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-marume/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">abs_tol を指定すれば rel_tol は使われないの？</div></div><div class="k-say"><div class="k-who"><img src="/python-marume/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">両方の条件のどちらかを満たせば True じゃ。相対を切るには rel_tol=0 も書くのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>計算結果をテストで守りたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%86%E3%82%B9%E3%83%88%20pytest%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython のテストの本を探す</a></li><li><small>桁を紙に書いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-marume/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="isclose-ookii-1"><div class="k-q">問1　次のコードの表示は？
+import math
+print(math.isclose(10000000000, 10000000005))</div><button type="button">TypeError</button><button type="button">False</button><button type="button" data-ok>True</button><div class="k-exp" hidden>100億では既定の許容差は約10になり、差5は範囲内です。</div></div>
+<div class="k-quiz" data-id="isclose-ookii-2"><div class="k-q">問2　次のコードの表示は？
+import math
+print(math.isclose(1000000000, 1000000001, abs_tol=0.5))</div><button type="button">None</button><button type="button">False</button><button type="button" data-ok>True</button><div class="k-exp" hidden>rel_tolが既定のまま残るため、相対の条件を満たしてTrueです。</div></div>
+<div class="k-quiz" data-id="isclose-ookii-3"><div class="k-q">問3　整数の伝票番号が同じかを調べる方法は？</div><button type="button">isclose で比べる</button><button type="button">差を float にして比べる</button><button type="button" data-ok>== で比べる</button><div class="k-exp" hidden>整数は正確なので、近さではなく一致を見ます。</div></div>
+<div class="k-quiz" data-id="isclose-ookii-4"><div class="k-q">問4　rel_tol の許す差は、何を基準に決まる？</div><button type="button">小数点以下の桁数</button><button type="button">常に1</button><button type="button" data-ok>2つの値の大きい方の絶対値</button><div class="k-exp" hidden>差が rel_tol に大きい方の絶対値を掛けた値以下なら近いとみなします。</div></div>
+<div class="k-quiz" data-id="isclose-ookii-5"><div class="k-q">問5　rel_tol=0 にして abs_tol=0.5 を指定したときの意味は？</div><button type="button">常にFalse</button><button type="button" data-ok>差が0.5以下なら近いとみなす</button><button type="button">値の半分まで許す</button><div class="k-exp" hidden>値の大きさに関係なく、差の上限を固定できます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>型の違いを理由まで知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%E5%85%A5%E9%96%80%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 中級者向けの本を探す</a></li><li><small>本の丸め方の表に印を付ける人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E3%82%A4%E3%83%B3%E3%83%87%E3%83%83%E3%82%AF%E3%82%B9%20%E7%B4%B0%E3%81%84&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで付せんセットを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-marume/shikii/"><b>境目の判定</b></a><a class="k-card" href="/python-marume/ulp/"><b>隣のfloatと間隔</b></a></div>
+<div class="k-pager"><a href="/python-marume/shikii/">← 前: 境目の判定</a><a href="/python-marume/ulp/">次: 隣のfloatと間隔 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題は Python 3.12.10 で実行して確かめました。</li><li>表示やエラー文は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-marume/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-marume/about/">このサイトについて</a></div></div></footer>
+<script src="/python-marume/assets/app.js" defer></script>
+</body>
+</html>

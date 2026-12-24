@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UUID版7の衝突｜同じミリ秒の中だけで考える | UUIDの読み方ノート</title>
+<meta name="description" content="時刻の欄が違えば版7は一致しません。乱数だけで作る場合、同じミリ秒の中で50%になる個数は約1.62×10の11乗です。">
+<link rel="canonical" href="https://shoujikireview.com/uuid-note/shoutotsu-v7/">
+<meta property="og:title" content="UUID版7の衝突｜同じミリ秒の中だけで考える | UUIDの読み方ノート"><meta property="og:description" content="時刻の欄が違えば版7は一致しません。乱数だけで作る場合、同じミリ秒の中で50%になる個数は約1.62×10の11乗です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/uuid-note/shoutotsu-v7/">
+<link rel="icon" href="/uuid-note/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/uuid-note/_kit/kit.css">
+<link rel="stylesheet" href="/uuid-note/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"UUID版7の衝突｜同じミリ秒の中だけで考える","description":"時刻の欄が違えば版7は一致しません。乱数だけで作る場合、同じミリ秒の中で50%になる個数は約1.62×10の11乗です。","url":"https://shoujikireview.com/uuid-note/shoutotsu-v7/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"UUIDの読み方ノート","url":"https://shoujikireview.com/uuid-note/","description":"ログやデータベースで見かける36文字のIDはどう読むのか。けたの並び、版の数字、版4と版7の違い、並べた時の順、衝突の確率、保存のしかたを、RFC 9562 をもとに1ページに1つずつ確かめる学習サイトです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"UUID版7の衝突 確認クイズ","url":"https://shoujikireview.com/uuid-note/shoutotsu-v7/#drill","hasPart":[{"@type":"Question","name":"時刻の欄が違う2つの版7は、同じ値になり得ますか","acceptedAnswer":{"@type":"Answer","text":"ならない。128ビットの一部が違う"}},{"@type":"Question","name":"乱数だけの版7で、同じミリ秒の中の重なりを計算する時の通り数はどれですか","acceptedAnswer":{"@type":"Answer","text":"2の74乗"}},{"@type":"Question","name":"乱数だけの版7を同じミリ秒に作る時、重なる確率が50%になる個数はどのくらいですか","acceptedAnswer":{"@type":"Answer","text":"約1.62×10の11乗"}},{"@type":"Question","name":"版7の機器の時計が巻き戻った場合、重なりについて言えるのはどれですか","acceptedAnswer":{"@type":"Answer","text":"同じ時刻の欄の値がもう一度作られ得る"}},{"@type":"Question","name":"版7の乱数が版4より少なくても実用になる理由として合うのはどれですか","acceptedAnswer":{"@type":"Answer","text":"重なり得る相手が短い時間の値に限られる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/uuid-note/"},{"@type":"ListItem","position":2,"name":"衝突の確率","item":"https://shoujikireview.com/uuid-note/shoutotsu/"},{"@type":"ListItem","position":3,"name":"UUID版7の衝突","item":"https://shoujikireview.com/uuid-note/shoutotsu-v7/"}]}</script>
+</head>
+<body data-base="/uuid-note/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/uuid-note/"><img src="/uuid-note/_kit/chars/owl.svg" alt="">UUIDの読み方ノート</a>
+  <nav class="k-nav"><a href="/uuid-note/yomi/">文字の読み方</a><a href="/uuid-note/ban/">版の違い</a><a href="/uuid-note/narabi/">時刻と並び順</a><a href="/uuid-note/shoutotsu/">衝突の確率</a><a href="/uuid-note/db/">データベースでの扱い</a><a href="/uuid-note/ichiran/">索引</a><a href="/uuid-note/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/uuid-note/">トップ</a> › <a href="/uuid-note/shoutotsu/">衝突の確率</a> › UUID版7の衝突</div>
+<span class="k-tag">衝突の確率</span>
+<h1>UUID版7の衝突｜同じミリ秒の中だけで考える</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/uuid-note/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">版7は乱数が74ビット。版4より重なりやすいの？</div></div><div class="k-say"><div class="k-who"><img src="/uuid-note/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">比べる範囲が違うのじゃ。版7は同じミリ秒の値どうしでしか重ならぬ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>時刻の欄が違えば版7は一致しません。乱数だけで作る場合、<b>同じミリ秒の中</b>で50%になる個数は<b>約1.62×10の11乗</b>です。</div>
+<div class="k-table"><table><tr><th>比べるもの</th><th>版4</th><th>版7 (乱数のみ)</th></tr><tr><td>乱数のビット</td><td>122</td><td>74</td></tr><tr><td>重なり得る相手</td><td>これまでの全部</td><td>同じミリ秒の値</td></tr><tr><td>50%の個数</td><td>約2.71×10の18乗</td><td>1ミリ秒で約1.62×10の11乗</td></tr></table></div>
+<h2>1ミリ秒に100万個の場合</h2>
+<p>同じミリ秒に100万個作っても、重なる確率は約2.65×10の-11乗です。</p>
+<h2>条件</h2>
+<p>カウンタを使う作り方では、乱数の量や振る舞いが変わるので、この数字はそのまま当てはまりません。時計が戻る場合も、同じ時刻の欄がもう一度現れます。</p>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>確率の計算を手で確かめる人に</small><a href="https://www.amazon.co.jp/s?k=%E9%96%A2%E6%95%B0%E9%9B%BB%E5%8D%93%20%E6%8C%87%E6%95%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで指数関数が使える関数電卓を探す</a></li><li><small>確率の考え方を基礎から読みたい人に</small><a href="https://www.amazon.co.jp/s?k=%E7%A2%BA%E7%8E%87%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで確率の入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/uuid-note/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="shoutotsu-v7-1"><div class="k-q">問1　時刻の欄が違う2つの版7は、同じ値になり得ますか</div><button type="button" data-ok>ならない。128ビットの一部が違う</button><button type="button">なる。版の数字が同じだから</button><button type="button">なる。乱数が同じなら一致する</button><div class="k-exp" hidden>値の一部でも違えば別の UUID です。</div></div>
+<div class="k-quiz" data-id="shoutotsu-v7-2"><div class="k-q">問2　乱数だけの版7で、同じミリ秒の中の重なりを計算する時の通り数はどれですか</div><button type="button">2の48乗</button><button type="button" data-ok>2の74乗</button><button type="button">2の122乗</button><div class="k-exp" hidden>48ビットは時刻で、そのミリ秒の中では固定です。</div></div>
+<div class="k-quiz" data-id="shoutotsu-v7-3"><div class="k-q">問3　乱数だけの版7を同じミリ秒に作る時、重なる確率が50%になる個数はどのくらいですか</div><button type="button" data-ok>約1.62×10の11乗</button><button type="button">約1.37×10の11乗</button><button type="button">約2.71×10の18乗</button><div class="k-exp" hidden>√(2×2の74乗×ln2) です。2の37乗は √N だけで、2×ln2 を掛け忘れた値です。</div></div>
+<div class="k-quiz" data-id="shoutotsu-v7-4"><div class="k-q">問4　版7の機器の時計が巻き戻った場合、重なりについて言えるのはどれですか</div><button type="button">時刻の欄は自動で未来になる</button><button type="button">乱数の欄が使えなくなる</button><button type="button" data-ok>同じ時刻の欄の値がもう一度作られ得る</button><div class="k-exp" hidden>比べる相手が増えるので、乱数の部分だけが頼りになります。</div></div>
+<div class="k-quiz" data-id="shoutotsu-v7-5"><div class="k-q">問5　版7の乱数が版4より少なくても実用になる理由として合うのはどれですか</div><button type="button">時刻の欄も乱数として数えられる</button><button type="button">版7は中央のサーバーが重複を消す</button><button type="button" data-ok>重なり得る相手が短い時間の値に限られる</button><div class="k-exp" hidden>時刻が値を区切るためです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>けたの区切りを書き出して覚えたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>ログを紙に出して印を付ける人に</small><a href="https://www.amazon.co.jp/s?k=%E8%9B%8D%E5%85%89%E3%83%9A%E3%83%B3%20%E3%82%BB%E3%83%83%E3%83%88&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで蛍光ペンを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/uuid-note/shoutotsu-v4/"><b>UUID版4が衝突する確率は？50%になる個数の計算</b></a><a class="k-card" href="/uuid-note/onaji-miribyou/"><b>同じミリ秒の版7は順が保てる？カウンタを入れる工夫</b></a><a class="k-card" href="/uuid-note/v7-kousei/"><b>UUID版7のけた</b></a></div>
+<div class="k-pager"><a href="/uuid-note/shoutotsu-v4/">← 前: UUID版4が衝突する確率は？50%になる個数の計算</a><a href="/uuid-note/moji-to-binary/">次: UUIDは文字とバイナリのどちらで保存する？16と36の差 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.rfc-editor.org/rfc/rfc9562.txt" rel="noopener">IETF「RFC 9562 Universally Unique IDentifiers (UUIDs)」</a> (2026年12月24日に確認)</li><li>例の UUID と日時は説明用の値です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/uuid-note/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/uuid-note/about/">このサイトについて</a></div></div></footer>
+<script src="/uuid-note/assets/app.js" defer></script>
+</body>
+</html>

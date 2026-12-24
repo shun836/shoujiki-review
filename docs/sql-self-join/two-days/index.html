@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2日続けてログインした人を出す｜翌日の行を自己結合する | SQLの自己結合ノート</title>
+<meta name="description" content="b.uid = a.uid AND b.d = date(a.d, &#x27;+1 day&#x27;) で結べた人が、2日連続のある人です。">
+<link rel="canonical" href="https://shoujikireview.com/sql-self-join/two-days/">
+<meta property="og:title" content="2日続けてログインした人を出す｜翌日の行を自己結合する | SQLの自己結合ノート"><meta property="og:description" content="b.uid = a.uid AND b.d = date(a.d, &#x27;+1 day&#x27;) で結べた人が、2日連続のある人です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-self-join/two-days/">
+<link rel="icon" href="/sql-self-join/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-self-join/_kit/kit.css">
+<link rel="stylesheet" href="/sql-self-join/assets/site.css">
+<link rel="stylesheet" href="/sql-self-join/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"2日続けてログインした人を出す｜翌日の行を自己結合する","description":"b.uid = a.uid AND b.d = date(a.d, '+1 day') で結べた人が、2日連続のある人です。","url":"https://shoujikireview.com/sql-self-join/two-days/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"SQLの自己結合ノート","url":"https://shoujikireview.com/sql-self-join/","description":"SQL の自己結合 (同じ表を別名で2回読む書き方) を、社員と上司、前の行との差、組み合わせ、重複、連続した日などの場面ごとに整理しました。結果の表は SQLite 3.49.1 で実行したものです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"2日連続 確認クイズ","url":"https://shoujikireview.com/sql-self-join/two-days/#drill","hasPart":[{"@type":"Question","name":"翌日の行を結ぶ条件はどれ？","acceptedAnswer":{"@type":"Answer","text":"b.d = date(a.d, '+1 day')"}},{"@type":"Question","name":"ある人が 6/1, 6/3, 6/4 に来たとき、翌日の行が結べる組は何組？","acceptedAnswer":{"@type":"Answer","text":"1"}},{"@type":"Question","name":"2日連続の組が2つある人を、人の一覧で1回だけ出すには？","acceptedAnswer":{"@type":"Answer","text":"SELECT DISTINCT a.uid"}},{"@type":"Question","name":"b.uid = a.uid を書き忘れると何が起きる？","acceptedAnswer":{"@type":"Answer","text":"別の人の翌日の記録でも結ばれる"}},{"@type":"Question","name":"1日に同じ人の行が2つずつあると、連続の組はどうなる？","acceptedAnswer":{"@type":"Answer","text":"行の数だけ掛け算で増える"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-self-join/"},{"@type":"ListItem","position":2,"name":"連続と重なり","item":"https://shoujikireview.com/sql-self-join/renzoku/"},{"@type":"ListItem","position":3,"name":"2日連続","item":"https://shoujikireview.com/sql-self-join/two-days/"}]}</script>
+</head>
+<body data-base="/sql-self-join/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-self-join/"><img src="/sql-self-join/_kit/chars/owl.svg" alt="">SQLの自己結合ノート</a>
+  <nav class="k-nav"><a href="/sql-self-join/joshi/">社員と上司</a><a href="/sql-self-join/mae/">前の行と比べる</a><a href="/sql-self-join/kumi/">組を作る</a><a href="/sql-self-join/onaji/">同じ値の行</a><a href="/sql-self-join/renzoku/">連続と重なり</a><a href="/sql-self-join/ichiran/">索引</a><a href="/sql-self-join/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-self-join/">トップ</a> › <a href="/sql-self-join/renzoku/">連続と重なり</a> › 2日連続</div>
+<span class="k-tag">連続と重なり</span>
+<h1>2日続けてログインした人を出す｜翌日の行を自己結合する</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-self-join/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">続けて2日来た人を知りたいの。</div></div><div class="k-say"><div class="k-who"><img src="/sql-self-join/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">ある日の行に、翌日の行を結べればよいのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>b.uid = a.uid AND b.d = date(a.d, &#x27;+1 day&#x27;)</b> で結べた人が、2日連続のある人です。</div>
+<h2>使う表: ログインした日 login (1人1日1行)</h2>
+<div class="k-table"><table><tr><th>uid</th><th>d</th></tr><tr><td>u1</td><td>2026-06-01</td></tr><tr><td>u1</td><td>2026-06-02</td></tr><tr><td>u1</td><td>2026-06-03</td></tr><tr><td>u1</td><td>2026-06-06</td></tr><tr><td>u2</td><td>2026-06-02</td></tr><tr><td>u2</td><td>2026-06-04</td></tr><tr><td>u2</td><td>2026-06-05</td></tr></table></div>
+<h2>SQL と実行結果</h2>
+<pre class="sql"><code>SELECT a.uid, a.d AS day1, b.d AS day2
+FROM login AS a
+JOIN login AS b
+  ON b.uid = a.uid AND b.d = date(a.d, &#x27;+1 day&#x27;)
+ORDER BY a.uid, a.d;</code></pre>
+<div class="k-table"><table><tr><th>uid</th><th>day1</th><th>day2</th></tr><tr><td>u1</td><td>2026-06-01</td><td>2026-06-02</td></tr><tr><td>u1</td><td>2026-06-02</td><td>2026-06-03</td></tr><tr><td>u2</td><td>2026-06-04</td><td>2026-06-05</td></tr></table></div>
+<p>上の結果は SQLite 3.49.1 で実行したものです。</p>
+<p>u1 は 6/1と2、2と3 の2組、u2 は 6/4と5 の1組です。人の一覧なら DISTINCT を使います。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-self-join/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">ログインが2回あれば連続でしょ？</div></div><div class="k-say"><div class="k-who"><img src="/sql-self-join/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">日付が隣どうしかを見るのじゃ。間が空いていれば数えぬ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>読みやすいクエリに直したい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%AE%9F%E8%B7%B5%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL 実践テクニックの本を探す</a></li><li><small>売上やログの集計を仕事で書く人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E3%83%87%E3%83%BC%E3%82%BF%E5%88%86%E6%9E%90%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL データ分析の本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-self-join/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="two-days-1"><div class="k-q">問1　翌日の行を結ぶ条件はどれ？</div><button type="button">b.d = date(a.d, &#x27;-1 day&#x27;)</button><button type="button">b.d &gt; a.d</button><button type="button" data-ok>b.d = date(a.d, &#x27;+1 day&#x27;)</button><div class="k-exp" hidden>-1 は前日、&gt; は後の日すべてです。</div></div>
+<div class="k-quiz" data-id="two-days-2"><div class="k-q">問2　ある人が 6/1, 6/3, 6/4 に来たとき、翌日の行が結べる組は何組？</div><button type="button">2</button><button type="button" data-ok>1</button><button type="button">0</button><div class="k-exp" hidden>6/3と6/4の1組だけです。</div></div>
+<div class="k-quiz" data-id="two-days-3"><div class="k-q">問3　2日連続の組が2つある人を、人の一覧で1回だけ出すには？</div><button type="button">ORDER BY a.d を足す</button><button type="button">SELECT a.uid のまま</button><button type="button" data-ok>SELECT DISTINCT a.uid</button><div class="k-exp" hidden>結ばれた組の数だけ行が出るためです。</div></div>
+<div class="k-quiz" data-id="two-days-4"><div class="k-q">問4　b.uid = a.uid を書き忘れると何が起きる？</div><button type="button">1人の行だけが残る</button><button type="button" data-ok>別の人の翌日の記録でも結ばれる</button><button type="button">誰も結ばれない</button><div class="k-exp" hidden>日付だけが条件になります。</div></div>
+<div class="k-quiz" data-id="two-days-5"><div class="k-q">問5　1日に同じ人の行が2つずつあると、連続の組はどうなる？</div><button type="button">自動で1組になる</button><button type="button">0組になる</button><button type="button" data-ok>行の数だけ掛け算で増える</button><div class="k-exp" hidden>前の日2行と次の日2行で4行になります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>長時間の集計作業で画面が低い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%20%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでノートPCスタンドを探す</a></li><li><small>行がどう集計されるかを手で追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-self-join/three-days/"><b>3日連続</b></a><a class="k-card" href="/sql-self-join/prev-day/"><b>前日との差</b></a><a class="k-card" href="/sql-window/consecutive-days/"><b>連続した日を区間にまとめる</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-self-join/bought-together/">← 前: 一緒に買われた組</a><a href="/sql-self-join/three-days/">次: 3日連続 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/lang_datefunc.html" rel="noopener">SQLite公式「Date And Time Functions」</a> (2026年12月25日に確認)</li><li>例の結果は SQLite 3.49.1 で実行し、Python で別に計算した結果と照合しています。ほかのデータベース製品での動きは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-self-join/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-self-join/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-self-join/assets/app.js" defer></script>
+</body>
+</html>

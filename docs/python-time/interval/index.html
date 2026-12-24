@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonで一定間隔の繰り返しをずらさない (sleepの待ち時間の計算) | Pythonの時間計測とsleepノート</title>
+<meta name="description" content="next_t += 間隔 で予定を進め、time.sleep(max(0, next_t - time.monotonic())) で残りだけ待ちます。">
+<link rel="canonical" href="https://shoujikireview.com/python-time/interval/">
+<meta property="og:title" content="Pythonで一定間隔の繰り返しをずらさない (sleepの待ち時間の計算) | Pythonの時間計測とsleepノート"><meta property="og:description" content="next_t += 間隔 で予定を進め、time.sleep(max(0, next_t - time.monotonic())) で残りだけ待ちます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-time/interval/">
+<link rel="icon" href="/python-time/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-time/_kit/kit.css">
+<link rel="stylesheet" href="/python-time/assets/site.css">
+<link rel="stylesheet" href="/python-time/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonで一定間隔の繰り返しをずらさない (sleepの待ち時間の計算)","description":"next_t += 間隔 で予定を進め、time.sleep(max(0, next_t - time.monotonic())) で残りだけ待ちます。","url":"https://shoujikireview.com/python-time/interval/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"Pythonの時間計測とsleepノート","url":"https://shoujikireview.com/python-time/","description":"time・perf_counter・monotonic の違い、sleep の待ち方、timeit の使い方、経過時間の表示を、1場面1ページでまとめたサイトです。例の出力は Python 3.12 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"一定間隔で繰り返す 確認クイズ","url":"https://shoujikireview.com/python-time/interval/#drill","hasPart":[{"@type":"Question","name":"間隔1秒で処理が0.25秒のとき、残りを計算する次のコードの表示は？\nwork, interval = 0.25, 1\nprint(interval - work)","acceptedAnswer":{"@type":"Answer","text":"0.75"}},{"@type":"Question","name":"処理に2、そのあと5だけ寝る流れを数える次のコードの表示は？\nstarts = []\nt = 0\nfor i in range(3):\n    starts.append(t)\n    t += 2 + 5\nprint(starts)","acceptedAnswer":{"@type":"Answer","text":"[0, 7, 14]"}},{"@type":"Question","name":"予定より遅れた場合の次のコードの表示は？\nnext_t, now = 3, 4.5\nprint(max(0, next_t - now))","acceptedAnswer":{"@type":"Answer","text":"0"}},{"@type":"Question","name":"予定時刻を now + 間隔 で毎回作り直すと、どうなる？","acceptedAnswer":{"@type":"Answer","text":"処理の遅れがそのまま積み重なる"}},{"@type":"Question","name":"一定間隔の予定を作る元の時計として向くのは？","acceptedAnswer":{"@type":"Answer","text":"time.monotonic()"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-time/"},{"@type":"ListItem","position":2,"name":"sleepで待つ","item":"https://shoujikireview.com/python-time/matsu/"},{"@type":"ListItem","position":3,"name":"一定間隔で繰り返す","item":"https://shoujikireview.com/python-time/interval/"}]}</script>
+</head>
+<body data-base="/python-time/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-time/"><img src="/python-time/_kit/chars/owl.svg" alt="">Pythonの時間計測とsleepノート</a>
+  <nav class="k-nav"><a href="/python-time/tokei/">時計を選んで測る</a><a href="/python-time/matsu/">sleepで待つ</a><a href="/python-time/kurabe/">timeitで比べる</a><a href="/python-time/miseru/">時間を表示する</a><a href="/python-time/ichiran/">索引</a><a href="/python-time/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-time/">トップ</a> › <a href="/python-time/matsu/">sleepで待つ</a> › 一定間隔で繰り返す</div>
+<span class="k-tag">sleepで待つ</span>
+<h1>Pythonで一定間隔の繰り返しをずらさない (sleepの待ち時間の計算)</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-time/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">1秒ごとに動かすつもりが、だんだん遅れていくの。</div></div><div class="k-say"><div class="k-who"><img src="/python-time/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">処理の時間が sleep に足されておる。次の予定時刻を決めて、残りだけ待つのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>next_t += 間隔</b> で予定を進め、<b>time.sleep(max(0, next_t - time.monotonic()))</b> で残りだけ待ちます。</div>
+<h2>そのまま1秒寝る場合</h2>
+<p class="pl">処理に0.25秒かかる偽の時計</p><pre class="code">class Clock:&#10;    now = 0&#10;    def monotonic(self):&#10;        return self.now&#10;    def sleep(self, s):&#10;        self.now += s&#10;&#10;t = Clock()&#10;for i in range(3):&#10;    print(t.monotonic())&#10;    t.sleep(0.25)  # 処理&#10;    t.sleep(1)     # 待ち</pre><p class="pl">実行結果</p><pre class="out">0&#10;1.25&#10;2.5</pre>
+<h2>予定時刻まで待つ場合</h2>
+<p class="pl">残りだけ待つ</p><pre class="code">class Clock:&#10;    now = 0&#10;    def monotonic(self):&#10;        return self.now&#10;    def sleep(self, s):&#10;        self.now += s&#10;&#10;t = Clock()&#10;next_t = t.monotonic()&#10;for i in range(3):&#10;    print(t.monotonic())&#10;    t.sleep(0.25)  # 処理&#10;    next_t += 1&#10;    t.sleep(max(0, next_t - t.monotonic()))</pre><p class="pl">実行結果</p><pre class="out">0&#10;1.0&#10;2.0</pre>
+<div class="k-warn"><b>処理が間隔より長いとき</b>残りは負になるので0秒にします。予定より遅れたまま次が始まります。</div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>定期実行の作り方を学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E8%87%AA%E5%8B%95%E5%8C%96%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の自動化の本を探す</a></li><li><small>定期的な記録を取る装置を試す人に</small><a href="https://www.amazon.co.jp/s?k=Raspberry%20Pi%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで小型コンピューターの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-time/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="interval-1"><div class="k-q">問1　間隔1秒で処理が0.25秒のとき、残りを計算する次のコードの表示は？
+work, interval = 0.25, 1
+print(interval - work)</div><button type="button">0.25</button><button type="button">1.0</button><button type="button">1.25</button><button type="button" data-ok>0.75</button><div class="k-exp" hidden>間隔から処理にかかった分を引きます。</div></div>
+<div class="k-quiz" data-id="interval-2"><div class="k-q">問2　処理に2、そのあと5だけ寝る流れを数える次のコードの表示は？
+starts = []
+t = 0
+for i in range(3):
+    starts.append(t)
+    t += 2 + 5
+print(starts)</div><button type="button">[0, 5, 10]</button><button type="button">[7, 14, 21]</button><button type="button" data-ok>[0, 7, 14]</button><button type="button">[0, 2, 4]</button><div class="k-exp" hidden>処理2と待ち5が足され、開始は7ずつになります。</div></div>
+<div class="k-quiz" data-id="interval-3"><div class="k-q">問3　予定より遅れた場合の次のコードの表示は？
+next_t, now = 3, 4.5
+print(max(0, next_t - now))</div><button type="button" data-ok>0</button><button type="button">1.5</button><button type="button">-1.5</button><button type="button">4.5</button><div class="k-exp" hidden>予定を過ぎているので待ちません。</div></div>
+<div class="k-quiz" data-id="interval-4"><div class="k-q">問4　予定時刻を now + 間隔 で毎回作り直すと、どうなる？</div><button type="button" data-ok>処理の遅れがそのまま積み重なる</button><button type="button">sleep が使えなくなる</button><button type="button">遅れが自動で取り戻される</button><button type="button">間隔が半分になる</button><div class="k-exp" hidden>前の予定に間隔を足せば、遅れを引き継がずに済みます。</div></div>
+<div class="k-quiz" data-id="interval-5"><div class="k-q">問5　一定間隔の予定を作る元の時計として向くのは？</div><button type="button">time.process_time()</button><button type="button" data-ok>time.monotonic()</button><button type="button">time.ctime()</button><button type="button">time.gmtime()</button><div class="k-exp" hidden>戻らず、sleep の時間も進む時計が必要です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>予定時刻の線を描いて考えたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4%205mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>周期を手で確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%B9%E3%83%88%E3%83%83%E3%83%97%E3%82%A6%E3%82%A9%E3%83%83%E3%83%81%20%E3%83%A9%E3%83%83%E3%83%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでストップウォッチを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-time/deadline/"><b>期限まで繰り返す</b></a><a class="k-card" href="/python-time/sleep-accuracy/"><b>sleepの誤差</b></a></div>
+<div class="k-pager"><a href="/python-time/countdown/">← 前: カウントダウン表示</a><a href="/python-time/backoff/">次: 再試行の待ち時間 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/time.html" rel="noopener">Python 公式ドキュメント「time」</a> (2026年12月25日に確認)</li><li>例と問題は Python 3.12.10 (Windows) で実行して確かめました。版や OS で時計の細かさは変わります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-time/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-time/about/">このサイトについて</a></div></div></footer>
+<script src="/python-time/assets/app.js" defer></script>
+</body>
+</html>

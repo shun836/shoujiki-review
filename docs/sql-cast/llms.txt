@@ -1,0 +1,14 @@
+# SQLの型の変換と比べ方ノート
+
+SQL で 10 と '10' が一致しない、割り算の小数が消える、並び順がおかしい。型の変換と比べ方が原因の場面を、SQLite で実行した結果で確かめます。
+
+- [SQLite では '10' = 10 は一致しない｜文字の10と数の10](https://shoujikireview.com/sql-cast/literal-10/): SQLite では、列を通さずに '10' = 10 と比べると結果は 0 (偽) です。数として比べるには CAST('10' AS INTEGER) = 10 と書きます。
+- [SQLite では TEXT の列 = 7 は '7' だけに一致する｜'007' が出ない](https://shoujikireview.com/sql-cast/text-column/): SQLite の TEXT 型の列は、数と比べると数が文字に変換されます。code = 7 は '7' の行だけに当たります。先頭の0を無視するなら列を CAST します。
+- [SQLite の INTEGER の列は '10' を数にして入れる｜列 = '10' も一致](https://shoujikireview.com/sql-cast/int-column/): SQLite では、INTEGER の列に入れた数の形の文字は数として保存されます。'010' は 10 になり、qty = '10' にも一致します。
+- [SQLite で型を書かない列は 5 と '5' を別の値として持つ](https://shoujikireview.com/sql-cast/no-affinity/): 型を書かない SQLite の列は、数の 5 と文字の '5' をそのまま保存します。v = 5 は数の行だけに一致します。両方拾うなら CAST でそろえます。
+- [SQLite で型を書かない列の price > 100 に '90' が出る｜文字は数より大きい](https://shoujikireview.com/sql-cast/text-bigger/): SQLite では、型を書かない列で数と文字を > で比べると文字の値が必ず大きいと判定されます。CAST(price AS INTEGER) > 100 のように数へそろえます。
+- [SQLite で TEXT と INTEGER の列を結合すると '007' も 7 に一致する](https://shoujikireview.com/sql-cast/join-types/): TEXT の列と INTEGER の列を = で結ぶと、SQLite では文字の側が数に変換されます。'007' と '7' の両方が 7 に一致します。文字として比べるなら CAST(b.id AS TEXT) と書きます。
+- [SQLite で IN ('1','2') が数の行に当たらない｜型を書かない列](https://shoujikireview.com/sql-cast/in-types/): IN の相手が型を書かない列のとき、SQLite で IN ('1','2') と書くと文字で入った値だけが一致します。数の行も拾うなら CAST(v AS TEXT) にそろえます。
+- [SQLite で TEXT の列の BETWEEN 1 AND 3 に '15' が入る理由](https://shoujikireview.com/sql-cast/between-text/): SQLite では、TEXT の列の BETWEEN 1 AND 3 は文字の順で比べます。'10' や '15' は '1' と '3' の間です。数の範囲にするなら CAST(ver AS INTEGER) とします。
+
+全ページの一覧: https://shoujikireview.com/sql-cast/sitemap.xml

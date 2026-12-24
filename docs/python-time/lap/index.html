@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonで区間ごとの時間 (ラップ) と合計を出す | Pythonの時間計測とsleepノート</title>
+<meta name="description" content="区切りの値をリストに入れ、zip(t, t[1:]) で隣どうしを引くと区間の時間になります。">
+<link rel="canonical" href="https://shoujikireview.com/python-time/lap/">
+<meta property="og:title" content="Pythonで区間ごとの時間 (ラップ) と合計を出す | Pythonの時間計測とsleepノート"><meta property="og:description" content="区切りの値をリストに入れ、zip(t, t[1:]) で隣どうしを引くと区間の時間になります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-time/lap/">
+<link rel="icon" href="/python-time/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-time/_kit/kit.css">
+<link rel="stylesheet" href="/python-time/assets/site.css">
+<link rel="stylesheet" href="/python-time/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonで区間ごとの時間 (ラップ) と合計を出す","description":"区切りの値をリストに入れ、zip(t, t[1:]) で隣どうしを引くと区間の時間になります。","url":"https://shoujikireview.com/python-time/lap/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"Pythonの時間計測とsleepノート","url":"https://shoujikireview.com/python-time/","description":"time・perf_counter・monotonic の違い、sleep の待ち方、timeit の使い方、経過時間の表示を、1場面1ページでまとめたサイトです。例の出力は Python 3.12 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"ラップタイム 確認クイズ","url":"https://shoujikireview.com/python-time/lap/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nt = [1, 4, 9]\nprint([b - a for a, b in zip(t, t[1:])])","acceptedAnswer":{"@type":"Answer","text":"[3, 5]"}},{"@type":"Question","name":"次のコードの表示は？\nt = [2.0, 2.5, 4.0]\nprint(t[-1] - t[0])","acceptedAnswer":{"@type":"Answer","text":"2.0"}},{"@type":"Question","name":"一番遅い区間を選ぶ次のコードの表示は？\nlaps = dict(読込=0.5, 計算=2.0, 保存=0.25)\nprint(max(laps, key=laps.get))","acceptedAnswer":{"@type":"Answer","text":"計算"}},{"@type":"Question","name":"区切りの記録が6個あるとき、隣どうしの区間はいくつ？","acceptedAnswer":{"@type":"Answer","text":"5"}},{"@type":"Question","name":"各区間の途中で print に長い表示をすると、計測はどうなる？","acceptedAnswer":{"@type":"Answer","text":"表示の時間もその区間に含まれる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-time/"},{"@type":"ListItem","position":2,"name":"時間を表示する","item":"https://shoujikireview.com/python-time/miseru/"},{"@type":"ListItem","position":3,"name":"ラップタイム","item":"https://shoujikireview.com/python-time/lap/"}]}</script>
+</head>
+<body data-base="/python-time/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-time/"><img src="/python-time/_kit/chars/owl.svg" alt="">Pythonの時間計測とsleepノート</a>
+  <nav class="k-nav"><a href="/python-time/tokei/">時計を選んで測る</a><a href="/python-time/matsu/">sleepで待つ</a><a href="/python-time/kurabe/">timeitで比べる</a><a href="/python-time/miseru/">時間を表示する</a><a href="/python-time/ichiran/">索引</a><a href="/python-time/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-time/">トップ</a> › <a href="/python-time/miseru/">時間を表示する</a> › ラップタイム</div>
+<span class="k-tag">時間を表示する</span>
+<h1>Pythonで区間ごとの時間 (ラップ) と合計を出す</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-time/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">読み込みと計算と保存、どこが遅いのか分けて知りたいの。</div></div><div class="k-say"><div class="k-who"><img src="/python-time/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">区切りごとに perf_counter の値をためて、隣どうしの差を取るのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>区切りの値をリストに入れ、<b>zip(t, t[1:])</b> で隣どうしを引くと区間の時間になります。</div>
+<h2>隣どうしの差</h2>
+<p class="pl">4つの記録から3区間</p><pre class="code">t = [10.0, 10.5, 12.5, 12.75&#93;  # perf_counter の記録の代わり&#10;names = ['読込', '計算', '保存'&#93;&#10;for name, a, b in zip(names, t, t[1:&#93;):&#10;    print(name, b - a)&#10;print('合計', t[-1&#93; - t[0&#93;)</pre><p class="pl">実行結果</p><pre class="out">読込 0.5&#10;計算 2.0&#10;保存 0.25&#10;合計 2.75</pre>
+<div class="k-table"><table><tr><th>区間</th><th>引き算</th></tr><tr><td>読込</td><td>2つ目 − 1つ目</td></tr><tr><td>計算</td><td>3つ目 − 2つ目</td></tr><tr><td>保存</td><td>4つ目 − 3つ目</td></tr></table></div>
+<p>合計は最後の記録から最初の記録を引くだけで出ます。区間の時間を全部足しても同じ範囲になります。</p>
+<div class="k-point"><b>区間は記録より1つ少ない</b>記録が4つなら区間は3つです。開始の記録を忘れると、最初の区間が出せません。</div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>区間ごとの時間を実際に計ってみたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%B9%E3%83%88%E3%83%83%E3%83%97%E3%82%A6%E3%82%A9%E3%83%83%E3%83%81%20%E3%83%A9%E3%83%83%E3%83%97%E6%A9%9F%E8%83%BD&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでラップ機能つきストップウォッチを探す</a></li><li><small>区間の記録を紙に取る人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%20A5%20%E7%BD%AB%E7%B7%9A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで記録用のノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-time/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="lap-1"><div class="k-q">問1　次のコードの表示は？
+t = [1, 4, 9]
+print([b - a for a, b in zip(t, t[1:])])</div><button type="button">[4, 9]</button><button type="button" data-ok>[3, 5]</button><button type="button">[1, 4, 9]</button><button type="button">[3, 8]</button><div class="k-exp" hidden>4−1と9−4の2区間です。</div></div>
+<div class="k-quiz" data-id="lap-2"><div class="k-q">問2　次のコードの表示は？
+t = [2.0, 2.5, 4.0]
+print(t[-1] - t[0])</div><button type="button">4.0</button><button type="button" data-ok>2.0</button><button type="button">1.5</button><button type="button">0.5</button><div class="k-exp" hidden>合計は最後と最初の差です。</div></div>
+<div class="k-quiz" data-id="lap-3"><div class="k-q">問3　一番遅い区間を選ぶ次のコードの表示は？
+laps = dict(読込=0.5, 計算=2.0, 保存=0.25)
+print(max(laps, key=laps.get))</div><button type="button">読込</button><button type="button">保存</button><button type="button">2.0</button><button type="button" data-ok>計算</button><div class="k-exp" hidden>key に laps.get を指定すると、値が最大の名前が返ります。</div></div>
+<div class="k-quiz" data-id="lap-4"><div class="k-q">問4　区切りの記録が6個あるとき、隣どうしの区間はいくつ？</div><button type="button">3</button><button type="button">7</button><button type="button">6</button><button type="button" data-ok>5</button><div class="k-exp" hidden>区間は記録の数より1つ少なくなります。</div></div>
+<div class="k-quiz" data-id="lap-5"><div class="k-q">問5　各区間の途中で print に長い表示をすると、計測はどうなる？</div><button type="button" data-ok>表示の時間もその区間に含まれる</button><button type="button">区間が1つ増える</button><button type="button">perf_counter が止まる</button><button type="button">表示の時間は自動で除かれる</button><div class="k-exp" hidden>区切りの値を先にためて、表示は最後にまとめます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>処理の改善点を探したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%8F%E3%82%A4%E3%83%91%E3%83%95%E3%82%A9%E3%83%BC%E3%83%9E%E3%83%B3%E3%82%B9%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 高速化の本を探す</a></li><li><small>結果を大きな画面で見る人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2023.8%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けモニターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-time/elapsed-format/"><b>秒とミリ秒の表示</b></a><a class="k-card" href="/python-time/with-timer/"><b>with文で測る</b></a></div>
+<div class="k-pager"><a href="/python-time/elapsed-format/">← 前: 秒とミリ秒の表示</a><a href="/python-time/with-timer/">次: with文で測る →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/time.html" rel="noopener">Python 公式ドキュメント「time」</a> (2026年12月25日に確認)</li><li>例と問題は Python 3.12.10 (Windows) で実行して確かめました。版や OS で時計の細かさは変わります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-time/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-time/about/">このサイトについて</a></div></div></footer>
+<script src="/python-time/assets/app.js" defer></script>
+</body>
+</html>

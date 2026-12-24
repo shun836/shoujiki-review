@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>math.ulpとnextafterで隣のfloatを調べる | Pythonの丸めと誤差ノート</title>
+<meta name="description" content="math.ulp(x) は x の近くの float の間隔の目安、math.nextafter(x, y) は y の方向の隣の値を返します。値が大きいほど間隔は広がります。">
+<link rel="canonical" href="https://shoujikireview.com/python-marume/ulp/">
+<meta property="og:title" content="math.ulpとnextafterで隣のfloatを調べる | Pythonの丸めと誤差ノート"><meta property="og:description" content="math.ulp(x) は x の近くの float の間隔の目安、math.nextafter(x, y) は y の方向の隣の値を返します。値が大きいほど間隔は広がります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-marume/ulp/">
+<link rel="icon" href="/python-marume/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-marume/_kit/kit.css">
+<link rel="stylesheet" href="/python-marume/assets/site.css">
+<link rel="stylesheet" href="/python-marume/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"math.ulpとnextafterで隣のfloatを調べる","description":"math.ulp(x) は x の近くの float の間隔の目安、math.nextafter(x, y) は y の方向の隣の値を返します。値が大きいほど間隔は広がります。","url":"https://shoujikireview.com/python-marume/ulp/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonの丸めと誤差ノート","url":"https://shoujikireview.com/python-marume/","description":"Python の round や表示の桁、割り算、小数の比較で困る場面を、1ページ1つの問いでまとめたサイトです。コードと実行結果は Python 3.12.10 で確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"隣のfloatと間隔 確認クイズ","url":"https://shoujikireview.com/python-marume/ulp/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nimport math\nprint(math.ulp(1.0) == 2.220446049250313e-16)","acceptedAnswer":{"@type":"Answer","text":"True"}},{"@type":"Question","name":"次のコードの表示は？\nx = 1e16\nprint(x + 0.5 == x)","acceptedAnswer":{"@type":"Answer","text":"True"}},{"@type":"Question","name":"math.nextafter(x, math.inf) が返すものは？","acceptedAnswer":{"@type":"Answer","text":"x より大きい側の隣の float"}},{"@type":"Question","name":"ulp が値の大きさで変わるのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"float が有効数字の桁数をほぼ一定に保つから"}},{"@type":"Question","name":"桁の非常に大きい金額を float の小数で持つと心配な理由は？","acceptedAnswer":{"@type":"Answer","text":"間隔が広がり、細かい端数を表せなくなるから"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-marume/"},{"@type":"ListItem","position":2,"name":"比較と判定","item":"https://shoujikireview.com/python-marume/hikaku/"},{"@type":"ListItem","position":3,"name":"隣のfloatと間隔","item":"https://shoujikireview.com/python-marume/ulp/"}]}</script>
+</head>
+<body data-base="/python-marume/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-marume/"><img src="/python-marume/_kit/chars/owl.svg" alt="">Pythonの丸めと誤差ノート</a>
+  <nav class="k-nav"><a href="/python-marume/marume/">丸め</a><a href="/python-marume/hyouji/">表示の桁</a><a href="/python-marume/seisuu/">整数と割り算</a><a href="/python-marume/hikaku/">比較と判定</a><a href="/python-marume/shuukei/">集計</a><a href="/python-marume/ichiran/">索引</a><a href="/python-marume/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-marume/">トップ</a> › <a href="/python-marume/hikaku/">比較と判定</a> › 隣のfloatと間隔</div>
+<span class="k-tag">比較と判定</span>
+<h1>math.ulpとnextafterで隣のfloatを調べる</h1>
+<div class="k-meta"><span>Python 3.12.10 で確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-marume/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">float の値は、どれくらい細かく刻まれているの？</div></div><div class="k-say"><div class="k-who"><img src="/python-marume/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">大きさで間隔が変わる。math.ulp で調べられるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>math.ulp(x)</b> は x の近くの float の間隔の目安、<b>math.nextafter(x, y)</b> は y の方向の隣の値を返します。値が大きいほど間隔は広がります。</div>
+<h2>間隔の大きさ</h2>
+<p class="pl">1付近と大きな値</p><pre class="code">import math&#10;&#10;print(math.ulp(1.0))&#10;print(math.ulp(1e16))&#10;print(math.nextafter(1.0, 2.0))</pre><p class="pl">実行結果</p><pre class="out">2.220446049250313e-16&#10;2.0&#10;1.0000000000000002</pre>
+<div class="k-table"><table><tr><th>値</th><th>間隔の目安</th></tr><tr><td>1.0</td><td>約2.2e-16</td></tr><tr><td>1e16</td><td>2.0</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-marume/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">間隔より小さい数を足しても、必ず何か変わるよね？</div></div><div class="k-say"><div class="k-who"><img src="/python-marume/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">間隔より十分小さい数は消えることがあるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>2進数や割り算をおさらいしたい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%B8%AD%E5%AD%A6%E6%95%B0%E5%AD%A6%20%E5%AD%A6%E3%81%B3%E7%9B%B4%E3%81%97%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで数学の学び直しの本を探す</a></li><li><small>本の丸め方の表に印を付ける人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E3%82%A4%E3%83%B3%E3%83%87%E3%83%83%E3%82%AF%E3%82%B9%20%E7%B4%B0%E3%81%84&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで付せんセットを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-marume/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="ulp-1"><div class="k-q">問1　次のコードの表示は？
+import math
+print(math.ulp(1.0) == 2.220446049250313e-16)</div><button type="button">False</button><button type="button">None</button><button type="button" data-ok>True</button><div class="k-exp" hidden>1.0の隣との差はおよそ2.2e-16で、この値と一致します。</div></div>
+<div class="k-quiz" data-id="ulp-2"><div class="k-q">問2　次のコードの表示は？
+x = 1e16
+print(x + 0.5 == x)</div><button type="button">TypeError</button><button type="button">False</button><button type="button" data-ok>True</button><div class="k-exp" hidden>1e16の近くの間隔は2なので、0.5を足しても同じ値に丸まります。</div></div>
+<div class="k-quiz" data-id="ulp-3"><div class="k-q">問3　math.nextafter(x, math.inf) が返すものは？</div><button type="button">x に1を足した値</button><button type="button" data-ok>x より大きい側の隣の float</button><button type="button">常に inf</button><div class="k-exp" hidden>2つ目の引数の方向へ1段だけ進みます。</div></div>
+<div class="k-quiz" data-id="ulp-4"><div class="k-q">問4　ulp が値の大きさで変わるのはなぜ？</div><button type="button">小数点以下の桁数を一定にするから</button><button type="button">int に変換されるから</button><button type="button" data-ok>float が有効数字の桁数をほぼ一定に保つから</button><div class="k-exp" hidden>大きい値では小数点以下に使える桁が減ります。</div></div>
+<div class="k-quiz" data-id="ulp-5"><div class="k-q">問5　桁の非常に大きい金額を float の小数で持つと心配な理由は？</div><button type="button">float が負になるから</button><button type="button" data-ok>間隔が広がり、細かい端数を表せなくなるから</button><button type="button">表示できないから</button><div class="k-exp" hidden>大きい値ほど表せる刻みが粗くなります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>型の違いを理由まで知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%E5%85%A5%E9%96%80%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 中級者向けの本を探す</a></li><li><small>本を開いたまま入力したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%9B%B8%E8%A6%8B%E5%8F%B0%20%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで書見台を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-marume/isclose-ookii/"><b>大きな数のisclose</b></a><a class="k-card" href="/python-marume/range-float/"><b>小数刻みの連番</b></a></div>
+<div class="k-pager"><a href="/python-marume/isclose-ookii/">← 前: 大きな数のisclose</a><a href="/python-marume/assert-almost/">次: テストの小数比較 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題は Python 3.12.10 で実行して確かめました。</li><li>表示やエラー文は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-marume/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-marume/about/">このサイトについて</a></div></div></footer>
+<script src="/python-marume/assets/app.js" defer></script>
+</body>
+</html>

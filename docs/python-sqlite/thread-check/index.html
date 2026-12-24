@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SQLite objects created in a threadのエラー｜別スレッドで接続を使う | Pythonのsqlite3の使い方ノート</title>
+<meta name="description" content="sqlite3 の接続は、既定では 作ったスレッドでしか使えません。処理するスレッドの中で connect() するのが分かりやすい直し方です。">
+<link rel="canonical" href="https://shoujikireview.com/python-sqlite/thread-check/">
+<meta property="og:title" content="SQLite objects created in a threadのエラー｜別スレッドで接続を使う | Pythonのsqlite3の使い方ノート"><meta property="og:description" content="sqlite3 の接続は、既定では 作ったスレッドでしか使えません。処理するスレッドの中で connect() するのが分かりやすい直し方です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-sqlite/thread-check/">
+<link rel="icon" href="/python-sqlite/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-sqlite/_kit/kit.css">
+<link rel="stylesheet" href="/python-sqlite/assets/site.css">
+<link rel="stylesheet" href="/python-sqlite/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"SQLite objects created in a threadのエラー｜別スレッドで接続を使う","description":"sqlite3 の接続は、既定では 作ったスレッドでしか使えません。処理するスレッドの中で connect() するのが分かりやすい直し方です。","url":"https://shoujikireview.com/python-sqlite/thread-check/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"Pythonのsqlite3の使い方ノート","url":"https://shoujikireview.com/python-sqlite/","description":"Python の sqlite3 でつまずく場面を、「表がないと言われる」「? に値を渡せない」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"別スレッドで使う 確認クイズ","url":"https://shoujikireview.com/python-sqlite/thread-check/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nimport sqlite3, threading\ncon = sqlite3.connect(\":memory:\", check_same_thread=False)\nt = threading.Thread(target=lambda: print(con.execute(\"SELECT 4\").fetchone()[0]))\nt.start()\nt.join()","acceptedAnswer":{"@type":"Answer","text":"4"}},{"@type":"Question","name":"次のコードの表示は？\nimport sqlite3, threading\ndef work():\n    con = sqlite3.connect(\":memory:\")\n    print(con.execute(\"SELECT 7\").fetchone())\n    con.close()\nt = threading.Thread(target=work)\nt.start()\nt.join()","acceptedAnswer":{"@type":"Answer","text":"(7,)"}},{"@type":"Question","name":"sqlite3.connect の check_same_thread の既定値は？","acceptedAnswer":{"@type":"Answer","text":"True"}},{"@type":"Question","name":"複数のスレッドで1つの sqlite3 接続を共有するときに気を付けることは？","acceptedAnswer":{"@type":"Answer","text":"書き込みが同時にならないよう Lock などで順番にする"}},{"@type":"Question","name":"スレッドごとに \":memory:\" へ connect すると、データを共有できないのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"接続ごとに別のデータベースになるから"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-sqlite/"},{"@type":"ListItem","position":2,"name":"つなぐ・閉じる","item":"https://shoujikireview.com/python-sqlite/tsunagu/"},{"@type":"ListItem","position":3,"name":"別スレッドで使う","item":"https://shoujikireview.com/python-sqlite/thread-check/"}]}</script>
+</head>
+<body data-base="/python-sqlite/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-sqlite/"><img src="/python-sqlite/_kit/chars/owl.svg" alt="">Pythonのsqlite3の使い方ノート</a>
+  <nav class="k-nav"><a href="/python-sqlite/tsunagu/">つなぐ・閉じる</a><a href="/python-sqlite/atai/">値を渡す</a><a href="/python-sqlite/yomu/">結果を読む</a><a href="/python-sqlite/kaku/">書き込む</a><a href="/python-sqlite/kata/">型と日付</a><a href="/python-sqlite/ichiran/">索引</a><a href="/python-sqlite/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-sqlite/">トップ</a> › <a href="/python-sqlite/tsunagu/">つなぐ・閉じる</a> › 別スレッドで使う</div>
+<span class="k-tag">つなぐ・閉じる</span>
+<h1>SQLite objects created in a threadのエラー｜別スレッドで接続を使う</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-sqlite/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">スレッドの中で接続を使ったら、ProgrammingError が出たの。</div></div><div class="k-say"><div class="k-who"><img src="/python-sqlite/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble"><b>作ったスレッドと違うスレッドで使う</b>と止められるのじゃ。スレッドごとに開くとよいぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>sqlite3 の接続は、既定では <b>作ったスレッドでしか使えません</b>。処理するスレッドの中で connect() するのが分かりやすい直し方です。</div>
+<h2>別スレッドから使う</h2>
+<p class="pl">メインで作った接続をスレッドで使う</p><pre class="code">import sqlite3, threading&#10;con = sqlite3.connect(":memory:")&#10;&#10;def work():&#10;    try:&#10;        con.execute("SELECT 1")&#10;    except sqlite3.ProgrammingError:&#10;        print("ProgrammingError")&#10;&#10;t = threading.Thread(target=work)&#10;t.start()&#10;t.join()</pre><p class="pl">実行結果</p><pre class="out">ProgrammingError</pre>
+<h2>直し方の選び方</h2>
+<div class="k-table"><table><tr><th>方法</th><th>注意</th></tr><tr><td>スレッドの中で connect</td><td>スレッドごとに close する</td></tr><tr><td>check_same_thread=False</td><td>書き込みが重ならないよう自分で順番にする</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-sqlite/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">check_same_thread=False にすれば、全部解決ね。</div></div><div class="k-say"><div class="k-who"><img src="/python-sqlite/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">確認を外すだけじゃ。同時に書かぬ工夫は自分でするのじゃよ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>Python の基本から確かめ直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li><li><small>仕事で書き方を何度も引く人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引きレシピ本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-sqlite/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="thread-check-1"><div class="k-q">問1　次のコードの表示は？
+import sqlite3, threading
+con = sqlite3.connect(&quot;:memory:&quot;, check_same_thread=False)
+t = threading.Thread(target=lambda: print(con.execute(&quot;SELECT 4&quot;).fetchone()[0]))
+t.start()
+t.join()</div><button type="button">ProgrammingError</button><button type="button" data-ok>4</button><button type="button">None</button><div class="k-exp" hidden>確認を外した接続は別スレッドでも使え、[0] で値を取り出しています。</div></div>
+<div class="k-quiz" data-id="thread-check-2"><div class="k-q">問2　次のコードの表示は？
+import sqlite3, threading
+def work():
+    con = sqlite3.connect(&quot;:memory:&quot;)
+    print(con.execute(&quot;SELECT 7&quot;).fetchone())
+    con.close()
+t = threading.Thread(target=work)
+t.start()
+t.join()</div><button type="button">ProgrammingError</button><button type="button">None</button><button type="button" data-ok>(7,)</button><div class="k-exp" hidden>使うスレッドの中で接続を作れば、確認に引っかかりません。</div></div>
+<div class="k-quiz" data-id="thread-check-3"><div class="k-q">問3　sqlite3.connect の check_same_thread の既定値は？</div><button type="button">False</button><button type="button">None</button><button type="button" data-ok>True</button><div class="k-exp" hidden>既定では、作ったスレッドと違う場所からの利用を止めます。</div></div>
+<div class="k-quiz" data-id="thread-check-4"><div class="k-q">問4　複数のスレッドで1つの sqlite3 接続を共有するときに気を付けることは？</div><button type="button" data-ok>書き込みが同時にならないよう Lock などで順番にする</button><button type="button">表の名前をスレッドごとに変える</button><button type="button">SELECT を使わないようにする</button><div class="k-exp" hidden>確認を外すと、順番の管理は自分の役目になります。</div></div>
+<div class="k-quiz" data-id="thread-check-5"><div class="k-q">問5　スレッドごとに &quot;:memory:&quot; へ connect すると、データを共有できないのはなぜ？</div><button type="button">メモリは読み取り専用だから</button><button type="button" data-ok>接続ごとに別のデータベースになるから</button><button type="button">スレッドでは表を作れないから</button><div class="k-exp" hidden>共有したいデータはファイルに置くか、接続を受け渡します。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>記号の多いコードを長く打つ人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでキーボードを探す</a></li><li><small>表の形を紙に書いて考える人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-sqlite/memory-db/"><b>メモリ上のDB</b></a><a class="k-card" href="/python-sqlite/closed-use/"><b>閉じた後の操作</b></a><a class="k-card" href="/sql-transaction/database-locked/"><b>database is locked が出る理由</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-sqlite/delete-locked/">← 前: 削除できない</a><a href="/python-sqlite/quote-value/">次: 引用符を含む値 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/sqlite3.html" rel="noopener">Python 公式ドキュメント「sqlite3」</a> (2026年12月25日に確認)</li><li>エラー文や表示は Python と SQLite の版で変わることがあります。このサイトは Python 3.12.10 (SQLite 3.49.1、Windows) で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-sqlite/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-sqlite/about/">このサイトについて</a></div></div></footer>
+<script src="/python-sqlite/assets/app.js" defer></script>
+</body>
+</html>

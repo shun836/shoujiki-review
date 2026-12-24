@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>depends_on だけでは準備完了を待たない｜起動の順の意味 | Docker Composeの書き方ノート</title>
+<meta name="description" content="短い書き方の depends_on は起動の順番を決めますが、相手が healthy になるまでは待ちません。">
+<link rel="canonical" href="https://shoujikireview.com/compose-kakikata/depends-on/">
+<meta property="og:title" content="depends_on だけでは準備完了を待たない｜起動の順の意味 | Docker Composeの書き方ノート"><meta property="og:description" content="短い書き方の depends_on は起動の順番を決めますが、相手が healthy になるまでは待ちません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/compose-kakikata/depends-on/">
+<link rel="icon" href="/compose-kakikata/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/compose-kakikata/_kit/kit.css">
+<link rel="stylesheet" href="/compose-kakikata/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"depends_on だけでは準備完了を待たない｜起動の順の意味","description":"短い書き方の depends_on は起動の順番を決めますが、相手が healthy になるまでは待ちません。","url":"https://shoujikireview.com/compose-kakikata/depends-on/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"Docker Composeの書き方ノート","url":"https://shoujikireview.com/compose-kakikata/","description":"compose.yaml の書き方でつまずく場面を、1ページに1つずつ。Docker 公式の案内をもとに、短い見本と確認クイズで確かめられます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"depends_on 確認クイズ","url":"https://shoujikireview.com/compose-kakikata/depends-on/#drill","hasPart":[{"@type":"Question","name":"depends_on の短い書き方で保証されるのは？","acceptedAnswer":{"@type":"Answer","text":"相手が起動してから自分が起動する"}},{"@type":"Question","name":"web が db に依存するとき、削除されるのが先なのは？","acceptedAnswer":{"@type":"Answer","text":"web"}},{"@type":"Question","name":"web の depends_on に db と書く。先に作られるのは？","acceptedAnswer":{"@type":"Answer","text":"db"}},{"@type":"Question","name":"データベースが接続を受けられるまで web の開始を待たせる条件は？","acceptedAnswer":{"@type":"Answer","text":"service_healthy"}},{"@type":"Question","name":"depends_on の短い書き方に並べるのは？","acceptedAnswer":{"@type":"Answer","text":"依存するサービス名"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/compose-kakikata/"},{"@type":"ListItem","position":2,"name":"起動の順と再起動","item":"https://shoujikireview.com/compose-kakikata/order/"},{"@type":"ListItem","position":3,"name":"depends_on","item":"https://shoujikireview.com/compose-kakikata/depends-on/"}]}</script>
+</head>
+<body data-base="/compose-kakikata/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/compose-kakikata/"><img src="/compose-kakikata/_kit/chars/owl.svg" alt="">Docker Composeの書き方ノート</a>
+  <nav class="k-nav"><a href="/compose-kakikata/kihon/">ファイルの形とサービス</a><a href="/compose-kakikata/net/">ポートとネットワーク</a><a href="/compose-kakikata/data/">ボリュームとマウント</a><a href="/compose-kakikata/order/">起動の順と再起動</a><a href="/compose-kakikata/env/">環境変数と .env</a><a href="/compose-kakikata/ichiran/">索引</a><a href="/compose-kakikata/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/compose-kakikata/">トップ</a> › <a href="/compose-kakikata/order/">起動の順と再起動</a> › depends_on</div>
+<span class="k-tag">起動の順と再起動</span>
+<h1>depends_on だけでは準備完了を待たない｜起動の順の意味</h1>
+<div class="k-meta"><span>Docker 公式の案内で確認</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/compose-kakikata/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">depends_on に db を書いたのに、接続エラーで web が落ちるの。</div></div><div class="k-say"><div class="k-who"><img src="/compose-kakikata/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">短い書き方は、db を先に起動するだけじゃ。接続を受けられる状態までは待たないのじゃよ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>短い書き方の <b>depends_on</b> は起動の<b>順番</b>を決めますが、相手が <b>healthy になるまでは待ちません</b>。</div>
+<h2>書き方の見本 1例</h2>
+<div class="ex"><div class="ex-h"><b>1. compose.yaml</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">services:
+  web:
+    build: .
+    depends_on:
+      - db
+      - redis
+  redis:
+    image: redis
+  db:
+    image: postgres:18</div></div>
+<div class="k-table"><table><tr><th>場面</th><th>順番</th></tr><tr><td>作成</td><td>db と redis が先、web が後</td></tr><tr><td>削除</td><td>web が先、db と redis が後</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/compose-kakikata/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">依存を書けば、データベースの準備が終わってから始まるんだよね？</div></div><div class="k-say"><div class="k-who"><img src="/compose-kakikata/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">「起動した」と「準備できた」は別じゃ。準備を待つには条件を足すのじゃ。</div></div></div>
+<div class="k-point"><b>待ちたいときは</b>長い書き方で condition: service_healthy を指定し、相手に healthcheck を用意します。</div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>データベースのコンテナを扱う人に</small><a href="https://www.amazon.co.jp/s?k=PostgreSQL%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPostgreSQLの本を探す</a></li><li><small>compose の書き方を通して学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Docker%20Compose%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでDockerの入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/compose-kakikata/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="depends-on-1"><div class="k-q">問1　depends_on の短い書き方で保証されるのは？</div><button type="button" data-ok>相手が起動してから自分が起動する</button><button type="button">相手の初期化がすべて終わってから起動する</button><button type="button">相手が接続を受け付けてから起動する</button><div class="k-exp" hidden>healthy は待ちません。</div></div>
+<div class="k-quiz" data-id="depends-on-2"><div class="k-q">問2　web が db に依存するとき、削除されるのが先なのは？</div><button type="button" data-ok>web</button><button type="button">db</button><button type="button">同時と決まっている</button><div class="k-exp" hidden>依存の順の逆で、依存する側を先に削除します。</div></div>
+<div class="k-quiz" data-id="depends-on-3"><div class="k-q">問3　web の depends_on に db と書く。先に作られるのは？</div><button type="button" data-ok>db</button><button type="button">web</button><button type="button">名前の順で決まる</button><div class="k-exp" hidden>依存される側が先に作られます。</div></div>
+<div class="k-quiz" data-id="depends-on-4"><div class="k-q">問4　データベースが接続を受けられるまで web の開始を待たせる条件は？</div><button type="button" data-ok>service_healthy</button><button type="button">required</button><button type="button">service_started</button><div class="k-exp" hidden>healthy を待つ条件です。</div></div>
+<div class="k-quiz" data-id="depends-on-5"><div class="k-q">問5　depends_on の短い書き方に並べるのは？</div><button type="button">イメージ名</button><button type="button">ポート番号</button><button type="button" data-ok>依存するサービス名</button><div class="k-exp" hidden>短い書き方はサービス名のリストです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>プロジェクトごとのポート番号を控える人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>コンテナの中の操作に慣れたい人に</small><a href="https://www.amazon.co.jp/s?k=Linux%20%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでLinuxの入門書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/compose-kakikata/wait-healthy/"><b>service_healthy</b></a><a class="k-card" href="/compose-kakikata/wait-completed/"><b>完了を待つ</b></a></div>
+<div class="k-pager"><a href="/compose-kakikata/volume-name/">← 前: name と external</a><a href="/compose-kakikata/wait-healthy/">次: service_healthy →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.docker.com/reference/compose-file/workload-spec/" rel="noopener">Docker Docs「Workload specification」</a> (2026年12月25日に確認)</li><li>Compose の版によって使える項目が違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/compose-kakikata/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/compose-kakikata/about/">このサイトについて</a></div></div></footer>
+<script src="/compose-kakikata/assets/app.js" defer></script>
+</body>
+</html>

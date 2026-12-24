@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SQL で誕生日を月日の順に並べる｜年を外す strftime | SQLの並べかえORDER BYノート</title>
+<meta name="description" content="ORDER BY strftime(&#x27;%m-%d&#x27;, birthday) で、生まれ年に関係なく月日の順になります。">
+<link rel="canonical" href="https://shoujikireview.com/sql-narabi/month-day/">
+<meta property="og:title" content="SQL で誕生日を月日の順に並べる｜年を外す strftime | SQLの並べかえORDER BYノート"><meta property="og:description" content="ORDER BY strftime(&#x27;%m-%d&#x27;, birthday) で、生まれ年に関係なく月日の順になります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-narabi/month-day/">
+<link rel="icon" href="/sql-narabi/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-narabi/_kit/kit.css">
+<link rel="stylesheet" href="/sql-narabi/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"SQL で誕生日を月日の順に並べる｜年を外す strftime","description":"ORDER BY strftime('%m-%d', birthday) で、生まれ年に関係なく月日の順になります。","url":"https://shoujikireview.com/sql-narabi/month-day/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"SQLの並べかえORDER BYノート","url":"https://shoujikireview.com/sql-narabi/","description":"2列で並べたい、番号つきの名前を数の順にしたい、件数の多い順にしたい。ORDER BY でつまずく場面を1ページに1つずつ、実行した結果で確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"月日の順 確認クイズ","url":"https://shoujikireview.com/sql-narabi/month-day/#drill","hasPart":[{"@type":"Question","name":"SQLite では、表 e(id, d) の行が (1, '2020-12-01')、(2, '2024-01-20')、(3, '2022-05-05') のとき、SELECT id FROM e ORDER BY strftime('%m-%d', d); の結果は？","acceptedAnswer":{"@type":"Answer","text":"2、3、1"}},{"@type":"Question","name":"SQLite では、表 e(id, d) の行が (1, '2020-12-01')、(2, '2024-01-20')、(3, '2022-05-05') のとき、SELECT id FROM e ORDER BY d; の結果は？","acceptedAnswer":{"@type":"Answer","text":"1、3、2"}},{"@type":"Question","name":"月日の順で並べるとき、strftime の形はどれが向く？","acceptedAnswer":{"@type":"Answer","text":"'%m-%d'"}},{"@type":"Question","name":"'2026/7/3' の形の文字を strftime に渡すと、SQLite ではどうなる？","acceptedAnswer":{"@type":"Answer","text":"NULL が返る"}},{"@type":"Question","name":"6月20日を起点に、この先の誕生日を近い順にする1番目のキーは？","acceptedAnswer":{"@type":"Answer","text":"月日が 06-20 より前かどうか"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-narabi/"},{"@type":"ListItem","position":2,"name":"式で並べる","item":"https://shoujikireview.com/sql-narabi/shiki/"},{"@type":"ListItem","position":3,"name":"月日の順","item":"https://shoujikireview.com/sql-narabi/month-day/"}]}</script>
+</head>
+<body data-base="/sql-narabi/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-narabi/"><img src="/sql-narabi/_kit/chars/owl.svg" alt="">SQLの並べかえORDER BYノート</a>
+  <nav class="k-nav"><a href="/sql-narabi/retsu/">複数の列</a><a href="/sql-narabi/kakikata/">指定の書き方</a><a href="/sql-narabi/shiki/">式で並べる</a><a href="/sql-narabi/matome/">まとめた結果</a><a href="/sql-narabi/ichiran/">索引</a><a href="/sql-narabi/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-narabi/">トップ</a> › <a href="/sql-narabi/shiki/">式で並べる</a> › 月日の順</div>
+<span class="k-tag">式で並べる</span>
+<h1>SQL で誕生日を月日の順に並べる｜年を外す strftime</h1>
+<div class="k-meta"><span>SQLite の実行結果つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-narabi/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">誕生日の一覧を1月から並べたら、年の順になっちゃった。</div></div><div class="k-say"><div class="k-who"><img src="/sql-narabi/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">日付の文字は年から始まるからじゃ。月日だけを取り出すのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>ORDER BY strftime(&#x27;%m-%d&#x27;, birthday)</b> で、生まれ年に関係なく月日の順になります。</div>
+<h2>思ったとおりにならない SQL</h2>
+<p class="pl"><b>準備の表</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">CREATE TABLE friend(name, birthday);&#10;INSERT INTO friend VALUES ('nao', '1998-11-03'), ('riku', '2001-02-14'), ('mio', '1995-07-30');</pre><p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT name, birthday FROM friend ORDER BY birthday;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">mio | 1995-07-30&#10;nao | 1998-11-03&#10;riku | 2001-02-14</pre>
+<h2>書き直した SQL</h2>
+<p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT name, birthday FROM friend ORDER BY strftime('%m-%d', birthday);</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">riku | 2001-02-14&#10;mio | 1995-07-30&#10;nao | 1998-11-03</pre>
+<h2>月日の順 の考え方</h2>
+<p>strftime は日付を指定の形の文字にします。&#x27;%m-%d&#x27; は月2桁と日2桁なので、文字の順がそのまま暦の順になります。元の値は 1998-11-03 のような形で入っている必要があります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-narabi/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">今日から近い誕生日の順にもできる？</div></div><div class="k-say"><div class="k-who"><img src="/sql-narabi/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">今日の月日より前かどうかを1番目のキーにして、月日を2番目にするのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>並べかえや集計の書き方を手元で引きたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AA%E3%83%95%E3%82%A1%E3%83%AC%E3%83%B3%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の逆引き本を探す</a></li><li><small>SQL と結果を左右に並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-narabi/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="month-day-1"><div class="k-q">問1　SQLite では、表 e(id, d) の行が (1, &#x27;2020-12-01&#x27;)、(2, &#x27;2024-01-20&#x27;)、(3, &#x27;2022-05-05&#x27;) のとき、SELECT id FROM e ORDER BY strftime(&#x27;%m-%d&#x27;, d); の結果は？</div><button type="button">3、1、2</button><button type="button" data-ok>2、3、1</button><button type="button">1、3、2</button><div class="k-exp" hidden>月日は 01-20、05-05、12-01 の順です。</div></div>
+<div class="k-quiz" data-id="month-day-2"><div class="k-q">問2　SQLite では、表 e(id, d) の行が (1, &#x27;2020-12-01&#x27;)、(2, &#x27;2024-01-20&#x27;)、(3, &#x27;2022-05-05&#x27;) のとき、SELECT id FROM e ORDER BY d; の結果は？</div><button type="button" data-ok>1、3、2</button><button type="button">3、2、1</button><button type="button">2、3、1</button><div class="k-exp" hidden>そのままなら年が先に比べられ、2020、2022、2024 の順です。</div></div>
+<div class="k-quiz" data-id="month-day-3"><div class="k-q">問3　月日の順で並べるとき、strftime の形はどれが向く？</div><button type="button">&#x27;%Y-%m-%d&#x27;</button><button type="button" data-ok>&#x27;%m-%d&#x27;</button><button type="button">&#x27;%d-%m&#x27;</button><div class="k-exp" hidden>日を先にすると日の順になり、年を含めると年の順になります。</div></div>
+<div class="k-quiz" data-id="month-day-4"><div class="k-q">問4　&#x27;2026/7/3&#x27; の形の文字を strftime に渡すと、SQLite ではどうなる？</div><button type="button">07-03 が返る</button><button type="button">エラーで止まる</button><button type="button" data-ok>NULL が返る</button><div class="k-exp" hidden>SQLite が読める日付の形は、ハイフン区切りで桁をそろえたものです。</div></div>
+<div class="k-quiz" data-id="month-day-5"><div class="k-q">問5　6月20日を起点に、この先の誕生日を近い順にする1番目のキーは？</div><button type="button">生まれ年</button><button type="button" data-ok>月日が 06-20 より前かどうか</button><button type="button">名前の長さ</button><div class="k-exp" hidden>これから来る人を先に、過ぎた人を後ろに分けてから月日で並べます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>自分で手を動かして身に付けたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>引用符やかっこを打つ場面が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで打ちやすいキーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-narabi/by-distance/"><b>近い順</b></a><a class="k-card" href="/sql-narabi/natural-number/"><b>番号つきの名前</b></a><a class="k-card" href="/sql-nyumon/lessons/order-by/"><b>ORDER BY の基本の形</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-narabi/natural-number/">← 前: 番号つきの名前</a><a href="/sql-narabi/trim-space/">次: 先頭の空白 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は SQLite で実行して確かめました。</li><li>例と問題の結果は SQLite のものです。ほかのデータベース製品では結果が変わる場合があります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-narabi/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-narabi/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-narabi/assets/app.js" defer></script>
+</body>
+</html>

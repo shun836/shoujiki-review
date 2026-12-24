@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>statistics.fmeanで重みつき平均を出す｜weightsは3.11から | Pythonのstatisticsノート</title>
+<meta name="description" content="fmean(点数, weights=重み) で重みつき平均になります。weights は Python 3.11 からで、データと同じ長さが必要です。">
+<link rel="canonical" href="https://shoujikireview.com/python-statistics/fmean-omomi/">
+<meta property="og:title" content="statistics.fmeanで重みつき平均を出す｜weightsは3.11から | Pythonのstatisticsノート"><meta property="og:description" content="fmean(点数, weights=重み) で重みつき平均になります。weights は Python 3.11 からで、データと同じ長さが必要です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-statistics/fmean-omomi/">
+<link rel="icon" href="/python-statistics/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-statistics/_kit/kit.css">
+<link rel="stylesheet" href="/python-statistics/assets/site.css">
+<link rel="stylesheet" href="/python-statistics/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"statistics.fmeanで重みつき平均を出す｜weightsは3.11から","description":"fmean(点数, weights=重み) で重みつき平均になります。weights は Python 3.11 からで、データと同じ長さが必要です。","url":"https://shoujikireview.com/python-statistics/fmean-omomi/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"Pythonのstatisticsノート","url":"https://shoujikireview.com/python-statistics/","description":"平均、中央値、最頻値、標準偏差、分位点を Python の statistics で出すときの困りごとを、1ページ1つの問いでまとめたサイトです。コードと実行結果は Python 3.12.10 で確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"重みつき平均 確認クイズ","url":"https://shoujikireview.com/python-statistics/fmean-omomi/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nfrom statistics import fmean; print(fmean([10, 20], weights=[1, 3]))","acceptedAnswer":{"@type":"Answer","text":"17.5"}},{"@type":"Question","name":"次のコードの表示は？\nfrom statistics import fmean; print(fmean([1, 5], weights=[30, 10]))","acceptedAnswer":{"@type":"Answer","text":"2.0"}},{"@type":"Question","name":"次のコードを実行した結果は？\nfrom statistics import fmean; print(fmean([1, 2, 3], weights=[1, 2]))","acceptedAnswer":{"@type":"Answer","text":"StatisticsError"}},{"@type":"Question","name":"fmean の weights 引数が使えるようになった Python の版は？","acceptedAnswer":{"@type":"Answer","text":"3.11"}},{"@type":"Question","name":"科目の単位数を重みにして平均点を出すとき、割る数は？","acceptedAnswer":{"@type":"Answer","text":"単位数の合計"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-statistics/"},{"@type":"ListItem","position":2,"name":"平均","item":"https://shoujikireview.com/python-statistics/heikin/"},{"@type":"ListItem","position":3,"name":"重みつき平均","item":"https://shoujikireview.com/python-statistics/fmean-omomi/"}]}</script>
+</head>
+<body data-base="/python-statistics/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-statistics/"><img src="/python-statistics/_kit/chars/owl.svg" alt="">Pythonのstatisticsノート</a>
+  <nav class="k-nav"><a href="/python-statistics/heikin/">平均</a><a href="/python-statistics/chuuou/">中央値と最頻値</a><a href="/python-statistics/chirabari/">散らばり</a><a href="/python-statistics/bunii/">分位点と関係</a><a href="/python-statistics/data/">データと例外</a><a href="/python-statistics/ichiran/">索引</a><a href="/python-statistics/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-statistics/">トップ</a> › <a href="/python-statistics/heikin/">平均</a> › 重みつき平均</div>
+<span class="k-tag">平均</span>
+<h1>statistics.fmeanで重みつき平均を出す｜weightsは3.11から</h1>
+<div class="k-meta"><span>Python 3.12.10 で確認</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-statistics/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">小テストは2割、期末は8割で成績を出したいの。</div></div><div class="k-say"><div class="k-who"><img src="/python-statistics/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">fmean の weights に割合を並べれば、掛けて足して割るまで済むのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>fmean(点数, weights=重み)</b> で重みつき平均になります。weights は <b>Python 3.11 から</b>で、データと同じ長さが必要です。</div>
+<h2>重みの意味</h2>
+<div class="k-table"><table><tr><th>書き方</th><th>計算</th></tr><tr><td>weights なし</td><td>合計 ÷ 個数</td></tr><tr><td>weights あり</td><td>(値×重み)の合計 ÷ 重みの合計</td></tr></table></div>
+<h2>コードと実行結果</h2>
+<p class="pl">割合を重みにする</p><pre class="code">from statistics import fmean&#10;print(fmean([70, 90&#93;, weights=[2, 8&#93;))&#10;print(fmean([70, 90&#93;))</pre><p class="pl">実行結果</p><pre class="out">86.0&#10;80.0</pre>
+<p class="pl">人数を重みにする</p><pre class="code">from statistics import fmean&#10;ten = [3, 4, 5&#93;&#10;ninzuu = [1, 2, 7&#93;&#10;print(fmean(ten, weights=ninzuu))</pre><p class="pl">実行結果</p><pre class="out">4.6</pre>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-statistics/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">重みは合計が1になるように直すの？</div></div><div class="k-say"><div class="k-who"><img src="/python-statistics/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">直さなくてよい。重みの合計で割るから、2と8でも20と80でも同じ値じゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>コードを試しながら統計の関数を覚えたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E7%B5%B1%E8%A8%88%E5%AD%A6%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython で学ぶ統計の本を探す</a></li><li><small>手計算で答えを確かめる人に</small><a href="https://www.amazon.co.jp/s?k=%E9%96%A2%E6%95%B0%E9%9B%BB%E5%8D%93%20%E7%B5%B1%E8%A8%88%E8%A8%88%E7%AE%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで関数電卓を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-statistics/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="fmean-omomi-1"><div class="k-q">問1　次のコードの表示は？
+from statistics import fmean; print(fmean([10, 20], weights=[1, 3]))</div><button type="button">70.0</button><button type="button">12.5</button><button type="button">15.0</button><button type="button" data-ok>17.5</button><div class="k-exp" hidden>(10×1 + 20×3) ÷ 4 なので、重い20の側に寄ります。</div></div>
+<div class="k-quiz" data-id="fmean-omomi-2"><div class="k-q">問2　次のコードの表示は？
+from statistics import fmean; print(fmean([1, 5], weights=[30, 10]))</div><button type="button" data-ok>2.0</button><button type="button">4.0</button><button type="button">3.0</button><button type="button">80.0</button><div class="k-exp" hidden>重みは 3対1 と同じで、8 ÷ 4 の値になります。</div></div>
+<div class="k-quiz" data-id="fmean-omomi-3"><div class="k-q">問3　次のコードを実行した結果は？
+from statistics import fmean; print(fmean([1, 2, 3], weights=[1, 2]))</div><button type="button">2.0</button><button type="button" data-ok>StatisticsError</button><button type="button">TypeError</button><button type="button">IndexError</button><div class="k-exp" hidden>重みの数がデータの数と違うと StatisticsError になります。メッセージを読めば長さの不一致と分かります。</div></div>
+<div class="k-quiz" data-id="fmean-omomi-4"><div class="k-q">問4　fmean の weights 引数が使えるようになった Python の版は？</div><button type="button">3.6</button><button type="button">3.8</button><button type="button" data-ok>3.11</button><button type="button">3.13</button><div class="k-exp" hidden>fmean 自体は 3.8 からですが、重みの指定は後から加わりました。</div></div>
+<div class="k-quiz" data-id="fmean-omomi-5"><div class="k-q">問5　科目の単位数を重みにして平均点を出すとき、割る数は？</div><button type="button" data-ok>単位数の合計</button><button type="button">科目の数</button><button type="button">点数の合計</button><button type="button">いちばん大きい単位数</button><div class="k-exp" hidden>重みつき平均は、値に重みを掛けた和を重みの和で割ります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>Python の文法を手元で引きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li><li><small>数を打ち込んで試すことが多い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%86%E3%83%B3%E3%82%AD%E3%83%BC%20USB%20%E6%9C%89%E7%B7%9A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでテンキーを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-statistics/mean-gata/"><b>Decimalの平均</b></a><a class="k-card" href="/python-statistics/dosuuhyou/"><b>度数の表</b></a></div>
+<div class="k-pager"><span></span><a href="/python-statistics/mean-gata/">次: Decimalの平均 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/statistics.html" rel="noopener">Python 公式ドキュメント「statistics」</a> (2026年12月25日に確認)</li><li>表示やエラー文は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-statistics/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-statistics/about/">このサイトについて</a></div></div></footer>
+<script src="/python-statistics/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SQLite の CAST は &#x27;12個&#x27; を 12 にする｜先頭の数字だけ読む | SQLの型の変換と比べ方ノート</title>
+<meta name="description" content="CAST(&#x27;12個&#x27; AS INTEGER) は、SQLite では12 になり、エラーは出ません。先頭が数字でなければ 0 です。変換の前に中身を確かめます。">
+<link rel="canonical" href="https://shoujikireview.com/sql-cast/cast-prefix/">
+<meta property="og:title" content="SQLite の CAST は &#x27;12個&#x27; を 12 にする｜先頭の数字だけ読む | SQLの型の変換と比べ方ノート"><meta property="og:description" content="CAST(&#x27;12個&#x27; AS INTEGER) は、SQLite では12 になり、エラーは出ません。先頭が数字でなければ 0 です。変換の前に中身を確かめます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-cast/cast-prefix/">
+<link rel="icon" href="/sql-cast/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-cast/_kit/kit.css">
+<link rel="stylesheet" href="/sql-cast/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"SQLite の CAST は '12個' を 12 にする｜先頭の数字だけ読む","description":"CAST('12個' AS INTEGER) は、SQLite では12 になり、エラーは出ません。先頭が数字でなければ 0 です。変換の前に中身を確かめます。","url":"https://shoujikireview.com/sql-cast/cast-prefix/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLの型の変換と比べ方ノート","url":"https://shoujikireview.com/sql-cast/","description":"SQL で 10 と '10' が一致しない、割り算の小数が消える、並び順がおかしい。型の変換と比べ方が原因の場面を、SQLite で実行した結果で確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"文字まじりの CAST 確認クイズ","url":"https://shoujikireview.com/sql-cast/cast-prefix/#drill","hasPart":[{"@type":"Question","name":"SQLite では、SELECT CAST('45分30秒' AS INTEGER) の結果は？","acceptedAnswer":{"@type":"Answer","text":"45"}},{"@type":"Question","name":"SQLite では、SELECT CAST('1e3' AS INTEGER), CAST('1e3' AS REAL) の結果は？","acceptedAnswer":{"@type":"Answer","text":"(1, 1000.0)"}},{"@type":"Question","name":"SQLite では、結果が 0 になる SQL はどれ？","acceptedAnswer":{"@type":"Answer","text":"SELECT CAST('No.8' AS INTEGER)"}},{"@type":"Question","name":"SQLite で、CAST('abc' AS INTEGER) が 0 になることで起きやすい見落としはどれ？","acceptedAnswer":{"@type":"Answer","text":"入力の間違いが、正しい 0 と区別できなくなる"}},{"@type":"Question","name":"SQLite で、列の値が数字だけかを条件 v NOT GLOB '*[^0-9]*' で調べるとき、別に外す必要がある値はどれ？","acceptedAnswer":{"@type":"Answer","text":"空文字 ''"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-cast/"},{"@type":"ListItem","position":2,"name":"型の変換","item":"https://shoujikireview.com/sql-cast/henkan/"},{"@type":"ListItem","position":3,"name":"文字まじりの CAST","item":"https://shoujikireview.com/sql-cast/cast-prefix/"}]}</script>
+</head>
+<body data-base="/sql-cast/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-cast/"><img src="/sql-cast/_kit/chars/owl.svg" alt="">SQLの型の変換と比べ方ノート</a>
+  <nav class="k-nav"><a href="/sql-cast/hikaku/">比べ方</a><a href="/sql-cast/henkan/">型の変換</a><a href="/sql-cast/warizan/">割り算と小数</a><a href="/sql-cast/kara/">空文字と NULL</a><a href="/sql-cast/narabi/">並び順とまとめ方</a><a href="/sql-cast/ichiran/">索引</a><a href="/sql-cast/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-cast/">トップ</a> › <a href="/sql-cast/henkan/">型の変換</a> › 文字まじりの CAST</div>
+<span class="k-tag">型の変換</span>
+<h1>SQLite の CAST は &#x27;12個&#x27; を 12 にする｜先頭の数字だけ読む</h1>
+<div class="k-meta"><span>SQLite で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-cast/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">&#x27;12個&#x27; を CAST したら 12 になったよ。エラーにならないの？</div></div><div class="k-say"><div class="k-who"><img src="/sql-cast/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">SQLite では、先頭から数として読める所までを使い、残りは捨てるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>CAST(&#x27;12個&#x27; AS INTEGER) は、SQLite では<b>12 になり、エラーは出ません</b>。先頭が数字でなければ 0 です。変換の前に中身を確かめます。</div>
+<h2>思ったとおりにならない例</h2>
+<p class="pl"><b>準備の表</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">CREATE TABLE t(id INTEGER);&#10;INSERT INTO t VALUES (1);</pre><p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT CAST('12個' AS INTEGER), CAST('約12' AS INTEGER) FROM t</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">12 | 0</pre>
+<h2>型を意識した書き方</h2>
+<p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT '12個' NOT GLOB '&#42;[^0-9&#93;&#42;', '12' NOT GLOB '&#42;[^0-9&#93;&#42;' FROM t</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">0 | 1</pre>
+<h2>文字まじりの CAST の決まり</h2>
+<p>INTEGER への CAST は整数として読める先頭部分だけを使います。&#x27;3.7&#x27; は 3、&#x27;1e3&#x27; は 1 になります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-cast/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">変な文字があれば止まると思ってた。</div></div><div class="k-say"><div class="k-who"><img src="/sql-cast/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">止まらぬ。黙って値が変わるから、気づきにくいのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>関数や構文を手元で引きたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AA%E3%83%95%E3%82%A1%E3%83%AC%E3%83%B3%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の逆引き本を探す</a></li><li><small>引用符を打ち分けることが多い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで打ちやすいキーボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-cast/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="cast-prefix-1"><div class="k-q">問1　SQLite では、SELECT CAST(&#x27;45分30秒&#x27; AS INTEGER) の結果は？</div><button type="button">45.5</button><button type="button">0</button><button type="button">4530</button><button type="button" data-ok>45</button><div class="k-exp" hidden>先頭の 45 で数字が終わるので、そこまでを使います。</div></div>
+<div class="k-quiz" data-id="cast-prefix-2"><div class="k-q">問2　SQLite では、SELECT CAST(&#x27;1e3&#x27; AS INTEGER), CAST(&#x27;1e3&#x27; AS REAL) の結果は？</div><button type="button">(0, 0.0)</button><button type="button">(1, 1.0)</button><button type="button" data-ok>(1, 1000.0)</button><button type="button">(1000, 1000.0)</button><div class="k-exp" hidden>INTEGER は先頭の 1 だけ、REAL は指数の形まで読みます。</div></div>
+<div class="k-quiz" data-id="cast-prefix-3"><div class="k-q">問3　SQLite では、結果が 0 になる SQL はどれ？</div><button type="button">SELECT CAST(&#x27;8番&#x27; AS INTEGER)</button><button type="button" data-ok>SELECT CAST(&#x27;No.8&#x27; AS INTEGER)</button><button type="button">SELECT CAST(&#x27; 8&#x27; AS INTEGER)</button><div class="k-exp" hidden>先頭が文字だと 0 です。前の半角の空白は飛ばして読みます。</div></div>
+<div class="k-quiz" data-id="cast-prefix-4"><div class="k-q">問4　SQLite で、CAST(&#x27;abc&#x27; AS INTEGER) が 0 になることで起きやすい見落としはどれ？</div><button type="button">元の表の値が 0 に書き換わる</button><button type="button">エラーで処理全体が止まる</button><button type="button" data-ok>入力の間違いが、正しい 0 と区別できなくなる</button><div class="k-exp" hidden>CAST は結果を返すだけで、本物の 0 と見分けが付きません。</div></div>
+<div class="k-quiz" data-id="cast-prefix-5"><div class="k-q">問5　SQLite で、列の値が数字だけかを条件 v NOT GLOB &#x27;*[^0-9]*&#x27; で調べるとき、別に外す必要がある値はどれ？</div><button type="button">&#x27;007&#x27;</button><button type="button" data-ok>空文字 &#x27;&#x27;</button><button type="button">&#x27;0&#x27;</button><div class="k-exp" hidden>空文字は数字以外の字を含まないので、この条件を通ります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>取り込んだデータを集計する人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E3%83%87%E3%83%BC%E3%82%BF%E5%88%86%E6%9E%90%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL データ分析の本を探す</a></li><li><small>表と結果を並べて見比べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-cast/comma-number/"><b>カンマ入りの数</b></a><a class="k-card" href="/sql-cast/text-math/"><b>演算子と暗黙の変換</b></a></div>
+<div class="k-pager"><a href="/sql-cast/between-text/">← 前: 文字の列の BETWEEN</a><a href="/sql-cast/cast-round/">次: CAST と round の違い →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/lang_expr.html" rel="noopener">SQLite「SQL Language Expressions」</a> (2026年12月24日に確認)</li><li>例と問題の結果は SQLite のものです。ほかのデータベース製品では結果が変わる場合があります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-cast/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-cast/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-cast/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DISTINCT と GROUP BY の違い｜件数を一緒に出せるのはどちら | SQLの重複を除くDISTINCTノート</title>
+<meta name="description" content="値の一覧だけなら DISTINCT と GROUP BY は同じ行になります。組ごとの件数や合計を横に出すときは GROUP BY を使います。">
+<link rel="canonical" href="https://shoujikireview.com/sql-distinct/group-count/">
+<meta property="og:title" content="DISTINCT と GROUP BY の違い｜件数を一緒に出せるのはどちら | SQLの重複を除くDISTINCTノート"><meta property="og:description" content="値の一覧だけなら DISTINCT と GROUP BY は同じ行になります。組ごとの件数や合計を横に出すときは GROUP BY を使います。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-distinct/group-count/">
+<link rel="icon" href="/sql-distinct/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-distinct/_kit/kit.css">
+<link rel="stylesheet" href="/sql-distinct/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"DISTINCT と GROUP BY の違い｜件数を一緒に出せるのはどちら","description":"値の一覧だけなら DISTINCT と GROUP BY は同じ行になります。組ごとの件数や合計を横に出すときは GROUP BY を使います。","url":"https://shoujikireview.com/sql-distinct/group-count/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"SQLの重複を除くDISTINCTノート","url":"https://shoujikireview.com/sql-distinct/","description":"DISTINCT を付けても行が減らない、数が合わない。SQL の重複を除く場面を1ページに1つずつ、実行した結果で確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"GROUP BY との違い 確認クイズ","url":"https://shoujikireview.com/sql-distinct/group-count/#drill","hasPart":[{"@type":"Question","name":"SQLite では、表 t(g, n) の行が ('p', 1)、('p', 2)、('q', 3)、('q', 4)のとき、SELECT g, sum(n) FROM t GROUP BY g ORDER BY g; の結果は？","acceptedAnswer":{"@type":"Answer","text":"('p', 3)、('q', 7)"}},{"@type":"Question","name":"SQLite では、表 t(g, n) の行が ('p', 1)、('p', 2)、('q', 3)、('q', 4)のとき、SELECT DISTINCT count(*) FROM t; の結果は？","acceptedAnswer":{"@type":"Answer","text":"4"}},{"@type":"Question","name":"SQLite では、表 t(g, n) の行が ('p', 1)、('p', 2)、('q', 3)、('q', 4)のとき、SELECT count(*) FROM (SELECT g FROM t GROUP BY g); の結果は？","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"SQLite で、部署の一覧と部署ごとの人数を同時に出す書き方はどれですか。表は t(dept, member) です。","acceptedAnswer":{"@type":"Answer","text":"SELECT dept, count(*) FROM t GROUP BY dept;"}},{"@type":"Question","name":"SQLite で、SELECT DISTINCT g FROM t と SELECT g FROM t GROUP BY g が返す値の集まりはどうなりますか。","acceptedAnswer":{"@type":"Answer","text":"同じ"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-distinct/"},{"@type":"ListItem","position":2,"name":"ほかの句との順番","item":"https://shoujikireview.com/sql-distinct/atode/"},{"@type":"ListItem","position":3,"name":"GROUP BY との違い","item":"https://shoujikireview.com/sql-distinct/group-count/"}]}</script>
+</head>
+<body data-base="/sql-distinct/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-distinct/"><img src="/sql-distinct/_kit/chars/owl.svg" alt="">SQLの重複を除くDISTINCTノート</a>
+  <nav class="k-nav"><a href="/sql-distinct/hani/">重複とみなす範囲</a><a href="/sql-distinct/onaji/">同じ値の判定</a><a href="/sql-distinct/kazoe/">重複を数える</a><a href="/sql-distinct/atode/">ほかの句との順番</a><a href="/sql-distinct/nokosu/">1行だけ取り出す</a><a href="/sql-distinct/ichiran/">索引</a><a href="/sql-distinct/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-distinct/">トップ</a> › <a href="/sql-distinct/atode/">ほかの句との順番</a> › GROUP BY との違い</div>
+<span class="k-tag">ほかの句との順番</span>
+<h1>DISTINCT と GROUP BY の違い｜件数を一緒に出せるのはどちら</h1>
+<div class="k-meta"><span>SQLite で動作を確認</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-distinct/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">重複を除くだけなら、GROUP BY と DISTINCT はどっちでもいい？</div></div><div class="k-say"><div class="k-who"><img src="/sql-distinct/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">一覧だけなら同じ値が出る。件数や合計も要るなら GROUP BY じゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>値の一覧だけなら DISTINCT と GROUP BY は同じ行になります。<b>組ごとの件数や合計を横に出す</b>ときは GROUP BY を使います。</div>
+<h2>思ったとおりにならない SQL</h2>
+<p class="pl"><b>準備の表</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">CREATE TABLE t(dept, member);&#10;INSERT INTO t VALUES ('開発', 'a'), ('開発', 'b'), ('経理', 'c');</pre><p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT DISTINCT dept, count(&#42;) FROM t;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">開発 | 3</pre>
+<h2>書き直した SQL</h2>
+<p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT dept, count(&#42;) FROM t GROUP BY dept ORDER BY dept;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">経理 | 1&#10;開発 | 2</pre>
+<h2>DISTINCT を付けた方が1行になる理由</h2>
+<p>GROUP BY のない count(*) は表全体を1つの組にします。横の dept はその中のどれかの行の値で、部署ごとの件数ではありません。読み手にも、一覧なら DISTINCT、集計なら GROUP BY と書き分ける方が伝わります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-distinct/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">DISTINCT を付ければ部署ごとに数えてくれるはず。</div></div><div class="k-say"><div class="k-who"><img src="/sql-distinct/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">組分けをするのは GROUP BY の役目じゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>関数や構文を手元で引きたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AA%E3%83%95%E3%82%A1%E3%83%AC%E3%83%B3%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の逆引き本を探す</a></li><li><small>表と結果を並べて見比べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-distinct/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="group-count-1"><div class="k-q">問1　SQLite では、表 t(g, n) の行が (&#x27;p&#x27;, 1)、(&#x27;p&#x27;, 2)、(&#x27;q&#x27;, 3)、(&#x27;q&#x27;, 4)のとき、SELECT g, sum(n) FROM t GROUP BY g ORDER BY g; の結果は？</div><button type="button">(&#x27;p&#x27;, 10)、(&#x27;q&#x27;, 10)</button><button type="button">(&#x27;p&#x27;, 2)、(&#x27;q&#x27;, 2)</button><button type="button" data-ok>(&#x27;p&#x27;, 3)、(&#x27;q&#x27;, 7)</button><div class="k-exp" hidden>p は 1+2、q は 3+4 です。</div></div>
+<div class="k-quiz" data-id="group-count-2"><div class="k-q">問2　SQLite では、表 t(g, n) の行が (&#x27;p&#x27;, 1)、(&#x27;p&#x27;, 2)、(&#x27;q&#x27;, 3)、(&#x27;q&#x27;, 4)のとき、SELECT DISTINCT count(*) FROM t; の結果は？</div><button type="button" data-ok>4</button><button type="button">1</button><button type="button">2</button><div class="k-exp" hidden>組分けがないので全4行を1回数えます。</div></div>
+<div class="k-quiz" data-id="group-count-3"><div class="k-q">問3　SQLite では、表 t(g, n) の行が (&#x27;p&#x27;, 1)、(&#x27;p&#x27;, 2)、(&#x27;q&#x27;, 3)、(&#x27;q&#x27;, 4)のとき、SELECT count(*) FROM (SELECT g FROM t GROUP BY g); の結果は？</div><button type="button">4</button><button type="button" data-ok>2</button><button type="button">1</button><div class="k-exp" hidden>集計関数がなくても GROUP BY は値ごとに1行にします。</div></div>
+<div class="k-quiz" data-id="group-count-4"><div class="k-q">問4　SQLite で、部署の一覧と部署ごとの人数を同時に出す書き方はどれですか。表は t(dept, member) です。</div><button type="button">SELECT DISTINCT dept, member FROM t;</button><button type="button">SELECT DISTINCT dept, count(*) FROM t;</button><button type="button" data-ok>SELECT dept, count(*) FROM t GROUP BY dept;</button><div class="k-exp" hidden>部署で組を作ってから、組ごとに数えます。</div></div>
+<div class="k-quiz" data-id="group-count-5"><div class="k-q">問5　SQLite で、SELECT DISTINCT g FROM t と SELECT g FROM t GROUP BY g が返す値の集まりはどうなりますか。</div><button type="button">GROUP BY の方は重複が残る</button><button type="button">DISTINCT の方は NULL が消える</button><button type="button" data-ok>同じ</button><div class="k-exp" hidden>集計をしないなら、どちらも値ごとに1行です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>問題を解いて身に付けたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>引用符やかっこを打ち直すことが多い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで打ちやすいキーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-distinct/after-aggregate/"><b>DISTINCT と集計の順</b></a><a class="k-card" href="/sql-distinct/pair-per-group/"><b>組ごとの種類数</b></a></div>
+<div class="k-pager"><a href="/sql-distinct/surplus-rows/">← 前: 余っている行数</a><a href="/sql-distinct/after-aggregate/">次: DISTINCT と集計の順 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は SQLite で実行して確かめました。</li><li>例と問題の結果は SQLite のものです。ほかのデータベース製品では結果が変わる場合があります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-distinct/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-distinct/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-distinct/assets/app.js" defer></script>
+</body>
+</html>

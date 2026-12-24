@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>roundしても2.50と表示されない｜丸めと表示の桁は別 | Pythonの丸めと誤差ノート</title>
+<meta name="description" content="round は値を丸め、表示の桁数はそろえません。2.50 のように見せるには f&quot;{x:.2f}&quot; を使います。">
+<link rel="canonical" href="https://shoujikireview.com/python-marume/round-to-format/">
+<meta property="og:title" content="roundしても2.50と表示されない｜丸めと表示の桁は別 | Pythonの丸めと誤差ノート"><meta property="og:description" content="round は値を丸め、表示の桁数はそろえません。2.50 のように見せるには f&quot;{x:.2f}&quot; を使います。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-marume/round-to-format/">
+<link rel="icon" href="/python-marume/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-marume/_kit/kit.css">
+<link rel="stylesheet" href="/python-marume/assets/site.css">
+<link rel="stylesheet" href="/python-marume/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"roundしても2.50と表示されない｜丸めと表示の桁は別","description":"round は値を丸め、表示の桁数はそろえません。2.50 のように見せるには f\"{x:.2f}\" を使います。","url":"https://shoujikireview.com/python-marume/round-to-format/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonの丸めと誤差ノート","url":"https://shoujikireview.com/python-marume/","description":"Python の round や表示の桁、割り算、小数の比較で困る場面を、1ページ1つの問いでまとめたサイトです。コードと実行結果は Python 3.12.10 で確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"末尾の0が出ない 確認クイズ","url":"https://shoujikireview.com/python-marume/round-to-format/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nprint(round(3.0, 2))","acceptedAnswer":{"@type":"Answer","text":"3.0"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\ntotal = f\"{1.5:.2f}\" + 1","acceptedAnswer":{"@type":"Answer","text":"TypeError"}},{"@type":"Question","name":"CSV に常に小数2桁で書き出したいときの方法は？","acceptedAnswer":{"@type":"Answer","text":"書式指定で文字列にしてから書く"}},{"@type":"Question","name":"表示が 2.5 のままでも、値として正しいと言えるのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"2.5 と 2.50 は同じ数だから"}},{"@type":"Question","name":"1234567.5 を桁区切りと小数2桁で見せる指定は？","acceptedAnswer":{"@type":"Answer","text":"カンマと .2f を合わせた :,.2f"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-marume/"},{"@type":"ListItem","position":2,"name":"表示の桁","item":"https://shoujikireview.com/python-marume/hyouji/"},{"@type":"ListItem","position":3,"name":"末尾の0が出ない","item":"https://shoujikireview.com/python-marume/round-to-format/"}]}</script>
+</head>
+<body data-base="/python-marume/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-marume/"><img src="/python-marume/_kit/chars/owl.svg" alt="">Pythonの丸めと誤差ノート</a>
+  <nav class="k-nav"><a href="/python-marume/marume/">丸め</a><a href="/python-marume/hyouji/">表示の桁</a><a href="/python-marume/seisuu/">整数と割り算</a><a href="/python-marume/hikaku/">比較と判定</a><a href="/python-marume/shuukei/">集計</a><a href="/python-marume/ichiran/">索引</a><a href="/python-marume/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-marume/">トップ</a> › <a href="/python-marume/hyouji/">表示の桁</a> › 末尾の0が出ない</div>
+<span class="k-tag">表示の桁</span>
+<h1>roundしても2.50と表示されない｜丸めと表示の桁は別</h1>
+<div class="k-meta"><span>Python 3.12.10 で確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-marume/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">round(2.5, 2) にしたのに、2.50 と出てくれないの。</div></div><div class="k-say"><div class="k-who"><img src="/python-marume/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">round は数を返すだけじゃ。0をそろえるのは書式の仕事なのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>round は値を丸め、表示の桁数はそろえません</b>。2.50 のように見せるには f&quot;{x:.2f}&quot; を使います。</div>
+<h2>数と文字列を分ける</h2>
+<p class="pl">round と書式</p><pre class="code">x = round(2.4999, 2)&#10;print(x)&#10;print(f"&#123;x:.2f&#125;")&#10;print(type(f"&#123;x:.2f&#125;").__name__)</pre><p class="pl">実行結果</p><pre class="out">2.5&#10;2.50&#10;str</pre>
+<div class="k-table"><table><tr><th>やりたいこと</th><th>使うもの</th><th>結果の型</th></tr><tr><td>値を丸めて計算に使う</td><td>round</td><td>数</td></tr><tr><td>桁をそろえて見せる</td><td>書式指定</td><td>文字列</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-marume/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">書式で作った &quot;2.50&quot; を足し算に使える？</div></div><div class="k-say"><div class="k-who"><img src="/python-marume/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">文字列じゃから、そのまま数とは足せぬ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>集計の作業を自動化したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 業務自動化の本を探す</a></li><li><small>画面の数字を手元でも確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E9%9B%BB%E5%8D%93%2012%E6%A1%81%20%E5%AE%9F%E5%8B%99%E7%94%A8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで12桁の電卓を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-marume/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="round-to-format-1"><div class="k-q">問1　次のコードの表示は？
+print(round(3.0, 2))</div><button type="button">3.00</button><button type="button" data-ok>3.0</button><button type="button">3</button><div class="k-exp" hidden>floatの表示は末尾の余分な0を出しません。</div></div>
+<div class="k-quiz" data-id="round-to-format-2"><div class="k-q">問2　次のコードを実行するとどうなる？
+total = f&quot;{1.5:.2f}&quot; + 1</div><button type="button" data-ok>TypeError</button><button type="button">ValueError</button><button type="button">AttributeError</button><div class="k-exp" hidden>書式の結果は str なので、整数との足し算はできません。</div></div>
+<div class="k-quiz" data-id="round-to-format-3"><div class="k-q">問3　CSV に常に小数2桁で書き出したいときの方法は？</div><button type="button">int に変換して書く</button><button type="button" data-ok>書式指定で文字列にしてから書く</button><button type="button">round した float をそのまま書く</button><div class="k-exp" hidden>float のままだと 2.5 のように0が省かれます。</div></div>
+<div class="k-quiz" data-id="round-to-format-4"><div class="k-q">問4　表示が 2.5 のままでも、値として正しいと言えるのはなぜ？</div><button type="button" data-ok>2.5 と 2.50 は同じ数だから</button><button type="button">表示は切り捨てだから</button><button type="button">float は桁数を記憶するから</button><div class="k-exp" hidden>末尾の0は見せ方の情報で、float は持ちません。</div></div>
+<div class="k-quiz" data-id="round-to-format-5"><div class="k-q">問5　1234567.5 を桁区切りと小数2桁で見せる指定は？</div><button type="button" data-ok>カンマと .2f を合わせた :,.2f</button><button type="button">桁区切りを書かない :.2f</button><button type="button">整数用の :,d</button><div class="k-exp" hidden>区切りのカンマは小数の桁指定より前に書きます。d は float には使えません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>仕事で書き方を何度も引く人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引きレシピ本を探す</a></li><li><small>表とコードを並べて見比べる人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-marume/format-marume/"><b>書式指定の丸め</b></a><a class="k-card" href="/python-marume/minus-zero/"><b>-0.00を消す</b></a><a class="k-card" href="/python-string/comma-thousands/"><b>数値を3桁区切りの文字列にする</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-marume/format-g/">← 前: g形式の表示</a><a href="/python-marume/minus-zero/">次: -0.00を消す →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題は Python 3.12.10 で実行して確かめました。</li><li>表示やエラー文は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-marume/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-marume/about/">このサイトについて</a></div></div></footer>
+<script src="/python-marume/assets/app.js" defer></script>
+</body>
+</html>

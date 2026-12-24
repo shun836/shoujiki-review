@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>少なくとも1つ含むかを調べる｜contains の使い方 | JSON Schemaの書き方ノート</title>
+<meta name="description" content="contains は「1件以上が合う」、items は「全部が合う」です。件数は minContains と maxContains (2019-09 以降) で指定します。">
+<link rel="canonical" href="https://shoujikireview.com/json-schema/contains/">
+<meta property="og:title" content="少なくとも1つ含むかを調べる｜contains の使い方 | JSON Schemaの書き方ノート"><meta property="og:description" content="contains は「1件以上が合う」、items は「全部が合う」です。件数は minContains と maxContains (2019-09 以降) で指定します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/json-schema/contains/">
+<link rel="icon" href="/json-schema/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/json-schema/_kit/kit.css">
+<link rel="stylesheet" href="/json-schema/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"少なくとも1つ含むかを調べる｜contains の使い方","description":"contains は「1件以上が合う」、items は「全部が合う」です。件数は minContains と maxContains (2019-09 以降) で指定します。","url":"https://shoujikireview.com/json-schema/contains/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"JSON Schemaの書き方ノート","url":"https://shoujikireview.com/json-schema/","description":"JSON Schema の書き方を1ページに1場面ずつまとめたサイトです。スキーマとデータを並べて、通るか落ちるかを表と問題で確かめられます。基準の版は 2020-12 です。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"少なくとも1つ含むかを調べる 確認クイズ","url":"https://shoujikireview.com/json-schema/contains/#drill","hasPart":[{"@type":"Question","name":"2020-12 で、スキーマ { \"contains\": { \"type\": \"null\" } } を当てます。次のうち通るデータは？","acceptedAnswer":{"@type":"Answer","text":"[0, null]"}},{"@type":"Question","name":"スキーマ { \"contains\": { \"minimum\": 10 } } をデータ [1, 2, 30] に当てた結果は？(2020-12)","acceptedAnswer":{"@type":"Answer","text":"通る (30 が合う)"}},{"@type":"Question","name":"全部の要素を文字列にしたいときは？","acceptedAnswer":{"@type":"Answer","text":"items を使う"}},{"@type":"Question","name":"items では通るのに contains では落ちる配列は？(条件はどちらも type: string)","acceptedAnswer":{"@type":"Answer","text":"空の配列"}},{"@type":"Question","name":"draft-07 で minContains を書くと？","acceptedAnswer":{"@type":"Answer","text":"無視され、1件以上かだけを調べる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/json-schema/"},{"@type":"ListItem","position":2,"name":"配列","item":"https://shoujikireview.com/json-schema/hairetsu/"},{"@type":"ListItem","position":3,"name":"少なくとも1つ含むかを調べる","item":"https://shoujikireview.com/json-schema/contains/"}]}</script>
+</head>
+<body data-base="/json-schema/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/json-schema/"><img src="/json-schema/_kit/chars/owl.svg" alt="">JSON Schemaの書き方ノート</a>
+  <nav class="k-nav"><a href="/json-schema/kata/">型と値</a><a href="/json-schema/object/">オブジェクトの項目</a><a href="/json-schema/hairetsu/">配列</a><a href="/json-schema/kumiawase/">組み合わせと再利用</a><a href="/json-schema/ichiran/">索引</a><a href="/json-schema/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/json-schema/">トップ</a> › <a href="/json-schema/hairetsu/">配列</a> › 少なくとも1つ含むかを調べる</div>
+<span class="k-tag">配列</span>
+<h1>少なくとも1つ含むかを調べる｜contains の使い方</h1>
+<div class="k-meta"><span>基準の版は 2020-12。違いがある所は draft-07 も記載</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/json-schema/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">権限の一覧に admin が入っていることを確かめたい。</div></div><div class="k-say"><div class="k-who"><img src="/json-schema/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">contains を使うのじゃ。どれか1件が条件に合えば通るぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>contains は「1件以上が合う」</b>、items は「全部が合う」です。件数は minContains と maxContains (2019-09 以降) で指定します。</div>
+<h2>スキーマ 2例</h2>
+<div class="ex"><div class="ex-h"><b>1. スキーマ (2020-12)</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">{
+  &quot;type&quot;: &quot;array&quot;,
+  &quot;contains&quot;: { &quot;const&quot;: &quot;admin&quot; }
+}</div></div>
+<div class="k-table"><table><tr><th>データ</th><th>結果</th><th>理由</th></tr><tr><td>[&quot;user&quot;, &quot;admin&quot;]</td><td>通る</td><td>1件合う</td></tr><tr><td>[&quot;user&quot;]</td><td>落ちる</td><td>1件もない</td></tr><tr><td>[]</td><td>落ちる</td><td>空は含んでいない</td></tr></table></div>
+<div class="ex"><div class="ex-h"><b>2. スキーマ (2020-12)</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">{
+  &quot;type&quot;: &quot;array&quot;,
+  &quot;contains&quot;: { &quot;type&quot;: &quot;integer&quot; },
+  &quot;minContains&quot;: 2,
+  &quot;maxContains&quot;: 3
+}</div></div>
+<div class="k-table"><table><tr><th>データ</th><th>結果</th><th>理由</th></tr><tr><td>[1, &quot;a&quot;, 2]</td><td>通る</td><td>整数が2件</td></tr><tr><td>[1, &quot;a&quot;]</td><td>落ちる</td><td>整数が1件</td></tr><tr><td>[1, 2, 3, 4]</td><td>落ちる</td><td>整数が4件</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/json-schema/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">contains に合わない要素があると落ちる？</div></div><div class="k-say"><div class="k-who"><img src="/json-schema/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">落ちんのじゃ。全部をそろえたいなら items じゃよ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ブラウザや Node.js で入力を調べる人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScriptの本を探す</a></li><li><small>通る例と落ちる例をテストにしたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%BD%E3%83%95%E3%83%88%E3%82%A6%E3%82%A7%E3%82%A2%E3%83%86%E3%82%B9%E3%83%88%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでソフトウェアテストの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/json-schema/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="contains-1"><div class="k-q">問1　2020-12 で、スキーマ { &quot;contains&quot;: { &quot;type&quot;: &quot;null&quot; } } を当てます。次のうち通るデータは？</div><button type="button">[0, &quot;&quot;]</button><button type="button">[]</button><button type="button" data-ok>[0, null]</button><div class="k-exp" hidden>null が1件あれば通ります。0 や空文字は null ではありません。</div></div>
+<div class="k-quiz" data-id="contains-2"><div class="k-q">問2　スキーマ { &quot;contains&quot;: { &quot;minimum&quot;: 10 } } をデータ [1, 2, 30] に当てた結果は？(2020-12)</div><button type="button">落ちる (type がないから)</button><button type="button" data-ok>通る (30 が合う)</button><button type="button">落ちる (1 と 2 が小さい)</button><div class="k-exp" hidden>1件でも合えば contains は満たされます。</div></div>
+<div class="k-quiz" data-id="contains-3"><div class="k-q">問3　全部の要素を文字列にしたいときは？</div><button type="button" data-ok>items を使う</button><button type="button">contains を使う</button><button type="button">maxContains を使う</button><div class="k-exp" hidden>contains は1件合えば、ほかは何でも通します。</div></div>
+<div class="k-quiz" data-id="contains-4"><div class="k-q">問4　items では通るのに contains では落ちる配列は？(条件はどちらも type: string)</div><button type="button" data-ok>空の配列</button><button type="button">文字列だけの配列</button><button type="button">文字列と数の配列</button><div class="k-exp" hidden>items は調べる要素がなければ通り、contains は1件も無いので落ちます。</div></div>
+<div class="k-quiz" data-id="contains-5"><div class="k-q">問5　draft-07 で minContains を書くと？</div><button type="button">すべての配列が落ちる</button><button type="button">指定の件数を調べる</button><button type="button" data-ok>無視され、1件以上かだけを調べる</button><div class="k-exp" hidden>minContains は 2019-09 で加わった語です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>API の入力を作り込む人に</small><a href="https://www.amazon.co.jp/s?k=Web%20API%20%E8%A8%AD%E8%A8%88%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWeb API 設計の本を探す</a></li><li><small>必須と任意を書き分けて相談したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20A3%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでホワイトボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/json-schema/items/"><b>配列の中身を調べる items の書き方</b></a><a class="k-card" href="/json-schema/unique-items/"><b>配列の重複を禁止する</b></a></div>
+<div class="k-pager"><a href="/json-schema/prefix-items/">← 前: 順番ごとに型を変える</a><a href="/json-schema/unique-items/">次: 配列の重複を禁止する →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://json-schema.org/draft/2020-12/json-schema-validation" rel="noopener">JSON Schema 2020-12 Validation (json-schema.org)</a> (2026年12月25日に確認)</li><li><a href="https://json-schema.org/understanding-json-schema/reference/array" rel="noopener">Understanding JSON Schema: array (json-schema.org)</a> (2026年12月25日に確認)</li><li>通る・落ちるの結果は、公式仕様の決まりに沿って確かめています。実際の部品は版や設定で結果が違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/json-schema/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/json-schema/about/">このサイトについて</a></div></div></footer>
+<script src="/json-schema/assets/app.js" defer></script>
+</body>
+</html>

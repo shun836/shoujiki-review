@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>開始と終了のように2つの値の関係をpropertyで確かめる時の落とし穴 | Pythonのpropertyと属性ノート</title>
+<meta name="description" content="関係のある2つの値は、まとめて受け取るメソッドで確かめて入れます。1つずつの setter では、入れ替える途中の状態が条件に反することがあります。">
+<link rel="canonical" href="https://shoujikireview.com/python-property/two-values/">
+<meta property="og:title" content="開始と終了のように2つの値の関係をpropertyで確かめる時の落とし穴 | Pythonのpropertyと属性ノート"><meta property="og:description" content="関係のある2つの値は、まとめて受け取るメソッドで確かめて入れます。1つずつの setter では、入れ替える途中の状態が条件に反することがあります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-property/two-values/">
+<link rel="icon" href="/python-property/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-property/_kit/kit.css">
+<link rel="stylesheet" href="/python-property/assets/site.css">
+<link rel="stylesheet" href="/python-property/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"開始と終了のように2つの値の関係をpropertyで確かめる時の落とし穴","description":"関係のある2つの値は、まとめて受け取るメソッドで確かめて入れます。1つずつの setter では、入れ替える途中の状態が条件に反することがあります。","url":"https://shoujikireview.com/python-property/two-values/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのpropertyと属性ノート","url":"https://shoujikireview.com/python-property/","description":"Python で「property に代入できない」「setter の確かめが効かない」「__slots__ を付けたら vars() が使えない」といった場面を、1ページ1つの問いで確かめるサイトです。コードと実行結果は Python …","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"2つの値の関係 確認クイズ","url":"https://shoujikireview.com/python-property/two-values/#drill","hasPart":[{"@type":"Question","name":"Python 3.12で次のコードを実行した表示は？\nclass T:\n    s, e = 1, 5\n    def move(self, s, e):\n        if s > e:\n            raise ValueError\n        self.s, self.e = s, e\nt = T()\ntry:\n    t.move(9, 3)\nexcept ValueError:\n    pass\nprint(t.s, t.e)","acceptedAnswer":{"@type":"Answer","text":"1 5"}},{"@type":"Question","name":"Python 3.12で次のコードを実行すると出る例外は？\nclass T:\n    def __init__(self):\n        self._s, self._e = 10, 20\n    @property\n    def e(self):\n        return self._e\n    @e.setter\n    def e(self, v):\n        if v < self._s:\n            raise ValueError(\"e < s\")\n        self._e = v\nT().e = 5","acceptedAnswer":{"@type":"Answer","text":"ValueError"}},{"@type":"Question","name":"start <= end を片方ずつの setter で確かめる属性で、2つとも後ろへ大きくずらすとき先に入れるべきなのは？","acceptedAnswer":{"@type":"Answer","text":"end"}},{"@type":"Question","name":"2つの値をまとめて受けるメソッドが、途中の不正な組を作らない理由は？","acceptedAnswer":{"@type":"Answer","text":"新しい2つの値どうしを比べてから、両方を保存するから"}},{"@type":"Question","name":"__init__ で start の setter が self._end を見る場合、_end を入れる前に self.start = s と書くと？","acceptedAnswer":{"@type":"Answer","text":"_end がまだ無く AttributeError になる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-property/"},{"@type":"ListItem","position":2,"name":"値の確かめ","item":"https://shoujikireview.com/python-property/check/"},{"@type":"ListItem","position":3,"name":"2つの値の関係","item":"https://shoujikireview.com/python-property/two-values/"}]}</script>
+</head>
+<body data-base="/python-property/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-property/"><img src="/python-property/_kit/chars/owl.svg" alt="">Pythonのpropertyと属性ノート</a>
+  <nav class="k-nav"><a href="/python-property/ro/">読むだけの属性</a><a href="/python-property/check/">値の確かめ</a><a href="/python-property/calc/">計算する属性</a><a href="/python-property/cv/">クラス変数との違い</a><a href="/python-property/slots/">__slots__</a><a href="/python-property/ichiran/">索引</a><a href="/python-property/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-property/">トップ</a> › <a href="/python-property/check/">値の確かめ</a> › 2つの値の関係</div>
+<span class="k-tag">値の確かめ</span>
+<h1>開始と終了のように2つの値の関係をpropertyで確かめる時の落とし穴</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-property/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">開始と終了を両方後ろへずらそうとしたら、正しい値なのに止まったの。</div></div><div class="k-say"><div class="k-who"><img src="/python-property/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">片方ずつ確かめると、途中の組が不正になることがあるのじゃ。2つ同時に受けるのがよいぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>関係のある2つの値は、まとめて受け取るメソッドで確かめて入れます</b>。1つずつの setter では、入れ替える途中の状態が条件に反することがあります。</div>
+<h2>片方ずつだと途中で止まる</h2>
+<p class="pl">片方ずつだと途中で止まる</p><pre class="code">class Term:&#10;    def __init__(self):&#10;        self._start, self._end = 1, 5&#10;&#10;    @property&#10;    def start(self):&#10;        return self._start&#10;&#10;    @start.setter&#10;    def start(self, v):&#10;        if v &gt; self._end:&#10;            raise ValueError("start &gt; end")&#10;        self._start = v&#10;&#10;t = Term()&#10;t.start = 10</pre><p class="pl">実行結果</p><pre class="out">ValueError: start &gt; end</pre>
+<h2>まとめて入れる</h2>
+<p class="pl">まとめて入れる</p><pre class="code">class Term:&#10;    def __init__(self):&#10;        self._start, self._end = 1, 5&#10;&#10;    def move(self, start, end):&#10;        if start &gt; end:&#10;            raise ValueError("start &gt; end")&#10;        self._start, self._end = start, end&#10;&#10;t = Term()&#10;t.move(10, 20)&#10;print(t._start, t._end)</pre><p class="pl">実行結果</p><pre class="out">10 20</pre>
+<h2>1,5 から 10,20 へ移すときの組</h2>
+<div class="k-table"><table><tr><th>入れ方</th><th>途中の組</th></tr><tr><td>start を先に</td><td>10, 5 (条件に反する)</td></tr><tr><td>end を先に</td><td>1, 20 (条件を満たす)</td></tr><tr><td>move で同時に</td><td>途中の組は無い</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-property/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">いつも end を先に入れればいいの？</div></div><div class="k-say"><div class="k-who"><img src="/python-property/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">前へずらす時は逆になる。順番に頼らぬ方が安全じゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>属性を探す仕組みや特殊メソッドまで知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%E5%85%A5%E9%96%80%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 中級者向けの本を探す</a></li><li><small>小さなクラスを自分で書いて試したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%20%E7%B7%B4%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-property/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="two-values-1"><div class="k-q">問1　Python 3.12で次のコードを実行した表示は？
+class T:
+    s, e = 1, 5
+    def move(self, s, e):
+        if s &gt; e:
+            raise ValueError
+        self.s, self.e = s, e
+t = T()
+try:
+    t.move(9, 3)
+except ValueError:
+    pass
+print(t.s, t.e)</div><button type="button" data-ok>1 5</button><button type="button">9 3</button><button type="button">9 5</button><div class="k-exp" hidden>代入より前に例外が出るので、2つとも元のままです。</div></div>
+<div class="k-quiz" data-id="two-values-2"><div class="k-q">問2　Python 3.12で次のコードを実行すると出る例外は？
+class T:
+    def __init__(self):
+        self._s, self._e = 10, 20
+    @property
+    def e(self):
+        return self._e
+    @e.setter
+    def e(self, v):
+        if v &lt; self._s:
+            raise ValueError(&quot;e &lt; s&quot;)
+        self._e = v
+T().e = 5</div><button type="button" data-ok>ValueError</button><button type="button">AttributeError</button><button type="button">TypeError</button><div class="k-exp" hidden>前へずらすときに end を先に入れると、今の start の 10 より小さくて止まります。</div></div>
+<div class="k-quiz" data-id="two-values-3"><div class="k-q">問3　start &lt;= end を片方ずつの setter で確かめる属性で、2つとも後ろへ大きくずらすとき先に入れるべきなのは？</div><button type="button">start</button><button type="button" data-ok>end</button><button type="button">どちらを先にしても必ず止まる</button><div class="k-exp" hidden>先に end を広げると、途中の組も条件を満たします。</div></div>
+<div class="k-quiz" data-id="two-values-4"><div class="k-q">問4　2つの値をまとめて受けるメソッドが、途中の不正な組を作らない理由は？</div><button type="button">Python が2つの代入を取り消せるから</button><button type="button" data-ok>新しい2つの値どうしを比べてから、両方を保存するから</button><button type="button">古い値と新しい値を交互に比べるから</button><div class="k-exp" hidden>確かめる相手が保存済みの古い値ではありません。</div></div>
+<div class="k-quiz" data-id="two-values-5"><div class="k-q">問5　__init__ で start の setter が self._end を見る場合、_end を入れる前に self.start = s と書くと？</div><button type="button">_end は 0 として比べられる</button><button type="button">setter は __init__ では呼ばれない</button><button type="button" data-ok>_end がまだ無く AttributeError になる</button><div class="k-exp" hidden>属性は代入するまで存在しません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>下線やかっこの入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li><li><small>どの名前がどこに保存されるか図に描いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-property/convert-input/"><b>文字列の変換</b></a><a class="k-card" href="/python-property/augmented/"><b>+=で呼ばれる物</b></a></div>
+<div class="k-pager"><a href="/python-property/augmented/">← 前: +=で呼ばれる物</a><a href="/python-property/subclass-setter/">次: 子でsetterを足す →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12.10 で実行して確かめました。</li><li>エラー文や表示は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-property/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-property/about/">このサイトについて</a></div></div></footer>
+<script src="/python-property/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonでzip内のファイルの更新日時を取得する（秒が偶数になる） | Pythonのzipfileノート</title>
+<meta name="description" content="更新日時は ZipInfo.date_time で、(年, 月, 日, 時, 分, 秒) のタプルとして読めます。保存の単位が2秒なので、奇数の秒は1つ小さい値になります。">
+<link rel="canonical" href="https://shoujikireview.com/python-zipfile/date-time/">
+<meta property="og:title" content="Pythonでzip内のファイルの更新日時を取得する（秒が偶数になる） | Pythonのzipfileノート"><meta property="og:description" content="更新日時は ZipInfo.date_time で、(年, 月, 日, 時, 分, 秒) のタプルとして読めます。保存の単位が2秒なので、奇数の秒は1つ小さい値になります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-zipfile/date-time/">
+<link rel="icon" href="/python-zipfile/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-zipfile/_kit/kit.css">
+<link rel="stylesheet" href="/python-zipfile/assets/site.css">
+<link rel="stylesheet" href="/python-zipfile/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonでzip内のファイルの更新日時を取得する（秒が偶数になる）","description":"更新日時は ZipInfo.date_time で、(年, 月, 日, 時, 分, 秒) のタプルとして読めます。保存の単位が2秒なので、奇数の秒は1つ小さい値になります。","url":"https://shoujikireview.com/python-zipfile/date-time/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"Pythonのzipfileノート","url":"https://shoujikireview.com/python-zipfile/","description":"Python の zipfile で手が止まる場面を、「フォルダを入れたのに中身がない」「同じ名前が2つできた」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"更新日時を読む 確認クイズ","url":"https://shoujikireview.com/python-zipfile/date-time/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nimport zipfile\ni = zipfile.ZipInfo(\"a\", date_time=(2027, 1, 2, 3, 4, 59))\nwith zipfile.ZipFile(\"d.zip\", \"w\") as z:\n    z.writestr(i, \"\")\nprint(zipfile.ZipFile(\"d.zip\").getinfo(\"a\").date_time[-1])","acceptedAnswer":{"@type":"Answer","text":"58"}},{"@type":"Question","name":"次のコードの表示は？\nimport zipfile\nprint(zipfile.ZipInfo(\"a\").date_time)","acceptedAnswer":{"@type":"Answer","text":"(1980, 1, 1, 0, 0, 0)"}},{"@type":"Question","name":"date_time から datetime を作る書き方は？","acceptedAnswer":{"@type":"Answer","text":"datetime(*info.date_time)"}},{"@type":"Question","name":"zip の日時と元のファイルの更新日時を比べるとき、1秒の差を許すのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"zip 側は2秒の単位で保存されるから"}},{"@type":"Question","name":"date_time のタプルから分からないものは？","acceptedAnswer":{"@type":"Answer","text":"どの地域の時刻か (時差)"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-zipfile/"},{"@type":"ListItem","position":2,"name":"中を確かめる","item":"https://shoujikireview.com/python-zipfile/miru/"},{"@type":"ListItem","position":3,"name":"更新日時を読む","item":"https://shoujikireview.com/python-zipfile/date-time/"}]}</script>
+</head>
+<body data-base="/python-zipfile/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-zipfile/"><img src="/python-zipfile/_kit/chars/owl.svg" alt="">Pythonのzipfileノート</a>
+  <nav class="k-nav"><a href="/python-zipfile/miru/">中を確かめる</a><a href="/python-zipfile/yomu/">読む・取り出す</a><a href="/python-zipfile/ireru/">入れて作る</a><a href="/python-zipfile/mode/">開き方と追記</a><a href="/python-zipfile/chijimeru/">圧縮の種類</a><a href="/python-zipfile/ichiran/">索引</a><a href="/python-zipfile/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-zipfile/">トップ</a> › <a href="/python-zipfile/miru/">中を確かめる</a> › 更新日時を読む</div>
+<span class="k-tag">中を確かめる</span>
+<h1>Pythonでzip内のファイルの更新日時を取得する（秒が偶数になる）</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-zipfile/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">zip の中の日時が、元より1秒ずれているの。</div></div><div class="k-say"><div class="k-who"><img src="/python-zipfile/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">zip の日時は<b>2秒きざみ</b>で保存されるのじゃ。奇数の秒は残らぬ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>更新日時は <b>ZipInfo.date_time</b> で、(年, 月, 日, 時, 分, 秒) のタプルとして読めます。保存の単位が2秒なので、奇数の秒は1つ小さい値になります。</div>
+<h2>日時を指定して書き、読み直す</h2>
+<p class="pl">秒に 3 を指定する</p><pre class="code">import zipfile&#10;from datetime import datetime&#10;info = zipfile.ZipInfo("a.txt", date_time=(2026, 12, 25, 9, 30, 3))&#10;with zipfile.ZipFile("a.zip", "w") as z:&#10;    z.writestr(info, "1")&#10;with zipfile.ZipFile("a.zip") as z:&#10;    t = z.getinfo("a.txt").date_time&#10;print(t)&#10;print(datetime(&#42;t).isoformat())</pre><p class="pl">実行結果</p><pre class="out">(2026, 12, 25, 9, 30, 2)&#10;2026-12-25T09:30:02</pre>
+<p>タプルには時差の情報がないため、どの地域の時刻かは zip を作った側の約束になります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-zipfile/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">タプルのままでは日付の計算ができないの？</div></div><div class="k-say"><div class="k-who"><img src="/python-zipfile/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">datetime(*t) と書けば datetime になるのじゃ。引き算もできるぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>標準ライブラリを使いこなしたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%20%E6%9C%AC%20%E6%A8%99%E6%BA%96%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の中級者向けの本を探す</a></li><li><small>カメラの写真をまとめて固める人に</small><a href="https://www.amazon.co.jp/s?k=SD%E3%82%AB%E3%83%BC%E3%83%89%E3%83%AA%E3%83%BC%E3%83%80%E3%83%BC%20USB%20Type-C&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSDカードリーダーを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-zipfile/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="date-time-1"><div class="k-q">問1　次のコードの表示は？
+import zipfile
+i = zipfile.ZipInfo(&quot;a&quot;, date_time=(2027, 1, 2, 3, 4, 59))
+with zipfile.ZipFile(&quot;d.zip&quot;, &quot;w&quot;) as z:
+    z.writestr(i, &quot;&quot;)
+print(zipfile.ZipFile(&quot;d.zip&quot;).getinfo(&quot;a&quot;).date_time[-1])</div><button type="button">59</button><button type="button">60</button><button type="button" data-ok>58</button><div class="k-exp" hidden>59 秒は2秒きざみに切り下げられて 58 になります。</div></div>
+<div class="k-quiz" data-id="date-time-2"><div class="k-q">問2　次のコードの表示は？
+import zipfile
+print(zipfile.ZipInfo(&quot;a&quot;).date_time)</div><button type="button" data-ok>(1980, 1, 1, 0, 0, 0)</button><button type="button">(1970, 1, 1, 0, 0, 0)</button><button type="button">None</button><div class="k-exp" hidden>ZipInfo を名前だけで作ると、日時は zip で扱える最初の 1980年1月1日になります。</div></div>
+<div class="k-quiz" data-id="date-time-3"><div class="k-q">問3　date_time から datetime を作る書き方は？</div><button type="button">info.date_time.isoformat()</button><button type="button">str(info.date_time)</button><button type="button" data-ok>datetime(*info.date_time)</button><div class="k-exp" hidden>* でタプルを6つの引数に分けて渡します。</div></div>
+<div class="k-quiz" data-id="date-time-4"><div class="k-q">問4　zip の日時と元のファイルの更新日時を比べるとき、1秒の差を許すのはなぜ？</div><button type="button" data-ok>zip 側は2秒の単位で保存されるから</button><button type="button">Python が秒を四捨五入するから</button><button type="button">展開に1秒かかるから</button><div class="k-exp" hidden>保存の形式の制限で、奇数の秒は切り下げられます。</div></div>
+<div class="k-quiz" data-id="date-time-5"><div class="k-q">問5　date_time のタプルから分からないものは？</div><button type="button" data-ok>どの地域の時刻か (時差)</button><button type="button">保存された時</button><button type="button">保存された月</button><div class="k-exp" hidden>6つの数だけで、時差の情報は含まれません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>控えの zip が増えてきた人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91SSD%201TB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けSSDを探す</a></li><li><small>Python の基本から確かめ直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-zipfile/size/"><b>大きさを調べる</b></a><a class="k-card" href="/python-zipfile/empty-time/"><b>1980年より前</b></a></div>
+<div class="k-pager"><a href="/python-zipfile/size/">← 前: 大きさを調べる</a><a href="/python-zipfile/exists/">次: 入っているか調べる →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題は Python 3.12.10 で実行して確かめました。</li><li>版によって使える機能が違う所は、本文に版を書いています。表示している実行結果は Python 3.12.10 (Windows) で確かめたものです。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-zipfile/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-zipfile/about/">このサイトについて</a></div></div></footer>
+<script src="/python-zipfile/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>bad operand type for unary - が出る時の__neg__とabs() | Pythonの特殊メソッドノート</title>
+<meta name="description" content="-v には __neg__、abs(v) には __abs__ を定義します。引き算の __sub__ では代わりになりません。">
+<link rel="canonical" href="https://shoujikireview.com/python-tokushu/neg-abs/">
+<meta property="og:title" content="bad operand type for unary - が出る時の__neg__とabs() | Pythonの特殊メソッドノート"><meta property="og:description" content="-v には __neg__、abs(v) には __abs__ を定義します。引き算の __sub__ では代わりになりません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-tokushu/neg-abs/">
+<link rel="icon" href="/python-tokushu/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-tokushu/_kit/kit.css">
+<link rel="stylesheet" href="/python-tokushu/assets/site.css">
+<link rel="stylesheet" href="/python-tokushu/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"bad operand type for unary - が出る時の__neg__とabs()","description":"-v には __neg__、abs(v) には __abs__ を定義します。引き算の __sub__ では代わりになりません。","url":"https://shoujikireview.com/python-tokushu/neg-abs/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"Pythonの特殊メソッドノート","url":"https://shoujikireview.com/python-tokushu/","description":"Python で「__str__ returned non-string が出る」「sum() で足せない」「set に重複が残る」といった場面を、1ページ1つの問いで確かめるサイトです。コードと実行結果は Python 3.12.10 …","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"-vとabs(v) 確認クイズ","url":"https://shoujikireview.com/python-tokushu/neg-abs/#drill","hasPart":[{"@type":"Question","name":"Python 3.12で次のコードを実行した表示は？\nclass A:\n    def __neg__(s):\n        return \"neg\"\n    def __sub__(s, o):\n        return \"sub\"\nprint(-A(), A() - 1)","acceptedAnswer":{"@type":"Answer","text":"neg sub"}},{"@type":"Question","name":"Python 3.12で次のコードを実行すると出る例外は？\nclass A:\n    def __neg__(s):\n        return 1\nabs(A())","acceptedAnswer":{"@type":"Answer","text":"TypeError"}},{"@type":"Question","name":"Python 3.12で次のコードを実行した表示は？\nclass A:\n    def __neg__(s):\n        print(\"n\")\n        return s\na = - -A()","acceptedAnswer":{"@type":"Answer","text":"n / n"}},{"@type":"Question","name":"Python 3.12で次のコードを実行した表示は？\nclass A:\n    def __abs__(s):\n        return 2.5\nprint(abs(A()) * 2)","acceptedAnswer":{"@type":"Answer","text":"5.0"}},{"@type":"Question","name":"-v を呼んだ時、元の v を変えないために __neg__ がすることは？","acceptedAnswer":{"@type":"Answer","text":"符号を反転した新しい値を作って返す"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-tokushu/"},{"@type":"ListItem","position":2,"name":"演算子","item":"https://shoujikireview.com/python-tokushu/calc/"},{"@type":"ListItem","position":3,"name":"-vとabs(v)","item":"https://shoujikireview.com/python-tokushu/neg-abs/"}]}</script>
+</head>
+<body data-base="/python-tokushu/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-tokushu/"><img src="/python-tokushu/_kit/chars/owl.svg" alt="">Pythonの特殊メソッドノート</a>
+  <nav class="k-nav"><a href="/python-tokushu/show/">表示の文字列</a><a href="/python-tokushu/cmp/">比較とハッシュ</a><a href="/python-tokushu/seq/">入れ物の操作</a><a href="/python-tokushu/calc/">演算子</a><a href="/python-tokushu/attr/">呼び出しと属性</a><a href="/python-tokushu/ichiran/">索引</a><a href="/python-tokushu/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-tokushu/">トップ</a> › <a href="/python-tokushu/calc/">演算子</a> › -vとabs(v)</div>
+<span class="k-tag">演算子</span>
+<h1>bad operand type for unary - が出る時の__neg__とabs()</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-tokushu/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">温度のクラスに - を付けたら bad operand type と出たの。</div></div><div class="k-say"><div class="k-who"><img src="/python-tokushu/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">前に付ける - は引き算とは別で、__neg__ が受けるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>-v には __neg__、abs(v) には __abs__</b> を定義します。引き算の __sub__ では代わりになりません。</div>
+<h2>__sub__だけでは足りない</h2>
+<p class="pl">__sub__だけでは足りない</p><pre class="code">class T:&#10;    def __init__(self, d):&#10;        self.d = d&#10;&#10;    def __sub__(self, o):&#10;        return T(self.d - o.d)&#10;&#10;-T(5)</pre><p class="pl">実行結果</p><pre class="out">TypeError: bad operand type for unary -: 'T'</pre>
+<h2>2つを定義する</h2>
+<p class="pl">2つを定義する</p><pre class="code">class T:&#10;    def __init__(self, d):&#10;        self.d = d&#10;&#10;    def __neg__(self):&#10;        return T(-self.d)&#10;&#10;    def __abs__(self):&#10;        return T(abs(self.d))&#10;&#10;print((-T(5)).d, abs(T(-3)).d)</pre><p class="pl">実行結果</p><pre class="out">-5 3</pre>
+<h2>1つの値にする演算</h2>
+<div class="k-table"><table><tr><th>式</th><th>メソッド</th></tr><tr><td>-v</td><td>__neg__</td></tr><tr><td>+v</td><td>__pos__</td></tr><tr><td>abs(v)</td><td>__abs__</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-tokushu/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">-v は 0 - v と同じに計算してくれないの？</div></div><div class="k-say"><div class="k-who"><img src="/python-tokushu/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">読みかえはせぬ。0 - v なら __rsub__ の出番じゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>小さなクラスを自分で書いて試したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%20%E7%B7%B4%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li><li><small>下線やかっこの入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-tokushu/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="neg-abs-1"><div class="k-q">問1　Python 3.12で次のコードを実行した表示は？
+class A:
+    def __neg__(s):
+        return &quot;neg&quot;
+    def __sub__(s, o):
+        return &quot;sub&quot;
+print(-A(), A() - 1)</div><button type="button">sub sub</button><button type="button" data-ok>neg sub</button><button type="button">neg neg</button><div class="k-exp" hidden>前に付ける - と、間に置く - は別のメソッドです。</div></div>
+<div class="k-quiz" data-id="neg-abs-2"><div class="k-q">問2　Python 3.12で次のコードを実行すると出る例外は？
+class A:
+    def __neg__(s):
+        return 1
+abs(A())</div><button type="button" data-ok>TypeError</button><button type="button">ValueError</button><button type="button">AttributeError</button><div class="k-exp" hidden>abs() は __abs__ を探し、__neg__ は使いません。</div></div>
+<div class="k-quiz" data-id="neg-abs-3"><div class="k-q">問3　Python 3.12で次のコードを実行した表示は？
+class A:
+    def __neg__(s):
+        print(&quot;n&quot;)
+        return s
+a = - -A()</div><button type="button">p</button><button type="button" data-ok>n / n</button><button type="button">n</button><div class="k-exp" hidden>- を2回付けると、__neg__ も2回呼ばれます。</div></div>
+<div class="k-quiz" data-id="neg-abs-4"><div class="k-q">問4　Python 3.12で次のコードを実行した表示は？
+class A:
+    def __abs__(s):
+        return 2.5
+print(abs(A()) * 2)</div><button type="button">2.5</button><button type="button" data-ok>5.0</button><button type="button">5</button><div class="k-exp" hidden>__abs__ の返り値の型は自由で、ここは float です。</div></div>
+<div class="k-quiz" data-id="neg-abs-5"><div class="k-q">問5　-v を呼んだ時、元の v を変えないために __neg__ がすることは？</div><button type="button">何も返さない</button><button type="button">self の値を書き換えて None を返す</button><button type="button" data-ok>符号を反転した新しい値を作って返す</button><div class="k-exp" hidden>数と同じように、元は残して結果を返すのが自然です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>特殊メソッドとデータモデルを体系で知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%E5%85%A5%E9%96%80%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 中級者向けの本を探す</a></li><li><small>長時間ノートPCで書く人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E9%AB%98%E3%81%95%E8%AA%BF%E6%95%B4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでノートパソコンスタンドを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-tokushu/rmul/"><b>3*vが動かない</b></a><a class="k-card" href="/python-tokushu/iadd-return/"><b>+=でNoneになる</b></a></div>
+<div class="k-pager"><a href="/python-tokushu/iadd-return/">← 前: +=でNoneになる</a><a href="/python-tokushu/notimplemented-error/">次: 2つの似た名前 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12.10 で実行して確かめました。</li><li>エラー文や表示は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-tokushu/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-tokushu/about/">このサイトについて</a></div></div></footer>
+<script src="/python-tokushu/assets/app.js" defer></script>
+</body>
+</html>

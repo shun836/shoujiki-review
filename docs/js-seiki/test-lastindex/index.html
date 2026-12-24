@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>g 付きの test が true と false を交互に返す理由は lastIndex | JavaScriptの正規表現ノート</title>
+<meta name="description" content="g や y の付いた正規表現は lastIndex を覚えます。有る無しを調べるだけなら g を外します。">
+<link rel="canonical" href="https://shoujikireview.com/js-seiki/test-lastindex/">
+<meta property="og:title" content="g 付きの test が true と false を交互に返す理由は lastIndex | JavaScriptの正規表現ノート"><meta property="og:description" content="g や y の付いた正規表現は lastIndex を覚えます。有る無しを調べるだけなら g を外します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-seiki/test-lastindex/">
+<link rel="icon" href="/js-seiki/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-seiki/_kit/kit.css">
+<link rel="stylesheet" href="/js-seiki/assets/site.css">
+<link rel="stylesheet" href="/js-seiki/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"g 付きの test が true と false を交互に返す理由は lastIndex","description":"g や y の付いた正規表現は lastIndex を覚えます。有る無しを調べるだけなら g を外します。","url":"https://shoujikireview.com/js-seiki/test-lastindex/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptの正規表現ノート","url":"https://shoujikireview.com/js-seiki/","description":"JavaScript で正規表現を使っていてつまずく場面を、1ページに1つずつ確かめるサイトです。test と match の違い、g を付けたときの続きから探す動き、replace の関数、日本語の文字種を、短いコードと表示の結果で説明…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"test が交互になる 確認クイズ","url":"https://shoujikireview.com/js-seiki/test-lastindex/#drill","hasPart":[{"@type":"Question","name":"g を付けた正規表現を続けて使う。次のコードで表示されるのは？　const re = /x/g; console.log([re.test('xx'), re.test('xx'), re.test('xx')].join(' '));","acceptedAnswer":{"@type":"Answer","text":"true true false"}},{"@type":"Question","name":"入力チェックで1つおきに失敗する。最初に見る所は？","acceptedAnswer":{"@type":"Answer","text":"正規表現の g フラグ"}},{"@type":"Question","name":"lastIndex が残った g 付き正規表現を、次の入力に使う直前にする操作は？","acceptedAnswer":{"@type":"Answer","text":"lastIndex に0を入れる"}},{"@type":"Question","name":"g を外した正規表現を使う。次のコードで表示されるのは？　const re = /x/; console.log([re.test('x'), re.test('x')].join(' '));","acceptedAnswer":{"@type":"Answer","text":"true true"}},{"@type":"Question","name":"g 付きの test が false を返した直後の lastIndex は？","acceptedAnswer":{"@type":"Answer","text":"0"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-seiki/"},{"@type":"ListItem","position":2,"name":"続きから探す","item":"https://shoujikireview.com/js-seiki/tsuzuki/"},{"@type":"ListItem","position":3,"name":"test が交互になる","item":"https://shoujikireview.com/js-seiki/test-lastindex/"}]}</script>
+</head>
+<body data-base="/js-seiki/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-seiki/"><img src="/js-seiki/_kit/chars/owl.svg" alt="">JavaScriptの正規表現ノート</a>
+  <nav class="k-nav"><a href="/js-seiki/shiraberu/">調べる・取り出す</a><a href="/js-seiki/tsuzuki/">続きから探す</a><a href="/js-seiki/okikae/">置き換えと分割</a><a href="/js-seiki/tsukuru/">パターンを作る</a><a href="/js-seiki/nihongo/">日本語の文字</a><a href="/js-seiki/ichiran/">索引</a><a href="/js-seiki/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-seiki/">トップ</a> › <a href="/js-seiki/tsuzuki/">続きから探す</a> › test が交互になる</div>
+<span class="k-tag">続きから探す</span>
+<h1>g 付きの test が true と false を交互に返す理由は lastIndex</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-seiki/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">同じ文字列を2回 test したら、true の次が false だったの！</div></div><div class="k-say"><div class="k-who"><img src="/js-seiki/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">g 付きの正規表現は、前に当たった続きから調べる。位置が lastIndex に残るのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>g や y の付いた正規表現は lastIndex を覚えます</b>。有る無しを調べるだけなら g を外します。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">コード</p><pre class="code">const re = /a/g;&#10;console.log(re.test('a'));&#10;console.log(re.lastIndex);&#10;console.log(re.test('a'));&#10;console.log(re.lastIndex);&#10;console.log(re.test('a'));</pre><p class="pl">コンソールの表示</p><pre class="out">true&#10;1&#10;false&#10;0&#10;true</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>true</td><td>1回目は先頭から当たる</td></tr><tr><td>2</td><td>1</td><td>次は位置1から調べる</td></tr><tr><td>3</td><td>false</td><td>位置1より後に a が無い</td></tr><tr><td>4</td><td>0</td><td>失敗すると0に戻る</td></tr><tr><td>5</td><td>true</td><td>また先頭から当たる</td></tr></table></div>
+<h2>直し方は2つ</h2>
+<p>1つは g を外すことです。g が要る正規表現を使い回すなら、調べる前に re.lastIndex = 0 を書きます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-seiki/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">文字列を変数に入れ直せば、位置も戻るよね？</div></div><div class="k-say"><div class="k-who"><img src="/js-seiki/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">戻らぬ。位置は文字列でなく正規表現の側に残るのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>出力の順を紙で追いかけたい人に</small><a href="https://www.amazon.co.jp/s?k=%E8%A8%88%E7%AE%97%E7%94%A8%E7%B4%99%20A4%20%E7%84%A1%E5%9C%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで計算用紙を探す</a></li><li><small>出力の予想を書いてから試したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでA4の方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-seiki/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="test-lastindex-1"><div class="k-q">問1　g を付けた正規表現を続けて使う。次のコードで表示されるのは？　const re = /x/g; console.log([re.test(&#x27;xx&#x27;), re.test(&#x27;xx&#x27;), re.test(&#x27;xx&#x27;)].join(&#x27; &#x27;));</div><button type="button">true false true</button><button type="button">true true true</button><button type="button" data-ok>true true false</button><button type="button">true false false</button><div class="k-exp" hidden>x は2つあるので2回当たり、3回目は続きに x が無く false です。</div></div>
+<div class="k-quiz" data-id="test-lastindex-2"><div class="k-q">問2　入力チェックで1つおきに失敗する。最初に見る所は？</div><button type="button" data-ok>正規表現の g フラグ</button><button type="button">if の波かっこ</button><button type="button">変数名のつづり</button><button type="button">文字列の長さ</button><div class="k-exp" hidden>使い回している正規表現に g があると、前の位置が残ります。</div></div>
+<div class="k-quiz" data-id="test-lastindex-3"><div class="k-q">問3　lastIndex が残った g 付き正規表現を、次の入力に使う直前にする操作は？</div><button type="button">source を空にする</button><button type="button">文字列を trim する</button><button type="button" data-ok>lastIndex に0を入れる</button><button type="button">flags に0を入れる</button><div class="k-exp" hidden>lastIndex は書きかえられる値です。0にすれば先頭から調べます。</div></div>
+<div class="k-quiz" data-id="test-lastindex-4"><div class="k-q">問4　g を外した正規表現を使う。次のコードで表示されるのは？　const re = /x/; console.log([re.test(&#x27;x&#x27;), re.test(&#x27;x&#x27;)].join(&#x27; &#x27;));</div><button type="button">false true</button><button type="button">false false</button><button type="button">true false</button><button type="button" data-ok>true true</button><div class="k-exp" hidden>g も y も無い test は、毎回先頭から調べます。</div></div>
+<div class="k-quiz" data-id="test-lastindex-5"><div class="k-q">問5　g 付きの test が false を返した直後の lastIndex は？</div><button type="button" data-ok>0</button><button type="button">文字列の長さ</button><button type="button">-1</button><button type="button">null</button><div class="k-exp" hidden>失敗すると先頭に戻るため、その次の呼び出しはまた当たることがあります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>本を開いたままコードを打ちたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E6%9B%B8%E8%A6%8B%E5%8F%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでブックスタンドを探す</a></li><li><small>JavaScript を基礎から引き直したい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E6%9C%AC%20%E5%85%A5%E9%96%80&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScriptの本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-seiki/shared-re/"><b>使い回しの取りこぼし</b></a><a class="k-card" href="/js-seiki/sticky-y/"><b>y フラグ</b></a></div>
+<div class="k-pager"><a href="/js-seiki/search/">← 前: search と位置</a><a href="/js-seiki/shared-re/">次: 使い回しの取りこぼし →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で実行した結果です。Node.js やほかのブラウザでは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-seiki/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-seiki/about/">このサイトについて</a></div></div></footer>
+<script src="/js-seiki/assets/app.js" defer></script>
+</body>
+</html>

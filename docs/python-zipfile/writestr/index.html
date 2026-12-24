@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonでファイルを作らずに文字列やbytesをzipに入れる（writestr） | Pythonのzipfileノート</title>
+<meta name="description" content="z.writestr(&quot;名前&quot;, データ) は、ディスクにファイルを作らずに項目を書きます。文字列は UTF-8 で保存されます。">
+<link rel="canonical" href="https://shoujikireview.com/python-zipfile/writestr/">
+<meta property="og:title" content="Pythonでファイルを作らずに文字列やbytesをzipに入れる（writestr） | Pythonのzipfileノート"><meta property="og:description" content="z.writestr(&quot;名前&quot;, データ) は、ディスクにファイルを作らずに項目を書きます。文字列は UTF-8 で保存されます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-zipfile/writestr/">
+<link rel="icon" href="/python-zipfile/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-zipfile/_kit/kit.css">
+<link rel="stylesheet" href="/python-zipfile/assets/site.css">
+<link rel="stylesheet" href="/python-zipfile/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonでファイルを作らずに文字列やbytesをzipに入れる（writestr）","description":"z.writestr(\"名前\", データ) は、ディスクにファイルを作らずに項目を書きます。文字列は UTF-8 で保存されます。","url":"https://shoujikireview.com/python-zipfile/writestr/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"Pythonのzipfileノート","url":"https://shoujikireview.com/python-zipfile/","description":"Python の zipfile で手が止まる場面を、「フォルダを入れたのに中身がない」「同じ名前が2つできた」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"writestr で入れる 確認クイズ","url":"https://shoujikireview.com/python-zipfile/writestr/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nimport zipfile\nwith zipfile.ZipFile(\"w.zip\", \"w\") as z:\n    z.writestr(\"a\", \"é\")\nprint(zipfile.ZipFile(\"w.zip\").read(\"a\"))","acceptedAnswer":{"@type":"Answer","text":"b'\\xc3\\xa9'"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\nimport zipfile\nwith zipfile.ZipFile(\"x.zip\", \"w\") as z:\n    z.writestr(\"n\", 123)","acceptedAnswer":{"@type":"Answer","text":"TypeError"}},{"@type":"Question","name":"writestr の1つ目の引数は何？","acceptedAnswer":{"@type":"Answer","text":"zip の中での名前"}},{"@type":"Question","name":"Shift_JIS (cp932) の CSV として入れたいときは？","acceptedAnswer":{"@type":"Answer","text":"文字列を encode(\"cp932\") した bytes を渡す"}},{"@type":"Question","name":"Python の dict を、zip 内の JSON ファイルにするときの手順は？","acceptedAnswer":{"@type":"Answer","text":"json.dumps で文字列にしてから渡す"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-zipfile/"},{"@type":"ListItem","position":2,"name":"入れて作る","item":"https://shoujikireview.com/python-zipfile/ireru/"},{"@type":"ListItem","position":3,"name":"writestr で入れる","item":"https://shoujikireview.com/python-zipfile/writestr/"}]}</script>
+</head>
+<body data-base="/python-zipfile/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-zipfile/"><img src="/python-zipfile/_kit/chars/owl.svg" alt="">Pythonのzipfileノート</a>
+  <nav class="k-nav"><a href="/python-zipfile/miru/">中を確かめる</a><a href="/python-zipfile/yomu/">読む・取り出す</a><a href="/python-zipfile/ireru/">入れて作る</a><a href="/python-zipfile/mode/">開き方と追記</a><a href="/python-zipfile/chijimeru/">圧縮の種類</a><a href="/python-zipfile/ichiran/">索引</a><a href="/python-zipfile/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-zipfile/">トップ</a> › <a href="/python-zipfile/ireru/">入れて作る</a> › writestr で入れる</div>
+<span class="k-tag">入れて作る</span>
+<h1>Pythonでファイルを作らずに文字列やbytesをzipに入れる（writestr）</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-zipfile/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">集計の文字列を、いったんファイルにせず zip に入れたいの。</div></div><div class="k-say"><div class="k-who"><img src="/python-zipfile/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble"><b>writestr(中の名前, 中身)</b> じゃ。中身は文字列でも bytes でもよい。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>z.writestr(&quot;名前&quot;, データ)</b> は、ディスクにファイルを作らずに項目を書きます。文字列は <b>UTF-8</b> で保存されます。</div>
+<h2>文字列と bytes を入れる</h2>
+<p class="pl">CSV の文字列と 3 バイトのデータ</p><pre class="code">import csv, io, zipfile&#10;s = io.StringIO()&#10;csv.writer(s).writerows([["id", "name"&#93;, [1, "pen"&#93;&#93;)&#10;with zipfile.ZipFile("a.zip", "w") as z:&#10;    z.writestr("list.csv", s.getvalue())&#10;    z.writestr("bin/raw.dat", bytes([0, 1, 2&#93;))&#10;with zipfile.ZipFile("a.zip") as z:&#10;    print(z.namelist())&#10;    print(z.read("list.csv"))&#10;    print(z.read("bin/raw.dat"))</pre><p class="pl">実行結果</p><pre class="out">['list.csv', 'bin/raw.dat'&#93;&#10;b'id,name\r\n1,pen\r\n'&#10;b'\x00\x01\x02'</pre>
+<h2>write との使い分け</h2>
+<div class="k-table"><table><tr><th>メソッド</th><th>中身の出どころ</th></tr><tr><td>write(パス)</td><td>ディスクにあるファイル</td></tr><tr><td>writestr(名前, データ)</td><td>プログラムの中の文字列や bytes</td></tr><tr><td>open(名前, &quot;w&quot;)</td><td>少しずつ書き足す中身</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-zipfile/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">bin フォルダは先に作る必要があるの？</div></div><div class="k-say"><div class="k-who"><img src="/python-zipfile/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">名前に / を含めて書くだけでよいのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>Python の基本から確かめ直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li><li><small>毎回の圧縮作業を自動にしたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython で仕事を自動化する本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-zipfile/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="writestr-1"><div class="k-q">問1　次のコードの表示は？
+import zipfile
+with zipfile.ZipFile(&quot;w.zip&quot;, &quot;w&quot;) as z:
+    z.writestr(&quot;a&quot;, &quot;é&quot;)
+print(zipfile.ZipFile(&quot;w.zip&quot;).read(&quot;a&quot;))</div><button type="button">é</button><button type="button">b&#x27;\xe9&#x27;</button><button type="button" data-ok>b&#x27;\xc3\xa9&#x27;</button><div class="k-exp" hidden>文字列は UTF-8 で保存され、é は2バイトになります。</div></div>
+<div class="k-quiz" data-id="writestr-2"><div class="k-q">問2　次のコードを実行するとどうなる？
+import zipfile
+with zipfile.ZipFile(&quot;x.zip&quot;, &quot;w&quot;) as z:
+    z.writestr(&quot;n&quot;, 123)</div><button type="button" data-ok>TypeError</button><button type="button">ValueError</button><button type="button">KeyError</button><div class="k-exp" hidden>渡せるのは文字列か bytes です。数は str() で文字列にしてから渡します。</div></div>
+<div class="k-quiz" data-id="writestr-3"><div class="k-q">問3　writestr の1つ目の引数は何？</div><button type="button">ディスク上の読み込むファイル</button><button type="button">圧縮の強さ</button><button type="button" data-ok>zip の中での名前</button><div class="k-exp" hidden>ディスクのファイルは読みません。</div></div>
+<div class="k-quiz" data-id="writestr-4"><div class="k-q">問4　Shift_JIS (cp932) の CSV として入れたいときは？</div><button type="button">ZipFile に encoding=&quot;cp932&quot; を付ける</button><button type="button" data-ok>文字列を encode(&quot;cp932&quot;) した bytes を渡す</button><button type="button">writestr に encoding=&quot;cp932&quot; を付ける</button><div class="k-exp" hidden>文字列のままだと UTF-8 になります。</div></div>
+<div class="k-quiz" data-id="writestr-5"><div class="k-q">問5　Python の dict を、zip 内の JSON ファイルにするときの手順は？</div><button type="button">write() に dict を渡す</button><button type="button" data-ok>json.dumps で文字列にしてから渡す</button><button type="button">dict をそのまま渡す</button><div class="k-exp" hidden>writestr は dict を受け取りません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>コードを打つ量が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97%20%E6%9C%89%E7%B7%9A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでキーボードを探す</a></li><li><small>コードと実行結果を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-zipfile/in-memory/"><b>メモリ上で作る</b></a><a class="k-card" href="/python-zipfile/content-encoding/"><b>中身の文字コード</b></a></div>
+<div class="k-pager"><a href="/python-zipfile/write-folder/">← 前: 中身が入らない</a><a href="/python-zipfile/in-memory/">次: メモリ上で作る →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題は Python 3.12.10 で実行して確かめました。</li><li>版によって使える機能が違う所は、本文に版を書いています。表示している実行結果は Python 3.12.10 (Windows) で確かめたものです。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-zipfile/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-zipfile/about/">このサイトについて</a></div></div></footer>
+<script src="/python-zipfile/assets/app.js" defer></script>
+</body>
+</html>

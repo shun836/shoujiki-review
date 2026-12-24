@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>gzipの二重圧縮｜1回展開しても化けたままのとき | HTTPの圧縮Content-Encodingノート</title>
+<meta name="description" content="展開した結果がまた 1f 8b で始まるなら、二重の gzipが疑われます。欄が gzip, gzip なら2回展開、片方しか書かれないと受け手は1回しか解きません。">
+<link rel="canonical" href="https://shoujikireview.com/http-asshuku/nijuu/">
+<meta property="og:title" content="gzipの二重圧縮｜1回展開しても化けたままのとき | HTTPの圧縮Content-Encodingノート"><meta property="og:description" content="展開した結果がまた 1f 8b で始まるなら、二重の gzipが疑われます。欄が gzip, gzip なら2回展開、片方しか書かれないと受け手は1回しか解きません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/http-asshuku/nijuu/">
+<link rel="icon" href="/http-asshuku/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/http-asshuku/_kit/kit.css">
+<link rel="stylesheet" href="/http-asshuku/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"gzipの二重圧縮｜1回展開しても化けたままのとき","description":"展開した結果がまた 1f 8b で始まるなら、二重の gzipが疑われます。欄が gzip, gzip なら2回展開、片方しか書かれないと受け手は1回しか解きません。","url":"https://shoujikireview.com/http-asshuku/nijuu/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"HTTPの圧縮Content-Encodingノート","url":"https://shoujikireview.com/http-asshuku/","description":"「圧縮を有効にしたのに小さくならない」「gzip が二重になって文字化けする」。HTTP の圧縮を、1ページ1つの問いで読めるようにまとめました。仕様の決まりと、大きさを測った例を分けて書いています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"二重圧縮を見つける 確認クイズ","url":"https://shoujikireview.com/http-asshuku/nijuu/#drill","hasPart":[{"@type":"Question","name":"gzip の応答を1回展開したら、先頭が 1f 8b だった。次に疑うのはどれ？","acceptedAnswer":{"@type":"Answer","text":"同じ方式が2回かけられている"}},{"@type":"Question","name":"アプリが gzip した本文を、中継サーバーがもう一度 gzip した。正しい欄はどれ？","acceptedAnswer":{"@type":"Answer","text":"Content-Encoding: gzip, gzip"}},{"@type":"Question","name":"乱数10000バイトを gzip (段階6) で1回かけると10023バイト。2回では？","acceptedAnswer":{"@type":"Answer","text":"10046バイト"}},{"@type":"Question","name":"二重圧縮を直す方法として合うのはどれ？","acceptedAnswer":{"@type":"Answer","text":"圧縮する場所を1か所にする"}},{"@type":"Question","name":"gzip, gzip の応答に curl --compressed (8.23.0) を使った当サイトの確認は？","acceptedAnswer":{"@type":"Answer","text":"2回とも解いて元の文章になった"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/http-asshuku/"},{"@type":"ListItem","position":2,"name":"確かめ方と不具合","item":"https://shoujikireview.com/http-asshuku/kakunin/"},{"@type":"ListItem","position":3,"name":"二重圧縮を見つける","item":"https://shoujikireview.com/http-asshuku/nijuu/"}]}</script>
+</head>
+<body data-base="/http-asshuku/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/http-asshuku/"><img src="/http-asshuku/_kit/chars/owl.svg" alt="">HTTPの圧縮Content-Encodingノート</a>
+  <nav class="k-nav"><a href="/http-asshuku/yaritori/">ヘッダーのやりとり</a><a href="/http-asshuku/houshiki/">圧縮の方式</a><a href="/http-asshuku/ookisa/">大きさと向き不向き</a><a href="/http-asshuku/wana/">キャッシュと範囲の落とし穴</a><a href="/http-asshuku/kakunin/">確かめ方と不具合</a><a href="/http-asshuku/ichiran/">索引</a><a href="/http-asshuku/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/http-asshuku/">トップ</a> › <a href="/http-asshuku/kakunin/">確かめ方と不具合</a> › 二重圧縮を見つける</div>
+<span class="k-tag">確かめ方と不具合</span>
+<h1>gzipの二重圧縮｜1回展開しても化けたままのとき</h1>
+<div class="k-meta"><span>出典つき・練習問題つき</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/http-asshuku/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">一度展開したのに、また 1f 8b で始まるの。</div></div><div class="k-say"><div class="k-who"><img src="/http-asshuku/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">2回かけた形じゃ。アプリと中継の両方で圧縮していないか確かめるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>展開した結果がまた 1f 8b で始まるなら、二重の gzip</b>が疑われます。欄が gzip, gzip なら2回展開、片方しか書かれないと受け手は1回しか解きません。</div>
+<div class="k-table"><table><tr><th>本文と欄</th><th>受け手の動き</th></tr><tr><td>2回圧縮、欄は gzip, gzip</td><td>2回解けば元に戻る</td></tr><tr><td>2回圧縮、欄は gzip</td><td>1回解いて圧縮データが残る</td></tr><tr><td>2回圧縮、欄なし</td><td>解かれない</td></tr></table></div>
+<h2>大きさは得にならない</h2>
+<p>この例の JSON は、1回で1114バイト、2回で1106バイトでした。わずかに変わっても、展開が2回になる手間と事故の元が残ります。別のデータでは2回目で大きくなりました。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/http-asshuku/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">2回圧縮すれば、半分の半分になるはず。</div></div><div class="k-say"><div class="k-who"><img src="/http-asshuku/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">1回目で繰り返しはほぼ使い切る。2回目の余地は小さいのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>中継サーバーの設定を学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Web%E3%82%B5%E3%83%BC%E3%83%90%E3%83%BC%20%E8%A8%AD%E5%AE%9A%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWebサーバーの本を探す</a></li><li><small>通る順番を図にして追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20%E5%B0%8F%E5%9E%8B&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでホワイトボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/http-asshuku/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="nijuu-1"><div class="k-q">問1　gzip の応答を1回展開したら、先頭が 1f 8b だった。次に疑うのはどれ？</div><button type="button">文字コードの指定違い</button><button type="button" data-ok>同じ方式が2回かけられている</button><button type="button">ファイル名が長すぎる</button><div class="k-exp" hidden>1f 8b は gzip の先頭なので、中身がまだ gzip です。</div></div>
+<div class="k-quiz" data-id="nijuu-2"><div class="k-q">問2　アプリが gzip した本文を、中継サーバーがもう一度 gzip した。正しい欄はどれ？</div><button type="button">Content-Encoding: gzip</button><button type="button">Content-Encoding: br</button><button type="button" data-ok>Content-Encoding: gzip, gzip</button><div class="k-exp" hidden>かけた符号化はすべて順に書きます。</div></div>
+<div class="k-quiz" data-id="nijuu-3"><div class="k-q">問3　乱数10000バイトを gzip (段階6) で1回かけると10023バイト。2回では？</div><button type="button" data-ok>10046バイト</button><button type="button">10023バイトのまま</button><button type="button">5012バイト</button><div class="k-exp" hidden>当サイトの測定です。2回目も包みの分が増えました。</div></div>
+<div class="k-quiz" data-id="nijuu-4"><div class="k-q">問4　二重圧縮を直す方法として合うのはどれ？</div><button type="button" data-ok>圧縮する場所を1か所にする</button><button type="button">受け手に化けた文字を手で直させる</button><button type="button">Content-Encoding を消すだけにする</button><div class="k-exp" hidden>欄を消しても本文の圧縮は残ります。</div></div>
+<div class="k-quiz" data-id="nijuu-5"><div class="k-q">問5　gzip, gzip の応答に curl --compressed (8.23.0) を使った当サイトの確認は？</div><button type="button">エラーになった</button><button type="button" data-ok>2回とも解いて元の文章になった</button><button type="button">1回だけ解いた</button><div class="k-exp" hidden>欄に2回分が書かれていたので、両方解けました。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>不具合の切り分け方を学びたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%88%E3%83%A9%E3%83%96%E3%83%AB%E3%82%B7%E3%83%A5%E3%83%BC%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0%20IT%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでトラブル対応の本を探す</a></li><li><small>確認した順番を残したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/http-asshuku/content-encoding/"><b>Content-Encodingの読み方</b></a></div>
+<div class="k-pager"><a href="/http-asshuku/curl/">← 前: curlでの確かめ方</a><a href="/http-asshuku/kuichigai/">次: 欄と本文の食い違い →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.rfc-editor.org/rfc/rfc9110.html" rel="noopener">RFC 9110 HTTP Semantics (2022年6月)</a> (2026年12月24日に確認)</li><li>大きさの例は Python 3.12 の gzip・zlib で、各ページに書いたデータと圧縮の段階で測った値です。中身や段階、ライブラリの版が変わると値は変わります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/http-asshuku/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/http-asshuku/about/">このサイトについて</a></div></div></footer>
+<script src="/http-asshuku/assets/app.js" defer></script>
+</body>
+</html>

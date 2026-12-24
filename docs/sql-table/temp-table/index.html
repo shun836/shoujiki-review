@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CREATE TEMP TABLE で同じ名前を作ると、元の表が隠れる｜一時表の扱い | SQLの表の作り方と変え方ノート</title>
+<meta name="description" content="TEMP 表は接続を閉じると消えます。同じ名前の表があるときは、main.表名 と書くと元の表を指せます。">
+<link rel="canonical" href="https://shoujikireview.com/sql-table/temp-table/">
+<meta property="og:title" content="CREATE TEMP TABLE で同じ名前を作ると、元の表が隠れる｜一時表の扱い | SQLの表の作り方と変え方ノート"><meta property="og:description" content="TEMP 表は接続を閉じると消えます。同じ名前の表があるときは、main.表名 と書くと元の表を指せます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-table/temp-table/">
+<link rel="icon" href="/sql-table/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-table/_kit/kit.css">
+<link rel="stylesheet" href="/sql-table/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"CREATE TEMP TABLE で同じ名前を作ると、元の表が隠れる｜一時表の扱い","description":"TEMP 表は接続を閉じると消えます。同じ名前の表があるときは、main.表名 と書くと元の表を指せます。","url":"https://shoujikireview.com/sql-table/temp-table/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"SQLの表の作り方と変え方ノート","url":"https://shoujikireview.com/sql-table/","description":"CREATE TABLE と ALTER TABLE で、列が増えない、制約が消えた、列が足せない・消せない。そんな場面を1ページに1つずつ、実行した結果で確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"一時表と同じ名前 確認クイズ","url":"https://shoujikireview.com/sql-table/temp-table/#drill","hasPart":[{"@type":"Question","name":"SQLite で、表 t(a) の行が (1)、(2)、(3)です。次の文を順に実行すると (途中でエラーが出ても続ける)、最後の SELECT の結果はどれ？ CREATE TEMP TABLE t(a); SELECT COUNT(*) FROM t;","acceptedAnswer":{"@type":"Answer","text":"0"}},{"@type":"Question","name":"SQLite で、表 t(a) の行が (1)、(2)、(3)です。次の文を順に実行すると (途中でエラーが出ても続ける)、最後の SELECT の結果はどれ？ CREATE TEMP TABLE t(a); SELECT COUNT(*) FROM main.t;","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"SQLite で、表 t(a) の行が (1)、(2)です。次の文を順に実行すると (途中でエラーが出ても続ける)、最後の SELECT の結果はどれ？ CREATE TEMP TABLE t(a); INSERT INTO t VALUES (9); SELECT SUM(a) FROM main.t;","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"SQLite で、表 t(a) の行が (5)です。次の文を順に実行すると (途中でエラーが出ても続ける)、最後の SELECT の結果はどれ？ CREATE TEMP TABLE t(a); DROP TABLE temp.t; SELECT a FROM t;","acceptedAnswer":{"@type":"Answer","text":"5"}},{"@type":"Question","name":"SQLite の TEMP TABLE に入れた行は、接続を閉じたあとどうなる？","acceptedAnswer":{"@type":"Answer","text":"表ごと無くなる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-table/"},{"@type":"ListItem","position":2,"name":"表を作る (CREATE TABLE)","item":"https://shoujikireview.com/sql-table/make/"},{"@type":"ListItem","position":3,"name":"一時表と同じ名前","item":"https://shoujikireview.com/sql-table/temp-table/"}]}</script>
+</head>
+<body data-base="/sql-table/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-table/"><img src="/sql-table/_kit/chars/owl.svg" alt="">SQLの表の作り方と変え方ノート</a>
+  <nav class="k-nav"><a href="/sql-table/make/">表を作る (CREATE TABLE)</a><a href="/sql-table/copy/">別の表から作る</a><a href="/sql-table/add/">列を足す (ADD COLUMN)</a><a href="/sql-table/change/">名前や型を変える・列を消す</a><a href="/sql-table/drop/">表を消す・空にする</a><a href="/sql-table/ichiran/">索引</a><a href="/sql-table/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-table/">トップ</a> › <a href="/sql-table/make/">表を作る (CREATE TABLE)</a> › 一時表と同じ名前</div>
+<span class="k-tag">表を作る (CREATE TABLE)</span>
+<h1>CREATE TEMP TABLE で同じ名前を作ると、元の表が隠れる｜一時表の扱い</h1>
+<div class="k-meta"><span>SQLite で動作を確認</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-table/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">試し用に一時表を作ったら、本物の表の行が消えたように見えたの。</div></div><div class="k-say"><div class="k-who"><img src="/sql-table/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">名前だけで呼ぶと、一時表のほうが先に選ばれるのじゃ。本物は main を付ければ見えるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>TEMP 表は接続を閉じると消えます</b>。同じ名前の表があるときは、main.表名 と書くと元の表を指せます。</div>
+<h2>実行する SQL と結果</h2>
+<p class="pl"><b>準備の表</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">CREATE TABLE item(name);&#10;INSERT INTO item VALUES ('pen'),('ink');</pre><p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">CREATE TEMP TABLE item(name);&#10;SELECT COUNT(&#42;) FROM item;&#10;SELECT COUNT(&#42;) FROM main.item;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">-- SELECT の結果&#10;0&#10;-- SELECT の結果&#10;2</pre>
+<h2>置き場所が違う2つの表</h2>
+<p>TEMP (TEMPORARY) を付けた表は temp という別の場所に作られ、その接続だけで使えます。ふつうの表は main にあります。同じ名前が両方にあっても作成できるので、試し書きのつもりの名前は別にしておくと安全です。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-table/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">元の行は本当に残ってるの？</div></div><div class="k-say"><div class="k-who"><img src="/sql-table/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">DROP TABLE temp.表名 で一時表を消せば、また元の表が見えるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>キーや制約の決め方を見直したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%87%E3%83%BC%E3%82%BF%E3%83%99%E3%83%BC%E3%82%B9%E8%A8%AD%E8%A8%88%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでデータベース設計の本を探す</a></li><li><small>どの行が変わるかを紙に書いて追う人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-table/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="temp-table-1"><div class="k-q">問1　SQLite で、表 t(a) の行が (1)、(2)、(3)です。次の文を順に実行すると (途中でエラーが出ても続ける)、最後の SELECT の結果はどれ？ CREATE TEMP TABLE t(a); SELECT COUNT(*) FROM t;</div><button type="button">3</button><button type="button" data-ok>0</button><button type="button">エラー</button><button type="button">1</button><div class="k-exp" hidden>名前だけの t は空の一時表を指します。</div></div>
+<div class="k-quiz" data-id="temp-table-2"><div class="k-q">問2　SQLite で、表 t(a) の行が (1)、(2)、(3)です。次の文を順に実行すると (途中でエラーが出ても続ける)、最後の SELECT の結果はどれ？ CREATE TEMP TABLE t(a); SELECT COUNT(*) FROM main.t;</div><button type="button">6</button><button type="button">0</button><button type="button" data-ok>3</button><button type="button">エラー</button><div class="k-exp" hidden>main.t は元の表で、3行のままです。</div></div>
+<div class="k-quiz" data-id="temp-table-3"><div class="k-q">問3　SQLite で、表 t(a) の行が (1)、(2)です。次の文を順に実行すると (途中でエラーが出ても続ける)、最後の SELECT の結果はどれ？ CREATE TEMP TABLE t(a); INSERT INTO t VALUES (9); SELECT SUM(a) FROM main.t;</div><button type="button">9</button><button type="button">NULL</button><button type="button">12</button><button type="button" data-ok>3</button><div class="k-exp" hidden>9 は一時表に入るため、元の表の合計は 1+2 です。</div></div>
+<div class="k-quiz" data-id="temp-table-4"><div class="k-q">問4　SQLite で、表 t(a) の行が (5)です。次の文を順に実行すると (途中でエラーが出ても続ける)、最後の SELECT の結果はどれ？ CREATE TEMP TABLE t(a); DROP TABLE temp.t; SELECT a FROM t;</div><button type="button">0行</button><button type="button" data-ok>5</button><button type="button">エラー</button><button type="button">NULL</button><div class="k-exp" hidden>一時表を消すと、名前 t は元の表を指すようになります。</div></div>
+<div class="k-quiz" data-id="temp-table-5"><div class="k-q">問5　SQLite の TEMP TABLE に入れた行は、接続を閉じたあとどうなる？</div><button type="button">次の接続でもそのまま読める</button><button type="button">main の表へ自動で移る</button><button type="button" data-ok>表ごと無くなる</button><button type="button">表は残り、行だけが無くなる</button><div class="k-exp" hidden>一時表は作った接続の間だけのものです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>SQL を基本の SELECT から学び直す人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL 入門書を探す</a></li><li><small>引用符やかっこを打つことが多い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで打ちやすいキーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-table/ctas-empty/"><b>行を写さず作る</b></a><a class="k-card" href="/sql-table/drop-vs-delete/"><b>DROP と DELETE</b></a><a class="k-card" href="/sql-nyumon/lessons/create-table/"><b>CREATE TABLE の基本</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-table/default-value/">← 前: 既定値の書き方</a><a href="/sql-table/type-length/">次: 型の長さの指定 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/lang_createtable.html" rel="noopener">SQLite「CREATE TABLE」</a> (2026年12月25日に確認)</li><li>例と問題の結果は SQLite のものです。ほかのデータベース製品では結果や書ける構文が変わる場合があります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-table/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-table/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-table/assets/app.js" defer></script>
+</body>
+</html>

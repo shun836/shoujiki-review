@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PUT と PATCH の違い｜全体を送るか、変え方を送るか | HTTPメソッドの使い分けノート</title>
+<meta name="description" content="PUT は置き換える全体を送り、PATCH は変更の指示を送ります。">
+<link rel="canonical" href="https://shoujikireview.com/http-method/put-patch/">
+<meta property="og:title" content="PUT と PATCH の違い｜全体を送るか、変え方を送るか | HTTPメソッドの使い分けノート"><meta property="og:description" content="PUT は置き換える全体を送り、PATCH は変更の指示を送ります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/http-method/put-patch/">
+<link rel="icon" href="/http-method/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/http-method/_kit/kit.css">
+<link rel="stylesheet" href="/http-method/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"PUT と PATCH の違い｜全体を送るか、変え方を送るか","description":"PUT は置き換える全体を送り、PATCH は変更の指示を送ります。","url":"https://shoujikireview.com/http-method/put-patch/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"HTTPメソッドの使い分けノート","url":"https://shoujikireview.com/http-method/","description":"GET・POST・PUT・PATCH・DELETE などを、場面ごとに1ページ1つの問いで整理したサイトです。安全・冪等・本文・二重送信を、仕様の文書と照らして短く確かめられます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"PUT と PATCH の違い 確認クイズ","url":"https://shoujikireview.com/http-method/put-patch/#drill","hasPart":[{"@type":"Question","name":"本文が「点数に5を足す」という指示の要求に合うメソッドはどれ？","acceptedAnswer":{"@type":"Answer","text":"PATCH"}},{"@type":"Question","name":"設定の全項目をそろえた内容で、保存済みの設定を丸ごと入れ替える。合うメソッドはどれ？","acceptedAnswer":{"@type":"Answer","text":"PUT"}},{"@type":"Question","name":"PATCH ではなく PUT を選ぶ理由として、RFC 5789 が挙げる考え方に合うのはどれ？","acceptedAnswer":{"@type":"Answer","text":"指示が新しい全体より大きくなる"}},{"@type":"Question","name":"PATCH に対応していないサーバーに PATCH を送った。起こりうることはどれ？","acceptedAnswer":{"@type":"Answer","text":"405や501で断られる"}},{"@type":"Question","name":"2人が同じ文書を直す。行番号を指定する差分を PATCH で送るときの危険はどれ？","acceptedAnswer":{"@type":"Answer","text":"元の内容が変わっていると壊れる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/http-method/"},{"@type":"ListItem","position":2,"name":"作る・変える・消す","item":"https://shoujikireview.com/http-method/kakikae/"},{"@type":"ListItem","position":3,"name":"PUT と PATCH の違い","item":"https://shoujikireview.com/http-method/put-patch/"}]}</script>
+</head>
+<body data-base="/http-method/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/http-method/"><img src="/http-method/_kit/chars/owl.svg" alt="">HTTPメソッドの使い分けノート</a>
+  <nav class="k-nav"><a href="/http-method/kihon/">基本の性質</a><a href="/http-method/yomu/">読み取る依頼</a><a href="/http-method/kakikae/">作る・変える・消す</a><a href="/http-method/gamen/">ブラウザと画面</a><a href="/http-method/ichiran/">索引</a><a href="/http-method/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/http-method/">トップ</a> › <a href="/http-method/kakikae/">作る・変える・消す</a> › PUT と PATCH の違い</div>
+<span class="k-tag">作る・変える・消す</span>
+<h1>PUT と PATCH の違い｜全体を送るか、変え方を送るか</h1>
+<div class="k-meta"><span>RFC 9110 と照合</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/http-method/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">どっちも更新に見える。選ぶときの決め手は？</div></div><div class="k-say"><div class="k-who"><img src="/http-method/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">本文が「新しい姿」なのか「直し方」なのかを見るのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>PUT は置き換える全体を送り、PATCH は変更の指示を送ります</b>。</div>
+<div class="k-table"><table><tr><th>比べる点</th><th>PUT</th><th>PATCH</th></tr><tr><td>本文</td><td>新しい状態の全体</td><td>変え方の指示</td></tr><tr><td>冪等</td><td>冪等</td><td>決められていない</td></tr><tr><td>定めた文書</td><td>RFC 9110</td><td>RFC 5789</td></tr></table></div>
+<p>大きな対象の1項目を直すなら PATCH の本文は小さく済みます。指示のほうが新しい全体より大きくなるなら、PUT が向くこともあります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/http-method/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">PATCH のほうが新しいから、いつも PATCH がいい？</div></div><div class="k-say"><div class="k-who"><img src="/http-method/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">相手が対応していなければ使えぬ。指示と全体の大きさも比べるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>更新の考え方を深めたい人に</small><a href="https://www.amazon.co.jp/s?k=REST%20API%20%E8%A7%A3%E8%AA%AC%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでREST の解説書を探す</a></li><li><small>差分の考え方を知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Git%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGit の入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/http-method/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="put-patch-1"><div class="k-q">問1　本文が「点数に5を足す」という指示の要求に合うメソッドはどれ？</div><button type="button">GET</button><button type="button" data-ok>PATCH</button><button type="button">PUT</button><div class="k-exp" hidden>指示であって新しい全体ではないので PATCH です。PUT は置き換える状態を送ります。</div></div>
+<div class="k-quiz" data-id="put-patch-2"><div class="k-q">問2　設定の全項目をそろえた内容で、保存済みの設定を丸ごと入れ替える。合うメソッドはどれ？</div><button type="button" data-ok>PUT</button><button type="button">PATCH</button><button type="button">HEAD</button><div class="k-exp" hidden>全体がそろっているので、置き換えの依頼が目的に合います。</div></div>
+<div class="k-quiz" data-id="put-patch-3"><div class="k-q">問3　PATCH ではなく PUT を選ぶ理由として、RFC 5789 が挙げる考え方に合うのはどれ？</div><button type="button" data-ok>指示が新しい全体より大きくなる</button><button type="button">PATCH は本文を持てないから</button><button type="button">PUT は暗号化されるから</button><div class="k-exp" hidden>送る量を比べて、全体を送る方が小さければ PUT が向きます。</div></div>
+<div class="k-quiz" data-id="put-patch-4"><div class="k-q">問4　PATCH に対応していないサーバーに PATCH を送った。起こりうることはどれ？</div><button type="button">自動で PUT に直される</button><button type="button" data-ok>405や501で断られる</button><button type="button">自動で GET に直される</button><div class="k-exp" hidden>対応は任意で、サーバーがメソッドを勝手に読み替える決まりはありません。</div></div>
+<div class="k-quiz" data-id="put-patch-5"><div class="k-q">問5　2人が同じ文書を直す。行番号を指定する差分を PATCH で送るときの危険はどれ？</div><button type="button">差分は必ず2回適用される</button><button type="button">差分は URL に残る決まりがある</button><button type="button" data-ok>元の内容が変わっていると壊れる</button><div class="k-exp" hidden>土台を前提にする指示は、条件付き要求で元の版を確かめます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>比較表を印刷して使う人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AF%E3%83%AA%E3%82%A2%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでA4 クリアファイルを探す</a></li><li><small>手書きで図にする人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%9A%E8%89%B2%E3%83%9C%E3%83%BC%E3%83%AB%E3%83%9A%E3%83%B3&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで多色ボールペンを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/http-method/put/"><b>PUT は置き換え</b></a><a class="k-card" href="/http-method/patch/"><b>PATCH の意味</b></a><a class="k-card" href="/http-method/joken/"><b>If-Match と412</b></a></div>
+<div class="k-pager"><a href="/http-method/patch/">← 前: PATCH の意味</a><a href="/http-method/patch-bekitou/">次: PATCH と冪等 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.rfc-editor.org/rfc/rfc5789.txt" rel="noopener">RFC 5789「PATCH Method for HTTP」</a> (2026年12月24日に確認)</li><li><a href="https://www.rfc-editor.org/rfc/rfc9110.txt" rel="noopener">RFC 9110「HTTP Semantics」</a> (2026年12月24日に確認)</li><li>仕様が定める内容と、実際のサーバーやブラウザの作りは違うことがあります。使うサービスの説明も確かめてください。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/http-method/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/http-method/about/">このサイトについて</a></div></div></footer>
+<script src="/http-method/assets/app.js" defer></script>
+</body>
+</html>

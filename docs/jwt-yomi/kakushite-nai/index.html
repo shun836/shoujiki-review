@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JWTは暗号化されている？署名は中身を隠さない | JWTの中身の読み方ノート</title>
+<meta name="description" content="署名付き (JWS) の JWT は、だれでもペイロードを読めます。署名が守るのは「書き換えられていないこと」と「鍵を持つ者が作ったこと」の確かめで、秘密は守りません。">
+<link rel="canonical" href="https://shoujikireview.com/jwt-yomi/kakushite-nai/">
+<meta property="og:title" content="JWTは暗号化されている？署名は中身を隠さない | JWTの中身の読み方ノート"><meta property="og:description" content="署名付き (JWS) の JWT は、だれでもペイロードを読めます。署名が守るのは「書き換えられていないこと」と「鍵を持つ者が作ったこと」の確かめで、秘密は守りません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/jwt-yomi/kakushite-nai/">
+<link rel="icon" href="/jwt-yomi/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/jwt-yomi/_kit/kit.css">
+<link rel="stylesheet" href="/jwt-yomi/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"JWTは暗号化されている？署名は中身を隠さない","description":"署名付き (JWS) の JWT は、だれでもペイロードを読めます。署名が守るのは「書き換えられていないこと」と「鍵を持つ者が作ったこと」の確かめで、秘密は守りません。","url":"https://shoujikireview.com/jwt-yomi/kakushite-nai/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JWTの中身の読み方ノート","url":"https://shoujikireview.com/jwt-yomi/","description":"手元の JWT に何が書いてあるのか、いつ切れるのか、署名は何を確かめているのか。開発する側が読んで確かめるための内容を、1ページ1つの問いでまとめました。鍵とトークンは説明用の例の値です。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"JWTは暗号化されている？署名は中身を隠さない 確認クイズ","url":"https://shoujikireview.com/jwt-yomi/kakushite-nai/#drill","hasPart":[{"@type":"Question","name":"署名付き JWT のペイロードに社内の秘密の番号を入れた。何が起きる？","acceptedAnswer":{"@type":"Answer","text":"トークンを手にした人はその番号を読める"}},{"@type":"Question","name":"JWS の署名が正しく確かめられた。これで分かることは？","acceptedAnswer":{"@type":"Answer","text":"署名した後に内容が変わっていないこと"}},{"@type":"Question","name":"ペイロードの中身そのものを他人に読ませたくない。合う考え方は？","acceptedAnswer":{"@type":"Answer","text":"暗号化の仕様 (JWE) を使うか、そもそも入れない"}},{"@type":"Question","name":"HTTPS で送れば、ブラウザに保存した JWT の中身は利用者本人にも読めない？","acceptedAnswer":{"@type":"Answer","text":"読める。HTTPS は通信の途中を守る仕組み"}},{"@type":"Question","name":"期限が過ぎた署名付き JWT の中身は、どうなる？","acceptedAnswer":{"@type":"Answer","text":"文字列があれば読める"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/jwt-yomi/"},{"@type":"ListItem","position":2,"name":"形と中身","item":"https://shoujikireview.com/jwt-yomi/katachi/"},{"@type":"ListItem","position":3,"name":"JWTは暗号化されている？署名は中身を隠さない","item":"https://shoujikireview.com/jwt-yomi/kakushite-nai/"}]}</script>
+</head>
+<body data-base="/jwt-yomi/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/jwt-yomi/"><img src="/jwt-yomi/_kit/chars/owl.svg" alt="">JWTの中身の読み方ノート</a>
+  <nav class="k-nav"><a href="/jwt-yomi/katachi/">形と中身</a><a href="/jwt-yomi/jikan/">時刻 (exp・nbf・iat)</a><a href="/jwt-yomi/claim/">だれの・だれ宛て</a><a href="/jwt-yomi/shomei/">署名を確かめる</a><a href="/jwt-yomi/komaru/">困ったとき・扱い方</a><a href="/jwt-yomi/ichiran/">索引</a><a href="/jwt-yomi/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/jwt-yomi/">トップ</a> › <a href="/jwt-yomi/katachi/">形と中身</a> › JWTは暗号化されている？署名は中身を隠さない</div>
+<span class="k-tag">形と中身</span>
+<h1>JWTは暗号化されている？署名は中身を隠さない</h1>
+<div class="k-meta"><span>出典つき・練習問題つき</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/jwt-yomi/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">署名が付いているなら、ペイロードにパスワードを入れても平気？</div></div><div class="k-say"><div class="k-who"><img src="/jwt-yomi/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">だめじゃ。署名は書き換えに気づくためのもので、目隠しではないぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>署名付き (JWS) の JWT は、<b>だれでもペイロードを読めます</b>。署名が守るのは「書き換えられていないこと」と「鍵を持つ者が作ったこと」の確かめで、秘密は守りません。</div>
+<div class="k-table"><table><tr><th>知りたいこと</th><th>署名で分かる？</th></tr><tr><td>途中で書き換えられていないか</td><td>分かる</td></tr><tr><td>中身を他人に読まれないか</td><td>守られない</td></tr><tr><td>期限が切れていないか</td><td>署名だけでは分からない。exp を見る</td></tr></table></div>
+<h2>入れるものを減らす</h2>
+<p>パスワードや秘密の番号は入れず、受け取る側が本当に使う項目だけにします。通信は HTTPS で守ります。中身を隠す必要があるなら、暗号化の仕様 JWE を使う方法があります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/jwt-yomi/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">文字がぐちゃぐちゃだから、実質読めないよね。</div></div><div class="k-say"><div class="k-who"><img src="/jwt-yomi/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">置き換えを戻すのは数行じゃ。読めないように見えるだけじゃよ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>署名と暗号化の違いを基礎から知りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%9A%97%E5%8F%B7%E6%8A%80%E8%A1%93%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで暗号技術の入門書を探す</a></li><li><small>入れてよい項目を図に書き出したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでホワイトボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/jwt-yomi/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="kakushite-nai-1"><div class="k-q">問1　署名付き JWT のペイロードに社内の秘密の番号を入れた。何が起きる？</div><button type="button">鍵がない人には読めない</button><button type="button">期限が切れると番号が消える</button><button type="button" data-ok>トークンを手にした人はその番号を読める</button><div class="k-exp" hidden>署名は内容を暗号にしません。期限が切れても文字列の中身は残ります。</div></div>
+<div class="k-quiz" data-id="kakushite-nai-2"><div class="k-q">問2　JWS の署名が正しく確かめられた。これで分かることは？</div><button type="button">利用者が今もログインしていること</button><button type="button">内容が第三者に読まれていないこと</button><button type="button" data-ok>署名した後に内容が変わっていないこと</button><div class="k-exp" hidden>署名は改変の検出に役立ちます。読まれたか、ログアウトしたかは分かりません。</div></div>
+<div class="k-quiz" data-id="kakushite-nai-3"><div class="k-q">問3　ペイロードの中身そのものを他人に読ませたくない。合う考え方は？</div><button type="button" data-ok>暗号化の仕様 (JWE) を使うか、そもそも入れない</button><button type="button">ヘッダーの typ を変える</button><button type="button">署名の方式を長いものに替える</button><div class="k-exp" hidden>署名を強くしても、ペイロードは読める形のままです。</div></div>
+<div class="k-quiz" data-id="kakushite-nai-4"><div class="k-q">問4　HTTPS で送れば、ブラウザに保存した JWT の中身は利用者本人にも読めない？</div><button type="button" data-ok>読める。HTTPS は通信の途中を守る仕組み</button><button type="button">読めない。署名が隠すから</button><button type="button">読めない。保存後も暗号のまま</button><div class="k-exp" hidden>通信が暗号でも、受け取った文字列は端末側で戻せます。</div></div>
+<div class="k-quiz" data-id="kakushite-nai-5"><div class="k-q">問5　期限が過ぎた署名付き JWT の中身は、どうなる？</div><button type="button">自動で消える</button><button type="button">鍵がないと読めなくなる</button><button type="button" data-ok>文字列があれば読める</button><div class="k-exp" hidden>期限は受け付けるかどうかの決まりで、文字列の中身には影響しません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>安全な作り方を確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%AE%89%E5%85%A8%E3%81%AAWeb%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%20%E4%BD%9C%E3%82%8A%E6%96%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWebアプリのセキュリティの本を探す</a></li><li><small>大事な注意を目に付く所に残したい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E5%A4%A7%E3%81%8D%E3%82%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで付せんを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/jwt-yomi/jwe-itsutsu/"><b>ドットが4つあるトークン</b></a><a class="k-card" href="/jwt-yomi/toriatsukai/"><b>JWTを貼る・ログに残すときの注意</b></a></div>
+<div class="k-pager"><a href="/jwt-yomi/python-de-yomu/">← 前: JWTの中身をPythonで読む</a><a href="/jwt-yomi/jwe-itsutsu/">次: ドットが4つあるトークン →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.rfc-editor.org/rfc/rfc7519.html" rel="noopener">RFC 7519 JSON Web Token (2015年5月)</a> (2026年12月24日に確認)</li><li><a href="https://www.rfc-editor.org/rfc/rfc7515.html" rel="noopener">RFC 7515 JSON Web Signature (2015年5月)</a> (2026年12月24日に確認)</li><li>ページに出てくる鍵とトークンは説明のためにこのサイトで作った例の値で、実際のサービスでは使いません。コードと計算結果は2026年12月24日に Python の標準ライブラリだけで実行して確かめました。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/jwt-yomi/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/jwt-yomi/about/">このサイトについて</a></div></div></footer>
+<script src="/jwt-yomi/assets/app.js" defer></script>
+</body>
+</html>

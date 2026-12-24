@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>next() と while で for of と同じ繰り返しを書くには？ | JavaScriptのイテレータとジェネレータノート</title>
+<meta name="description" content="const it = x[Symbol.iterator](); で取り出し、next() の done が true になるまで繰り返します。">
+<link rel="canonical" href="https://shoujikireview.com/js-iterator/manual-next/">
+<meta property="og:title" content="next() と while で for of と同じ繰り返しを書くには？ | JavaScriptのイテレータとジェネレータノート"><meta property="og:description" content="const it = x[Symbol.iterator](); で取り出し、next() の done が true になるまで繰り返します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-iterator/manual-next/">
+<link rel="icon" href="/js-iterator/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-iterator/_kit/kit.css">
+<link rel="stylesheet" href="/js-iterator/assets/site.css">
+<link rel="stylesheet" href="/js-iterator/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"next() と while で for of と同じ繰り返しを書くには？","description":"const it = x[Symbol.iterator](); で取り出し、next() の done が true になるまで繰り返します。","url":"https://shoujikireview.com/js-iterator/manual-next/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"JavaScriptのイテレータとジェネレータノート","url":"https://shoujikireview.com/js-iterator/","description":"for of で回せる値、next の戻り値、yield、途中でやめたときの動き。JavaScript の反復で迷う場面を、1ページに1つずつ実行結果つきでまとめました。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"while と next で回す 確認クイズ","url":"https://shoujikireview.com/js-iterator/manual-next/#drill","hasPart":[{"@type":"Question","name":"次の JavaScript を実行すると表示されるのはどれ？ const it = [2, 0, 3].values(); let n = 0; while (it.next().value) n++; console.log(n);","acceptedAnswer":{"@type":"Answer","text":"1"}},{"@type":"Question","name":"次の JavaScript を実行すると表示されるのはどれ？ const it = [2, 0, 3].values(); let n = 0; while (!it.next().done) n++; console.log(n);","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"次の JavaScript を実行すると表示されるのはどれ？ const it = [1, 2].values(); let s = 0; while (!it.next().done) s += it.next().value ?? 100; console.log(s);","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"次の JavaScript を実行すると表示されるのはどれ？ const it = [].values(); const head = it.next(); console.log(head.done, head.value);","acceptedAnswer":{"@type":"Answer","text":"true undefined"}},{"@type":"Question","name":"while で next を使うとき、1周の中で next を呼ぶ回数として安全なのは？","acceptedAnswer":{"@type":"Answer","text":"1回呼んで結果を変数に入れる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-iterator/"},{"@type":"ListItem","position":2,"name":"next の戻り値","item":"https://shoujikireview.com/js-iterator/next/"},{"@type":"ListItem","position":3,"name":"while と next で回す","item":"https://shoujikireview.com/js-iterator/manual-next/"}]}</script>
+</head>
+<body data-base="/js-iterator/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-iterator/"><img src="/js-iterator/_kit/chars/owl.svg" alt="">JavaScriptのイテレータとジェネレータノート</a>
+  <nav class="k-nav"><a href="/js-iterator/mawaru/">回せる値</a><a href="/js-iterator/next/">next の戻り値</a><a href="/js-iterator/yield/">yield</a><a href="/js-iterator/tochu/">途中でやめる</a><a href="/js-iterator/ikkai/">1回しか回せない</a><a href="/js-iterator/ichiran/">索引</a><a href="/js-iterator/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-iterator/">トップ</a> › <a href="/js-iterator/next/">next の戻り値</a> › while と next で回す</div>
+<span class="k-tag">next の戻り値</span>
+<h1>next() と while で for of と同じ繰り返しを書くには？</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-iterator/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">最初の1行だけ見出しとして別に扱いたいの。for of だとやりにくいな。</div></div><div class="k-say"><div class="k-who"><img src="/js-iterator/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">イテレータを1つ取り出して、先に next を1回呼ぶのじゃ。残りは while で done まで読めばよい。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>const it = x[Symbol.iterator&#93;();</b> で取り出し、next() の done が true になるまで繰り返します。</div>
+<h2>実行して確かめた例</h2>
+<p class="pl">コード</p><pre class="code">const rows = ["name", "mimi", "owl"&#93;;&#10;const it = rows[Symbol.iterator&#93;();&#10;const head = it.next().value;&#10;for (let r = it.next(); !r.done; r = it.next()) console.log(head, r.value);</pre><p class="pl">コンソールの表示</p><pre class="out">name mimi&#10;name owl</pre>
+<div class="k-point"><b>for of が中でしていること</b>Symbol.iterator を1回呼び、next を繰り返し呼んで、done が true になったら抜けます。</div>
+<h2>使い分けと動き方</h2>
+<div class="k-table"><table><tr><th>手順</th><th>書き方</th></tr><tr><td>取り出す</td><td>const it = x[Symbol.iterator&#93;()</td></tr><tr><td>1件読む</td><td>const r = it.next()</td></tr><tr><td>終わりの判定</td><td>r.done が true なら抜ける</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-iterator/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">while (it.next().value) と書いてもいい？</div></div><div class="k-say"><div class="k-who"><img src="/js-iterator/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">0 や空の文字列で止まってしまうのじゃ。判定は done でするのじゃよ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>反復やジェネレータを基礎から学び直す人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScript の入門書を探す</a></li><li><small>next のたびの変化を表に書いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-iterator/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="manual-next-1"><div class="k-q">問1　次の JavaScript を実行すると表示されるのはどれ？ const it = [2, 0, 3].values(); let n = 0; while (it.next().value) n++; console.log(n);</div><button type="button">2</button><button type="button" data-ok>1</button><button type="button">3</button><button type="button">0</button><div class="k-exp" hidden>2つ目の値 0 が偽とみなされ、そこでループが止まります。</div></div>
+<div class="k-quiz" data-id="manual-next-2"><div class="k-q">問2　次の JavaScript を実行すると表示されるのはどれ？ const it = [2, 0, 3].values(); let n = 0; while (!it.next().done) n++; console.log(n);</div><button type="button">1</button><button type="button">2</button><button type="button">4</button><button type="button" data-ok>3</button><div class="k-exp" hidden>done で判定すれば、値が 0 でも最後まで数えます。</div></div>
+<div class="k-quiz" data-id="manual-next-3"><div class="k-q">問3　次の JavaScript を実行すると表示されるのはどれ？ const it = [1, 2].values(); let s = 0; while (!it.next().done) s += it.next().value ?? 100; console.log(s);</div><button type="button">3</button><button type="button">1</button><button type="button">102</button><button type="button" data-ok>2</button><div class="k-exp" hidden>1周で next を2回呼んでいます。判定で1を消費し、足すのは2だけです。次の判定で終了します。</div></div>
+<div class="k-quiz" data-id="manual-next-4"><div class="k-q">問4　次の JavaScript を実行すると表示されるのはどれ？ const it = [].values(); const head = it.next(); console.log(head.done, head.value);</div><button type="button">true null</button><button type="button" data-ok>true &#117;ndefined</button><button type="button">false 0</button><button type="button">false &#117;ndefined</button><div class="k-exp" hidden>空の入力では見出しを取る段階で終わっています。done を確かめてから使います。</div></div>
+<div class="k-quiz" data-id="manual-next-5"><div class="k-q">問5　while で next を使うとき、1周の中で next を呼ぶ回数として安全なのは？</div><button type="button">呼ぶ前に length で2回分進める</button><button type="button">done 用と value 用で別々に呼ぶ</button><button type="button">判定と取り出しで2回呼ぶ</button><button type="button" data-ok>1回呼んで結果を変数に入れる</button><div class="k-exp" hidden>呼ぶたびに位置が進むので、1回の結果から done と value の両方を読みます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>メソッドの戻り値を手元で引きたい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E3%83%AA%E3%83%95%E3%82%A1%E3%83%AC%E3%83%B3%E3%82%B9%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScript のリファレンス本を探す</a></li><li><small>コードの範囲選択やコピーが多い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9E%E3%82%A6%E3%82%B9%20%E9%9D%99%E9%9F%B3%20%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%AC%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで静音マウスを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-iterator/next-value/"><b>next の戻り値</b></a><a class="k-card" href="/js-iterator/share/"><b>残りを続きから読む</b></a><a class="k-card" href="/js-iterator/break-finally/"><b>break と finally</b></a><a class="k-card" href="/python-generator/for-inside/"><b>Python の for が中でしていること</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-iterator/done-after/">← 前: 終わったあとの next</a><a href="/js-iterator/own-iterable/">次: Symbol.iterator を自作 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例とクイズのコードは Microsoft Edge で実行し、表示内容を照合しました。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-iterator/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-iterator/about/">このサイトについて</a></div></div></footer>
+<script src="/js-iterator/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小さいファイルを個別に圧縮とまとめて圧縮の差 | HTTPの圧縮Content-Encodingノート</title>
+<meta name="description" content="この例の短い JSON 50件は、1件ずつ gzip で合計1941バイト、つなげて1回で151バイトでした。元の合計は941バイトです。">
+<link rel="canonical" href="https://shoujikireview.com/http-asshuku/matomeru/">
+<meta property="og:title" content="小さいファイルを個別に圧縮とまとめて圧縮の差 | HTTPの圧縮Content-Encodingノート"><meta property="og:description" content="この例の短い JSON 50件は、1件ずつ gzip で合計1941バイト、つなげて1回で151バイトでした。元の合計は941バイトです。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/http-asshuku/matomeru/">
+<link rel="icon" href="/http-asshuku/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/http-asshuku/_kit/kit.css">
+<link rel="stylesheet" href="/http-asshuku/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"小さいファイルを個別に圧縮とまとめて圧縮の差","description":"この例の短い JSON 50件は、1件ずつ gzip で合計1941バイト、つなげて1回で151バイトでした。元の合計は941バイトです。","url":"https://shoujikireview.com/http-asshuku/matomeru/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"HTTPの圧縮Content-Encodingノート","url":"https://shoujikireview.com/http-asshuku/","description":"「圧縮を有効にしたのに小さくならない」「gzip が二重になって文字化けする」。HTTP の圧縮を、1ページ1つの問いで読めるようにまとめました。仕様の決まりと、大きさを測った例を分けて書いています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"まとめると縮みやすい 確認クイズ","url":"https://shoujikireview.com/http-asshuku/matomeru/#drill","hasPart":[{"@type":"Question","name":"合計941バイトの短い JSON 50件を1件ずつ gzip した当サイトの測定はどれ？","acceptedAnswer":{"@type":"Answer","text":"合計が元より大きくなった"}},{"@type":"Question","name":"つなげて1回で圧縮すると大きく縮んだ主な理由はどれ？","acceptedAnswer":{"@type":"Answer","text":"前に出た並びを参照できる"}},{"@type":"Question","name":"deflate が参照できる過去の範囲はどれ？","acceptedAnswer":{"@type":"Answer","text":"直前の32Kバイトまで"}},{"@type":"Question","name":"小さなファイルをまとめる方法の弱い点はどれ？","acceptedAnswer":{"@type":"Answer","text":"一部の変更で全体を取り直すことがある"}},{"@type":"Question","name":"gzip を2つ連ねたバイト列を Python の gzip.decompress に渡した (中身は ab と cd)。当サイトの確認の結果はどれ？","acceptedAnswer":{"@type":"Answer","text":"abcd が戻る"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/http-asshuku/"},{"@type":"ListItem","position":2,"name":"大きさと向き不向き","item":"https://shoujikireview.com/http-asshuku/ookisa/"},{"@type":"ListItem","position":3,"name":"まとめると縮みやすい","item":"https://shoujikireview.com/http-asshuku/matomeru/"}]}</script>
+</head>
+<body data-base="/http-asshuku/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/http-asshuku/"><img src="/http-asshuku/_kit/chars/owl.svg" alt="">HTTPの圧縮Content-Encodingノート</a>
+  <nav class="k-nav"><a href="/http-asshuku/yaritori/">ヘッダーのやりとり</a><a href="/http-asshuku/houshiki/">圧縮の方式</a><a href="/http-asshuku/ookisa/">大きさと向き不向き</a><a href="/http-asshuku/wana/">キャッシュと範囲の落とし穴</a><a href="/http-asshuku/kakunin/">確かめ方と不具合</a><a href="/http-asshuku/ichiran/">索引</a><a href="/http-asshuku/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/http-asshuku/">トップ</a> › <a href="/http-asshuku/ookisa/">大きさと向き不向き</a> › まとめると縮みやすい</div>
+<span class="k-tag">大きさと向き不向き</span>
+<h1>小さいファイルを個別に圧縮とまとめて圧縮の差</h1>
+<div class="k-meta"><span>出典つき・練習問題つき</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/http-asshuku/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">同じ中身なのに、分けて圧縮すると合計が大きいのはなぜ？</div></div><div class="k-say"><div class="k-who"><img src="/http-asshuku/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">別々の圧縮では、前のファイルに出た並びを参照できぬ。包みも件数分付くのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>この例の短い JSON 50件は、<b>1件ずつ gzip で合計1941バイト、つなげて1回で151バイト</b>でした。元の合計は941バイトです。</div>
+<div class="k-table"><table><tr><th>圧縮のしかた</th><th>合計</th></tr><tr><td>圧縮しない</td><td>941バイト</td></tr><tr><td>1件ずつ50回</td><td>1941バイト</td></tr><tr><td>つなげて1回</td><td>151バイト</td></tr></table></div>
+<h2>条件</h2>
+<p>各件は id が1から50で ok が true の短い JSON、段階6、Python の gzip です。まとめると1件だけの更新でも全体を取り直すことがあり、キャッシュの面では分けた方がよい場合もあります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/http-asshuku/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">圧縮をかける回数を増やせば、合計は減るよね？</div></div><div class="k-say"><div class="k-who"><img src="/http-asshuku/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">この例では、分けた方が元の941バイトより大きくなったのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>分割と結合の考え方を学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Web%E3%83%91%E3%83%95%E3%82%A9%E3%83%BC%E3%83%9E%E3%83%B3%E3%82%B9%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWebパフォーマンスの本を探す</a></li><li><small>件数ごとの値を記録したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20B5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/http-asshuku/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="matomeru-1"><div class="k-q">問1　合計941バイトの短い JSON 50件を1件ずつ gzip した当サイトの測定はどれ？</div><button type="button">合計151バイトになった</button><button type="button">合計は変わらなかった</button><button type="button" data-ok>合計が元より大きくなった</button><div class="k-exp" hidden>50件分の包みが付き、1941バイトでした。</div></div>
+<div class="k-quiz" data-id="matomeru-2"><div class="k-q">問2　つなげて1回で圧縮すると大きく縮んだ主な理由はどれ？</div><button type="button">CRC32 が不要になる</button><button type="button" data-ok>前に出た並びを参照できる</button><button type="button">文字が削除される</button><div class="k-exp" hidden>deflate は過去の同じ並びを距離と長さで指せます。</div></div>
+<div class="k-quiz" data-id="matomeru-3"><div class="k-q">問3　deflate が参照できる過去の範囲はどれ？</div><button type="button">ファイル全体ならどこでも</button><button type="button">前の1文字だけ</button><button type="button" data-ok>直前の32Kバイトまで</button><div class="k-exp" hidden>距離の上限は32,768です。離れた繰り返しは使えません。</div></div>
+<div class="k-quiz" data-id="matomeru-4"><div class="k-q">問4　小さなファイルをまとめる方法の弱い点はどれ？</div><button type="button">Content-Type が付けられない</button><button type="button" data-ok>一部の変更で全体を取り直すことがある</button><button type="button">圧縮がまったく使えない</button><div class="k-exp" hidden>大きさとキャッシュの使い回しの両方を考えます。</div></div>
+<div class="k-quiz" data-id="matomeru-5"><div class="k-q">問5　gzip を2つ連ねたバイト列を Python の gzip.decompress に渡した (中身は ab と cd)。当サイトの確認の結果はどれ？</div><button type="button">必ずエラー</button><button type="button">ab だけが戻る</button><button type="button" data-ok>abcd が戻る</button><div class="k-exp" hidden>gzip 形式は複数のまとまりを続けて置けます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>小さな部品を分けて整理する感覚をつかみたい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%95%E5%88%87%E3%82%8A%E3%82%B1%E3%83%BC%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで仕切りケースを探す</a></li><li><small>手元で試す端末の画面を広げたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2024%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモニターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/http-asshuku/base64/"><b>Base64とgzip</b></a><a class="k-card" href="/http-asshuku/chiisai/"><b>短いと逆に増える</b></a><a class="k-card" href="/http-asshuku/gazou/"><b>画像に効かない理由</b></a></div>
+<div class="k-pager"><a href="/http-asshuku/level/">← 前: 圧縮の段階の違い</a><a href="/http-asshuku/base64/">次: Base64とgzip →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.rfc-editor.org/rfc/rfc1951.html" rel="noopener">RFC 1951 DEFLATE Compressed Data Format (1996年5月)</a> (2026年12月24日に確認)</li><li>大きさの例は Python 3.12 の gzip・zlib で、各ページに書いたデータと圧縮の段階で測った値です。中身や段階、ライブラリの版が変わると値は変わります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/http-asshuku/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/http-asshuku/about/">このサイトについて</a></div></div></footer>
+<script src="/http-asshuku/assets/app.js" defer></script>
+</body>
+</html>

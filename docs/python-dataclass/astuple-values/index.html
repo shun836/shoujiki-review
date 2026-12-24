@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>dataclassをタプルにするastuple。CSVの1行にする | Pythonのdataclassの場面帳</title>
+<meta name="description" content="astuple(インスタンス) は項目の順に値を並べたタプルを返します。入れ子の dataclass もタプルになります。">
+<link rel="canonical" href="https://shoujikireview.com/python-dataclass/astuple-values/">
+<meta property="og:title" content="dataclassをタプルにするastuple。CSVの1行にする | Pythonのdataclassの場面帳"><meta property="og:description" content="astuple(インスタンス) は項目の順に値を並べたタプルを返します。入れ子の dataclass もタプルになります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-dataclass/astuple-values/">
+<link rel="icon" href="/python-dataclass/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-dataclass/_kit/kit.css">
+<link rel="stylesheet" href="/python-dataclass/assets/site.css">
+<link rel="stylesheet" href="/python-dataclass/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"dataclassをタプルにするastuple。CSVの1行にする","description":"astuple(インスタンス) は項目の順に値を並べたタプルを返します。入れ子の dataclass もタプルになります。","url":"https://shoujikireview.com/python-dataclass/astuple-values/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのdataclassの場面帳","url":"https://shoujikireview.com/python-dataclass/","description":"Python の dataclass を「初期値が全部の分で同じ値になる」「set に入れられない」のように1場面1ページでまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"タプルに変える 確認クイズ","url":"https://shoujikireview.com/python-dataclass/astuple-values/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nfrom dataclasses import dataclass, astuple\n@dataclass\nclass P:\n    x: int\n    y: int\n@dataclass\nclass L:\n    a: P\n    n: int\nprint(len(astuple(L(P(1, 2), 3))))","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"次のコードの表示は？\nfrom dataclasses import dataclass, astuple, field\n@dataclass\nclass A:\n    x: int\n    s: str = field(repr=False, compare=False, default=\"z\")\nprint(astuple(A(1)))","acceptedAnswer":{"@type":"Answer","text":"(1, 'z')"}},{"@type":"Question","name":"次のコードの表示は？\nfrom dataclasses import dataclass, astuple\n@dataclass\nclass P:\n    y: int\n    x: int\na, b = astuple(P(x=1, y=2))\nprint(a, b)","acceptedAnswer":{"@type":"Answer","text":"2 1"}},{"@type":"Question","name":"astuple の結果を位置で受け取るコードが壊れやすいのは？","acceptedAnswer":{"@type":"Answer","text":"項目の順を入れ替えると値の対応がずれるから"}},{"@type":"Question","name":"項目名を付けて書き出したい時に向くのは？","acceptedAnswer":{"@type":"Answer","text":"asdict()"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-dataclass/"},{"@type":"ListItem","position":2,"name":"変換とコピー","item":"https://shoujikireview.com/python-dataclass/convert/"},{"@type":"ListItem","position":3,"name":"タプルに変える","item":"https://shoujikireview.com/python-dataclass/astuple-values/"}]}</script>
+</head>
+<body data-base="/python-dataclass/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-dataclass/"><img src="/python-dataclass/_kit/chars/owl.svg" alt="">Pythonのdataclassの場面帳</a>
+  <nav class="k-nav"><a href="/python-dataclass/init/">初期値と項目の設定</a><a href="/python-dataclass/show/">表示と比べ方</a><a href="/python-dataclass/frozen/">固定とハッシュ</a><a href="/python-dataclass/order/">並べかえ</a><a href="/python-dataclass/convert/">変換とコピー</a><a href="/python-dataclass/ichiran/">索引</a><a href="/python-dataclass/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-dataclass/">トップ</a> › <a href="/python-dataclass/convert/">変換とコピー</a> › タプルに変える</div>
+<span class="k-tag">変換とコピー</span>
+<h1>dataclassをタプルにするastuple。CSVの1行にする</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-dataclass/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">CSVに書くために、値だけを順に並べたいの。</div></div><div class="k-say"><div class="k-who"><img src="/python-dataclass/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">astuple() なら、項目の順に値が並ぶのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>astuple(インスタンス) は項目の順に値を並べたタプルを返します</b>。入れ子の dataclass もタプルになります。</div>
+<h2>値を並べる</h2>
+<p class="pl">値を並べる</p><pre class="code">from dataclasses import dataclass, astuple&#10;&#10;@dataclass&#10;class P:&#10;    x: int&#10;    y: int&#10;&#10;@dataclass&#10;class Line:&#10;    a: P&#10;    b: P&#10;&#10;print(astuple(P(1, 2)))&#10;print(astuple(Line(P(0, 0), P(1, 2))))</pre><p class="pl">実行結果</p><pre class="out">(1, 2)&#10;((0, 0), (1, 2))</pre>
+<h2>変換の違い</h2>
+<div class="k-table"><table><tr><th>関数</th><th>結果の形</th><th>項目名</th></tr><tr><td>astuple</td><td>タプル</td><td>無い</td></tr><tr><td>asdict</td><td>辞書</td><td>残る</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-dataclass/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">Line の astuple は4つの数が並ぶの？</div></div><div class="k-say"><div class="k-who"><img src="/python-dataclass/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">並ばぬのじゃ。入れ子のまま、タプルの中にタプルができるぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>標準ライブラリの部品を調べたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A8%99%E6%BA%96%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 標準ライブラリの本を探す</a></li><li><small>データの持ち方を読みやすく直したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%AA%E3%83%BC%E3%83%80%E3%83%96%E3%83%AB%E3%82%B3%E3%83%BC%E3%83%89%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで読みやすいコードの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-dataclass/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="astuple-values-1"><div class="k-q">問1　次のコードの表示は？
+from dataclasses import dataclass, astuple
+@dataclass
+class P:
+    x: int
+    y: int
+@dataclass
+class L:
+    a: P
+    n: int
+print(len(astuple(L(P(1, 2), 3))))</div><button type="button">3</button><button type="button" data-ok>2</button><button type="button">1</button><div class="k-exp" hidden>中の P は1つのタプルにまとまるので、外側は2要素です。</div></div>
+<div class="k-quiz" data-id="astuple-values-2"><div class="k-q">問2　次のコードの表示は？
+from dataclasses import dataclass, astuple, field
+@dataclass
+class A:
+    x: int
+    s: str = field(repr=False, compare=False, default=&quot;z&quot;)
+print(astuple(A(1)))</div><button type="button">(&#x27;z&#x27;,)</button><button type="button" data-ok>(1, &#x27;z&#x27;)</button><button type="button">(1,)</button><div class="k-exp" hidden>repr や compare の設定に関係なく、全項目が並びます。</div></div>
+<div class="k-quiz" data-id="astuple-values-3"><div class="k-q">問3　次のコードの表示は？
+from dataclasses import dataclass, astuple
+@dataclass
+class P:
+    y: int
+    x: int
+a, b = astuple(P(x=1, y=2))
+print(a, b)</div><button type="button" data-ok>2 1</button><button type="button">1 2</button><button type="button">y x</button><div class="k-exp" hidden>順番は項目を定義した順の y、x です。</div></div>
+<div class="k-quiz" data-id="astuple-values-4"><div class="k-q">問4　astuple の結果を位置で受け取るコードが壊れやすいのは？</div><button type="button" data-ok>項目の順を入れ替えると値の対応がずれるから</button><button type="button">値がすべて文字列になるから</button><button type="button">呼ぶたびに順が変わるから</button><div class="k-exp" hidden>タプルには項目名が残りません。</div></div>
+<div class="k-quiz" data-id="astuple-values-5"><div class="k-q">問5　項目名を付けて書き出したい時に向くのは？</div><button type="button">hash()</button><button type="button">astuple()</button><button type="button" data-ok>asdict()</button><div class="k-exp" hidden>辞書なら、csv.DictWriter のように名前で対応できます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>下線やかっこの入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li><li><small>仕事で書き方を何度も引く人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引きレシピ本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-dataclass/asdict-nested/"><b>辞書に変える</b></a><a class="k-card" href="/python-dataclass/sorted-by-key/"><b>keyで並べる</b></a></div>
+<div class="k-pager"><a href="/python-dataclass/asdict-nested/">← 前: 辞書に変える</a><a href="/python-dataclass/replace-copy/">次: 一部を変えた写し →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/dataclasses.html" rel="noopener">Python 公式ドキュメント「dataclasses」</a> (2026年12月24日に確認)</li><li>表示やエラー文は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-dataclass/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-dataclass/about/">このサイトについて</a></div></div></footer>
+<script src="/python-dataclass/assets/app.js" defer></script>
+</body>
+</html>

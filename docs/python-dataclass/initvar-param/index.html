@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>dataclassのInitVarの使い方。保存しない引数を受け取る | Pythonのdataclassの場面帳</title>
+<meta name="description" content="InitVar の項目は __init__ の引数になり、__post_init__ に渡されます。fields() の一覧や表示には出ません。">
+<link rel="canonical" href="https://shoujikireview.com/python-dataclass/initvar-param/">
+<meta property="og:title" content="dataclassのInitVarの使い方。保存しない引数を受け取る | Pythonのdataclassの場面帳"><meta property="og:description" content="InitVar の項目は __init__ の引数になり、__post_init__ に渡されます。fields() の一覧や表示には出ません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-dataclass/initvar-param/">
+<link rel="icon" href="/python-dataclass/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-dataclass/_kit/kit.css">
+<link rel="stylesheet" href="/python-dataclass/assets/site.css">
+<link rel="stylesheet" href="/python-dataclass/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"dataclassのInitVarの使い方。保存しない引数を受け取る","description":"InitVar の項目は __init__ の引数になり、__post_init__ に渡されます。fields() の一覧や表示には出ません。","url":"https://shoujikireview.com/python-dataclass/initvar-param/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのdataclassの場面帳","url":"https://shoujikireview.com/python-dataclass/","description":"Python の dataclass を「初期値が全部の分で同じ値になる」「set に入れられない」のように1場面1ページでまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"InitVarの引数 確認クイズ","url":"https://shoujikireview.com/python-dataclass/initvar-param/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nfrom dataclasses import dataclass, InitVar, fields\n@dataclass\nclass A:\n    x: int\n    k: InitVar[int] = 1\n    def __post_init__(self, k):\n        self.x *= k\na = A(2, 5)\nprint(a, len(fields(a)))","acceptedAnswer":{"@type":"Answer","text":"A(x=10) 1"}},{"@type":"Question","name":"次のコードの表示は？\nfrom dataclasses import dataclass, InitVar\n@dataclass\nclass A:\n    x: int\n    k: InitVar[int] = 1\n    def __post_init__(self, k):\n        self.x += k\nprint(A(2, 3) == A(4, 1))","acceptedAnswer":{"@type":"Answer","text":"True"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\nfrom dataclasses import dataclass, InitVar\n@dataclass\nclass A:\n    k: InitVar[int]\n    def __post_init__(self, k):\n        self.y = k\nA(1).k","acceptedAnswer":{"@type":"Answer","text":"AttributeError"}},{"@type":"Question","name":"InitVar が向く値は？","acceptedAnswer":{"@type":"Answer","text":"作る時の計算にだけ使う値"}},{"@type":"Question","name":"InitVar を2つ書いた時、__post_init__ はどう受け取る？","acceptedAnswer":{"@type":"Answer","text":"定義した順の引数として受け取る"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-dataclass/"},{"@type":"ListItem","position":2,"name":"作った直後の処理","item":"https://shoujikireview.com/python-dataclass/post/"},{"@type":"ListItem","position":3,"name":"InitVarの引数","item":"https://shoujikireview.com/python-dataclass/initvar-param/"}]}</script>
+</head>
+<body data-base="/python-dataclass/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-dataclass/"><img src="/python-dataclass/_kit/chars/owl.svg" alt="">Pythonのdataclassの場面帳</a>
+  <nav class="k-nav"><a href="/python-dataclass/init/">初期値と項目の設定</a><a href="/python-dataclass/show/">表示と比べ方</a><a href="/python-dataclass/frozen/">固定とハッシュ</a><a href="/python-dataclass/order/">並べかえ</a><a href="/python-dataclass/convert/">変換とコピー</a><a href="/python-dataclass/ichiran/">索引</a><a href="/python-dataclass/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-dataclass/">トップ</a> › <a href="/python-dataclass/post/">作った直後の処理</a> › InitVarの引数</div>
+<span class="k-tag">作った直後の処理</span>
+<h1>dataclassのInitVarの使い方。保存しない引数を受け取る</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-dataclass/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">税率は計算に使うだけで、項目には残したくないの。</div></div><div class="k-say"><div class="k-who"><img src="/python-dataclass/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">型を InitVar[int] と書くのじゃ。引数で受けて __post_init__ に渡るぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>InitVar の項目は __init__ の引数になり、__post_init__ に渡されます</b>。fields() の一覧や表示には出ません。</div>
+<h2>税率を渡して計算</h2>
+<p class="pl">税率を渡して計算</p><pre class="code">from dataclasses import dataclass, field, InitVar&#10;&#10;@dataclass&#10;class Item:&#10;    price: int&#10;    rate: InitVar[int&#93; = 10&#10;    total: int = field(init=False)&#10;&#10;    def __post_init__(self, rate):&#10;        self.total = self.price &#42; (100 + rate) // 100&#10;&#10;print(Item(200))&#10;print(Item(200, 8))</pre><p class="pl">実行結果</p><pre class="out">Item(price=200, total=220)&#10;Item(price=200, total=216)</pre>
+<h2>InitVar の扱い</h2>
+<div class="k-table"><table><tr><th>場面</th><th>含まれるか</th></tr><tr><td>__init__ の引数</td><td>含まれる</td></tr><tr><td>__post_init__ の引数</td><td>含まれる</td></tr><tr><td>表示と比較</td><td>含まれない</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-dataclass/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">__post_init__ の中で self.rate と書けばよい？</div></div><div class="k-say"><div class="k-who"><img src="/python-dataclass/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">引数で受け取った rate を使うのじゃ。渡した値は属性に保存されぬぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>クラスの仕組みまで合わせて知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%E5%85%A5%E9%96%80%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 中級者向けの本を探す</a></li><li><small>データの持ち方を読みやすく直したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%AA%E3%83%BC%E3%83%80%E3%83%96%E3%83%AB%E3%82%B3%E3%83%BC%E3%83%89%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで読みやすいコードの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-dataclass/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="initvar-param-1"><div class="k-q">問1　次のコードの表示は？
+from dataclasses import dataclass, InitVar, fields
+@dataclass
+class A:
+    x: int
+    k: InitVar[int] = 1
+    def __post_init__(self, k):
+        self.x *= k
+a = A(2, 5)
+print(a, len(fields(a)))</div><button type="button">A(x=10, k=5) 2</button><button type="button">A(x=2) 1</button><button type="button" data-ok>A(x=10) 1</button><div class="k-exp" hidden>k は計算に使うだけで、項目に数えません。</div></div>
+<div class="k-quiz" data-id="initvar-param-2"><div class="k-q">問2　次のコードの表示は？
+from dataclasses import dataclass, InitVar
+@dataclass
+class A:
+    x: int
+    k: InitVar[int] = 1
+    def __post_init__(self, k):
+        self.x += k
+print(A(2, 3) == A(4, 1))</div><button type="button">False</button><button type="button">None</button><button type="button" data-ok>True</button><div class="k-exp" hidden>どちらも x は 5 で、k は比較に使われません。</div></div>
+<div class="k-quiz" data-id="initvar-param-3"><div class="k-q">問3　次のコードを実行するとどうなる？
+from dataclasses import dataclass, InitVar
+@dataclass
+class A:
+    k: InitVar[int]
+    def __post_init__(self, k):
+        self.y = k
+A(1).k</div><button type="button">NameError</button><button type="button">TypeError</button><button type="button" data-ok>AttributeError</button><div class="k-exp" hidden>初期値の無い InitVar は、属性として保存されません。</div></div>
+<div class="k-quiz" data-id="initvar-param-4"><div class="k-q">問4　InitVar が向く値は？</div><button type="button">表示に必ず出したい値</button><button type="button">比較で区別したい値</button><button type="button" data-ok>作る時の計算にだけ使う値</button><div class="k-exp" hidden>保存しない引数なので、後から読む値には向きません。</div></div>
+<div class="k-quiz" data-id="initvar-param-5"><div class="k-q">問5　InitVar を2つ書いた時、__post_init__ はどう受け取る？</div><button type="button" data-ok>定義した順の引数として受け取る</button><button type="button">self の属性を読んで受け取る</button><button type="button">名前の順の引数として受け取る</button><div class="k-exp" hidden>書いた順に渡されるので、引数の順を合わせます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>自分で書いて練習したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%20%E7%B7%B4%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li><li><small>標準ライブラリの部品を調べたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A8%99%E6%BA%96%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 標準ライブラリの本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-dataclass/post-init-derive/"><b>計算した項目</b></a><a class="k-card" href="/python-dataclass/field-init-false/"><b>引数に出さない項目</b></a></div>
+<div class="k-pager"><a href="/python-dataclass/post-init-convert/">← 前: 型をそろえる</a><span></span></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/dataclasses.html" rel="noopener">Python 公式ドキュメント「dataclasses」</a> (2026年12月24日に確認)</li><li>表示やエラー文は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-dataclass/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-dataclass/about/">このサイトについて</a></div></div></footer>
+<script src="/python-dataclass/assets/app.js" defer></script>
+</body>
+</html>

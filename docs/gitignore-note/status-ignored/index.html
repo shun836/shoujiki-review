@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>無視されたファイルの一覧は git status --ignored で見る | gitignoreの書き方ノート</title>
+<meta name="description" content="git status --porcelain --ignored では、無視されたものが !!、未追跡が ?? で表示されます。">
+<link rel="canonical" href="https://shoujikireview.com/gitignore-note/status-ignored/">
+<meta property="og:title" content="無視されたファイルの一覧は git status --ignored で見る | gitignoreの書き方ノート"><meta property="og:description" content="git status --porcelain --ignored では、無視されたものが !!、未追跡が ?? で表示されます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/gitignore-note/status-ignored/">
+<link rel="icon" href="/gitignore-note/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/gitignore-note/_kit/kit.css">
+<link rel="stylesheet" href="/gitignore-note/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"無視されたファイルの一覧は git status --ignored で見る","description":"git status --porcelain --ignored では、無視されたものが !!、未追跡が ?? で表示されます。","url":"https://shoujikireview.com/gitignore-note/status-ignored/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"gitignoreの書き方ノート","url":"https://shoujikireview.com/gitignore-note/","description":".gitignore の書き方を1ページに1つの場面ずつ取り上げます。スラッシュ、 と *、! での打ち消しなどを、例の行と「どのパスが無視されるか」の表で確かめられます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"status --ignored で無視の一覧 確認クイズ","url":"https://shoujikireview.com/gitignore-note/status-ignored/#drill","hasPart":[{"@type":"Question","name":"git status --porcelain --ignored で、無視されたファイルの行の頭に付く印はどれ？","acceptedAnswer":{"@type":"Answer","text":"!!"}},{"@type":"Question","name":".gitignore が無いリポジトリで、フォルダ d の中に未追跡の2ファイルがあるとき、git status --porcelain の表示はどれ？","acceptedAnswer":{"@type":"Answer","text":"未追跡の印で d/ の1行"}},{"@type":"Question","name":"未追跡のフォルダ d の中の2ファイルを、git status で1つずつ表示させるオプションはどれ？","acceptedAnswer":{"@type":"Answer","text":"-uall"}},{"@type":"Question","name":"コミット済みで変更の無いファイルが git status に出ない理由はどれ？","acceptedAnswer":{"@type":"Answer","text":"差分が無いから"}},{"@type":"Question","name":"git status --porcelain --ignored に build/ が「!! build/」と出たとき、分かることはどれ？","acceptedAnswer":{"@type":"Answer","text":"build フォルダが無視されている"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/gitignore-note/"},{"@type":"ListItem","position":2,"name":"効かない時の確かめ方","item":"https://shoujikireview.com/gitignore-note/check/"},{"@type":"ListItem","position":3,"name":"status --ignored で無視の一覧","item":"https://shoujikireview.com/gitignore-note/status-ignored/"}]}</script>
+</head>
+<body data-base="/gitignore-note/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/gitignore-note/"><img src="/gitignore-note/_kit/chars/owl.svg" alt="">gitignoreの書き方ノート</a>
+  <nav class="k-nav"><a href="/gitignore-note/kihon/">パターンの基本</a><a href="/gitignore-note/slash/">スラッシュと階層</a><a href="/gitignore-note/negate/">! で残す</a><a href="/gitignore-note/place/">書く場所と優先順位</a><a href="/gitignore-note/check/">効かない時の確かめ方</a><a href="/gitignore-note/ichiran/">索引</a><a href="/gitignore-note/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/gitignore-note/">トップ</a> › <a href="/gitignore-note/check/">効かない時の確かめ方</a> › status --ignored で無視の一覧</div>
+<span class="k-tag">効かない時の確かめ方</span>
+<h1>無視されたファイルの一覧は git status --ignored で見る</h1>
+<div class="k-meta"><span>git 2.56.1 (Windows版) で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/gitignore-note/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">いま何が無視されているのか、まとめて見たい。</div></div><div class="k-say"><div class="k-who"><img src="/gitignore-note/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">git status --ignored を使えば !! の印で並ぶのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>git status --porcelain --ignored では、無視されたものが !!、未追跡が ?? で表示されます。</div>
+<h2>.gitignore の例 1例</h2>
+<div class="ex"><div class="ex-h"><b>1. 例の .gitignore (画面の表示の例)</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">*.log
+coverage/</div></div>
+<h2>フォルダはまとめて出る</h2>
+<p>中身がすべて未追跡のフォルダは「?? dir/」と1行にまとまります。1つずつ見たいときは -uall を足します。まとめて表示されているだけで、中の個々のファイルが無視されたわけではありません。</p>
+<div class="k-table"><table><tr><th>状態</th><th>表示の例</th></tr><tr><td>無視されている</td><td>!! a.log</td></tr><tr><td>未追跡</td><td>?? b.txt</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/gitignore-note/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">status に出ないファイルは、全部無視されているんだよね？</div></div><div class="k-say"><div class="k-who"><img src="/gitignore-note/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">追跡済みで変更の無いファイルも出ぬ。!! かどうかで見分けるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>複数人で開発を回す準備をする人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%81%E3%83%BC%E3%83%A0%E9%96%8B%E7%99%BA%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでチーム開発の本を探す</a></li><li><small>ノートパソコンで長く作業する人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%20%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでノートPCスタンドを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/gitignore-note/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="status-ignored-1"><div class="k-q">問1　git status --porcelain --ignored で、無視されたファイルの行の頭に付く印はどれ？</div><button type="button">??</button><button type="button" data-ok>!!</button><button type="button">II</button><div class="k-exp" hidden>?? は未追跡で、まだ無視もされていないものです。</div></div>
+<div class="k-quiz" data-id="status-ignored-2"><div class="k-q">問2　.gitignore が無いリポジトリで、フォルダ d の中に未追跡の2ファイルがあるとき、git status --porcelain の表示はどれ？</div><button type="button">未追跡の印で d/a と d/b の2行</button><button type="button">無視の印で d/ の1行</button><button type="button" data-ok>未追跡の印で d/ の1行</button><div class="k-exp" hidden>全部が未追跡のフォルダは1行にまとめられます。</div></div>
+<div class="k-quiz" data-id="status-ignored-3"><div class="k-q">問3　未追跡のフォルダ d の中の2ファイルを、git status で1つずつ表示させるオプションはどれ？</div><button type="button" data-ok>-uall</button><button type="button">-uno</button><button type="button">--short だけ</button><div class="k-exp" hidden>-uno は未追跡を表示しません。--short はまとめ方を変えません。</div></div>
+<div class="k-quiz" data-id="status-ignored-4"><div class="k-q">問4　コミット済みで変更の無いファイルが git status に出ない理由はどれ？</div><button type="button">status は新しいファイルしか扱わないから</button><button type="button">自動で無視の一覧に入るから</button><button type="button" data-ok>差分が無いから</button><div class="k-exp" hidden>--ignored を付けても !! にはなりません。</div></div>
+<div class="k-quiz" data-id="status-ignored-5"><div class="k-q">問5　git status --porcelain --ignored に build/ が「!! build/」と出たとき、分かることはどれ？</div><button type="button" data-ok>build フォルダが無視されている</button><button type="button">build が追跡を始めた</button><button type="button">build の中が空である</button><div class="k-exp" hidden>!! は無視の印で、フォルダはまとめて1行になります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>パスやワイルドカードをまとめて復習したい人に</small><a href="https://www.amazon.co.jp/s?k=Linux%20%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでLinux コマンドの本を探す</a></li><li><small>大事な設定ファイルを別に保管したい人に</small><a href="https://www.amazon.co.jp/s?k=USB%E3%83%A1%E3%83%A2%E3%83%AA%2064GB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでUSB メモリを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/gitignore-note/add-ignored/"><b>add した時の2つの違い</b></a><a class="k-card" href="/gitignore-note/no-index/"><b>何も出ない時は --no-index</b></a></div>
+<div class="k-pager"><a href="/gitignore-note/global-excludes/">← 前: 全リポジトリ共通の無視</a><a href="/gitignore-note/add-ignored/">次: add した時の2つの違い →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>表と問題の結果は git 2.56.1 (Windows版) の一時リポジトリで実行して確かめました。書き方の決まりは Git 公式ドキュメント「gitignore」も参照してください。</li><li>表の結果は、グローバル設定を読まない一時リポジトリで core.ignorecase を false にして確かめたものです (大文字小文字のページは両方)。お使いの設定によって結果が変わることがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/gitignore-note/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/gitignore-note/about/">このサイトについて</a></div></div></footer>
+<script src="/gitignore-note/assets/app.js" defer></script>
+</body>
+</html>

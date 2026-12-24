@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>canvasで線を引く方法｜moveToとlineToだけでは何も出ない | JavaScriptのcanvasの描き方ノート</title>
+<meta name="description" content="線は beginPath → moveTo → lineTo → stroke の順で引きます。stroke を呼ぶまで画素は変わりません。">
+<link rel="canonical" href="https://shoujikireview.com/js-canvas/stroke-path/">
+<meta property="og:title" content="canvasで線を引く方法｜moveToとlineToだけでは何も出ない | JavaScriptのcanvasの描き方ノート"><meta property="og:description" content="線は beginPath → moveTo → lineTo → stroke の順で引きます。stroke を呼ぶまで画素は変わりません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-canvas/stroke-path/">
+<link rel="icon" href="/js-canvas/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-canvas/_kit/kit.css">
+<link rel="stylesheet" href="/js-canvas/assets/site.css">
+<link rel="stylesheet" href="/js-canvas/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"canvasで線を引く方法｜moveToとlineToだけでは何も出ない","description":"線は beginPath → moveTo → lineTo → stroke の順で引きます。stroke を呼ぶまで画素は変わりません。","url":"https://shoujikireview.com/js-canvas/stroke-path/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"JavaScriptのcanvasの描き方ノート","url":"https://shoujikireview.com/js-canvas/","description":"canvas でつまずきやすい場面を1ページに1つずつ取り上げ、短いコード、描いた結果の拡大図、画素の値を並べたサイトです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"線を引く手順 確認クイズ","url":"https://shoujikireview.com/js-canvas/stroke-path/#drill","hasPart":[{"@type":"Question","name":"幅40・高さ30の新しい canvas で ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(5,15); ctx.lineTo(35,15); を実行した。画素 (20, 15) の色はどれ？","acceptedAnswer":{"@type":"Answer","text":"透明"}},{"@type":"Question","name":"幅40・高さ30の新しい canvas で ctx.lineWidth=4; ctx.strokeStyle='red'; ctx.beginPath(); ctx.moveTo(5,5); ctx.lineTo(35,5); ctx.moveTo(5,25); ctx.lineTo(35,25); ctx.stroke(); を実行した。2本の線の間の左端、画素 (5, 15) の色はどれ？","acceptedAnswer":{"@type":"Answer","text":"透明"}},{"@type":"Question","name":"幅40・高さ30の新しい canvas で ctx.lineWidth=4; ctx.strokeStyle='red'; ctx.beginPath(); ctx.moveTo(5,5); ctx.lineTo(25,5); ctx.lineTo(25,25); ctx.stroke(); を実行した。画素 (25, 15) の色はどれ？","acceptedAnswer":{"@type":"Answer","text":"赤"}},{"@type":"Question","name":"パスに足した道筋を画素にする命令の組はどれ？","acceptedAnswer":{"@type":"Answer","text":"stroke と fill"}},{"@type":"Question","name":"線の始点を、線を引かずに決める命令はどれ？","acceptedAnswer":{"@type":"Answer","text":"moveTo"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-canvas/"},{"@type":"ListItem","position":2,"name":"パスと図形","item":"https://shoujikireview.com/js-canvas/path/"},{"@type":"ListItem","position":3,"name":"線を引く手順","item":"https://shoujikireview.com/js-canvas/stroke-path/"}]}</script>
+</head>
+<body data-base="/js-canvas/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-canvas/"><img src="/js-canvas/_kit/chars/owl.svg" alt="">JavaScriptのcanvasの描き方ノート</a>
+  <nav class="k-nav"><a href="/js-canvas/zahyo/">座標と大きさ</a><a href="/js-canvas/path/">パスと図形</a><a href="/js-canvas/sen/">線の見え方</a><a href="/js-canvas/jotai/">色と設定</a><a href="/js-canvas/kesu/">消し方と描き直し</a><a href="/js-canvas/ichiran/">索引</a><a href="/js-canvas/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-canvas/">トップ</a> › <a href="/js-canvas/path/">パスと図形</a> › 線を引く手順</div>
+<span class="k-tag">パスと図形</span>
+<h1>canvasで線を引く方法｜moveToとlineToだけでは何も出ない</h1>
+<div class="k-meta"><span>Microsoft Edge で動作を確認</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-canvas/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">lineTo を書いたのに、画面に何も出ないのはなぜ？</div></div><div class="k-say"><div class="k-who"><img src="/js-canvas/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">lineTo は道筋を足すだけじゃ。stroke を呼んだ時に初めて線が描かれる。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>線は <b>beginPath → moveTo → lineTo → stroke</b> の順で引きます。stroke を呼ぶまで画素は変わりません。</div>
+<h2>コードと描いた結果</h2>
+<p class="pl">HTML</p><pre class="code">&lt;canvas width=&quot;40&quot; height=&quot;30&quot;&gt;&lt;/canvas&gt;</pre><p class="pl">JavaScript</p><pre class="code">const canvas = document.querySelector(&#x27;canvas&#x27;);&#10;const ctx = canvas.getContext(&#x27;2d&#x27;);&#10;ctx.strokeStyle=&#x27;red&#x27;; ctx.lineWidth=4;&#10;ctx.beginPath();&#10;ctx.moveTo(5, 15);&#10;ctx.lineTo(35, 15);&#10;ctx.stroke();</pre>
+<figure class="fig"><img src="/js-canvas/assets/stroke-path.png" alt="線を引く手順の例を拡大した図。数字は下の表の点、市松模様は透明な所です" loading="lazy"><figcaption>線を引く手順の例を拡大した図。数字は下の表の点、市松模様は透明な所です</figcaption></figure>
+<h2>実行後の画素の値</h2>
+<div class="k-table"><table><tr><th>点</th><th>座標 (x, y)</th><th>R,G,B,A の値</th><th>色</th></tr><tr><td>1</td><td>(12, 14)</td><td>255,0,0,255</td><td>赤</td></tr><tr><td>2</td><td>(28, 16)</td><td>255,0,0,255</td><td>赤</td></tr><tr><td>3</td><td>(20, 22)</td><td>0,0,0,0</td><td>透明</td></tr></table></div>
+<h2>覚えておくこと</h2>
+<p>moveTo は線を引かずにペンを移す命令です。続けて lineTo を書くと、前の終点からつながります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-canvas/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">lineTo の時点で線は描かれているよね？</div></div><div class="k-say"><div class="k-who"><img src="/js-canvas/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">まだ道筋 (パス) に足しただけじゃ。stroke か fill で画素になる。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>JavaScript を順に学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScript の入門書を探す</a></li><li><small>描画を画面の操作とつなげたい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E5%AE%9F%E8%B7%B5%20%E6%9B%B8%E7%B1%8D%20DOM&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScript の実践書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-canvas/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="stroke-path-1"><div class="k-q">問1　幅40・高さ30の新しい canvas で ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(5,15); ctx.lineTo(35,15); を実行した。画素 (20, 15) の色はどれ？</div><button type="button" data-ok>透明</button><button type="button">赤</button><button type="button">黒</button><button type="button">白</button><div class="k-exp" hidden>stroke を呼んでいないので、何も描かれていません。</div></div>
+<div class="k-quiz" data-id="stroke-path-2"><div class="k-q">問2　幅40・高さ30の新しい canvas で ctx.lineWidth=4; ctx.strokeStyle=&#x27;red&#x27;; ctx.beginPath(); ctx.moveTo(5,5); ctx.lineTo(35,5); ctx.moveTo(5,25); ctx.lineTo(35,25); ctx.stroke(); を実行した。2本の線の間の左端、画素 (5, 15) の色はどれ？</div><button type="button" data-ok>透明</button><button type="button">白</button><button type="button">黒</button><button type="button">赤</button><div class="k-exp" hidden>2回目の moveTo は線を引かずに移るので、2本はつながりません。</div></div>
+<div class="k-quiz" data-id="stroke-path-3"><div class="k-q">問3　幅40・高さ30の新しい canvas で ctx.lineWidth=4; ctx.strokeStyle=&#x27;red&#x27;; ctx.beginPath(); ctx.moveTo(5,5); ctx.lineTo(25,5); ctx.lineTo(25,25); ctx.stroke(); を実行した。画素 (25, 15) の色はどれ？</div><button type="button">透明</button><button type="button" data-ok>赤</button><button type="button">白</button><button type="button">黒</button><div class="k-exp" hidden>2つ目の lineTo は (25, 5) から (25, 25) へ縦の線を足します。</div></div>
+<div class="k-quiz" data-id="stroke-path-4"><div class="k-q">問4　パスに足した道筋を画素にする命令の組はどれ？</div><button type="button">beginPath と closePath</button><button type="button">moveTo と lineTo</button><button type="button">save と restore</button><button type="button" data-ok>stroke と fill</button><div class="k-exp" hidden>stroke は線を、fill は内側を描きます。ほかは道筋や設定を扱う命令です。</div></div>
+<div class="k-quiz" data-id="stroke-path-5"><div class="k-q">問5　線の始点を、線を引かずに決める命令はどれ？</div><button type="button">stroke</button><button type="button" data-ok>moveTo</button><button type="button">fill</button><button type="button">lineTo</button><div class="k-exp" hidden>moveTo はペンを持ち上げて移る動きです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>スマホ実機で見え方を確かめる人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%B9%E3%83%9E%E3%83%9B%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでスマホスタンドを探す</a></li><li><small>canvas で動くゲームを作りたい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20canvas%20%E3%82%B2%E3%83%BC%E3%83%A0%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでcanvas のゲーム制作の本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-canvas/begin-path/"><b>beginPathの書き忘れ</b></a><a class="k-card" href="/js-canvas/close-path/"><b>closePathの役目</b></a><a class="k-card" href="/js-canvas/line-blur/"><b>1pxの線のにじみ</b></a></div>
+<div class="k-pager"><a href="/js-canvas/rotate/">← 前: 中心で回転させる</a><a href="/js-canvas/begin-path/">次: beginPathの書き忘れ →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と実行して答える問いは Microsoft Edge で動かして確かめました。</li><li>図と画素の値は Windows 版の Microsoft Edge で実行した結果です。線の縁の中間の色は、ブラウザや端末で少し違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-canvas/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-canvas/about/">このサイトについて</a></div></div></footer>
+<script src="/js-canvas/assets/app.js" defer></script>
+</body>
+</html>

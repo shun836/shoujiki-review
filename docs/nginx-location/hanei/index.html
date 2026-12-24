@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>設定の確かめ方と反映｜nginx -t と nginx -s reload | nginxのlocationとproxy_passノート</title>
+<meta name="description" content="直した設定は、nginx -s reload (または再起動) をするまで反映されません。nginx -t で先に文法を確かめられます。">
+<link rel="canonical" href="https://shoujikireview.com/nginx-location/hanei/">
+<meta property="og:title" content="設定の確かめ方と反映｜nginx -t と nginx -s reload | nginxのlocationとproxy_passノート"><meta property="og:description" content="直した設定は、nginx -s reload (または再起動) をするまで反映されません。nginx -t で先に文法を確かめられます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/nginx-location/hanei/">
+<link rel="icon" href="/nginx-location/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/nginx-location/_kit/kit.css">
+<link rel="stylesheet" href="/nginx-location/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"設定の確かめ方と反映｜nginx -t と nginx -s reload","description":"直した設定は、nginx -s reload (または再起動) をするまで反映されません。nginx -t で先に文法を確かめられます。","url":"https://shoujikireview.com/nginx-location/hanei/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"nginxのlocationとproxy_passノート","url":"https://shoujikireview.com/nginx-location/","description":"nginxで「書いたlocationが使われない」「中継先に届くURLが思ったのと違う」と困ったときに、公式文書の決まりを1場面1ページで確かめるノートです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"設定の確かめ方と反映 確認クイズ","url":"https://shoujikireview.com/nginx-location/hanei/#drill","hasPart":[{"@type":"Question","name":"設定ファイルを直しただけの状態で、動いている nginx はどうなる？","acceptedAnswer":{"@type":"Answer","text":"前の設定のまま"}},{"@type":"Question","name":"設定の文法を確かめるコマンドの指定は？","acceptedAnswer":{"@type":"Answer","text":"nginx -t"}},{"@type":"Question","name":"reload で新しい設定の適用に失敗したら？","acceptedAnswer":{"@type":"Answer","text":"古い設定で動き続ける"}},{"@type":"Question","name":"処理中の要求を終えてから nginx を止める合図は？","acceptedAnswer":{"@type":"Answer","text":"quit"}},{"@type":"Question","name":"nginx -T が -t に加えてすることは？","acceptedAnswer":{"@type":"Answer","text":"設定を標準出力に書き出す"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/nginx-location/"},{"@type":"ListItem","position":2,"name":"rewrite と設定の反映","item":"https://shoujikireview.com/nginx-location/rewrite/"},{"@type":"ListItem","position":3,"name":"設定の確かめ方と反映","item":"https://shoujikireview.com/nginx-location/hanei/"}]}</script>
+</head>
+<body data-base="/nginx-location/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/nginx-location/"><img src="/nginx-location/_kit/chars/owl.svg" alt="">nginxのlocationとproxy_passノート</a>
+  <nav class="k-nav"><a href="/nginx-location/location/">location の選ばれ方</a><a href="/nginx-location/file/">ファイルの場所と内部の移動</a><a href="/nginx-location/proxy/">proxy_pass と中継</a><a href="/nginx-location/rewrite/">rewrite と設定の反映</a><a href="/nginx-location/ichiran/">索引</a><a href="/nginx-location/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/nginx-location/">トップ</a> › <a href="/nginx-location/rewrite/">rewrite と設定の反映</a> › 設定の確かめ方と反映</div>
+<span class="k-tag">rewrite と設定の反映</span>
+<h1>設定の確かめ方と反映｜nginx -t と nginx -s reload</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/nginx-location/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">location を直したのに、動きが変わらない。</div></div><div class="k-say"><div class="k-who"><img src="/nginx-location/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">再読み込みの合図を送るまで、直した設定は使われぬのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>直した設定は、<b>nginx -s reload</b> (または再起動) をするまで反映されません。<b>nginx -t</b> で先に文法を確かめられます。</div>
+<h2>手順</h2>
+<ol class=steps><li>直す前の設定ファイルを控える</li><li>nginx -t で設定を確かめる</li><li>nginx -s reload を送る</li><li>access.log と error.log を見る</li></ol>
+<h2>reload の中で起きること</h2>
+<p>主プロセスは新しい設定の文法を確かめて適用を試みます。成功すると新しい作業プロセスを起こし、古いプロセスは処理中の要求を終えてから終わります。失敗すると<b>古い設定のまま</b>動き続けます。</p>
+<div class="k-table"><table><tr><th>合図</th><th>意味</th></tr><tr><td>stop</td><td>すぐに終了</td></tr><tr><td>quit</td><td>処理を終えてから終了</td></tr><tr><td>reload</td><td>設定の読み直し</td></tr><tr><td>reopen</td><td>ログファイルの開き直し</td></tr></table></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>サーバーの操作コマンドに慣れていない人に</small><a href="https://www.amazon.co.jp/s?k=Linux%20%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでLinuxコマンドの本を探す</a></li><li><small>直す前の設定の控えを持ち出す人に</small><a href="https://www.amazon.co.jp/s?k=USB%E3%83%A1%E3%83%A2%E3%83%AA%2032GB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでUSBメモリを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/nginx-location/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="hanei-1"><div class="k-q">問1　設定ファイルを直しただけの状態で、動いている nginx はどうなる？</div><button type="button" data-ok>前の設定のまま</button><button type="button">停止する</button><button type="button">自動で新しい設定になる</button><div class="k-exp" hidden>再読み込みか再起動まで反映されません。</div></div>
+<div class="k-quiz" data-id="hanei-2"><div class="k-q">問2　設定の文法を確かめるコマンドの指定は？</div><button type="button">nginx -q</button><button type="button">nginx -v</button><button type="button" data-ok>nginx -t</button><div class="k-exp" hidden>-t は設定ファイルを試す指定です。</div></div>
+<div class="k-quiz" data-id="hanei-3"><div class="k-q">問3　reload で新しい設定の適用に失敗したら？</div><button type="button">全プロセスが止まる</button><button type="button">半分だけ新しくなる</button><button type="button" data-ok>古い設定で動き続ける</button><div class="k-exp" hidden>主プロセスは変更を戻して、古い設定を使い続けます。</div></div>
+<div class="k-quiz" data-id="hanei-4"><div class="k-q">問4　処理中の要求を終えてから nginx を止める合図は？</div><button type="button" data-ok>quit</button><button type="button">reopen</button><button type="button">stop</button><div class="k-exp" hidden>quit は行儀よく終える停止です。</div></div>
+<div class="k-quiz" data-id="hanei-5"><div class="k-q">問5　nginx -T が -t に加えてすることは？</div><button type="button">設定を自動で直す</button><button type="button">ログを消す</button><button type="button" data-ok>設定を標準出力に書き出す</button><div class="k-exp" hidden>読み込んだ設定の全体を確かめるのに使えます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>壊してもよい練習用のサーバーが欲しい人に</small><a href="https://www.amazon.co.jp/s?k=Raspberry%20Pi%205%20%E3%82%B9%E3%82%BF%E3%83%BC%E3%82%BF%E3%83%BC%E3%82%AD%E3%83%83%E3%83%88&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでRaspberry Pi 一式を探す</a></li><li><small>家に常時動かす検証機を置く人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9F%E3%83%8BPC%20%E5%B0%8F%E5%9E%8B%20%E3%83%87%E3%82%B9%E3%82%AF%E3%83%88%E3%83%83%E3%83%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで小型のミニPCを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/nginx-location/junban/"><b>nginxのlocationが選ばれる順番</b></a><a class="k-card" href="/nginx-location/hikisuu/"><b>location は ? 以降の引数を見ない</b></a></div>
+<div class="k-pager"><a href="/nginx-location/return/">← 前: return の書き方</a><span></span></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://nginx.org/en/docs/beginners_guide.html" rel="noopener">nginx公式文書「Beginner&#x27;s Guide」</a> (2026年12月25日に確認)</li><li><a href="https://nginx.org/en/docs/switches.html" rel="noopener">nginx公式文書「Command-line parameters」</a> (2026年12月25日に確認)</li><li>nginx.org の公式文書を2026年12月に読んでまとめました。版が違うと動きが違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/nginx-location/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>非公式のまとめです。本番の設定を変える前に、お使いの版の公式文書を確かめ、手元の環境で試してください。キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/nginx-location/about/">このサイトについて</a></div></div></footer>
+<script src="/nginx-location/assets/app.js" defer></script>
+</body>
+</html>

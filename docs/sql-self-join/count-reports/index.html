@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>部下の人数を数える自己結合｜部下が0人の人も0と出す | SQLの自己結合ノート</title>
+<meta name="description" content="FROM emp m LEFT JOIN emp e ON e.boss_id = m.id で、COUNT(e.id) を使います。COUNT(*) だと0人の人も1になります。">
+<link rel="canonical" href="https://shoujikireview.com/sql-self-join/count-reports/">
+<meta property="og:title" content="部下の人数を数える自己結合｜部下が0人の人も0と出す | SQLの自己結合ノート"><meta property="og:description" content="FROM emp m LEFT JOIN emp e ON e.boss_id = m.id で、COUNT(e.id) を使います。COUNT(*) だと0人の人も1になります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-self-join/count-reports/">
+<link rel="icon" href="/sql-self-join/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-self-join/_kit/kit.css">
+<link rel="stylesheet" href="/sql-self-join/assets/site.css">
+<link rel="stylesheet" href="/sql-self-join/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"部下の人数を数える自己結合｜部下が0人の人も0と出す","description":"FROM emp m LEFT JOIN emp e ON e.boss_id = m.id で、COUNT(e.id) を使います。COUNT(*) だと0人の人も1になります。","url":"https://shoujikireview.com/sql-self-join/count-reports/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"SQLの自己結合ノート","url":"https://shoujikireview.com/sql-self-join/","description":"SQL の自己結合 (同じ表を別名で2回読む書き方) を、社員と上司、前の行との差、組み合わせ、重複、連続した日などの場面ごとに整理しました。結果の表は SQLite 3.49.1 で実行したものです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"部下の人数 確認クイズ","url":"https://shoujikireview.com/sql-self-join/count-reports/#drill","hasPart":[{"@type":"Question","name":"部下のいない社員を LEFT JOIN で残し、COUNT(*) で部下を数えると、その社員の値は？","acceptedAnswer":{"@type":"Answer","text":"1"}},{"@type":"Question","name":"emp m LEFT JOIN emp e で部下を結ぶとき、部下のいない社員の人数が0になる数え方はどれ？","acceptedAnswer":{"@type":"Answer","text":"COUNT(e.id)"}},{"@type":"Question","name":"部下が0人の上司候補を結果に残すために、左に置くのは？","acceptedAnswer":{"@type":"Answer","text":"上司の側として読む表"}},{"@type":"Question","name":"id が 1,2,3 の社員で、2と3の boss_id が1です。社員ごとの直属の部下の数のうち、1番の値は？","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"GROUP BY を m.name ではなく m.id にする理由はどれ？","acceptedAnswer":{"@type":"Answer","text":"同じ名前の社員が1つにまとまらないように"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-self-join/"},{"@type":"ListItem","position":2,"name":"社員と上司","item":"https://shoujikireview.com/sql-self-join/joshi/"},{"@type":"ListItem","position":3,"name":"部下の人数","item":"https://shoujikireview.com/sql-self-join/count-reports/"}]}</script>
+</head>
+<body data-base="/sql-self-join/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-self-join/"><img src="/sql-self-join/_kit/chars/owl.svg" alt="">SQLの自己結合ノート</a>
+  <nav class="k-nav"><a href="/sql-self-join/joshi/">社員と上司</a><a href="/sql-self-join/mae/">前の行と比べる</a><a href="/sql-self-join/kumi/">組を作る</a><a href="/sql-self-join/onaji/">同じ値の行</a><a href="/sql-self-join/renzoku/">連続と重なり</a><a href="/sql-self-join/ichiran/">索引</a><a href="/sql-self-join/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-self-join/">トップ</a> › <a href="/sql-self-join/joshi/">社員と上司</a> › 部下の人数</div>
+<span class="k-tag">社員と上司</span>
+<h1>部下の人数を数える自己結合｜部下が0人の人も0と出す</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-self-join/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">部下が0人の人も「0」と出したいのに、消えてしまう。</div></div><div class="k-say"><div class="k-who"><img src="/sql-self-join/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">上司の側を左に置いて LEFT JOIN し、部下の列を数えるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>FROM emp m LEFT JOIN emp e ON e.boss_id = m.id</b> で、<b>COUNT(e.id)</b> を使います。COUNT(*) だと0人の人も1になります。</div>
+<h2>使う表: 社員 emp (boss_id は上司の id。pay の単位は千円)</h2>
+<div class="k-table"><table><tr><th>id</th><th>name</th><th>boss_id</th><th>pay</th></tr><tr><td>1</td><td>佐藤</td><td>NULL</td><td>600</td></tr><tr><td>2</td><td>鈴木</td><td>1</td><td>450</td></tr><tr><td>3</td><td>高橋</td><td>1</td><td>520</td></tr><tr><td>4</td><td>田中</td><td>2</td><td>300</td></tr><tr><td>5</td><td>伊藤</td><td>2</td><td>470</td></tr><tr><td>6</td><td>渡辺</td><td>3</td><td>350</td></tr></table></div>
+<h2>SQL と実行結果</h2>
+<pre class="sql"><code>SELECT m.name, COUNT(e.id) AS n, COUNT(*) AS star
+FROM emp AS m
+LEFT JOIN emp AS e ON e.boss_id = m.id
+GROUP BY m.id ORDER BY m.id;</code></pre>
+<div class="k-table"><table><tr><th>name</th><th>n</th><th>star</th></tr><tr><td>佐藤</td><td>2</td><td>2</td></tr><tr><td>鈴木</td><td>2</td><td>2</td></tr><tr><td>高橋</td><td>1</td><td>1</td></tr><tr><td>田中</td><td>0</td><td>1</td></tr><tr><td>伊藤</td><td>0</td><td>1</td></tr><tr><td>渡辺</td><td>0</td><td>1</td></tr></table></div>
+<p>上の結果は SQLite 3.49.1 で実行したものです。</p>
+<p>相手がない行は e.id が NULL なので、COUNT(e.id) には入りません。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-self-join/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">COUNT(*) でも同じじゃないの？</div></div><div class="k-say"><div class="k-who"><img src="/sql-self-join/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">LEFT JOIN は相手がなくても1行残すのじゃ。COUNT(*) はその1行を数えるぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>SQL を基礎から読み直したい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の入門書を探す</a></li><li><small>手を動かして書く数を増やしたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-self-join/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="count-reports-1"><div class="k-q">問1　部下のいない社員を LEFT JOIN で残し、COUNT(*) で部下を数えると、その社員の値は？</div><button type="button">NULL</button><button type="button">0</button><button type="button" data-ok>1</button><div class="k-exp" hidden>相手が NULL で埋まった行が1行あるので、1と数えます。</div></div>
+<div class="k-quiz" data-id="count-reports-2"><div class="k-q">問2　emp m LEFT JOIN emp e で部下を結ぶとき、部下のいない社員の人数が0になる数え方はどれ？</div><button type="button">COUNT(m.id)</button><button type="button" data-ok>COUNT(e.id)</button><button type="button">COUNT(1)</button><div class="k-exp" hidden>e.id は相手がないと NULL になり、数に入りません。</div></div>
+<div class="k-quiz" data-id="count-reports-3"><div class="k-q">問3　部下が0人の上司候補を結果に残すために、左に置くのは？</div><button type="button">どちらでも同じ</button><button type="button">部下の側として読む表</button><button type="button" data-ok>上司の側として読む表</button><div class="k-exp" hidden>LEFT JOIN は左の表の行を残します。</div></div>
+<div class="k-quiz" data-id="count-reports-4"><div class="k-q">問4　id が 1,2,3 の社員で、2と3の boss_id が1です。社員ごとの直属の部下の数のうち、1番の値は？</div><button type="button">1</button><button type="button">3</button><button type="button" data-ok>2</button><div class="k-exp" hidden>boss_id が1の行は2と3の2行です。</div></div>
+<div class="k-quiz" data-id="count-reports-5"><div class="k-q">問5　GROUP BY を m.name ではなく m.id にする理由はどれ？</div><button type="button" data-ok>同じ名前の社員が1つにまとまらないように</button><button type="button">名前の列は GROUP BY できないため</button><button type="button">0人の行を消すため</button><div class="k-exp" hidden>名前は重なることがありますが、id は1人に1つです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>結果の表と SQL を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2024%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けモニターを探す</a></li><li><small>行がどう集計されるかを手で追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-self-join/no-reports/"><b>部下がいない人</b></a><a class="k-card" href="/sql-self-join/same-boss/"><b>同僚の組</b></a><a class="k-card" href="/sql-join/self-join-boss/"><b>上司の名前を付けたら社長が消える</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-self-join/two-levels/">← 前: 上司の上司</a><a href="/sql-self-join/no-reports/">次: 部下がいない人 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/lang_aggfunc.html" rel="noopener">SQLite公式「Built-in Aggregate Functions」</a> (2026年12月25日に確認)</li><li>例の結果は SQLite 3.49.1 で実行し、Python で別に計算した結果と照合しています。ほかのデータベース製品での動きは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-self-join/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-self-join/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-self-join/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XML の encoding 宣言と実際の文字コード｜Shift_JIS と UTF-8 | XMLの書き方と名前空間ノート</title>
+<meta name="description" content="encoding の宣言は変換の指示ではなく、バイトの読み方の申告です。保存した文字コードと一致させます。宣言が無ければ UTF-8 か UTF-16 とみなされます。">
+<link rel="canonical" href="https://shoujikireview.com/xml-kakikata/moji-code/">
+<meta property="og:title" content="XML の encoding 宣言と実際の文字コード｜Shift_JIS と UTF-8 | XMLの書き方と名前空間ノート"><meta property="og:description" content="encoding の宣言は変換の指示ではなく、バイトの読み方の申告です。保存した文字コードと一致させます。宣言が無ければ UTF-8 か UTF-16 とみなされます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/xml-kakikata/moji-code/">
+<link rel="icon" href="/xml-kakikata/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/xml-kakikata/_kit/kit.css">
+<link rel="stylesheet" href="/xml-kakikata/assets/site.css">
+<link rel="stylesheet" href="/xml-kakikata/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"XML の encoding 宣言と実際の文字コード｜Shift_JIS と UTF-8","description":"encoding の宣言は変換の指示ではなく、バイトの読み方の申告です。保存した文字コードと一致させます。宣言が無ければ UTF-8 か UTF-16 とみなされます。","url":"https://shoujikireview.com/xml-kakikata/moji-code/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"XMLの書き方と名前空間ノート","url":"https://shoujikireview.com/xml-kakikata/","description":"XML の閉じ忘れ、使えない文字、属性と要素、名前空間の付いた要素が見つからない時、文字コードの宣言を、1場面1ページで調べるサイトです。例の結果は Python の標準機能で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"文字コードの宣言 確認クイズ","url":"https://shoujikireview.com/xml-kakikata/moji-code/#drill","hasPart":[{"@type":"Question","name":"UTF-8 で保存した日本語の XML を、宣言なしのバイトで読むとどうなる？","acceptedAnswer":{"@type":"Answer","text":"読める"}},{"@type":"Question","name":"中身が latin-1 の é で宣言が無いバイトを読むとどうなる？","acceptedAnswer":{"@type":"Answer","text":"UTF-8 として不正になり読めない"}},{"@type":"Question","name":"latin-1 のバイトに encoding=\"ISO-8859-1\" の宣言を付けるとどうなる？","acceptedAnswer":{"@type":"Answer","text":"é が正しく読める"}},{"@type":"Question","name":"ET.tostring(root, encoding='unicode') の戻り値の型はどれ？","acceptedAnswer":{"@type":"Answer","text":"str"}},{"@type":"Question","name":"encoding を指定しない ET.tostring(root) で、本文の「海」はどう出る？","acceptedAnswer":{"@type":"Answer","text":"数値の文字参照になる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/xml-kakikata/"},{"@type":"ListItem","position":2,"name":"宣言と文字コード","item":"https://shoujikireview.com/xml-kakikata/code/"},{"@type":"ListItem","position":3,"name":"文字コードの宣言","item":"https://shoujikireview.com/xml-kakikata/moji-code/"}]}</script>
+</head>
+<body data-base="/xml-kakikata/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/xml-kakikata/"><img src="/xml-kakikata/_kit/chars/owl.svg" alt="">XMLの書き方と名前空間ノート</a>
+  <nav class="k-nav"><a href="/xml-kakikata/kihon/">形の決まり</a><a href="/xml-kakikata/moji/">文字と書き換え</a><a href="/xml-kakikata/zokusei/">属性と空白</a><a href="/xml-kakikata/ns/">名前空間</a><a href="/xml-kakikata/code/">宣言と文字コード</a><a href="/xml-kakikata/ichiran/">索引</a><a href="/xml-kakikata/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/xml-kakikata/">トップ</a> › <a href="/xml-kakikata/code/">宣言と文字コード</a> › 文字コードの宣言</div>
+<span class="k-tag">宣言と文字コード</span>
+<h1>XML の encoding 宣言と実際の文字コード｜Shift_JIS と UTF-8</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/xml-kakikata/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">宣言に UTF-8 と書いたのに、日本語の所で読めなくなるのはなぜ？</div></div><div class="k-say"><div class="k-who"><img src="/xml-kakikata/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">ファイルの実際のバイトが別の形式なのじゃ。宣言と中身をそろえよ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>encoding の宣言は<b>変換の指示ではなく、バイトの読み方の申告</b>です。保存した文字コードと一致させます。宣言が無ければ UTF-8 か UTF-16 とみなされます。</div>
+<h2>実行して確かめた結果</h2>
+<p class="pl">Python の式</p><pre class="code">err(&#x27;&lt;a&gt;海&lt;/a&gt;&#x27;.encode(&#x27;utf-8&#x27;))</pre><p class="pl">結果</p><pre class="out">読めた</pre><p class="pl">Python の式</p><pre class="code">err(&#x27;&lt;a&gt;海&lt;/a&gt;&#x27;.encode(&#x27;cp932&#x27;))</pre><p class="pl">結果</p><pre class="out">not well-formed (invalid token)</pre><p class="pl">Python の式</p><pre class="code">err(&#x27;&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;&lt;a&gt;海&lt;/a&gt;&#x27;.encode(&#x27;cp932&#x27;))</pre><p class="pl">結果</p><pre class="out">not well-formed (invalid token)</pre><p class="pl">Python の式</p><pre class="code">parse(&#x27;&lt;a&gt;海&lt;/a&gt;&#x27;.encode(&#x27;utf-16&#x27;)).text</pre><p class="pl">結果</p><pre class="out">海</pre><p class="hint">ET は xml.etree.ElementTree。err は ET.fromstring を試し、読めた場合は「読めた」、失敗した場合はエラー文を返す自作の関数。parse は ET.fromstringです。</p>
+<h2>直し方</h2>
+<ol class=steps><li>ファイルをバイトのまま読み、実際の文字コードを確かめる</li><li>可能なら UTF-8 で保存し直し、宣言も UTF-8 にする</li><li>ET.parse にはファイル名を渡し、読み取りを任せる</li></ol>
+<p>自分で文字列に変換してから渡すと、宣言と実際の形が食い違いやすくなります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/xml-kakikata/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">宣言を書き換えれば文字も変換される？</div></div><div class="k-say"><div class="k-who"><img src="/xml-kakikata/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">されぬ。書き換わるのは札だけで、中のバイトはそのままじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>文字化けを調べる人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%87%E5%AD%97%E3%82%B3%E3%83%BC%E3%83%89%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで文字コードの本を探す</a></li><li><small>長い時間コードを読む人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%20%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E8%A7%92%E5%BA%A6%E8%AA%BF%E6%95%B4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでノートPCスタンドを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/xml-kakikata/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="moji-code-1"><div class="k-q">問1　UTF-8 で保存した日本語の XML を、宣言なしのバイトで読むとどうなる？</div><button type="button">日本語が消える</button><button type="button">必ず失敗する</button><button type="button" data-ok>読める</button><div class="k-exp" hidden>宣言の無い場合の標準の1つが UTF-8 です。</div></div>
+<div class="k-quiz" data-id="moji-code-2"><div class="k-q">問2　中身が latin-1 の é で宣言が無いバイトを読むとどうなる？</div><button type="button">? に置き換わる</button><button type="button" data-ok>UTF-8 として不正になり読めない</button><button type="button">é と読める</button><div class="k-exp" hidden>自動で文字コードを推測してはくれません。</div></div>
+<div class="k-quiz" data-id="moji-code-3"><div class="k-q">問3　latin-1 のバイトに encoding=&quot;ISO-8859-1&quot; の宣言を付けるとどうなる？</div><button type="button">unbound prefix になる</button><button type="button" data-ok>é が正しく読める</button><button type="button">宣言が無視される</button><div class="k-exp" hidden>宣言が実際のバイトと合っていれば読めます。</div></div>
+<div class="k-quiz" data-id="moji-code-4"><div class="k-q">問4　ET.tostring(root, encoding=&#x27;unicode&#x27;) の戻り値の型はどれ？</div><button type="button">bytes</button><button type="button">list</button><button type="button" data-ok>str</button><div class="k-exp" hidden>unicode を指定すると文字列、utf-8 などはバイト列です。</div></div>
+<div class="k-quiz" data-id="moji-code-5"><div class="k-q">問5　encoding を指定しない ET.tostring(root) で、本文の「海」はどう出る？</div><button type="button" data-ok>数値の文字参照になる</button><button type="button">UTF-8 の3バイトになる</button><button type="button">削除される</button><div class="k-exp" hidden>既定は US-ASCII で、範囲外の文字は &amp;#番号; になります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>XML を順に学びたい人に</small><a href="https://www.amazon.co.jp/s?k=XML%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでXML の入門書を探す</a></li><li><small>記号を何度も打つ人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/xml-kakikata/sengen-ichi/"><b>宣言の位置</b></a><a class="k-card" href="/xml-kakikata/bom/"><b>BOM の扱い</b></a><a class="k-card" href="/xml-kakikata/entity/"><b>&amp;nbsp; のエラー</b></a></div>
+<div class="k-pager"><a href="/xml-kakikata/sengen-ichi/">← 前: 宣言の位置</a><a href="/xml-kakikata/bom/">次: BOM の扱い →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>表の結果は Python 3.12 の xml.etree.ElementTree で実行した値です。</li><li>エラー文や動作は Python と Expat の版で異なる場合があります (確かめた版は Python 3.12.10、Expat 2.7.1)。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/xml-kakikata/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/xml-kakikata/about/">このサイトについて</a></div></div></footer>
+<script src="/xml-kakikata/assets/app.js" defer></script>
+</body>
+</html>

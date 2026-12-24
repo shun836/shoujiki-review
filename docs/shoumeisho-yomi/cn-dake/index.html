@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CommonName (CN) だけの証明書はなぜ不一致？｜SANが必要な理由 | サーバー証明書の読み方とエラー文ノート</title>
+<meta name="description" content="RFC 9525 は、ドメイン名らしい文字を CN に求めたり照合したりしないと定めています。証明書を作り直して SAN に名前を入れます。">
+<link rel="canonical" href="https://shoujikireview.com/shoumeisho-yomi/cn-dake/">
+<meta property="og:title" content="CommonName (CN) だけの証明書はなぜ不一致？｜SANが必要な理由 | サーバー証明書の読み方とエラー文ノート"><meta property="og:description" content="RFC 9525 は、ドメイン名らしい文字を CN に求めたり照合したりしないと定めています。証明書を作り直して SAN に名前を入れます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/shoumeisho-yomi/cn-dake/">
+<link rel="icon" href="/shoumeisho-yomi/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/shoumeisho-yomi/_kit/kit.css">
+<link rel="stylesheet" href="/shoumeisho-yomi/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"CommonName (CN) だけの証明書はなぜ不一致？｜SANが必要な理由","description":"RFC 9525 は、ドメイン名らしい文字を CN に求めたり照合したりしないと定めています。証明書を作り直して SAN に名前を入れます。","url":"https://shoujikireview.com/shoumeisho-yomi/cn-dake/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"サーバー証明書の読み方とエラー文ノート","url":"https://shoujikireview.com/shoumeisho-yomi/","description":"証明書の期間、名前の一致、ワイルドカード、チェーン、エラー文を、1ページに1つずつ確かめます。どのページにも確認クイズがあります。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"CNだけの証明書 確認クイズ","url":"https://shoujikireview.com/shoumeisho-yomi/cn-dake/#drill","hasPart":[{"@type":"Question","name":"CN=www.example.test で SAN が無い証明書を、RFC 9525 の決まりで照合すると www.example.test に使える？","acceptedAnswer":{"@type":"Answer","text":"使えない"}},{"@type":"Question","name":"CN が www.example.test、SAN が DNS:api.example.test だけの証明書。api.example.test への接続は？","acceptedAnswer":{"@type":"Answer","text":"名前は一致する"}},{"@type":"Question","name":"CN は合っているのに不一致になる証明書を直す方法は？","acceptedAnswer":{"@type":"Answer","text":"SAN に名前を入れて発行し直す"}},{"@type":"Question","name":"Python の SSLContext で、CN を照合に使うかを決める属性は？","acceptedAnswer":{"@type":"Answer","text":"hostname_checks_common_name"}},{"@type":"Question","name":"CN=www.example.test で SAN の無い証明書が、ある道具では通った。言えることは？","acceptedAnswer":{"@type":"Answer","text":"ほかの道具では不一致になり得る"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/shoumeisho-yomi/"},{"@type":"ListItem","position":2,"name":"証明書の読み方","item":"https://shoujikireview.com/shoumeisho-yomi/yomi/"},{"@type":"ListItem","position":3,"name":"CNだけの証明書","item":"https://shoujikireview.com/shoumeisho-yomi/cn-dake/"}]}</script>
+</head>
+<body data-base="/shoumeisho-yomi/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/shoumeisho-yomi/"><img src="/shoumeisho-yomi/_kit/chars/owl.svg" alt="">サーバー証明書の読み方とエラー文ノート</a>
+  <nav class="k-nav"><a href="/shoumeisho-yomi/yomi/">証明書の読み方</a><a href="/shoumeisho-yomi/chain/">チェーン</a><a href="/shoumeisho-yomi/tool/">確かめる道具</a><a href="/shoumeisho-yomi/error/">エラー文の意味</a><a href="/shoumeisho-yomi/ichiran/">索引</a><a href="/shoumeisho-yomi/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/shoumeisho-yomi/">トップ</a> › <a href="/shoumeisho-yomi/yomi/">証明書の読み方</a> › CNだけの証明書</div>
+<span class="k-tag">証明書の読み方</span>
+<h1>CommonName (CN) だけの証明書はなぜ不一致？｜SANが必要な理由</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/shoumeisho-yomi/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">CN にドメインを書いたのに、名前が違うと言われたよ。</div></div><div class="k-say"><div class="k-who"><img src="/shoumeisho-yomi/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">今の照合の決まりでは、CN の文字ではなく SAN を見るのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>RFC 9525 は、ドメイン名らしい文字を CN に求めたり照合したりしないと定めています。証明書を作り直して SAN に名前を入れます。</div>
+<div class="k-table"><table><tr><th>作った証明書</th><th>Python の標準設定</th><th>CN を見ない設定</th></tr><tr><td>CN=www.example.test、SAN なし</td><td>接続できた</td><td>Hostname mismatch</td></tr><tr><td>CN=www.example.test、SAN は api.example.test</td><td>Hostname mismatch</td><td>Hostname mismatch</td></tr></table></div>
+<p>表は手元の Python 3.12 で www.example.test に接続して試した結果です。道具や版で扱いは変わります。</p>
+<h2>Python で CN を見ない設定</h2>
+<p>ssl.SSLContext には hostname_checks_common_name という属性があります。False にすると CN を使いません。</p>
+<h2>作り直しのときに入れる行</h2>
+<p>証明書の署名要求や発行の設定に、subjectAltName = DNS:www.example.test の行を入れます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/shoumeisho-yomi/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">自分の手元で通ったから、どのブラウザでも通るよね？</div></div><div class="k-say"><div class="k-who"><img src="/shoumeisho-yomi/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">上の表のとおり、道具で扱いが分かれるのじゃ。SAN を入れておけば迷わずに済むぞ。</div></div></div>
+<div class="k-point"><b>CN は見出し</b>CN は人が読む呼び名と考え、照合させる名前は SAN に書くのじゃ。</div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>証明書の発行手順を通して学びたい人に</small><a href="https://www.amazon.co.jp/s?k=OpenSSL%20%E6%9C%AC%20%E8%A8%BC%E6%98%8E%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでOpenSSLの解説書を探す</a></li><li><small>Pythonから接続を確かめる人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPythonの入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/shoumeisho-yomi/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="cn-dake-1"><div class="k-q">問1　CN=www.example.test で SAN が無い証明書を、RFC 9525 の決まりで照合すると www.example.test に使える？</div><button type="button">使える</button><button type="button">期限内なら使える</button><button type="button" data-ok>使えない</button><div class="k-exp" hidden>RFC 9525 は CN を名前の照合に使いません。</div></div>
+<div class="k-quiz" data-id="cn-dake-2"><div class="k-q">問2　CN が www.example.test、SAN が DNS:api.example.test だけの証明書。api.example.test への接続は？</div><button type="button" data-ok>名前は一致する</button><button type="button">自己署名の扱いになる</button><button type="button">CN と違うので不一致</button><div class="k-exp" hidden>SAN があれば SAN の値で判断します。</div></div>
+<div class="k-quiz" data-id="cn-dake-3"><div class="k-q">問3　CN は合っているのに不一致になる証明書を直す方法は？</div><button type="button">CN を2回書く</button><button type="button">有効期間を長くする</button><button type="button" data-ok>SAN に名前を入れて発行し直す</button><div class="k-exp" hidden>照合の対象は SAN です。期間は名前と無関係です。</div></div>
+<div class="k-quiz" data-id="cn-dake-4"><div class="k-q">問4　Python の SSLContext で、CN を照合に使うかを決める属性は？</div><button type="button">verify_code</button><button type="button">check_same_thread</button><button type="button" data-ok>hostname_checks_common_name</button><div class="k-exp" hidden>verify_code はエラーの番号で、設定ではありません。</div></div>
+<div class="k-quiz" data-id="cn-dake-5"><div class="k-q">問5　CN=www.example.test で SAN の無い証明書が、ある道具では通った。言えることは？</div><button type="button" data-ok>ほかの道具では不一致になり得る</button><button type="button">証明書に問題はない</button><button type="button">すべての道具で通る</button><div class="k-exp" hidden>CN を補助的に見る設定が残る道具もありますが、当てにできません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>設定ファイルを整理して保管する人に</small><a href="https://www.amazon.co.jp/s?k=USB%E3%83%A1%E3%83%A2%E3%83%AA%2032GB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでUSBメモリを探す</a></li><li><small>手順を書き残す人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%AA%E3%83%B3%E3%82%B0%E3%83%8E%E3%83%BC%E3%83%88%20B5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでリングノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/shoumeisho-yomi/san/"><b>SANの見方</b></a><a class="k-card" href="/shoumeisho-yomi/python-error/"><b>Pythonの検証エラー</b></a><a class="k-card" href="/shoumeisho-yomi/namae-fuicchi/"><b>名前の不一致</b></a></div>
+<div class="k-pager"><a href="/shoumeisho-yomi/san/">← 前: SANの見方</a><a href="/shoumeisho-yomi/wildcard/">次: ワイルドカードの範囲 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.rfc-editor.org/rfc/rfc9525.txt" rel="noopener">RFC 9525 (サービス名の照合)</a> (2026年12月25日に確認)</li><li><a href="https://raw.githubusercontent.com/python/cpython/3.12/Doc/library/ssl.rst" rel="noopener">Python 文書 ssl モジュール (原稿)</a> (2026年12月25日に確認)</li><li>openssl などの動きは、手元で作った架空の試験用証明書で確かめた内容を含みます。版や部品によって表示が違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/shoumeisho-yomi/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/shoumeisho-yomi/about/">このサイトについて</a></div></div></footer>
+<script src="/shoumeisho-yomi/assets/app.js" defer></script>
+</body>
+</html>

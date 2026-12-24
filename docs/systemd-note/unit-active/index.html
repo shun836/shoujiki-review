@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OnUnitActiveSecとOnUnitInactiveSec｜間隔の数え始め | systemdのタイマーとサービスノート</title>
+<meta name="description" content="OnUnitActiveSec= は対象が最後に起動した時から、OnUnitInactiveSec= は対象が最後に停止した時から数えます。">
+<link rel="canonical" href="https://shoujikireview.com/systemd-note/unit-active/">
+<meta property="og:title" content="OnUnitActiveSecとOnUnitInactiveSec｜間隔の数え始め | systemdのタイマーとサービスノート"><meta property="og:description" content="OnUnitActiveSec= は対象が最後に起動した時から、OnUnitInactiveSec= は対象が最後に停止した時から数えます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/systemd-note/unit-active/">
+<link rel="icon" href="/systemd-note/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/systemd-note/_kit/kit.css">
+<link rel="stylesheet" href="/systemd-note/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"OnUnitActiveSecとOnUnitInactiveSec｜間隔の数え始め","description":"OnUnitActiveSec= は対象が最後に起動した時から、OnUnitInactiveSec= は対象が最後に停止した時から数えます。","url":"https://shoujikireview.com/systemd-note/unit-active/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"systemdのタイマーとサービスノート","url":"https://shoujikireview.com/systemd-note/","description":"systemd の .timer と .service の書き方を、1ページに1つの場面で。OnCalendar の式と次に当てはまる時刻、Persistent=、After= と Requires= の違いを、練習問題で確かめられます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"OnUnitActiveSec 確認クイズ","url":"https://shoujikireview.com/systemd-note/unit-active/#drill","hasPart":[{"@type":"Question","name":"処理が終わってから10分休ませて次を始めたい。使う設定は？","acceptedAnswer":{"@type":"Answer","text":"OnUnitInactiveSec="}},{"@type":"Question","name":"対象が起動した時刻を基準にする設定は？","acceptedAnswer":{"@type":"Answer","text":"OnUnitActiveSec="}},{"@type":"Question","name":"12:00に起動し12:04に停止した。OnUnitActiveSec=10min の次の目安は？","acceptedAnswer":{"@type":"Answer","text":"12:10"}},{"@type":"Question","name":"13:00に起動し13:07に停止した。OnUnitInactiveSec=20min の次の目安は？","acceptedAnswer":{"@type":"Answer","text":"13:27"}},{"@type":"Question","name":"OnBootSec= と OnUnitActiveSec= を同じタイマーに書くと？","acceptedAnswer":{"@type":"Answer","text":"どちらの時刻でも起こされる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/systemd-note/"},{"@type":"ListItem","position":2,"name":"タイマーの設定","item":"https://shoujikireview.com/systemd-note/timer/"},{"@type":"ListItem","position":3,"name":"OnUnitActiveSec","item":"https://shoujikireview.com/systemd-note/unit-active/"}]}</script>
+</head>
+<body data-base="/systemd-note/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/systemd-note/"><img src="/systemd-note/_kit/chars/owl.svg" alt="">systemdのタイマーとサービスノート</a>
+  <nav class="k-nav"><a href="/systemd-note/cal/">OnCalendarと時間の書き方</a><a href="/systemd-note/timer/">タイマーの設定</a><a href="/systemd-note/service/">サービスの設定</a><a href="/systemd-note/unit/">順番と置き場所</a><a href="/systemd-note/ichiran/">索引</a><a href="/systemd-note/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/systemd-note/">トップ</a> › <a href="/systemd-note/timer/">タイマーの設定</a> › OnUnitActiveSec</div>
+<span class="k-tag">タイマーの設定</span>
+<h1>OnUnitActiveSecとOnUnitInactiveSec｜間隔の数え始め</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/systemd-note/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">「30分ごと」は、開始から数えるの？終了から？</div></div><div class="k-say"><div class="k-who"><img src="/systemd-note/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">選べるのじゃ。前に起こした時からか、止まった時からかで名前が違うぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>OnUnitActiveSec= は対象が最後に起動した時</b>から、<b>OnUnitInactiveSec= は対象が最後に停止した時</b>から数えます。</div>
+<div class="k-table"><table><tr><th>設定</th><th>数え始め</th></tr><tr><td>OnUnitActiveSec=</td><td>対象ユニットが最後に起動した時</td></tr><tr><td>OnUnitInactiveSec=</td><td>対象ユニットが最後に停止した時</td></tr></table></div>
+<h2>くり返しにする書き方</h2>
+<p>最初の1回の OnBootSec= と組み合わせると、一定の間隔でくり返せます。</p>
+<div class="ex"><div class="ex-h"><b>1. 起動5分後から30分おき</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">[Timer]
+OnBootSec=5min
+OnUnitActiveSec=30min</div></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/systemd-note/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">OnUnitActiveSec だけで、起動直後の1回目も動く？</div></div><div class="k-say"><div class="k-who"><img src="/systemd-note/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">それは前回の起動を基準にする設定じゃ。最初の1回は OnBootSec= などで決めておくのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>くり返し処理の結果を残したい人に</small><a href="https://www.amazon.co.jp/s?k=USB%E3%83%A1%E3%83%A2%E3%83%AA%2064GB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでUSBメモリを探す</a></li><li><small>間隔を紙の上で数えたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%90%E3%83%BC%E3%83%81%E3%82%AB%E3%83%AB%20%E3%83%A1%E3%83%A2%E5%B8%B3&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで時間軸のメモ帳を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/systemd-note/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="unit-active-1"><div class="k-q">問1　処理が終わってから10分休ませて次を始めたい。使う設定は？</div><button type="button">OnUnitActiveSec=</button><button type="button" data-ok>OnUnitInactiveSec=</button><button type="button">OnBootSec=</button><div class="k-exp" hidden>停止した時から数えます。</div></div>
+<div class="k-quiz" data-id="unit-active-2"><div class="k-q">問2　対象が起動した時刻を基準にする設定は？</div><button type="button">OnUnitInactiveSec=</button><button type="button">OnActiveSec=</button><button type="button" data-ok>OnUnitActiveSec=</button><div class="k-exp" hidden>OnActiveSec はタイマー自身が基準です。</div></div>
+<div class="k-quiz" data-id="unit-active-3"><div class="k-q">問3　12:00に起動し12:04に停止した。OnUnitActiveSec=10min の次の目安は？</div><button type="button" data-ok>12:10</button><button type="button">12:14</button><button type="button">12:04</button><div class="k-exp" hidden>起動した12:00から10分です。</div></div>
+<div class="k-quiz" data-id="unit-active-4"><div class="k-q">問4　13:00に起動し13:07に停止した。OnUnitInactiveSec=20min の次の目安は？</div><button type="button">13:07</button><button type="button">13:20</button><button type="button" data-ok>13:27</button><div class="k-exp" hidden>停止した13:07から20分です。</div></div>
+<div class="k-quiz" data-id="unit-active-5"><div class="k-q">問5　OnBootSec= と OnUnitActiveSec= を同じタイマーに書くと？</div><button type="button">後の行だけ有効</button><button type="button" data-ok>どちらの時刻でも起こされる</button><button type="button">両方そろうまで動かない</button><div class="k-exp" hidden>どれか1つが経過するたびに起動します。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>運用の考え方も学びたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%A4%E3%83%B3%E3%83%95%E3%83%A9%20%E9%81%8B%E7%94%A8%20%E5%85%A5%E9%96%80&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでインフラ運用の本を探す</a></li><li><small>処理の時間を測りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%8D%93%E4%B8%8A%E3%82%BF%E3%82%A4%E3%83%9E%E3%83%BC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで卓上タイマーを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/systemd-note/monotonic/"><b>OnBootSecなど</b></a><a class="k-card" href="/systemd-note/already-active/"><b>2回目が動かない</b></a></div>
+<div class="k-pager"><a href="/systemd-note/monotonic/">← 前: OnBootSecなど</a><a href="/systemd-note/persistent/">次: Persistent= →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://man7.org/linux/man-pages/man5/systemd.timer.5.html" rel="noopener">Linux man-pages「systemd.timer」</a> (2026年12月25日に確認)</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/systemd-note/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/systemd-note/about/">このサイトについて</a></div></div></footer>
+<script src="/systemd-note/assets/app.js" defer></script>
+</body>
+</html>

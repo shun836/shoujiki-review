@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>値と人数の表から平均と中央値｜辞書はそのまま渡せない | Pythonのstatisticsノート</title>
+<meta name="description" content="Counter(表).elements() で値を人数分に広げてから渡します。平均だけなら fmean の weights に人数を渡す方法もあります。">
+<link rel="canonical" href="https://shoujikireview.com/python-statistics/dosuuhyou/">
+<meta property="og:title" content="値と人数の表から平均と中央値｜辞書はそのまま渡せない | Pythonのstatisticsノート"><meta property="og:description" content="Counter(表).elements() で値を人数分に広げてから渡します。平均だけなら fmean の weights に人数を渡す方法もあります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-statistics/dosuuhyou/">
+<link rel="icon" href="/python-statistics/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-statistics/_kit/kit.css">
+<link rel="stylesheet" href="/python-statistics/assets/site.css">
+<link rel="stylesheet" href="/python-statistics/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"値と人数の表から平均と中央値｜辞書はそのまま渡せない","description":"Counter(表).elements() で値を人数分に広げてから渡します。平均だけなら fmean の weights に人数を渡す方法もあります。","url":"https://shoujikireview.com/python-statistics/dosuuhyou/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"Pythonのstatisticsノート","url":"https://shoujikireview.com/python-statistics/","description":"平均、中央値、最頻値、標準偏差、分位点を Python の statistics で出すときの困りごとを、1ページ1つの問いでまとめたサイトです。コードと実行結果は Python 3.12.10 で確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"度数の表 確認クイズ","url":"https://shoujikireview.com/python-statistics/dosuuhyou/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nfrom statistics import mean; print(mean({10: 3, 20: 1}))","acceptedAnswer":{"@type":"Answer","text":"15"}},{"@type":"Question","name":"次のコードの表示は？\nfrom collections import Counter; print(list(Counter({10: 3, 20: 1}).elements()))","acceptedAnswer":{"@type":"Answer","text":"[10, 10, 10, 20]"}},{"@type":"Question","name":"次のコードの表示は？\nfrom collections import Counter; from statistics import median; print(median(Counter({10: 3, 20: 1}).elements()))","acceptedAnswer":{"@type":"Answer","text":"10.0"}},{"@type":"Question","name":"mean(表.values()) が表すのは？","acceptedAnswer":{"@type":"Answer","text":"1つの値あたりの人数の平均"}},{"@type":"Question","name":"度数の表から標準偏差も出したいときの方法は？","acceptedAnswer":{"@type":"Answer","text":"値を人数分に広げて pstdev などに渡す"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-statistics/"},{"@type":"ListItem","position":2,"name":"データと例外","item":"https://shoujikireview.com/python-statistics/data/"},{"@type":"ListItem","position":3,"name":"度数の表","item":"https://shoujikireview.com/python-statistics/dosuuhyou/"}]}</script>
+</head>
+<body data-base="/python-statistics/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-statistics/"><img src="/python-statistics/_kit/chars/owl.svg" alt="">Pythonのstatisticsノート</a>
+  <nav class="k-nav"><a href="/python-statistics/heikin/">平均</a><a href="/python-statistics/chuuou/">中央値と最頻値</a><a href="/python-statistics/chirabari/">散らばり</a><a href="/python-statistics/bunii/">分位点と関係</a><a href="/python-statistics/data/">データと例外</a><a href="/python-statistics/ichiran/">索引</a><a href="/python-statistics/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-statistics/">トップ</a> › <a href="/python-statistics/data/">データと例外</a> › 度数の表</div>
+<span class="k-tag">データと例外</span>
+<h1>値と人数の表から平均と中央値｜辞書はそのまま渡せない</h1>
+<div class="k-meta"><span>Python 3.12.10 で確認</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-statistics/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">点数ごとの人数を辞書にしたの。mean にそのまま渡せる？</div></div><div class="k-say"><div class="k-who"><img src="/python-statistics/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">辞書を渡すとキーだけが使われる。人数の回数だけ値を並べ直すのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>Counter(表).elements() で値を人数分に広げてから渡します</b>。平均だけなら fmean の weights に人数を渡す方法もあります。</div>
+<h2>方法の比較</h2>
+<div class="k-table"><table><tr><th>方法</th><th>平均</th><th>中央値・標準偏差</th></tr><tr><td>elements() で広げる</td><td>出せる</td><td>出せる</td></tr><tr><td>weights に人数</td><td>出せる</td><td>出せない</td></tr></table></div>
+<h2>コードと実行結果</h2>
+<p class="pl">辞書をそのまま渡すと</p><pre class="code">from statistics import fmean&#10;hyou = &#123;1: 1, 2: 1, 9: 8&#125;&#10;print(fmean(hyou))</pre><p class="pl">実行結果</p><pre class="out">4.0</pre>
+<p class="pl">人数分に広げる</p><pre class="code">from collections import Counter&#10;from statistics import fmean, median&#10;hyou = &#123;1: 1, 2: 1, 9: 8&#125;&#10;d = list(Counter(hyou).elements())&#10;print(fmean(d), median(d))</pre><p class="pl">実行結果</p><pre class="out">7.5 9.0</pre>
+<p class="pl">重みで平均</p><pre class="code">from statistics import fmean&#10;hyou = &#123;1: 1, 2: 1, 9: 8&#125;&#10;print(fmean(hyou.keys(), weights=hyou.values()))</pre><p class="pl">実行結果</p><pre class="out">7.5</pre>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-statistics/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">hyou.values() を mean に渡せば平均点？</div></div><div class="k-say"><div class="k-who"><img src="/python-statistics/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">それは人数の平均じゃ。点数はキーの側にある。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>Python の文法を手元で引きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li><li><small>データの表とコードを並べて見る人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-statistics/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="dosuuhyou-1"><div class="k-q">問1　次のコードの表示は？
+from statistics import mean; print(mean({10: 3, 20: 1}))</div><button type="button">2</button><button type="button">12.5</button><button type="button">10</button><button type="button" data-ok>15</button><div class="k-exp" hidden>辞書はキー10と20だけが平均されます。</div></div>
+<div class="k-quiz" data-id="dosuuhyou-2"><div class="k-q">問2　次のコードの表示は？
+from collections import Counter; print(list(Counter({10: 3, 20: 1}).elements()))</div><button type="button">[10, 3, 20, 1]</button><button type="button">[10, 20]</button><button type="button">[3, 1]</button><button type="button" data-ok>[10, 10, 10, 20]</button><div class="k-exp" hidden>キーが値の回数だけ並びます。</div></div>
+<div class="k-quiz" data-id="dosuuhyou-3"><div class="k-q">問3　次のコードの表示は？
+from collections import Counter; from statistics import median; print(median(Counter({10: 3, 20: 1}).elements()))</div><button type="button">10</button><button type="button">12.5</button><button type="button">15.0</button><button type="button" data-ok>10.0</button><div class="k-exp" hidden>4件の中央2つはどちらも10で、平均して float になります。</div></div>
+<div class="k-quiz" data-id="dosuuhyou-4"><div class="k-q">問4　mean(表.values()) が表すのは？</div><button type="button" data-ok>1つの値あたりの人数の平均</button><button type="button">点数の中央値</button><button type="button">全員の平均点</button><button type="button">最頻値</button><div class="k-exp" hidden>values は人数の列です。</div></div>
+<div class="k-quiz" data-id="dosuuhyou-5"><div class="k-q">問5　度数の表から標準偏差も出したいときの方法は？</div><button type="button">keys だけを渡す</button><button type="button">pstdev に weights を渡す</button><button type="button" data-ok>値を人数分に広げて pstdev などに渡す</button><button type="button">辞書をそのまま渡す</button><div class="k-exp" hidden>pstdev には重みの引数がありません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>分析の流れまで学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%87%E3%83%BC%E3%82%BF%E5%88%86%E6%9E%90%20%E5%AE%9F%E8%B7%B5%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでデータ分析の本を探す</a></li><li><small>手計算で答えを確かめる人に</small><a href="https://www.amazon.co.jp/s?k=%E9%96%A2%E6%95%B0%E9%9B%BB%E5%8D%93%20%E7%B5%B1%E8%A8%88%E8%A8%88%E7%AE%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで関数電卓を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-statistics/fmean-omomi/"><b>重みつき平均</b></a><a class="k-card" href="/python-statistics/median-kaikyuu/"><b>階級の中央値</b></a></div>
+<div class="k-pager"><a href="/python-statistics/generator-nido/">← 前: ジェネレータ</a><span></span></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/statistics.html" rel="noopener">Python 公式ドキュメント「statistics」</a> (2026年12月25日に確認)</li><li>表示やエラー文は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-statistics/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-statistics/about/">このサイトについて</a></div></div></footer>
+<script src="/python-statistics/assets/app.js" defer></script>
+</body>
+</html>

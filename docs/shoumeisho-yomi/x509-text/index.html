@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>サーバー証明書の中身の見方｜openssl x509 -textでどこを読むか | サーバー証明書の読み方とエラー文ノート</title>
+<meta name="description" content="openssl x509 -in cert.pem -noout -text で読めます。まず Subject Alternative Name (使える名前)、Validity (期間)、Issuer (発行者) の3か所を見ます。">
+<link rel="canonical" href="https://shoujikireview.com/shoumeisho-yomi/x509-text/">
+<meta property="og:title" content="サーバー証明書の中身の見方｜openssl x509 -textでどこを読むか | サーバー証明書の読み方とエラー文ノート"><meta property="og:description" content="openssl x509 -in cert.pem -noout -text で読めます。まず Subject Alternative Name (使える名前)、Validity (期間)、Issuer (発行者) の3か所を見ます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/shoumeisho-yomi/x509-text/">
+<link rel="icon" href="/shoumeisho-yomi/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/shoumeisho-yomi/_kit/kit.css">
+<link rel="stylesheet" href="/shoumeisho-yomi/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"サーバー証明書の中身の見方｜openssl x509 -textでどこを読むか","description":"openssl x509 -in cert.pem -noout -text で読めます。まず Subject Alternative Name (使える名前)、Validity (期間)、Issuer (発行者) の3か所を見ます。","url":"https://shoujikireview.com/shoumeisho-yomi/x509-text/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"サーバー証明書の読み方とエラー文ノート","url":"https://shoujikireview.com/shoumeisho-yomi/","description":"証明書の期間、名前の一致、ワイルドカード、チェーン、エラー文を、1ページに1つずつ確かめます。どのページにも確認クイズがあります。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"中身の見方 確認クイズ","url":"https://shoujikireview.com/shoumeisho-yomi/x509-text/#drill","hasPart":[{"@type":"Question","name":"証明書ファイル cert.pem の中身を、項目名つきの文で表示する指定はどれ？","acceptedAnswer":{"@type":"Answer","text":"-text"}},{"@type":"Question","name":"openssl x509 の -noout を付けると何が起きる？","acceptedAnswer":{"@type":"Answer","text":"符号化された証明書本文を出力しない"}},{"@type":"Question","name":"証明書に署名した認証局の名前は、どの項目に出る？","acceptedAnswer":{"@type":"Answer","text":"Issuer"}},{"@type":"Question","name":"先頭に「-----BEGIN CERTIFICATE-----」とあるファイルは何？","acceptedAnswer":{"@type":"Answer","text":"証明書"}},{"@type":"Question","name":"ブラウザで名前の不一致が出たとき、証明書のどの欄を最初に見る？","acceptedAnswer":{"@type":"Answer","text":"Subject Alternative Name"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/shoumeisho-yomi/"},{"@type":"ListItem","position":2,"name":"証明書の読み方","item":"https://shoujikireview.com/shoumeisho-yomi/yomi/"},{"@type":"ListItem","position":3,"name":"中身の見方","item":"https://shoujikireview.com/shoumeisho-yomi/x509-text/"}]}</script>
+</head>
+<body data-base="/shoumeisho-yomi/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/shoumeisho-yomi/"><img src="/shoumeisho-yomi/_kit/chars/owl.svg" alt="">サーバー証明書の読み方とエラー文ノート</a>
+  <nav class="k-nav"><a href="/shoumeisho-yomi/yomi/">証明書の読み方</a><a href="/shoumeisho-yomi/chain/">チェーン</a><a href="/shoumeisho-yomi/tool/">確かめる道具</a><a href="/shoumeisho-yomi/error/">エラー文の意味</a><a href="/shoumeisho-yomi/ichiran/">索引</a><a href="/shoumeisho-yomi/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/shoumeisho-yomi/">トップ</a> › <a href="/shoumeisho-yomi/yomi/">証明書の読み方</a> › 中身の見方</div>
+<span class="k-tag">証明書の読み方</span>
+<h1>サーバー証明書の中身の見方｜openssl x509 -textでどこを読むか</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/shoumeisho-yomi/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">cert.pem を開いても英数字の塊で読めないよ。</div></div><div class="k-say"><div class="k-who"><img src="/shoumeisho-yomi/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">openssl x509 に -text を付ければ、項目名つきの文に直して表示できるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>openssl x509 -in cert.pem -noout -text で読めます。まず Subject Alternative Name (使える名前)、Validity (期間)、Issuer (発行者) の3か所を見ます。</div>
+<div class="k-table"><table><tr><th>表示の項目名</th><th>分かること</th><th>確かめる場面</th></tr><tr><td>Issuer</td><td>署名した認証局の名前</td><td>チェーンをたどる</td></tr><tr><td>Validity</td><td>Not Before と Not After</td><td>期限・時計の確認</td></tr><tr><td>Subject</td><td>持ち主の名前</td><td>どの証明書か見分ける</td></tr><tr><td>X509v3 Subject Alternative Name</td><td>使えるドメイン名やIPアドレス</td><td>名前の不一致を調べる</td></tr><tr><td>X509v3 Basic Constraints</td><td>認証局の証明書かどうか</td><td>中間証明書を見分ける</td></tr></table></div>
+<h2>そのまま使える文例 1例</h2>
+<div class="ex"><div class="ex-h"><b>1. ファイルを読む</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">openssl x509 -in cert.pem -noout -text</div></div>
+<h2>付けている指定の意味</h2>
+<p>-in は読むファイル、-noout は符号化された本文を出さない指定です。中身を読むだけなら秘密鍵は要りません。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/shoumeisho-yomi/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">cert.pem を開いて見えた文字の塊が、秘密鍵なの？</div></div><div class="k-say"><div class="k-who"><img src="/shoumeisho-yomi/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">BEGIN CERTIFICATE と書いてあれば証明書じゃ。秘密鍵は PRIVATE KEY と書かれた別のもので、人に送ってはいけないぞ。</div></div></div>
+<div class="k-point"><b>3か所から読む</b>名前、期間、発行者の順に見ると、多くの不具合の見当がつくのじゃ。</div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>証明書の仕組みを順に学びたい人に</small><a href="https://www.amazon.co.jp/s?k=SSL%20TLS%20%E8%A8%BC%E6%98%8E%E6%9B%B8%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでTLS・PKIの入門書を探す</a></li><li><small>手元で発行を練習したい人に</small><a href="https://www.amazon.co.jp/s?k=Raspberry%20Pi%205%20%E3%82%B9%E3%82%BF%E3%83%BC%E3%82%BF%E3%83%BC%E3%82%AD%E3%83%83%E3%83%88&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでRaspberry Pi スターターキットを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/shoumeisho-yomi/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="x509-text-1"><div class="k-q">問1　証明書ファイル cert.pem の中身を、項目名つきの文で表示する指定はどれ？</div><button type="button">-noout</button><button type="button" data-ok>-text</button><button type="button">-in</button><div class="k-exp" hidden>-text が項目を文にして出す指定です。-noout は元の符号化部分を省くだけです。</div></div>
+<div class="k-quiz" data-id="x509-text-2"><div class="k-q">問2　openssl x509 の -noout を付けると何が起きる？</div><button type="button" data-ok>符号化された証明書本文を出力しない</button><button type="button">何も表示しなくなる</button><button type="button">署名の確認を省く</button><div class="k-exp" hidden>他の指定で求めた内容は、-noout があっても表示されます。</div></div>
+<div class="k-quiz" data-id="x509-text-3"><div class="k-q">問3　証明書に署名した認証局の名前は、どの項目に出る？</div><button type="button" data-ok>Issuer</button><button type="button">Validity</button><button type="button">Subject</button><div class="k-exp" hidden>Subject は持ち主、Validity は期間です。</div></div>
+<div class="k-quiz" data-id="x509-text-4"><div class="k-q">問4　先頭に「-----BEGIN CERTIFICATE-----」とあるファイルは何？</div><button type="button">暗号化されたパスワード表</button><button type="button" data-ok>証明書</button><button type="button">秘密鍵</button><div class="k-exp" hidden>秘密鍵のファイルには PRIVATE KEY と書かれます。</div></div>
+<div class="k-quiz" data-id="x509-text-5"><div class="k-q">問5　ブラウザで名前の不一致が出たとき、証明書のどの欄を最初に見る？</div><button type="button">Signature Algorithm</button><button type="button" data-ok>Subject Alternative Name</button><button type="button">Serial Number</button><div class="k-exp" hidden>接続先の名前と比べられるのは、この欄の値です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>コマンドを引きながら作業する人に</small><a href="https://www.amazon.co.jp/s?k=Linux%20%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%20%E8%BE%9E%E5%85%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでLinuxコマンド辞典を探す</a></li><li><small>調べた項目をメモする人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでA5の方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/shoumeisho-yomi/subject-issuer/"><b>SubjectとIssuer</b></a><a class="k-card" href="/shoumeisho-yomi/san/"><b>SANの見方</b></a><a class="k-card" href="/shoumeisho-yomi/yuukou-kikan/"><b>有効期間の読み方</b></a></div>
+<div class="k-pager"><span></span><a href="/shoumeisho-yomi/subject-issuer/">次: SubjectとIssuer →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.openssl.org/3.5/man1/openssl-x509/" rel="noopener">OpenSSL 3.5 文書 openssl x509</a> (2026年12月25日に確認)</li><li>openssl などの動きは、手元で作った架空の試験用証明書で確かめた内容を含みます。版や部品によって表示が違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/shoumeisho-yomi/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/shoumeisho-yomi/about/">このサイトについて</a></div></div></footer>
+<script src="/shoumeisho-yomi/assets/app.js" defer></script>
+</body>
+</html>

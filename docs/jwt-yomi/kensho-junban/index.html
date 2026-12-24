@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JWTの検証の順番｜受け入れる前に確かめる項目 | JWTの中身の読み方ノート</title>
+<meta name="description" content="形 → 方式と署名 → 時刻・発行者・宛先 の順に確かめると整理しやすく、1つでも失敗したら受け付けません。仕様は、互いに依存しない項目の順番までは固定していません。">
+<link rel="canonical" href="https://shoujikireview.com/jwt-yomi/kensho-junban/">
+<meta property="og:title" content="JWTの検証の順番｜受け入れる前に確かめる項目 | JWTの中身の読み方ノート"><meta property="og:description" content="形 → 方式と署名 → 時刻・発行者・宛先 の順に確かめると整理しやすく、1つでも失敗したら受け付けません。仕様は、互いに依存しない項目の順番までは固定していません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/jwt-yomi/kensho-junban/">
+<link rel="icon" href="/jwt-yomi/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/jwt-yomi/_kit/kit.css">
+<link rel="stylesheet" href="/jwt-yomi/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"JWTの検証の順番｜受け入れる前に確かめる項目","description":"形 → 方式と署名 → 時刻・発行者・宛先 の順に確かめると整理しやすく、1つでも失敗したら受け付けません。仕様は、互いに依存しない項目の順番までは固定していません。","url":"https://shoujikireview.com/jwt-yomi/kensho-junban/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JWTの中身の読み方ノート","url":"https://shoujikireview.com/jwt-yomi/","description":"手元の JWT に何が書いてあるのか、いつ切れるのか、署名は何を確かめているのか。開発する側が読んで確かめるための内容を、1ページ1つの問いでまとめました。鍵とトークンは説明用の例の値です。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"JWTの検証の順番 確認クイズ","url":"https://shoujikireview.com/jwt-yomi/kensho-junban/#drill","hasPart":[{"@type":"Question","name":"署名は合い、aud は別のサービス宛て。扱いは？","acceptedAnswer":{"@type":"Answer","text":"拒む"}},{"@type":"Question","name":"署名を確かめる前に exp だけ読んで利用を許可した。問題は？","acceptedAnswer":{"@type":"Answer","text":"書き換えられた exp かもしれない"}},{"@type":"Question","name":"期限内で署名も合うが、サービスが必須と決めた sub が無い。扱いは？","acceptedAnswer":{"@type":"Answer","text":"拒む"}},{"@type":"Question","name":"2種類のトークンを同じ発行者が出す。取り違えを防ぐ方法は？","acceptedAnswer":{"@type":"Answer","text":"typ や aud の値で区別して確かめる"}},{"@type":"Question","name":"確かめの結果を記録する。利用者への返答として無難なのは？","acceptedAnswer":{"@type":"Answer","text":"認証に失敗したことを返し、詳しい理由はサーバー側に残す"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/jwt-yomi/"},{"@type":"ListItem","position":2,"name":"署名を確かめる","item":"https://shoujikireview.com/jwt-yomi/shomei/"},{"@type":"ListItem","position":3,"name":"JWTの検証の順番","item":"https://shoujikireview.com/jwt-yomi/kensho-junban/"}]}</script>
+</head>
+<body data-base="/jwt-yomi/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/jwt-yomi/"><img src="/jwt-yomi/_kit/chars/owl.svg" alt="">JWTの中身の読み方ノート</a>
+  <nav class="k-nav"><a href="/jwt-yomi/katachi/">形と中身</a><a href="/jwt-yomi/jikan/">時刻 (exp・nbf・iat)</a><a href="/jwt-yomi/claim/">だれの・だれ宛て</a><a href="/jwt-yomi/shomei/">署名を確かめる</a><a href="/jwt-yomi/komaru/">困ったとき・扱い方</a><a href="/jwt-yomi/ichiran/">索引</a><a href="/jwt-yomi/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/jwt-yomi/">トップ</a> › <a href="/jwt-yomi/shomei/">署名を確かめる</a> › JWTの検証の順番</div>
+<span class="k-tag">署名を確かめる</span>
+<h1>JWTの検証の順番｜受け入れる前に確かめる項目</h1>
+<div class="k-meta"><span>出典つき・練習問題つき</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/jwt-yomi/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">結局、何と何を確かめれば受け入れていいの？</div></div><div class="k-say"><div class="k-who"><img src="/jwt-yomi/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">形、方式と署名、そのあと中身の条件じゃ。1つでも落ちたら拒むのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>形 → 方式と署名 → 時刻・発行者・宛先</b> の順に確かめると整理しやすく、<b>1つでも失敗したら受け付けません</b>。仕様は、互いに依存しない項目の順番までは固定していません。</div>
+<div class="k-table"><table><tr><th>順</th><th>確かめること</th></tr><tr><td>1</td><td>ドットで分けられ、ヘッダーが JSON として読める</td></tr><tr><td>2</td><td>方式が許可した一覧にある</td></tr><tr><td>3</td><td>署名が合う</td></tr><tr><td>4</td><td>exp・nbf が条件内</td></tr><tr><td>5</td><td>iss・aud が期待どおり</td></tr></table></div>
+<h2>サービスごとの必須項目</h2>
+<p>どのクレームを必須にするかは、自分のサービスで決めて書き出します。無い場合も失敗にします。種類の違うトークンがあるなら typ や aud などで区別します。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/jwt-yomi/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">署名が合えば、残りは省略していい？</div></div><div class="k-say"><div class="k-who"><img src="/jwt-yomi/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">署名が合っても、期限切れや他人宛ては通してはならぬ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>確かめの漏れを試験で防ぎたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%BD%E3%83%95%E3%83%88%E3%82%A6%E3%82%A7%E3%82%A2%E3%83%86%E3%82%B9%E3%83%88%20%E6%8A%80%E6%B3%95%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでテストの書き方の本を探す</a></li><li><small>順番を壁に貼っておきたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20%E5%A3%81%E6%8E%9B%E3%81%91%20%E5%B0%8F%E5%9E%8B&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでホワイトボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/jwt-yomi/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="kensho-junban-1"><div class="k-q">問1　署名は合い、aud は別のサービス宛て。扱いは？</div><button type="button">署名を優先して通す</button><button type="button" data-ok>拒む</button><button type="button">exp が先なら通す</button><div class="k-exp" hidden>1つでも条件を満たさなければ受け付けません。</div></div>
+<div class="k-quiz" data-id="kensho-junban-2"><div class="k-q">問2　署名を確かめる前に exp だけ読んで利用を許可した。問題は？</div><button type="button">順番は関係ないので問題ない</button><button type="button" data-ok>書き換えられた exp かもしれない</button><button type="button">exp は暗号なので読めない</button><div class="k-exp" hidden>署名の確認を省くと、中身の条件を信じる根拠がありません。</div></div>
+<div class="k-quiz" data-id="kensho-junban-3"><div class="k-q">問3　期限内で署名も合うが、サービスが必須と決めた sub が無い。扱いは？</div><button type="button">匿名の管理者として通す</button><button type="button">iss を代わりに使う</button><button type="button" data-ok>拒む</button><div class="k-exp" hidden>自分で定めた必須項目が欠けたら失敗にします。</div></div>
+<div class="k-quiz" data-id="kensho-junban-4"><div class="k-q">問4　2種類のトークンを同じ発行者が出す。取り違えを防ぐ方法は？</div><button type="button">両方を同じ条件で受け付ける</button><button type="button">exp の桁数で区別する</button><button type="button" data-ok>typ や aud の値で区別して確かめる</button><div class="k-exp" hidden>種類ごとに、重ならない確かめの条件にします。</div></div>
+<div class="k-quiz" data-id="kensho-junban-5"><div class="k-q">問5　確かめの結果を記録する。利用者への返答として無難なのは？</div><button type="button">正しい署名を計算して返す</button><button type="button">鍵の値を添えて返す</button><button type="button" data-ok>認証に失敗したことを返し、詳しい理由はサーバー側に残す</button><div class="k-exp" hidden>外へ出す情報は必要な分にします。鍵や正しい署名は渡しません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>安全な実装を通して学びたい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%AE%89%E5%85%A8%E3%81%AAWeb%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%20%E4%BD%9C%E3%82%8A%E6%96%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWebアプリのセキュリティの本を探す</a></li><li><small>確認表を作りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%81%E3%82%A7%E3%83%83%E3%82%AF%E3%83%AA%E3%82%B9%E3%83%88%20%E3%83%A1%E3%83%A2%E5%B8%B3&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでチェックリスト用紙を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/jwt-yomi/alg-kimeru/"><b>algは受け取る側で決める</b></a><a class="k-card" href="/jwt-yomi/aud/"><b>audが一致しないとき</b></a></div>
+<div class="k-pager"><a href="/jwt-yomi/alg-kimeru/">← 前: algは受け取る側で決める</a><a href="/jwt-yomi/kigengire/">次: 「期限切れ」「署名が合わない」の切り分け方 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.rfc-editor.org/rfc/rfc7519.html" rel="noopener">RFC 7519 JSON Web Token (2015年5月)</a> (2026年12月24日に確認)</li><li><a href="https://www.rfc-editor.org/rfc/rfc8725.html" rel="noopener">RFC 8725 JSON Web Token の現行の推奨事項 (2020年2月)</a> (2026年12月24日に確認)</li><li>ページに出てくる鍵とトークンは説明のためにこのサイトで作った例の値で、実際のサービスでは使いません。コードと計算結果は2026年12月24日に Python の標準ライブラリだけで実行して確かめました。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/jwt-yomi/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/jwt-yomi/about/">このサイトについて</a></div></div></footer>
+<script src="/jwt-yomi/assets/app.js" defer></script>
+</body>
+</html>

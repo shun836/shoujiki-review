@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>月ごとの利用者数を足すと全体の人数より多い｜COUNT(DISTINCT) は足せない | SQLの集計関数の落とし穴ノート</title>
+<meta name="description" content="count(DISTINCT user) の月別の値は足し合わせられません。期間全体の人数は、月で分けずに元の行から count(DISTINCT user) を取ります。">
+<link rel="canonical" href="https://shoujikireview.com/sql-shuukei-ana/unique-by-month/">
+<meta property="og:title" content="月ごとの利用者数を足すと全体の人数より多い｜COUNT(DISTINCT) は足せない | SQLの集計関数の落とし穴ノート"><meta property="og:description" content="count(DISTINCT user) の月別の値は足し合わせられません。期間全体の人数は、月で分けずに元の行から count(DISTINCT user) を取ります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-shuukei-ana/unique-by-month/">
+<link rel="icon" href="/sql-shuukei-ana/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-shuukei-ana/_kit/kit.css">
+<link rel="stylesheet" href="/sql-shuukei-ana/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"月ごとの利用者数を足すと全体の人数より多い｜COUNT(DISTINCT) は足せない","description":"count(DISTINCT user) の月別の値は足し合わせられません。期間全体の人数は、月で分けずに元の行から count(DISTINCT user) を取ります。","url":"https://shoujikireview.com/sql-shuukei-ana/unique-by-month/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLの集計関数の落とし穴ノート","url":"https://shoujikireview.com/sql-shuukei-ana/","description":"SQL の平均・合計・件数が合わない。集計関数でつまずく場面を1ページに1つずつ、実行した結果で確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"月別の人数の合計 確認クイズ","url":"https://shoujikireview.com/sql-shuukei-ana/unique-by-month/#drill","hasPart":[{"@type":"Question","name":"SQLite では、表 t(m, user) の行が ('4', 'a')、('5', 'a')、('6', 'a')、('6', 'b')のとき、SELECT sum(n) FROM (SELECT count(DISTINCT user) AS n FROM t GROUP BY m); の結果は？","acceptedAnswer":{"@type":"Answer","text":"4"}},{"@type":"Question","name":"SQLite では、表 t(m, user) の行が ('4', 'a')、('5', 'a')、('6', 'a')、('6', 'b')のとき、SELECT count(DISTINCT user) FROM t; の結果は？","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"SQLite では、表 t(m, user) の行が ('4', 'a')、('5', 'a')、('6', 'a')、('6', 'b')のとき、SELECT count(*) FROM t; の結果は？","acceptedAnswer":{"@type":"Answer","text":"4"}},{"@type":"Question","name":"SQLite で、月別の count(DISTINCT user) の合計が、期間全体の count(DISTINCT user) より大きくなるのはどんなときですか。user に NULL はないものとします。","acceptedAnswer":{"@type":"Answer","text":"同じ人が2つ以上の月にいる"}},{"@type":"Question","name":"SQLite で、月別の count(*) を全部の月で足すと全件数に一致するのに、count(DISTINCT user) は一致しないことがある理由はどれですか。","acceptedAnswer":{"@type":"Answer","text":"1行は1つの月だけに入るが、1人は複数の月に入る"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-shuukei-ana/"},{"@type":"ListItem","position":2,"name":"件数の数え方","item":"https://shoujikireview.com/sql-shuukei-ana/kazoe/"},{"@type":"ListItem","position":3,"name":"月別の人数の合計","item":"https://shoujikireview.com/sql-shuukei-ana/unique-by-month/"}]}</script>
+</head>
+<body data-base="/sql-shuukei-ana/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-shuukei-ana/"><img src="/sql-shuukei-ana/_kit/chars/owl.svg" alt="">SQLの集計関数の落とし穴ノート</a>
+  <nav class="k-nav"><a href="/sql-shuukei-ana/heikin/">平均と割合</a><a href="/sql-shuukei-ana/kazu/">丸めと数の型</a><a href="/sql-shuukei-ana/moji/">文字で入った値</a><a href="/sql-shuukei-ana/kazoe/">件数の数え方</a><a href="/sql-shuukei-ana/gyou/">選ぶ値と行</a><a href="/sql-shuukei-ana/taishou/">集計の対象</a><a href="/sql-shuukei-ana/ichiran/">索引</a><a href="/sql-shuukei-ana/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-shuukei-ana/">トップ</a> › <a href="/sql-shuukei-ana/kazoe/">件数の数え方</a> › 月別の人数の合計</div>
+<span class="k-tag">件数の数え方</span>
+<h1>月ごとの利用者数を足すと全体の人数より多い｜COUNT(DISTINCT) は足せない</h1>
+<div class="k-meta"><span>SQLite で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-shuukei-ana/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">月ごとの利用者数を足せば、期間全体の人数よね？</div></div><div class="k-say"><div class="k-who"><img src="/sql-shuukei-ana/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">2つの月に来た人は2回数えられるのじゃ。期間全体は元の表から数え直すのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>count(DISTINCT user) の月別の値は<b>足し合わせられません</b>。期間全体の人数は、月で分けずに元の行から count(DISTINCT user) を取ります。</div>
+<h2>思ったとおりにならない SQL</h2>
+<p class="pl"><b>準備の表</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">CREATE TABLE t(m, user);&#10;INSERT INTO t VALUES ('4', 'a'), ('4', 'b'), ('5', 'a'), ('5', 'c');</pre><p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT sum(n) FROM (SELECT count(DISTINCT user) AS n FROM t GROUP BY m);</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">4</pre>
+<h2>書き直した SQL</h2>
+<p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT count(DISTINCT user) FROM t;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">3</pre>
+<h2>足せる数と足せない数</h2>
+<p>件数の count(*) は月ごとに足しても全件数になります。種類の数は、同じ人が複数の月にいると重なります。合計行を付けるときは別に計算します。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-shuukei-ana/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">小計の表では足し算していいでしょ？</div></div><div class="k-say"><div class="k-who"><img src="/sql-shuukei-ana/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">金額や件数はよい。人数のような種類の数は、合計欄を別の SQL で出すのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>平均や件数を業務の集計に使う人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E3%83%87%E3%83%BC%E3%82%BF%E5%88%86%E6%9E%90%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL データ分析の本を探す</a></li><li><small>対象になる行を書き出して確かめる人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-shuukei-ana/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="unique-by-month-1"><div class="k-q">問1　SQLite では、表 t(m, user) の行が (&#x27;4&#x27;, &#x27;a&#x27;)、(&#x27;5&#x27;, &#x27;a&#x27;)、(&#x27;6&#x27;, &#x27;a&#x27;)、(&#x27;6&#x27;, &#x27;b&#x27;)のとき、SELECT sum(n) FROM (SELECT count(DISTINCT user) AS n FROM t GROUP BY m); の結果は？</div><button type="button" data-ok>4</button><button type="button">3</button><button type="button">2</button><div class="k-exp" hidden>4月1人、5月1人、6月2人を足します。</div></div>
+<div class="k-quiz" data-id="unique-by-month-2"><div class="k-q">問2　SQLite では、表 t(m, user) の行が (&#x27;4&#x27;, &#x27;a&#x27;)、(&#x27;5&#x27;, &#x27;a&#x27;)、(&#x27;6&#x27;, &#x27;a&#x27;)、(&#x27;6&#x27;, &#x27;b&#x27;)のとき、SELECT count(DISTINCT user) FROM t; の結果は？</div><button type="button" data-ok>2</button><button type="button">4</button><button type="button">3</button><div class="k-exp" hidden>登場する人は a と b です。</div></div>
+<div class="k-quiz" data-id="unique-by-month-3"><div class="k-q">問3　SQLite では、表 t(m, user) の行が (&#x27;4&#x27;, &#x27;a&#x27;)、(&#x27;5&#x27;, &#x27;a&#x27;)、(&#x27;6&#x27;, &#x27;a&#x27;)、(&#x27;6&#x27;, &#x27;b&#x27;)のとき、SELECT count(*) FROM t; の結果は？</div><button type="button">2</button><button type="button">3</button><button type="button" data-ok>4</button><div class="k-exp" hidden>行数は4です。</div></div>
+<div class="k-quiz" data-id="unique-by-month-4"><div class="k-q">問4　SQLite で、月別の count(DISTINCT user) の合計が、期間全体の count(DISTINCT user) より大きくなるのはどんなときですか。user に NULL はないものとします。</div><button type="button">利用者が1人もいない月がある</button><button type="button">同じ人が同じ月に2行ある</button><button type="button" data-ok>同じ人が2つ以上の月にいる</button><div class="k-exp" hidden>月をまたいで同じ人が重なる分だけ増えます。</div></div>
+<div class="k-quiz" data-id="unique-by-month-5"><div class="k-q">問5　SQLite で、月別の count(*) を全部の月で足すと全件数に一致するのに、count(DISTINCT user) は一致しないことがある理由はどれですか。</div><button type="button">count(*) は NULL の月を2回数える</button><button type="button">DISTINCT は月の順に依存する</button><button type="button" data-ok>1行は1つの月だけに入るが、1人は複数の月に入る</button><div class="k-exp" hidden>重なりが出るかどうかの違いです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>問題を解いて身に付けたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>本の集計の項目に目印を付ける人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E3%82%A4%E3%83%B3%E3%83%87%E3%83%83%E3%82%AF%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで付せんを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-shuukei-ana/count-pair/"><b>2列の組の件数</b></a><a class="k-card" href="/sql-shuukei-ana/month-mixed/"><b>年をまたぐ月別</b></a><a class="k-card" href="/sql-join/"><b>JOIN と件数</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-shuukei-ana/count-pair/">← 前: 2列の組の件数</a><a href="/sql-shuukei-ana/avg-distinct/">次: AVG DISTINCT →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は SQLite で実行して確かめました。</li><li>例と問題の結果は SQLite のものです。ほかのデータベース製品では結果が変わる場合があります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-shuukei-ana/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-shuukei-ana/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-shuukei-ana/assets/app.js" defer></script>
+</body>
+</html>

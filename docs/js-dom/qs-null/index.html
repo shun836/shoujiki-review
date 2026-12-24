@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>querySelector が null になる｜Cannot read properties of null の直し方 | JavaScriptの要素の取り出しと書きかえノート</title>
+<meta name="description" content="合う要素が無いと querySelector は null を返します。null の後ろにドットを続けると TypeError になります。">
+<link rel="canonical" href="https://shoujikireview.com/js-dom/qs-null/">
+<meta property="og:title" content="querySelector が null になる｜Cannot read properties of null の直し方 | JavaScriptの要素の取り出しと書きかえノート"><meta property="og:description" content="合う要素が無いと querySelector は null を返します。null の後ろにドットを続けると TypeError になります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-dom/qs-null/">
+<link rel="icon" href="/js-dom/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-dom/_kit/kit.css">
+<link rel="stylesheet" href="/js-dom/assets/site.css">
+<link rel="stylesheet" href="/js-dom/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"querySelector が null になる｜Cannot read properties of null の直し方","description":"合う要素が無いと querySelector は null を返します。null の後ろにドットを続けると TypeError になります。","url":"https://shoujikireview.com/js-dom/qs-null/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"JavaScriptの要素の取り出しと書きかえノート","url":"https://shoujikireview.com/js-dom/","description":"画面の要素が取れない、書きかえたら別の物が消えた、という場面を1ページに1つずつ確かめるサイトです。取り出し方、文字と HTML、class や属性、追加と削除を、短いコードと実行した表示で説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"null になるとき 確認クイズ","url":"https://shoujikireview.com/js-dom/qs-null/#drill","hasPart":[{"@type":"Question","name":"HTML <p id=\"msg\">前の文<\/p> で、コードの変数は同じ id の要素とする。次を実行した表示は？　console.log(document.querySelector('#Msg'));","acceptedAnswer":{"@type":"Answer","text":"null"}},{"@type":"Question","name":"script が head にあり defer も無い。body の要素を querySelector で取ると null になる原因は？","acceptedAnswer":{"@type":"Answer","text":"実行時点で要素がまだ読まれていない"}},{"@type":"Question","name":"外部ファイルの script で、HTML を読み終えてから実行させる属性は？","acceptedAnswer":{"@type":"Answer","text":"defer"}},{"@type":"Question","name":"HTML <p id=\"msg\">前の文<\/p> で、コードの変数は同じ id の要素とする。次を実行した表示は？　console.log(document.querySelector('.none')?.textContent);","acceptedAnswer":{"@type":"Answer","text":"undefined"}},{"@type":"Question","name":"要素が無い場合もあるページで、書きかえの前にする確認は？","acceptedAnswer":{"@type":"Answer","text":"if で null でないかを見る"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-dom/"},{"@type":"ListItem","position":2,"name":"要素を取り出す","item":"https://shoujikireview.com/js-dom/sagasu/"},{"@type":"ListItem","position":3,"name":"null になるとき","item":"https://shoujikireview.com/js-dom/qs-null/"}]}</script>
+</head>
+<body data-base="/js-dom/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-dom/"><img src="/js-dom/_kit/chars/owl.svg" alt="">JavaScriptの要素の取り出しと書きかえノート</a>
+  <nav class="k-nav"><a href="/js-dom/sagasu/">要素を取り出す</a><a href="/js-dom/nakami/">文字と中身</a><a href="/js-dom/zokusei/">class と属性と見た目</a><a href="/js-dom/tsuika/">追加と削除</a><a href="/js-dom/ichiran/">索引</a><a href="/js-dom/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-dom/">トップ</a> › <a href="/js-dom/sagasu/">要素を取り出す</a> › null になるとき</div>
+<span class="k-tag">要素を取り出す</span>
+<h1>querySelector が null になる｜Cannot read properties of null の直し方</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-dom/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">Cannot read properties of null というエラーが出て止まったの。</div></div><div class="k-say"><div class="k-who"><img src="/js-dom/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">要素が見つからず null が返り、その null の textContent を読もうとしたのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>合う要素が無いと querySelector は null</b> を返します。null の後ろにドットを続けると TypeError になります。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">HTML</p><pre class="code">&lt;p id="msg"&gt;前の文&lt;/p&gt;</pre><p class="pl">JavaScript (list や p などは、同じ id の要素)</p><pre class="code">const el = document.querySelector('.msg');&#10;console.log(el);&#10;try &#123; el.textContent = 'x'; &#125; catch (e) &#123; console.log(e.name); &#125;&#10;console.log(document.querySelector('#msg')?.textContent);</pre><p class="pl">コンソールの表示</p><pre class="out">null&#10;TypeError&#10;前の文</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>null</td><td>class の指定では合わない</td></tr><tr><td>2</td><td>TypeError</td><td>null に代入しようとした</td></tr><tr><td>3</td><td>前の文</td><td>id の指定なら見つかる</td></tr></table></div>
+<h2>見直す順番</h2>
+<p>つづりと大文字小文字、# とドットの付け忘れ、要素がコードを実行した時点で文書にあるか、の順に確かめます。script が要素より前にあるなら、defer を付けるか body の終わりに移します。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-dom/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">エラーが出るなら ?. を付ければ解決だね。</div></div><div class="k-say"><div class="k-who"><img src="/js-dom/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">止まらなくなるだけで、書きかえは起きぬ。指定の間違いは直すのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>エラー文の読み方から学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D%20%E3%82%A8%E3%83%A9%E3%83%BC%20%E3%83%87%E3%83%90%E3%83%83%E3%82%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScriptの入門書を探す</a></li><li><small>出力を消して何度も予想したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20A4%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで手元用ホワイトボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-dom/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="qs-null-1"><div class="k-q">問1　HTML &lt;p id=&quot;msg&quot;&gt;前の文&lt;/p&gt; で、コードの変数は同じ id の要素とする。次を実行した表示は？　console.log(document.querySelector(&#x27;#Msg&#x27;));</div><button type="button">前の文</button><button type="button">&#117;ndefined</button><button type="button" data-ok>null</button><button type="button">TypeError</button><div class="k-exp" hidden>id は大文字と小文字を区別するので、Msg は msg に合いません。</div></div>
+<div class="k-quiz" data-id="qs-null-2"><div class="k-q">問2　script が head にあり defer も無い。body の要素を querySelector で取ると null になる原因は？</div><button type="button">script は1回しか要素を読めない</button><button type="button">body の要素は id が必要</button><button type="button">head では querySelector が使えない</button><button type="button" data-ok>実行時点で要素がまだ読まれていない</button><div class="k-exp" hidden>HTML は上から読まれるので、後ろにある要素はその時点で存在しません。</div></div>
+<div class="k-quiz" data-id="qs-null-3"><div class="k-q">問3　外部ファイルの script で、HTML を読み終えてから実行させる属性は？</div><button type="button">disabled</button><button type="button" data-ok>defer</button><button type="button">hidden</button><button type="button">readonly</button><div class="k-exp" hidden>defer を付けた外部の script は、文書の解析が終わってから実行されます。</div></div>
+<div class="k-quiz" data-id="qs-null-4"><div class="k-q">問4　HTML &lt;p id=&quot;msg&quot;&gt;前の文&lt;/p&gt; で、コードの変数は同じ id の要素とする。次を実行した表示は？　console.log(document.querySelector(&#x27;.none&#x27;)?.textContent);</div><button type="button">null</button><button type="button">前の文</button><button type="button" data-ok>&#117;ndefined</button><button type="button">TypeError</button><div class="k-exp" hidden>?. は左が null なら、その先を読まずに &#117;ndefined を返します。</div></div>
+<div class="k-quiz" data-id="qs-null-5"><div class="k-q">問5　要素が無い場合もあるページで、書きかえの前にする確認は？</div><button type="button">typeof が string かを見る</button><button type="button">class の数を数える</button><button type="button">length が0かを見る</button><button type="button" data-ok>if で null でないかを見る</button><div class="k-exp" hidden>querySelector の戻り値は要素か null なので、if (el) で分けられます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>コードと通信の記録を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li><li><small>本を開いたままコードを打ちたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E6%9B%B8%E8%A6%8B%E5%8F%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでブックスタンドを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-dom/by-id-hash/"><b># を付ける場所</b></a><a class="k-card" href="/js-dom/scope-in/"><b>中だけを探す</b></a><a class="k-card" href="/javascript-drill/lessons/optional-chaining/"><b>?. の使い方 (JavaScriptドリル)</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-dom/qsa-all/">← 前: 全部を取り出す</a><a href="/js-dom/by-id-hash/">次: # を付ける場所 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で実行した結果です。Node.js やほかのブラウザでは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-dom/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-dom/about/">このサイトについて</a></div></div></footer>
+<script src="/js-dom/assets/app.js" defer></script>
+</body>
+</html>

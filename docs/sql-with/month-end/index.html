@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>月末の日付の一覧を SQL で作る｜+1 month のずれ | SQLのWITH句ノート</title>
+<meta name="description" content="月末は、月初の連番を作ってから date(月初, &#x27;+1 month&#x27;, &#x27;-1 day&#x27;) で求めます。">
+<link rel="canonical" href="https://shoujikireview.com/sql-with/month-end/">
+<meta property="og:title" content="月末の日付の一覧を SQL で作る｜+1 month のずれ | SQLのWITH句ノート"><meta property="og:description" content="月末は、月初の連番を作ってから date(月初, &#x27;+1 month&#x27;, &#x27;-1 day&#x27;) で求めます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-with/month-end/">
+<link rel="icon" href="/sql-with/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-with/_kit/kit.css">
+<link rel="stylesheet" href="/sql-with/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"月末の日付の一覧を SQL で作る｜+1 month のずれ","description":"月末は、月初の連番を作ってから date(月初, '+1 month', '-1 day') で求めます。","url":"https://shoujikireview.com/sql-with/month-end/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLのWITH句ノート","url":"https://shoujikireview.com/sql-with/","description":"名前を付けたのに次の文で使えない、連番が4で止まる、部下の部下が数に入らない。WITH 句でつまずく場面を、実行した結果で1ページずつ確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"月末の一覧 確認クイズ","url":"https://shoujikireview.com/sql-with/month-end/#drill","hasPart":[{"@type":"Question","name":"SQLite では、SELECT date('2028-02-01', '+1 month', '-1 day'); の結果は？","acceptedAnswer":{"@type":"Answer","text":"2028-02-29"}},{"@type":"Question","name":"SQLite では、WITH RECURSIVE m(first) AS (SELECT '2027-01-01' UNION ALL SELECT date(first, '+1 month') FROM m WHERE first < '2027-04-01') SELECT COUNT(*) FROM m; の結果は？","acceptedAnswer":{"@type":"Answer","text":"4"}},{"@type":"Question","name":"SQLite を使います。SQL「SELECT date('2027-01-31', '+1 month')」について、2月の末日にならない理由は？","acceptedAnswer":{"@type":"Answer","text":"2月31日が3月3日に繰り越されるから"}},{"@type":"Question","name":"SQLite を使います。SQL「SELECT date(first, '+1 month', '-1 day')」について、'+1 month' と '-1 day' の順を守る理由は？","acceptedAnswer":{"@type":"Answer","text":"翌月の1日にしてから1日戻すと当月末になるから"}},{"@type":"Question","name":"SQLite を使います。SQL「WITH RECURSIVE m(first) AS (SELECT '2027-01-01' UNION ALL SELECT date(first, '+1 month') FROM m WHERE first < '2027-04-01') SELECT first FROM m」について、WHERE first < '2027-04-01' なのに4月1日が出るのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"3月1日の行が条件を満たして4月1日を作るから"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-with/"},{"@type":"ListItem","position":2,"name":"連番と日付を作る","item":"https://shoujikireview.com/sql-with/renban/"},{"@type":"ListItem","position":3,"name":"月末の一覧","item":"https://shoujikireview.com/sql-with/month-end/"}]}</script>
+</head>
+<body data-base="/sql-with/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-with/"><img src="/sql-with/_kit/chars/owl.svg" alt="">SQLのWITH句ノート</a>
+  <nav class="k-nav"><a href="/sql-with/wakeru/">名前を付けて分ける</a><a href="/sql-with/kakikata/">書く位置とエラー</a><a href="/sql-with/renban/">連番と日付を作る</a><a href="/sql-with/oyako/">親子の表と止め方</a><a href="/sql-with/ichiran/">索引</a><a href="/sql-with/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-with/">トップ</a> › <a href="/sql-with/renban/">連番と日付を作る</a> › 月末の一覧</div>
+<span class="k-tag">連番と日付を作る</span>
+<h1>月末の日付の一覧を SQL で作る｜+1 month のずれ</h1>
+<div class="k-meta"><span>SQLite で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-with/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">1月31日に1か月ずつ足したら、3月3日が出てきて月末にならないの。</div></div><div class="k-say"><div class="k-who"><img src="/sql-with/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">2月31日は無いので先へ繰り越されるのじゃ。月初を並べて、翌月の月初の前日を取るとよい。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>月末は、<b>月初の連番を作ってから date(月初, &#x27;+1 month&#x27;, &#x27;-1 day&#x27;)</b> で求めます。</div>
+<h2>末日に1か月ずつ足すと</h2>
+<p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">WITH RECURSIVE m(day) AS (SELECT '2027-01-31' UNION ALL SELECT date(day, '+1 month') FROM m LIMIT 4)&#10;SELECT day FROM m;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">day&#10;2027-01-31&#10;2027-03-03&#10;2027-04-03&#10;2027-05-03</pre>
+<h2>月初から末日を求める</h2>
+<p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">WITH RECURSIVE m(first) AS (SELECT '2027-01-01' UNION ALL SELECT date(first, '+1 month') FROM m WHERE first &lt; '2027-04-01') &#10;SELECT date(first, '+1 month', '-1 day') FROM m;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">date(first, '+1 month', '-1 day')&#10;2027-01-31&#10;2027-02-28&#10;2027-03-31&#10;2027-04-30</pre>
+<h2>月末の一覧で気を付けること</h2>
+<p>前の SQL は、1度ずれた日付を起点に次を作るので、ずれが後の月にも残ります。月の1日はどの月にもあるため、1日を基準に進めると安全です。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-with/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">31日を足していけば月末になるでしょ？</div></div><div class="k-say"><div class="k-who"><img src="/sql-with/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">月の長さは同じではないのじゃ。どの月にもある1日から数えるのがよい。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>集計の SQL を仕事で書く人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E3%83%87%E3%83%BC%E3%82%BF%E5%88%86%E6%9E%90%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでデータ分析の SQL の本を探す</a></li><li><small>定義を何度も打ち直して試す人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで打ちやすいキーボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-with/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="month-end-1"><div class="k-q">問1　SQLite では、SELECT date(&#x27;2028-02-01&#x27;, &#x27;+1 month&#x27;, &#x27;-1 day&#x27;); の結果は？</div><button type="button" data-ok>2028-02-29</button><button type="button">2028-03-01</button><button type="button">2028-02-28</button><div class="k-exp" hidden>2028年はうるう年なので、2月の末日は29日です。</div></div>
+<div class="k-quiz" data-id="month-end-2"><div class="k-q">問2　SQLite では、WITH RECURSIVE m(first) AS (SELECT &#x27;2027-01-01&#x27; UNION ALL SELECT date(first, &#x27;+1 month&#x27;) FROM m WHERE first &lt; &#x27;2027-04-01&#x27;) SELECT COUNT(*) FROM m; の結果は？</div><button type="button">3</button><button type="button">12</button><button type="button" data-ok>4</button><div class="k-exp" hidden>1月から4月までの月初が4行できます。</div></div>
+<div class="k-quiz" data-id="month-end-3"><div class="k-q">問3　SQLite を使います。SQL「SELECT date(&#x27;2027-01-31&#x27;, &#x27;+1 month&#x27;)」について、2月の末日にならない理由は？</div><button type="button">1月は1か月に数えないから</button><button type="button" data-ok>2月31日が3月3日に繰り越されるから</button><button type="button">+1 month は常に31日を足すから</button><div class="k-exp" hidden>2027年の2月は28日までなので、3日分が3月に回ります。</div></div>
+<div class="k-quiz" data-id="month-end-4"><div class="k-q">問4　SQLite を使います。SQL「SELECT date(first, &#x27;+1 month&#x27;, &#x27;-1 day&#x27;)」について、&#x27;+1 month&#x27; と &#x27;-1 day&#x27; の順を守る理由は？</div><button type="button" data-ok>翌月の1日にしてから1日戻すと当月末になるから</button><button type="button">先に1日戻すと年が変わらなくなるから</button><button type="button">引き算の指定は後ろにしか書けないから</button><div class="k-exp" hidden>1日戻すのが先だと前月末になり、そこから1か月進めても当月末とは限りません。</div></div>
+<div class="k-quiz" data-id="month-end-5"><div class="k-q">問5　SQLite を使います。SQL「WITH RECURSIVE m(first) AS (SELECT &#x27;2027-01-01&#x27; UNION ALL SELECT date(first, &#x27;+1 month&#x27;) FROM m WHERE first &lt; &#x27;2027-04-01&#x27;) SELECT first FROM m」について、WHERE first &lt; &#x27;2027-04-01&#x27; なのに4月1日が出るのはなぜ？</div><button type="button" data-ok>3月1日の行が条件を満たして4月1日を作るから</button><button type="button">起点の行が最後にもう一度出るから</button><button type="button">&lt; は同じ日も含むから</button><div class="k-exp" hidden>条件は、次の行を作る元の行で調べます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>SQL を基本の構文から学び直す人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL 入門書を探す</a></li><li><small>段ごとにできる行を紙に書いて追う人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-with/date-series/"><b>日付の連番</b></a><a class="k-card" href="/sql-with/recursive-steps/"><b>起点と繰り返し</b></a><a class="k-card" href="/sql-having/"><b>GROUP BY と HAVING の場面ごとの確かめ</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-with/date-series/">← 前: 日付の連番</a><a href="/sql-with/start-row/">次: 起点の行の条件 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://sqlite.org/lang_with.html" rel="noopener">SQLite「WITH clause」</a> (2026年12月24日に確認)</li><li>例と問題の結果は SQLite 3.49.1 で動かしたものです。ほかの製品では書き方や動きが違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-with/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-with/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-with/assets/app.js" defer></script>
+</body>
+</html>

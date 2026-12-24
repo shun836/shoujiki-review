@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonのperf_counter_nsで秒・ミリ秒・ナノ秒を換算する | Pythonの時間計測とsleepノート</title>
+<meta name="description" content="ナノ秒の差は / 1_000_000 でミリ秒、/ 1_000_000_000 で秒 になります。_ns の関数は Python 3.7 以降です。">
+<link rel="canonical" href="https://shoujikireview.com/python-time/nanoseconds/">
+<meta property="og:title" content="Pythonのperf_counter_nsで秒・ミリ秒・ナノ秒を換算する | Pythonの時間計測とsleepノート"><meta property="og:description" content="ナノ秒の差は / 1_000_000 でミリ秒、/ 1_000_000_000 で秒 になります。_ns の関数は Python 3.7 以降です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-time/nanoseconds/">
+<link rel="icon" href="/python-time/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-time/_kit/kit.css">
+<link rel="stylesheet" href="/python-time/assets/site.css">
+<link rel="stylesheet" href="/python-time/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonのperf_counter_nsで秒・ミリ秒・ナノ秒を換算する","description":"ナノ秒の差は / 1_000_000 でミリ秒、/ 1_000_000_000 で秒 になります。_ns の関数は Python 3.7 以降です。","url":"https://shoujikireview.com/python-time/nanoseconds/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"Pythonの時間計測とsleepノート","url":"https://shoujikireview.com/python-time/","description":"time・perf_counter・monotonic の違い、sleep の待ち方、timeit の使い方、経過時間の表示を、1場面1ページでまとめたサイトです。例の出力は Python 3.12 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"ns版とミリ秒換算 確認クイズ","url":"https://shoujikireview.com/python-time/nanoseconds/#drill","hasPart":[{"@type":"Question","name":"200万ナノ秒をミリ秒に直す次のコードの表示は？\nprint(2_000_000 / 1_000_000)","acceptedAnswer":{"@type":"Answer","text":"2.0"}},{"@type":"Question","name":"35億ナノ秒を割る次のコードの表示は？\nprint(3_500_000_000 // 1_000_000_000)","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"次のコードの表示は？\nimport time\nprint(type(time.monotonic_ns()).__name__)","acceptedAnswer":{"@type":"Answer","text":"int"}},{"@type":"Question","name":"perf_counter_ns() の差 4500 は、何マイクロ秒？","acceptedAnswer":{"@type":"Answer","text":"4.5"}},{"@type":"Question","name":"perf_counter() の値と perf_counter_ns() の値を、そのまま引き算してはいけない理由は？","acceptedAnswer":{"@type":"Answer","text":"単位が秒とナノ秒で違う"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-time/"},{"@type":"ListItem","position":2,"name":"時計を選んで測る","item":"https://shoujikireview.com/python-time/tokei/"},{"@type":"ListItem","position":3,"name":"ns版とミリ秒換算","item":"https://shoujikireview.com/python-time/nanoseconds/"}]}</script>
+</head>
+<body data-base="/python-time/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-time/"><img src="/python-time/_kit/chars/owl.svg" alt="">Pythonの時間計測とsleepノート</a>
+  <nav class="k-nav"><a href="/python-time/tokei/">時計を選んで測る</a><a href="/python-time/matsu/">sleepで待つ</a><a href="/python-time/kurabe/">timeitで比べる</a><a href="/python-time/miseru/">時間を表示する</a><a href="/python-time/ichiran/">索引</a><a href="/python-time/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-time/">トップ</a> › <a href="/python-time/tokei/">時計を選んで測る</a> › ns版とミリ秒換算</div>
+<span class="k-tag">時計を選んで測る</span>
+<h1>Pythonのperf_counter_nsで秒・ミリ秒・ナノ秒を換算する</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-time/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">perf_counter_ns の差が大きな整数になるの。ミリ秒にはどう直すの？</div></div><div class="k-say"><div class="k-who"><img src="/python-time/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">1ミリ秒は100万ナノ秒じゃから、1_000_000 で割るのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>ナノ秒の差は <b>/ 1_000_000 でミリ秒</b>、<b>/ 1_000_000_000 で秒</b> になります。_ns の関数は Python 3.7 以降です。</div>
+<h2>割る数を単位で選ぶ</h2>
+<p class="pl">150万ナノ秒を直す</p><pre class="code">ns = 1_500_000&#10;print(ns / 1_000)&#10;print(ns / 1_000_000)&#10;print(ns / 1_000_000_000)</pre><p class="pl">実行結果</p><pre class="out">1500.0&#10;1.5&#10;0.0015</pre>
+<div class="k-table"><table><tr><th>直す先</th><th>割る数</th></tr><tr><td>マイクロ秒</td><td>1_000</td></tr><tr><td>ミリ秒</td><td>1_000_000</td></tr><tr><td>秒</td><td>1_000_000_000</td></tr></table></div>
+<p class="pl">戻り値は整数</p><pre class="code">import time&#10;a = time.perf_counter_ns()&#10;b = time.perf_counter_ns()&#10;print(type(b - a).__name__, b - a &gt;= 0)</pre><p class="pl">実行結果</p><pre class="out">int True</pre>
+<p>float は桁数に限りがあるため、公式文書は精度の低下を避ける手段として _ns の関数を挙げています。</p>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>単位の換算を手で確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E9%9B%BB%E5%8D%93%2012%E6%A1%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで桁の多い電卓を探す</a></li><li><small>単位の表を机に置きたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20B5%205mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-time/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="nanoseconds-1"><div class="k-q">問1　200万ナノ秒をミリ秒に直す次のコードの表示は？
+print(2_000_000 / 1_000_000)</div><button type="button">2000.0</button><button type="button">0.5</button><button type="button">2</button><button type="button" data-ok>2.0</button><div class="k-exp" hidden>/ の結果は割り切れても float です。</div></div>
+<div class="k-quiz" data-id="nanoseconds-2"><div class="k-q">問2　35億ナノ秒を割る次のコードの表示は？
+print(3_500_000_000 // 1_000_000_000)</div><button type="button">4</button><button type="button">3500</button><button type="button" data-ok>3</button><button type="button">3.5</button><div class="k-exp" hidden>// は小数部を切り捨てます。四捨五入はしません。</div></div>
+<div class="k-quiz" data-id="nanoseconds-3"><div class="k-q">問3　次のコードの表示は？
+import time
+print(type(time.monotonic_ns()).__name__)</div><button type="button">float</button><button type="button">complex</button><button type="button">str</button><button type="button" data-ok>int</button><div class="k-exp" hidden>monotonic にも整数を返す ns 版があります。</div></div>
+<div class="k-quiz" data-id="nanoseconds-4"><div class="k-q">問4　perf_counter_ns() の差 4500 は、何マイクロ秒？</div><button type="button">0.0045</button><button type="button">4500</button><button type="button" data-ok>4.5</button><button type="button">45</button><div class="k-exp" hidden>1マイクロ秒は1000ナノ秒です。</div></div>
+<div class="k-quiz" data-id="nanoseconds-5"><div class="k-q">問5　perf_counter() の値と perf_counter_ns() の値を、そのまま引き算してはいけない理由は？</div><button type="button">片方が文字列を返す</button><button type="button" data-ok>単位が秒とナノ秒で違う</button><button type="button">ns 版は日付を返す</button><button type="button">引くと必ず例外になる</button><div class="k-exp" hidden>計算はできてしまうので、単位の混在に気をつけます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>細かい計測を深く知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%8F%E3%82%A4%E3%83%91%E3%83%95%E3%82%A9%E3%83%BC%E3%83%9E%E3%83%B3%E3%82%B9%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 高速化の本を探す</a></li><li><small>数値の打ち込みが多い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%86%E3%83%B3%E3%82%AD%E3%83%BC%20USB%20%E6%9C%89%E7%B7%9A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでテンキーを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-time/perf-counter/"><b>perf_counterで測る</b></a><a class="k-card" href="/python-time/elapsed-format/"><b>秒とミリ秒の表示</b></a></div>
+<div class="k-pager"><a href="/python-time/deadline/">← 前: 期限まで繰り返す</a><a href="/python-time/process-time/">次: CPU時間を測る →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/time.html" rel="noopener">Python 公式ドキュメント「time」</a> (2026年12月25日に確認)</li><li>例と問題は Python 3.12.10 (Windows) で実行して確かめました。版や OS で時計の細かさは変わります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-time/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-time/about/">このサイトについて</a></div></div></footer>
+<script src="/python-time/assets/app.js" defer></script>
+</body>
+</html>

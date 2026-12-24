@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>dataclassで__str__や__repr__を自分で書くとどうなる | Pythonのdataclassの場面帳</title>
+<meta name="description" content="__str__ を書くと print はそれを使い、repr() は dataclass の形のままです。__repr__ を自分で書いた場合も上書きされません。">
+<link rel="canonical" href="https://shoujikireview.com/python-dataclass/custom-repr-str/">
+<meta property="og:title" content="dataclassで__str__や__repr__を自分で書くとどうなる | Pythonのdataclassの場面帳"><meta property="og:description" content="__str__ を書くと print はそれを使い、repr() は dataclass の形のままです。__repr__ を自分で書いた場合も上書きされません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-dataclass/custom-repr-str/">
+<link rel="icon" href="/python-dataclass/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-dataclass/_kit/kit.css">
+<link rel="stylesheet" href="/python-dataclass/assets/site.css">
+<link rel="stylesheet" href="/python-dataclass/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"dataclassで__str__や__repr__を自分で書くとどうなる","description":"__str__ を書くと print はそれを使い、repr() は dataclass の形のままです。__repr__ を自分で書いた場合も上書きされません。","url":"https://shoujikireview.com/python-dataclass/custom-repr-str/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのdataclassの場面帳","url":"https://shoujikireview.com/python-dataclass/","description":"Python の dataclass を「初期値が全部の分で同じ値になる」「set に入れられない」のように1場面1ページでまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"表示を自分で決める 確認クイズ","url":"https://shoujikireview.com/python-dataclass/custom-repr-str/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nfrom dataclasses import dataclass\n@dataclass\nclass A:\n    x: int\n    def __repr__(self):\n        return \"A!\"\nprint(A(1))","acceptedAnswer":{"@type":"Answer","text":"A!"}},{"@type":"Question","name":"次のコードの表示は？\nfrom dataclasses import dataclass\n@dataclass\nclass A:\n    x: int\n    def __str__(self):\n        return \"s\"\nprint(A(1), [A(2)])","acceptedAnswer":{"@type":"Answer","text":"s [A(x=2)]"}},{"@type":"Question","name":"次のコードの表示は？\nfrom dataclasses import dataclass\n@dataclass(repr=False)\nclass A:\n    x: int\nprint(type(A(1)).__repr__ is object.__repr__)","acceptedAnswer":{"@type":"Answer","text":"True"}},{"@type":"Question","name":"@dataclass のクラスに自分で __repr__ を書いた。自動生成はどうなる？","acceptedAnswer":{"@type":"Answer","text":"自分で書いた方がそのまま残る"}},{"@type":"Question","name":"print([item]) で __str__ の短い表示が出ないのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"リストの表示は中身の repr() を使うから"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-dataclass/"},{"@type":"ListItem","position":2,"name":"表示と比べ方","item":"https://shoujikireview.com/python-dataclass/show/"},{"@type":"ListItem","position":3,"name":"表示を自分で決める","item":"https://shoujikireview.com/python-dataclass/custom-repr-str/"}]}</script>
+</head>
+<body data-base="/python-dataclass/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-dataclass/"><img src="/python-dataclass/_kit/chars/owl.svg" alt="">Pythonのdataclassの場面帳</a>
+  <nav class="k-nav"><a href="/python-dataclass/init/">初期値と項目の設定</a><a href="/python-dataclass/show/">表示と比べ方</a><a href="/python-dataclass/frozen/">固定とハッシュ</a><a href="/python-dataclass/order/">並べかえ</a><a href="/python-dataclass/convert/">変換とコピー</a><a href="/python-dataclass/ichiran/">索引</a><a href="/python-dataclass/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-dataclass/">トップ</a> › <a href="/python-dataclass/show/">表示と比べ方</a> › 表示を自分で決める</div>
+<span class="k-tag">表示と比べ方</span>
+<h1>dataclassで__str__や__repr__を自分で書くとどうなる</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-dataclass/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">print では短く、調べる時は項目も全部見たいの。</div></div><div class="k-say"><div class="k-who"><img src="/python-dataclass/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">__str__ だけを書くのじゃ。自動の __repr__ は残るぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>__str__ を書くと print はそれを使い、repr() は dataclass の形のままです</b>。__repr__ を自分で書いた場合も上書きされません。</div>
+<h2>__str__ を足す</h2>
+<p class="pl">__str__ を足す</p><pre class="code">from dataclasses import dataclass&#10;&#10;@dataclass&#10;class Fee:&#10;    yen: int&#10;&#10;    def __str__(self):&#10;        return f"&#123;self.yen&#125;円"&#10;&#10;f = Fee(500)&#10;print(f)&#10;print(repr(f))&#10;print([f&#93;)</pre><p class="pl">実行結果</p><pre class="out">500円&#10;Fee(yen=500)&#10;[Fee(yen=500)&#93;</pre>
+<h2>表示に使われるもの</h2>
+<div class="k-table"><table><tr><th>表示のしかた</th><th>使うもの</th></tr><tr><td>print(f)</td><td>__str__</td></tr><tr><td>repr(f)</td><td>__repr__</td></tr><tr><td>print([f])</td><td>中身の __repr__</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-dataclass/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">リストを print しても「500円」になるよね？</div></div><div class="k-say"><div class="k-who"><img src="/python-dataclass/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">ならぬのじゃ。リストは中身の __repr__ を並べるぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>仕事で書き方を何度も引く人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引きレシピ本を探す</a></li><li><small>公式の説明とコードを並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-dataclass/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="custom-repr-str-1"><div class="k-q">問1　次のコードの表示は？
+from dataclasses import dataclass
+@dataclass
+class A:
+    x: int
+    def __repr__(self):
+        return &quot;A!&quot;
+print(A(1))</div><button type="button">A(x=1)</button><button type="button" data-ok>A!</button><button type="button">1</button><div class="k-exp" hidden>自分で書いた __repr__ が残ります。__str__ が無いので print もそれを使います。</div></div>
+<div class="k-quiz" data-id="custom-repr-str-2"><div class="k-q">問2　次のコードの表示は？
+from dataclasses import dataclass
+@dataclass
+class A:
+    x: int
+    def __str__(self):
+        return &quot;s&quot;
+print(A(1), [A(2)])</div><button type="button">s [s]</button><button type="button" data-ok>s [A(x=2)]</button><button type="button">A(x=1) [A(x=2)]</button><div class="k-exp" hidden>print の直接の対象は __str__、リストの中は __repr__ です。</div></div>
+<div class="k-quiz" data-id="custom-repr-str-3"><div class="k-q">問3　次のコードの表示は？
+from dataclasses import dataclass
+@dataclass(repr=False)
+class A:
+    x: int
+print(type(A(1)).__repr__ is object.__repr__)</div><button type="button">None</button><button type="button">False</button><button type="button" data-ok>True</button><div class="k-exp" hidden>repr=False では自動の __repr__ を作らないので、object のものを使います。</div></div>
+<div class="k-quiz" data-id="custom-repr-str-4"><div class="k-q">問4　@dataclass のクラスに自分で __repr__ を書いた。自動生成はどうなる？</div><button type="button">定義の時に TypeError になる</button><button type="button" data-ok>自分で書いた方がそのまま残る</button><button type="button">自動の方で上書きされる</button><div class="k-exp" hidden>クラスに既にある __repr__ は置き換えません。</div></div>
+<div class="k-quiz" data-id="custom-repr-str-5"><div class="k-q">問5　print([item]) で __str__ の短い表示が出ないのはなぜ？</div><button type="button">リストは __str__ のある物を省くから</button><button type="button" data-ok>リストの表示は中身の repr() を使うから</button><button type="button">dataclass が __str__ を消すから</button><div class="k-exp" hidden>短くしたい時は print(str(item)) のように1個ずつ変換します。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>データの持ち方を読みやすく直したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%AA%E3%83%BC%E3%83%80%E3%83%96%E3%83%AB%E3%82%B3%E3%83%BC%E3%83%89%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで読みやすいコードの本を探す</a></li><li><small>クラスの仕組みまで合わせて知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%E5%85%A5%E9%96%80%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 中級者向けの本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-dataclass/field-repr-false/"><b>表示から外す</b></a><a class="k-card" href="/python-dataclass/eq-other-class/"><b>クラスが違う比較</b></a></div>
+<div class="k-pager"><a href="/python-dataclass/field-compare-false/">← 前: 比較から外す</a><a href="/python-dataclass/eq-other-class/">次: クラスが違う比較 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/dataclasses.html" rel="noopener">Python 公式ドキュメント「dataclasses」</a> (2026年12月24日に確認)</li><li>表示やエラー文は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-dataclass/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-dataclass/about/">このサイトについて</a></div></div></footer>
+<script src="/python-dataclass/assets/app.js" defer></script>
+</body>
+</html>

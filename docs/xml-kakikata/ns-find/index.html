@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>名前空間つき XML で find が None｜ElementTree の探し方 | XMLの書き方と名前空間ノート</title>
+<meta name="description" content="名前空間のある要素は、find(&#x27;b:title&#x27;, {&#x27;b&#x27;: URI}) のように探します。{URI}title と直接書くこともできます。">
+<link rel="canonical" href="https://shoujikireview.com/xml-kakikata/ns-find/">
+<meta property="og:title" content="名前空間つき XML で find が None｜ElementTree の探し方 | XMLの書き方と名前空間ノート"><meta property="og:description" content="名前空間のある要素は、find(&#x27;b:title&#x27;, {&#x27;b&#x27;: URI}) のように探します。{URI}title と直接書くこともできます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/xml-kakikata/ns-find/">
+<link rel="icon" href="/xml-kakikata/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/xml-kakikata/_kit/kit.css">
+<link rel="stylesheet" href="/xml-kakikata/assets/site.css">
+<link rel="stylesheet" href="/xml-kakikata/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"名前空間つき XML で find が None｜ElementTree の探し方","description":"名前空間のある要素は、find('b:title', {'b': URI}) のように探します。{URI}title と直接書くこともできます。","url":"https://shoujikireview.com/xml-kakikata/ns-find/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"XMLの書き方と名前空間ノート","url":"https://shoujikireview.com/xml-kakikata/","description":"XML の閉じ忘れ、使えない文字、属性と要素、名前空間の付いた要素が見つからない時、文字コードの宣言を、1場面1ページで調べるサイトです。例の結果は Python の標準機能で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"find で見つからない 確認クイズ","url":"https://shoujikireview.com/xml-kakikata/ns-find/#drill","hasPart":[{"@type":"Question","name":"root の中に <x:a xmlns:x=\"urn:k\"/> があるとき、当たる指定はどれ？","acceptedAnswer":{"@type":"Answer","text":"find('{urn:k}a')"}},{"@type":"Question","name":"ファイルの接頭辞が x、辞書が {'q': 'urn:k'} のとき、x:a を探せる指定はどれ？","acceptedAnswer":{"@type":"Answer","text":"find('q:a', 辞書)"}},{"@type":"Question","name":"辞書 {'q': 'urn:k'} だけを渡して find('x:a', 辞書) を呼ぶとどうなる？","acceptedAnswer":{"@type":"Answer","text":"SyntaxError が出る"}},{"@type":"Question","name":"<r xmlns=\"urn:k\"><g><a/><\/g><\/r> の a を root から探せる指定はどれ？","acceptedAnswer":{"@type":"Answer","text":"find('.//{urn:k}a')"}},{"@type":"Question","name":"Python 3.8 以降で、名前空間を問わず名前が a の子を探す指定はどれ？","acceptedAnswer":{"@type":"Answer","text":"find('{*}a')"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/xml-kakikata/"},{"@type":"ListItem","position":2,"name":"名前空間","item":"https://shoujikireview.com/xml-kakikata/ns/"},{"@type":"ListItem","position":3,"name":"find で見つからない","item":"https://shoujikireview.com/xml-kakikata/ns-find/"}]}</script>
+</head>
+<body data-base="/xml-kakikata/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/xml-kakikata/"><img src="/xml-kakikata/_kit/chars/owl.svg" alt="">XMLの書き方と名前空間ノート</a>
+  <nav class="k-nav"><a href="/xml-kakikata/kihon/">形の決まり</a><a href="/xml-kakikata/moji/">文字と書き換え</a><a href="/xml-kakikata/zokusei/">属性と空白</a><a href="/xml-kakikata/ns/">名前空間</a><a href="/xml-kakikata/code/">宣言と文字コード</a><a href="/xml-kakikata/ichiran/">索引</a><a href="/xml-kakikata/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/xml-kakikata/">トップ</a> › <a href="/xml-kakikata/ns/">名前空間</a> › find で見つからない</div>
+<span class="k-tag">名前空間</span>
+<h1>名前空間つき XML で find が None｜ElementTree の探し方</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/xml-kakikata/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">要素は確かに書いてあるのに、find が None を返すのはなぜ？</div></div><div class="k-say"><div class="k-who"><img src="/xml-kakikata/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">名前空間の分を指定しておらぬからじゃ。辞書を渡すと楽になるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>名前空間のある要素は、<b>find(&#x27;b:title&#x27;, &#123;&#x27;b&#x27;: URI})</b> のように探します。<b>&#123;URI}title</b> と直接書くこともできます。</div>
+<h2>実行して確かめた結果</h2>
+<p class="pl">Python の式</p><pre class="code">parse(&#x27;&lt;r xmlns=&quot;http://example.com/book&quot;&gt;&lt;title&gt;海&lt;/title&gt;&lt;/r&gt;&#x27;).find(&#x27;title&#x27;)</pre><p class="pl">結果</p><pre class="out">None</pre><p class="pl">Python の式</p><pre class="code">parse(&#x27;&lt;r xmlns=&quot;http://example.com/book&quot;&gt;&lt;title&gt;海&lt;/title&gt;&lt;/r&gt;&#x27;).findtext(&#x27;b:title&#x27;, namespaces=&#123;&#x27;b&#x27;: &#x27;http://example.com/book&#x27;&#125;)</pre><p class="pl">結果</p><pre class="out">海</pre><p class="pl">Python の式</p><pre class="code">parse(&#x27;&lt;r xmlns=&quot;http://example.com/book&quot;&gt;&lt;title&gt;海&lt;/title&gt;&lt;/r&gt;&#x27;).findtext(&#x27;&#123;http://example.com/book&#125;title&#x27;)</pre><p class="pl">結果</p><pre class="out">海</pre><p class="hint">ET は xml.etree.ElementTree。parse は ET.fromstringです。</p>
+<h2>原因を調べる順番</h2>
+<ol class=steps><li>root.tag を表示して、波かっこが付くか見る</li><li>子の tag も順に表示する</li><li>出てきた URI をそのまま辞書に写す</li></ol>
+<p>辞書の接頭辞はプログラム側の呼び名なので、ファイルの中の接頭辞と違っていてかまいません。孫より下も探すときは .//b:title と書きます。</p>
+<div class="ex"><div class="ex-h"><b>1. 子のタグを全部見る</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">for el in root.iter():
+    print(el.tag)</div></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/xml-kakikata/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">ファイルに接頭辞が無いから、辞書は要らないよね？</div></div><div class="k-say"><div class="k-who"><img src="/xml-kakikata/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">既定の名前空間でも URI は付くぞ。指定が要るのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ファイル処理を自動化する人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E8%87%AA%E5%8B%95%E5%8C%96%20%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E5%87%A6%E7%90%86%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 業務自動化の本を探す</a></li><li><small>長い時間コードを読む人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%20%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E8%A7%92%E5%BA%A6%E8%AA%BF%E6%95%B4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでノートPCスタンドを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/xml-kakikata/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="ns-find-1"><div class="k-q">問1　root の中に &lt;x:a xmlns:x=&quot;urn:k&quot;/&gt; があるとき、当たる指定はどれ？</div><button type="button" data-ok>find(&#x27;&#123;urn:k}a&#x27;)</button><button type="button">find(&#x27;x&#x27;)</button><button type="button">find(&#x27;a&#x27;)</button><div class="k-exp" hidden>波かっこで URI を囲んで名前の前に書きます。</div></div>
+<div class="k-quiz" data-id="ns-find-2"><div class="k-q">問2　ファイルの接頭辞が x、辞書が &#123;&#x27;q&#x27;: &#x27;urn:k&#x27;} のとき、x:a を探せる指定はどれ？</div><button type="button">find(&#x27;x:a&#x27;, 辞書)</button><button type="button" data-ok>find(&#x27;q:a&#x27;, 辞書)</button><button type="button">find(&#x27;a&#x27;, 辞書)</button><div class="k-exp" hidden>使えるのは辞書に登録した側の接頭辞です。URI が同じなら一致します。</div></div>
+<div class="k-quiz" data-id="ns-find-3"><div class="k-q">問3　辞書 &#123;&#x27;q&#x27;: &#x27;urn:k&#x27;} だけを渡して find(&#x27;x:a&#x27;, 辞書) を呼ぶとどうなる？</div><button type="button" data-ok>SyntaxError が出る</button><button type="button">None が返る</button><button type="button">最初の a が返る</button><div class="k-exp" hidden>辞書に無い接頭辞 x は URI に直せないので、探す式として解釈できません。</div></div>
+<div class="k-quiz" data-id="ns-find-4"><div class="k-q">問4　&lt;r xmlns=&quot;urn:k&quot;&gt;&lt;g&gt;&lt;a/&gt;&lt;/g&gt;&lt;/r&gt; の a を root から探せる指定はどれ？</div><button type="button">find(&#x27;.//a&#x27;)</button><button type="button" data-ok>find(&#x27;.//&#123;urn:k}a&#x27;)</button><button type="button">find(&#x27;&#123;urn:k}a&#x27;)</button><div class="k-exp" hidden>a は孫なので .// が必要で、名前空間の指定も要ります。</div></div>
+<div class="k-quiz" data-id="ns-find-5"><div class="k-q">問5　Python 3.8 以降で、名前空間を問わず名前が a の子を探す指定はどれ？</div><button type="button">find(&#x27;any&#x27;)</button><button type="button" data-ok>find(&#x27;&#123;*}a&#x27;)</button><button type="button">find(&#x27;all:a&#x27;)</button><div class="k-exp" hidden>波かっこの中の * は、どの名前空間にも一致します。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>Python で読み書きする人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li><li><small>記号を何度も打つ人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/xml-kakikata/ns-kihon/"><b>xmlns の意味</b></a><a class="k-card" href="/xml-kakikata/ns-settouji/"><b>unbound prefix</b></a><a class="k-card" href="/xml-kakikata/oomoji/"><b>大文字と小文字</b></a></div>
+<div class="k-pager"><a href="/xml-kakikata/ns-kihon/">← 前: xmlns の意味</a><a href="/xml-kakikata/ns-zokusei/">次: 属性と名前空間 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>表の結果は Python 3.12 の xml.etree.ElementTree で実行した値です。</li><li>エラー文や動作は Python と Expat の版で異なる場合があります (確かめた版は Python 3.12.10、Expat 2.7.1)。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/xml-kakikata/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/xml-kakikata/about/">このサイトについて</a></div></div></footer>
+<script src="/xml-kakikata/assets/app.js" defer></script>
+</body>
+</html>

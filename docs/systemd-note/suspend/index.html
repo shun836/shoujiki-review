@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>スリープ中の予定はどうなる？OnCalendarと起動基準の違い | systemdのタイマーとサービスノート</title>
+<meta name="description" content="OnCalendar= の予定がスリープ中に過ぎると、再開後に処理されます。何回過ぎていても起動は1回です。起点から数える型の時計は、スリープ中はたいてい止まります。">
+<link rel="canonical" href="https://shoujikireview.com/systemd-note/suspend/">
+<meta property="og:title" content="スリープ中の予定はどうなる？OnCalendarと起動基準の違い | systemdのタイマーとサービスノート"><meta property="og:description" content="OnCalendar= の予定がスリープ中に過ぎると、再開後に処理されます。何回過ぎていても起動は1回です。起点から数える型の時計は、スリープ中はたいてい止まります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/systemd-note/suspend/">
+<link rel="icon" href="/systemd-note/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/systemd-note/_kit/kit.css">
+<link rel="stylesheet" href="/systemd-note/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"スリープ中の予定はどうなる？OnCalendarと起動基準の違い","description":"OnCalendar= の予定がスリープ中に過ぎると、再開後に処理されます。何回過ぎていても起動は1回です。起点から数える型の時計は、スリープ中はたいてい止まります。","url":"https://shoujikireview.com/systemd-note/suspend/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"systemdのタイマーとサービスノート","url":"https://shoujikireview.com/systemd-note/","description":"systemd の .timer と .service の書き方を、1ページに1つの場面で。OnCalendar の式と次に当てはまる時刻、Persistent=、After= と Requires= の違いを、練習問題で確かめられます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"スリープとタイマー 確認クイズ","url":"https://shoujikireview.com/systemd-note/suspend/#drill","hasPart":[{"@type":"Question","name":"スリープ中に毎時の OnCalendar 予定が5回過ぎた。再開後の起動は何回？","acceptedAnswer":{"@type":"Answer","text":"1回"}},{"@type":"Question","name":"OnBootSec= などの単調タイマーの時間は、スリープ中どうなる？","acceptedAnswer":{"@type":"Answer","text":"たいてい止まる"}},{"@type":"Question","name":"予定の時刻に機械をスリープから起こす設定は？","acceptedAnswer":{"@type":"Answer","text":"WakeSystem=true"}},{"@type":"Question","name":"OnCalendar= の予定がスリープ中に過ぎた場合の説明で合うのは？","acceptedAnswer":{"@type":"Answer","text":"再開後に過ぎた分を処理する"}},{"@type":"Question","name":"電源を切っていた分を後で実行したいときに使う設定は？","acceptedAnswer":{"@type":"Answer","text":"Persistent=true"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/systemd-note/"},{"@type":"ListItem","position":2,"name":"タイマーの設定","item":"https://shoujikireview.com/systemd-note/timer/"},{"@type":"ListItem","position":3,"name":"スリープとタイマー","item":"https://shoujikireview.com/systemd-note/suspend/"}]}</script>
+</head>
+<body data-base="/systemd-note/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/systemd-note/"><img src="/systemd-note/_kit/chars/owl.svg" alt="">systemdのタイマーとサービスノート</a>
+  <nav class="k-nav"><a href="/systemd-note/cal/">OnCalendarと時間の書き方</a><a href="/systemd-note/timer/">タイマーの設定</a><a href="/systemd-note/service/">サービスの設定</a><a href="/systemd-note/unit/">順番と置き場所</a><a href="/systemd-note/ichiran/">索引</a><a href="/systemd-note/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/systemd-note/">トップ</a> › <a href="/systemd-note/timer/">タイマーの設定</a> › スリープとタイマー</div>
+<span class="k-tag">タイマーの設定</span>
+<h1>スリープ中の予定はどうなる？OnCalendarと起動基準の違い</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/systemd-note/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">ノートパソコンを閉じている間に予定が2回過ぎたら？</div></div><div class="k-say"><div class="k-who"><img src="/systemd-note/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">カレンダー型は、再開した後に追いついて動かすのじゃ。ただし1回だけじゃぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>OnCalendar= の予定がスリープ中に過ぎると、<b>再開後に処理</b>されます。何回過ぎていても<b>起動は1回</b>です。起点から数える型の時計は、スリープ中はたいてい止まります。</div>
+<div class="k-table"><table><tr><th>タイマーの種類</th><th>スリープ中</th></tr><tr><td>OnCalendar= (壁の時計)</td><td>時計は進み、再開後に追いつく</td></tr><tr><td>OnBootSec= など (単調時計)</td><td>たいてい時間が進まない</td></tr><tr><td>WakeSystem=true</td><td>機械を起こす (対応する機器の場合)</td></tr></table></div>
+<h2>電源オフとの違い</h2>
+<p>スリープは再開後に追いつきます。電源を切った場合は、Persistent=true があるかで変わります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/systemd-note/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">予定の回数だけまとめて動く？</div></div><div class="k-say"><div class="k-who"><img src="/systemd-note/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">1回だけじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ノートパソコンで試す時の電源に</small><a href="https://www.amazon.co.jp/s?k=USB%20PD%20%E5%85%85%E9%9B%BB%E5%99%A8%2065W&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで持ち運び用の充電器を探す</a></li><li><small>持ち運びの機械の充電に</small><a href="https://www.amazon.co.jp/s?k=USB%20Type-C%20%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB%20100W&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでUSB-Cケーブルを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/systemd-note/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="suspend-1"><div class="k-q">問1　スリープ中に毎時の OnCalendar 予定が5回過ぎた。再開後の起動は何回？</div><button type="button">5回</button><button type="button">0回</button><button type="button" data-ok>1回</button><div class="k-exp" hidden>まとめて1回の起動になります。</div></div>
+<div class="k-quiz" data-id="suspend-2"><div class="k-q">問2　OnBootSec= などの単調タイマーの時間は、スリープ中どうなる？</div><button type="button" data-ok>たいてい止まる</button><button type="button">2倍で進む</button><button type="button">UTCに切り替わる</button><div class="k-exp" hidden>単調時計は一般に停止します。</div></div>
+<div class="k-quiz" data-id="suspend-3"><div class="k-q">問3　予定の時刻に機械をスリープから起こす設定は？</div><button type="button">Persistent=true</button><button type="button">RemainAfterElapse=true</button><button type="button" data-ok>WakeSystem=true</button><div class="k-exp" hidden>起こすのは WakeSystem です。機器の対応が必要です。</div></div>
+<div class="k-quiz" data-id="suspend-4"><div class="k-q">問4　OnCalendar= の予定がスリープ中に過ぎた場合の説明で合うのは？</div><button type="button">タイマーの設定が消える</button><button type="button">次の予定まで何もしない</button><button type="button" data-ok>再開後に過ぎた分を処理する</button><div class="k-exp" hidden>壁の時計は進むので、再開すると追いつきます。</div></div>
+<div class="k-quiz" data-id="suspend-5"><div class="k-q">問5　電源を切っていた分を後で実行したいときに使う設定は？</div><button type="button" data-ok>Persistent=true</button><button type="button">AccuracySec=1us</button><button type="button">WakeSystem=true</button><div class="k-exp" hidden>Persistent が前回の実行時刻を記録します。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>持ち運ぶ機械を守りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%20%E3%82%B1%E3%83%BC%E3%82%B9%2014%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでパソコンケースを探す</a></li><li><small>画面を閉じて試す時に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%AC%E3%82%B9%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E5%B0%8F%E5%9E%8B&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/systemd-note/persistent/"><b>Persistent=</b></a><a class="k-card" href="/systemd-note/monotonic/"><b>OnBootSecなど</b></a></div>
+<div class="k-pager"><a href="/systemd-note/random-delay/">← 前: RandomizedDelaySec=</a><a href="/systemd-note/already-active/">次: 2回目が動かない →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://man7.org/linux/man-pages/man5/systemd.timer.5.html" rel="noopener">Linux man-pages「systemd.timer」</a> (2026年12月25日に確認)</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/systemd-note/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/systemd-note/about/">このサイトについて</a></div></div></footer>
+<script src="/systemd-note/assets/app.js" defer></script>
+</body>
+</html>

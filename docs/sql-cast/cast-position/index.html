@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SQLite で CAST(7 / 2 AS REAL) は 3.0｜割る前に変換する | SQLの型の変換と比べ方ノート</title>
+<meta name="description" content="SQLite では、CAST(a / b AS REAL) は整数の割り算をした後で変換します。CAST(a AS REAL) / b のように、割る前の値を変換します。">
+<link rel="canonical" href="https://shoujikireview.com/sql-cast/cast-position/">
+<meta property="og:title" content="SQLite で CAST(7 / 2 AS REAL) は 3.0｜割る前に変換する | SQLの型の変換と比べ方ノート"><meta property="og:description" content="SQLite では、CAST(a / b AS REAL) は整数の割り算をした後で変換します。CAST(a AS REAL) / b のように、割る前の値を変換します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-cast/cast-position/">
+<link rel="icon" href="/sql-cast/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-cast/_kit/kit.css">
+<link rel="stylesheet" href="/sql-cast/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"SQLite で CAST(7 / 2 AS REAL) は 3.0｜割る前に変換する","description":"SQLite では、CAST(a / b AS REAL) は整数の割り算をした後で変換します。CAST(a AS REAL) / b のように、割る前の値を変換します。","url":"https://shoujikireview.com/sql-cast/cast-position/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLの型の変換と比べ方ノート","url":"https://shoujikireview.com/sql-cast/","description":"SQL で 10 と '10' が一致しない、割り算の小数が消える、並び順がおかしい。型の変換と比べ方が原因の場面を、SQLite で実行した結果で確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"CAST を書く位置 確認クイズ","url":"https://shoujikireview.com/sql-cast/cast-position/#drill","hasPart":[{"@type":"Question","name":"SQLite では、SELECT CAST(9 / 2 AS REAL) の結果は？","acceptedAnswer":{"@type":"Answer","text":"4.0"}},{"@type":"Question","name":"SQLite では、SELECT (1 + 2) / 2 * 1.0 の結果は？","acceptedAnswer":{"@type":"Answer","text":"1.0"}},{"@type":"Question","name":"SQLite では、結果が 1.25 になる SQL はどれ？","acceptedAnswer":{"@type":"Answer","text":"SELECT CAST(5 AS REAL) / 4"}},{"@type":"Question","name":"SQLite で、CAST(a / b AS REAL) の小数部が失われる段階はどれ？","acceptedAnswer":{"@type":"Answer","text":"中の a / b を計算した時"}},{"@type":"Question","name":"SQLite で、整数の列の合計 sum(x) を件数で割って平均を出すとき、小数を保つ書き方はどれ？","acceptedAnswer":{"@type":"Answer","text":"sum(x) * 1.0 / count(x)"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-cast/"},{"@type":"ListItem","position":2,"name":"割り算と小数","item":"https://shoujikireview.com/sql-cast/warizan/"},{"@type":"ListItem","position":3,"name":"CAST を書く位置","item":"https://shoujikireview.com/sql-cast/cast-position/"}]}</script>
+</head>
+<body data-base="/sql-cast/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-cast/"><img src="/sql-cast/_kit/chars/owl.svg" alt="">SQLの型の変換と比べ方ノート</a>
+  <nav class="k-nav"><a href="/sql-cast/hikaku/">比べ方</a><a href="/sql-cast/henkan/">型の変換</a><a href="/sql-cast/warizan/">割り算と小数</a><a href="/sql-cast/kara/">空文字と NULL</a><a href="/sql-cast/narabi/">並び順とまとめ方</a><a href="/sql-cast/ichiran/">索引</a><a href="/sql-cast/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-cast/">トップ</a> › <a href="/sql-cast/warizan/">割り算と小数</a> › CAST を書く位置</div>
+<span class="k-tag">割り算と小数</span>
+<h1>SQLite で CAST(7 / 2 AS REAL) は 3.0｜割る前に変換する</h1>
+<div class="k-meta"><span>SQLite で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-cast/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">CAST で REAL にしたのに、3.0 になって 3.5 にならないよ。</div></div><div class="k-say"><div class="k-who"><img src="/sql-cast/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">かっこの中の割り算が先に終わっておる。できあがった 3 を小数にしただけじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>SQLite では、CAST(a / b AS REAL) は<b>整数の割り算をした後</b>で変換します。CAST(a AS REAL) / b のように、割る前の値を変換します。</div>
+<h2>思ったとおりにならない例</h2>
+<p class="pl"><b>準備の表</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">CREATE TABLE t(id INTEGER);&#10;INSERT INTO t VALUES (1);</pre><p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT CAST(7 / 2 AS REAL) FROM t</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">3.0</pre>
+<h2>型を意識した書き方</h2>
+<p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT CAST(7 AS REAL) / 2 FROM t</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">3.5</pre>
+<h2>CAST を書く位置 の決まり</h2>
+<p>かっこの内側が先に計算されます。AVG のように小数を返す関数を使う場合は、この書き分けが要りません。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-cast/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">REAL にすれば小数が戻ると思った。</div></div><div class="k-say"><div class="k-who"><img src="/sql-cast/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">捨てた小数は戻らぬのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>問題を解いて身に付けたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>型ごとの結果を書き出して比べる人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-cast/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="cast-position-1"><div class="k-q">問1　SQLite では、SELECT CAST(9 / 2 AS REAL) の結果は？</div><button type="button">5.0</button><button type="button" data-ok>4.0</button><button type="button">4.5</button><button type="button">4</button><div class="k-exp" hidden>9 / 2 の 4 を小数型にした 4.0 です。</div></div>
+<div class="k-quiz" data-id="cast-position-2"><div class="k-q">問2　SQLite では、SELECT (1 + 2) / 2 * 1.0 の結果は？</div><button type="button" data-ok>1.0</button><button type="button">2.0</button><button type="button">1</button><button type="button">1.5</button><div class="k-exp" hidden>整数の割り算の 1 に 1.0 を掛けるので 1.0 です。</div></div>
+<div class="k-quiz" data-id="cast-position-3"><div class="k-q">問3　SQLite では、結果が 1.25 になる SQL はどれ？</div><button type="button">SELECT 5 / 4 * 1.0</button><button type="button">SELECT CAST(5 / 4 AS REAL)</button><button type="button" data-ok>SELECT CAST(5 AS REAL) / 4</button><div class="k-exp" hidden>割る前の 5 が小数型なら 1.25 になります。</div></div>
+<div class="k-quiz" data-id="cast-position-4"><div class="k-q">問4　SQLite で、CAST(a / b AS REAL) の小数部が失われる段階はどれ？</div><button type="button">結果を画面に出す時</button><button type="button">REAL に変換した時</button><button type="button" data-ok>中の a / b を計算した時</button><div class="k-exp" hidden>整数どうしの割り算が先に行われます。</div></div>
+<div class="k-quiz" data-id="cast-position-5"><div class="k-q">問5　SQLite で、整数の列の合計 sum(x) を件数で割って平均を出すとき、小数を保つ書き方はどれ？</div><button type="button">CAST(sum(x) / count(x) AS REAL)</button><button type="button" data-ok>sum(x) * 1.0 / count(x)</button><button type="button">sum(x) / count(x) * 1.0</button><div class="k-exp" hidden>割る前に小数にする必要があります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>SQL を型の決まりから学び直す人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL 入門書を探す</a></li><li><small>関数や構文を手元で引きたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AA%E3%83%95%E3%82%A1%E3%83%AC%E3%83%B3%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の逆引き本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-cast/int-division/"><b>整数の割り算</b></a></div>
+<div class="k-pager"><a href="/sql-cast/int-division/">← 前: 整数の割り算</a><a href="/sql-cast/modulo/">次: 余りの % と型 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/lang_expr.html" rel="noopener">SQLite「SQL Language Expressions」</a> (2026年12月24日に確認)</li><li>例と問題の結果は SQLite のものです。ほかのデータベース製品では結果が変わる場合があります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-cast/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-cast/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-cast/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ORDER BY ? に列名を渡しても並ばない｜プレースホルダは値の場所 | SQLの並べかえORDER BYノート</title>
+<meta name="description" content="ORDER BY ? に渡した文字列は 定数の値 になり、列の指定になりません。許す列名を決めた一覧から選ぶか、CASE で分けます。">
+<link rel="canonical" href="https://shoujikireview.com/sql-narabi/param-column/">
+<meta property="og:title" content="ORDER BY ? に列名を渡しても並ばない｜プレースホルダは値の場所 | SQLの並べかえORDER BYノート"><meta property="og:description" content="ORDER BY ? に渡した文字列は 定数の値 になり、列の指定になりません。許す列名を決めた一覧から選ぶか、CASE で分けます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-narabi/param-column/">
+<link rel="icon" href="/sql-narabi/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-narabi/_kit/kit.css">
+<link rel="stylesheet" href="/sql-narabi/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"ORDER BY ? に列名を渡しても並ばない｜プレースホルダは値の場所","description":"ORDER BY ? に渡した文字列は 定数の値 になり、列の指定になりません。許す列名を決めた一覧から選ぶか、CASE で分けます。","url":"https://shoujikireview.com/sql-narabi/param-column/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"SQLの並べかえORDER BYノート","url":"https://shoujikireview.com/sql-narabi/","description":"2列で並べたい、番号つきの名前を数の順にしたい、件数の多い順にしたい。ORDER BY でつまずく場面を1ページに1つずつ、実行した結果で確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"並べる列を ? で渡す 確認クイズ","url":"https://shoujikireview.com/sql-narabi/param-column/#drill","hasPart":[{"@type":"Question","name":"SQLite では、表 t(k, n) の行が ('a', 3)、('b', 1)、('c', 2) のとき、SELECT k FROM t ORDER BY CASE 'n' WHEN 'n' THEN n END; の結果は？","acceptedAnswer":{"@type":"Answer","text":"b、c、a"}},{"@type":"Question","name":"SQLite では、表 t(k, n) の行が ('a', 3)、('b', 1)、('c', 2) のとき、SELECT k FROM t ORDER BY CASE 'k' WHEN 'n' THEN n END, k DESC; の結果は？","acceptedAnswer":{"@type":"Answer","text":"c、b、a"}},{"@type":"Question","name":"SQL のプレースホルダ ? で安全に渡せるのはどれ？","acceptedAnswer":{"@type":"Answer","text":"WHERE で比べる値"}},{"@type":"Question","name":"画面で選んだ列で並べるとき、安全な組み立て方は？","acceptedAnswer":{"@type":"Answer","text":"許可した列名の一覧にあるかを調べてから使う"}},{"@type":"Question","name":"向き (ASC か DESC) を画面で切り替えたいとき、向いた方法は？","acceptedAnswer":{"@type":"Answer","text":"プログラム側でどちらかの固定の文字列を選ぶ"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-narabi/"},{"@type":"ListItem","position":2,"name":"指定の書き方","item":"https://shoujikireview.com/sql-narabi/kakikata/"},{"@type":"ListItem","position":3,"name":"並べる列を ? で渡す","item":"https://shoujikireview.com/sql-narabi/param-column/"}]}</script>
+</head>
+<body data-base="/sql-narabi/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-narabi/"><img src="/sql-narabi/_kit/chars/owl.svg" alt="">SQLの並べかえORDER BYノート</a>
+  <nav class="k-nav"><a href="/sql-narabi/retsu/">複数の列</a><a href="/sql-narabi/kakikata/">指定の書き方</a><a href="/sql-narabi/shiki/">式で並べる</a><a href="/sql-narabi/matome/">まとめた結果</a><a href="/sql-narabi/ichiran/">索引</a><a href="/sql-narabi/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-narabi/">トップ</a> › <a href="/sql-narabi/kakikata/">指定の書き方</a> › 並べる列を ? で渡す</div>
+<span class="k-tag">指定の書き方</span>
+<h1>ORDER BY ? に列名を渡しても並ばない｜プレースホルダは値の場所</h1>
+<div class="k-meta"><span>SQLite の実行結果つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-narabi/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">プログラムから並べる列を選びたくて ? に &#x27;price&#x27; を渡したの。</div></div><div class="k-say"><div class="k-who"><img src="/sql-narabi/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">? に入るのは値じゃ。列の名前としては扱われぬ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>ORDER BY ? に渡した文字列は <b>定数の値</b> になり、列の指定になりません。許す列名を決めた一覧から選ぶか、CASE で分けます。</div>
+<h2>思ったとおりにならない SQL</h2>
+<p class="pl"><b>準備の表</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">CREATE TABLE goods(name, price);&#10;INSERT INTO goods VALUES ('desk', 8000), ('pin', 100), ('lamp', 2500);</pre><p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT name, price FROM goods ORDER BY 'price', name;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">desk | 8000&#10;lamp | 2500&#10;pin | 100</pre>
+<h2>書き直した SQL</h2>
+<p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT name, price FROM goods ORDER BY CASE 'price' WHEN 'price' THEN price END, name;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">pin | 100&#10;lamp | 2500&#10;desk | 8000</pre>
+<h2>並べる列を ? で渡す の考え方</h2>
+<p>上の1つ目の SQL は、? に &#x27;price&#x27; を入れた場合と同じ意味になる形です。2つ目の CASE の形なら、CASE の直後の &#x27;price&#x27; を ? に置き換えて渡せます。列名を文字列連結で SQL に埋め込む場合は、利用者の入力をそのまま使わず、決めた候補と一致するか確かめてからにします。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-narabi/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">入力された列名を、そのまま文につなげちゃだめ？</div></div><div class="k-say"><div class="k-who"><img src="/sql-narabi/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">どんな文でも書き足せてしまう。候補の一覧にある名前だけを使うのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>並べかえや集計の書き方を手元で引きたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AA%E3%83%95%E3%82%A1%E3%83%AC%E3%83%B3%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の逆引き本を探す</a></li><li><small>引用符やかっこを打つ場面が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで打ちやすいキーボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-narabi/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="param-column-1"><div class="k-q">問1　SQLite では、表 t(k, n) の行が (&#x27;a&#x27;, 3)、(&#x27;b&#x27;, 1)、(&#x27;c&#x27;, 2) のとき、SELECT k FROM t ORDER BY CASE &#x27;n&#x27; WHEN &#x27;n&#x27; THEN n END; の結果は？</div><button type="button">a、b、c</button><button type="button">a、c、b</button><button type="button" data-ok>b、c、a</button><div class="k-exp" hidden>CASE が n の値を返すので、n の小さい順になります。</div></div>
+<div class="k-quiz" data-id="param-column-2"><div class="k-q">問2　SQLite では、表 t(k, n) の行が (&#x27;a&#x27;, 3)、(&#x27;b&#x27;, 1)、(&#x27;c&#x27;, 2) のとき、SELECT k FROM t ORDER BY CASE &#x27;k&#x27; WHEN &#x27;n&#x27; THEN n END, k DESC; の結果は？</div><button type="button">b、c、a</button><button type="button" data-ok>c、b、a</button><button type="button">a、b、c</button><div class="k-exp" hidden>どの WHEN にも当たらず全行が NULL で同じになり、次の k の降順が使われます。</div></div>
+<div class="k-quiz" data-id="param-column-3"><div class="k-q">問3　SQL のプレースホルダ ? で安全に渡せるのはどれ？</div><button type="button">表の名前</button><button type="button" data-ok>WHERE で比べる値</button><button type="button">並べる列の名前</button><div class="k-exp" hidden>? は値の位置に使う仕組みで、名前は渡せません。</div></div>
+<div class="k-quiz" data-id="param-column-4"><div class="k-q">問4　画面で選んだ列で並べるとき、安全な組み立て方は？</div><button type="button">入力をそのまま SQL につなぐ</button><button type="button">入力を単引用符で囲んで ORDER BY に置く</button><button type="button" data-ok>許可した列名の一覧にあるかを調べてから使う</button><div class="k-exp" hidden>引用符で囲むと定数になり、そのままつなぐと文を書き換えられます。</div></div>
+<div class="k-quiz" data-id="param-column-5"><div class="k-q">問5　向き (ASC か DESC) を画面で切り替えたいとき、向いた方法は？</div><button type="button">? に &#x27;DESC&#x27; を渡す</button><button type="button" data-ok>プログラム側でどちらかの固定の文字列を選ぶ</button><button type="button">列の値に DESC を足す</button><div class="k-exp" hidden>ASC や DESC はキーワードなので、値としては渡せません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>SELECT の書き方から順に学びたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL 入門書を探す</a></li><li><small>自分で手を動かして身に付けたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-narabi/number-text/"><b>引用符の付いた指定</b></a><a class="k-card" href="/sql-narabi/alias-order/"><b>別名で並べる</b></a><a class="k-card" href="/sql-nyumon/lessons/order-by/"><b>ORDER BY の基本の形</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-narabi/number-text/">← 前: 引用符の付いた指定</a><a href="/sql-narabi/alias-order/">次: 別名で並べる →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は SQLite で実行して確かめました。</li><li>例と問題の結果は SQLite のものです。ほかのデータベース製品では結果が変わる場合があります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-narabi/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-narabi/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-narabi/assets/app.js" defer></script>
+</body>
+</html>

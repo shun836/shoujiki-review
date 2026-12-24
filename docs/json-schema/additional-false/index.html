@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>余分な項目を禁止する｜additionalProperties: false の書き方 | JSON Schemaの書き方ノート</title>
+<meta name="description" content="&quot;additionalProperties&quot;: false で、同じスキーマの properties と patternProperties にない項目を断ります。書かなければ余分な項目は自由です。">
+<link rel="canonical" href="https://shoujikireview.com/json-schema/additional-false/">
+<meta property="og:title" content="余分な項目を禁止する｜additionalProperties: false の書き方 | JSON Schemaの書き方ノート"><meta property="og:description" content="&quot;additionalProperties&quot;: false で、同じスキーマの properties と patternProperties にない項目を断ります。書かなければ余分な項目は自由です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/json-schema/additional-false/">
+<link rel="icon" href="/json-schema/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/json-schema/_kit/kit.css">
+<link rel="stylesheet" href="/json-schema/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"余分な項目を禁止する｜additionalProperties: false の書き方","description":"\"additionalProperties\": false で、同じスキーマの properties と patternProperties にない項目を断ります。書かなければ余分な項目は自由です。","url":"https://shoujikireview.com/json-schema/additional-false/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"JSON Schemaの書き方ノート","url":"https://shoujikireview.com/json-schema/","description":"JSON Schema の書き方を1ページに1場面ずつまとめたサイトです。スキーマとデータを並べて、通るか落ちるかを表と問題で確かめられます。基準の版は 2020-12 です。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"余分な項目を禁止する 確認クイズ","url":"https://shoujikireview.com/json-schema/additional-false/#drill","hasPart":[{"@type":"Question","name":"2020-12 で、スキーマ { \"properties\": { \"a\": {} }, \"additionalProperties\": false } を当てます。次のうち通るデータは？","acceptedAnswer":{"@type":"Answer","text":"{}"}},{"@type":"Question","name":"スキーマ { \"additionalProperties\": { \"type\": \"boolean\" } } をデータ { \"x\": true, \"y\": 0 } に当てた結果は？(2020-12)","acceptedAnswer":{"@type":"Answer","text":"落ちる (y が真偽値でない)"}},{"@type":"Question","name":"additionalProperties を書かないときの余分な項目は？","acceptedAnswer":{"@type":"Answer","text":"どんな値でも許される"}},{"@type":"Question","name":"properties を書かずに additionalProperties を false にすると通るのは？(patternProperties もなし)","acceptedAnswer":{"@type":"Answer","text":"項目が1つもないオブジェクト"}},{"@type":"Question","name":"外側に additionalProperties: false を書くと、内側のオブジェクトの余分な項目は？","acceptedAnswer":{"@type":"Answer","text":"内側は別に指定が必要"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/json-schema/"},{"@type":"ListItem","position":2,"name":"オブジェクトの項目","item":"https://shoujikireview.com/json-schema/object/"},{"@type":"ListItem","position":3,"name":"余分な項目を禁止する","item":"https://shoujikireview.com/json-schema/additional-false/"}]}</script>
+</head>
+<body data-base="/json-schema/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/json-schema/"><img src="/json-schema/_kit/chars/owl.svg" alt="">JSON Schemaの書き方ノート</a>
+  <nav class="k-nav"><a href="/json-schema/kata/">型と値</a><a href="/json-schema/object/">オブジェクトの項目</a><a href="/json-schema/hairetsu/">配列</a><a href="/json-schema/kumiawase/">組み合わせと再利用</a><a href="/json-schema/ichiran/">索引</a><a href="/json-schema/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/json-schema/">トップ</a> › <a href="/json-schema/object/">オブジェクトの項目</a> › 余分な項目を禁止する</div>
+<span class="k-tag">オブジェクトの項目</span>
+<h1>余分な項目を禁止する｜additionalProperties: false の書き方</h1>
+<div class="k-meta"><span>基準の版は 2020-12。違いがある所は draft-07 も記載</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/json-schema/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">知らない項目が混ざっていたら、落としたいな。</div></div><div class="k-say"><div class="k-who"><img src="/json-schema/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">additionalProperties を false にするのじゃ。書いておらぬ名前を断れるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>&quot;additionalProperties&quot;: false</b> で、同じスキーマの properties と patternProperties にない項目を断ります。書かなければ余分な項目は自由です。</div>
+<h2>スキーマ 2例</h2>
+<div class="ex"><div class="ex-h"><b>1. スキーマ (2020-12)</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: { &quot;id&quot;: { &quot;type&quot;: &quot;integer&quot; } },
+  &quot;additionalProperties&quot;: false
+}</div></div>
+<div class="k-table"><table><tr><th>データ</th><th>結果</th><th>理由</th></tr><tr><td>{ &quot;id&quot;: 1 }</td><td>通る</td><td>書いた項目だけ</td></tr><tr><td>{ &quot;id&quot;: 1, &quot;memo&quot;: &quot;&quot; }</td><td>落ちる</td><td>memo は書いていない</td></tr><tr><td>{}</td><td>通る</td><td>必須にはしていない</td></tr></table></div>
+<h2>余分な項目の型だけを決める</h2>
+<div class="ex"><div class="ex-h"><b>2. スキーマ (2020-12)</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">{
+  &quot;properties&quot;: { &quot;title&quot;: {} },
+  &quot;additionalProperties&quot;: { &quot;type&quot;: &quot;number&quot;, &quot;minimum&quot;: 0 }
+}</div></div>
+<div class="k-table"><table><tr><th>データ</th><th>結果</th><th>理由</th></tr><tr><td>{ &quot;title&quot;: &quot;国語&quot;, &quot;mon&quot;: 80, &quot;tue&quot;: 0 }</td><td>通る</td><td>余分は0以上の数</td></tr><tr><td>{ &quot;title&quot;: &quot;数学&quot;, &quot;mon&quot;: -1 }</td><td>落ちる</td><td>余分が負の数</td></tr><tr><td>{ &quot;title&quot;: 3 }</td><td>通る</td><td>title は条件なし</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/json-schema/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">false にすれば、書いた項目は全部必須になる？</div></div><div class="k-say"><div class="k-who"><img src="/json-schema/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">ならんのじゃ。必須は required の仕事じゃよ。</div></div></div>
+<div class="k-point"><b>入れ子にも書く</b>内側のオブジェクトで余分を断りたいときは、内側にも additionalProperties を書きます。</div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>API の入力を作り込む人に</small><a href="https://www.amazon.co.jp/s?k=Web%20API%20%E8%A8%AD%E8%A8%88%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWeb API 設計の本を探す</a></li><li><small>Python で読み込んだデータを扱う人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPythonの入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/json-schema/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="additional-false-1"><div class="k-q">問1　2020-12 で、スキーマ { &quot;properties&quot;: { &quot;a&quot;: {} }, &quot;additionalProperties&quot;: false } を当てます。次のうち通るデータは？</div><button type="button" data-ok>{}</button><button type="button">{ &quot;A&quot;: 1 }</button><button type="button">{ &quot;a&quot;: 1, &quot;b&quot;: 2 }</button><div class="k-exp" hidden>空なら余分な項目はありません。A と a は別の名前です。</div></div>
+<div class="k-quiz" data-id="additional-false-2"><div class="k-q">問2　スキーマ { &quot;additionalProperties&quot;: { &quot;type&quot;: &quot;boolean&quot; } } をデータ { &quot;x&quot;: true, &quot;y&quot;: 0 } に当てた結果は？(2020-12)</div><button type="button">通る (余分は自由だから)</button><button type="button" data-ok>落ちる (y が真偽値でない)</button><button type="button">通る (x が合うから)</button><div class="k-exp" hidden>properties がないので、全部の項目が追加の扱いです。</div></div>
+<div class="k-quiz" data-id="additional-false-3"><div class="k-q">問3　additionalProperties を書かないときの余分な項目は？</div><button type="button" data-ok>どんな値でも許される</button><button type="button">文字列だけ許される</button><button type="button">すべて断られる</button><div class="k-exp" hidden>制限は書いた分だけ付きます。</div></div>
+<div class="k-quiz" data-id="additional-false-4"><div class="k-q">問4　properties を書かずに additionalProperties を false にすると通るのは？(patternProperties もなし)</div><button type="button" data-ok>項目が1つもないオブジェクト</button><button type="button">どんなオブジェクトも</button><button type="button">文字列の項目だけのもの</button><div class="k-exp" hidden>どの名前も「追加」になるため、空だけが残ります。</div></div>
+<div class="k-quiz" data-id="additional-false-5"><div class="k-q">問5　外側に additionalProperties: false を書くと、内側のオブジェクトの余分な項目は？</div><button type="button">自動で断られる</button><button type="button" data-ok>内側は別に指定が必要</button><button type="button">外側の指定が全階層に届く</button><div class="k-exp" hidden>効くのは書いた階層の項目名だけです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>通る例と落ちる例をテストにしたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%BD%E3%83%95%E3%83%88%E3%82%A6%E3%82%A7%E3%82%A2%E3%83%86%E3%82%B9%E3%83%88%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでソフトウェアテストの本を探す</a></li><li><small>必須と任意を書き分けて相談したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20A3%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでホワイトボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/json-schema/additional-allof/"><b>allOf と additionalProperties: false を併せると全部落ちる理由</b></a><a class="k-card" href="/json-schema/typo/"><b>綴り間違いが素通りする</b></a><a class="k-card" href="/json-schema/required-properties/"><b>required と properties の違い</b></a></div>
+<div class="k-pager"><a href="/json-schema/nest-required/">← 前: 入れ子のオブジェクトの必須</a><a href="/json-schema/typo/">次: 綴り間違いが素通りする →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://json-schema.org/understanding-json-schema/reference/object" rel="noopener">Understanding JSON Schema: object (json-schema.org)</a> (2026年12月25日に確認)</li><li>通る・落ちるの結果は、公式仕様の決まりに沿って確かめています。実際の部品は版や設定で結果が違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/json-schema/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/json-schema/about/">このサイトについて</a></div></div></footer>
+<script src="/json-schema/assets/app.js" defer></script>
+</body>
+</html>

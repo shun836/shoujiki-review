@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COUNT(DISTINCT a || b) が少なく数える｜2列の組の区切り忘れ | SQLの集計関数の落とし穴ノート</title>
+<meta name="description" content="SQLite の count(DISTINCT) は引数が1つです。2列をつなぐと (1, 23) と (12, 3) が同じ &#x27;123&#x27; になります。SELECT DISTINCT a, b の行数を数えます。">
+<link rel="canonical" href="https://shoujikireview.com/sql-shuukei-ana/count-pair/">
+<meta property="og:title" content="COUNT(DISTINCT a || b) が少なく数える｜2列の組の区切り忘れ | SQLの集計関数の落とし穴ノート"><meta property="og:description" content="SQLite の count(DISTINCT) は引数が1つです。2列をつなぐと (1, 23) と (12, 3) が同じ &#x27;123&#x27; になります。SELECT DISTINCT a, b の行数を数えます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-shuukei-ana/count-pair/">
+<link rel="icon" href="/sql-shuukei-ana/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-shuukei-ana/_kit/kit.css">
+<link rel="stylesheet" href="/sql-shuukei-ana/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"COUNT(DISTINCT a || b) が少なく数える｜2列の組の区切り忘れ","description":"SQLite の count(DISTINCT) は引数が1つです。2列をつなぐと (1, 23) と (12, 3) が同じ '123' になります。SELECT DISTINCT a, b の行数を数えます。","url":"https://shoujikireview.com/sql-shuukei-ana/count-pair/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLの集計関数の落とし穴ノート","url":"https://shoujikireview.com/sql-shuukei-ana/","description":"SQL の平均・合計・件数が合わない。集計関数でつまずく場面を1ページに1つずつ、実行した結果で確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"2列の組の件数 確認クイズ","url":"https://shoujikireview.com/sql-shuukei-ana/count-pair/#drill","hasPart":[{"@type":"Question","name":"SQLite では、表 t(a, b) の行が (2, 45)、(24, 5)、(7, 7)のとき、SELECT count(DISTINCT concat(a, b)) FROM t; の結果は？","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"SQLite では、表 t(a, b) の行が (2, 45)、(24, 5)、(7, 7)のとき、SELECT count(*) FROM (SELECT DISTINCT a, b FROM t); の結果は？","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"SQLite では、表 t(a, b) の行が (2, 45)、(24, 5)、(7, 7)のとき、SELECT count(DISTINCT concat_ws('-', a, b)) FROM t; の結果は？","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"SQLite で、count(DISTINCT a, b) を実行するとどうなりますか。","acceptedAnswer":{"@type":"Answer","text":"エラーになる"}},{"@type":"Question","name":"SQLite で、行 (1, 23) と (12, 3) を区切りなしでつないで数えると1種類になる理由はどれですか。","acceptedAnswer":{"@type":"Answer","text":"どちらも '123' という同じ文字列になる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-shuukei-ana/"},{"@type":"ListItem","position":2,"name":"件数の数え方","item":"https://shoujikireview.com/sql-shuukei-ana/kazoe/"},{"@type":"ListItem","position":3,"name":"2列の組の件数","item":"https://shoujikireview.com/sql-shuukei-ana/count-pair/"}]}</script>
+</head>
+<body data-base="/sql-shuukei-ana/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-shuukei-ana/"><img src="/sql-shuukei-ana/_kit/chars/owl.svg" alt="">SQLの集計関数の落とし穴ノート</a>
+  <nav class="k-nav"><a href="/sql-shuukei-ana/heikin/">平均と割合</a><a href="/sql-shuukei-ana/kazu/">丸めと数の型</a><a href="/sql-shuukei-ana/moji/">文字で入った値</a><a href="/sql-shuukei-ana/kazoe/">件数の数え方</a><a href="/sql-shuukei-ana/gyou/">選ぶ値と行</a><a href="/sql-shuukei-ana/taishou/">集計の対象</a><a href="/sql-shuukei-ana/ichiran/">索引</a><a href="/sql-shuukei-ana/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-shuukei-ana/">トップ</a> › <a href="/sql-shuukei-ana/kazoe/">件数の数え方</a> › 2列の組の件数</div>
+<span class="k-tag">件数の数え方</span>
+<h1>COUNT(DISTINCT a || b) が少なく数える｜2列の組の区切り忘れ</h1>
+<div class="k-meta"><span>SQLite で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-shuukei-ana/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">2つの列の組を、つなげて数えたら少ないの。</div></div><div class="k-say"><div class="k-who"><img src="/sql-shuukei-ana/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">区切りなしでつなぐと、違う組が同じ文字列になるのじゃ。区切りを入れるか SELECT DISTINCT を数えるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>SQLite の count(DISTINCT) は引数が1つです。2列をつなぐと <b>(1, 23) と (12, 3) が同じ &#x27;123&#x27;</b> になります。SELECT DISTINCT a, b の行数を数えます。</div>
+<h2>思ったとおりにならない SQL</h2>
+<p class="pl"><b>準備の表</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">CREATE TABLE t(a, b);&#10;INSERT INTO t VALUES (1, 23), (12, 3), (1, 23);</pre><p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT count(DISTINCT concat(a, b)) FROM t;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">1</pre>
+<h2>書き直した SQL</h2>
+<p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT count(&#42;) FROM (SELECT DISTINCT a, b FROM t);</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">2</pre>
+<h2>組のまま数える</h2>
+<p>a || b でつないでも、例の表では concat(a, b) と同じ結果です。区切りの文字を入れる方法もありますが、値に同じ文字が含まれると再び重なります。副問い合わせで DISTINCT した行を数えると、列の境目が保たれます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-shuukei-ana/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">count(DISTINCT a, b) と書けないの？</div></div><div class="k-say"><div class="k-who"><img src="/sql-shuukei-ana/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">SQLite ではエラーになる。製品によって書き方が違うのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>平均や件数を業務の集計に使う人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E3%83%87%E3%83%BC%E3%82%BF%E5%88%86%E6%9E%90%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL データ分析の本を探す</a></li><li><small>対象になる行を書き出して確かめる人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-shuukei-ana/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="count-pair-1"><div class="k-q">問1　SQLite では、表 t(a, b) の行が (2, 45)、(24, 5)、(7, 7)のとき、SELECT count(DISTINCT concat(a, b)) FROM t; の結果は？</div><button type="button">1</button><button type="button">3</button><button type="button" data-ok>2</button><div class="k-exp" hidden>&#x27;245&#x27; が2行で重なり、&#x27;77&#x27; と合わせて2種類です。</div></div>
+<div class="k-quiz" data-id="count-pair-2"><div class="k-q">問2　SQLite では、表 t(a, b) の行が (2, 45)、(24, 5)、(7, 7)のとき、SELECT count(*) FROM (SELECT DISTINCT a, b FROM t); の結果は？</div><button type="button">2</button><button type="button" data-ok>3</button><button type="button">1</button><div class="k-exp" hidden>組としては3つとも違います。</div></div>
+<div class="k-quiz" data-id="count-pair-3"><div class="k-q">問3　SQLite では、表 t(a, b) の行が (2, 45)、(24, 5)、(7, 7)のとき、SELECT count(DISTINCT concat_ws(&#x27;-&#x27;, a, b)) FROM t; の結果は？</div><button type="button" data-ok>3</button><button type="button">1</button><button type="button">2</button><div class="k-exp" hidden>区切りで &#x27;2-45&#x27; と &#x27;24-5&#x27; が区別できます。</div></div>
+<div class="k-quiz" data-id="count-pair-4"><div class="k-q">問4　SQLite で、count(DISTINCT a, b) を実行するとどうなりますか。</div><button type="button">2列の組の種類数が返る</button><button type="button">a の種類数だけが返る</button><button type="button" data-ok>エラーになる</button><div class="k-exp" hidden>DISTINCT の集計は引数が1つでなければなりません。</div></div>
+<div class="k-quiz" data-id="count-pair-5"><div class="k-q">問5　SQLite で、行 (1, 23) と (12, 3) を区切りなしでつないで数えると1種類になる理由はどれですか。</div><button type="button" data-ok>どちらも &#x27;123&#x27; という同じ文字列になる</button><button type="button">DISTINCT は先頭の字だけを比べる</button><button type="button">足し算されて同じ数になる</button><div class="k-exp" hidden>列の境目が文字列に残りません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>問題を解いて身に付けたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>本の集計の項目に目印を付ける人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E3%82%A4%E3%83%B3%E3%83%87%E3%83%83%E3%82%AF%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで付せんを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-shuukei-ana/count-condition/"><b>COUNT に条件</b></a><a class="k-card" href="/sql-shuukei-ana/unique-by-month/"><b>月別の人数の合計</b></a></div>
+<div class="k-pager"><a href="/sql-shuukei-ana/count-condition/">← 前: COUNT に条件</a><a href="/sql-shuukei-ana/unique-by-month/">次: 月別の人数の合計 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は SQLite で実行して確かめました。</li><li>例と問題の結果は SQLite のものです。ほかのデータベース製品では結果が変わる場合があります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-shuukei-ana/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-shuukei-ana/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-shuukei-ana/assets/app.js" defer></script>
+</body>
+</html>

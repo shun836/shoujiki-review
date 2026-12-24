@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonの Incorrect padding の原因と直し方 (Base64) | Base64のしくみノート</title>
+<meta name="description" content="まず空白や改行を除いた文字数を調べます。4で割った余りが2か3なら = を足し、1なら文字の欠けや混入を疑います。">
+<link rel="canonical" href="https://shoujikireview.com/base64-note/incorrect-padding/">
+<meta property="og:title" content="Pythonの Incorrect padding の原因と直し方 (Base64) | Base64のしくみノート"><meta property="og:description" content="まず空白や改行を除いた文字数を調べます。4で割った余りが2か3なら = を足し、1なら文字の欠けや混入を疑います。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/base64-note/incorrect-padding/">
+<link rel="icon" href="/base64-note/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/base64-note/_kit/kit.css">
+<link rel="stylesheet" href="/base64-note/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonの Incorrect padding の原因と直し方 (Base64)","description":"まず空白や改行を除いた文字数を調べます。4で割った余りが2か3なら = を足し、1なら文字の欠けや混入を疑います。","url":"https://shoujikireview.com/base64-note/incorrect-padding/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Base64のしくみノート","url":"https://shoujikireview.com/base64-note/","description":"3バイトが4文字になる理由、末尾の = 、URL用の文字、改行、サイズの増え方、暗号ではないことを、1ページに1つずつ問題つきで確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"Pythonの Incorrect padding の原因と直し方 (Base64) 確認クイズ","url":"https://shoujikireview.com/base64-note/incorrect-padding/#drill","hasPart":[{"@type":"Question","name":"文字数が7の = なし文字列に Incorrect padding が出た。最初の対処は？","acceptedAnswer":{"@type":"Answer","text":"= を1個足して8文字にする"}},{"@type":"Question","name":"途中で切れた文字列に = を足して戻せた。言えることは？","acceptedAnswer":{"@type":"Answer","text":"中身が全部そろっているとは限らない"}},{"@type":"Question","name":"Pythonの b64decode('YWI') が失敗するのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"3文字で、4の倍数に = が足りないから"}},{"@type":"Question","name":"- を含む文字列を標準の b64decode (指定なし) に渡すと起こりうることは？","acceptedAnswer":{"@type":"Answer","text":"その文字が捨てられ、長さや中身がずれる"}},{"@type":"Question","name":"改行を含むために4の倍数に見えない文字列で、まずすべきことは？","acceptedAnswer":{"@type":"Answer","text":"改行を除いて数え直す"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/base64-note/"},{"@type":"ListItem","position":2,"name":"つまずきと注意","item":"https://shoujikireview.com/base64-note/chui/"},{"@type":"ListItem","position":3,"name":"Pythonの Incorrect padding の原因と直し方 (Base64)","item":"https://shoujikireview.com/base64-note/incorrect-padding/"}]}</script>
+</head>
+<body data-base="/base64-note/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/base64-note/"><img src="/base64-note/_kit/chars/owl.svg" alt="">Base64のしくみノート</a>
+  <nav class="k-nav"><a href="/base64-note/shikumi/">しくみ</a><a href="/base64-note/nagasa/">長さと =</a><a href="/base64-note/kigou/">文字と種類</a><a href="/base64-note/tsukau/">使う場面</a><a href="/base64-note/chui/">つまずきと注意</a><a href="/base64-note/ichiran/">索引</a><a href="/base64-note/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/base64-note/">トップ</a> › <a href="/base64-note/chui/">つまずきと注意</a> › Pythonの Incorrect padding の原因と直し方 (Base64)</div>
+<span class="k-tag">つまずきと注意</span>
+<h1>Pythonの Incorrect padding の原因と直し方 (Base64)</h1>
+<div class="k-meta"><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/base64-note/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">b64decode で Incorrect padding と出たの。</div></div><div class="k-say"><div class="k-who"><img src="/base64-note/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">長さが4の倍数になっていないことが多い。ただし = を足せば必ず直るわけではないぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>まず<b>空白や改行を除いた文字数</b>を調べます。4で割った余りが2か3なら = を足し、1なら文字の欠けや混入を疑います。</div>
+<div class="k-table"><table><tr><th>状態</th><th>対処</th></tr><tr><td>= を省いた文字列</td><td>4の倍数まで = を足す</td></tr><tr><td>コピーで末尾が欠けた</td><td>元を取り直す</td></tr><tr><td>前後に余計な文字</td><td>取り除いてから戻す</td></tr></table></div>
+<h2>URL向けの文字列</h2>
+<p>文字列に - や _ があるなら urlsafe_b64decode を使います。標準の b64decode は、指定がないと表にない文字を捨てるため、長さが合わなくなることがあります。</p>
+<h2>直ったように見える危険</h2>
+<p>余りが2や3になる位置で切れた文字列は、= を足すと戻せても後ろが欠けています。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/base64-note/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">= を3個足しておけば何でも直る？</div></div><div class="k-say"><div class="k-who"><img src="/base64-note/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">欠けた文字は戻らん。原因を見るのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>エラー文の読み方を身につけたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%82%A8%E3%83%A9%E3%83%BC%20%E5%AF%BE%E5%87%A6%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでプログラミングのエラー解説書を探す</a></li><li><small>Pythonの基礎を確かめる人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPythonの入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/base64-note/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="incorrect-padding-1"><div class="k-q">問1　文字数が7の = なし文字列に Incorrect padding が出た。最初の対処は？</div><button type="button">先頭の1文字を消す</button><button type="button">= を3個足す</button><button type="button" data-ok>= を1個足して8文字にする</button><div class="k-exp" hidden>7÷4の余りは3です。</div></div>
+<div class="k-quiz" data-id="incorrect-padding-2"><div class="k-q">問2　途中で切れた文字列に = を足して戻せた。言えることは？</div><button type="button" data-ok>中身が全部そろっているとは限らない</button><button type="button">中身は完全である</button><button type="button">暗号が解けた</button><div class="k-exp" hidden>戻せる長さになっただけで、欠けた分は現れません。</div></div>
+<div class="k-quiz" data-id="incorrect-padding-3"><div class="k-q">問3　Pythonの b64decode(&#x27;YWI&#x27;) が失敗するのはなぜ？</div><button type="button" data-ok>3文字で、4の倍数に = が足りないから</button><button type="button">大文字が含まれるから</button><button type="button">I が表にないから</button><div class="k-exp" hidden>&#x27;YWI=&#x27; なら成功します。</div></div>
+<div class="k-quiz" data-id="incorrect-padding-4"><div class="k-q">問4　- を含む文字列を標準の b64decode (指定なし) に渡すと起こりうることは？</div><button type="button">必ず正しく戻る</button><button type="button">- が + として読まれる</button><button type="button" data-ok>その文字が捨てられ、長さや中身がずれる</button><div class="k-exp" hidden>表にない文字は既定では無視されます。</div></div>
+<div class="k-quiz" data-id="incorrect-padding-5"><div class="k-q">問5　改行を含むために4の倍数に見えない文字列で、まずすべきことは？</div><button type="button">改行を A に置き換える</button><button type="button" data-ok>改行を除いて数え直す</button><button type="button">改行の数だけ = を足す</button><div class="k-exp" hidden>改行はデータではありません。A に換えると中身が変わります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>標準の機能を引きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPythonの逆引き本を探す</a></li><li><small>原因の切り分けを書き出す人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%20A5%20%E7%BD%AB%E7%B7%9A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでA5のノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/base64-note/padding-nashi/"><b>= がないBase64の戻し方</b></a><a class="k-card" href="/base64-note/moji-gai/"><b>Base64に使えない文字が混ざったとき</b></a></div>
+<div class="k-pager"><a href="/base64-note/echo/">← 前: echoでBase64にすると結果が違う原因</a><a href="/base64-note/renketsu/">次: Base64の文字列はつないで戻せる？ →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.rfc-editor.org/rfc/rfc4648.txt" rel="noopener">RFC 4648 The Base16, Base32, and Base64 Data Encodings</a> (2026年12月24日に確認)</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/base64-note/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/base64-note/about/">このサイトについて</a></div></div></footer>
+<script src="/base64-note/assets/app.js" defer></script>
+</body>
+</html>

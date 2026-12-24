@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DISTINCT は 1 と 1.0 を同じ値にし、文字の &#x27;1&#x27; は別にする | SQLの重複を除くDISTINCTノート</title>
+<meta name="description" content="型の指定がない列では、整数 1 と実数 1.0 は等しい数として1つになり、文字列 &#x27;1&#x27; は別に残ります。CAST で型をそろえると1行になります。">
+<link rel="canonical" href="https://shoujikireview.com/sql-distinct/int-real/">
+<meta property="og:title" content="DISTINCT は 1 と 1.0 を同じ値にし、文字の &#x27;1&#x27; は別にする | SQLの重複を除くDISTINCTノート"><meta property="og:description" content="型の指定がない列では、整数 1 と実数 1.0 は等しい数として1つになり、文字列 &#x27;1&#x27; は別に残ります。CAST で型をそろえると1行になります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-distinct/int-real/">
+<link rel="icon" href="/sql-distinct/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-distinct/_kit/kit.css">
+<link rel="stylesheet" href="/sql-distinct/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"DISTINCT は 1 と 1.0 を同じ値にし、文字の '1' は別にする","description":"型の指定がない列では、整数 1 と実数 1.0 は等しい数として1つになり、文字列 '1' は別に残ります。CAST で型をそろえると1行になります。","url":"https://shoujikireview.com/sql-distinct/int-real/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"SQLの重複を除くDISTINCTノート","url":"https://shoujikireview.com/sql-distinct/","description":"DISTINCT を付けても行が減らない、数が合わない。SQL の重複を除く場面を1ページに1つずつ、実行した結果で確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"型と DISTINCT 確認クイズ","url":"https://shoujikireview.com/sql-distinct/int-real/#drill","hasPart":[{"@type":"Question","name":"SQLite では、表 t(v) の行が (2)、(2.0)、(2.5)、('2')、('2')のとき、SELECT count(*) FROM (SELECT DISTINCT v FROM t); の結果は？","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"SQLite では、表 t(v) の行が (2)、(2.0)、(2.5)、('2')、('2')のとき、SELECT count(*) FROM (SELECT DISTINCT typeof(v) FROM t); の結果は？","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"SQLite では、表 t(v) の行が (2)、(2.0)、(2.5)、('2')、('2')のとき、SELECT count(*) FROM (SELECT DISTINCT CAST(v AS INTEGER) FROM t); の結果は？","acceptedAnswer":{"@type":"Answer","text":"1"}},{"@type":"Question","name":"SQLite で、型の指定がない列の値 1 と 1.0 は DISTINCT でどう扱われますか。","acceptedAnswer":{"@type":"Answer","text":"同じ値として1つになる"}},{"@type":"Question","name":"SQLite で、列にどの型の値がまじっているかを一覧にする SQL はどれですか。表は t、列は v です。","acceptedAnswer":{"@type":"Answer","text":"SELECT DISTINCT typeof(v) FROM t;"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-distinct/"},{"@type":"ListItem","position":2,"name":"同じ値の判定","item":"https://shoujikireview.com/sql-distinct/onaji/"},{"@type":"ListItem","position":3,"name":"型と DISTINCT","item":"https://shoujikireview.com/sql-distinct/int-real/"}]}</script>
+</head>
+<body data-base="/sql-distinct/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-distinct/"><img src="/sql-distinct/_kit/chars/owl.svg" alt="">SQLの重複を除くDISTINCTノート</a>
+  <nav class="k-nav"><a href="/sql-distinct/hani/">重複とみなす範囲</a><a href="/sql-distinct/onaji/">同じ値の判定</a><a href="/sql-distinct/kazoe/">重複を数える</a><a href="/sql-distinct/atode/">ほかの句との順番</a><a href="/sql-distinct/nokosu/">1行だけ取り出す</a><a href="/sql-distinct/ichiran/">索引</a><a href="/sql-distinct/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-distinct/">トップ</a> › <a href="/sql-distinct/onaji/">同じ値の判定</a> › 型と DISTINCT</div>
+<span class="k-tag">同じ値の判定</span>
+<h1>DISTINCT は 1 と 1.0 を同じ値にし、文字の &#x27;1&#x27; は別にする</h1>
+<div class="k-meta"><span>SQLite で動作を確認</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-distinct/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">1 と 1.0 と &#x27;1&#x27; は、DISTINCT すると何行？</div></div><div class="k-say"><div class="k-who"><img src="/sql-distinct/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">数の 1 と 1.0 はまとまるが、文字の &#x27;1&#x27; は別じゃ。typeof() で型が見えるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>型の指定がない列では、整数 1 と実数 1.0 は<b>等しい数</b>として1つになり、文字列 &#x27;1&#x27; は別に残ります。CAST で型をそろえると1行になります。</div>
+<h2>思ったとおりにならない SQL</h2>
+<p class="pl"><b>準備の表</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">CREATE TABLE t(v);&#10;INSERT INTO t VALUES (1), (1.0), ('1');</pre><p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT count(&#42;) FROM (SELECT DISTINCT v FROM t);</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">2</pre>
+<h2>書き直した SQL</h2>
+<p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT count(&#42;) FROM (SELECT DISTINCT CAST(v AS INTEGER) FROM t);</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">1</pre>
+<h2>列の型の指定で変わる点</h2>
+<p>この例の列は型を書かずに作っています。INTEGER と指定した列に &#x27;1&#x27; を入れると、SQLite は数に変換して保存するため、同じ結果にはなりません。取り込んだデータがおかしいときは SELECT DISTINCT typeof(v) で混在を確かめます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-distinct/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">見た目が 1 なら全部まとまるはず。</div></div><div class="k-say"><div class="k-who"><img src="/sql-distinct/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">文字と数は比べ方の上で別物じゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>関数や構文を手元で引きたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AA%E3%83%95%E3%82%A1%E3%83%AC%E3%83%B3%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の逆引き本を探す</a></li><li><small>引用符やかっこを打ち直すことが多い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで打ちやすいキーボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-distinct/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="int-real-1"><div class="k-q">問1　SQLite では、表 t(v) の行が (2)、(2.0)、(2.5)、(&#x27;2&#x27;)、(&#x27;2&#x27;)のとき、SELECT count(*) FROM (SELECT DISTINCT v FROM t); の結果は？</div><button type="button" data-ok>3</button><button type="button">5</button><button type="button">2</button><div class="k-exp" hidden>数の 2 (2.0 を含む)、2.5、文字の &#x27;2&#x27; が残ります。</div></div>
+<div class="k-quiz" data-id="int-real-2"><div class="k-q">問2　SQLite では、表 t(v) の行が (2)、(2.0)、(2.5)、(&#x27;2&#x27;)、(&#x27;2&#x27;)のとき、SELECT count(*) FROM (SELECT DISTINCT typeof(v) FROM t); の結果は？</div><button type="button">2</button><button type="button">5</button><button type="button" data-ok>3</button><div class="k-exp" hidden>integer、real、text の3種類があります。</div></div>
+<div class="k-quiz" data-id="int-real-3"><div class="k-q">問3　SQLite では、表 t(v) の行が (2)、(2.0)、(2.5)、(&#x27;2&#x27;)、(&#x27;2&#x27;)のとき、SELECT count(*) FROM (SELECT DISTINCT CAST(v AS INTEGER) FROM t); の結果は？</div><button type="button">2</button><button type="button" data-ok>1</button><button type="button">3</button><div class="k-exp" hidden>整数にすると 2.5 も 2 になり、全部が同じです。</div></div>
+<div class="k-quiz" data-id="int-real-4"><div class="k-q">問4　SQLite で、型の指定がない列の値 1 と 1.0 は DISTINCT でどう扱われますか。</div><button type="button">エラーになる</button><button type="button">型が違うので2つ残る</button><button type="button" data-ok>同じ値として1つになる</button><div class="k-exp" hidden>整数と実数は数の大きさで比べます。</div></div>
+<div class="k-quiz" data-id="int-real-5"><div class="k-q">問5　SQLite で、列にどの型の値がまじっているかを一覧にする SQL はどれですか。表は t、列は v です。</div><button type="button" data-ok>SELECT DISTINCT typeof(v) FROM t;</button><button type="button">SELECT DISTINCT type FROM v;</button><button type="button">SELECT typeof(DISTINCT v) FROM t;</button><div class="k-exp" hidden>行ごとに型名を出してから重複を除きます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>SQL を WHERE の条件から学び直す人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL 入門書を探す</a></li><li><small>本の集計の項目に目印を付ける人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E3%82%A4%E3%83%B3%E3%83%87%E3%83%83%E3%82%AF%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで付せんを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-distinct/float/"><b>小数と DISTINCT</b></a><a class="k-card" href="/sql-distinct/empty-null-mix/"><b>NULL を含む組</b></a></div>
+<div class="k-pager"><a href="/sql-distinct/float/">← 前: 小数と DISTINCT</a><a href="/sql-distinct/empty-null-mix/">次: NULL を含む組 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は SQLite で実行して確かめました。</li><li>例と問題の結果は SQLite のものです。ほかのデータベース製品では結果が変わる場合があります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-distinct/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-distinct/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-distinct/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>dataclassをjson.dumpsできない時。Object of type is not JSON serializable | Pythonのdataclassの場面帳</title>
+<meta name="description" content="json.dumps(asdict(obj)) の形で書き出します。一覧なら default=asdict を指定する方法もあります。">
+<link rel="canonical" href="https://shoujikireview.com/python-dataclass/json-dumps-error/">
+<meta property="og:title" content="dataclassをjson.dumpsできない時。Object of type is not JSON serializable | Pythonのdataclassの場面帳"><meta property="og:description" content="json.dumps(asdict(obj)) の形で書き出します。一覧なら default=asdict を指定する方法もあります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-dataclass/json-dumps-error/">
+<link rel="icon" href="/python-dataclass/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-dataclass/_kit/kit.css">
+<link rel="stylesheet" href="/python-dataclass/assets/site.css">
+<link rel="stylesheet" href="/python-dataclass/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"dataclassをjson.dumpsできない時。Object of type is not JSON serializable","description":"json.dumps(asdict(obj)) の形で書き出します。一覧なら default=asdict を指定する方法もあります。","url":"https://shoujikireview.com/python-dataclass/json-dumps-error/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのdataclassの場面帳","url":"https://shoujikireview.com/python-dataclass/","description":"Python の dataclass を「初期値が全部の分で同じ値になる」「set に入れられない」のように1場面1ページでまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"JSONに書き出す 確認クイズ","url":"https://shoujikireview.com/python-dataclass/json-dumps-error/#drill","hasPart":[{"@type":"Question","name":"次のコードを実行するとどうなる？\nimport json\nfrom dataclasses import dataclass\n@dataclass\nclass A:\n    x: int\njson.dumps(A(1))","acceptedAnswer":{"@type":"Answer","text":"TypeError"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\nimport json\nfrom dataclasses import dataclass, asdict\n@dataclass\nclass A:\n    v: set\njson.dumps(asdict(A({1})))","acceptedAnswer":{"@type":"Answer","text":"TypeError"}},{"@type":"Question","name":"次のコードの表示は？\nimport json\nfrom dataclasses import dataclass, asdict\n@dataclass\nclass A:\n    t: tuple\n    n: None = None\nprint(json.dumps(asdict(A((1, 2)))))","acceptedAnswer":{"@type":"Answer","text":"{\"t\": [1, 2], \"n\": null}"}},{"@type":"Question","name":"dataclass を json.dumps に直接渡せないのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"json が標準で扱う型に入らないから"}},{"@type":"Question","name":"dataclass が何個も入ったリストを、そのまま json.dumps に渡したい。指定は？","acceptedAnswer":{"@type":"Answer","text":"default=asdict"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-dataclass/"},{"@type":"ListItem","position":2,"name":"変換とコピー","item":"https://shoujikireview.com/python-dataclass/convert/"},{"@type":"ListItem","position":3,"name":"JSONに書き出す","item":"https://shoujikireview.com/python-dataclass/json-dumps-error/"}]}</script>
+</head>
+<body data-base="/python-dataclass/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-dataclass/"><img src="/python-dataclass/_kit/chars/owl.svg" alt="">Pythonのdataclassの場面帳</a>
+  <nav class="k-nav"><a href="/python-dataclass/init/">初期値と項目の設定</a><a href="/python-dataclass/show/">表示と比べ方</a><a href="/python-dataclass/frozen/">固定とハッシュ</a><a href="/python-dataclass/order/">並べかえ</a><a href="/python-dataclass/convert/">変換とコピー</a><a href="/python-dataclass/ichiran/">索引</a><a href="/python-dataclass/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-dataclass/">トップ</a> › <a href="/python-dataclass/convert/">変換とコピー</a> › JSONに書き出す</div>
+<span class="k-tag">変換とコピー</span>
+<h1>dataclassをjson.dumpsできない時。Object of type is not JSON serializable</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-dataclass/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">json.dumps() に dataclass を渡したら、TypeError になったの。</div></div><div class="k-say"><div class="k-who"><img src="/python-dataclass/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">json は dataclass を知らぬのじゃ。先に辞書に直すのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>json.dumps(asdict(obj)) の形で書き出します</b>。一覧なら default=asdict を指定する方法もあります。</div>
+<h2>辞書にしてから書く</h2>
+<p class="pl">辞書にしてから書く</p><pre class="code">import json&#10;from dataclasses import dataclass, asdict&#10;&#10;@dataclass&#10;class P:&#10;    name: str&#10;    n: int&#10;&#10;print(json.dumps(asdict(P("米", 2)), ensure_ascii=False))&#10;print(json.dumps([P("塩", 1)&#93;, default=asdict, ensure_ascii=False))</pre><p class="pl">実行結果</p><pre class="out">&#123;"name": "米", "n": 2&#125;&#10;[&#123;"name": "塩", "n": 1&#125;&#93;</pre>
+<h2>書き出し方</h2>
+<div class="k-table"><table><tr><th>渡すもの</th><th>結果</th></tr><tr><td>dataclass そのもの</td><td>TypeError</td></tr><tr><td>asdict(obj)</td><td>書き出せる</td></tr><tr><td>default=asdict を指定</td><td>書き出せる</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-dataclass/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">asdict すれば、どんな値でも書けるの？</div></div><div class="k-say"><div class="k-who"><img src="/python-dataclass/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">中に set などがあると、やはり書けぬのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>仕事で書き方を何度も引く人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引きレシピ本を探す</a></li><li><small>標準ライブラリの部品を調べたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A8%99%E6%BA%96%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 標準ライブラリの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-dataclass/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="json-dumps-error-1"><div class="k-q">問1　次のコードを実行するとどうなる？
+import json
+from dataclasses import dataclass
+@dataclass
+class A:
+    x: int
+json.dumps(A(1))</div><button type="button">AttributeError</button><button type="button">ValueError</button><button type="button" data-ok>TypeError</button><div class="k-exp" hidden>json はこの型の書き方を知りません。</div></div>
+<div class="k-quiz" data-id="json-dumps-error-2"><div class="k-q">問2　次のコードを実行するとどうなる？
+import json
+from dataclasses import dataclass, asdict
+@dataclass
+class A:
+    v: set
+json.dumps(asdict(A({1})))</div><button type="button">KeyError</button><button type="button">ValueError</button><button type="button" data-ok>TypeError</button><div class="k-exp" hidden>asdict の後も set のままで、JSON に直せません。</div></div>
+<div class="k-quiz" data-id="json-dumps-error-3"><div class="k-q">問3　次のコードの表示は？
+import json
+from dataclasses import dataclass, asdict
+@dataclass
+class A:
+    t: tuple
+    n: None = None
+print(json.dumps(asdict(A((1, 2)))))</div><button type="button">{&quot;t&quot;: [1, 2]}</button><button type="button" data-ok>{&quot;t&quot;: [1, 2], &quot;n&quot;: null}</button><button type="button">{&quot;t&quot;: 1, &quot;n&quot;: 2}</button><div class="k-exp" hidden>タプルは配列に、None は null になります。</div></div>
+<div class="k-quiz" data-id="json-dumps-error-4"><div class="k-q">問4　dataclass を json.dumps に直接渡せないのはなぜ？</div><button type="button" data-ok>json が標準で扱う型に入らないから</button><button type="button">dataclass が書き換えを禁じるから</button><button type="button">項目の型の注記が邪魔をするから</button><div class="k-exp" hidden>辞書やリストなどの知っている型に直して渡します。</div></div>
+<div class="k-quiz" data-id="json-dumps-error-5"><div class="k-q">問5　dataclass が何個も入ったリストを、そのまま json.dumps に渡したい。指定は？</div><button type="button">ensure_ascii=False</button><button type="button" data-ok>default=asdict</button><button type="button">sort_keys=True</button><div class="k-exp" hidden>default は、知らない型に出会った時に呼ばれます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>データの持ち方を読みやすく直したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%AA%E3%83%BC%E3%83%80%E3%83%96%E3%83%AB%E3%82%B3%E3%83%BC%E3%83%89%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで読みやすいコードの本を探す</a></li><li><small>下線やかっこの入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-dataclass/asdict-nested/"><b>辞書に変える</b></a><a class="k-card" href="/python-dataclass/dict-to-dataclass/"><b>辞書から作る</b></a></div>
+<div class="k-pager"><a href="/python-dataclass/dict-to-dataclass/">← 前: 辞書から作る</a><a href="/python-dataclass/frozen-post-init/">次: frozenで値を作る →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/dataclasses.html" rel="noopener">Python 公式ドキュメント「dataclasses」</a> (2026年12月24日に確認)</li><li>表示やエラー文は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-dataclass/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-dataclass/about/">このサイトについて</a></div></div></footer>
+<script src="/python-dataclass/assets/app.js" defer></script>
+</body>
+</html>

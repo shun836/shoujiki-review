@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>for of を break したとき後片付けは動く？ | JavaScriptのイテレータとジェネレータノート</title>
+<meta name="description" content="for of を break・return・例外で抜けると、イテレータの return() が呼ばれ、ジェネレータの finally が動きます。">
+<link rel="canonical" href="https://shoujikireview.com/js-iterator/break-finally/">
+<meta property="og:title" content="for of を break したとき後片付けは動く？ | JavaScriptのイテレータとジェネレータノート"><meta property="og:description" content="for of を break・return・例外で抜けると、イテレータの return() が呼ばれ、ジェネレータの finally が動きます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-iterator/break-finally/">
+<link rel="icon" href="/js-iterator/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-iterator/_kit/kit.css">
+<link rel="stylesheet" href="/js-iterator/assets/site.css">
+<link rel="stylesheet" href="/js-iterator/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"for of を break したとき後片付けは動く？","description":"for of を break・return・例外で抜けると、イテレータの return() が呼ばれ、ジェネレータの finally が動きます。","url":"https://shoujikireview.com/js-iterator/break-finally/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"JavaScriptのイテレータとジェネレータノート","url":"https://shoujikireview.com/js-iterator/","description":"for of で回せる値、next の戻り値、yield、途中でやめたときの動き。JavaScript の反復で迷う場面を、1ページに1つずつ実行結果つきでまとめました。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"break と finally 確認クイズ","url":"https://shoujikireview.com/js-iterator/break-finally/#drill","hasPart":[{"@type":"Question","name":"次の JavaScript を実行すると表示されるのはどれ？ function* g() { try { yield 1; } finally { console.log(\"f\"); } } g().next(); console.log(\"end\");","acceptedAnswer":{"@type":"Answer","text":"end"}},{"@type":"Question","name":"次の JavaScript を実行すると表示されるのはどれ？ function* g() { try { yield 1; yield 2; } finally { console.log(\"f\"); } } const it = g(); for (const v of it) break; console.log(it.next().done);","acceptedAnswer":{"@type":"Answer","text":"f\ntrue"}},{"@type":"Question","name":"次の JavaScript を実行すると表示されるのはどれ？ function* g() { try { yield 1; } finally { console.log(\"f\"); } } try { for (const v of g()) throw new Error(\"x\"); } catch (e) { console.log(e.message); }","acceptedAnswer":{"@type":"Answer","text":"f\nx"}},{"@type":"Question","name":"次の JavaScript を実行すると表示されるのはどれ？ function* g() { try { yield 1; yield 2; } finally { console.log(\"f\"); } } for (const v of g()) { continue; } console.log(\"e\");","acceptedAnswer":{"@type":"Answer","text":"f\ne"}},{"@type":"Question","name":"for of を途中で抜けたときに呼ばれるメソッドはどれ？","acceptedAnswer":{"@type":"Answer","text":"return()"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-iterator/"},{"@type":"ListItem","position":2,"name":"途中でやめる","item":"https://shoujikireview.com/js-iterator/tochu/"},{"@type":"ListItem","position":3,"name":"break と finally","item":"https://shoujikireview.com/js-iterator/break-finally/"}]}</script>
+</head>
+<body data-base="/js-iterator/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-iterator/"><img src="/js-iterator/_kit/chars/owl.svg" alt="">JavaScriptのイテレータとジェネレータノート</a>
+  <nav class="k-nav"><a href="/js-iterator/mawaru/">回せる値</a><a href="/js-iterator/next/">next の戻り値</a><a href="/js-iterator/yield/">yield</a><a href="/js-iterator/tochu/">途中でやめる</a><a href="/js-iterator/ikkai/">1回しか回せない</a><a href="/js-iterator/ichiran/">索引</a><a href="/js-iterator/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-iterator/">トップ</a> › <a href="/js-iterator/tochu/">途中でやめる</a> › break と finally</div>
+<span class="k-tag">途中でやめる</span>
+<h1>for of を break したとき後片付けは動く？</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-iterator/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">途中で break したら、ジェネレータの finally はどうなるの？</div></div><div class="k-say"><div class="k-who"><img src="/js-iterator/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">for of が return を呼んでくれるから、finally は実行されるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>for of を <b>break・return・例外で抜けると、イテレータの return() が呼ばれ</b>、ジェネレータの finally が動きます。</div>
+<h2>実行して確かめた例</h2>
+<p class="pl">コード</p><pre class="code">function&#42; g() &#123;&#10;  try &#123; yield 1; yield 2; &#125;&#10;  finally &#123; console.log("close"); &#125;&#10;&#125;&#10;for (const v of g()) &#123;&#10;  console.log(v);&#10;  break;&#10;&#125;&#10;console.log("after");</pre><p class="pl">コンソールの表示</p><pre class="out">1&#10;close&#10;after</pre>
+<div class="k-point"><b>閉じたあとは再開できない</b>break で閉じられたジェネレータは終了扱いです。残りの yield 2 は実行されません。</div>
+<h2>使い分けと動き方</h2>
+<div class="k-table"><table><tr><th>抜け方</th><th>finally</th></tr><tr><td>最後まで回る</td><td>動く</td></tr><tr><td>break で抜ける</td><td>動く</td></tr><tr><td>ループ内で throw</td><td>動く</td></tr><tr><td>next() を1回呼んで放置</td><td>動かない</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-iterator/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">next を手で呼んでいるときは？</div></div><div class="k-say"><div class="k-who"><img src="/js-iterator/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">自分で return() を呼ばぬ限り、止まったままで finally には進まぬ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>反復やジェネレータを基礎から学び直す人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScript の入門書を探す</a></li><li><small>呼ぶ側と中の行き来を矢印で描きたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20%E5%8D%93%E4%B8%8A%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで卓上ホワイトボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-iterator/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="break-finally-1"><div class="k-q">問1　次の JavaScript を実行すると表示されるのはどれ？ function* g() { try { yield 1; } finally { console.log(&quot;f&quot;); } } g().next(); console.log(&quot;end&quot;);</div><button type="button">end
+f</button><button type="button">f</button><button type="button" data-ok>end</button><button type="button">f
+end</button><div class="k-exp" hidden>止まったまま放置すると finally は実行されません。</div></div>
+<div class="k-quiz" data-id="break-finally-2"><div class="k-q">問2　次の JavaScript を実行すると表示されるのはどれ？ function* g() { try { yield 1; yield 2; } finally { console.log(&quot;f&quot;); } } const it = g(); for (const v of it) break; console.log(it.next().done);</div><button type="button" data-ok>f
+true</button><button type="button">f
+false</button><button type="button">true
+f</button><button type="button">false</button><div class="k-exp" hidden>break の時点で閉じるので f が先に出て、その後の next は done が true です。</div></div>
+<div class="k-quiz" data-id="break-finally-3"><div class="k-q">問3　次の JavaScript を実行すると表示されるのはどれ？ function* g() { try { yield 1; } finally { console.log(&quot;f&quot;); } } try { for (const v of g()) throw new Error(&quot;x&quot;); } catch (e) { console.log(e.message); }</div><button type="button">x
+f</button><button type="button" data-ok>f
+x</button><button type="button">f</button><button type="button">x</button><div class="k-exp" hidden>ループを抜ける途中で先に閉じ、その後 catch に届きます。</div></div>
+<div class="k-quiz" data-id="break-finally-4"><div class="k-q">問4　次の JavaScript を実行すると表示されるのはどれ？ function* g() { try { yield 1; yield 2; } finally { console.log(&quot;f&quot;); } } for (const v of g()) { continue; } console.log(&quot;e&quot;);</div><button type="button">e</button><button type="button">e
+f</button><button type="button">f
+f
+e</button><button type="button" data-ok>f
+e</button><div class="k-exp" hidden>continue は抜けないので最後まで回り、finally は終了時に1回だけ動きます。</div></div>
+<div class="k-quiz" data-id="break-finally-5"><div class="k-q">問5　for of を途中で抜けたときに呼ばれるメソッドはどれ？</div><button type="button">throw()</button><button type="button">done()</button><button type="button" data-ok>return()</button><button type="button">close()</button><div class="k-exp" hidden>next を持つ自作の読み手でも、return があれば呼ばれます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>メソッドの戻り値を手元で引きたい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E3%83%AA%E3%83%95%E3%82%A1%E3%83%AC%E3%83%B3%E3%82%B9%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScript のリファレンス本を探す</a></li><li><small>ノートパソコンの画面が低くて首がつらい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E6%8A%98%E3%82%8A%E3%81%9F%E3%81%9F%E3%81%BF&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでパソコンスタンドを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-iterator/return-throw/"><b>return と throw</b></a><a class="k-card" href="/js-iterator/destructure/"><b>分割代入で先頭だけ</b></a><a class="k-card" href="/js-iterator/infinite/"><b>必要な分だけ取る</b></a><a class="k-card" href="/python-generator/for-break/"><b>Python で for を break したあと</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-iterator/next-arg/">← 前: next に値を渡す</a><a href="/js-iterator/return-throw/">次: return と throw →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例とクイズのコードは Microsoft Edge で実行し、表示内容を照合しました。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-iterator/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-iterator/about/">このサイトについて</a></div></div></footer>
+<script src="/js-iterator/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>二重送信を防ぐ方法｜ボタンの無効化だけでは足りない | HTTPメソッドの使い分けノート</title>
+<meta name="description" content="画面で連打を抑え、サーバーで同じ依頼を見分けるの2段で防ぎます。見分けには、依頼ごとの一意な番号がよく使われます。">
+<link rel="canonical" href="https://shoujikireview.com/http-method/nijuu-soushin/">
+<meta property="og:title" content="二重送信を防ぐ方法｜ボタンの無効化だけでは足りない | HTTPメソッドの使い分けノート"><meta property="og:description" content="画面で連打を抑え、サーバーで同じ依頼を見分けるの2段で防ぎます。見分けには、依頼ごとの一意な番号がよく使われます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/http-method/nijuu-soushin/">
+<link rel="icon" href="/http-method/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/http-method/_kit/kit.css">
+<link rel="stylesheet" href="/http-method/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"二重送信を防ぐ方法｜ボタンの無効化だけでは足りない","description":"画面で連打を抑え、サーバーで同じ依頼を見分けるの2段で防ぎます。見分けには、依頼ごとの一意な番号がよく使われます。","url":"https://shoujikireview.com/http-method/nijuu-soushin/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"HTTPメソッドの使い分けノート","url":"https://shoujikireview.com/http-method/","description":"GET・POST・PUT・PATCH・DELETE などを、場面ごとに1ページ1つの問いで整理したサイトです。安全・冪等・本文・二重送信を、仕様の文書と照らして短く確かめられます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"二重送信の対策 確認クイズ","url":"https://shoujikireview.com/http-method/nijuu-soushin/#drill","hasPart":[{"@type":"Question","name":"送信ボタンの無効化だけでは防げない二重処理はどれ？","acceptedAnswer":{"@type":"Answer","text":"画面を通らない再送"}},{"@type":"Question","name":"依頼の番号を使う対策で、サーバーがすることはどれ？","acceptedAnswer":{"@type":"Answer","text":"処理済みの番号は登録し直さない"}},{"@type":"Question","name":"依頼の番号を作る時期として適切なのはどれ？","acceptedAnswer":{"@type":"Answer","text":"1つの依頼を始めるとき"}},{"@type":"Question","name":"本文が同じ2件を無条件で1件にする作りの問題はどれ？","acceptedAnswer":{"@type":"Answer","text":"意図した2回目の注文も消える"}},{"@type":"Question","name":"二重送信の対策が必要になりやすいのが POST である理由はどれ？","acceptedAnswer":{"@type":"Answer","text":"繰り返しの効果が同じと決められていないから"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/http-method/"},{"@type":"ListItem","position":2,"name":"ブラウザと画面","item":"https://shoujikireview.com/http-method/gamen/"},{"@type":"ListItem","position":3,"name":"二重送信の対策","item":"https://shoujikireview.com/http-method/nijuu-soushin/"}]}</script>
+</head>
+<body data-base="/http-method/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/http-method/"><img src="/http-method/_kit/chars/owl.svg" alt="">HTTPメソッドの使い分けノート</a>
+  <nav class="k-nav"><a href="/http-method/kihon/">基本の性質</a><a href="/http-method/yomu/">読み取る依頼</a><a href="/http-method/kakikae/">作る・変える・消す</a><a href="/http-method/gamen/">ブラウザと画面</a><a href="/http-method/ichiran/">索引</a><a href="/http-method/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/http-method/">トップ</a> › <a href="/http-method/gamen/">ブラウザと画面</a> › 二重送信の対策</div>
+<span class="k-tag">ブラウザと画面</span>
+<h1>二重送信を防ぐ方法｜ボタンの無効化だけでは足りない</h1>
+<div class="k-meta"><span>RFC 9110 と照合</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/http-method/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">送信ボタンを1回押したら無効にすれば、二重登録は起きないよね？</div></div><div class="k-say"><div class="k-who"><img src="/http-method/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">画面の対策は入口の1つにすぎぬ。通信の再送はサーバーに届いてしまうぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>画面で連打を抑え、サーバーで同じ依頼を見分ける</b>の2段で防ぎます。見分けには、依頼ごとの一意な番号がよく使われます。</div>
+<h2>番号を使う流れ</h2>
+<ol class=steps><li>画面を出すときに依頼の番号を1つ作る</li><li>送信の本文に番号を入れる</li><li>サーバーは処理済みの番号なら、新しく登録しない</li></ol>
+<p>番号は HTTP の決まりではなく、アプリ側の約束です。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/http-method/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">本文が同じなら重複と決めていい？</div></div><div class="k-say"><div class="k-who"><img src="/http-method/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">同じ品をわざと2回頼む人もおる。番号で依頼を区別するのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>重複を防ぐ設計を学ぶ人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%87%E3%83%BC%E3%82%BF%E3%83%99%E3%83%BC%E3%82%B9%20%E4%B8%80%E6%84%8F%E5%88%B6%E7%B4%84%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでデータベースの本を探す</a></li><li><small>チェック項目を書き出す人に</small><a href="https://www.amazon.co.jp/s?k=ToDo%20%E3%83%A1%E3%83%A2%E5%B8%B3&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでチェックリスト付きメモを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/http-method/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="nijuu-soushin-1"><div class="k-q">問1　送信ボタンの無効化だけでは防げない二重処理はどれ？</div><button type="button" data-ok>画面を通らない再送</button><button type="button">同じ画面で無効のボタンを連打する操作</button><button type="button">無効になったボタンをもう一度押す操作</button><div class="k-exp" hidden>別のプログラムや中継からの再送には、画面の部品は関係しません。</div></div>
+<div class="k-quiz" data-id="nijuu-soushin-2"><div class="k-q">問2　依頼の番号を使う対策で、サーバーがすることはどれ？</div><button type="button">番号が同じなら件数を2倍にする</button><button type="button">番号を毎回作り直して受け付ける</button><button type="button" data-ok>処理済みの番号は登録し直さない</button><div class="k-exp" hidden>受け取った時に作り直すと、再送を別の依頼と見てしまいます。</div></div>
+<div class="k-quiz" data-id="nijuu-soushin-3"><div class="k-q">問3　依頼の番号を作る時期として適切なのはどれ？</div><button type="button">登録が終わった後</button><button type="button" data-ok>1つの依頼を始めるとき</button><button type="button">再送のたびに</button><div class="k-exp" hidden>再送でも同じ番号が届くようにしなければ、見分けられません。</div></div>
+<div class="k-quiz" data-id="nijuu-soushin-4"><div class="k-q">問4　本文が同じ2件を無条件で1件にする作りの問題はどれ？</div><button type="button">POST が使えなくなる</button><button type="button" data-ok>意図した2回目の注文も消える</button><button type="button">返事が返せなくなる</button><div class="k-exp" hidden>内容の一致だけでは、再送と新しい依頼を区別できません。</div></div>
+<div class="k-quiz" data-id="nijuu-soushin-5"><div class="k-q">問5　二重送信の対策が必要になりやすいのが POST である理由はどれ？</div><button type="button" data-ok>繰り返しの効果が同じと決められていないから</button><button type="button">POST は本文を持てないから</button><button type="button">POST は安全なメソッドだから</button><div class="k-exp" hidden>冪等でないので、2回届くと2回分の処理になりえます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>画面側も直す人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E5%AE%9F%E8%B7%B5%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScript の実践書を探す</a></li><li><small>落ち着いて作業する人に</small><a href="https://www.amazon.co.jp/s?k=%E8%80%B3%E6%A0%93%20%E4%BD%9C%E6%A5%AD%E7%94%A8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで耳栓を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/http-method/saisou/"><b>自動の送り直し</b></a><a class="k-card" href="/http-method/prg/"><b>POST の後の 303</b></a><a class="k-card" href="/http-method/post/"><b>POST と 201</b></a></div>
+<div class="k-pager"><a href="/http-method/prg/">← 前: POST の後の 303</a><a href="/http-method/redirect/">次: 転送とメソッド →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.rfc-editor.org/rfc/rfc9110.txt" rel="noopener">RFC 9110「HTTP Semantics」</a> (2026年12月24日に確認)</li><li>仕様が定める内容と、実際のサーバーやブラウザの作りは違うことがあります。使うサービスの説明も確かめてください。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/http-method/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/http-method/about/">このサイトについて</a></div></div></footer>
+<script src="/http-method/assets/app.js" defer></script>
+</body>
+</html>

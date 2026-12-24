@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Type=oneshotとは｜終わる処理のサービスとRemainAfterExit | systemdのタイマーとサービスノート</title>
+<meta name="description" content="Type=oneshot は主プロセスが終了してから起動済みとします。ExecStart= を複数書けて、RemainAfterExit=yes が無ければ active にはなりません。">
+<link rel="canonical" href="https://shoujikireview.com/systemd-note/oneshot/">
+<meta property="og:title" content="Type=oneshotとは｜終わる処理のサービスとRemainAfterExit | systemdのタイマーとサービスノート"><meta property="og:description" content="Type=oneshot は主プロセスが終了してから起動済みとします。ExecStart= を複数書けて、RemainAfterExit=yes が無ければ active にはなりません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/systemd-note/oneshot/">
+<link rel="icon" href="/systemd-note/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/systemd-note/_kit/kit.css">
+<link rel="stylesheet" href="/systemd-note/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Type=oneshotとは｜終わる処理のサービスとRemainAfterExit","description":"Type=oneshot は主プロセスが終了してから起動済みとします。ExecStart= を複数書けて、RemainAfterExit=yes が無ければ active にはなりません。","url":"https://shoujikireview.com/systemd-note/oneshot/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"systemdのタイマーとサービスノート","url":"https://shoujikireview.com/systemd-note/","description":"systemd の .timer と .service の書き方を、1ページに1つの場面で。OnCalendar の式と次に当てはまる時刻、Persistent=、After= と Requires= の違いを、練習問題で確かめられます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"Type=oneshot 確認クイズ","url":"https://shoujikireview.com/systemd-note/oneshot/#drill","hasPart":[{"@type":"Question","name":"Type=oneshot で ExecStart= を2行書くと？","acceptedAnswer":{"@type":"Answer","text":"書いた順に実行される"}},{"@type":"Question","name":"oneshot で後続のユニットが始まるのはいつ？","acceptedAnswer":{"@type":"Answer","text":"主プロセスが終了した後"}},{"@type":"Question","name":"RemainAfterExit= の無い oneshot が正常に終わった後の状態は？","acceptedAnswer":{"@type":"Answer","text":"動いていない状態 (dead)"}},{"@type":"Question","name":"oneshot で1つ目の ExecStart= が失敗し、- が付いていないと？","acceptedAnswer":{"@type":"Answer","text":"後の行は実行されない"}},{"@type":"Question","name":"Type= も ExecStart= も書かない場合の Type は？","acceptedAnswer":{"@type":"Answer","text":"oneshot"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/systemd-note/"},{"@type":"ListItem","position":2,"name":"サービスの設定","item":"https://shoujikireview.com/systemd-note/service/"},{"@type":"ListItem","position":3,"name":"Type=oneshot","item":"https://shoujikireview.com/systemd-note/oneshot/"}]}</script>
+</head>
+<body data-base="/systemd-note/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/systemd-note/"><img src="/systemd-note/_kit/chars/owl.svg" alt="">systemdのタイマーとサービスノート</a>
+  <nav class="k-nav"><a href="/systemd-note/cal/">OnCalendarと時間の書き方</a><a href="/systemd-note/timer/">タイマーの設定</a><a href="/systemd-note/service/">サービスの設定</a><a href="/systemd-note/unit/">順番と置き場所</a><a href="/systemd-note/ichiran/">索引</a><a href="/systemd-note/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/systemd-note/">トップ</a> › <a href="/systemd-note/service/">サービスの設定</a> › Type=oneshot</div>
+<span class="k-tag">サービスの設定</span>
+<h1>Type=oneshotとは｜終わる処理のサービスとRemainAfterExit</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/systemd-note/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">1回動いて終わるスクリプトは、どの Type？</div></div><div class="k-say"><div class="k-who"><img src="/systemd-note/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">oneshot が向いておる。プロセスが終わってから次へ進むのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>Type=oneshot</b> は主プロセスが<b>終了してから</b>起動済みとします。ExecStart= を複数書けて、RemainAfterExit=yes が無ければ active にはなりません。</div>
+<div class="k-table"><table><tr><th>項目</th><th>oneshot の動き</th></tr><tr><td>次のユニットを始める時</td><td>主プロセスの終了後</td></tr><tr><td>ExecStart= の本数</td><td>複数書ける</td></tr><tr><td>RemainAfterExit= なし</td><td>実行後は dead になる</td></tr><tr><td>RemainAfterExit=yes</td><td>終了後も active</td></tr></table></div>
+<h2>タイマーとの組み合わせ</h2>
+<p>定期的に起こす処理は、RemainAfterExit= を付けないでおくと、次の時間にまた起動できます。</p>
+<div class="ex"><div class="ex-h"><b>1. 2つのコマンドを順に</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/step1
+ExecStart=/usr/local/bin/step2</div></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/systemd-note/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">実行後に dead と出たら失敗だよね？</div></div><div class="k-say"><div class="k-who"><img src="/systemd-note/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">RemainAfterExit が無ければ、成功してもそうなるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>スクリプトを書いて定期実行したい人に</small><a href="https://www.amazon.co.jp/s?k=bash%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでシェルの入門書を探す</a></li><li><small>手順を順番に書き出す人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%81%E3%82%A7%E3%83%83%E3%82%AF%E3%83%AA%E3%82%B9%E3%83%88%20%E3%83%A1%E3%83%A2&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでチェックリスト用紙を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/systemd-note/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="oneshot-1"><div class="k-q">問1　Type=oneshot で ExecStart= を2行書くと？</div><button type="button">後の行だけ実行される</button><button type="button" data-ok>書いた順に実行される</button><button type="button">同時に実行される</button><div class="k-exp" hidden>1つが終わってから次へ進みます。</div></div>
+<div class="k-quiz" data-id="oneshot-2"><div class="k-q">問2　oneshot で後続のユニットが始まるのはいつ？</div><button type="button" data-ok>主プロセスが終了した後</button><button type="button">起動から1分後</button><button type="button">プロセスを作った直後</button><div class="k-exp" hidden>終了で起動済みになります。</div></div>
+<div class="k-quiz" data-id="oneshot-3"><div class="k-q">問3　RemainAfterExit= の無い oneshot が正常に終わった後の状態は？</div><button type="button">再起動中</button><button type="button" data-ok>動いていない状態 (dead)</button><button type="button">ずっと active</button><div class="k-exp" hidden>active を経由せず停止側へ移ります。</div></div>
+<div class="k-quiz" data-id="oneshot-4"><div class="k-q">問4　oneshot で1つ目の ExecStart= が失敗し、- が付いていないと？</div><button type="button">自動で再実行される</button><button type="button" data-ok>後の行は実行されない</button><button type="button">後の行も実行される</button><div class="k-exp" hidden>失敗した所で止まります。</div></div>
+<div class="k-quiz" data-id="oneshot-5"><div class="k-q">問5　Type= も ExecStart= も書かない場合の Type は？</div><button type="button" data-ok>oneshot</button><button type="button">notify</button><button type="button">simple</button><div class="k-exp" hidden>両方無ければ oneshot が既定です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>作業手順を付せんで整理したい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E3%81%9B%E3%82%93%20%E5%A4%A7%E5%88%A4%20%E7%BD%AB%E7%B7%9A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで大きめの付せんを探す</a></li><li><small>スクリプトの控えを持つ人に</small><a href="https://www.amazon.co.jp/s?k=USB%E3%83%A1%E3%83%A2%E3%83%AA%2016GB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでUSBメモリを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/systemd-note/already-active/"><b>2回目が動かない</b></a><a class="k-card" href="/systemd-note/exec-lines/"><b>ExecStartの書き方</b></a></div>
+<div class="k-pager"><a href="/systemd-note/type-simple/">← 前: simpleとexec</a><a href="/systemd-note/exec-lines/">次: ExecStartの書き方 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://man7.org/linux/man-pages/man5/systemd.service.5.html" rel="noopener">Linux man-pages「systemd.service」</a> (2026年12月25日に確認)</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/systemd-note/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/systemd-note/about/">このサイトについて</a></div></div></footer>
+<script src="/systemd-note/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blob の slice で一部分を切り出す。位置はバイトで数える | JavaScriptでファイルを読む・保存するノート</title>
+<meta name="description" content="blob.slice(開始, 終了) は、開始から終了の手前までの新しい Blob を返します。数えるのは文字ではなくバイトです。">
+<link rel="canonical" href="https://shoujikireview.com/js-file/blob-slice/">
+<meta property="og:title" content="Blob の slice で一部分を切り出す。位置はバイトで数える | JavaScriptでファイルを読む・保存するノート"><meta property="og:description" content="blob.slice(開始, 終了) は、開始から終了の手前までの新しい Blob を返します。数えるのは文字ではなくバイトです。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-file/blob-slice/">
+<link rel="icon" href="/js-file/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-file/_kit/kit.css">
+<link rel="stylesheet" href="/js-file/assets/site.css">
+<link rel="stylesheet" href="/js-file/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Blob の slice で一部分を切り出す。位置はバイトで数える","description":"blob.slice(開始, 終了) は、開始から終了の手前までの新しい Blob を返します。数えるのは文字ではなくバイトです。","url":"https://shoujikireview.com/js-file/blob-slice/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"JavaScriptでファイルを読む・保存するノート","url":"https://shoujikireview.com/js-file/","description":"File と Blob の作り方、中身の読み方、文字化け、大きさと種類の確かめ、ダウンロードを、1ページに1場面ずつ短いコードと表示の結果で説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"slice で切り出す 確認クイズ","url":"https://shoujikireview.com/js-file/blob-slice/#drill","hasPart":[{"@type":"Question","name":"次の JavaScript で表示されるのは？　const b = new Blob(['あい']); console.log(await b.slice(0, 3).text());","acceptedAnswer":{"@type":"Answer","text":"あ"}},{"@type":"Question","name":"blob.slice(0, 10) の戻り値は？","acceptedAnswer":{"@type":"Answer","text":"新しい Blob"}},{"@type":"Question","name":"大きいファイルの先頭100バイトだけを調べたい。f は File とする。適切なのは？","acceptedAnswer":{"@type":"Answer","text":"f.slice(0, 100) を読む"}},{"@type":"Question","name":"次の JavaScript で表示されるのは？　const t = await new Blob(['あ']).slice(0, 2).text(); console.log(t === '\\uFFFD');","acceptedAnswer":{"@type":"Answer","text":"true"}},{"@type":"Question","name":"blob.slice(-4) が指すのは？","acceptedAnswer":{"@type":"Answer","text":"末尾の4バイト"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-file/"},{"@type":"ListItem","position":2,"name":"File と Blob を作る","item":"https://shoujikireview.com/js-file/tsukuru/"},{"@type":"ListItem","position":3,"name":"slice で切り出す","item":"https://shoujikireview.com/js-file/blob-slice/"}]}</script>
+</head>
+<body data-base="/js-file/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-file/"><img src="/js-file/_kit/chars/owl.svg" alt="">JavaScriptでファイルを読む・保存するノート</a>
+  <nav class="k-nav"><a href="/js-file/tsukuru/">File と Blob を作る</a><a href="/js-file/yomu/">中身を読む</a><a href="/js-file/mojibake/">文字化けと BOM</a><a href="/js-file/tashikame/">大きさと種類を確かめる</a><a href="/js-file/hozon/">ダウンロードして保存する</a><a href="/js-file/ichiran/">索引</a><a href="/js-file/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-file/">トップ</a> › <a href="/js-file/tsukuru/">File と Blob を作る</a> › slice で切り出す</div>
+<span class="k-tag">File と Blob を作る</span>
+<h1>Blob の slice で一部分を切り出す。位置はバイトで数える</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-file/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">ファイルの先頭の数文字だけを読みたいの。</div></div><div class="k-say"><div class="k-who"><img src="/js-file/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">slice で切り出してから読むのじゃ。全部を文字列にせずに済むぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>blob.slice(開始, 終了)</b> は、開始から終了の手前までの新しい Blob を返します。数えるのは文字ではなくバイトです。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">コード</p><pre class="code">const b = new Blob(['abcdefg'&#93;);&#10;console.log(await b.slice(0, 3).text());&#10;console.log(await b.slice(3).text());&#10;console.log(await b.slice(-2).text());&#10;console.log(b.size);</pre><p class="pl">コンソールの表示</p><pre class="out">abc&#10;defg&#10;fg&#10;7</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>abc</td><td>0番目から3番目の手前まで</td></tr><tr><td>2</td><td>defg</td><td>終了を省くと最後まで</td></tr><tr><td>3</td><td>fg</td><td>負の数は末尾から数える</td></tr><tr><td>4</td><td>7</td><td>元の Blob は変わらない</td></tr></table></div>
+<h2>日本語は文字の途中で切れることがある</h2>
+<p>ひらがなは3バイトなので、3の倍数でない位置で切ると文字が壊れ、置き換え文字 U+FFFD になります。文章は読んでから文字列の slice で切るほうが安全です。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-file/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">slice(0, 1) で日本語の1文字目が取れる？</div></div><div class="k-say"><div class="k-who"><img src="/js-file/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">1バイトしか取れぬ。文字が壊れてしまうのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>JavaScriptを基礎から読み直したい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScriptの入門書を探す</a></li><li><small>本を開いたままコードを打ちたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E6%9B%B8%E8%A6%8B%E5%8F%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでブックスタンドを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-file/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="blob-slice-1"><div class="k-q">問1　次の JavaScript で表示されるのは？　const b = new Blob([&#x27;あい&#x27;]); console.log(await b.slice(0, 3).text());</div><button type="button" data-ok>あ</button><button type="button">い</button><button type="button">あい</button><button type="button">あいう</button><div class="k-exp" hidden>先頭の3バイトが「あ」の1文字分です。</div></div>
+<div class="k-quiz" data-id="blob-slice-2"><div class="k-q">問2　blob.slice(0, 10) の戻り値は？</div><button type="button">元の Blob を短くしたもの</button><button type="button">バイトの配列</button><button type="button">文字列</button><button type="button" data-ok>新しい Blob</button><div class="k-exp" hidden>中身を読むには、戻り値にさらに text() などを使います。</div></div>
+<div class="k-quiz" data-id="blob-slice-3"><div class="k-q">問3　大きいファイルの先頭100バイトだけを調べたい。f は File とする。適切なのは？</div><button type="button">f.name.slice(0, 100) を読む</button><button type="button" data-ok>f.slice(0, 100) を読む</button><button type="button">f.text() の結果を slice(0, 100) する</button><button type="button">f.size に100を代入する</button><div class="k-exp" hidden>先に切り出せば、全体を文字列にする必要がありません。</div></div>
+<div class="k-quiz" data-id="blob-slice-4"><div class="k-q">問4　次の JavaScript で表示されるのは？　const t = await new Blob([&#x27;あ&#x27;]).slice(0, 2).text(); console.log(t === &#x27;\uFFFD&#x27;);</div><button type="button">false</button><button type="button">TypeError</button><button type="button" data-ok>true</button><button type="button">RangeError</button><div class="k-exp" hidden>3バイトの文字を2バイトで切ると、エラーにはならず置き換え文字1つになります。</div></div>
+<div class="k-quiz" data-id="blob-slice-5"><div class="k-q">問5　blob.slice(-4) が指すのは？</div><button type="button" data-ok>末尾の4バイト</button><button type="button">末尾の4文字 (何バイトでも)</button><button type="button">先頭の4バイト</button><button type="button">末尾の4バイトを除いた残り</button><div class="k-exp" hidden>負の値は末尾からのバイト位置です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>かっこや引用符の対応を色で追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E8%9B%8D%E5%85%89%E3%83%9A%E3%83%B3%20%E3%82%BB%E3%83%83%E3%83%88%206%E8%89%B2&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで多色の蛍光ペンを探す</a></li><li><small>読む順番を図に描いて整理したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20A4%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで手元用ホワイトボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-file/blob-tsukuru/"><b>Blob の作り方</b></a><a class="k-card" href="/js-file/blob-size/"><b>size はバイト数</b></a><a class="k-card" href="/javascript-drill/"><b>JavaScriptドリル</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-file/file-blob/">← 前: File と Blob の違い</a><a href="/js-file/blob-text/">次: text() で読む →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で実行した結果です。ほかのブラウザや Node.js では確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-file/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-file/about/">このサイトについて</a></div></div></footer>
+<script src="/js-file/assets/app.js" defer></script>
+</body>
+</html>

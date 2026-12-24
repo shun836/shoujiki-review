@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonで TOML を読む：tomllib.load は rb で開く | TOMLの書き方ノート</title>
+<meta name="description" content="ファイルは open(..., &quot;rb&quot;) で開いて tomllib.load、文字列は tomllib.loads で読みます。tomllib は 3.11 から入り、書き出しはできません。">
+<link rel="canonical" href="https://shoujikireview.com/toml-kakikata/read-python/">
+<meta property="og:title" content="Pythonで TOML を読む：tomllib.load は rb で開く | TOMLの書き方ノート"><meta property="og:description" content="ファイルは open(..., &quot;rb&quot;) で開いて tomllib.load、文字列は tomllib.loads で読みます。tomllib は 3.11 から入り、書き出しはできません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/toml-kakikata/read-python/">
+<link rel="icon" href="/toml-kakikata/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/toml-kakikata/_kit/kit.css">
+<link rel="stylesheet" href="/toml-kakikata/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonで TOML を読む：tomllib.load は rb で開く","description":"ファイルは open(..., \"rb\") で開いて tomllib.load、文字列は tomllib.loads で読みます。tomllib は 3.11 から入り、書き出しはできません。","url":"https://shoujikireview.com/toml-kakikata/read-python/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"TOMLの書き方ノート","url":"https://shoujikireview.com/toml-kakikata/","description":"TOML のつまずきを1場面1ページで。書いた文字と Python の tomllib で読み込んだ結果を並べて、採点つきの問題で確かめられます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"tomllibで読む 確認クイズ","url":"https://shoujikireview.com/toml-kakikata/read-python/#drill","hasPart":[{"@type":"Question","name":"TOML「[app]⏎ports = [80, 443]⏎」を tomllib.loads で読むと、data[\"app\"][\"ports\"][0] は？ (⏎は改行)","acceptedAnswer":{"@type":"Answer","text":"整数の 80"}},{"@type":"Question","name":"tomllib.load(f) に渡す f の開き方は？","acceptedAnswer":{"@type":"Answer","text":"open の第2引数を rb にする"}},{"@type":"Question","name":"tomllib で辞書から TOML の文字列を書き出す関数は？","acceptedAnswer":{"@type":"Answer","text":"無いので別のライブラリを使う"}},{"@type":"Question","name":"tomllib が標準ライブラリに入った Python の版は？","acceptedAnswer":{"@type":"Answer","text":"3.11"}},{"@type":"Question","name":"tomllib で文法の誤りを捕まえる例外は？","acceptedAnswer":{"@type":"Answer","text":"tomllib.TOMLDecodeError"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/toml-kakikata/"},{"@type":"ListItem","position":2,"name":"読むと書き分け","item":"https://shoujikireview.com/toml-kakikata/tsukau/"},{"@type":"ListItem","position":3,"name":"tomllibで読む","item":"https://shoujikireview.com/toml-kakikata/read-python/"}]}</script>
+</head>
+<body data-base="/toml-kakikata/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/toml-kakikata/"><img src="/toml-kakikata/_kit/chars/owl.svg" alt="">TOMLの書き方ノート</a>
+  <nav class="k-nav"><a href="/toml-kakikata/kagi/">キーと値</a><a href="/toml-kakikata/moji/">文字列</a><a href="/toml-kakikata/hi/">日付と時刻</a><a href="/toml-kakikata/hyo/">表と配列</a><a href="/toml-kakikata/tsukau/">読むと書き分け</a><a href="/toml-kakikata/ichiran/">索引</a><a href="/toml-kakikata/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/toml-kakikata/">トップ</a> › <a href="/toml-kakikata/tsukau/">読むと書き分け</a> › tomllibで読む</div>
+<span class="k-tag">読むと書き分け</span>
+<h1>Pythonで TOML を読む：tomllib.load は rb で開く</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/toml-kakikata/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">いつもの open でファイルを開いたら load で失敗したよ？</div></div><div class="k-say"><div class="k-who"><img src="/toml-kakikata/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">tomllib.load にはバイナリで開いたファイルを渡すのじゃ。文字列を読むなら loads じゃよ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>ファイルは <b>open(..., &quot;rb&quot;) で開いて tomllib.load</b>、文字列は <b>tomllib.loads</b> で読みます。tomllib は 3.11 から入り、<b>書き出しはできません</b>。</div>
+<h2>そのまま使える文例 4例</h2>
+<div class="ex"><div class="ex-h"><b>1. loads の結果は辞書</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">[app]
+name = &quot;demo&quot;
+ports = [80, 443]</div><p class="ex-note">表は dict、配列は list になります。</p></div>
+<div class="ex"><div class="ex-h"><b>2. loads の結果は辞書 → tomllib の結果</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">読み込んだ Python の値は {&#x27;app&#x27;: {&#x27;name&#x27;: &#x27;demo&#x27;, &#x27;ports&#x27;: [80, 443]}}</div></div>
+<div class="ex"><div class="ex-h"><b>3. 文法の誤りは例外</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">[app</div><p class="ex-note">失敗は tomllib.TOMLDecodeError で捕まえます。</p></div>
+<div class="ex"><div class="ex-h"><b>4. 文法の誤りは例外 → tomllib の結果</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">先頭行が「[app」のこの例は失敗し、TOMLDecodeError: Expected &#x27;]&#x27; at the end of a table declaration (at line 1, column 5)</div></div>
+<h2>型の対応</h2>
+<div class="k-table"><table><tr><th>TOML</th><th>Python</th></tr><tr><td>表</td><td>dict</td></tr><tr><td>整数</td><td>int</td></tr><tr><td>時差つきの日時</td><td>datetime.datetime</td></tr></table></div>
+<h3>ファイルを読む形</h3>
+<p>with open(&quot;pyproject.toml&quot;, &quot;rb&quot;) as f: の中で data = tomllib.load(f) と書きます。</p>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>Python の設定ファイルを扱う人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPythonの入門書を探す</a></li><li><small>道具づくりまで進みたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%20%E9%96%8B%E7%99%BA%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPythonの実践書を探す</a></li></ul></aside>
+<h2>避けたい言い方と直した例</h2><div class="k-table ng"><table><tr><th>避けたい</th><th>直した例</th><th>理由</th></tr><tr><td>open(&quot;a.toml&quot;) の結果を load に渡す</td><td>open(&quot;a.toml&quot;, &quot;rb&quot;) で開く</td><td>load はバイナリのファイルを読みます。</td></tr></table></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/toml-kakikata/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="read-python-1"><div class="k-q">問1　TOML「[app]⏎ports = [80, 443]⏎」を tomllib.loads で読むと、data[&quot;app&quot;][&quot;ports&quot;][0] は？ (⏎は改行)</div><button type="button">文字列の 80</button><button type="button" data-ok>整数の 80</button><button type="button">整数の 443</button><div class="k-exp" hidden>配列は list になり、最初の要素は整数の 80 です。</div></div>
+<div class="k-quiz" data-id="read-python-2"><div class="k-q">問2　tomllib.load(f) に渡す f の開き方は？</div><button type="button">open を使わずパスを渡す</button><button type="button" data-ok>open の第2引数を rb にする</button><button type="button">open の第2引数を r にする</button><div class="k-exp" hidden>公式ドキュメントは、読めるバイナリのファイルを渡すとしています。</div></div>
+<div class="k-quiz" data-id="read-python-3"><div class="k-q">問3　tomllib で辞書から TOML の文字列を書き出す関数は？</div><button type="button">tomllib.dump</button><button type="button" data-ok>無いので別のライブラリを使う</button><button type="button">tomllib.dumps</button><div class="k-exp" hidden>tomllib は読み取り専用です。</div></div>
+<div class="k-quiz" data-id="read-python-4"><div class="k-q">問4　tomllib が標準ライブラリに入った Python の版は？</div><button type="button">3.8</button><button type="button">3.15</button><button type="button" data-ok>3.11</button><div class="k-exp" hidden>3.15 は TOML 1.1.0 に対応した版です。</div></div>
+<div class="k-quiz" data-id="read-python-5"><div class="k-q">問5　tomllib で文法の誤りを捕まえる例外は？</div><button type="button">SyntaxWarning</button><button type="button" data-ok>tomllib.TOMLDecodeError</button><button type="button">KeyError</button><div class="k-exp" hidden>TOMLDecodeError は ValueError の下の例外です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>見本と設定を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li><li><small>設定の変更を履歴で残す人に</small><a href="https://www.amazon.co.jp/s?k=Git%20GitHub%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでGitの入門書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/toml-kakikata/pyproject/"><b>pyproject.tomlの表</b></a><a class="k-card" href="/toml-kakikata/toml-error/"><b>エラー文の読み方</b></a><a class="k-card" href="/toml-kakikata/local-date/"><b>日付だけ・時刻だけ</b></a></div>
+<div class="k-pager"><a href="/toml-kakikata/sub-array/">← 前: 配列の表の子</a><a href="/toml-kakikata/pyproject/">次: pyproject.tomlの表 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3/library/tomllib.html" rel="noopener">Python 公式ドキュメント tomllib</a> (2026年12月24日に確認)</li><li>読み込み結果は Python 3.12.10 の tomllib (TOML 1.0.0 を読む版) のものです。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/toml-kakikata/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/toml-kakikata/about/">このサイトについて</a></div></div></footer>
+<script src="/toml-kakikata/assets/app.js" defer></script>
+</body>
+</html>

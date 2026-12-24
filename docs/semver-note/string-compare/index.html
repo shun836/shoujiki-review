@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>&quot;1.10.0&quot;と&quot;1.9.0&quot;はどちらが新しい？文字列で比べると逆になる | バージョン番号semverの読み方ノート</title>
+<meta name="description" content="新しいのは 1.10.0 です。3つの数字は左から順に数として比べます。文字列のまま比べると順番が狂います。">
+<link rel="canonical" href="https://shoujikireview.com/semver-note/string-compare/">
+<meta property="og:title" content="&quot;1.10.0&quot;と&quot;1.9.0&quot;はどちらが新しい？文字列で比べると逆になる | バージョン番号semverの読み方ノート"><meta property="og:description" content="新しいのは 1.10.0 です。3つの数字は左から順に数として比べます。文字列のまま比べると順番が狂います。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/semver-note/string-compare/">
+<link rel="icon" href="/semver-note/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/semver-note/_kit/kit.css">
+<link rel="stylesheet" href="/semver-note/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"\"1.10.0\"と\"1.9.0\"はどちらが新しい？文字列で比べると逆になる","description":"新しいのは 1.10.0 です。3つの数字は左から順に数として比べます。文字列のまま比べると順番が狂います。","url":"https://shoujikireview.com/semver-note/string-compare/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"バージョン番号semverの読み方ノート","url":"https://shoujikireview.com/semver-note/","description":"1.4.2 の3つの数字の意味、^ と ~ が許す範囲、0系やプレリリースの順番を、1ページに1つずつまとめたサイトです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"文字列で比べる誤り 確認クイズ","url":"https://shoujikireview.com/semver-note/string-compare/#drill","hasPart":[{"@type":"Question","name":"2.9.0、2.11.0、2.2.0 の中で、semver の順番でいちばん新しいのはどれ？","acceptedAnswer":{"@type":"Answer","text":"2.11.0"}},{"@type":"Question","name":"10.0.0、9.3.1、9.12.0 を semver の順番で古い順に並べたものはどれ？","acceptedAnswer":{"@type":"Answer","text":"9.3.1 → 9.12.0 → 10.0.0"}},{"@type":"Question","name":"文字列比較で \"3.10.0\" が \"3.4.0\" より小さくなる理由はどれ？","acceptedAnswer":{"@type":"Answer","text":"3文字目の \"1\" と \"4\" を比べて決まってしまうから"}},{"@type":"Question","name":"点を取り除いて1つの整数にする比べ方が失敗するのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"区切りの位置の情報が消えるから"}},{"@type":"Question","name":"1.0.12、1.1.0、1.0.9 の中で、semver の順番でいちばん新しいのはどれ？","acceptedAnswer":{"@type":"Answer","text":"1.1.0"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/semver-note/"},{"@type":"ListItem","position":2,"name":"新しさの順番","item":"https://shoujikireview.com/semver-note/jun/"},{"@type":"ListItem","position":3,"name":"文字列で比べる誤り","item":"https://shoujikireview.com/semver-note/string-compare/"}]}</script>
+</head>
+<body data-base="/semver-note/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/semver-note/"><img src="/semver-note/_kit/chars/owl.svg" alt="">バージョン番号semverの読み方ノート</a>
+  <nav class="k-nav"><a href="/semver-note/kazu/">番号の決まり</a><a href="/semver-note/jun/">新しさの順番</a><a href="/semver-note/hani/">npmの範囲指定</a><a href="/semver-note/ichiran/">索引</a><a href="/semver-note/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/semver-note/">トップ</a> › <a href="/semver-note/jun/">新しさの順番</a> › 文字列で比べる誤り</div>
+<span class="k-tag">新しさの順番</span>
+<h1>&quot;1.10.0&quot;と&quot;1.9.0&quot;はどちらが新しい？文字列で比べると逆になる</h1>
+<div class="k-meta"><span>semver.org を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/semver-note/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">プログラムで版の文字列を比べたら、1.9.0 のほうが大きいと出たよ。</div></div><div class="k-say"><div class="k-who"><img src="/semver-note/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">文字を1つずつ比べると &quot;9&quot; が &quot;1&quot; より後ろになるからじゃ。点で区切って数に直して比べるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>新しいのは <b>1.10.0</b> です。3つの数字は左から順に<b>数として</b>比べます。文字列のまま比べると順番が狂います。</div>
+<div class="k-table"><table><tr><th>比べ方</th><th>大きいと判定される版</th></tr><tr><td>文字列のまま</td><td>1.9.0</td></tr><tr><td>数に直して左から</td><td>1.10.0</td></tr></table></div>
+<h2>比べる手順</h2>
+<ol class=steps><li>メジャーを数で比べる</li><li>同じならマイナーを数で比べる</li><li>同じならパッチを数で比べる</li></ol>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/semver-note/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">点を消して数にすれば簡単じゃない？</div></div><div class="k-say"><div class="k-who"><img src="/semver-note/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">1.10.0 は 1100、2.0.0 は 200 になって逆転するぞ。区切りごとに比べるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>npm を使う開発をこれから学ぶ人に</small><a href="https://www.amazon.co.jp/s?k=Node.js%20JavaScript%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでNode.js の入門書を探す</a></li><li><small>依存の管理や自動テストまで整えたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%95%E3%83%AD%E3%83%B3%E3%83%88%E3%82%A8%E3%83%B3%E3%83%89%20%E9%96%8B%E7%99%BA%E7%92%B0%E5%A2%83%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで開発環境づくりの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/semver-note/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="string-compare-1"><div class="k-q">問1　2.9.0、2.11.0、2.2.0 の中で、semver の順番でいちばん新しいのはどれ？</div><button type="button">2.9.0</button><button type="button">2.2.0</button><button type="button" data-ok>2.11.0</button><div class="k-exp" hidden>メジャーが同じなので、マイナーを 9、11、2 の数として比べます。</div></div>
+<div class="k-quiz" data-id="string-compare-2"><div class="k-q">問2　10.0.0、9.3.1、9.12.0 を semver の順番で古い順に並べたものはどれ？</div><button type="button">10.0.0 → 9.3.1 → 9.12.0</button><button type="button">10.0.0 → 9.12.0 → 9.3.1</button><button type="button" data-ok>9.3.1 → 9.12.0 → 10.0.0</button><div class="k-exp" hidden>先にメジャー 9 と 10 を比べ、9系の中はマイナー 3 と 12 を比べます。</div></div>
+<div class="k-quiz" data-id="string-compare-3"><div class="k-q">問3　文字列比較で &quot;3.10.0&quot; が &quot;3.4.0&quot; より小さくなる理由はどれ？</div><button type="button" data-ok>3文字目の &quot;1&quot; と &quot;4&quot; を比べて決まってしまうから</button><button type="button">末尾の 0 が無視されるから</button><button type="button">文字数が多いほど小さくする決まりだから</button><div class="k-exp" hidden>最初に違う文字で勝負がつき、10 という数のまとまりは見ません。</div></div>
+<div class="k-quiz" data-id="string-compare-4"><div class="k-q">問4　点を取り除いて1つの整数にする比べ方が失敗するのはなぜ？</div><button type="button" data-ok>区切りの位置の情報が消えるから</button><button type="button">整数は版番号より必ず小さいから</button><button type="button">0 が入ると比べられないから</button><div class="k-exp" hidden>1.11.0 と 11.1.0 はどちらも 1110 になります。</div></div>
+<div class="k-quiz" data-id="string-compare-5"><div class="k-q">問5　1.0.12、1.1.0、1.0.9 の中で、semver の順番でいちばん新しいのはどれ？</div><button type="button">1.0.12</button><button type="button" data-ok>1.1.0</button><button type="button">1.0.9</button><div class="k-exp" hidden>左の場所が先に決め手になります。パッチが大きくてもマイナーの差が優先です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>差分と説明を左右に並べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li><li><small>本の該当ページに印を残したい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E3%81%9B%E3%82%93%20%E3%82%A4%E3%83%B3%E3%83%87%E3%83%83%E3%82%AF%E3%82%B9%20%E8%A6%8B%E5%87%BA%E3%81%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで付せんを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/semver-note/reset-zero/"><b>0に戻す決まり</b></a><a class="k-card" href="/semver-note/numeric-pre/"><b>beta.2とbeta.11</b></a><a class="k-card" href="/json-error/"><b>設定ファイルの JSON の書き方とエラー</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/semver-note/v-prefix/">← 前: 書ける形</a><a href="/semver-note/pre-lower/">次: プレリリースと正式版 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://semver.org/" rel="noopener">Semantic Versioning 2.0.0 (semver.org)</a> (2026年12月24日に確認)</li><li>範囲指定は npm の semver の決まりです。Python などほかの道具は書き方が違います。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/semver-note/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/semver-note/about/">このサイトについて</a></div></div></footer>
+<script src="/semver-note/assets/app.js" defer></script>
+</body>
+</html>

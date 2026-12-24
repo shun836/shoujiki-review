@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>allOf と additionalProperties: false を併せると全部落ちる理由 | JSON Schemaの書き方ノート</title>
+<meta name="description" content="additionalProperties は同じ階層の properties だけを見ます。allOf の中の別のスキーマで定義した項目は、追加の項目として扱われます。">
+<link rel="canonical" href="https://shoujikireview.com/json-schema/additional-allof/">
+<meta property="og:title" content="allOf と additionalProperties: false を併せると全部落ちる理由 | JSON Schemaの書き方ノート"><meta property="og:description" content="additionalProperties は同じ階層の properties だけを見ます。allOf の中の別のスキーマで定義した項目は、追加の項目として扱われます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/json-schema/additional-allof/">
+<link rel="icon" href="/json-schema/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/json-schema/_kit/kit.css">
+<link rel="stylesheet" href="/json-schema/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"allOf と additionalProperties: false を併せると全部落ちる理由","description":"additionalProperties は同じ階層の properties だけを見ます。allOf の中の別のスキーマで定義した項目は、追加の項目として扱われます。","url":"https://shoujikireview.com/json-schema/additional-allof/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"JSON Schemaの書き方ノート","url":"https://shoujikireview.com/json-schema/","description":"JSON Schema の書き方を1ページに1場面ずつまとめたサイトです。スキーマとデータを並べて、通るか落ちるかを表と問題で確かめられます。基準の版は 2020-12 です。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"allOf と additionalProperties: false を併せると全部落ちる理由 確認クイズ","url":"https://shoujikireview.com/json-schema/additional-allof/#drill","hasPart":[{"@type":"Question","name":"スキーマ { \"allOf\": [{ \"properties\": { \"a\": {} }, \"additionalProperties\": false }, { \"required\": [\"b\"] }] } をデータ { \"a\": 1, \"b\": 2 } に当てた結果は？(2020-12)","acceptedAnswer":{"@type":"Answer","text":"落ちる (b が1つ目で余分になる)"}},{"@type":"Question","name":"2020-12 で、スキーマ { \"allOf\": [{ \"properties\": { \"a\": {} } }, { \"properties\": { \"b\": {} }, \"additionalProperties\": false }] } を当てます。次のうち通るデータは？","acceptedAnswer":{"@type":"Answer","text":"{ \"b\": 1 }"}},{"@type":"Question","name":"allOf の各スキーマが調べる対象は？","acceptedAnswer":{"@type":"Answer","text":"同じデータ全体"}},{"@type":"Question","name":"余分な項目の禁止と項目の分割を両立する、2019-09 以降の道具は？","acceptedAnswer":{"@type":"Answer","text":"unevaluatedProperties"}},{"@type":"Question","name":"外側に名前を並べ直すとき、値を {} にする意味は？","acceptedAnswer":{"@type":"Answer","text":"名前を知らせるだけで条件は足さない"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/json-schema/"},{"@type":"ListItem","position":2,"name":"オブジェクトの項目","item":"https://shoujikireview.com/json-schema/object/"},{"@type":"ListItem","position":3,"name":"allOf と additionalProperties: false を併せると全部落ちる理由","item":"https://shoujikireview.com/json-schema/additional-allof/"}]}</script>
+</head>
+<body data-base="/json-schema/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/json-schema/"><img src="/json-schema/_kit/chars/owl.svg" alt="">JSON Schemaの書き方ノート</a>
+  <nav class="k-nav"><a href="/json-schema/kata/">型と値</a><a href="/json-schema/object/">オブジェクトの項目</a><a href="/json-schema/hairetsu/">配列</a><a href="/json-schema/kumiawase/">組み合わせと再利用</a><a href="/json-schema/ichiran/">索引</a><a href="/json-schema/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/json-schema/">トップ</a> › <a href="/json-schema/object/">オブジェクトの項目</a> › allOf と additionalProperties: false を併せると全部落ちる理由</div>
+<span class="k-tag">オブジェクトの項目</span>
+<h1>allOf と additionalProperties: false を併せると全部落ちる理由</h1>
+<div class="k-meta"><span>基準の版は 2020-12。違いがある所は draft-07 も記載</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/json-schema/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">共通の項目と追加の項目を allOf で合わせたら、何も通らなくなった。</div></div><div class="k-say"><div class="k-who"><img src="/json-schema/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">false は自分の隣の properties しか知らんのじゃ。相手側の項目は余分に見えるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>additionalProperties は<b>同じ階層の properties だけ</b>を見ます。allOf の中の別のスキーマで定義した項目は、追加の項目として扱われます。</div>
+<h2>スキーマ 2例</h2>
+<div class="ex"><div class="ex-h"><b>1. スキーマ (2020-12)</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">{
+  &quot;allOf&quot;: [
+    {
+      &quot;properties&quot;: {
+        &quot;id&quot;: { &quot;type&quot;: &quot;integer&quot; }
+      },
+      &quot;additionalProperties&quot;: false
+    },
+    {
+      &quot;properties&quot;: {
+        &quot;name&quot;: { &quot;type&quot;: &quot;string&quot; }
+      }
+    }
+  ]
+}</div></div>
+<div class="k-table"><table><tr><th>データ</th><th>結果</th><th>理由</th></tr><tr><td>{ &quot;id&quot;: 1 }</td><td>通る</td><td>id だけなら通る</td></tr><tr><td>{ &quot;id&quot;: 1, &quot;name&quot;: &quot;a&quot; }</td><td>落ちる</td><td>1つ目が name を余分とみなす</td></tr></table></div>
+<h2>直し方の1つ: 外側に名前をそろえて書く</h2>
+<div class="ex"><div class="ex-h"><b>2. スキーマ (2020-12)</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">{
+  &quot;allOf&quot;: [
+    {
+      &quot;properties&quot;: {
+        &quot;id&quot;: { &quot;type&quot;: &quot;integer&quot; }
+      }
+    },
+    {
+      &quot;properties&quot;: {
+        &quot;name&quot;: { &quot;type&quot;: &quot;string&quot; }
+      }
+    }
+  ],
+  &quot;properties&quot;: { &quot;id&quot;: {}, &quot;name&quot;: {} },
+  &quot;additionalProperties&quot;: false
+}</div></div>
+<div class="k-table"><table><tr><th>データ</th><th>結果</th><th>理由</th></tr><tr><td>{ &quot;id&quot;: 1, &quot;name&quot;: &quot;a&quot; }</td><td>通る</td><td>外側が両方を知っている</td></tr><tr><td>{ &quot;id&quot;: 1, &quot;x&quot;: 0 }</td><td>落ちる</td><td>x はどこにもない</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/json-schema/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">allOf は2つを合体して1つにしてくれるんじゃないの？</div></div><div class="k-say"><div class="k-who"><img src="/json-schema/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">合体はせん。それぞれが別々に同じデータを調べるのじゃ。</div></div></div>
+<p>2019-09 以降なら unevaluatedProperties を使うと、名前を二重に書かずに済みます。</p>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>型の定義とスキーマを両方持つ人に</small><a href="https://www.amazon.co.jp/s?k=TypeScript%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでTypeScriptの本を探す</a></li><li><small>API の入力を作り込む人に</small><a href="https://www.amazon.co.jp/s?k=Web%20API%20%E8%A8%AD%E8%A8%88%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWeb API 設計の本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/json-schema/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="additional-allof-1"><div class="k-q">問1　スキーマ { &quot;allOf&quot;: [{ &quot;properties&quot;: { &quot;a&quot;: {} }, &quot;additionalProperties&quot;: false }, { &quot;required&quot;: [&quot;b&quot;] }] } をデータ { &quot;a&quot;: 1, &quot;b&quot;: 2 } に当てた結果は？(2020-12)</div><button type="button" data-ok>落ちる (b が1つ目で余分になる)</button><button type="button">通る (b は必須だから)</button><button type="button">通る (両方を満たす)</button><div class="k-exp" hidden>必須にした b を、隣のスキーマが禁じています。</div></div>
+<div class="k-quiz" data-id="additional-allof-2"><div class="k-q">問2　2020-12 で、スキーマ { &quot;allOf&quot;: [{ &quot;properties&quot;: { &quot;a&quot;: {} } }, { &quot;properties&quot;: { &quot;b&quot;: {} }, &quot;additionalProperties&quot;: false }] } を当てます。次のうち通るデータは？</div><button type="button">{ &quot;a&quot;: 1 }</button><button type="button" data-ok>{ &quot;b&quot;: 1 }</button><button type="button">{ &quot;a&quot;: 1, &quot;b&quot;: 1 }</button><div class="k-exp" hidden>false を書いた側が知っているのは b だけです。</div></div>
+<div class="k-quiz" data-id="additional-allof-3"><div class="k-q">問3　allOf の各スキーマが調べる対象は？</div><button type="button">前のスキーマが残した項目</button><button type="button">順番に分けた部分</button><button type="button" data-ok>同じデータ全体</button><div class="k-exp" hidden>どれも元のデータを丸ごと調べます。</div></div>
+<div class="k-quiz" data-id="additional-allof-4"><div class="k-q">問4　余分な項目の禁止と項目の分割を両立する、2019-09 以降の道具は？</div><button type="button" data-ok>unevaluatedProperties</button><button type="button">propertyNames</button><button type="button">additionalItems</button><div class="k-exp" hidden>additionalItems は配列用、propertyNames は名前の形を調べます。</div></div>
+<div class="k-quiz" data-id="additional-allof-5"><div class="k-q">問5　外側に名前を並べ直すとき、値を {} にする意味は？</div><button type="button" data-ok>名前を知らせるだけで条件は足さない</button><button type="button">その項目を禁止する</button><button type="button">その項目を空のオブジェクトに限る</button><div class="k-exp" hidden>空のスキーマはどんな値でも通します。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>データの持ち方から見直す人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%87%E3%83%BC%E3%82%BF%E3%83%A2%E3%83%87%E3%83%AA%E3%83%B3%E3%82%B0%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでデータモデリングの本を探す</a></li><li><small>通る例と落ちる例をテストにしたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%BD%E3%83%95%E3%83%88%E3%82%A6%E3%82%A7%E3%82%A2%E3%83%86%E3%82%B9%E3%83%88%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでソフトウェアテストの本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/json-schema/unevaluated/"><b>unevaluatedProperties の使い方</b></a><a class="k-card" href="/json-schema/additional-false/"><b>余分な項目を禁止する</b></a><a class="k-card" href="/json-schema/allof/"><b>allOf の使い方</b></a></div>
+<div class="k-pager"><a href="/json-schema/typo/">← 前: 綴り間違いが素通りする</a><a href="/json-schema/unevaluated/">次: unevaluatedProperties の使い方 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://json-schema.org/understanding-json-schema/reference/object" rel="noopener">Understanding JSON Schema: object (json-schema.org)</a> (2026年12月25日に確認)</li><li>通る・落ちるの結果は、公式仕様の決まりに沿って確かめています。実際の部品は版や設定で結果が違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/json-schema/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/json-schema/about/">このサイトについて</a></div></div></footer>
+<script src="/json-schema/assets/app.js" defer></script>
+</body>
+</html>

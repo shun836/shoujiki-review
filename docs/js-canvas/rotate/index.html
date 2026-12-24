@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>canvasで図形を中心回転｜rotateは原点まわりに回る | JavaScriptのcanvasの描き方ノート</title>
+<meta name="description" content="rotate の中心は原点です。図形の中心で回すには、translate で中心へ移す → rotate → 中心を (0, 0) として描くの順にします。">
+<link rel="canonical" href="https://shoujikireview.com/js-canvas/rotate/">
+<meta property="og:title" content="canvasで図形を中心回転｜rotateは原点まわりに回る | JavaScriptのcanvasの描き方ノート"><meta property="og:description" content="rotate の中心は原点です。図形の中心で回すには、translate で中心へ移す → rotate → 中心を (0, 0) として描くの順にします。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-canvas/rotate/">
+<link rel="icon" href="/js-canvas/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-canvas/_kit/kit.css">
+<link rel="stylesheet" href="/js-canvas/assets/site.css">
+<link rel="stylesheet" href="/js-canvas/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"canvasで図形を中心回転｜rotateは原点まわりに回る","description":"rotate の中心は原点です。図形の中心で回すには、translate で中心へ移す → rotate → 中心を (0, 0) として描くの順にします。","url":"https://shoujikireview.com/js-canvas/rotate/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"JavaScriptのcanvasの描き方ノート","url":"https://shoujikireview.com/js-canvas/","description":"canvas でつまずきやすい場面を1ページに1つずつ取り上げ、短いコード、描いた結果の拡大図、画素の値を並べたサイトです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"中心で回転させる 確認クイズ","url":"https://shoujikireview.com/js-canvas/rotate/#drill","hasPart":[{"@type":"Question","name":"幅40・高さ40の新しい canvas で ctx.fillStyle='red'; ctx.rotate(Math.PI/2); ctx.fillRect(5,5,10,10); を実行した。画素 (10, 10) の色はどれ？","acceptedAnswer":{"@type":"Answer","text":"透明"}},{"@type":"Question","name":"幅40・高さ40の新しい canvas で ctx.translate(20,20); ctx.rotate(Math.PI/2); ctx.fillStyle='red'; ctx.fillRect(0,-3,15,6); を実行した。中心 (20, 20) から右へ伸びるはずの棒は、どちらへ伸びる？","acceptedAnswer":{"@type":"Answer","text":"下"}},{"@type":"Question","name":"45度を rotate に渡す書き方はどれ？","acceptedAnswer":{"@type":"Answer","text":"Math.PI / 4"}},{"@type":"Question","name":"図形をその中心で回すとき、最初に呼ぶのはどれ？","acceptedAnswer":{"@type":"Answer","text":"中心の位置への translate"}},{"@type":"Question","name":"rotate(Math.PI / 6) を2回続けて呼ぶと、合計の回転は何度？","acceptedAnswer":{"@type":"Answer","text":"60度"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-canvas/"},{"@type":"ListItem","position":2,"name":"座標と大きさ","item":"https://shoujikireview.com/js-canvas/zahyo/"},{"@type":"ListItem","position":3,"name":"中心で回転させる","item":"https://shoujikireview.com/js-canvas/rotate/"}]}</script>
+</head>
+<body data-base="/js-canvas/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-canvas/"><img src="/js-canvas/_kit/chars/owl.svg" alt="">JavaScriptのcanvasの描き方ノート</a>
+  <nav class="k-nav"><a href="/js-canvas/zahyo/">座標と大きさ</a><a href="/js-canvas/path/">パスと図形</a><a href="/js-canvas/sen/">線の見え方</a><a href="/js-canvas/jotai/">色と設定</a><a href="/js-canvas/kesu/">消し方と描き直し</a><a href="/js-canvas/ichiran/">索引</a><a href="/js-canvas/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-canvas/">トップ</a> › <a href="/js-canvas/zahyo/">座標と大きさ</a> › 中心で回転させる</div>
+<span class="k-tag">座標と大きさ</span>
+<h1>canvasで図形を中心回転｜rotateは原点まわりに回る</h1>
+<div class="k-meta"><span>Microsoft Edge で動作を確認</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-canvas/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">rotate を呼んだら図形が消えたのはなぜ？</div></div><div class="k-say"><div class="k-who"><img src="/js-canvas/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">回る中心は図形ではなく原点じゃ。左上を軸に回って、枠の外へ出ることがある。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>rotate の中心は<b>原点</b>です。図形の中心で回すには、<b>translate で中心へ移す → rotate → 中心を (0, 0) として描く</b>の順にします。</div>
+<h2>コードと描いた結果</h2>
+<p class="pl">HTML</p><pre class="code">&lt;canvas width=&quot;40&quot; height=&quot;40&quot;&gt;&lt;/canvas&gt;</pre><p class="pl">JavaScript</p><pre class="code">const canvas = document.querySelector(&#x27;canvas&#x27;);&#10;const ctx = canvas.getContext(&#x27;2d&#x27;);&#10;ctx.translate(20, 20);&#10;ctx.rotate(Math.PI / 2);&#10;ctx.fillStyle=&#x27;red&#x27;; ctx.fillRect(-15, -4, 30, 8);</pre>
+<figure class="fig"><img src="/js-canvas/assets/rotate.png" alt="中心で回転させるの例を拡大した図。数字は下の表の点、市松模様は透明な所です" loading="lazy"><figcaption>中心で回転させるの例を拡大した図。数字は下の表の点、市松模様は透明な所です</figcaption></figure>
+<h2>実行後の画素の値</h2>
+<div class="k-table"><table><tr><th>点</th><th>座標 (x, y)</th><th>R,G,B,A の値</th><th>色</th></tr><tr><td>1</td><td>(20, 8)</td><td>255,0,0,255</td><td>赤</td></tr><tr><td>2</td><td>(8, 20)</td><td>0,0,0,0</td><td>透明</td></tr></table></div>
+<h2>覚えておくこと</h2>
+<p>角度の単位はラジアンです。度から直すには <b>度 × Math.PI ÷ 180</b> を使います。正の角度は時計回りに見えます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-canvas/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">rotate(90) で90度回るよね？</div></div><div class="k-say"><div class="k-who"><img src="/js-canvas/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">90 ラジアンとして扱われる。90度なら Math.PI / 2 じゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>JavaScript を順に学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScript の入門書を探す</a></li><li><small>canvas で動くゲームを作りたい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20canvas%20%E3%82%B2%E3%83%BC%E3%83%A0%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでcanvas のゲーム制作の本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-canvas/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="rotate-1"><div class="k-q">問1　幅40・高さ40の新しい canvas で ctx.fillStyle=&#x27;red&#x27;; ctx.rotate(Math.PI/2); ctx.fillRect(5,5,10,10); を実行した。画素 (10, 10) の色はどれ？</div><button type="button">黒</button><button type="button">赤</button><button type="button" data-ok>透明</button><button type="button">白</button><div class="k-exp" hidden>原点まわりに時計回りで90度回ると、四角は x が負の側、つまり枠の外へ出ます。</div></div>
+<div class="k-quiz" data-id="rotate-2"><div class="k-q">問2　幅40・高さ40の新しい canvas で ctx.translate(20,20); ctx.rotate(Math.PI/2); ctx.fillStyle=&#x27;red&#x27;; ctx.fillRect(0,-3,15,6); を実行した。中心 (20, 20) から右へ伸びるはずの棒は、どちらへ伸びる？</div><button type="button" data-ok>下</button><button type="button">右</button><button type="button">上</button><button type="button">左</button><div class="k-exp" hidden>正の角度は時計回りなので、右向きは下向きになります。</div></div>
+<div class="k-quiz" data-id="rotate-3"><div class="k-q">問3　45度を rotate に渡す書き方はどれ？</div><button type="button">45</button><button type="button">Math.PI * 45</button><button type="button" data-ok>Math.PI / 4</button><button type="button">Math.PI / 2</button><div class="k-exp" hidden>180度が Math.PI なので、45度はその4分の1です。</div></div>
+<div class="k-quiz" data-id="rotate-4"><div class="k-q">問4　図形をその中心で回すとき、最初に呼ぶのはどれ？</div><button type="button">clearRect</button><button type="button">図形の fillRect</button><button type="button">rotate</button><button type="button" data-ok>中心の位置への translate</button><div class="k-exp" hidden>先に原点を中心へ移してから回し、そのあと中心を (0, 0) として描きます。</div></div>
+<div class="k-quiz" data-id="rotate-5"><div class="k-q">問5　rotate(Math.PI / 6) を2回続けて呼ぶと、合計の回転は何度？</div><button type="button">90度</button><button type="button">30度</button><button type="button" data-ok>60度</button><button type="button">120度</button><div class="k-exp" hidden>1回が30度で、回転は積み重なります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>命令の引数を手元で引きたい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E3%83%AA%E3%83%95%E3%82%A1%E3%83%AC%E3%83%B3%E3%82%B9%20%E8%BE%9E%E5%85%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScript のリファレンス本を探す</a></li><li><small>スマホ実機で見え方を確かめる人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%B9%E3%83%9E%E3%83%9B%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでスマホスタンドを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-canvas/translate/"><b>translateで原点を移す</b></a><a class="k-card" href="/js-canvas/arc-angle/"><b>arcの角度と向き</b></a><a class="k-card" href="/js-canvas/save-restore/"><b>saveとrestore</b></a></div>
+<div class="k-pager"><a href="/js-canvas/translate/">← 前: translateで原点を移す</a><a href="/js-canvas/stroke-path/">次: 線を引く手順 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と実行して答える問いは Microsoft Edge で動かして確かめました。</li><li>図と画素の値は Windows 版の Microsoft Edge で実行した結果です。線の縁の中間の色は、ブラウザや端末で少し違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-canvas/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-canvas/about/">このサイトについて</a></div></div></footer>
+<script src="/js-canvas/assets/app.js" defer></script>
+</body>
+</html>

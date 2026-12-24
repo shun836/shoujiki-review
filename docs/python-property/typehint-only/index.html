@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>クラスの下にname: strと書いただけでは属性はできない | Pythonのpropertyと属性ノート</title>
+<meta name="description" content="値の無い name: str は、__annotations__ に型が記録されるだけで、クラス変数はできません。__init__ で代入するか、値を書きます。">
+<link rel="canonical" href="https://shoujikireview.com/python-property/typehint-only/">
+<meta property="og:title" content="クラスの下にname: strと書いただけでは属性はできない | Pythonのpropertyと属性ノート"><meta property="og:description" content="値の無い name: str は、__annotations__ に型が記録されるだけで、クラス変数はできません。__init__ で代入するか、値を書きます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-property/typehint-only/">
+<link rel="icon" href="/python-property/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-property/_kit/kit.css">
+<link rel="stylesheet" href="/python-property/assets/site.css">
+<link rel="stylesheet" href="/python-property/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"クラスの下にname: strと書いただけでは属性はできない","description":"値の無い name: str は、__annotations__ に型が記録されるだけで、クラス変数はできません。__init__ で代入するか、値を書きます。","url":"https://shoujikireview.com/python-property/typehint-only/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのpropertyと属性ノート","url":"https://shoujikireview.com/python-property/","description":"Python で「property に代入できない」「setter の確かめが効かない」「__slots__ を付けたら vars() が使えない」といった場面を、1ページ1つの問いで確かめるサイトです。コードと実行結果は Python …","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"型だけ書いた行 確認クイズ","url":"https://shoujikireview.com/python-property/typehint-only/#drill","hasPart":[{"@type":"Question","name":"Python 3.12で次のコードを実行した表示は？\nclass C:\n    a: int\n    b: int = 2\nprint(hasattr(C, \"a\"), hasattr(C, \"b\"))","acceptedAnswer":{"@type":"Answer","text":"False True"}},{"@type":"Question","name":"Python 3.12で次のコードを実行すると出る例外は？\nclass C:\n    x: int\n    def get(self):\n        return self.x\nC().get()","acceptedAnswer":{"@type":"Answer","text":"AttributeError"}},{"@type":"Question","name":"クラス直下の count: int だけでは self.count が読めないのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"値を代入していないので、属性が作られないから"}},{"@type":"Question","name":"count: int と書いたクラスで、__init__ に self.count = \"three\" と書くと？","acceptedAnswer":{"@type":"Answer","text":"そのまま文字列が入る。型の行は検査をしない"}},{"@type":"Question","name":"型だけ書いた属性を読めるようにする方法として正しいのは？","acceptedAnswer":{"@type":"Answer","text":"__init__ で self.名前 に代入する"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-property/"},{"@type":"ListItem","position":2,"name":"クラス変数との違い","item":"https://shoujikireview.com/python-property/cv/"},{"@type":"ListItem","position":3,"name":"型だけ書いた行","item":"https://shoujikireview.com/python-property/typehint-only/"}]}</script>
+</head>
+<body data-base="/python-property/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-property/"><img src="/python-property/_kit/chars/owl.svg" alt="">Pythonのpropertyと属性ノート</a>
+  <nav class="k-nav"><a href="/python-property/ro/">読むだけの属性</a><a href="/python-property/check/">値の確かめ</a><a href="/python-property/calc/">計算する属性</a><a href="/python-property/cv/">クラス変数との違い</a><a href="/python-property/slots/">__slots__</a><a href="/python-property/ichiran/">索引</a><a href="/python-property/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-property/">トップ</a> › <a href="/python-property/cv/">クラス変数との違い</a> › 型だけ書いた行</div>
+<span class="k-tag">クラス変数との違い</span>
+<h1>クラスの下にname: strと書いただけでは属性はできない</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-property/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">name: str と書いたのに、属性が無いと言われたの。</div></div><div class="k-say"><div class="k-who"><img src="/python-property/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">それは型の覚え書きで、値を入れておらぬ。= で値を入れた行が属性になるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>値の無い name: str は、__annotations__ に型が記録されるだけ</b>で、クラス変数はできません。__init__ で代入するか、値を書きます。</div>
+<h2>型だけでは読めない</h2>
+<p class="pl">型だけでは読めない</p><pre class="code">class User:&#10;    name: str&#10;&#10;print(User().name)</pre><p class="pl">実行結果</p><pre class="out">AttributeError: 'User' object has no attribute 'name'</pre>
+<h2>値を書くと属性になる</h2>
+<p class="pl">値を書くと属性になる</p><pre class="code">class User:&#10;    name: str = "guest"&#10;&#10;print(User().name)&#10;print(list(User.__annotations__))</pre><p class="pl">実行結果</p><pre class="out">guest&#10;['name'&#93;</pre>
+<h2>書き方とできる物</h2>
+<div class="k-table"><table><tr><th>クラス直下の行</th><th>クラス変数</th><th>型の記録</th></tr><tr><td>name: str</td><td>できない</td><td>される</td></tr><tr><td>name: str = &quot;g&quot;</td><td>できる</td><td>される</td></tr><tr><td>name = &quot;g&quot;</td><td>できる</td><td>されない</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-property/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">dataclass の書き方と同じに見えるの。</div></div><div class="k-say"><div class="k-who"><img src="/python-property/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">dataclass を付けた時は、その型の行を読んで __init__ を作るのじゃ。付けねば作られぬ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>値の守り方を含めたクラス設計を考えたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AA%E3%83%96%E3%82%B8%E3%82%A7%E3%82%AF%E3%83%88%E6%8C%87%E5%90%91%20%E8%A8%AD%E8%A8%88%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでオブジェクト指向設計の本を探す</a></li><li><small>属性を探す仕組みや特殊メソッドまで知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%E5%85%A5%E9%96%80%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 中級者向けの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-property/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="typehint-only-1"><div class="k-q">問1　Python 3.12で次のコードを実行した表示は？
+class C:
+    a: int
+    b: int = 2
+print(hasattr(C, &quot;a&quot;), hasattr(C, &quot;b&quot;))</div><button type="button" data-ok>False True</button><button type="button">True True</button><button type="button">False False</button><div class="k-exp" hidden>値を入れた b だけがクラス変数になります。</div></div>
+<div class="k-quiz" data-id="typehint-only-2"><div class="k-q">問2　Python 3.12で次のコードを実行すると出る例外は？
+class C:
+    x: int
+    def get(self):
+        return self.x
+C().get()</div><button type="button" data-ok>AttributeError</button><button type="button">TypeError</button><button type="button">NameError</button><div class="k-exp" hidden>x は型を書いただけで、どこにも値がありません。</div></div>
+<div class="k-quiz" data-id="typehint-only-3"><div class="k-q">問3　クラス直下の count: int だけでは self.count が読めないのはなぜ？</div><button type="button">int の属性は __init__ でしか読めないから</button><button type="button" data-ok>値を代入していないので、属性が作られないから</button><button type="button">型が int のときは 0 が自動で入り消えるから</button><div class="k-exp" hidden>型の指定は、値を用意しません。</div></div>
+<div class="k-quiz" data-id="typehint-only-4"><div class="k-q">問4　count: int と書いたクラスで、__init__ に self.count = &quot;three&quot; と書くと？</div><button type="button" data-ok>そのまま文字列が入る。型の行は検査をしない</button><button type="button">TypeError で止まる</button><button type="button">自動で数に変換される</button><div class="k-exp" hidden>型の記録は、実行時の代入を調べません。</div></div>
+<div class="k-quiz" data-id="typehint-only-5"><div class="k-q">問5　型だけ書いた属性を読めるようにする方法として正しいのは？</div><button type="button">__annotations__ を表示する</button><button type="button" data-ok>__init__ で self.名前 に代入する</button><button type="button">型の行を2回書く</button><div class="k-exp" hidden>値を入れる代入があって初めて属性になります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>どの名前がどこに保存されるか図に描いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>下線やかっこの入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-property/del-instance-attr/"><b>delすると戻る値</b></a><a class="k-card" href="/python-property/slots-default/"><b>初期値と衝突</b></a></div>
+<div class="k-pager"><a href="/python-property/del-instance-attr/">← 前: delすると戻る値</a><a href="/python-property/dict-update/">次: 辞書より優先 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12.10 で実行して確かめました。</li><li>エラー文や表示は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-property/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-property/about/">このサイトについて</a></div></div></footer>
+<script src="/python-property/assets/app.js" defer></script>
+</body>
+</html>

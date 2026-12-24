@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>systemdタイマーとcronの違い｜式の並びと逃した回 | systemdのタイマーとサービスノート</title>
+<meta name="description" content="cron は分・時・日・月・曜日の5欄、OnCalendar は曜日 年-月-日 時:分:秒です。実行する中身は、タイマーではなく .service に書きます。">
+<link rel="canonical" href="https://shoujikireview.com/systemd-note/cron-difference/">
+<meta property="og:title" content="systemdタイマーとcronの違い｜式の並びと逃した回 | systemdのタイマーとサービスノート"><meta property="og:description" content="cron は分・時・日・月・曜日の5欄、OnCalendar は曜日 年-月-日 時:分:秒です。実行する中身は、タイマーではなく .service に書きます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/systemd-note/cron-difference/">
+<link rel="icon" href="/systemd-note/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/systemd-note/_kit/kit.css">
+<link rel="stylesheet" href="/systemd-note/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"systemdタイマーとcronの違い｜式の並びと逃した回","description":"cron は分・時・日・月・曜日の5欄、OnCalendar は曜日 年-月-日 時:分:秒です。実行する中身は、タイマーではなく .service に書きます。","url":"https://shoujikireview.com/systemd-note/cron-difference/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"systemdのタイマーとサービスノート","url":"https://shoujikireview.com/systemd-note/","description":"systemd の .timer と .service の書き方を、1ページに1つの場面で。OnCalendar の式と次に当てはまる時刻、Persistent=、After= と Requires= の違いを、練習問題で確かめられます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"cronとの違い 確認クイズ","url":"https://shoujikireview.com/systemd-note/cron-difference/#drill","hasPart":[{"@type":"Question","name":"cron の 0 18 * * * に当たる OnCalendar は？","acceptedAnswer":{"@type":"Answer","text":"*-*-* 18:00:00"}},{"@type":"Question","name":"cron の 30 6 1 * * に当たる OnCalendar は？","acceptedAnswer":{"@type":"Answer","text":"*-*-01 06:30:00"}},{"@type":"Question","name":"「平日の17時」を表す OnCalendar は？","acceptedAnswer":{"@type":"Answer","text":"Mon..Fri *-*-* 17:00:00"}},{"@type":"Question","name":"電源オフで逃した回を追いかける systemd の設定は？","acceptedAnswer":{"@type":"Answer","text":"Persistent=true"}},{"@type":"Question","name":"OnCalendar にあって、cron の5欄には無い指定は？","acceptedAnswer":{"@type":"Answer","text":"秒"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/systemd-note/"},{"@type":"ListItem","position":2,"name":"タイマーの設定","item":"https://shoujikireview.com/systemd-note/timer/"},{"@type":"ListItem","position":3,"name":"cronとの違い","item":"https://shoujikireview.com/systemd-note/cron-difference/"}]}</script>
+</head>
+<body data-base="/systemd-note/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/systemd-note/"><img src="/systemd-note/_kit/chars/owl.svg" alt="">systemdのタイマーとサービスノート</a>
+  <nav class="k-nav"><a href="/systemd-note/cal/">OnCalendarと時間の書き方</a><a href="/systemd-note/timer/">タイマーの設定</a><a href="/systemd-note/service/">サービスの設定</a><a href="/systemd-note/unit/">順番と置き場所</a><a href="/systemd-note/ichiran/">索引</a><a href="/systemd-note/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/systemd-note/">トップ</a> › <a href="/systemd-note/timer/">タイマーの設定</a> › cronとの違い</div>
+<span class="k-tag">タイマーの設定</span>
+<h1>systemdタイマーとcronの違い｜式の並びと逃した回</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/systemd-note/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">cron の式をそのまま OnCalendar に写せる？</div></div><div class="k-say"><div class="k-who"><img src="/systemd-note/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">写せぬ。並びも、曜日の扱いも違うのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>cron は<b>分・時・日・月・曜日</b>の5欄、OnCalendar は<b>曜日 年-月-日 時:分:秒</b>です。実行する中身は、タイマーではなく .service に書きます。</div>
+<div class="k-table"><table><tr><th>やりたいこと</th><th>cron</th><th>OnCalendar</th></tr><tr><td>毎日9時30分</td><td>30 9 * * *</td><td>*-*-* 09:30:00</td></tr><tr><td>平日の9時</td><td>0 9 * * 1-5</td><td>Mon..Fri *-*-* 09:00:00</td></tr><tr><td>15分ごと</td><td>*/15 * * * *</td><td>*:0/15</td></tr></table></div>
+<h2>systemd側の特徴</h2>
+<p>秒まで指定でき、月末は ~ で書けます。電源が切れていた回は Persistent=true で追いかけられます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/systemd-note/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">曜日の範囲も 1-5 のままでいい？</div></div><div class="k-say"><div class="k-who"><img src="/systemd-note/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">名前で Mon..Fri と書くのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>cronから乗りかえる練習をしたい人に</small><a href="https://www.amazon.co.jp/s?k=Linux%20%E5%AD%A6%E7%BF%92%E7%94%A8%20%E3%83%9F%E3%83%8BPC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで学習用の小型機を探す</a></li><li><small>書き換え前の式を控える人に</small><a href="https://www.amazon.co.jp/s?k=%E6%83%85%E5%A0%B1%E3%82%AB%E3%83%BC%E3%83%89%205x3&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで情報カードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/systemd-note/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="cron-difference-1"><div class="k-q">問1　cron の 0 18 * * * に当たる OnCalendar は？</div><button type="button" data-ok>*-*-* 18:00:00</button><button type="button">00:18:*-*-*</button><button type="button">*-*-18 00:00:00</button><div class="k-exp" hidden>cron の左2欄は0分18時です。</div></div>
+<div class="k-quiz" data-id="cron-difference-2"><div class="k-q">問2　cron の 30 6 1 * * に当たる OnCalendar は？</div><button type="button">*-01-30 06:00:00</button><button type="button">*-*-06 01:30:00</button><button type="button" data-ok>*-*-01 06:30:00</button><div class="k-exp" hidden>毎月1日の6時30分です。</div></div>
+<div class="k-quiz" data-id="cron-difference-3"><div class="k-q">問3　「平日の17時」を表す OnCalendar は？</div><button type="button">Mon-Fri 17</button><button type="button">1-5 *-*-* 17:00:00</button><button type="button" data-ok>Mon..Fri *-*-* 17:00:00</button><div class="k-exp" hidden>曜日は英語名、範囲は .. です。</div></div>
+<div class="k-quiz" data-id="cron-difference-4"><div class="k-q">問4　電源オフで逃した回を追いかける systemd の設定は？</div><button type="button" data-ok>Persistent=true</button><button type="button">Type=oneshot</button><button type="button">AccuracySec=1us</button><div class="k-exp" hidden>OnCalendar のタイマーで使います。</div></div>
+<div class="k-quiz" data-id="cron-difference-5"><div class="k-q">問5　OnCalendar にあって、cron の5欄には無い指定は？</div><button type="button" data-ok>秒</button><button type="button">分</button><button type="button">月</button><div class="k-exp" hidden>OnCalendar は時:分:秒まで書けます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>両方の式を表にして残したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AF%E3%83%AA%E3%82%A2%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでクリアファイルを探す</a></li><li><small>対応表を貼っておきたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%B3%E3%83%AB%E3%82%AF%E3%83%9C%E3%83%BC%E3%83%89%20%E5%B0%8F%E5%9E%8B&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでコルクボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/systemd-note/weekday-and-date/"><b>曜日と日付の指定</b></a><a class="k-card" href="/systemd-note/persistent/"><b>Persistent=</b></a><a class="k-card" href="/cron-kakikata/"><b>cronの書き方ノート</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/systemd-note/already-active/">← 前: 2回目が動かない</a><a href="/systemd-note/type-simple/">次: simpleとexec →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://man7.org/linux/man-pages/man7/systemd.time.7.html" rel="noopener">Linux man-pages「systemd.time」</a> (2026年12月25日に確認)</li><li><a href="https://man7.org/linux/man-pages/man5/systemd.timer.5.html" rel="noopener">Linux man-pages「systemd.timer」</a> (2026年12月25日に確認)</li><li>cronの欄の並びは当サイトのcronの解説と同じです。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/systemd-note/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/systemd-note/about/">このサイトについて</a></div></div></footer>
+<script src="/systemd-note/assets/app.js" defer></script>
+</body>
+</html>

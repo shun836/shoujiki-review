@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SUM した小数が = で一致しない｜HAVING の合計の比較 | SQLの集計関数の落とし穴ノート</title>
+<meta name="description" content="小数の SUM はわずかな誤差を含むことがあり、= の比較で外れます。金額は整数の単位で保存するか、round してから比べます。">
+<link rel="canonical" href="https://shoujikireview.com/sql-shuukei-ana/float-equal/">
+<meta property="og:title" content="SUM した小数が = で一致しない｜HAVING の合計の比較 | SQLの集計関数の落とし穴ノート"><meta property="og:description" content="小数の SUM はわずかな誤差を含むことがあり、= の比較で外れます。金額は整数の単位で保存するか、round してから比べます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-shuukei-ana/float-equal/">
+<link rel="icon" href="/sql-shuukei-ana/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-shuukei-ana/_kit/kit.css">
+<link rel="stylesheet" href="/sql-shuukei-ana/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"SUM した小数が = で一致しない｜HAVING の合計の比較","description":"小数の SUM はわずかな誤差を含むことがあり、= の比較で外れます。金額は整数の単位で保存するか、round してから比べます。","url":"https://shoujikireview.com/sql-shuukei-ana/float-equal/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLの集計関数の落とし穴ノート","url":"https://shoujikireview.com/sql-shuukei-ana/","description":"SQL の平均・合計・件数が合わない。集計関数でつまずく場面を1ページに1つずつ、実行した結果で確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"小数の合計の比較 確認クイズ","url":"https://shoujikireview.com/sql-shuukei-ana/float-equal/#drill","hasPart":[{"@type":"Question","name":"SQLite では、表 t(x) の行が (0.1)、(0.2)のとき、SELECT count(*) FROM (SELECT sum(x) FROM t HAVING sum(x) = 0.3); の結果は？","acceptedAnswer":{"@type":"Answer","text":"0"}},{"@type":"Question","name":"SQLite では、表 t(x) の行が (0.5)、(0.25)のとき、SELECT sum(x) = 0.75 FROM t; の結果は？","acceptedAnswer":{"@type":"Answer","text":"1"}},{"@type":"Question","name":"SQLite では、表 t(x) の行が (0.1)、(0.2)のとき、SELECT sum(x) > 0.3 FROM t; の結果は？","acceptedAnswer":{"@type":"Answer","text":"1"}},{"@type":"Question","name":"SQLite で、金額の合計を = で正確に比べたいとき、列の持ち方として適切なのはどれですか。","acceptedAnswer":{"@type":"Answer","text":"最小の単位の整数で保存する"}},{"@type":"Question","name":"SQLite で、HAVING sum(x) = 0.3 が 0.1 と 0.2 の組を落とす理由はどれですか。","acceptedAnswer":{"@type":"Answer","text":"小数の近似値の合計が 0.3 の近似値と少し違う"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-shuukei-ana/"},{"@type":"ListItem","position":2,"name":"丸めと数の型","item":"https://shoujikireview.com/sql-shuukei-ana/kazu/"},{"@type":"ListItem","position":3,"name":"小数の合計の比較","item":"https://shoujikireview.com/sql-shuukei-ana/float-equal/"}]}</script>
+</head>
+<body data-base="/sql-shuukei-ana/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-shuukei-ana/"><img src="/sql-shuukei-ana/_kit/chars/owl.svg" alt="">SQLの集計関数の落とし穴ノート</a>
+  <nav class="k-nav"><a href="/sql-shuukei-ana/heikin/">平均と割合</a><a href="/sql-shuukei-ana/kazu/">丸めと数の型</a><a href="/sql-shuukei-ana/moji/">文字で入った値</a><a href="/sql-shuukei-ana/kazoe/">件数の数え方</a><a href="/sql-shuukei-ana/gyou/">選ぶ値と行</a><a href="/sql-shuukei-ana/taishou/">集計の対象</a><a href="/sql-shuukei-ana/ichiran/">索引</a><a href="/sql-shuukei-ana/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-shuukei-ana/">トップ</a> › <a href="/sql-shuukei-ana/kazu/">丸めと数の型</a> › 小数の合計の比較</div>
+<span class="k-tag">丸めと数の型</span>
+<h1>SUM した小数が = で一致しない｜HAVING の合計の比較</h1>
+<div class="k-meta"><span>SQLite で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-shuukei-ana/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">0.1 と 0.2 の合計が 0.3 と等しくならないの。</div></div><div class="k-say"><div class="k-who"><img src="/sql-shuukei-ana/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">小数は2進数の近い値で持つのじゃ。整数の単位で持つか、丸めてから比べるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>小数の SUM は<b>わずかな誤差</b>を含むことがあり、= の比較で外れます。金額は整数の単位で保存するか、round してから比べます。</div>
+<h2>思ったとおりにならない SQL</h2>
+<p class="pl"><b>準備の表</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">CREATE TABLE t(x);&#10;INSERT INTO t VALUES (0.1), (0.2);</pre><p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT sum(x) = 0.3 FROM t;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">0</pre>
+<h2>書き直した SQL</h2>
+<p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT round(sum(x), 2) = 0.3 FROM t;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">1</pre>
+<h2>真偽は 1 と 0 で返る</h2>
+<p>SQLite の比較は、真なら 1、偽なら 0 を返します。HAVING sum(x) = 0.3 と書くと、この組は結果に出ません。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-shuukei-ana/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">画面には 0.3 と出たのに？</div></div><div class="k-say"><div class="k-who"><img src="/sql-shuukei-ana/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">表示の桁で丸まって見えることがある。比較は持っている値で行うのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>関数や構文を手元で引きたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AA%E3%83%95%E3%82%A1%E3%83%AC%E3%83%B3%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の逆引き本を探す</a></li><li><small>引用符やかっこを打ち直すことが多い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで打ちやすいキーボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-shuukei-ana/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="float-equal-1"><div class="k-q">問1　SQLite では、表 t(x) の行が (0.1)、(0.2)のとき、SELECT count(*) FROM (SELECT sum(x) FROM t HAVING sum(x) = 0.3); の結果は？</div><button type="button">1</button><button type="button">2</button><button type="button" data-ok>0</button><div class="k-exp" hidden>合計が 0.3 と一致しないので組が残りません。</div></div>
+<div class="k-quiz" data-id="float-equal-2"><div class="k-q">問2　SQLite では、表 t(x) の行が (0.5)、(0.25)のとき、SELECT sum(x) = 0.75 FROM t; の結果は？</div><button type="button">0</button><button type="button">NULL</button><button type="button" data-ok>1</button><div class="k-exp" hidden>0.5 と 0.25 は2進数で正確に表せるので一致します。</div></div>
+<div class="k-quiz" data-id="float-equal-3"><div class="k-q">問3　SQLite では、表 t(x) の行が (0.1)、(0.2)のとき、SELECT sum(x) &gt; 0.3 FROM t; の結果は？</div><button type="button" data-ok>1</button><button type="button">0</button><button type="button">NULL</button><div class="k-exp" hidden>合計は 0.3 よりわずかに大きい値です。</div></div>
+<div class="k-quiz" data-id="float-equal-4"><div class="k-q">問4　SQLite で、金額の合計を = で正確に比べたいとき、列の持ち方として適切なのはどれですか。</div><button type="button">文字列にして保存する</button><button type="button" data-ok>最小の単位の整数で保存する</button><button type="button">小数の列のまま桁を増やす</button><div class="k-exp" hidden>整数の合計には端数の誤差がありません。</div></div>
+<div class="k-quiz" data-id="float-equal-5"><div class="k-q">問5　SQLite で、HAVING sum(x) = 0.3 が 0.1 と 0.2 の組を落とす理由はどれですか。</div><button type="button">HAVING では小数を比べられない</button><button type="button">SUM は小数を切り捨てる</button><button type="button" data-ok>小数の近似値の合計が 0.3 の近似値と少し違う</button><div class="k-exp" hidden>値そのものがわずかに違います。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>問題を解いて身に付けたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>対象になる行を書き出して確かめる人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-shuukei-ana/round-then-sum/"><b>丸めと合計の順番</b></a><a class="k-card" href="/sql-shuukei-ana/sum-overflow/"><b>SUM のあふれ</b></a><a class="k-card" href="/sql-having/"><b>GROUP BY と HAVING</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-shuukei-ana/round-then-sum/">← 前: 丸めと合計の順番</a><a href="/sql-shuukei-ana/sum-overflow/">次: SUM のあふれ →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は SQLite で実行して確かめました。</li><li>例と問題の結果は SQLite のものです。ほかのデータベース製品では結果が変わる場合があります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-shuukei-ana/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-shuukei-ana/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-shuukei-ana/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>子クラスで変えたクラス変数が使われない (クラス名の直書き) | Pythonのpropertyと属性ノート</title>
+<meta name="description" content="クラス名.変数 は、そのクラスの値に固定されます。子クラスの値を使わせるには self.変数 で読みます。">
+<link rel="canonical" href="https://shoujikireview.com/python-property/class-in-method/">
+<meta property="og:title" content="子クラスで変えたクラス変数が使われない (クラス名の直書き) | Pythonのpropertyと属性ノート"><meta property="og:description" content="クラス名.変数 は、そのクラスの値に固定されます。子クラスの値を使わせるには self.変数 で読みます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-property/class-in-method/">
+<link rel="icon" href="/python-property/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-property/_kit/kit.css">
+<link rel="stylesheet" href="/python-property/assets/site.css">
+<link rel="stylesheet" href="/python-property/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"子クラスで変えたクラス変数が使われない (クラス名の直書き)","description":"クラス名.変数 は、そのクラスの値に固定されます。子クラスの値を使わせるには self.変数 で読みます。","url":"https://shoujikireview.com/python-property/class-in-method/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのpropertyと属性ノート","url":"https://shoujikireview.com/python-property/","description":"Python で「property に代入できない」「setter の確かめが効かない」「__slots__ を付けたら vars() が使えない」といった場面を、1ページ1つの問いで確かめるサイトです。コードと実行結果は Python …","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"クラス名の直書き 確認クイズ","url":"https://shoujikireview.com/python-property/class-in-method/#drill","hasPart":[{"@type":"Question","name":"Python 3.12で次のコードを実行した表示は？\nclass A:\n    k = \"a\"\n    def f(self):\n        return self.k, A.k\nclass B(A):\n    k = \"b\"\nprint(*B().f())","acceptedAnswer":{"@type":"Answer","text":"b a"}},{"@type":"Question","name":"Python 3.12で次のコードを実行した表示は？\nclass A:\n    k = 1\n    def f(self):\n        return type(self).k\nclass B(A):\n    k = 2\nb = B()\nb.k = 3\nprint(b.f())","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"親のメソッドが 親クラス名.変数 で読んでいると、子で同じ変数を定義しても使われない理由は？","acceptedAnswer":{"@type":"Answer","text":"読む相手のクラスが名前で固定されているから"}},{"@type":"Question","name":"子クラスごとの値を親のメソッドで使いたいときの書き方は？","acceptedAnswer":{"@type":"Answer","text":"self.変数 で読む"}},{"@type":"Question","name":"全部の子で必ず親の値を使わせたい場面に合う書き方は？","acceptedAnswer":{"@type":"Answer","text":"親クラス名.変数"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-property/"},{"@type":"ListItem","position":2,"name":"クラス変数との違い","item":"https://shoujikireview.com/python-property/cv/"},{"@type":"ListItem","position":3,"name":"クラス名の直書き","item":"https://shoujikireview.com/python-property/class-in-method/"}]}</script>
+</head>
+<body data-base="/python-property/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-property/"><img src="/python-property/_kit/chars/owl.svg" alt="">Pythonのpropertyと属性ノート</a>
+  <nav class="k-nav"><a href="/python-property/ro/">読むだけの属性</a><a href="/python-property/check/">値の確かめ</a><a href="/python-property/calc/">計算する属性</a><a href="/python-property/cv/">クラス変数との違い</a><a href="/python-property/slots/">__slots__</a><a href="/python-property/ichiran/">索引</a><a href="/python-property/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-property/">トップ</a> › <a href="/python-property/cv/">クラス変数との違い</a> › クラス名の直書き</div>
+<span class="k-tag">クラス変数との違い</span>
+<h1>子クラスで変えたクラス変数が使われない (クラス名の直書き)</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-property/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">子クラスで税率を変えたのに、親の税率で計算されるの。</div></div><div class="k-say"><div class="k-who"><img src="/python-property/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">メソッドに Price.rate と書いておるな。self.rate と書けば、子の値が使われるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>クラス名.変数 は、そのクラスの値に固定</b>されます。子クラスの値を使わせるには self.変数 で読みます。</div>
+<h2>親の値に固定される</h2>
+<p class="pl">親の値に固定される</p><pre class="code">class Price:&#10;    rate = 10&#10;&#10;    def tax(self):&#10;        return Price.rate&#10;&#10;class Food(Price):&#10;    rate = 8&#10;&#10;print(Food().tax())</pre><p class="pl">実行結果</p><pre class="out">10</pre>
+<h2>selfから読む</h2>
+<p class="pl">selfから読む</p><pre class="code">class Price:&#10;    rate = 10&#10;&#10;    def tax(self):&#10;        return self.rate&#10;&#10;class Food(Price):&#10;    rate = 8&#10;&#10;print(Food().tax())&#10;print(Price().tax())</pre><p class="pl">実行結果</p><pre class="out">8&#10;10</pre>
+<h2>書き方と読まれる値</h2>
+<div class="k-table"><table><tr><th>メソッド内の書き方</th><th>Food のインスタンスで</th></tr><tr><td>Price.rate</td><td>親の 10</td></tr><tr><td>self.rate</td><td>インスタンス、次に Food、次に Price</td></tr><tr><td>type(self).rate</td><td>Food、次に Price</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-property/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">クラス変数だから、クラス名で書くのが正しいと思ったの。</div></div><div class="k-say"><div class="k-who"><img src="/python-property/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">全部で共通の1つを指したい時はそうじゃ。子で変えさせたいなら self じゃよ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>属性を探す仕組みや特殊メソッドまで知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%E5%85%A5%E9%96%80%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 中級者向けの本を探す</a></li><li><small>小さなクラスを自分で書いて試したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%20%E7%B7%B4%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-property/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="class-in-method-1"><div class="k-q">問1　Python 3.12で次のコードを実行した表示は？
+class A:
+    k = &quot;a&quot;
+    def f(self):
+        return self.k, A.k
+class B(A):
+    k = &quot;b&quot;
+print(*B().f())</div><button type="button">b b</button><button type="button" data-ok>b a</button><button type="button">a a</button><div class="k-exp" hidden>self.k は子の値、A.k は親の値です。</div></div>
+<div class="k-quiz" data-id="class-in-method-2"><div class="k-q">問2　Python 3.12で次のコードを実行した表示は？
+class A:
+    k = 1
+    def f(self):
+        return type(self).k
+class B(A):
+    k = 2
+b = B()
+b.k = 3
+print(b.f())</div><button type="button" data-ok>2</button><button type="button">3</button><button type="button">1</button><div class="k-exp" hidden>type(self).k はインスタンスの値を飛ばして、クラス B から読みます。</div></div>
+<div class="k-quiz" data-id="class-in-method-3"><div class="k-q">問3　親のメソッドが 親クラス名.変数 で読んでいると、子で同じ変数を定義しても使われない理由は？</div><button type="button">子のクラス変数は継承の時に消えるから</button><button type="button">メソッドは子に継承されないから</button><button type="button" data-ok>読む相手のクラスが名前で固定されているから</button><div class="k-exp" hidden>どのインスタンスから呼んでも、書かれたクラスを見ます。</div></div>
+<div class="k-quiz" data-id="class-in-method-4"><div class="k-q">問4　子クラスごとの値を親のメソッドで使いたいときの書き方は？</div><button type="button" data-ok>self.変数 で読む</button><button type="button">親クラス名.変数 で読む</button><button type="button">変数名だけで読む</button><div class="k-exp" hidden>変数名だけでは、クラス変数は見つかりません。</div></div>
+<div class="k-quiz" data-id="class-in-method-5"><div class="k-q">問5　全部の子で必ず親の値を使わせたい場面に合う書き方は？</div><button type="button">type(self).変数</button><button type="button">self.変数</button><button type="button" data-ok>親クラス名.変数</button><div class="k-exp" hidden>self と type(self) は、子が上書きした値を拾います。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>下線やかっこの入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li><li><small>どの名前がどこに保存されるか図に描いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-property/del-instance-attr/"><b>delすると戻る値</b></a><a class="k-card" href="/python-property/override-getter/"><b>setterが消える</b></a><a class="k-card" href="/python-scope/method-class-var/"><b>メソッドで名前だけだと読めない理由</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-property/dict-update/">← 前: 辞書より優先</a><a href="/python-property/slots-no-dict/">次: vars()が使えない →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12.10 で実行して確かめました。</li><li>エラー文や表示は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-property/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-property/about/">このサイトについて</a></div></div></footer>
+<script src="/python-property/assets/app.js" defer></script>
+</body>
+</html>

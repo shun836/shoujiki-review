@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>文字が何回出てくるかを数える｜length と replace | SQLのLIKEと文字の検索ノート</title>
+<meta name="description" content="1文字の回数は length(s) - length(replace(s, &#x27;/&#x27;, &#x27;&#x27;)) で数えます。">
+<link rel="canonical" href="https://shoujikireview.com/sql-like/like-times/">
+<meta property="og:title" content="文字が何回出てくるかを数える｜length と replace | SQLのLIKEと文字の検索ノート"><meta property="og:description" content="1文字の回数は length(s) - length(replace(s, &#x27;/&#x27;, &#x27;&#x27;)) で数えます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-like/like-times/">
+<link rel="icon" href="/sql-like/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-like/_kit/kit.css">
+<link rel="stylesheet" href="/sql-like/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"文字が何回出てくるかを数える｜length と replace","description":"1文字の回数は length(s) - length(replace(s, '/', '')) で数えます。","url":"https://shoujikireview.com/sql-like/like-times/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"SQLのLIKEと文字の検索ノート","url":"https://shoujikireview.com/sql-like/","description":"複数の語で探したい、入力の % が邪魔をする、同じに見える文字が当たらない。LIKE と文字の検索で困る場面を、1ページに1つずつ例の結果で確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"出現の回数 確認クイズ","url":"https://shoujikireview.com/sql-like/like-times/#drill","hasPart":[{"@type":"Question","name":"SQLite で、表 t(s) の行が ('banana') のとき、SELECT length(s) - length(replace(s, 'a', '')) FROM t; の結果は？","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"SQLite で、表 t(s) の行が ('abab') のとき、SELECT (length(s) - length(replace(s, 'ab', ''))) / length('ab') FROM t; の結果は？","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"SQLite で、表 t(s) の行が ('AaA') のとき、SELECT length(s) - length(replace(s, 'a', '')) FROM t; の結果は？","acceptedAnswer":{"@type":"Answer","text":"1"}},{"@type":"Question","name":"SQLite で、表 t(s) の行が ('1-2-3')、('1-2')、('123') とする。'1-2-3' の行だけを残す WHERE の条件はどれ？","acceptedAnswer":{"@type":"Answer","text":"length(s) - length(replace(s, '-', '')) = 2"}},{"@type":"Question","name":"SQLite で、表 t(s) の行が ('a.b')、('a.b.c')、('abc') のとき、SELECT count(*) FROM t WHERE s LIKE '%.%.%'; の結果は？","acceptedAnswer":{"@type":"Answer","text":"1"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-like/"},{"@type":"ListItem","position":2,"name":"並べ替えと分類","item":"https://shoujikireview.com/sql-like/tsukai/"},{"@type":"ListItem","position":3,"name":"出現の回数","item":"https://shoujikireview.com/sql-like/like-times/"}]}</script>
+</head>
+<body data-base="/sql-like/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-like/"><img src="/sql-like/_kit/chars/owl.svg" alt="">SQLのLIKEと文字の検索ノート</a>
+  <nav class="k-nav"><a href="/sql-like/fukusu/">複数の言葉</a><a href="/sql-like/kumitate/">型の組み立て</a><a href="/sql-like/mojishu/">字の違いと範囲</a><a href="/sql-like/tsukai/">並べ替えと分類</a><a href="/sql-like/ichiran/">索引</a><a href="/sql-like/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-like/">トップ</a> › <a href="/sql-like/tsukai/">並べ替えと分類</a> › 出現の回数</div>
+<span class="k-tag">並べ替えと分類</span>
+<h1>文字が何回出てくるかを数える｜length と replace</h1>
+<div class="k-meta"><span>SQLite で動作を確認</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-like/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">パスの中にスラッシュがいくつあるか数えたいの。</div></div><div class="k-say"><div class="k-who"><img src="/sql-like/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">その字を消して、減った長さを見るのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>1文字の回数は <b>length(s) - length(replace(s, &#x27;/&#x27;, &#x27;&#x27;))</b> で数えます。</div>
+<h2>つまずきやすい書き方</h2>
+<p class="pl"><b>準備の表</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">CREATE TABLE t(s);&#10;INSERT INTO t VALUES ('a/b/c'), ('abc'), ('/x/');</pre><p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT s, s LIKE '%/%' FROM t;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">a/b/c | 1&#10;abc | 0&#10;/x/ | 1</pre>
+<h2>目的に合う書き方</h2>
+<p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT s, length(s) - length(replace(s, '/', '')) FROM t;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">a/b/c | 2&#10;abc | 0&#10;/x/ | 2</pre>
+<h2>出現の回数の考え方</h2>
+<p>LIKE は「含むかどうか」しか返しません。2文字以上の語を数える場合は、差を語の長さで割ります。replace は英字の大小を区別します。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-like/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">語が2文字だと2倍になるね。</div></div><div class="k-say"><div class="k-who"><img src="/sql-like/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">そのとおり。length(語) で割れば回数になるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>検索の SQL を問題で練習したい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>SQL と結果の表を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-like/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="like-times-1"><div class="k-q">問1　SQLite で、表 t(s) の行が (&#x27;banana&#x27;) のとき、SELECT length(s) - length(replace(s, &#x27;a&#x27;, &#x27;&#x27;)) FROM t; の結果は？</div><button type="button">6</button><button type="button">1</button><button type="button" data-ok>3</button><button type="button">2</button><div class="k-exp" hidden>a は3回出てきます。</div></div>
+<div class="k-quiz" data-id="like-times-2"><div class="k-q">問2　SQLite で、表 t(s) の行が (&#x27;abab&#x27;) のとき、SELECT (length(s) - length(replace(s, &#x27;ab&#x27;, &#x27;&#x27;))) / length(&#x27;ab&#x27;) FROM t; の結果は？</div><button type="button" data-ok>2</button><button type="button">4</button><button type="button">1</button><button type="button">0</button><div class="k-exp" hidden>減った4文字を語の長さ2で割ります。</div></div>
+<div class="k-quiz" data-id="like-times-3"><div class="k-q">問3　SQLite で、表 t(s) の行が (&#x27;AaA&#x27;) のとき、SELECT length(s) - length(replace(s, &#x27;a&#x27;, &#x27;&#x27;)) FROM t; の結果は？</div><button type="button" data-ok>1</button><button type="button">0</button><button type="button">3</button><button type="button">2</button><div class="k-exp" hidden>消えるのは小文字の a だけです。</div></div>
+<div class="k-quiz" data-id="like-times-4"><div class="k-q">問4　SQLite で、表 t(s) の行が (&#x27;1-2-3&#x27;)、(&#x27;1-2&#x27;)、(&#x27;123&#x27;) とする。&#x27;1-2-3&#x27; の行だけを残す WHERE の条件はどれ？</div><button type="button">s LIKE &#x27;%-%&#x27;</button><button type="button">length(s) - length(replace(s, &#x27;-&#x27;, &#x27;&#x27;)) = 1</button><button type="button">length(s) &gt;= 3</button><button type="button" data-ok>length(s) - length(replace(s, &#x27;-&#x27;, &#x27;&#x27;)) = 2</button><div class="k-exp" hidden>ハイフンが2個の値です。</div></div>
+<div class="k-quiz" data-id="like-times-5"><div class="k-q">問5　SQLite で、表 t(s) の行が (&#x27;a.b&#x27;)、(&#x27;a.b.c&#x27;)、(&#x27;abc&#x27;) のとき、SELECT count(*) FROM t WHERE s LIKE &#x27;%.%.%&#x27;; の結果は？</div><button type="button" data-ok>1</button><button type="button">0</button><button type="button">2</button><button type="button">3</button><div class="k-exp" hidden>点が2個以上ある値は a.b.c だけです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>LIKE や文字の関数の書き方を手元で引きたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AA%E3%83%95%E3%82%A1%E3%83%AC%E3%83%B3%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の逆引き本を探す</a></li><li><small>型に当たる字を書き出して考える人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-like/instr-order/"><b>出現位置で並べる</b></a><a class="k-card" href="/sql-like/like-tag/"><b>区切りの中の1語</b></a><a class="k-card" href="/sql-mojiretsu/replace-all/"><b>replace は全部を置き換える</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-like/instr-order/">← 前: 出現位置で並べる</a><a href="/sql-like/like-case-expr/">次: 分類の順番 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/lang_corefunc.html" rel="noopener">SQLite「Built-In Scalar SQL Functions」</a> (2026年12月25日に確認)</li><li>例と問題の結果は SQLite のものです。ほかのデータベース製品では結果が変わる場合があります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-like/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-like/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-like/assets/app.js" defer></script>
+</body>
+</html>

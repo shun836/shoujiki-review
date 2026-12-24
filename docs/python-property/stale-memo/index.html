@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>propertyで計算を1回だけにしたら古い値のままになる | Pythonのpropertyと属性ノート</title>
+<meta name="description" content="self._total に覚える property は、元の値が変わったときに覚えた値を消さないと古いままです。元の値も property にして、setter で消します。">
+<link rel="canonical" href="https://shoujikireview.com/python-property/stale-memo/">
+<meta property="og:title" content="propertyで計算を1回だけにしたら古い値のままになる | Pythonのpropertyと属性ノート"><meta property="og:description" content="self._total に覚える property は、元の値が変わったときに覚えた値を消さないと古いままです。元の値も property にして、setter で消します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-property/stale-memo/">
+<link rel="icon" href="/python-property/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-property/_kit/kit.css">
+<link rel="stylesheet" href="/python-property/assets/site.css">
+<link rel="stylesheet" href="/python-property/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"propertyで計算を1回だけにしたら古い値のままになる","description":"self._total に覚える property は、元の値が変わったときに覚えた値を消さないと古いままです。元の値も property にして、setter で消します。","url":"https://shoujikireview.com/python-property/stale-memo/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのpropertyと属性ノート","url":"https://shoujikireview.com/python-property/","description":"Python で「property に代入できない」「setter の確かめが効かない」「__slots__ を付けたら vars() が使えない」といった場面を、1ページ1つの問いで確かめるサイトです。コードと実行結果は Python …","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"覚えた値が古い 確認クイズ","url":"https://shoujikireview.com/python-property/stale-memo/#drill","hasPart":[{"@type":"Question","name":"Python 3.12で次のコードを実行した表示は？\nclass C:\n    n = 1\n    _v = None\n    @property\n    def v(self):\n        if self._v is None:\n            self._v = self.n + 1\n        return self._v\nc = C()\nc.n = 5\nprint(c.v)\nc.n = 9\nprint(c.v)","acceptedAnswer":{"@type":"Answer","text":"6 / 6"}},{"@type":"Question","name":"Python 3.12で次のコードを実行した表示は？\nclass C:\n    n = 0\n    _v = None\n    @property\n    def v(self):\n        if not self._v:\n            print(\"calc\")\n            self._v = self.n * 2\n        return self._v\nc = C()\nc.v\nc.v","acceptedAnswer":{"@type":"Answer","text":"calc / calc"}},{"@type":"Question","name":"計算結果を self._total に覚える property が古い値を返すのはどんな時？","acceptedAnswer":{"@type":"Answer","text":"元の値を変えたのに、_total を消していない時"}},{"@type":"Question","name":"「未計算かどうか」を if not self._total で調べると困るのは？","acceptedAnswer":{"@type":"Answer","text":"結果が 0 や空のときも、毎回計算し直すから"}},{"@type":"Question","name":"覚える必要がない軽い計算の property で、古い値の心配を無くす書き方は？","acceptedAnswer":{"@type":"Answer","text":"保存せず、読むたびに計算して返す"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-property/"},{"@type":"ListItem","position":2,"name":"計算する属性","item":"https://shoujikireview.com/python-property/calc/"},{"@type":"ListItem","position":3,"name":"覚えた値が古い","item":"https://shoujikireview.com/python-property/stale-memo/"}]}</script>
+</head>
+<body data-base="/python-property/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-property/"><img src="/python-property/_kit/chars/owl.svg" alt="">Pythonのpropertyと属性ノート</a>
+  <nav class="k-nav"><a href="/python-property/ro/">読むだけの属性</a><a href="/python-property/check/">値の確かめ</a><a href="/python-property/calc/">計算する属性</a><a href="/python-property/cv/">クラス変数との違い</a><a href="/python-property/slots/">__slots__</a><a href="/python-property/ichiran/">索引</a><a href="/python-property/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-property/">トップ</a> › <a href="/python-property/calc/">計算する属性</a> › 覚えた値が古い</div>
+<span class="k-tag">計算する属性</span>
+<h1>propertyで計算を1回だけにしたら古い値のままになる</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-property/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">計算を覚えさせたら、元の数を変えても合計が変わらないの。</div></div><div class="k-say"><div class="k-who"><img src="/python-property/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">覚えた値を捨てる合図が要るのじゃ。元の値を変える所で _total を None に戻すのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>self._total に覚える property は、<b>元の値が変わったときに覚えた値を消さないと古いまま</b>です。元の値も property にして、setter で消します。</div>
+<h2>消し忘れると古い</h2>
+<p class="pl">消し忘れると古い</p><pre class="code">class Bill:&#10;    def __init__(self):&#10;        self.price = 100&#10;        self._total = None&#10;&#10;    @property&#10;    def total(self):&#10;        if self._total is None:&#10;            self._total = self.price &#42; 2&#10;        return self._total&#10;&#10;b = Bill()&#10;print(b.total)&#10;b.price = 500&#10;print(b.total)</pre><p class="pl">実行結果</p><pre class="out">200&#10;200</pre>
+<h2>setterで覚えた値を消す</h2>
+<p class="pl">setterで覚えた値を消す</p><pre class="code">class Bill:&#10;    def __init__(self):&#10;        self.price = 100&#10;&#10;    @property&#10;    def price(self):&#10;        return self._price&#10;&#10;    @price.setter&#10;    def price(self, v):&#10;        self._price = v&#10;        self._total = None&#10;&#10;    @property&#10;    def total(self):&#10;        if self._total is None:&#10;            self._total = self.price &#42; 2&#10;        return self._total&#10;&#10;b = Bill()&#10;print(b.total)&#10;b.price = 500&#10;print(b.total)</pre><p class="pl">実行結果</p><pre class="out">200&#10;1000</pre>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>属性を探す仕組みや特殊メソッドまで知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%E5%85%A5%E9%96%80%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 中級者向けの本を探す</a></li><li><small>小さなクラスを自分で書いて試したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%20%E7%B7%B4%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li></ul></aside>
+<h2>覚える作りで決めること</h2>
+<div class="k-table"><table><tr><th>決めること</th><th>この例</th></tr><tr><td>覚える場所</td><td>self._total</td></tr><tr><td>未計算の印</td><td>None</td></tr><tr><td>消すとき</td><td>price に代入したとき</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-property/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">property は自動で作り直してくれないの？</div></div><div class="k-say"><div class="k-who"><img src="/python-property/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">毎回計算する書き方ならそうじゃ。覚えさせたら自分で消すのじゃ。</div></div></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-property/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="stale-memo-1"><div class="k-q">問1　Python 3.12で次のコードを実行した表示は？
+class C:
+    n = 1
+    _v = None
+    @property
+    def v(self):
+        if self._v is None:
+            self._v = self.n + 1
+        return self._v
+c = C()
+c.n = 5
+print(c.v)
+c.n = 9
+print(c.v)</div><button type="button" data-ok>6 / 6</button><button type="button">2 / 2</button><button type="button">6 / 10</button><div class="k-exp" hidden>最初に読むのは n を 5 にした後なので 6 で、その後は覚えた値です。</div></div>
+<div class="k-quiz" data-id="stale-memo-2"><div class="k-q">問2　Python 3.12で次のコードを実行した表示は？
+class C:
+    n = 0
+    _v = None
+    @property
+    def v(self):
+        if not self._v:
+            print(&quot;calc&quot;)
+            self._v = self.n * 2
+        return self._v
+c = C()
+c.v
+c.v</div><button type="button">calc</button><button type="button" data-ok>calc / calc</button><button type="button">calc / 0</button><div class="k-exp" hidden>結果の 0 が偽になるので、覚えたのに毎回計算し直します。</div></div>
+<div class="k-quiz" data-id="stale-memo-3"><div class="k-q">問3　計算結果を self._total に覚える property が古い値を返すのはどんな時？</div><button type="button">getter に return がある時</button><button type="button" data-ok>元の値を変えたのに、_total を消していない時</button><button type="button">読むのが2回目で、元の値が同じ時</button><div class="k-exp" hidden>_total が残っていれば、getter は計算し直しません。</div></div>
+<div class="k-quiz" data-id="stale-memo-4"><div class="k-q">問4　「未計算かどうか」を if not self._total で調べると困るのは？</div><button type="button" data-ok>結果が 0 や空のときも、毎回計算し直すから</button><button type="button">結果が正の数のとき、例外になるから</button><button type="button">None を見分けられないから</button><div class="k-exp" hidden>is None なら、0 を計算済みとして扱えます。</div></div>
+<div class="k-quiz" data-id="stale-memo-5"><div class="k-q">問5　覚える必要がない軽い計算の property で、古い値の心配を無くす書き方は？</div><button type="button">結果をクラス変数に保存する</button><button type="button">__init__ で1回だけ計算して保存する</button><button type="button" data-ok>保存せず、読むたびに計算して返す</button><div class="k-exp" hidden>保存しなければ、消し忘れも起きません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>下線やかっこの入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li><li><small>どの名前がどこに保存されるか図に描いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-property/two-units/"><b>単位を2つ持つ</b></a><a class="k-card" href="/python-property/has-attr/"><b>hasattrと実行</b></a></div>
+<div class="k-pager"><a href="/python-property/two-units/">← 前: 単位を2つ持つ</a><a href="/python-property/getattr-mask/">次: エラー名がすり替わる →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12.10 で実行して確かめました。</li><li>エラー文や表示は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-property/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-property/about/">このサイトについて</a></div></div></footer>
+<script src="/python-property/assets/app.js" defer></script>
+</body>
+</html>

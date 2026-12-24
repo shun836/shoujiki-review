@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>os.environから環境変数を削除する (popとdelの違い) | Pythonの環境変数ノート</title>
+<meta name="description" content="os.environ.pop(&quot;名前&quot;, None) は、名前がなくても失敗せずに削除できます。del は名前がないと KeyError です。">
+<link rel="canonical" href="https://shoujikireview.com/python-kankyou/delete-value/">
+<meta property="og:title" content="os.environから環境変数を削除する (popとdelの違い) | Pythonの環境変数ノート"><meta property="og:description" content="os.environ.pop(&quot;名前&quot;, None) は、名前がなくても失敗せずに削除できます。del は名前がないと KeyError です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-kankyou/delete-value/">
+<link rel="icon" href="/python-kankyou/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-kankyou/_kit/kit.css">
+<link rel="stylesheet" href="/python-kankyou/assets/site.css">
+<link rel="stylesheet" href="/python-kankyou/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"os.environから環境変数を削除する (popとdelの違い)","description":"os.environ.pop(\"名前\", None) は、名前がなくても失敗せずに削除できます。del は名前がないと KeyError です。","url":"https://shoujikireview.com/python-kankyou/delete-value/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"Pythonの環境変数ノート","url":"https://shoujikireview.com/python-kankyou/","description":"os.environ と getenv の使い分け、値がないときの例外、数や真偽への直し方、子のプログラムへの渡り方、設定の優先順を、1場面1ページで説明します。例の名前と値はすべて作りもので、実際に動かして出力を確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"値を削除する 確認クイズ","url":"https://shoujikireview.com/python-kankyou/delete-value/#drill","hasPart":[{"@type":"Question","name":"名前がないときに del os.environ[\"APP_D\"] を実行すると起きる例外は？","acceptedAnswer":{"@type":"Answer","text":"KeyError"}},{"@type":"Question","name":"名前がないときの os.environ.pop(\"APP_D\", \"none\") の返り値は？","acceptedAnswer":{"@type":"Answer","text":"none"}},{"@type":"Question","name":"APP_D に \"1\" を入れた後で \"\" を代入すると、\"APP_D\" in os.environ は？","acceptedAnswer":{"@type":"Answer","text":"True"}},{"@type":"Question","name":"あるかどうか分からない名前を確実に消す書き方は？","acceptedAnswer":{"@type":"Answer","text":"os.environ.pop(\"APP_D\", None)"}},{"@type":"Question","name":"pop で削除した後、同じプログラムで os.getenv するとどうなる？","acceptedAnswer":{"@type":"Answer","text":"None が返る"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-kankyou/"},{"@type":"ListItem","position":2,"name":"書き換えと子への渡り方","item":"https://shoujikireview.com/python-kankyou/write/"},{"@type":"ListItem","position":3,"name":"値を削除する","item":"https://shoujikireview.com/python-kankyou/delete-value/"}]}</script>
+</head>
+<body data-base="/python-kankyou/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-kankyou/"><img src="/python-kankyou/_kit/chars/owl.svg" alt="">Pythonの環境変数ノート</a>
+  <nav class="k-nav"><a href="/python-kankyou/read/">値を読み取る</a><a href="/python-kankyou/convert/">文字列を型に直す</a><a href="/python-kankyou/write/">書き換えと子への渡り方</a><a href="/python-kankyou/config/">設定としての使い方</a><a href="/python-kankyou/ichiran/">索引</a><a href="/python-kankyou/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-kankyou/">トップ</a> › <a href="/python-kankyou/write/">書き換えと子への渡り方</a> › 値を削除する</div>
+<span class="k-tag">書き換えと子への渡り方</span>
+<h1>os.environから環境変数を削除する (popとdelの違い)</h1>
+<div class="k-meta"><span>Python 3.12 (Windows) で動作を確認</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-kankyou/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">設定した値を消したいの。空にすれば消えたことになる？</div></div><div class="k-say"><div class="k-who"><img src="/python-kankyou/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">空にしても名前は残るのじゃ。pop で名前ごと取り除くとよいぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>os.environ.pop(&quot;名前&quot;, None)</b> は、名前がなくても失敗せずに削除できます。<b>del</b> は名前がないと KeyError です。</div>
+<h2>2回続けて消す</h2>
+<p class="pl">実行前に入っている環境変数 (作りもの)</p><pre class="out">APP_CACHE=on</pre><p class="pl">なくても失敗しない形で消す</p><pre class="code">import os&#10;print(os.environ.pop("APP_CACHE", None))&#10;print(os.environ.pop("APP_CACHE", None))&#10;print("APP_CACHE" in os.environ)</pre><p class="pl">画面の出力</p><pre class="out">on&#10;None&#10;False</pre>
+<p>pop は消した値を返し、2回目は指定した None が返っています。</p>
+<div class="k-table"><table><tr><th>書き方</th><th>名前があるとき</th><th>名前がないとき</th></tr><tr><td>del os.environ[&quot;名前&quot;]</td><td>削除する</td><td>KeyError</td></tr><tr><td>os.environ.pop(&quot;名前&quot;, None)</td><td>削除して値を返す</td><td>None を返す</td></tr><tr><td>os.environ[&quot;名前&quot;] = &quot;&quot;</td><td>空にする</td><td>空の変数ができる</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-kankyou/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">消したら、パソコンの設定からも消えるの？</div></div><div class="k-say"><div class="k-who"><img src="/python-kankyou/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">このプログラムの中だけじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>書き方をすぐ引きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li><li><small>問題を解いて覚えたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E6%BC%94%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-kankyou/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="delete-value-1"><div class="k-q">問1　名前がないときに del os.environ[&quot;APP_D&quot;] を実行すると起きる例外は？</div><button type="button" data-ok>KeyError</button><button type="button">TypeError</button><button type="button">NameError</button><div class="k-exp" hidden>辞書の del と同じく、キーが必要です。</div></div>
+<div class="k-quiz" data-id="delete-value-2"><div class="k-q">問2　名前がないときの os.environ.pop(&quot;APP_D&quot;, &quot;none&quot;) の返り値は？</div><button type="button">KeyError</button><button type="button" data-ok>none</button><button type="button">None</button><div class="k-exp" hidden>2つ目の引数が返ります。</div></div>
+<div class="k-quiz" data-id="delete-value-3"><div class="k-q">問3　APP_D に &quot;1&quot; を入れた後で &quot;&quot; を代入すると、&quot;APP_D&quot; in os.environ は？</div><button type="button" data-ok>True</button><button type="button">None</button><button type="button">False</button><div class="k-exp" hidden>空の値を持つ名前が残ります。</div></div>
+<div class="k-quiz" data-id="delete-value-4"><div class="k-q">問4　あるかどうか分からない名前を確実に消す書き方は？</div><button type="button" data-ok>os.environ.pop(&quot;APP_D&quot;, None)</button><button type="button">del os.environ[&quot;APP_D&quot;]</button><button type="button">os.environ[&quot;APP_D&quot;] = None</button><div class="k-exp" hidden>既定値を指定した pop は例外を出しません。</div></div>
+<div class="k-quiz" data-id="delete-value-5"><div class="k-q">問5　pop で削除した後、同じプログラムで os.getenv するとどうなる？</div><button type="button">空の文字列が返る</button><button type="button" data-ok>None が返る</button><button type="button">消す前の値が返る</button><div class="k-exp" hidden>os.environ から名前がなくなっています。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>失敗したときのメッセージを書き留めたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li><li><small>ノートPCで長くコードを書く人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E6%8A%98%E3%82%8A%E3%81%9F%E3%81%9F%E3%81%BF&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでノートPCスタンドを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-kankyou/set-value/"><b>値を設定する</b></a><a class="k-card" href="/python-kankyou/child-remove/"><b>子に渡さない</b></a></div>
+<div class="k-pager"><a href="/python-kankyou/set-value/">← 前: 値を設定する</a><a href="/python-kankyou/child-remove/">次: 子に渡さない →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/ja/3.12/library/os.html" rel="noopener">Python 3.12 ドキュメント os</a> (2026年12月25日に確認)</li><li>出力は Windows の Python 3.12 で、作りものの環境変数だけを渡して実行した結果です。Linux と Mac の実機では実行していません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-kankyou/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-kankyou/about/">このサイトについて</a></div></div></footer>
+<script src="/python-kankyou/assets/app.js" defer></script>
+</body>
+</html>

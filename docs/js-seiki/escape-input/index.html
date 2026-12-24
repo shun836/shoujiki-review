@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>入力された言葉を正規表現にするときは記号をエスケープする | JavaScriptの正規表現ノート</title>
+<meta name="description" content="記号の前に \ を付けてから new RegExp に渡します。置きかえの式は replace(/[.*+?^${}()|[\]\\]/g, &#x27;\\$&amp;&#x27;) です。">
+<link rel="canonical" href="https://shoujikireview.com/js-seiki/escape-input/">
+<meta property="og:title" content="入力された言葉を正規表現にするときは記号をエスケープする | JavaScriptの正規表現ノート"><meta property="og:description" content="記号の前に \ を付けてから new RegExp に渡します。置きかえの式は replace(/[.*+?^${}()|[\]\\]/g, &#x27;\\$&amp;&#x27;) です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-seiki/escape-input/">
+<link rel="icon" href="/js-seiki/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-seiki/_kit/kit.css">
+<link rel="stylesheet" href="/js-seiki/assets/site.css">
+<link rel="stylesheet" href="/js-seiki/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"入力された言葉を正規表現にするときは記号をエスケープする","description":"記号の前に \\ を付けてから new RegExp に渡します。置きかえの式は replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&') です。","url":"https://shoujikireview.com/js-seiki/escape-input/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptの正規表現ノート","url":"https://shoujikireview.com/js-seiki/","description":"JavaScript で正規表現を使っていてつまずく場面を、1ページに1つずつ確かめるサイトです。test と match の違い、g を付けたときの続きから探す動き、replace の関数、日本語の文字種を、短いコードと表示の結果で説明…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"入力のエスケープ 確認クイズ","url":"https://shoujikireview.com/js-seiki/escape-input/#drill","hasPart":[{"@type":"Question","name":"入力の a+b をそのままパターンにする。次のコードで表示されるのは？　console.log(new RegExp('a+b').test('a+b'));","acceptedAnswer":{"@type":"Answer","text":"false"}},{"@type":"Question","name":"置換文字列 '\\\\$&' は何をする？","acceptedAnswer":{"@type":"Answer","text":"当たった記号の前に \\ を足す"}},{"@type":"Question","name":"利用者が ( だけを入力した。エスケープせず new RegExp に渡すと？","acceptedAnswer":{"@type":"Answer","text":"SyntaxError になる"}},{"@type":"Question","name":"点をエスケープしないで検索語にする。次のコードで表示されるのは？　console.log('axb a.b'.match(new RegExp('a.b', 'g')).length);","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"1.5 をエスケープせず検索すると起きることは？","acceptedAnswer":{"@type":"Answer","text":"125 のような別の文字にも当たる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-seiki/"},{"@type":"ListItem","position":2,"name":"パターンを作る","item":"https://shoujikireview.com/js-seiki/tsukuru/"},{"@type":"ListItem","position":3,"name":"入力のエスケープ","item":"https://shoujikireview.com/js-seiki/escape-input/"}]}</script>
+</head>
+<body data-base="/js-seiki/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-seiki/"><img src="/js-seiki/_kit/chars/owl.svg" alt="">JavaScriptの正規表現ノート</a>
+  <nav class="k-nav"><a href="/js-seiki/shiraberu/">調べる・取り出す</a><a href="/js-seiki/tsuzuki/">続きから探す</a><a href="/js-seiki/okikae/">置き換えと分割</a><a href="/js-seiki/tsukuru/">パターンを作る</a><a href="/js-seiki/nihongo/">日本語の文字</a><a href="/js-seiki/ichiran/">索引</a><a href="/js-seiki/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-seiki/">トップ</a> › <a href="/js-seiki/tsukuru/">パターンを作る</a> › 入力のエスケープ</div>
+<span class="k-tag">パターンを作る</span>
+<h1>入力された言葉を正規表現にするときは記号をエスケープする</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-seiki/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">検索欄に (株) と入れたら、かっこの無い「株」にも当たったの。</div></div><div class="k-say"><div class="k-who"><img src="/js-seiki/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">入力の記号が、正規表現の合図として読まれたのじゃ。先に \ を付ける。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>記号の前に \ を付けてから new RegExp</b> に渡します。置きかえの式は replace(/[.*+?^${}()|[\]\\]/g, &#x27;\\$&amp;&#x27;) です。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">コード</p><pre class="code">const esc = t =&gt; t.replace(/[.&#42;+?^$&#123;&#125;()|[\&#93;\\&#93;/g, '\\$&amp;');&#10;console.log(new RegExp('1.5').test('125'));&#10;console.log(new RegExp(esc('1.5')).test('125'));&#10;console.log(esc('1.5'));&#10;console.log(esc('(株)'));&#10;try &#123; new RegExp('C++('); &#125; catch (e) &#123; console.log(e.name); &#125;</pre><p class="pl">コンソールの表示</p><pre class="out">true&#10;false&#10;1\.5&#10;\(株\)&#10;SyntaxError</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>true</td><td>. が任意の1文字になった</td></tr><tr><td>2</td><td>false</td><td>点そのものだけを探す</td></tr><tr><td>3</td><td>1\.5</td><td>点の前に \ が付く</td></tr><tr><td>4</td><td>\(株\)</td><td>かっこの前に \ が付く</td></tr><tr><td>5</td><td>SyntaxError</td><td>記号の形が崩れると例外</td></tr></table></div>
+<h2>含むかだけなら includes</h2>
+<p>前後の条件や i フラグが要らず、言葉が含まれるかを見るだけなら、includes を使えば記号の心配がありません。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-seiki/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">エスケープは、決まった言葉を書くときもいるの？</div></div><div class="k-say"><div class="k-who"><img src="/js-seiki/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">自分で書くリテラルは、その場で \ を付ければよい。関数が要るのは実行時に決まる言葉じゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>記号の一覧を手元に置きたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%AD%A3%E8%A6%8F%E8%A1%A8%E7%8F%BE%20%E8%BE%9E%E5%85%B8%20%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正規表現の辞典を探す</a></li><li><small>出力の予想を書いてから試したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでA4の方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-seiki/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="escape-input-1"><div class="k-q">問1　入力の a+b をそのままパターンにする。次のコードで表示されるのは？　console.log(new RegExp(&#x27;a+b&#x27;).test(&#x27;a+b&#x27;));</div><button type="button">null</button><button type="button">true</button><button type="button">SyntaxError</button><button type="button" data-ok>false</button><div class="k-exp" hidden>+ は a の1回以上の意味になり、+ の文字をはさむ a+b には当たりません。</div></div>
+<div class="k-quiz" data-id="escape-input-2"><div class="k-q">問2　置換文字列 &#x27;\\$&amp;&#x27; は何をする？</div><button type="button">記号を消す</button><button type="button" data-ok>当たった記号の前に \ を足す</button><button type="button">$&amp; という文字を入れる</button><button type="button">記号を2回並べる</button><div class="k-exp" hidden>\\ が \ の1文字、$&amp; が当たった記号そのものです。</div></div>
+<div class="k-quiz" data-id="escape-input-3"><div class="k-q">問3　利用者が ( だけを入力した。エスケープせず new RegExp に渡すと？</div><button type="button">何にでも当たる</button><button type="button">( の文字を探す</button><button type="button">空の一致になる</button><button type="button" data-ok>SyntaxError になる</button><div class="k-exp" hidden>閉じかっこの無いパターンは作れません。</div></div>
+<div class="k-quiz" data-id="escape-input-4"><div class="k-q">問4　点をエスケープしないで検索語にする。次のコードで表示されるのは？　console.log(&#x27;axb a.b&#x27;.match(new RegExp(&#x27;a.b&#x27;, &#x27;g&#x27;)).length);</div><button type="button">0</button><button type="button" data-ok>2</button><button type="button">1</button><button type="button">3</button><div class="k-exp" hidden>. が任意の文字なので axb と a.b の両方に当たります。</div></div>
+<div class="k-quiz" data-id="escape-input-5"><div class="k-q">問5　1.5 をエスケープせず検索すると起きることは？</div><button type="button" data-ok>125 のような別の文字にも当たる</button><button type="button">1.5 に当たらなくなる</button><button type="button">数値に変換される</button><button type="button">必ず例外になる</button><div class="k-exp" hidden>. は点にも当たりますが、ほかの文字にも当たります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>本を開いたままコードを打ちたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E6%9B%B8%E8%A6%8B%E5%8F%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでブックスタンドを探す</a></li><li><small>JavaScript を基礎から引き直したい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E6%9C%AC%20%E5%85%A5%E9%96%80&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScriptの本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-seiki/constructor/"><b>new RegExp の書き方</b></a><a class="k-card" href="/seiki-hyogen/"><b>記号の意味は正規表現ドリル</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-seiki/constructor/">← 前: new RegExp の書き方</a><a href="/js-seiki/script-hiragana/">次: 文字種の指定 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で実行した結果です。Node.js やほかのブラウザでは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-seiki/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-seiki/about/">このサイトについて</a></div></div></footer>
+<script src="/js-seiki/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__getitem__にスライスを渡すと何が届く？obj[1:3]への対応 | Pythonの特殊メソッドノート</title>
+<meta name="description" content="obj[1:3] では key に slice(1, 3, None) が渡ります。isinstance(key, slice) で分け、自分のクラスで包んで返せます。">
+<link rel="canonical" href="https://shoujikireview.com/python-tokushu/getitem-slice/">
+<meta property="og:title" content="__getitem__にスライスを渡すと何が届く？obj[1:3]への対応 | Pythonの特殊メソッドノート"><meta property="og:description" content="obj[1:3] では key に slice(1, 3, None) が渡ります。isinstance(key, slice) で分け、自分のクラスで包んで返せます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-tokushu/getitem-slice/">
+<link rel="icon" href="/python-tokushu/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-tokushu/_kit/kit.css">
+<link rel="stylesheet" href="/python-tokushu/assets/site.css">
+<link rel="stylesheet" href="/python-tokushu/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"__getitem__にスライスを渡すと何が届く？obj[1:3]への対応","description":"obj[1:3] では key に slice(1, 3, None) が渡ります。isinstance(key, slice) で分け、自分のクラスで包んで返せます。","url":"https://shoujikireview.com/python-tokushu/getitem-slice/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"Pythonの特殊メソッドノート","url":"https://shoujikireview.com/python-tokushu/","description":"Python で「__str__ returned non-string が出る」「sum() で足せない」「set に重複が残る」といった場面を、1ページ1つの問いで確かめるサイトです。コードと実行結果は Python 3.12.10 …","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"obj[1:3]が届く形 確認クイズ","url":"https://shoujikireview.com/python-tokushu/getitem-slice/#drill","hasPart":[{"@type":"Question","name":"Python 3.12で次のコードを実行した表示は？\nclass K:\n    def __getitem__(self, k):\n        return k.stop\nprint(K()[:5])","acceptedAnswer":{"@type":"Answer","text":"5"}},{"@type":"Question","name":"Python 3.12で次のコードを実行した表示は？\nclass K:\n    def __getitem__(self, k):\n        return k.indices(4)\nprint(K()[-2:])","acceptedAnswer":{"@type":"Answer","text":"(2, 4, 1)"}},{"@type":"Question","name":"Python 3.12で次のコードを実行した表示は？\nclass K:\n    def __getitem__(self, k):\n        return type(k).__name__\nprint(K()[0:1], K()[0, 1])","acceptedAnswer":{"@type":"Answer","text":"slice tuple"}},{"@type":"Question","name":"Python 3.12で次のコードを実行した表示は？\nclass K:\n    def __getitem__(self, k):\n        return k\nprint(K()[-1])","acceptedAnswer":{"@type":"Answer","text":"-1"}},{"@type":"Question","name":"自作の並びで obj[1:] の結果も同じクラスにしたい時にすることは？","acceptedAnswer":{"@type":"Answer","text":"key が slice なら、切り出した中身で新しく作って返す"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-tokushu/"},{"@type":"ListItem","position":2,"name":"入れ物の操作","item":"https://shoujikireview.com/python-tokushu/seq/"},{"@type":"ListItem","position":3,"name":"obj[1:3]が届く形","item":"https://shoujikireview.com/python-tokushu/getitem-slice/"}]}</script>
+</head>
+<body data-base="/python-tokushu/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-tokushu/"><img src="/python-tokushu/_kit/chars/owl.svg" alt="">Pythonの特殊メソッドノート</a>
+  <nav class="k-nav"><a href="/python-tokushu/show/">表示の文字列</a><a href="/python-tokushu/cmp/">比較とハッシュ</a><a href="/python-tokushu/seq/">入れ物の操作</a><a href="/python-tokushu/calc/">演算子</a><a href="/python-tokushu/attr/">呼び出しと属性</a><a href="/python-tokushu/ichiran/">索引</a><a href="/python-tokushu/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-tokushu/">トップ</a> › <a href="/python-tokushu/seq/">入れ物の操作</a> › obj[1:3]が届く形</div>
+<span class="k-tag">入れ物の操作</span>
+<h1>__getitem__にスライスを渡すと何が届く？obj[1:3]への対応</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-tokushu/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">自分のクラスで obj[1:3] と書いたら、__getitem__ に何が来るの？</div></div><div class="k-say"><div class="k-who"><img src="/python-tokushu/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">slice という物が1つ届くのじゃ。整数が2つ来るわけではないぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>obj[1:3] では <b>key に slice(1, 3, None) が渡ります</b>。isinstance(key, slice) で分け、自分のクラスで包んで返せます。</div>
+<h2>届く値を見る</h2>
+<p class="pl">届く値を見る</p><pre class="code">class K:&#10;    def __getitem__(self, key):&#10;        return key&#10;&#10;print(K()[1&#93;)&#10;print(K()[1:3&#93;)&#10;print(K()[1, 2&#93;)</pre><p class="pl">実行結果</p><pre class="out">1&#10;slice(1, 3, None)&#10;(1, 2)</pre>
+<h2>同じ型で返す</h2>
+<p class="pl">同じ型で返す</p><pre class="code">class Deck:&#10;    def __init__(self, cards):&#10;        self.cards = cards&#10;&#10;    def __getitem__(self, key):&#10;        if isinstance(key, slice):&#10;            return Deck(self.cards[key&#93;)&#10;        return self.cards[key&#93;&#10;&#10;d = Deck(["A", "K", "Q"&#93;)&#10;print(d[0&#93;)&#10;print(type(d[1:&#93;).__name__, d[1:&#93;.cards)</pre><p class="pl">実行結果</p><pre class="out">A&#10;Deck ['K', 'Q'&#93;</pre>
+<h2>書き方と key</h2>
+<div class="k-table"><table><tr><th>書き方</th><th>key</th></tr><tr><td>obj[2]</td><td>2</td></tr><tr><td>obj[1:3]</td><td>slice(1, 3, None)</td></tr><tr><td>obj[::-1]</td><td>slice(None, None, -1)</td></tr><tr><td>obj[1, 2]</td><td>(1, 2)</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-tokushu/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">obj[1:3] は __getslice__ が呼ばれるの？</div></div><div class="k-say"><div class="k-who"><img src="/python-tokushu/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">今の Python には無い。__getitem__ が受けるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>仕事で書き方を何度も引く人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引きレシピ本を探す</a></li><li><small>どの式がどのメソッドを呼ぶか書き出したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-tokushu/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="getitem-slice-1"><div class="k-q">問1　Python 3.12で次のコードを実行した表示は？
+class K:
+    def __getitem__(self, k):
+        return k.stop
+print(K()[:5])</div><button type="button">None</button><button type="button">0</button><button type="button" data-ok>5</button><div class="k-exp" hidden>省いた start は None、stop は 5 です。</div></div>
+<div class="k-quiz" data-id="getitem-slice-2"><div class="k-q">問2　Python 3.12で次のコードを実行した表示は？
+class K:
+    def __getitem__(self, k):
+        return k.indices(4)
+print(K()[-2:])</div><button type="button" data-ok>(2, 4, 1)</button><button type="button">(-2, None, None)</button><button type="button">(2, 4, None)</button><div class="k-exp" hidden>indices(長さ) は、負の数や省略を実際の位置に直します。</div></div>
+<div class="k-quiz" data-id="getitem-slice-3"><div class="k-q">問3　Python 3.12で次のコードを実行した表示は？
+class K:
+    def __getitem__(self, k):
+        return type(k).__name__
+print(K()[0:1], K()[0, 1])</div><button type="button" data-ok>slice tuple</button><button type="button">slice slice</button><button type="button">int tuple</button><div class="k-exp" hidden>: はスライス、コンマはタプルになります。</div></div>
+<div class="k-quiz" data-id="getitem-slice-4"><div class="k-q">問4　Python 3.12で次のコードを実行した表示は？
+class K:
+    def __getitem__(self, k):
+        return k
+print(K()[-1])</div><button type="button" data-ok>-1</button><button type="button">IndexError</button><button type="button">None</button><div class="k-exp" hidden>負の数もそのまま渡るので、扱いは自分で決めます。</div></div>
+<div class="k-quiz" data-id="getitem-slice-5"><div class="k-q">問5　自作の並びで obj[1:] の結果も同じクラスにしたい時にすることは？</div><button type="button">__len__ を定義するだけでよい</button><button type="button">__slice__ という名前のメソッドを足す</button><button type="button" data-ok>key が slice なら、切り出した中身で新しく作って返す</button><div class="k-exp" hidden>返す型は __getitem__ の中で自分が決めます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>長時間ノートPCで書く人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E9%AB%98%E3%81%95%E8%AA%BF%E6%95%B4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでノートパソコンスタンドを探す</a></li><li><small>class と def から学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8%20%E3%82%AF%E3%83%A9%E3%82%B9%20%E5%9F%BA%E7%A4%8E&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-tokushu/getitem-for/"><b>__getitem__でfor</b></a><a class="k-card" href="/python-tokushu/setitem/"><b>[]に代入できない</b></a></div>
+<div class="k-pager"><a href="/python-tokushu/getitem-for/">← 前: __getitem__でfor</a><a href="/python-tokushu/setitem/">次: []に代入できない →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12.10 で実行して確かめました。</li><li>エラー文や表示は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-tokushu/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-tokushu/about/">このサイトについて</a></div></div></footer>
+<script src="/python-tokushu/assets/app.js" defer></script>
+</body>
+</html>

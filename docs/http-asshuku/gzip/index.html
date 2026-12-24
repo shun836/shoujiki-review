@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>gzipの中身｜先頭の1f 8bと末尾のCRC32・長さ | HTTPの圧縮Content-Encodingノート</title>
+<meta name="description" content="gzip 形式は先頭が 1f 8bで、圧縮データの後ろにCRC32 と元の長さ (ISIZE) が付きます。HTTP の gzip はこの形式です。">
+<link rel="canonical" href="https://shoujikireview.com/http-asshuku/gzip/">
+<meta property="og:title" content="gzipの中身｜先頭の1f 8bと末尾のCRC32・長さ | HTTPの圧縮Content-Encodingノート"><meta property="og:description" content="gzip 形式は先頭が 1f 8bで、圧縮データの後ろにCRC32 と元の長さ (ISIZE) が付きます。HTTP の gzip はこの形式です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/http-asshuku/gzip/">
+<link rel="icon" href="/http-asshuku/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/http-asshuku/_kit/kit.css">
+<link rel="stylesheet" href="/http-asshuku/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"gzipの中身｜先頭の1f 8bと末尾のCRC32・長さ","description":"gzip 形式は先頭が 1f 8bで、圧縮データの後ろにCRC32 と元の長さ (ISIZE) が付きます。HTTP の gzip はこの形式です。","url":"https://shoujikireview.com/http-asshuku/gzip/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"HTTPの圧縮Content-Encodingノート","url":"https://shoujikireview.com/http-asshuku/","description":"「圧縮を有効にしたのに小さくならない」「gzip が二重になって文字化けする」。HTTP の圧縮を、1ページ1つの問いで読めるようにまとめました。仕様の決まりと、大きさを測った例を分けて書いています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"gzip形式の形 確認クイズ","url":"https://shoujikireview.com/http-asshuku/gzip/#drill","hasPart":[{"@type":"Question","name":"受け取った本文が 1f 8b 08 で始まる。まず考えられるのはどれ？","acceptedAnswer":{"@type":"Answer","text":"gzip 形式のデータ"}},{"@type":"Question","name":"gzip の ISIZE が表すのはどれ？","acceptedAnswer":{"@type":"Answer","text":"元の長さを 2の32乗で割った余り"}},{"@type":"Question","name":"gzip の末尾8バイトが欠けたデータを Python の gzip.decompress に渡した。当サイトの確認で起きたのはどれ？","acceptedAnswer":{"@type":"Answer","text":"終端が無いというエラーになる"}},{"@type":"Question","name":"同じ内容を mtime だけ変えて Python で gzip 圧縮した。起こるのはどれ？","acceptedAnswer":{"@type":"Answer","text":"バイト列は違うが長さは同じ"}},{"@type":"Question","name":"gzip の CRC32 の役目はどれ？","acceptedAnswer":{"@type":"Answer","text":"戻したデータが壊れていないかの確認"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/http-asshuku/"},{"@type":"ListItem","position":2,"name":"圧縮の方式","item":"https://shoujikireview.com/http-asshuku/houshiki/"},{"@type":"ListItem","position":3,"name":"gzip形式の形","item":"https://shoujikireview.com/http-asshuku/gzip/"}]}</script>
+</head>
+<body data-base="/http-asshuku/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/http-asshuku/"><img src="/http-asshuku/_kit/chars/owl.svg" alt="">HTTPの圧縮Content-Encodingノート</a>
+  <nav class="k-nav"><a href="/http-asshuku/yaritori/">ヘッダーのやりとり</a><a href="/http-asshuku/houshiki/">圧縮の方式</a><a href="/http-asshuku/ookisa/">大きさと向き不向き</a><a href="/http-asshuku/wana/">キャッシュと範囲の落とし穴</a><a href="/http-asshuku/kakunin/">確かめ方と不具合</a><a href="/http-asshuku/ichiran/">索引</a><a href="/http-asshuku/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/http-asshuku/">トップ</a> › <a href="/http-asshuku/houshiki/">圧縮の方式</a> › gzip形式の形</div>
+<span class="k-tag">圧縮の方式</span>
+<h1>gzipの中身｜先頭の1f 8bと末尾のCRC32・長さ</h1>
+<div class="k-meta"><span>出典つき・練習問題つき</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/http-asshuku/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">本文の先頭が 1f 8b だったの。これは何？</div></div><div class="k-say"><div class="k-who"><img src="/http-asshuku/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">gzip の目印じゃ。後ろには中身の確認用の値も付いておる。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>gzip 形式は<b>先頭が 1f 8b</b>で、圧縮データの後ろに<b>CRC32 と元の長さ (ISIZE)</b> が付きます。HTTP の gzip はこの形式です。</div>
+<div class="k-table"><table><tr><th>部分</th><th>大きさ</th><th>役目</th></tr><tr><td>先頭の目印 ID1・ID2</td><td>2バイト</td><td>1f 8b</td></tr><tr><td>残りの固定の見出し</td><td>8バイト</td><td>方式、旗、日時など</td></tr><tr><td>圧縮データ</td><td>内容による</td><td>deflate の列</td></tr><tr><td>末尾 CRC32・ISIZE</td><td>4＋4バイト</td><td>検査値と元の長さ</td></tr></table></div>
+<h2>中身が空でも20バイト</h2>
+<p>Python の gzip.compress で空のデータを圧縮すると20バイトになりました (段階6、mtime=0)。見出しと末尾と、空の圧縮データの分です。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/http-asshuku/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">末尾の長さを見れば、どんな大きなファイルでも元の大きさが正確に分かるね。</div></div><div class="k-say"><div class="k-who"><img src="/http-asshuku/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">ISIZE は 2の32乗で割った余りじゃ。約4GiBを超えると本当の長さと合わぬ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>バイト列を読む練習をしたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%90%E3%82%A4%E3%83%8A%E3%83%AA%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでバイナリの解説書を探す</a></li><li><small>16進数の対応表を手元に置きたい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%8D%98%E8%AA%9E%E3%82%AB%E3%83%BC%E3%83%89%20%E7%84%A1%E5%9C%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで単語カードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/http-asshuku/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="gzip-1"><div class="k-q">問1　受け取った本文が 1f 8b 08 で始まる。まず考えられるのはどれ？</div><button type="button" data-ok>gzip 形式のデータ</button><button type="button">zlib 形式の deflate</button><button type="button">無圧縮の JSON</button><div class="k-exp" hidden>1f 8b が gzip の目印で、続く 08 は deflate を表します。</div></div>
+<div class="k-quiz" data-id="gzip-2"><div class="k-q">問2　gzip の ISIZE が表すのはどれ？</div><button type="button">ヘッダー全体の長さ</button><button type="button" data-ok>元の長さを 2の32乗で割った余り</button><button type="button">圧縮後の長さ</button><div class="k-exp" hidden>4バイトなので、それを超える長さは余りになります。</div></div>
+<div class="k-quiz" data-id="gzip-3"><div class="k-q">問3　gzip の末尾8バイトが欠けたデータを Python の gzip.decompress に渡した。当サイトの確認で起きたのはどれ？</div><button type="button">何も言わず全部が戻る</button><button type="button" data-ok>終端が無いというエラーになる</button><button type="button">空の結果が返る</button><div class="k-exp" hidden>EOFError になりました。末尾は検査に使われる部分です。</div></div>
+<div class="k-quiz" data-id="gzip-4"><div class="k-q">問4　同じ内容を mtime だけ変えて Python で gzip 圧縮した。起こるのはどれ？</div><button type="button">バイト列も完全に同じ</button><button type="button">長さが必ず変わる</button><button type="button" data-ok>バイト列は違うが長さは同じ</button><div class="k-exp" hidden>日時は固定長の欄に入るため、当サイトの確認でも長さは変わらずバイト列が違いました。</div></div>
+<div class="k-quiz" data-id="gzip-5"><div class="k-q">問5　gzip の CRC32 の役目はどれ？</div><button type="button" data-ok>戻したデータが壊れていないかの確認</button><button type="button">送り手の本人確認</button><button type="button">内容の暗号化</button><div class="k-exp" hidden>偶然の化けを調べる値で、改ざんを防ぐ署名ではありません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>検査値の考え方を学びたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%83%85%E5%A0%B1%E7%90%86%E8%AB%96%20%E5%85%A5%E9%96%80&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで情報理論の入門書を探す</a></li><li><small>ビットの図を書きたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20B5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/http-asshuku/deflate/"><b>deflateとzlibの関係</b></a></div>
+<div class="k-pager"><a href="/http-asshuku/request-asshuku/">← 前: リクエストの圧縮と415</a><a href="/http-asshuku/deflate/">次: deflateとzlibの関係 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.rfc-editor.org/rfc/rfc1952.html" rel="noopener">RFC 1952 GZIP file format (1996年5月)</a> (2026年12月24日に確認)</li><li>大きさの例は Python 3.12 の gzip・zlib で、各ページに書いたデータと圧縮の段階で測った値です。中身や段階、ライブラリの版が変わると値は変わります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/http-asshuku/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/http-asshuku/about/">このサイトについて</a></div></div></footer>
+<script src="/http-asshuku/assets/app.js" defer></script>
+</body>
+</html>

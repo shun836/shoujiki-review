@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>平均の平均は全体の平均と違う｜組ごとの AVG をもう一度平均しない | SQLの集計関数の落とし穴ノート</title>
+<meta name="description" content="組ごとの平均をさらに avg にかけると、人数の少ない組が重くなります。全体の平均は元の表に avg(score) を1回だけかけます。">
+<link rel="canonical" href="https://shoujikireview.com/sql-shuukei-ana/avg-of-avg/">
+<meta property="og:title" content="平均の平均は全体の平均と違う｜組ごとの AVG をもう一度平均しない | SQLの集計関数の落とし穴ノート"><meta property="og:description" content="組ごとの平均をさらに avg にかけると、人数の少ない組が重くなります。全体の平均は元の表に avg(score) を1回だけかけます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-shuukei-ana/avg-of-avg/">
+<link rel="icon" href="/sql-shuukei-ana/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-shuukei-ana/_kit/kit.css">
+<link rel="stylesheet" href="/sql-shuukei-ana/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"平均の平均は全体の平均と違う｜組ごとの AVG をもう一度平均しない","description":"組ごとの平均をさらに avg にかけると、人数の少ない組が重くなります。全体の平均は元の表に avg(score) を1回だけかけます。","url":"https://shoujikireview.com/sql-shuukei-ana/avg-of-avg/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"SQLの集計関数の落とし穴ノート","url":"https://shoujikireview.com/sql-shuukei-ana/","description":"SQL の平均・合計・件数が合わない。集計関数でつまずく場面を1ページに1つずつ、実行した結果で確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"平均の平均 確認クイズ","url":"https://shoujikireview.com/sql-shuukei-ana/avg-of-avg/#drill","hasPart":[{"@type":"Question","name":"SQLite では、表 t(g, v) の行が ('x', 9)、('y', 3)、('y', 3)のとき、SELECT avg(a) FROM (SELECT avg(v) AS a FROM t GROUP BY g); の結果は？","acceptedAnswer":{"@type":"Answer","text":"6.0"}},{"@type":"Question","name":"SQLite では、表 t(g, v) の行が ('x', 9)、('y', 3)、('y', 3)のとき、SELECT avg(v) FROM t; の結果は？","acceptedAnswer":{"@type":"Answer","text":"5.0"}},{"@type":"Question","name":"SQLite で、組ごとの AVG の平均が、全行の AVG と必ず一致すると言える条件はどれですか。NULL の点数はないものとします。","acceptedAnswer":{"@type":"Answer","text":"どの組も行数が同じ"}},{"@type":"Question","name":"SQLite で、表 t(g, n, a) に組ごとの人数 n (整数) と平均点 a (小数) だけがあるとき、全員の平均点を出す式はどれですか。","acceptedAnswer":{"@type":"Answer","text":"sum(n * a) / sum(n)"}},{"@type":"Question","name":"SQLite で、表 t(g, v) の行が ('x', 100)、('y', 60)、('y', 60)、('y', 60) のとき、組の平均を平均すると 80.0、全行の平均は 70.0 です。80.0 のほうが大きい理由はどれですか。","acceptedAnswer":{"@type":"Answer","text":"1行だけの x の組が、3行の y の組と同じ重みになった"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-shuukei-ana/"},{"@type":"ListItem","position":2,"name":"平均と割合","item":"https://shoujikireview.com/sql-shuukei-ana/heikin/"},{"@type":"ListItem","position":3,"name":"平均の平均","item":"https://shoujikireview.com/sql-shuukei-ana/avg-of-avg/"}]}</script>
+</head>
+<body data-base="/sql-shuukei-ana/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-shuukei-ana/"><img src="/sql-shuukei-ana/_kit/chars/owl.svg" alt="">SQLの集計関数の落とし穴ノート</a>
+  <nav class="k-nav"><a href="/sql-shuukei-ana/heikin/">平均と割合</a><a href="/sql-shuukei-ana/kazu/">丸めと数の型</a><a href="/sql-shuukei-ana/moji/">文字で入った値</a><a href="/sql-shuukei-ana/kazoe/">件数の数え方</a><a href="/sql-shuukei-ana/gyou/">選ぶ値と行</a><a href="/sql-shuukei-ana/taishou/">集計の対象</a><a href="/sql-shuukei-ana/ichiran/">索引</a><a href="/sql-shuukei-ana/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-shuukei-ana/">トップ</a> › <a href="/sql-shuukei-ana/heikin/">平均と割合</a> › 平均の平均</div>
+<span class="k-tag">平均と割合</span>
+<h1>平均の平均は全体の平均と違う｜組ごとの AVG をもう一度平均しない</h1>
+<div class="k-meta"><span>SQLite で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-shuukei-ana/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">組ごとの平均を出して、その平均を取れば全体の平均よね？</div></div><div class="k-say"><div class="k-who"><img src="/sql-shuukei-ana/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">人数の違う組を同じ重みにしてしまうのじゃ。全体の平均は元の行から直接取るのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>組ごとの平均をさらに avg にかけると、<b>人数の少ない組が重く</b>なります。全体の平均は元の表に avg(score) を1回だけかけます。</div>
+<h2>思ったとおりにならない SQL</h2>
+<p class="pl"><b>準備の表</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">CREATE TABLE t(cls, score);&#10;INSERT INTO t VALUES ('A', 100), ('B', 60), ('B', 60), ('B', 60);</pre><p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT avg(a) FROM (SELECT avg(score) AS a FROM t GROUP BY cls);</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">80.0</pre>
+<h2>書き直した SQL</h2>
+<p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT avg(score) FROM t;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">70.0</pre>
+<h2>重みがそろわない理由</h2>
+<p>A 組は1人、B 組は3人です。組の平均を2つ足して2で割ると、A 組の1人が B 組の3人分と同じ重みになります。全部の組の人数が同じときは、2つの計算は一致します。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-shuukei-ana/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">どの組も人数は同じくらいなら平均の平均でいい？</div></div><div class="k-say"><div class="k-who"><img src="/sql-shuukei-ana/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">人数が少しでも違えばずれることがある。元の行から取れるなら直接取るのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>平均や件数を業務の集計に使う人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E3%83%87%E3%83%BC%E3%82%BF%E5%88%86%E6%9E%90%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL データ分析の本を探す</a></li><li><small>表と結果を並べて見比べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-shuukei-ana/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="avg-of-avg-1"><div class="k-q">問1　SQLite では、表 t(g, v) の行が (&#x27;x&#x27;, 9)、(&#x27;y&#x27;, 3)、(&#x27;y&#x27;, 3)のとき、SELECT avg(a) FROM (SELECT avg(v) AS a FROM t GROUP BY g); の結果は？</div><button type="button" data-ok>6.0</button><button type="button">7.5</button><button type="button">5.0</button><div class="k-exp" hidden>組の平均 9 と 3 を2で割ります。</div></div>
+<div class="k-quiz" data-id="avg-of-avg-2"><div class="k-q">問2　SQLite では、表 t(g, v) の行が (&#x27;x&#x27;, 9)、(&#x27;y&#x27;, 3)、(&#x27;y&#x27;, 3)のとき、SELECT avg(v) FROM t; の結果は？</div><button type="button">6.0</button><button type="button">4.0</button><button type="button" data-ok>5.0</button><div class="k-exp" hidden>合計 15 を3行で割ります。</div></div>
+<div class="k-quiz" data-id="avg-of-avg-3"><div class="k-q">問3　SQLite で、組ごとの AVG の平均が、全行の AVG と必ず一致すると言える条件はどれですか。NULL の点数はないものとします。</div><button type="button" data-ok>どの組も行数が同じ</button><button type="button">組が2つだけ</button><button type="button">点数がすべて整数</button><div class="k-exp" hidden>行数が同じなら、各行の重みがそろいます。</div></div>
+<div class="k-quiz" data-id="avg-of-avg-4"><div class="k-q">問4　SQLite で、表 t(g, n, a) に組ごとの人数 n (整数) と平均点 a (小数) だけがあるとき、全員の平均点を出す式はどれですか。</div><button type="button" data-ok>sum(n * a) / sum(n)</button><button type="button">sum(a) / sum(n)</button><button type="button">avg(a)</button><div class="k-exp" hidden>人数を掛けて合計点に戻してから、総人数で割ります。</div></div>
+<div class="k-quiz" data-id="avg-of-avg-5"><div class="k-q">問5　SQLite で、表 t(g, v) の行が (&#x27;x&#x27;, 100)、(&#x27;y&#x27;, 60)、(&#x27;y&#x27;, 60)、(&#x27;y&#x27;, 60) のとき、組の平均を平均すると 80.0、全行の平均は 70.0 です。80.0 のほうが大きい理由はどれですか。</div><button type="button">同じ値の 60 が1回しか数えられなかった</button><button type="button">AVG が整数に切り捨てた</button><button type="button" data-ok>1行だけの x の組が、3行の y の組と同じ重みになった</button><div class="k-exp" hidden>組の平均の段階で行数の情報がなくなります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>問題を解いて身に付けたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>対象になる行を書き出して確かめる人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-shuukei-ana/avg-unit-price/"><b>平均単価</b></a><a class="k-card" href="/sql-shuukei-ana/percent-total/"><b>割合の合計</b></a></div>
+<div class="k-pager"><span></span><a href="/sql-shuukei-ana/avg-unit-price/">次: 平均単価 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は SQLite で実行して確かめました。</li><li>例と問題の結果は SQLite のものです。ほかのデータベース製品では結果が変わる場合があります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-shuukei-ana/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-shuukei-ana/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-shuukei-ana/assets/app.js" defer></script>
+</body>
+</html>

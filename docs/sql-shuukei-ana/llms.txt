@@ -1,0 +1,15 @@
+# SQLの集計関数の落とし穴ノート
+
+SQL の平均・合計・件数が合わない。集計関数でつまずく場面を1ページに1つずつ、実行した結果で確かめます。
+
+- [平均の平均は全体の平均と違う｜組ごとの AVG をもう一度平均しない](https://shoujikireview.com/sql-shuukei-ana/avg-of-avg/): 組ごとの平均をさらに avg にかけると、人数の少ない組が重くなります。全体の平均は元の表に avg(score) を1回だけかけます。
+- [AVG(金額/数量) は平均単価にならない｜SUM どうしを割る](https://shoujikireview.com/sql-shuukei-ana/avg-unit-price/): 1個あたりの平均単価は sum(amount) * 1.0 / sum(qty) です。avg(amount / qty) は数量の多い行も少ない行も同じ1行として扱います。
+- [SUM(x)/COUNT(*) の平均が切り捨てになる｜SQLite の整数の割り算](https://shoujikireview.com/sql-shuukei-ana/int-average/): SQLite の 整数 / 整数は小数点以下を捨てます。avg(v) を使うか、sum(v) * 1.0 / count(v) と書きます。
+- [割合を丸めると合計が100%にならない｜ROUND した構成比の足し算](https://shoujikireview.com/sql-shuukei-ana/percent-total/): 組ごとに round した割合は、足しても 100 になるとは限りません。合計は丸める前の値で計算し、表示の端数は注記します。
+- [ROUND してから SUM と SUM してから ROUND の違い｜丸める順番](https://shoujikireview.com/sql-shuukei-ana/round-then-sum/): sum(round(x)) は行ごとに丸めた値の合計、round(sum(x)) は合計を1回だけ丸めた値です。結果は一致するとは限りません。
+- [SUM した小数が = で一致しない｜HAVING の合計の比較](https://shoujikireview.com/sql-shuukei-ana/float-equal/): 小数の SUM はわずかな誤差を含むことがあり、= の比較で外れます。金額は整数の単位で保存するか、round してから比べます。
+- [SUM が integer overflow で止まる｜SQLite の整数の上限と total()](https://shoujikireview.com/sql-shuukei-ana/sum-overflow/): SQLite の sum() は、整数だけの入力で合計が範囲を超えると integer overflow のエラーになります。total() は小数の近似値を返します。
+- [MAX が 100 ではなく 9 を返す｜数を文字列で入れた列の最大値](https://shoujikireview.com/sql-shuukei-ana/max-text/): 文字列の列の max() は辞書の順で比べます。数として比べるには max(CAST(code AS INTEGER)) とします。
+- [MIN が最も古い日付を返さない｜0 で埋めていない日付の文字列](https://shoujikireview.com/sql-shuukei-ana/min-date-text/): '2026/9/5' のような0埋めのない日付は、文字の順と日付の順が違います。2026-09-05 の形にそろえると min と max が日付順になります。
+
+全ページの一覧: https://shoujikireview.com/sql-shuukei-ana/sitemap.xml

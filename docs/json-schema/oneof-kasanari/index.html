@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>oneOf が落ちる原因｜2つの候補に同時に合っている | JSON Schemaの書き方ノート</title>
+<meta name="description" content="oneOf で落ちるときは候補の重なりを疑います。required と const で区別をはっきりさせると重なりません。">
+<link rel="canonical" href="https://shoujikireview.com/json-schema/oneof-kasanari/">
+<meta property="og:title" content="oneOf が落ちる原因｜2つの候補に同時に合っている | JSON Schemaの書き方ノート"><meta property="og:description" content="oneOf で落ちるときは候補の重なりを疑います。required と const で区別をはっきりさせると重なりません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/json-schema/oneof-kasanari/">
+<link rel="icon" href="/json-schema/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/json-schema/_kit/kit.css">
+<link rel="stylesheet" href="/json-schema/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"oneOf が落ちる原因｜2つの候補に同時に合っている","description":"oneOf で落ちるときは候補の重なりを疑います。required と const で区別をはっきりさせると重なりません。","url":"https://shoujikireview.com/json-schema/oneof-kasanari/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"JSON Schemaの書き方ノート","url":"https://shoujikireview.com/json-schema/","description":"JSON Schema の書き方を1ページに1場面ずつまとめたサイトです。スキーマとデータを並べて、通るか落ちるかを表と問題で確かめられます。基準の版は 2020-12 です。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"oneOf が落ちる原因 確認クイズ","url":"https://shoujikireview.com/json-schema/oneof-kasanari/#drill","hasPart":[{"@type":"Question","name":"スキーマ { \"oneOf\": [{ \"type\": \"number\" }, { \"type\": \"integer\" }] } をデータ 3 に当てた結果は？(2020-12)","acceptedAnswer":{"@type":"Answer","text":"落ちる (両方に合う)"}},{"@type":"Question","name":"2020-12 で、スキーマ { \"oneOf\": [{ \"type\": \"number\" }, { \"type\": \"integer\" }] } を当てます。次のうち通るデータは？","acceptedAnswer":{"@type":"Answer","text":"2.5"}},{"@type":"Question","name":"候補を区別する項目に向いたキーワードは？","acceptedAnswer":{"@type":"Answer","text":"const"}},{"@type":"Question","name":"区別する項目を required に入れ忘れると起きることは？","acceptedAnswer":{"@type":"Answer","text":"項目がないデータが両方に合いうる"}},{"@type":"Question","name":"重なってもよいときに oneOf の代わりに使うのは？","acceptedAnswer":{"@type":"Answer","text":"anyOf"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/json-schema/"},{"@type":"ListItem","position":2,"name":"組み合わせと再利用","item":"https://shoujikireview.com/json-schema/kumiawase/"},{"@type":"ListItem","position":3,"name":"oneOf が落ちる原因","item":"https://shoujikireview.com/json-schema/oneof-kasanari/"}]}</script>
+</head>
+<body data-base="/json-schema/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/json-schema/"><img src="/json-schema/_kit/chars/owl.svg" alt="">JSON Schemaの書き方ノート</a>
+  <nav class="k-nav"><a href="/json-schema/kata/">型と値</a><a href="/json-schema/object/">オブジェクトの項目</a><a href="/json-schema/hairetsu/">配列</a><a href="/json-schema/kumiawase/">組み合わせと再利用</a><a href="/json-schema/ichiran/">索引</a><a href="/json-schema/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/json-schema/">トップ</a> › <a href="/json-schema/kumiawase/">組み合わせと再利用</a> › oneOf が落ちる原因</div>
+<span class="k-tag">組み合わせと再利用</span>
+<h1>oneOf が落ちる原因｜2つの候補に同時に合っている</h1>
+<div class="k-meta"><span>基準の版は 2020-12。違いがある所は draft-07 も記載</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/json-schema/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">正しいデータなのに oneOf で落ちるのはなぜ？</div></div><div class="k-say"><div class="k-who"><img src="/json-schema/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">候補が重なっておるのじゃ。2つに合うと、それだけで違反になるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>oneOf で落ちるときは<b>候補の重なり</b>を疑います。required と const で区別をはっきりさせると重なりません。</div>
+<h2>重なる例</h2>
+<div class="ex"><div class="ex-h"><b>1. スキーマ (2020-12)</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">{
+  &quot;oneOf&quot;: [
+    { &quot;required&quot;: [&quot;tel&quot;] },
+    { &quot;required&quot;: [&quot;mail&quot;] }
+  ]
+}</div></div>
+<div class="k-table"><table><tr><th>データ</th><th>結果</th><th>理由</th></tr><tr><td>{ &quot;tel&quot;: &quot;1&quot; }</td><td>通る</td><td>1つに合う</td></tr><tr><td>{ &quot;tel&quot;: &quot;1&quot;, &quot;mail&quot;: &quot;a&quot; }</td><td>落ちる</td><td>2つに合う</td></tr><tr><td>{}</td><td>落ちる</td><td>どちらもない</td></tr><tr><td>5</td><td>落ちる</td><td>数は両方に合ってしまう</td></tr></table></div>
+<h2>区別する項目で分ける</h2>
+<div class="ex"><div class="ex-h"><b>2. スキーマ (2020-12)</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [&quot;kind&quot;],
+  &quot;oneOf&quot;: [
+    {
+      &quot;properties&quot;: { &quot;kind&quot;: { &quot;const&quot;: &quot;tel&quot; } },
+      &quot;required&quot;: [&quot;tel&quot;]
+    },
+    {
+      &quot;properties&quot;: {
+        &quot;kind&quot;: { &quot;const&quot;: &quot;mail&quot; }
+      },
+      &quot;required&quot;: [&quot;mail&quot;]
+    }
+  ]
+}</div></div>
+<div class="k-table"><table><tr><th>データ</th><th>結果</th><th>理由</th></tr><tr><td>{ &quot;kind&quot;: &quot;tel&quot;, &quot;tel&quot;: &quot;1&quot;, &quot;mail&quot;: &quot;a&quot; }</td><td>通る</td><td>kind で1つに決まる</td></tr><tr><td>{ &quot;kind&quot;: &quot;mail&quot;, &quot;tel&quot;: &quot;1&quot; }</td><td>落ちる</td><td>mail がない</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/json-schema/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">数の 5 が落ちたのは、合う候補がないから？</div></div><div class="k-say"><div class="k-who"><img src="/json-schema/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">逆じゃ。required は数を調べぬので、2つとも合格したのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>型の定義とスキーマを両方持つ人に</small><a href="https://www.amazon.co.jp/s?k=TypeScript%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでTypeScriptの本を探す</a></li><li><small>データの持ち方から見直す人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%87%E3%83%BC%E3%82%BF%E3%83%A2%E3%83%87%E3%83%AA%E3%83%B3%E3%82%B0%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでデータモデリングの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/json-schema/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="oneof-kasanari-1"><div class="k-q">問1　スキーマ { &quot;oneOf&quot;: [{ &quot;type&quot;: &quot;number&quot; }, { &quot;type&quot;: &quot;integer&quot; }] } をデータ 3 に当てた結果は？(2020-12)</div><button type="button" data-ok>落ちる (両方に合う)</button><button type="button">通る (整数の候補がある)</button><button type="button">通る (数の候補がある)</button><div class="k-exp" hidden>整数は number でもあります。</div></div>
+<div class="k-quiz" data-id="oneof-kasanari-2"><div class="k-q">問2　2020-12 で、スキーマ { &quot;oneOf&quot;: [{ &quot;type&quot;: &quot;number&quot; }, { &quot;type&quot;: &quot;integer&quot; }] } を当てます。次のうち通るデータは？</div><button type="button" data-ok>2.5</button><button type="button">&quot;2&quot;</button><button type="button">4</button><div class="k-exp" hidden>小数は number だけに合います。</div></div>
+<div class="k-quiz" data-id="oneof-kasanari-3"><div class="k-q">問3　候補を区別する項目に向いたキーワードは？</div><button type="button">default</button><button type="button">description</button><button type="button" data-ok>const</button><div class="k-exp" hidden>説明や初期値は判定に使われません。</div></div>
+<div class="k-quiz" data-id="oneof-kasanari-4"><div class="k-q">問4　区別する項目を required に入れ忘れると起きることは？</div><button type="button" data-ok>項目がないデータが両方に合いうる</button><button type="button">その項目が自動で足される</button><button type="button">必ず片方だけに合う</button><div class="k-exp" hidden>properties の const は、項目がなければ調べられません。</div></div>
+<div class="k-quiz" data-id="oneof-kasanari-5"><div class="k-q">問5　重なってもよいときに oneOf の代わりに使うのは？</div><button type="button" data-ok>anyOf</button><button type="button">allOf</button><button type="button">not</button><div class="k-exp" hidden>anyOf は2つ以上に合っても通ります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>API の入力を作り込む人に</small><a href="https://www.amazon.co.jp/s?k=Web%20API%20%E8%A8%AD%E8%A8%88%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWeb API 設計の本を探す</a></li><li><small>通る例と落ちる例をテストにしたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%BD%E3%83%95%E3%83%88%E3%82%A6%E3%82%A7%E3%82%A2%E3%83%86%E3%82%B9%E3%83%88%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでソフトウェアテストの本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/json-schema/anyof/"><b>anyOf と oneOf の違い</b></a><a class="k-card" href="/json-schema/enum-const/"><b>enum と const の使い分け</b></a><a class="k-card" href="/json-schema/if-then/"><b>if・then・else の書き方</b></a></div>
+<div class="k-pager"><a href="/json-schema/anyof/">← 前: anyOf と oneOf の違い</a><a href="/json-schema/allof/">次: allOf の使い方 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://json-schema.org/understanding-json-schema/reference/combining" rel="noopener">Understanding JSON Schema: Boolean JSON Schema combination (json-schema.org)</a> (2026年12月25日に確認)</li><li><a href="https://json-schema.org/draft/2020-12/json-schema-validation" rel="noopener">JSON Schema 2020-12 Validation (json-schema.org)</a> (2026年12月25日に確認)</li><li>通る・落ちるの結果は、公式仕様の決まりに沿って確かめています。実際の部品は版や設定で結果が違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/json-schema/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/json-schema/about/">このサイトについて</a></div></div></footer>
+<script src="/json-schema/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Basic認証のBase64は暗号ではない｜Authorizationの中身 | Base64のしくみノート</title>
+<meta name="description" content="Basic認証は 「利用者名:パスワード」をBase64にして 送ります。誰でも戻せるので、HTTPSで通信を守る必要があります。">
+<link rel="canonical" href="https://shoujikireview.com/base64-note/basic-auth/">
+<meta property="og:title" content="Basic認証のBase64は暗号ではない｜Authorizationの中身 | Base64のしくみノート"><meta property="og:description" content="Basic認証は 「利用者名:パスワード」をBase64にして 送ります。誰でも戻せるので、HTTPSで通信を守る必要があります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/base64-note/basic-auth/">
+<link rel="icon" href="/base64-note/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/base64-note/_kit/kit.css">
+<link rel="stylesheet" href="/base64-note/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Basic認証のBase64は暗号ではない｜Authorizationの中身","description":"Basic認証は 「利用者名:パスワード」をBase64にして 送ります。誰でも戻せるので、HTTPSで通信を守る必要があります。","url":"https://shoujikireview.com/base64-note/basic-auth/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Base64のしくみノート","url":"https://shoujikireview.com/base64-note/","description":"3バイトが4文字になる理由、末尾の = 、URL用の文字、改行、サイズの増え方、暗号ではないことを、1ページに1つずつ問題つきで確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"Basic認証のBase64は暗号ではない 確認クイズ","url":"https://shoujikireview.com/base64-note/basic-auth/#drill","hasPart":[{"@type":"Question","name":"Basic認証の文字列を第三者が見た場合、どうなる？","acceptedAnswer":{"@type":"Answer","text":"戻して利用者名とパスワードを読める"}},{"@type":"Question","name":"Basic認証で変換する前の形は？","acceptedAnswer":{"@type":"Answer","text":"利用者名:パスワード"}},{"@type":"Question","name":"利用者名「usagi」、パスワード「a:b」の場合、戻した文字列の区切り方は？","acceptedAnswer":{"@type":"Answer","text":"最初の : で分け、パスワードは a:b"}},{"@type":"Question","name":"Basic認証でHTTPSが必要な理由は？","acceptedAnswer":{"@type":"Answer","text":"Base64では通信の途中で読まれるのを防げないから"}},{"@type":"Question","name":"利用者名「a」、パスワード「b」のBasic認証の値は？","acceptedAnswer":{"@type":"Answer","text":"Basic YTpi"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/base64-note/"},{"@type":"ListItem","position":2,"name":"使う場面","item":"https://shoujikireview.com/base64-note/tsukau/"},{"@type":"ListItem","position":3,"name":"Basic認証のBase64は暗号ではない","item":"https://shoujikireview.com/base64-note/basic-auth/"}]}</script>
+</head>
+<body data-base="/base64-note/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/base64-note/"><img src="/base64-note/_kit/chars/owl.svg" alt="">Base64のしくみノート</a>
+  <nav class="k-nav"><a href="/base64-note/shikumi/">しくみ</a><a href="/base64-note/nagasa/">長さと =</a><a href="/base64-note/kigou/">文字と種類</a><a href="/base64-note/tsukau/">使う場面</a><a href="/base64-note/chui/">つまずきと注意</a><a href="/base64-note/ichiran/">索引</a><a href="/base64-note/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/base64-note/">トップ</a> › <a href="/base64-note/tsukau/">使う場面</a> › Basic認証のBase64は暗号ではない</div>
+<span class="k-tag">使う場面</span>
+<h1>Basic認証のBase64は暗号ではない｜Authorizationの中身</h1>
+<div class="k-meta"><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/base64-note/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">ヘッダーの文字は読めないから、盗まれても平気？</div></div><div class="k-say"><div class="k-who"><img src="/base64-note/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">平気ではないぞ。名前と合言葉を : でつないで変換しただけじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>Basic認証は <b>「利用者名:パスワード」をBase64にして</b> 送ります。誰でも戻せるので、HTTPSで通信を守る必要があります。</div>
+<div class="k-table"><table><tr><th>段階</th><th>架空の値</th></tr><tr><td>つなぐ</td><td>mimi:carrot9</td></tr><tr><td>変換</td><td>bWltaTpjYXJyb3Q5</td></tr><tr><td>ヘッダー</td><td>Authorization: Basic bWltaTpjYXJyb3Q5</td></tr></table></div>
+<h2>区切りは最初の :</h2>
+<p>利用者名に : は使えません。最初の : より後ろがすべてパスワードになります。</p>
+<h2>ログにも残さない</h2>
+<p>ヘッダーを記録した文書は、パスワードをそのまま書いたのと同じです。共有前に消します。</p>
+<div class="k-warn"><b>本物の値を試しに貼らない</b>変換サイトに実際の認証情報を入れると、相手に渡すことになりえます。</div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>通信の守り方を基礎から読みたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%83%85%E5%A0%B1%E3%82%BB%E3%82%AD%E3%83%A5%E3%83%AA%E3%83%86%E3%82%A3%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで情報セキュリティの入門書を探す</a></li><li><small>ヘッダーの読み方を学ぶ人に</small><a href="https://www.amazon.co.jp/s?k=HTTP%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでHTTPの解説書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/base64-note/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="basic-auth-1"><div class="k-q">問1　Basic認証の文字列を第三者が見た場合、どうなる？</div><button type="button">1回使うと無効になる</button><button type="button">鍵が無いので読めない</button><button type="button" data-ok>戻して利用者名とパスワードを読める</button><div class="k-exp" hidden>Base64は置き換えだけです。</div></div>
+<div class="k-quiz" data-id="basic-auth-2"><div class="k-q">問2　Basic認証で変換する前の形は？</div><button type="button">パスワード:利用者名</button><button type="button">利用者名とパスワードを別々に変換して並べる</button><button type="button" data-ok>利用者名:パスワード</button><div class="k-exp" hidden>利用者名が先で、: でつなぎます。</div></div>
+<div class="k-quiz" data-id="basic-auth-3"><div class="k-q">問3　利用者名「usagi」、パスワード「a:b」の場合、戻した文字列の区切り方は？</div><button type="button" data-ok>最初の : で分け、パスワードは a:b</button><button type="button">最後の : で分け、利用者名は usagi:a</button><button type="button">: が2つあるので送れない</button><div class="k-exp" hidden>: を使えないのは利用者名の側だけです。</div></div>
+<div class="k-quiz" data-id="basic-auth-4"><div class="k-q">問4　Basic認証でHTTPSが必要な理由は？</div><button type="button">HTTPではBase64が使えないから</button><button type="button" data-ok>Base64では通信の途中で読まれるのを防げないから</button><button type="button">文字数を減らすため</button><div class="k-exp" hidden>通信路の保護は別の仕組みが受け持ちます。</div></div>
+<div class="k-quiz" data-id="basic-auth-5"><div class="k-q">問5　利用者名「a」、パスワード「b」のBasic認証の値は？</div><button type="button">Basic YWI=</button><button type="button" data-ok>Basic YTpi</button><button type="button">Basic YQ==:Yg==</button><div class="k-exp" hidden>: を含めて1つの文字列にしてから変換します。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>パスワードを紙で管理する人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%91%E3%82%B9%E3%83%AF%E3%83%BC%E3%83%89%20%E7%AE%A1%E7%90%86%E3%83%8E%E3%83%BC%E3%83%88&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでパスワード管理ノートを探す</a></li><li><small>ログインを2段階で守りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%BB%E3%82%AD%E3%83%A5%E3%83%AA%E3%83%86%E3%82%A3%E3%82%AD%E3%83%BC%20FIDO2&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで物理セキュリティキーを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/base64-note/ango/"><b>Base64は暗号ではない</b></a><a class="k-card" href="/base64-note/url-query/"><b>URLに入れたBase64の + が空白になる原因と直し方</b></a></div>
+<div class="k-pager"><a href="/base64-note/data-url/">← 前: データURLのbase64とは</a><a href="/base64-note/jwt/">次: JWTの中身はBase64を戻せば読める →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.rfc-editor.org/rfc/rfc7617.txt" rel="noopener">RFC 7617 The &#x27;Basic&#x27; HTTP Authentication Scheme</a> (2026年12月24日に確認)</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/base64-note/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/base64-note/about/">このサイトについて</a></div></div></footer>
+<script src="/base64-note/assets/app.js" defer></script>
+</body>
+</html>

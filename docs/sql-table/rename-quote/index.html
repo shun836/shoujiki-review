@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>消えた列名を &quot;&quot; で囲むと文字として返る｜列の改名後に気付きにくい | SQLの表の作り方と変え方ノート</title>
+<meta name="description" content="&quot;古い名前&quot; と書いた列は、列がなくなると文字列として扱われる場合があります。改名後は結果の中身を確かめます。">
+<link rel="canonical" href="https://shoujikireview.com/sql-table/rename-quote/">
+<meta property="og:title" content="消えた列名を &quot;&quot; で囲むと文字として返る｜列の改名後に気付きにくい | SQLの表の作り方と変え方ノート"><meta property="og:description" content="&quot;古い名前&quot; と書いた列は、列がなくなると文字列として扱われる場合があります。改名後は結果の中身を確かめます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-table/rename-quote/">
+<link rel="icon" href="/sql-table/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-table/_kit/kit.css">
+<link rel="stylesheet" href="/sql-table/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"消えた列名を \"\" で囲むと文字として返る｜列の改名後に気付きにくい","description":"\"古い名前\" と書いた列は、列がなくなると文字列として扱われる場合があります。改名後は結果の中身を確かめます。","url":"https://shoujikireview.com/sql-table/rename-quote/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"SQLの表の作り方と変え方ノート","url":"https://shoujikireview.com/sql-table/","description":"CREATE TABLE と ALTER TABLE で、列が増えない、制約が消えた、列が足せない・消せない。そんな場面を1ページに1つずつ、実行した結果で確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"二重引用符の落とし穴 確認クイズ","url":"https://shoujikireview.com/sql-table/rename-quote/#drill","hasPart":[{"@type":"Question","name":"SQLite で、表 t(a) の行が (1)、(2)です。次の文を順に実行すると (途中でエラーが出ても続ける)、最後の SELECT の結果はどれ？ ALTER TABLE t RENAME COLUMN a TO b; SELECT \"a\" FROM t;","acceptedAnswer":{"@type":"Answer","text":"a、a"}},{"@type":"Question","name":"SQLite で、表 t(a) の行が (1)、(2)です。次の文を順に実行すると (途中でエラーが出ても続ける)、最後の SELECT の結果はどれ？ ALTER TABLE t RENAME COLUMN a TO b; SELECT a FROM t;","acceptedAnswer":{"@type":"Answer","text":"エラー"}},{"@type":"Question","name":"SQLite で、表 t(a) の行が (1)、(2)です。次の文を順に実行すると (途中でエラーが出ても続ける)、最後の SELECT の結果はどれ？ ALTER TABLE t RENAME COLUMN a TO b; SELECT \"b\" FROM t;","acceptedAnswer":{"@type":"Answer","text":"1、2"}},{"@type":"Question","name":"SQLite で、表 t(a) の行が (1)、(2)です。次の文を順に実行すると (途中でエラーが出ても続ける)、最後の SELECT の結果はどれ？ ALTER TABLE t RENAME COLUMN a TO b; SELECT COUNT(*) FROM t WHERE \"a\" = 1;","acceptedAnswer":{"@type":"Answer","text":"0"}},{"@type":"Question","name":"SQLite の SQL で、文字の値を書くときに使う引用符はどれ？","acceptedAnswer":{"@type":"Answer","text":"単一引用符"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-table/"},{"@type":"ListItem","position":2,"name":"名前や型を変える・列を消す","item":"https://shoujikireview.com/sql-table/change/"},{"@type":"ListItem","position":3,"name":"二重引用符の落とし穴","item":"https://shoujikireview.com/sql-table/rename-quote/"}]}</script>
+</head>
+<body data-base="/sql-table/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-table/"><img src="/sql-table/_kit/chars/owl.svg" alt="">SQLの表の作り方と変え方ノート</a>
+  <nav class="k-nav"><a href="/sql-table/make/">表を作る (CREATE TABLE)</a><a href="/sql-table/copy/">別の表から作る</a><a href="/sql-table/add/">列を足す (ADD COLUMN)</a><a href="/sql-table/change/">名前や型を変える・列を消す</a><a href="/sql-table/drop/">表を消す・空にする</a><a href="/sql-table/ichiran/">索引</a><a href="/sql-table/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-table/">トップ</a> › <a href="/sql-table/change/">名前や型を変える・列を消す</a> › 二重引用符の落とし穴</div>
+<span class="k-tag">名前や型を変える・列を消す</span>
+<h1>消えた列名を &quot;&quot; で囲むと文字として返る｜列の改名後に気付きにくい</h1>
+<div class="k-meta"><span>SQLite で動作を確認</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-table/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">列名を変えたのに古い文がエラーにならず、同じ文字が並ぶの。</div></div><div class="k-say"><div class="k-who"><img src="/sql-table/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">二重引用符の名前に合う列がないと、SQLite は文字の値と読むことがあるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>&quot;古い名前&quot; と書いた列は、列がなくなると文字列として扱われる場合があります</b>。改名後は結果の中身を確かめます。</div>
+<h2>思ったとおりにならない SQL</h2>
+<p class="pl"><b>準備の表</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">CREATE TABLE m(nm);&#10;INSERT INTO m VALUES ('a'),('b');</pre><p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">ALTER TABLE m RENAME COLUMN nm TO name;&#10;SELECT "nm" FROM m;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">-- SELECT の結果&#10;nm&#10;nm</pre>
+<h2>書き直した SQL</h2>
+<p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">ALTER TABLE m RENAME COLUMN nm TO name;&#10;SELECT name FROM m;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">-- SELECT の結果&#10;a&#10;b</pre>
+<h2>エラーにならない理由</h2>
+<p>昔の書き方との互換のため、SQLite は対応する名前がない二重引用符の語を文字列と解釈することがあります。この扱いは作り方や設定で無効にできます。Python の sqlite3 の既定の接続では、下の結果のとおりになりました。文字の値は単一引用符で書き、列名の間違いを見分けられるようにします。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-table/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">エラーが出ないと気付けないね。</div></div><div class="k-say"><div class="k-who"><img src="/sql-table/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">返った値が列名そのものなら、疑うのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>書き換える前にデータの控えを取る人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91SSD%20500GB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付け SSDを探す</a></li><li><small>実行前と後の表を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-table/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="rename-quote-1"><div class="k-q">問1　SQLite で、表 t(a) の行が (1)、(2)です。次の文を順に実行すると (途中でエラーが出ても続ける)、最後の SELECT の結果はどれ？ ALTER TABLE t RENAME COLUMN a TO b; SELECT &quot;a&quot; FROM t;</div><button type="button">1、2</button><button type="button" data-ok>a、a</button><button type="button">NULL、NULL</button><button type="button">エラー</button><div class="k-exp" hidden>a という列がないので、行の数だけ文字 a が返ります。</div></div>
+<div class="k-quiz" data-id="rename-quote-2"><div class="k-q">問2　SQLite で、表 t(a) の行が (1)、(2)です。次の文を順に実行すると (途中でエラーが出ても続ける)、最後の SELECT の結果はどれ？ ALTER TABLE t RENAME COLUMN a TO b; SELECT a FROM t;</div><button type="button">1、2</button><button type="button">0行</button><button type="button" data-ok>エラー</button><button type="button">a、a</button><div class="k-exp" hidden>囲みがない a は列名としてしか読めず、エラーになります。</div></div>
+<div class="k-quiz" data-id="rename-quote-3"><div class="k-q">問3　SQLite で、表 t(a) の行が (1)、(2)です。次の文を順に実行すると (途中でエラーが出ても続ける)、最後の SELECT の結果はどれ？ ALTER TABLE t RENAME COLUMN a TO b; SELECT &quot;b&quot; FROM t;</div><button type="button">エラー</button><button type="button">a、a</button><button type="button" data-ok>1、2</button><button type="button">b、b</button><div class="k-exp" hidden>b という列があるので、二重引用符は列名を指します。</div></div>
+<div class="k-quiz" data-id="rename-quote-4"><div class="k-q">問4　SQLite で、表 t(a) の行が (1)、(2)です。次の文を順に実行すると (途中でエラーが出ても続ける)、最後の SELECT の結果はどれ？ ALTER TABLE t RENAME COLUMN a TO b; SELECT COUNT(*) FROM t WHERE &quot;a&quot; = 1;</div><button type="button">2</button><button type="button">エラー</button><button type="button">1</button><button type="button" data-ok>0</button><div class="k-exp" hidden>文字 a と数の 1 を比べることになり、どの行も当たりません。</div></div>
+<div class="k-quiz" data-id="rename-quote-5"><div class="k-q">問5　SQLite の SQL で、文字の値を書くときに使う引用符はどれ？</div><button type="button">二重引用符</button><button type="button">丸かっこ</button><button type="button">引用符は付けない</button><button type="button" data-ok>単一引用符</button><div class="k-exp" hidden>単一引用符にすれば、列名との取り違えが起きません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>作業前の控えを持ち運びたい人に</small><a href="https://www.amazon.co.jp/s?k=USB%E3%83%A1%E3%83%A2%E3%83%AA%2064GB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでUSBメモリを探す</a></li><li><small>構文を手元で引きながら書く人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AA%E3%83%95%E3%82%A1%E3%83%AC%E3%83%B3%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の逆引き本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-table/rename-column/"><b>列の名前の変更</b></a><a class="k-card" href="/sql-table/reserved-name/"><b>予約語の名前</b></a><a class="k-card" href="/sql-nyumon/lessons/create-table/"><b>CREATE TABLE の基本</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-table/rename-table/">← 前: 表の名前の変更</a><a href="/sql-table/drop-column/">次: 列の削除 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/lang_keywords.html" rel="noopener">SQLite「SQLite Keywords」</a> (2026年12月25日に確認)</li><li>例と問題の結果は SQLite のものです。ほかのデータベース製品では結果や書ける構文が変わる場合があります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-table/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-table/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-table/assets/app.js" defer></script>
+</body>
+</html>

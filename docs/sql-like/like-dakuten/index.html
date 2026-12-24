@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>同じに見える「が」が一致しない｜濁点が分かれた文字 | SQLのLIKEと文字の検索ノート</title>
+<meta name="description" content="濁点が分かれた値は文字の並びが違うので、合成済みの型では当たりません。長さと unicode で確かめます。">
+<link rel="canonical" href="https://shoujikireview.com/sql-like/like-dakuten/">
+<meta property="og:title" content="同じに見える「が」が一致しない｜濁点が分かれた文字 | SQLのLIKEと文字の検索ノート"><meta property="og:description" content="濁点が分かれた値は文字の並びが違うので、合成済みの型では当たりません。長さと unicode で確かめます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-like/like-dakuten/">
+<link rel="icon" href="/sql-like/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-like/_kit/kit.css">
+<link rel="stylesheet" href="/sql-like/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"同じに見える「が」が一致しない｜濁点が分かれた文字","description":"濁点が分かれた値は文字の並びが違うので、合成済みの型では当たりません。長さと unicode で確かめます。","url":"https://shoujikireview.com/sql-like/like-dakuten/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"SQLのLIKEと文字の検索ノート","url":"https://shoujikireview.com/sql-like/","description":"複数の語で探したい、入力の % が邪魔をする、同じに見える文字が当たらない。LIKE と文字の検索で困る場面を、1ページに1つずつ例の結果で確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"分かれた濁点 確認クイズ","url":"https://shoujikireview.com/sql-like/like-dakuten/#drill","hasPart":[{"@type":"Question","name":"SQLite で、表 t(s) の行が (char(12363, 12441)) のとき、SELECT length(s) FROM t; の結果は？","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"SQLite で、表 t(s) の行が (char(12363, 12441)) のとき、SELECT s = 'が' FROM t; の結果は？","acceptedAnswer":{"@type":"Answer","text":"0"}},{"@type":"Question","name":"SQLite で、表 t(s) の行が (char(12363, 12441)) のとき、SELECT unicode(substr(s, 2, 1)) FROM t; の結果は？","acceptedAnswer":{"@type":"Answer","text":"12441"}},{"@type":"Question","name":"SQLite で、表 t(s) の行が ('が')、(char(12363, 12441))、('か') とする。char(12363, 12441) の行だけを残す WHERE の条件はどれ？","acceptedAnswer":{"@type":"Answer","text":"length(s) = 2"}},{"@type":"Question","name":"SQLite で、表 t(s) の行が ('が')、(char(12363, 12441))、('か') のとき、SELECT count(*) FROM t WHERE s LIKE 'か%'; の結果は？","acceptedAnswer":{"@type":"Answer","text":"2"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-like/"},{"@type":"ListItem","position":2,"name":"字の違いと範囲","item":"https://shoujikireview.com/sql-like/mojishu/"},{"@type":"ListItem","position":3,"name":"分かれた濁点","item":"https://shoujikireview.com/sql-like/like-dakuten/"}]}</script>
+</head>
+<body data-base="/sql-like/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-like/"><img src="/sql-like/_kit/chars/owl.svg" alt="">SQLのLIKEと文字の検索ノート</a>
+  <nav class="k-nav"><a href="/sql-like/fukusu/">複数の言葉</a><a href="/sql-like/kumitate/">型の組み立て</a><a href="/sql-like/mojishu/">字の違いと範囲</a><a href="/sql-like/tsukai/">並べ替えと分類</a><a href="/sql-like/ichiran/">索引</a><a href="/sql-like/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-like/">トップ</a> › <a href="/sql-like/mojishu/">字の違いと範囲</a> › 分かれた濁点</div>
+<span class="k-tag">字の違いと範囲</span>
+<h1>同じに見える「が」が一致しない｜濁点が分かれた文字</h1>
+<div class="k-meta"><span>SQLite で動作を確認</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-like/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">画面では同じ「がっこう」なのに、検索で出ない行があるの。</div></div><div class="k-say"><div class="k-who"><img src="/sql-like/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">か と濁点の2文字に分かれて入っておるのかもしれぬ。length で数えてみるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>濁点が分かれた値は文字の並びが違うので、<b>合成済みの型では当たりません</b>。長さと unicode で確かめます。</div>
+<h2>つまずきやすい書き方</h2>
+<p class="pl"><b>準備の表</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">CREATE TABLE t(s);&#10;INSERT INTO t VALUES ('がっこう'), (char(12363, 12441) || 'っこう');</pre><p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT s, length(s) FROM t WHERE s LIKE 'が%';</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">がっこう | 4</pre>
+<h2>目的に合う書き方</h2>
+<p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT s, length(s) FROM t WHERE replace(s, char(12363, 12441), char(12364)) LIKE 'が%';</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">がっこう | 4&#10;か+結合濁点っこう | 5</pre>
+<h2>分かれた濁点の考え方</h2>
+<p>例の2行目は、か (U+304B) の後に結合用の濁点 (U+3099) が続く形です。char(12363, 12441) はこの2文字、char(12364) は合成済みの が を表します。置き換えは字ごとに必要なので、登録時にそろえるのが確実です。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-like/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">どうしてそんな値が混ざるの？</div></div><div class="k-say"><div class="k-who"><img src="/sql-like/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">別の機器やファイル名から写すと混ざることがある。まず長さを調べて見分けるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>表記の揺れたデータを整える人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%87%E3%83%BC%E3%82%BF%E3%82%AF%E3%83%AC%E3%83%B3%E3%82%B8%E3%83%B3%E3%82%B0%20%E5%89%8D%E5%87%A6%E7%90%86%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでデータ整形の本を探す</a></li><li><small>LIKE や文字の関数の書き方を手元で引きたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AA%E3%83%95%E3%82%A1%E3%83%AC%E3%83%B3%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の逆引き本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-like/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="like-dakuten-1"><div class="k-q">問1　SQLite で、表 t(s) の行が (char(12363, 12441)) のとき、SELECT length(s) FROM t; の結果は？</div><button type="button">1</button><button type="button">3</button><button type="button" data-ok>2</button><button type="button">0</button><div class="k-exp" hidden>か と結合用の濁点の2文字です。</div></div>
+<div class="k-quiz" data-id="like-dakuten-2"><div class="k-q">問2　SQLite で、表 t(s) の行が (char(12363, 12441)) のとき、SELECT s = &#x27;が&#x27; FROM t; の結果は？</div><button type="button">NULL</button><button type="button">1</button><button type="button" data-ok>0</button><button type="button">2</button><div class="k-exp" hidden>見た目が同じでも文字の並びが違います。</div></div>
+<div class="k-quiz" data-id="like-dakuten-3"><div class="k-q">問3　SQLite で、表 t(s) の行が (char(12363, 12441)) のとき、SELECT unicode(substr(s, 2, 1)) FROM t; の結果は？</div><button type="button">NULL</button><button type="button">12363</button><button type="button" data-ok>12441</button><button type="button">12364</button><div class="k-exp" hidden>2文字目は結合用の濁点で、番号は 12441 です。</div></div>
+<div class="k-quiz" data-id="like-dakuten-4"><div class="k-q">問4　SQLite で、表 t(s) の行が (&#x27;が&#x27;)、(char(12363, 12441))、(&#x27;か&#x27;) とする。char(12363, 12441) の行だけを残す WHERE の条件はどれ？</div><button type="button" data-ok>length(s) = 2</button><button type="button">s LIKE &#x27;が&#x27;</button><button type="button">length(s) = 1</button><button type="button">s LIKE &#x27;か&#x27;</button><div class="k-exp" hidden>分かれた形だけが2文字です。</div></div>
+<div class="k-quiz" data-id="like-dakuten-5"><div class="k-q">問5　SQLite で、表 t(s) の行が (&#x27;が&#x27;)、(char(12363, 12441))、(&#x27;か&#x27;) のとき、SELECT count(*) FROM t WHERE s LIKE &#x27;か%&#x27;; の結果は？</div><button type="button">0</button><button type="button">1</button><button type="button">3</button><button type="button" data-ok>2</button><div class="k-exp" hidden>分かれた形は先頭が か なので、か と合わせて2件です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>型では書ききれない検索をしたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%AD%A3%E8%A6%8F%E8%A1%A8%E7%8F%BE%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正規表現の本を探す</a></li><li><small>% や _ や引用符をよく打つ人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列のキーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-like/like-kana/"><b>かなと全角</b></a><a class="k-card" href="/sql-like/like-newline/"><b>改行を探す</b></a></div>
+<div class="k-pager"><a href="/sql-like/like-kana/">← 前: かなと全角</a><a href="/sql-like/like-newline/">次: 改行を探す →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/lang_corefunc.html" rel="noopener">SQLite「Built-In Scalar SQL Functions」</a> (2026年12月25日に確認)</li><li>例と問題の結果は SQLite のものです。ほかのデータベース製品では結果が変わる場合があります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-like/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-like/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-like/assets/app.js" defer></script>
+</body>
+</html>

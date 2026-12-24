@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ExecStartの$OPTSと${OPTS}の違い｜引数の分かれ方 | systemdのタイマーとサービスノート</title>
+<meta name="description" content="$OPTS を1語で書くと値を空白で分けて0個以上の引数に、${OPTS} は空白ごとちょうど1つの引数にします。">
+<link rel="canonical" href="https://shoujikireview.com/systemd-note/exec-variables/">
+<meta property="og:title" content="ExecStartの$OPTSと${OPTS}の違い｜引数の分かれ方 | systemdのタイマーとサービスノート"><meta property="og:description" content="$OPTS を1語で書くと値を空白で分けて0個以上の引数に、${OPTS} は空白ごとちょうど1つの引数にします。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/systemd-note/exec-variables/">
+<link rel="icon" href="/systemd-note/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/systemd-note/_kit/kit.css">
+<link rel="stylesheet" href="/systemd-note/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"ExecStartの$OPTSと${OPTS}の違い｜引数の分かれ方","description":"$OPTS を1語で書くと値を空白で分けて0個以上の引数に、${OPTS} は空白ごとちょうど1つの引数にします。","url":"https://shoujikireview.com/systemd-note/exec-variables/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"systemdのタイマーとサービスノート","url":"https://shoujikireview.com/systemd-note/","description":"systemd の .timer と .service の書き方を、1ページに1つの場面で。OnCalendar の式と次に当てはまる時刻、Persistent=、After= と Requires= の違いを、練習問題で確かめられます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"変数の展開 確認クイズ","url":"https://shoujikireview.com/systemd-note/exec-variables/#drill","hasPart":[{"@type":"Question","name":"値が「x y z」の変数を $OPTS と単独で書くと、引数はいくつ？","acceptedAnswer":{"@type":"Answer","text":"3つ"}},{"@type":"Question","name":"値が「x y z」の変数を ${OPTS} と書くと、引数はいくつ？","acceptedAnswer":{"@type":"Answer","text":"1つ"}},{"@type":"Question","name":"変数が空で $OPTS と単独で書くと、引数は？","acceptedAnswer":{"@type":"Answer","text":"0個"}},{"@type":"Question","name":"環境変数の置き換えを止める、実行ファイルの前に付ける記号は？","acceptedAnswer":{"@type":"Answer","text":":"}},{"@type":"Question","name":"単語の一部に変数の値をはめ込みたい場合の書き方は？","acceptedAnswer":{"@type":"Answer","text":"${OPTS} を使う"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/systemd-note/"},{"@type":"ListItem","position":2,"name":"サービスの設定","item":"https://shoujikireview.com/systemd-note/service/"},{"@type":"ListItem","position":3,"name":"変数の展開","item":"https://shoujikireview.com/systemd-note/exec-variables/"}]}</script>
+</head>
+<body data-base="/systemd-note/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/systemd-note/"><img src="/systemd-note/_kit/chars/owl.svg" alt="">systemdのタイマーとサービスノート</a>
+  <nav class="k-nav"><a href="/systemd-note/cal/">OnCalendarと時間の書き方</a><a href="/systemd-note/timer/">タイマーの設定</a><a href="/systemd-note/service/">サービスの設定</a><a href="/systemd-note/unit/">順番と置き場所</a><a href="/systemd-note/ichiran/">索引</a><a href="/systemd-note/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/systemd-note/">トップ</a> › <a href="/systemd-note/service/">サービスの設定</a> › 変数の展開</div>
+<span class="k-tag">サービスの設定</span>
+<h1>ExecStartの$OPTSと${OPTS}の違い｜引数の分かれ方</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/systemd-note/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">環境変数に -a -b と入れたら、1つの引数になってしまったよ。</div></div><div class="k-say"><div class="k-who"><img src="/systemd-note/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">波かっこ付きは、そのまま1つにするのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>$OPTS</b> を1語で書くと値を<b>空白で分けて0個以上の引数</b>に、<b>${OPTS}</b> は空白ごと<b>ちょうど1つの引数</b>にします。</div>
+<div class="k-table"><table><tr><th>書き方</th><th>値が「-a -b」のとき</th></tr><tr><td>$OPTS (単独の語)</td><td>-a と -b の2つ</td></tr><tr><td>${OPTS}</td><td>「-a -b」という1つ</td></tr></table></div>
+<h2>展開しないようにする</h2>
+<p>実行ファイルのパスの前に : を付けると、この環境変数の置き換えは行われません。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/systemd-note/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">どちらで書いても同じ？</div></div><div class="k-say"><div class="k-who"><img src="/systemd-note/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">値に空白があると大きく変わるぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>引数の分かれ方を書いて比べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%A7%E5%AD%A6%E3%83%8E%E3%83%BC%E3%83%88%20B5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで横罫のノートを探す</a></li><li><small>引数の区切りに印を付けたい人に</small><a href="https://www.amazon.co.jp/s?k=%E8%9B%8D%E5%85%89%E3%83%9A%E3%83%B3%20%E3%82%BB%E3%83%83%E3%83%88&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで蛍光ペンを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/systemd-note/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="exec-variables-1"><div class="k-q">問1　値が「x y z」の変数を $OPTS と単独で書くと、引数はいくつ？</div><button type="button">0個</button><button type="button" data-ok>3つ</button><button type="button">1つ</button><div class="k-exp" hidden>空白で分割されます。</div></div>
+<div class="k-quiz" data-id="exec-variables-2"><div class="k-q">問2　値が「x y z」の変数を ${OPTS} と書くと、引数はいくつ？</div><button type="button">3つ</button><button type="button">2つ</button><button type="button" data-ok>1つ</button><div class="k-exp" hidden>値全体がそのまま1つになります。</div></div>
+<div class="k-quiz" data-id="exec-variables-3"><div class="k-q">問3　変数が空で $OPTS と単独で書くと、引数は？</div><button type="button">起動できない</button><button type="button" data-ok>0個</button><button type="button">1個の空文字</button><div class="k-exp" hidden>0個以上に分割される書き方です。</div></div>
+<div class="k-quiz" data-id="exec-variables-4"><div class="k-q">問4　環境変数の置き換えを止める、実行ファイルの前に付ける記号は？</div><button type="button" data-ok>:</button><button type="button">-</button><button type="button">@</button><div class="k-exp" hidden>: を付けると置き換えません。</div></div>
+<div class="k-quiz" data-id="exec-variables-5"><div class="k-q">問5　単語の一部に変数の値をはめ込みたい場合の書き方は？</div><button type="button" data-ok>${OPTS} を使う</button><button type="button">%OPTS% と書く</button><button type="button">$OPTS を単独で使う</button><div class="k-exp" hidden>波かっこの形は語の一部に使えます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>環境変数の基礎を学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Linux%20%E5%9F%BA%E7%A4%8E%20%E7%92%B0%E5%A2%83%E5%A4%89%E6%95%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでLinuxの基礎の本を探す</a></li><li><small>書いた例を分けて残す人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%A4%E3%83%B3%E3%83%87%E3%83%83%E3%82%AF%E3%82%B9%20%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで仕切り付きファイルを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/systemd-note/exec-lines/"><b>ExecStartの書き方</b></a><a class="k-card" href="/systemd-note/exec-prefix/"><b>先頭の-とExecStartPre</b></a></div>
+<div class="k-pager"><a href="/systemd-note/exec-lines/">← 前: ExecStartの書き方</a><a href="/systemd-note/exec-prefix/">次: 先頭の-とExecStartPre →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://man7.org/linux/man-pages/man5/systemd.service.5.html" rel="noopener">Linux man-pages「systemd.service」</a> (2026年12月25日に確認)</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/systemd-note/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/systemd-note/about/">このサイトについて</a></div></div></footer>
+<script src="/systemd-note/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>next() が返す value と done の読み方 | JavaScriptのイテレータとジェネレータノート</title>
+<meta name="description" content="next() は { value, done } を返します。 done が false の間の value が、for of で受け取る値です。">
+<link rel="canonical" href="https://shoujikireview.com/js-iterator/next-value/">
+<meta property="og:title" content="next() が返す value と done の読み方 | JavaScriptのイテレータとジェネレータノート"><meta property="og:description" content="next() は { value, done } を返します。 done が false の間の value が、for of で受け取る値です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-iterator/next-value/">
+<link rel="icon" href="/js-iterator/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-iterator/_kit/kit.css">
+<link rel="stylesheet" href="/js-iterator/assets/site.css">
+<link rel="stylesheet" href="/js-iterator/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"next() が返す value と done の読み方","description":"next() は { value, done } を返します。 done が false の間の value が、for of で受け取る値です。","url":"https://shoujikireview.com/js-iterator/next-value/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"JavaScriptのイテレータとジェネレータノート","url":"https://shoujikireview.com/js-iterator/","description":"for of で回せる値、next の戻り値、yield、途中でやめたときの動き。JavaScript の反復で迷う場面を、1ページに1つずつ実行結果つきでまとめました。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"next の戻り値 確認クイズ","url":"https://shoujikireview.com/js-iterator/next-value/#drill","hasPart":[{"@type":"Question","name":"次の JavaScript を実行すると表示されるのはどれ？ const it = [undefined].values(); console.log(it.next().done);","acceptedAnswer":{"@type":"Answer","text":"false"}},{"@type":"Question","name":"次の JavaScript を実行すると表示されるのはどれ？ const it = [].values(); console.log(it.next());","acceptedAnswer":{"@type":"Answer","text":"{ value: undefined, done: true }"}},{"@type":"Question","name":"次の JavaScript を実行すると表示されるのはどれ？ const it = [3, 4].values(); it.next(); console.log(it.next().value);","acceptedAnswer":{"@type":"Answer","text":"4"}},{"@type":"Question","name":"次の JavaScript を実行すると表示されるのはどれ？ const a = [1]; console.log(typeof a.next, typeof a.values().next);","acceptedAnswer":{"@type":"Answer","text":"undefined function"}},{"@type":"Question","name":"要素が2つの配列で、done が初めて true になるのは何回目の next？","acceptedAnswer":{"@type":"Answer","text":"3回目"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-iterator/"},{"@type":"ListItem","position":2,"name":"next の戻り値","item":"https://shoujikireview.com/js-iterator/next/"},{"@type":"ListItem","position":3,"name":"next の戻り値","item":"https://shoujikireview.com/js-iterator/next-value/"}]}</script>
+</head>
+<body data-base="/js-iterator/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-iterator/"><img src="/js-iterator/_kit/chars/owl.svg" alt="">JavaScriptのイテレータとジェネレータノート</a>
+  <nav class="k-nav"><a href="/js-iterator/mawaru/">回せる値</a><a href="/js-iterator/next/">next の戻り値</a><a href="/js-iterator/yield/">yield</a><a href="/js-iterator/tochu/">途中でやめる</a><a href="/js-iterator/ikkai/">1回しか回せない</a><a href="/js-iterator/ichiran/">索引</a><a href="/js-iterator/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-iterator/">トップ</a> › <a href="/js-iterator/next/">next の戻り値</a> › next の戻り値</div>
+<span class="k-tag">next の戻り値</span>
+<h1>next() が返す value と done の読み方</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-iterator/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">next を呼んだら { value: &#x27;a&#x27;, done: false } って出た。これは何？</div></div><div class="k-say"><div class="k-who"><img src="/js-iterator/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">1回分の結果じゃ。value が取り出した値、done がもう終わりかどうかを表すのじゃよ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>next() は { value, done } を返します。</b> done が false の間の value が、for of で受け取る値です。</div>
+<h2>実行して確かめた例</h2>
+<p class="pl">コード</p><pre class="code">const it = ["a", "b"&#93;[Symbol.iterator&#93;();&#10;console.log(it.next());&#10;console.log(it.next());&#10;console.log(it.next());</pre><p class="pl">コンソールの表示</p><pre class="out">&#123; value: 'a', done: false &#125;&#10;&#123; value: 'b', done: false &#125;&#10;&#123; value: &#117;ndefined, done: true &#125;</pre>
+<div class="k-point"><b>最後の値の時点ではまだ false</b>b を受け取る回の done は false です。値が尽きたあとの呼び出しで、初めて true になります。</div>
+<h2>使い分けと動き方</h2>
+<div class="k-table"><table><tr><th>何回目の next</th><th>value</th><th>done</th></tr><tr><td>1回目</td><td>a</td><td>false</td></tr><tr><td>2回目</td><td>b</td><td>false</td></tr><tr><td>3回目</td><td>&#117;ndefined</td><td>true</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-iterator/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">value が &#117;ndefined なら終わりと考えていい？</div></div><div class="k-say"><div class="k-who"><img src="/js-iterator/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">それは危ないのじゃ。要素そのものが &#117;ndefined のこともある。done を見るのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>反復やジェネレータを基礎から学び直す人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScript の入門書を探す</a></li><li><small>next のたびの変化を表に書いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-iterator/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="next-value-1"><div class="k-q">問1　次の JavaScript を実行すると表示されるのはどれ？ const it = [&#117;ndefined].values(); console.log(it.next().done);</div><button type="button">&#117;ndefined</button><button type="button">true</button><button type="button">null</button><button type="button" data-ok>false</button><div class="k-exp" hidden>要素が &#117;ndefined でも、値を1つ返した回なので done は false です。</div></div>
+<div class="k-quiz" data-id="next-value-2"><div class="k-q">問2　次の JavaScript を実行すると表示されるのはどれ？ const it = [].values(); console.log(it.next());</div><button type="button">{ value: &#117;ndefined, done: false }</button><button type="button" data-ok>{ value: &#117;ndefined, done: true }</button><button type="button">&#117;ndefined</button><button type="button">{ done: true }</button><div class="k-exp" hidden>空の配列は、最初の next で終了になります。</div></div>
+<div class="k-quiz" data-id="next-value-3"><div class="k-q">問3　次の JavaScript を実行すると表示されるのはどれ？ const it = [3, 4].values(); it.next(); console.log(it.next().value);</div><button type="button">3</button><button type="button" data-ok>4</button><button type="button">&#117;ndefined</button><button type="button">true</button><div class="k-exp" hidden>呼ぶたびに位置が1つ進みます。</div></div>
+<div class="k-quiz" data-id="next-value-4"><div class="k-q">問4　次の JavaScript を実行すると表示されるのはどれ？ const a = [1]; console.log(typeof a.next, typeof a.values().next);</div><button type="button" data-ok>&#117;ndefined function</button><button type="button">function &#117;ndefined</button><button type="button">&#117;ndefined &#117;ndefined</button><button type="button">function function</button><div class="k-exp" hidden>next を持つのは配列そのものではなく、values() などで作るイテレータです。</div></div>
+<div class="k-quiz" data-id="next-value-5"><div class="k-q">問5　要素が2つの配列で、done が初めて true になるのは何回目の next？</div><button type="button">1回目</button><button type="button">2回目</button><button type="button">4回目</button><button type="button" data-ok>3回目</button><div class="k-exp" hidden>2回目は2つ目の値を返すので、まだ false です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>メソッドの戻り値を手元で引きたい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E3%83%AA%E3%83%95%E3%82%A1%E3%83%AC%E3%83%B3%E3%82%B9%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScript のリファレンス本を探す</a></li><li><small>コードの範囲選択やコピーが多い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9E%E3%82%A6%E3%82%B9%20%E9%9D%99%E9%9F%B3%20%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%AC%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで静音マウスを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-iterator/done-after/"><b>終わったあとの next</b></a><a class="k-card" href="/js-iterator/manual-next/"><b>while と next で回す</b></a><a class="k-card" href="/js-iterator/yield-pause/"><b>呼んだだけでは動かない</b></a><a class="k-card" href="/python-generator/next-end/"><b>Python の next と終わりの合図</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-iterator/check-iterable/">← 前: 反復できるか調べる</a><a href="/js-iterator/done-after/">次: 終わったあとの next →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例とクイズのコードは Microsoft Edge で実行し、表示内容を照合しました。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-iterator/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-iterator/about/">このサイトについて</a></div></div></footer>
+<script src="/js-iterator/assets/app.js" defer></script>
+</body>
+</html>

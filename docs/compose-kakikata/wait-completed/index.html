@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>マイグレーション完了後に起動する｜service_completed_successfully | Docker Composeの書き方ノート</title>
+<meta name="description" content="condition: service_completed_successfully は、依存先が成功して実行を終えるのを待ってから起動する指定です。">
+<link rel="canonical" href="https://shoujikireview.com/compose-kakikata/wait-completed/">
+<meta property="og:title" content="マイグレーション完了後に起動する｜service_completed_successfully | Docker Composeの書き方ノート"><meta property="og:description" content="condition: service_completed_successfully は、依存先が成功して実行を終えるのを待ってから起動する指定です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/compose-kakikata/wait-completed/">
+<link rel="icon" href="/compose-kakikata/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/compose-kakikata/_kit/kit.css">
+<link rel="stylesheet" href="/compose-kakikata/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"マイグレーション完了後に起動する｜service_completed_successfully","description":"condition: service_completed_successfully は、依存先が成功して実行を終えるのを待ってから起動する指定です。","url":"https://shoujikireview.com/compose-kakikata/wait-completed/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"Docker Composeの書き方ノート","url":"https://shoujikireview.com/compose-kakikata/","description":"compose.yaml の書き方でつまずく場面を、1ページに1つずつ。Docker 公式の案内をもとに、短い見本と確認クイズで確かめられます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"完了を待つ 確認クイズ","url":"https://shoujikireview.com/compose-kakikata/wait-completed/#drill","hasPart":[{"@type":"Question","name":"一度実行して終わる処理の成功を待つ condition は？","acceptedAnswer":{"@type":"Answer","text":"service_completed_successfully"}},{"@type":"Question","name":"動き続けるデータベースの準備を待つときの condition は？","acceptedAnswer":{"@type":"Answer","text":"service_healthy"}},{"@type":"Question","name":"depends_on の required を書かない場合の値は？","acceptedAnswer":{"@type":"Answer","text":"true"}},{"@type":"Question","name":"required: false の依存先が起動していないときの Compose の扱いは？","acceptedAnswer":{"@type":"Answer","text":"警告を出すだけ"}},{"@type":"Question","name":"migrate の完了後に web を起動する depends_on は、どちらのサービスに書く？","acceptedAnswer":{"@type":"Answer","text":"web"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/compose-kakikata/"},{"@type":"ListItem","position":2,"name":"起動の順と再起動","item":"https://shoujikireview.com/compose-kakikata/order/"},{"@type":"ListItem","position":3,"name":"完了を待つ","item":"https://shoujikireview.com/compose-kakikata/wait-completed/"}]}</script>
+</head>
+<body data-base="/compose-kakikata/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/compose-kakikata/"><img src="/compose-kakikata/_kit/chars/owl.svg" alt="">Docker Composeの書き方ノート</a>
+  <nav class="k-nav"><a href="/compose-kakikata/kihon/">ファイルの形とサービス</a><a href="/compose-kakikata/net/">ポートとネットワーク</a><a href="/compose-kakikata/data/">ボリュームとマウント</a><a href="/compose-kakikata/order/">起動の順と再起動</a><a href="/compose-kakikata/env/">環境変数と .env</a><a href="/compose-kakikata/ichiran/">索引</a><a href="/compose-kakikata/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/compose-kakikata/">トップ</a> › <a href="/compose-kakikata/order/">起動の順と再起動</a> › 完了を待つ</div>
+<span class="k-tag">起動の順と再起動</span>
+<h1>マイグレーション完了後に起動する｜service_completed_successfully</h1>
+<div class="k-meta"><span>Docker 公式の案内で確認</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/compose-kakikata/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">テーブルを作る処理が終わってから、本体を動かしたいの。</div></div><div class="k-say"><div class="k-who"><img src="/compose-kakikata/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">condition に service_completed_successfully を指定するのじゃ。成功して終わるのを待つぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>condition: service_completed_successfully</b> は、依存先が<b>成功して実行を終える</b>のを待ってから起動する指定です。</div>
+<h2>書き方の見本 1例</h2>
+<div class="ex"><div class="ex-h"><b>1. compose.yaml</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">services:
+  migrate:
+    image: myapp
+    command: myapp migrate
+  web:
+    image: myapp
+    depends_on:
+      migrate:
+        condition: service_completed_successfully</div></div>
+<div class="k-table"><table><tr><th>condition</th><th>待つ状態</th><th>向いている相手</th></tr><tr><td>service_started</td><td>起動した</td><td>順番だけでよい相手</td></tr><tr><td>service_healthy</td><td>healthy になった</td><td>動き続けるサーバー</td></tr><tr><td>service_completed_successfully</td><td>成功して終了した</td><td>一度で終わる処理</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/compose-kakikata/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">データベースにもこの条件を使えばいい？</div></div><div class="k-say"><div class="k-who"><img src="/compose-kakikata/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">データベースは動き続けるから終わらぬ。そちらには healthy を待つ条件を使うのじゃ。</div></div></div>
+<div class="k-point"><b>required</b>depends_on の required を false にすると、依存先が使えないときは警告だけになります。指定が無ければ true です。</div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>データベースのコンテナを扱う人に</small><a href="https://www.amazon.co.jp/s?k=PostgreSQL%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPostgreSQLの本を探す</a></li><li><small>コンテナの中の操作に慣れたい人に</small><a href="https://www.amazon.co.jp/s?k=Linux%20%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでLinuxの入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/compose-kakikata/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="wait-completed-1"><div class="k-q">問1　一度実行して終わる処理の成功を待つ condition は？</div><button type="button">service_started</button><button type="button" data-ok>service_completed_successfully</button><button type="button">service_healthy</button><div class="k-exp" hidden>終了まで成功で完了することを待ちます。</div></div>
+<div class="k-quiz" data-id="wait-completed-2"><div class="k-q">問2　動き続けるデータベースの準備を待つときの condition は？</div><button type="button" data-ok>service_healthy</button><button type="button">service_stopped</button><button type="button">service_completed_successfully</button><div class="k-exp" hidden>終わらないサービスには完了待ちは合いません。</div></div>
+<div class="k-quiz" data-id="wait-completed-3"><div class="k-q">問3　depends_on の required を書かない場合の値は？</div><button type="button" data-ok>true</button><button type="button">依存先により変わる</button><button type="button">false</button><div class="k-exp" hidden>既定は true です。</div></div>
+<div class="k-quiz" data-id="wait-completed-4"><div class="k-q">問4　required: false の依存先が起動していないときの Compose の扱いは？</div><button type="button" data-ok>警告を出すだけ</button><button type="button">必ず全体を停止する</button><button type="button">依存先を自動で作り直す</button><div class="k-exp" hidden>false は警告にとどめる指定です。</div></div>
+<div class="k-quiz" data-id="wait-completed-5"><div class="k-q">問5　migrate の完了後に web を起動する depends_on は、どちらのサービスに書く？</div><button type="button">一番上の volumes</button><button type="button" data-ok>web</button><button type="button">migrate</button><div class="k-exp" hidden>待つ側のサービスに書きます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>compose の書き方を通して学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Docker%20Compose%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでDockerの入門書を探す</a></li><li><small>プロジェクトごとのポート番号を控える人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/compose-kakikata/depends-on/"><b>depends_on</b></a><a class="k-card" href="/compose-kakikata/wait-healthy/"><b>service_healthy</b></a></div>
+<div class="k-pager"><a href="/compose-kakikata/wait-healthy/">← 前: service_healthy</a><a href="/compose-kakikata/healthcheck-test/">次: healthcheck の test →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.docker.com/reference/compose-file/workload-spec/" rel="noopener">Docker Docs「Workload specification」</a> (2026年12月25日に確認)</li><li>Compose の版によって使える項目が違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/compose-kakikata/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/compose-kakikata/about/">このサイトについて</a></div></div></footer>
+<script src="/compose-kakikata/assets/app.js" defer></script>
+</body>
+</html>

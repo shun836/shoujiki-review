@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OnBootSecとOnStartupSec｜起動からの時間で動かす | systemdのタイマーとサービスノート</title>
+<meta name="description" content="OnBootSec= は機械の起動から、OnStartupSec= はサービスマネージャーの開始から、OnActiveSec= はタイマー自身が有効になってからの時間です。">
+<link rel="canonical" href="https://shoujikireview.com/systemd-note/monotonic/">
+<meta property="og:title" content="OnBootSecとOnStartupSec｜起動からの時間で動かす | systemdのタイマーとサービスノート"><meta property="og:description" content="OnBootSec= は機械の起動から、OnStartupSec= はサービスマネージャーの開始から、OnActiveSec= はタイマー自身が有効になってからの時間です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/systemd-note/monotonic/">
+<link rel="icon" href="/systemd-note/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/systemd-note/_kit/kit.css">
+<link rel="stylesheet" href="/systemd-note/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"OnBootSecとOnStartupSec｜起動からの時間で動かす","description":"OnBootSec= は機械の起動から、OnStartupSec= はサービスマネージャーの開始から、OnActiveSec= はタイマー自身が有効になってからの時間です。","url":"https://shoujikireview.com/systemd-note/monotonic/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"systemdのタイマーとサービスノート","url":"https://shoujikireview.com/systemd-note/","description":"systemd の .timer と .service の書き方を、1ページに1つの場面で。OnCalendar の式と次に当てはまる時刻、Persistent=、After= と Requires= の違いを、練習問題で確かめられます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"OnBootSecなど 確認クイズ","url":"https://shoujikireview.com/systemd-note/monotonic/#drill","hasPart":[{"@type":"Question","name":"OnBootSec=15min の起点は？","acceptedAnswer":{"@type":"Answer","text":"機械の起動"}},{"@type":"Question","name":"タイマー自身が有効になった時を起点にする設定は？","acceptedAnswer":{"@type":"Answer","text":"OnActiveSec="}},{"@type":"Question","name":"起動から1時間後に OnBootSec=30min のタイマーを有効にすると？","acceptedAnswer":{"@type":"Answer","text":"すぐに動く"}},{"@type":"Question","name":"ユーザー用サービスマネージャーの開始を起点にする設定は？","acceptedAnswer":{"@type":"Answer","text":"OnStartupSec="}},{"@type":"Question","name":"OnBootSec= などの起点型タイマーは、壁の時計の時刻やタイムゾーンに左右される？","acceptedAnswer":{"@type":"Answer","text":"左右されない"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/systemd-note/"},{"@type":"ListItem","position":2,"name":"タイマーの設定","item":"https://shoujikireview.com/systemd-note/timer/"},{"@type":"ListItem","position":3,"name":"OnBootSecなど","item":"https://shoujikireview.com/systemd-note/monotonic/"}]}</script>
+</head>
+<body data-base="/systemd-note/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/systemd-note/"><img src="/systemd-note/_kit/chars/owl.svg" alt="">systemdのタイマーとサービスノート</a>
+  <nav class="k-nav"><a href="/systemd-note/cal/">OnCalendarと時間の書き方</a><a href="/systemd-note/timer/">タイマーの設定</a><a href="/systemd-note/service/">サービスの設定</a><a href="/systemd-note/unit/">順番と置き場所</a><a href="/systemd-note/ichiran/">索引</a><a href="/systemd-note/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/systemd-note/">トップ</a> › <a href="/systemd-note/timer/">タイマーの設定</a> › OnBootSecなど</div>
+<span class="k-tag">タイマーの設定</span>
+<h1>OnBootSecとOnStartupSec｜起動からの時間で動かす</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/systemd-note/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">パソコンを起動して10分後に1回だけ動かしたい時は？</div></div><div class="k-say"><div class="k-who"><img src="/systemd-note/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">OnBootSec=10min じゃ。何を起点にするかで名前が変わるのじゃよ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>OnBootSec= は機械の起動から</b>、OnStartupSec= はサービスマネージャーの開始から、OnActiveSec= はタイマー自身が有効になってからの時間です。</div>
+<div class="k-table"><table><tr><th>設定</th><th>起点</th></tr><tr><td>OnActiveSec=</td><td>タイマーが有効になった時</td></tr><tr><td>OnBootSec=</td><td>機械が起動した時</td></tr><tr><td>OnStartupSec=</td><td>サービスマネージャーが最初に始まった時</td></tr></table></div>
+<h2>すでに時刻を過ぎていたら</h2>
+<p>OnBootSec= と OnStartupSec= は、タイマーを有効にした時点で過ぎていれば、すぐに動きます。ほかの設定ではそうなりません。</p>
+<div class="k-point"><b>ユーザー用のタイマー</b>ユーザーごとのマネージャーは普通は最初のログインで始まるので、OnStartupSec= が役立ちます。</div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/systemd-note/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">起点はどれも同じ起動の瞬間だよね？</div></div><div class="k-say"><div class="k-who"><img src="/systemd-note/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">違うぞ。ユーザー用では、起動とマネージャーの開始がずれるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>起動直後の動きを何度も試したい人に</small><a href="https://www.amazon.co.jp/s?k=Raspberry%20Pi%205%20%E6%9C%AC%E4%BD%93&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで小型コンピューターを探す</a></li><li><small>起動を繰り返して試す人に</small><a href="https://www.amazon.co.jp/s?k=%E9%9B%BB%E6%BA%90%E3%82%BF%E3%83%83%E3%83%97%20%E5%80%8B%E5%88%A5%E3%82%B9%E3%82%A4%E3%83%83%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで電源タップを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/systemd-note/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="monotonic-1"><div class="k-q">問1　OnBootSec=15min の起点は？</div><button type="button">前回の実行終了</button><button type="button">タイマーを有効にした時</button><button type="button" data-ok>機械の起動</button><div class="k-exp" hidden>OnBootSec は起動した時からの時間です。</div></div>
+<div class="k-quiz" data-id="monotonic-2"><div class="k-q">問2　タイマー自身が有効になった時を起点にする設定は？</div><button type="button">OnBootSec=</button><button type="button" data-ok>OnActiveSec=</button><button type="button">OnUnitActiveSec=</button><div class="k-exp" hidden>OnActiveSec です。</div></div>
+<div class="k-quiz" data-id="monotonic-3"><div class="k-q">問3　起動から1時間後に OnBootSec=30min のタイマーを有効にすると？</div><button type="button" data-ok>すぐに動く</button><button type="button">30分後に動く</button><button type="button">次の起動まで動かない</button><div class="k-exp" hidden>過ぎた起動基準の時刻はすぐに経過扱いになります。</div></div>
+<div class="k-quiz" data-id="monotonic-4"><div class="k-q">問4　ユーザー用サービスマネージャーの開始を起点にする設定は？</div><button type="button">AccuracySec=</button><button type="button" data-ok>OnStartupSec=</button><button type="button">OnCalendar=</button><div class="k-exp" hidden>ユーザー単位の設定で役立つのが OnStartupSec です。</div></div>
+<div class="k-quiz" data-id="monotonic-5"><div class="k-q">問5　OnBootSec= などの起点型タイマーは、壁の時計の時刻やタイムゾーンに左右される？</div><button type="button" data-ok>左右されない</button><button type="button">毎回UTCに換算する</button><button type="button">日付が変わると戻る</button><div class="k-exp" hidden>単調時計を使うタイマーです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>経過時間を手元で計りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%B9%E3%83%88%E3%83%83%E3%83%97%E3%82%A6%E3%82%A9%E3%83%83%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでストップウォッチを探す</a></li><li><small>起点の違いを図にしたい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%AE%9A%E8%A6%8F%2030cm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで定規を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/systemd-note/unit-active/"><b>OnUnitActiveSec</b></a><a class="k-card" href="/systemd-note/time-span/"><b>時間の長さの書き方</b></a></div>
+<div class="k-pager"><a href="/systemd-note/timer-pair/">← 前: timerとserviceの対</a><a href="/systemd-note/unit-active/">次: OnUnitActiveSec →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://man7.org/linux/man-pages/man5/systemd.timer.5.html" rel="noopener">Linux man-pages「systemd.timer」</a> (2026年12月25日に確認)</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/systemd-note/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/systemd-note/about/">このサイトについて</a></div></div></footer>
+<script src="/systemd-note/assets/app.js" defer></script>
+</body>
+</html>

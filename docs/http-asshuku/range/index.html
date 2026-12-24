@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>圧縮した応答の部分取得｜Rangeは圧縮後のバイト位置 | HTTPの圧縮Content-Encodingノート</title>
+<meta name="description" content="符号化がある表現の Range は、符号化後のバイト列の位置で数えます。展開後の文章の位置ではありません。">
+<link rel="canonical" href="https://shoujikireview.com/http-asshuku/range/">
+<meta property="og:title" content="圧縮した応答の部分取得｜Rangeは圧縮後のバイト位置 | HTTPの圧縮Content-Encodingノート"><meta property="og:description" content="符号化がある表現の Range は、符号化後のバイト列の位置で数えます。展開後の文章の位置ではありません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/http-asshuku/range/">
+<link rel="icon" href="/http-asshuku/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/http-asshuku/_kit/kit.css">
+<link rel="stylesheet" href="/http-asshuku/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"圧縮した応答の部分取得｜Rangeは圧縮後のバイト位置","description":"符号化がある表現の Range は、符号化後のバイト列の位置で数えます。展開後の文章の位置ではありません。","url":"https://shoujikireview.com/http-asshuku/range/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"HTTPの圧縮Content-Encodingノート","url":"https://shoujikireview.com/http-asshuku/","description":"「圧縮を有効にしたのに小さくならない」「gzip が二重になって文字化けする」。HTTP の圧縮を、1ページ1つの問いで読めるようにまとめました。仕様の決まりと、大きさを測った例を分けて書いています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"圧縮とRange 確認クイズ","url":"https://shoujikireview.com/http-asshuku/range/#drill","hasPart":[{"@type":"Question","name":"gzip 版に Range: bytes=0-499 を送って 206 が返った。500バイトはどの列のもの？","acceptedAnswer":{"@type":"Answer","text":"圧縮後の列"}},{"@type":"Question","name":"Content-Range: bytes 0-99/1114 の「1114」はこの gzip 版の何？","acceptedAnswer":{"@type":"Answer","text":"圧縮後の全体の長さ"}},{"@type":"Question","name":"gzip の列の途中 (100バイト目から) だけを単独で展開した。当サイトの確認の結果はどれ？","acceptedAnswer":{"@type":"Answer","text":"エラーになった"}},{"@type":"Question","name":"中断した圧縮版の取得を再開するとき、つなぐ相手として安全なのはどれ？","acceptedAnswer":{"@type":"Answer","text":"同じ版の続き"}},{"@type":"Question","name":"サーバーが Range を無視して 200 で全体を返した。仕様上の扱いはどれ？","acceptedAnswer":{"@type":"Answer","text":"許される"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/http-asshuku/"},{"@type":"ListItem","position":2,"name":"キャッシュと範囲の落とし穴","item":"https://shoujikireview.com/http-asshuku/wana/"},{"@type":"ListItem","position":3,"name":"圧縮とRange","item":"https://shoujikireview.com/http-asshuku/range/"}]}</script>
+</head>
+<body data-base="/http-asshuku/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/http-asshuku/"><img src="/http-asshuku/_kit/chars/owl.svg" alt="">HTTPの圧縮Content-Encodingノート</a>
+  <nav class="k-nav"><a href="/http-asshuku/yaritori/">ヘッダーのやりとり</a><a href="/http-asshuku/houshiki/">圧縮の方式</a><a href="/http-asshuku/ookisa/">大きさと向き不向き</a><a href="/http-asshuku/wana/">キャッシュと範囲の落とし穴</a><a href="/http-asshuku/kakunin/">確かめ方と不具合</a><a href="/http-asshuku/ichiran/">索引</a><a href="/http-asshuku/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/http-asshuku/">トップ</a> › <a href="/http-asshuku/wana/">キャッシュと範囲の落とし穴</a> › 圧縮とRange</div>
+<span class="k-tag">キャッシュと範囲の落とし穴</span>
+<h1>圧縮した応答の部分取得｜Rangeは圧縮後のバイト位置</h1>
+<div class="k-meta"><span>出典つき・練習問題つき</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/http-asshuku/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">途中の100バイトだけもらえば、その部分の文章が読めるよね？</div></div><div class="k-say"><div class="k-who"><img src="/http-asshuku/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">gzip 版では、位置は圧縮後の列で数える。途中だけを解くことは、ふつうはできぬのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>符号化がある表現の Range は、<b>符号化後のバイト列の位置</b>で数えます。展開後の文章の位置ではありません。</div>
+<div class="k-table"><table><tr><th>取得した範囲 (gzip 版 1114バイト)</th><th>単独で展開した結果 (当サイトの確認)</th></tr><tr><td>0〜99バイト</td><td>先頭の90バイトまで読めた</td></tr><tr><td>100〜199バイト</td><td>エラー</td></tr></table></div>
+<h2>続きからの取得は同じ版で</h2>
+<p>中断したダウンロードを再開する場合は、同じ圧縮版の続きを受け取り、全部つないでから展開します。別の版の切れ端をつなぐと壊れます。版の一致には強い ETag が使われます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/http-asshuku/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">bytes=100-199 は、元の文章の101文字目からでしょ。</div></div><div class="k-say"><div class="k-who"><img src="/http-asshuku/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">圧縮版なら、圧縮した列の101バイト目からじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>分割して取得する仕組みを学びたい人に</small><a href="https://www.amazon.co.jp/s?k=HTTP%20%E9%80%9A%E4%BF%A1%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでHTTPの解説書を探す</a></li><li><small>バイト位置を図にして数えたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4%205mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/http-asshuku/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="range-1"><div class="k-q">問1　gzip 版に Range: bytes=0-499 を送って 206 が返った。500バイトはどの列のもの？</div><button type="button">ヘッダーの行</button><button type="button" data-ok>圧縮後の列</button><button type="button">展開後の文章</button><div class="k-exp" hidden>範囲は符号化された列に対して計算します。</div></div>
+<div class="k-quiz" data-id="range-2"><div class="k-q">問2　Content-Range: bytes 0-99/1114 の「1114」はこの gzip 版の何？</div><button type="button">展開後の全体の長さ</button><button type="button">今回届いた長さ</button><button type="button" data-ok>圧縮後の全体の長さ</button><div class="k-exp" hidden>届いたのは100バイトで、全体は圧縮後の1114バイトです。</div></div>
+<div class="k-quiz" data-id="range-3"><div class="k-q">問3　gzip の列の途中 (100バイト目から) だけを単独で展開した。当サイトの確認の結果はどれ？</div><button type="button">全文が戻った</button><button type="button">その位置の文章が読めた</button><button type="button" data-ok>エラーになった</button><div class="k-exp" hidden>gzip は先頭の見出しと、それまでの内容が必要です。</div></div>
+<div class="k-quiz" data-id="range-4"><div class="k-q">問4　中断した圧縮版の取得を再開するとき、つなぐ相手として安全なのはどれ？</div><button type="button">br 版の同じ位置</button><button type="button">無圧縮版の同じ位置</button><button type="button" data-ok>同じ版の続き</button><div class="k-exp" hidden>版が違えばバイト列が違います。</div></div>
+<div class="k-quiz" data-id="range-5"><div class="k-q">問5　サーバーが Range を無視して 200 で全体を返した。仕様上の扱いはどれ？</div><button type="button">必ず違反</button><button type="button">圧縮版では 206 が義務</button><button type="button" data-ok>許される</button><div class="k-exp" hidden>サーバーは Range を無視してもよいとされています。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>大きな配布ファイルを保管したい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91SSD&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けSSDを探す</a></li><li><small>0始まりの数え方を書いて覚えたい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%8D%98%E8%AA%9E%E3%82%AB%E3%83%BC%E3%83%89%20%E5%A4%A7%E3%81%8D%E3%82%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで単語カードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/http-asshuku/vary/"><b>Vary: Accept-Encoding</b></a><a class="k-card" href="/http-asshuku/etag/"><b>圧縮版のETag</b></a><a class="k-card" href="/http-asshuku/content-length/"><b>Content-Lengthと圧縮</b></a></div>
+<div class="k-pager"><a href="/http-asshuku/content-length/">← 前: Content-Lengthと圧縮</a><a href="/http-asshuku/curl/">次: curlでの確かめ方 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.rfc-editor.org/rfc/rfc9110.html" rel="noopener">RFC 9110 HTTP Semantics (2022年6月)</a> (2026年12月24日に確認)</li><li>大きさの例は Python 3.12 の gzip・zlib で、各ページに書いたデータと圧縮の段階で測った値です。中身や段階、ライブラリの版が変わると値は変わります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/http-asshuku/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/http-asshuku/about/">このサイトについて</a></div></div></footer>
+<script src="/http-asshuku/assets/app.js" defer></script>
+</body>
+</html>

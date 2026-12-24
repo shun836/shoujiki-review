@@ -1,0 +1,16 @@
+# SQLの自己結合ノート
+
+SQL の自己結合 (同じ表を別名で2回読む書き方) を、社員と上司、前の行との差、組み合わせ、重複、連続した日などの場面ごとに整理しました。結果の表は SQLite 3.49.1 で実行したものです。
+
+- [自己結合の ON の向き｜上司の名前のつもりが部下の名前になる](https://shoujikireview.com/sql-self-join/boss-direction/): 社員を e、上司を m とするなら ON e.boss_id = m.id です。e.id = m.boss_id と書くと、m は部下の行になります。
+- [自己結合で ambiguous column name｜別名と列の頭を付ける](https://shoujikireview.com/sql-self-join/need-alias/): 同じ表を2回読むときは FROM emp AS e JOIN emp AS m のように別名を分け、列は e.name、m.name と指定します。
+- [上司の上司まで出す SQL｜自己結合を3回読む形にする](https://shoujikireview.com/sql-self-join/two-levels/): 社員 e、上司 m、その上 g の3つを読み、m.boss_id = g.id をもう1つ結びます。上がいない人も残すなら LEFT JOIN を使います。
+- [部下の人数を数える自己結合｜部下が0人の人も0と出す](https://shoujikireview.com/sql-self-join/count-reports/): FROM emp m LEFT JOIN emp e ON e.boss_id = m.id で、COUNT(e.id) を使います。COUNT(*) だと0人の人も1になります。
+- [部下がいない社員を出す｜LEFT JOIN と IS NULL の書き方](https://shoujikireview.com/sql-self-join/no-reports/): LEFT JOIN emp e ON e.boss_id = m.id のあと、WHERE e.id IS NULL で部下のいない人が残ります。
+- [上司より給料が高い社員を SQL で出す｜自己結合で列を比べる](https://shoujikireview.com/sql-self-join/over-boss/): e.boss_id = m.id で結んでから、WHERE e.pay > m.pay で絞ります。別の行の値を1行に並べるのが自己結合の役目です。
+- [同じ上司を持つ同僚の組を作る SQL｜boss_id どうしを結ぶ](https://shoujikireview.com/sql-self-join/same-boss/): a.boss_id = b.boss_id AND a.id < b.id で、同僚の組が1回ずつ出ます。
+- [前日との差を自己結合で出す｜ウィンドウ関数を使わない書き方](https://shoujikireview.com/sql-self-join/prev-day/): y.d = date(t.d, '-1 day') で前日の行を LEFT JOIN し、t.yen - y.yen を出します。前日がない行の差は NULL です。
+- [日付が抜けた表で直前の行を結ぶ｜MAX で前の日を選ぶ](https://shoujikireview.com/sql-self-join/prev-row/): p.d = (SELECT MAX(d) FROM sales WHERE d < t.d) を ON に書くと、抜けがあっても直前の行が結ばれます。
+- [累計を自己結合で出す SQL｜自分以前の行を全部足す](https://shoujikireview.com/sql-self-join/running-total/): b.d <= a.d で結び、GROUP BY a.d して SUM(b.yen) を取ります。
+
+全ページの一覧: https://shoujikireview.com/sql-self-join/sitemap.xml

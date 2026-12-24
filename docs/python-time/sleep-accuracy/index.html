@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonのsleepは正確？指定より長く待つことがある理由 | Pythonの時間計測とsleepノート</title>
+<meta name="description" content="sleep は指定した時間ぴったりではなく、長くなることがあります。実際の長さが必要なら perf_counter で測ります。">
+<link rel="canonical" href="https://shoujikireview.com/python-time/sleep-accuracy/">
+<meta property="og:title" content="Pythonのsleepは正確？指定より長く待つことがある理由 | Pythonの時間計測とsleepノート"><meta property="og:description" content="sleep は指定した時間ぴったりではなく、長くなることがあります。実際の長さが必要なら perf_counter で測ります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-time/sleep-accuracy/">
+<link rel="icon" href="/python-time/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-time/_kit/kit.css">
+<link rel="stylesheet" href="/python-time/assets/site.css">
+<link rel="stylesheet" href="/python-time/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonのsleepは正確？指定より長く待つことがある理由","description":"sleep は指定した時間ぴったりではなく、長くなることがあります。実際の長さが必要なら perf_counter で測ります。","url":"https://shoujikireview.com/python-time/sleep-accuracy/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"Pythonの時間計測とsleepノート","url":"https://shoujikireview.com/python-time/","description":"time・perf_counter・monotonic の違い、sleep の待ち方、timeit の使い方、経過時間の表示を、1場面1ページでまとめたサイトです。例の出力は Python 3.12 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"sleepの誤差 確認クイズ","url":"https://shoujikireview.com/python-time/sleep-accuracy/#drill","hasPart":[{"@type":"Question","name":"time.sleep(1) の実際の待ち時間について、正しい説明は？","acceptedAnswer":{"@type":"Answer","text":"1秒より長くなることがある"}},{"@type":"Question","name":"Python 3.5 以降、sleep 中にシグナルが届き、ハンドラーが例外を出さなかった場合は？","acceptedAnswer":{"@type":"Answer","text":"残りの時間を計算し直して待ち続ける"}},{"@type":"Question","name":"次のコードの表示は？\nimport time\ns = time.monotonic()\ntime.sleep(0.2)\nprint(time.monotonic() - s > 0.1)","acceptedAnswer":{"@type":"Answer","text":"True"}},{"@type":"Question","name":"実測値が 0.1042 だったときの、次の比較の表示は？\nused = 0.1042\nprint(used == 0.1)","acceptedAnswer":{"@type":"Answer","text":"False"}},{"@type":"Question","name":"sleep の実測が目標より少し長いことを許して、テストで判定するには？","acceptedAnswer":{"@type":"Answer","text":"下限と余裕のある上限で範囲を確かめる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-time/"},{"@type":"ListItem","position":2,"name":"sleepで待つ","item":"https://shoujikireview.com/python-time/matsu/"},{"@type":"ListItem","position":3,"name":"sleepの誤差","item":"https://shoujikireview.com/python-time/sleep-accuracy/"}]}</script>
+</head>
+<body data-base="/python-time/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-time/"><img src="/python-time/_kit/chars/owl.svg" alt="">Pythonの時間計測とsleepノート</a>
+  <nav class="k-nav"><a href="/python-time/tokei/">時計を選んで測る</a><a href="/python-time/matsu/">sleepで待つ</a><a href="/python-time/kurabe/">timeitで比べる</a><a href="/python-time/miseru/">時間を表示する</a><a href="/python-time/ichiran/">索引</a><a href="/python-time/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-time/">トップ</a> › <a href="/python-time/matsu/">sleepで待つ</a> › sleepの誤差</div>
+<span class="k-tag">sleepで待つ</span>
+<h1>Pythonのsleepは正確？指定より長く待つことがある理由</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-time/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">sleep(0.1) なのに、測ると0.1ぴったりにならないの。</div></div><div class="k-say"><div class="k-who"><img src="/python-time/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">OS がほかの仕事との順番を決めるので、長めになることがある。ぴったりは期待せぬことじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>sleep は<b>指定した時間ぴったりではなく、長くなることがあります</b>。実際の長さが必要なら perf_counter で測ります。</div>
+<h2>実際の長さを測る</h2>
+<p class="pl">0.1秒の sleep を測る</p><pre class="code">import time&#10;s = time.perf_counter()&#10;time.sleep(0.1)&#10;used = time.perf_counter() - s&#10;print(used &gt; 0.05)&#10;print(type(used).__name__)</pre><p class="pl">実行結果</p><pre class="out">True&#10;float</pre>
+<p>何秒超えるかは環境と実行のたびに違うので、ここでは大まかな下限だけを確かめています。</p>
+<h2>版で変わった所</h2>
+<div class="k-table"><table><tr><th>版</th><th>変わったこと</th></tr><tr><td>3.5</td><td>シグナルで中断されても、例外がなければ残りを待ち直す</td></tr><tr><td>3.11</td><td>Unix では clock_nanosleep か nanosleep、Windows では waitable timer を使うようになった</td></tr></table></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ずれる理由を OS から知りたい人に</small><a href="https://www.amazon.co.jp/s?k=OS%20%E4%BB%95%E7%B5%84%E3%81%BF%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでOS の仕組みの本を探す</a></li><li><small>人の手の計測と比べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%B9%E3%83%88%E3%83%83%E3%83%97%E3%82%A6%E3%82%A9%E3%83%83%E3%83%81%20100%E5%88%86%E3%81%AE1%E7%A7%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでストップウォッチを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-time/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="sleep-accuracy-1"><div class="k-q">問1　time.sleep(1) の実際の待ち時間について、正しい説明は？</div><button type="button" data-ok>1秒より長くなることがある</button><button type="button">CPU が速いほど0秒に近づく</button><button type="button">必ず1.000000秒ちょうどになる</button><button type="button">必ず1秒より短くなる</button><div class="k-exp" hidden>ほかの処理の実行順などで延びることがあります。</div></div>
+<div class="k-quiz" data-id="sleep-accuracy-2"><div class="k-q">問2　Python 3.5 以降、sleep 中にシグナルが届き、ハンドラーが例外を出さなかった場合は？</div><button type="button">InterruptedError が出る</button><button type="button">すぐに次の行へ進む</button><button type="button" data-ok>残りの時間を計算し直して待ち続ける</button><button type="button">最初から待ち直して2倍になる</button><div class="k-exp" hidden>3.5で待ち直す動きに変わりました。</div></div>
+<div class="k-quiz" data-id="sleep-accuracy-3"><div class="k-q">問3　次のコードの表示は？
+import time
+s = time.monotonic()
+time.sleep(0.2)
+print(time.monotonic() - s &gt; 0.1)</div><button type="button">None</button><button type="button">0.2</button><button type="button">False</button><button type="button" data-ok>True</button><div class="k-exp" hidden>0.2秒寝た後なので、差は0.1秒をはっきり超えます。</div></div>
+<div class="k-quiz" data-id="sleep-accuracy-4"><div class="k-q">問4　実測値が 0.1042 だったときの、次の比較の表示は？
+used = 0.1042
+print(used == 0.1)</div><button type="button">0.0042</button><button type="button">True</button><button type="button" data-ok>False</button><button type="button">TypeError</button><div class="k-exp" hidden>実測値は == で比べず、範囲で判定します。</div></div>
+<div class="k-quiz" data-id="sleep-accuracy-5"><div class="k-q">問5　sleep の実測が目標より少し長いことを許して、テストで判定するには？</div><button type="button">実測値を文字列にして比べる</button><button type="button">== で目標の値と比べる</button><button type="button" data-ok>下限と余裕のある上限で範囲を確かめる</button><button type="button">毎回の実測値を固定値として書く</button><div class="k-exp" hidden>実測値は毎回変わるので、幅を持たせます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>時間のテストの書き方を学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%86%E3%82%B9%E3%83%88%20pytest%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでpytest などテストの本を探す</a></li><li><small>処理の速さを調べる人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%AB%98%E9%80%9F%E5%8C%96%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 高速化の本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-time/interval/"><b>一定間隔で繰り返す</b></a><a class="k-card" href="/python-time/sleep-seconds/"><b>sleepの基本</b></a></div>
+<div class="k-pager"><a href="/python-time/sleep-seconds/">← 前: sleepの基本</a><a href="/python-time/countdown/">次: カウントダウン表示 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/time.html" rel="noopener">Python 公式ドキュメント「time」</a> (2026年12月25日に確認)</li><li>例と問題は Python 3.12.10 (Windows) で実行して確かめました。版や OS で時計の細かさは変わります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-time/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-time/about/">このサイトについて</a></div></div></footer>
+<script src="/python-time/assets/app.js" defer></script>
+</body>
+</html>

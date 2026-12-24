@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonのtimeit.repeatの結果はminを見る？比べ方 | Pythonの時間計測とsleepノート</title>
+<meta name="description" content="timeit.repeat() は合計秒数のリストを返します。比べるときは min() が目安です。repeat の既定値は3.7から5です。">
+<link rel="canonical" href="https://shoujikireview.com/python-time/timeit-repeat/">
+<meta property="og:title" content="Pythonのtimeit.repeatの結果はminを見る？比べ方 | Pythonの時間計測とsleepノート"><meta property="og:description" content="timeit.repeat() は合計秒数のリストを返します。比べるときは min() が目安です。repeat の既定値は3.7から5です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-time/timeit-repeat/">
+<link rel="icon" href="/python-time/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-time/_kit/kit.css">
+<link rel="stylesheet" href="/python-time/assets/site.css">
+<link rel="stylesheet" href="/python-time/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonのtimeit.repeatの結果はminを見る？比べ方","description":"timeit.repeat() は合計秒数のリストを返します。比べるときは min() が目安です。repeat の既定値は3.7から5です。","url":"https://shoujikireview.com/python-time/timeit-repeat/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"Pythonの時間計測とsleepノート","url":"https://shoujikireview.com/python-time/","description":"time・perf_counter・monotonic の違い、sleep の待ち方、timeit の使い方、経過時間の表示を、1場面1ページでまとめたサイトです。例の出力は Python 3.12 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"repeatで何回も測る 確認クイズ","url":"https://shoujikireview.com/python-time/timeit-repeat/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nimport timeit\nprint(len(timeit.repeat('0', number=1)))","acceptedAnswer":{"@type":"Answer","text":"5"}},{"@type":"Question","name":"次のコードの表示は？\nimport timeit\nn = []\ntimeit.repeat(lambda: n.append(1), repeat=2, number=3)\nprint(len(n))","acceptedAnswer":{"@type":"Answer","text":"6"}},{"@type":"Question","name":"100回ずつ測った3組の値を使う、次のコードの表示は？\ntimes = [0.31, 0.25, 0.40]\nprint(min(times) / 100)","acceptedAnswer":{"@type":"Answer","text":"0.0025"}},{"@type":"Question","name":"2つの書き方を比べる条件として適切なのは？","acceptedAnswer":{"@type":"Answer","text":"同じデータと同じ number で測る"}},{"@type":"Question","name":"repeat の結果の最小値について、正しい説明は？","acceptedAnswer":{"@type":"Answer","text":"その機械でコードを実行する速さの下限の目安"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-time/"},{"@type":"ListItem","position":2,"name":"timeitで比べる","item":"https://shoujikireview.com/python-time/kurabe/"},{"@type":"ListItem","position":3,"name":"repeatで何回も測る","item":"https://shoujikireview.com/python-time/timeit-repeat/"}]}</script>
+</head>
+<body data-base="/python-time/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-time/"><img src="/python-time/_kit/chars/owl.svg" alt="">Pythonの時間計測とsleepノート</a>
+  <nav class="k-nav"><a href="/python-time/tokei/">時計を選んで測る</a><a href="/python-time/matsu/">sleepで待つ</a><a href="/python-time/kurabe/">timeitで比べる</a><a href="/python-time/miseru/">時間を表示する</a><a href="/python-time/ichiran/">索引</a><a href="/python-time/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-time/">トップ</a> › <a href="/python-time/kurabe/">timeitで比べる</a> › repeatで何回も測る</div>
+<span class="k-tag">timeitで比べる</span>
+<h1>Pythonのtimeit.repeatの結果はminを見る？比べ方</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-time/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">測るたびに数字が違うから、どれを信じればいいの？</div></div><div class="k-say"><div class="k-who"><img src="/python-time/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">repeat で何組か測るのじゃ。公式文書は、まず最小値を見るよう勧めておる。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>timeit.repeat()</b> は合計秒数の<b>リスト</b>を返します。比べるときは <b>min()</b> が目安です。repeat の既定値は3.7から5です。</div>
+<h2>リストが返る</h2>
+<p class="pl">3組測る</p><pre class="code">import timeit&#10;r = timeit.repeat('sorted(range(100))', repeat=3, number=100)&#10;print(type(r).__name__, len(r))&#10;print(min(r) &lt;= max(r))&#10;print(timeit.default_repeat)</pre><p class="pl">実行結果</p><pre class="out">list 3&#10;True&#10;5</pre>
+<div class="k-table"><table><tr><th>引数</th><th>意味</th></tr><tr><td>number</td><td>1組の中の実行回数</td></tr><tr><td>repeat</td><td>組の数</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-time/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">平均を取るほうが公平じゃないの？</div></div><div class="k-say"><div class="k-who"><img src="/python-time/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">遅い値の多くはほかの処理の邪魔じゃ。最小値は、その機械で出せる速さの下限の目安になる。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ばらつきの見方を学びたい人に</small><a href="https://www.amazon.co.jp/s?k=%E7%B5%B1%E8%A8%88%E5%AD%A6%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで統計の入門書を探す</a></li><li><small>結果を表にして比べる人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4%20%E6%A8%AA&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-time/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="timeit-repeat-1"><div class="k-q">問1　次のコードの表示は？
+import timeit
+print(len(timeit.repeat(&#x27;0&#x27;, number=1)))</div><button type="button">3</button><button type="button">1</button><button type="button" data-ok>5</button><button type="button">1000000</button><div class="k-exp" hidden>Python 3.7 以降の repeat の既定値は5です。</div></div>
+<div class="k-quiz" data-id="timeit-repeat-2"><div class="k-q">問2　次のコードの表示は？
+import timeit
+n = []
+timeit.repeat(lambda: n.append(1), repeat=2, number=3)
+print(len(n))</div><button type="button">3</button><button type="button">2</button><button type="button">5</button><button type="button" data-ok>6</button><div class="k-exp" hidden>3回の組を2組なので、掛け算になります。</div></div>
+<div class="k-quiz" data-id="timeit-repeat-3"><div class="k-q">問3　100回ずつ測った3組の値を使う、次のコードの表示は？
+times = [0.31, 0.25, 0.40]
+print(min(times) / 100)</div><button type="button" data-ok>0.0025</button><button type="button">0.0031</button><button type="button">25.0</button><button type="button">0.25</button><div class="k-exp" hidden>最小の合計を回数100で割ります。</div></div>
+<div class="k-quiz" data-id="timeit-repeat-4"><div class="k-q">問4　2つの書き方を比べる条件として適切なのは？</div><button type="button">1回ずつ測って決める</button><button type="button">片方だけ number を増やし合計を比べる</button><button type="button" data-ok>同じデータと同じ number で測る</button><button type="button">別々の入力で測る</button><div class="k-exp" hidden>条件をそろえないと、合計の秒数は比べられません。</div></div>
+<div class="k-quiz" data-id="timeit-repeat-5"><div class="k-q">問5　repeat の結果の最小値について、正しい説明は？</div><button type="button">どの機械でも同じになる値</button><button type="button">計算結果の正しさの証明</button><button type="button" data-ok>その機械でコードを実行する速さの下限の目安</button><button type="button">利用者が必ず体験する時間</button><div class="k-exp" hidden>公式文書は、結果全体も見て常識で判断するよう添えています。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>速い書き方の例を集めたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%8F%E3%82%A4%E3%83%91%E3%83%95%E3%82%A9%E3%83%BC%E3%83%9E%E3%83%B3%E3%82%B9%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 高速化の本を探す</a></li><li><small>中央値も計算してみたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%87%E3%83%BC%E3%82%BF%E5%88%86%E6%9E%90%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython のデータ分析の本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-time/timeit-basic/"><b>timeitの基本</b></a><a class="k-card" href="/python-time/timeit-command/"><b>コマンドで測る</b></a></div>
+<div class="k-pager"><a href="/python-time/timeit-setup/">← 前: setupとglobals</a><a href="/python-time/timeit-command/">次: コマンドで測る →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/timeit.html" rel="noopener">Python 公式ドキュメント「timeit」</a> (2026年12月25日に確認)</li><li>例と問題は Python 3.12.10 (Windows) で実行して確かめました。版や OS で時計の細かさは変わります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-time/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-time/about/">このサイトについて</a></div></div></footer>
+<script src="/python-time/assets/app.js" defer></script>
+</body>
+</html>

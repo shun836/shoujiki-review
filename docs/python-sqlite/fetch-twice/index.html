@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>sqlite3のfetchallが2回目は空になる理由 | Pythonのsqlite3の使い方ノート</title>
+<meta name="description" content="一度読んだ行は同じカーソルから再び取り出せません。2回使うなら fetchall() の結果を変数に入れます。">
+<link rel="canonical" href="https://shoujikireview.com/python-sqlite/fetch-twice/">
+<meta property="og:title" content="sqlite3のfetchallが2回目は空になる理由 | Pythonのsqlite3の使い方ノート"><meta property="og:description" content="一度読んだ行は同じカーソルから再び取り出せません。2回使うなら fetchall() の結果を変数に入れます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-sqlite/fetch-twice/">
+<link rel="icon" href="/python-sqlite/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-sqlite/_kit/kit.css">
+<link rel="stylesheet" href="/python-sqlite/assets/site.css">
+<link rel="stylesheet" href="/python-sqlite/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"sqlite3のfetchallが2回目は空になる理由","description":"一度読んだ行は同じカーソルから再び取り出せません。2回使うなら fetchall() の結果を変数に入れます。","url":"https://shoujikireview.com/python-sqlite/fetch-twice/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"Pythonのsqlite3の使い方ノート","url":"https://shoujikireview.com/python-sqlite/","description":"Python の sqlite3 でつまずく場面を、「表がないと言われる」「? に値を渡せない」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"2回目が空 確認クイズ","url":"https://shoujikireview.com/python-sqlite/fetch-twice/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nimport sqlite3\ncon = sqlite3.connect(\":memory:\")\ncur = con.execute(\"SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3\")\ncur.fetchone()\nprint(cur.fetchall())","acceptedAnswer":{"@type":"Answer","text":"[(2,), (3,)]"}},{"@type":"Question","name":"次のコードの表示は？\nimport sqlite3\ncon = sqlite3.connect(\":memory:\")\ncur = con.execute(\"SELECT 5\")\nfor r in cur:\n    pass\nprint(cur.fetchone())","acceptedAnswer":{"@type":"Answer","text":"None"}},{"@type":"Question","name":"sqlite3 の SELECT の結果を2回使う書き方は？","acceptedAnswer":{"@type":"Answer","text":"rows = cur.fetchall() として rows を使う"}},{"@type":"Question","name":"行数がとても多い SELECT で、fetchall より for 文で回す方がよい理由は？","acceptedAnswer":{"@type":"Answer","text":"全行を一度にリストにしないで済むから"}},{"@type":"Question","name":"読み切ったカーソルから、もう一度同じ行を得るには？","acceptedAnswer":{"@type":"Answer","text":"SELECT をもう一度 execute する"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-sqlite/"},{"@type":"ListItem","position":2,"name":"結果を読む","item":"https://shoujikireview.com/python-sqlite/yomu/"},{"@type":"ListItem","position":3,"name":"2回目が空","item":"https://shoujikireview.com/python-sqlite/fetch-twice/"}]}</script>
+</head>
+<body data-base="/python-sqlite/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-sqlite/"><img src="/python-sqlite/_kit/chars/owl.svg" alt="">Pythonのsqlite3の使い方ノート</a>
+  <nav class="k-nav"><a href="/python-sqlite/tsunagu/">つなぐ・閉じる</a><a href="/python-sqlite/atai/">値を渡す</a><a href="/python-sqlite/yomu/">結果を読む</a><a href="/python-sqlite/kaku/">書き込む</a><a href="/python-sqlite/kata/">型と日付</a><a href="/python-sqlite/ichiran/">索引</a><a href="/python-sqlite/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-sqlite/">トップ</a> › <a href="/python-sqlite/yomu/">結果を読む</a> › 2回目が空</div>
+<span class="k-tag">結果を読む</span>
+<h1>sqlite3のfetchallが2回目は空になる理由</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-sqlite/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">同じカーソルで fetchall したら、2回目が空だったの。</div></div><div class="k-say"><div class="k-who"><img src="/python-sqlite/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble"><b>カーソルは読み進めた所を覚えておる</b>のじゃ。結果はリストに受けて使い回すのじゃよ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>一度読んだ行は<b>同じカーソルから再び取り出せません</b>。2回使うなら fetchall() の結果を変数に入れます。</div>
+<h2>2回読む</h2>
+<p class="pl">同じカーソルを2回</p><pre class="code">import sqlite3&#10;con = sqlite3.connect(":memory:")&#10;cur = con.execute("SELECT 1 UNION ALL SELECT 2")&#10;print(cur.fetchall())&#10;print(cur.fetchall())</pre><p class="pl">実行結果</p><pre class="out">[(1,), (2,)&#93;&#10;[&#93;</pre>
+<h2>読み方と残り</h2>
+<div class="k-table"><table><tr><th>読み方</th><th>残り</th></tr><tr><td>fetchone() を1回</td><td>2行目以降</td></tr><tr><td>for 文で最後まで</td><td>なし</td></tr><tr><td>fetchall()</td><td>なし</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-sqlite/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">件数を数えてから、もう一度ループで回したいの。</div></div><div class="k-say"><div class="k-who"><img src="/python-sqlite/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">先にリストに入れれば、len もループも何度でもできるぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>Python の基本から確かめ直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li><li><small>仕事で書き方を何度も引く人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引きレシピ本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-sqlite/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="fetch-twice-1"><div class="k-q">問1　次のコードの表示は？
+import sqlite3
+con = sqlite3.connect(&quot;:memory:&quot;)
+cur = con.execute(&quot;SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3&quot;)
+cur.fetchone()
+print(cur.fetchall())</div><button type="button">[]</button><button type="button" data-ok>[(2,), (3,)]</button><button type="button">[(1,), (2,), (3,)]</button><div class="k-exp" hidden>fetchone で1行目を読んだので、残りは2行です。</div></div>
+<div class="k-quiz" data-id="fetch-twice-2"><div class="k-q">問2　次のコードの表示は？
+import sqlite3
+con = sqlite3.connect(&quot;:memory:&quot;)
+cur = con.execute(&quot;SELECT 5&quot;)
+for r in cur:
+    pass
+print(cur.fetchone())</div><button type="button">[]</button><button type="button" data-ok>None</button><button type="button">(5,)</button><div class="k-exp" hidden>ループで読み切った後の fetchone は None です。</div></div>
+<div class="k-quiz" data-id="fetch-twice-3"><div class="k-q">問3　sqlite3 の SELECT の結果を2回使う書き方は？</div><button type="button" data-ok>rows = cur.fetchall() として rows を使う</button><button type="button">cur.fetchall() を2回書く</button><button type="button">cur を2回 for で回す</button><div class="k-exp" hidden>リストは何度でも読めます。</div></div>
+<div class="k-quiz" data-id="fetch-twice-4"><div class="k-q">問4　行数がとても多い SELECT で、fetchall より for 文で回す方がよい理由は？</div><button type="button" data-ok>全行を一度にリストにしないで済むから</button><button type="button">同じ行を何度も読めるから</button><button type="button">commit が不要になる文が増えるから</button><div class="k-exp" hidden>カーソルを回すと、順に取り出して処理できます。</div></div>
+<div class="k-quiz" data-id="fetch-twice-5"><div class="k-q">問5　読み切ったカーソルから、もう一度同じ行を得るには？</div><button type="button" data-ok>SELECT をもう一度 execute する</button><button type="button">fetchmany(0) を呼ぶ</button><button type="button">commit() を呼ぶ</button><div class="k-exp" hidden>実行し直すと、先頭から読めます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>記号の多いコードを長く打つ人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでキーボードを探す</a></li><li><small>本の気になる例に印を付ける人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E3%82%A4%E3%83%B3%E3%83%87%E3%83%83%E3%82%AF%E3%82%B9%20%E7%B4%B0%E3%81%84&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで付せんセットを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-sqlite/fetchone-none/"><b>fetchoneがNone</b></a><a class="k-card" href="/python-sqlite/closed-use/"><b>閉じた後の操作</b></a></div>
+<div class="k-pager"><a href="/python-sqlite/fetchone-none/">← 前: fetchoneがNone</a><a href="/python-sqlite/one-column/">次: タプルを外す →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/sqlite3.html" rel="noopener">Python 公式ドキュメント「sqlite3」</a> (2026年12月25日に確認)</li><li>エラー文や表示は Python と SQLite の版で変わることがあります。このサイトは Python 3.12.10 (SQLite 3.49.1、Windows) で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-sqlite/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-sqlite/about/">このサイトについて</a></div></div></footer>
+<script src="/python-sqlite/assets/app.js" defer></script>
+</body>
+</html>

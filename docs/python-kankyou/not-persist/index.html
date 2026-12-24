@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>子プロセスで変えた環境変数が親に反映されない理由 | Pythonの環境変数ノート</title>
+<meta name="description" content="子のプログラムで os.environ を変えても、親には反映されません。値を返すなら、出力やファイルで受け渡します。">
+<link rel="canonical" href="https://shoujikireview.com/python-kankyou/not-persist/">
+<meta property="og:title" content="子プロセスで変えた環境変数が親に反映されない理由 | Pythonの環境変数ノート"><meta property="og:description" content="子のプログラムで os.environ を変えても、親には反映されません。値を返すなら、出力やファイルで受け渡します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-kankyou/not-persist/">
+<link rel="icon" href="/python-kankyou/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-kankyou/_kit/kit.css">
+<link rel="stylesheet" href="/python-kankyou/assets/site.css">
+<link rel="stylesheet" href="/python-kankyou/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"子プロセスで変えた環境変数が親に反映されない理由","description":"子のプログラムで os.environ を変えても、親には反映されません。値を返すなら、出力やファイルで受け渡します。","url":"https://shoujikireview.com/python-kankyou/not-persist/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"Pythonの環境変数ノート","url":"https://shoujikireview.com/python-kankyou/","description":"os.environ と getenv の使い分け、値がないときの例外、数や真偽への直し方、子のプログラムへの渡り方、設定の優先順を、1場面1ページで説明します。例の名前と値はすべて作りもので、実際に動かして出力を確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"親には戻らない 確認クイズ","url":"https://shoujikireview.com/python-kankyou/not-persist/#drill","hasPart":[{"@type":"Question","name":"親の APP_C が \"a\" のとき、子が APP_C を \"b\" に変えて終了した。親の APP_C は？","acceptedAnswer":{"@type":"Answer","text":"a"}},{"@type":"Question","name":"親に APP_C がないとき、子が APP_C を設定して終了した後、親の os.environ.get(\"APP_C\") は？","acceptedAnswer":{"@type":"Answer","text":"None"}},{"@type":"Question","name":"子で作った短い結果を親で使いたい。合う方法は？","acceptedAnswer":{"@type":"Answer","text":"子が print し、親が出力を受け取る"}},{"@type":"Question","name":"同じプロセスで import したモジュールが os.environ を書き換えると、呼んだ側からは？","acceptedAnswer":{"@type":"Answer","text":"変更後の値が見える"}},{"@type":"Question","name":"python で実行したスクリプトが終了した後、端末の環境変数は？","acceptedAnswer":{"@type":"Answer","text":"スクリプト内の変更は残らない"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-kankyou/"},{"@type":"ListItem","position":2,"name":"書き換えと子への渡り方","item":"https://shoujikireview.com/python-kankyou/write/"},{"@type":"ListItem","position":3,"name":"親には戻らない","item":"https://shoujikireview.com/python-kankyou/not-persist/"}]}</script>
+</head>
+<body data-base="/python-kankyou/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-kankyou/"><img src="/python-kankyou/_kit/chars/owl.svg" alt="">Pythonの環境変数ノート</a>
+  <nav class="k-nav"><a href="/python-kankyou/read/">値を読み取る</a><a href="/python-kankyou/convert/">文字列を型に直す</a><a href="/python-kankyou/write/">書き換えと子への渡り方</a><a href="/python-kankyou/config/">設定としての使い方</a><a href="/python-kankyou/ichiran/">索引</a><a href="/python-kankyou/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-kankyou/">トップ</a> › <a href="/python-kankyou/write/">書き換えと子への渡り方</a> › 親には戻らない</div>
+<span class="k-tag">書き換えと子への渡り方</span>
+<h1>子プロセスで変えた環境変数が親に反映されない理由</h1>
+<div class="k-meta"><span>Python 3.12 (Windows) で動作を確認</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-kankyou/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">別のスクリプトで設定した値が、呼んだ側で読めないの。</div></div><div class="k-say"><div class="k-who"><img src="/python-kankyou/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">子が持つのは写しじゃ。子で変えても親には戻らぬ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>子のプログラムで <b>os.environ</b> を変えても、親には反映されません。値を返すなら、<b>出力やファイル</b>で受け渡します。</div>
+<h2>子で書き換えて、親で読む</h2>
+<p class="pl">実行前に入っている環境変数 (作りもの)</p><pre class="out">APP_COUNT=1</pre><p class="pl">子で変えた値は親に戻らない</p><pre class="code">import os, subprocess, sys&#10;code = "import os; os.environ['APP_COUNT'&#93; = '2'; print('child', os.environ['APP_COUNT'&#93;)"&#10;subprocess.run([sys.executable, "-c", code&#93;)&#10;print("parent", os.environ["APP_COUNT"&#93;)</pre><p class="pl">画面の出力</p><pre class="out">child 2&#10;parent 1</pre>
+<p>子は起動のときに受け取った環境を、自分の中で変えただけです。親から子へは届きますが、逆向きには流れません。</p>
+<div class="k-table"><table><tr><th>子から親へ伝える方法</th><th>親の受け取り方</th></tr><tr><td>子が print する</td><td>capture_output=True で受ける</td></tr><tr><td>子がファイルに書く</td><td>子の終了後に読む</td></tr><tr><td>終了コードで知らせる</td><td>returncode を見る</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-kankyou/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">import した別のファイルで変えた場合も戻らない？</div></div><div class="k-say"><div class="k-who"><img src="/python-kankyou/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">import は同じプロセスじゃ。変更は見えるのじゃよ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>問題を解いて覚えたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E6%BC%94%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li><li><small>失敗したときのメッセージを書き留めたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-kankyou/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="not-persist-1"><div class="k-q">問1　親の APP_C が &quot;a&quot; のとき、子が APP_C を &quot;b&quot; に変えて終了した。親の APP_C は？</div><button type="button" data-ok>a</button><button type="button">b</button><button type="button">None</button><div class="k-exp" hidden>子の変更は子の中で終わります。</div></div>
+<div class="k-quiz" data-id="not-persist-2"><div class="k-q">問2　親に APP_C がないとき、子が APP_C を設定して終了した後、親の os.environ.get(&quot;APP_C&quot;) は？</div><button type="button">b</button><button type="button" data-ok>None</button><button type="button">KeyError</button><div class="k-exp" hidden>子で作った名前も親には現れません。</div></div>
+<div class="k-quiz" data-id="not-persist-3"><div class="k-q">問3　子で作った短い結果を親で使いたい。合う方法は？</div><button type="button" data-ok>子が print し、親が出力を受け取る</button><button type="button">親が子の後で os.getenv する</button><button type="button">子が os.environ に入れる</button><div class="k-exp" hidden>出力は親が受け取れる経路です。</div></div>
+<div class="k-quiz" data-id="not-persist-4"><div class="k-q">問4　同じプロセスで import したモジュールが os.environ を書き換えると、呼んだ側からは？</div><button type="button">例外になる</button><button type="button">変更前の値のまま</button><button type="button" data-ok>変更後の値が見える</button><div class="k-exp" hidden>プロセスが1つなので、同じ os.environ を見ています。</div></div>
+<div class="k-quiz" data-id="not-persist-5"><div class="k-q">問5　python で実行したスクリプトが終了した後、端末の環境変数は？</div><button type="button">すべて消える</button><button type="button">変更が残る</button><button type="button" data-ok>スクリプト内の変更は残らない</button><div class="k-exp" hidden>スクリプトは端末から見て子のプロセスです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>書き方をすぐ引きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li><li><small>かっこや引用符をよく打ち間違える人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-kankyou/child-remove/"><b>子に渡さない</b></a><a class="k-card" href="/python-kankyou/set-value/"><b>値を設定する</b></a></div>
+<div class="k-pager"><a href="/python-kankyou/child-remove/">← 前: 子に渡さない</a><a href="/python-kankyou/temporary/">次: 一時的に変える →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/ja/3.12/library/os.html" rel="noopener">Python 3.12 ドキュメント os</a> (2026年12月25日に確認)</li><li>出力は Windows の Python 3.12 で、作りものの環境変数だけを渡して実行した結果です。Linux と Mac の実機では実行していません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-kankyou/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-kankyou/about/">このサイトについて</a></div></div></footer>
+<script src="/python-kankyou/assets/app.js" defer></script>
+</body>
+</html>

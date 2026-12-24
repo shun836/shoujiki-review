@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>btoaで日本語がエラーになる原因と直し方 (JavaScript) | Base64のしくみノート</title>
+<meta name="description" content="btoa が受け付けるのは番号0〜255の文字だけです。日本語は TextEncoder でUTF-8のバイトにしてから渡します。">
+<link rel="canonical" href="https://shoujikireview.com/base64-note/btoa/">
+<meta property="og:title" content="btoaで日本語がエラーになる原因と直し方 (JavaScript) | Base64のしくみノート"><meta property="og:description" content="btoa が受け付けるのは番号0〜255の文字だけです。日本語は TextEncoder でUTF-8のバイトにしてから渡します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/base64-note/btoa/">
+<link rel="icon" href="/base64-note/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/base64-note/_kit/kit.css">
+<link rel="stylesheet" href="/base64-note/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"btoaで日本語がエラーになる原因と直し方 (JavaScript)","description":"btoa が受け付けるのは番号0〜255の文字だけです。日本語は TextEncoder でUTF-8のバイトにしてから渡します。","url":"https://shoujikireview.com/base64-note/btoa/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Base64のしくみノート","url":"https://shoujikireview.com/base64-note/","description":"3バイトが4文字になる理由、末尾の = 、URL用の文字、改行、サイズの増え方、暗号ではないことを、1ページに1つずつ問題つきで確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"btoaで日本語がエラーになる原因と直し方 (JavaScript) 確認クイズ","url":"https://shoujikireview.com/base64-note/btoa/#drill","hasPart":[{"@type":"Question","name":"btoa で日本語がエラーになる理由は？","acceptedAnswer":{"@type":"Answer","text":"番号が255を超える文字は1バイトにできないから"}},{"@type":"Question","name":"btoa('é') とUTF-8でBase64にした é が違う理由は？","acceptedAnswer":{"@type":"Answer","text":"btoa は1バイト (233)、UTF-8は2バイトにするから"}},{"@type":"Question","name":"atob で戻した日本語が化ける場合の直し方は？","acceptedAnswer":{"@type":"Answer","text":"バイト配列にして TextDecoder で読む"}},{"@type":"Question","name":"btoa の名前の向きとして正しいのは？","acceptedAnswer":{"@type":"Answer","text":"バイトの文字列からBase64を作る"}},{"@type":"Question","name":"先に encodeURIComponent した日本語を btoa に通した結果は、UTF-8を直接Base64にした結果と同じ？","acceptedAnswer":{"@type":"Answer","text":"違う (%E6 などの文字列を変換してしまう)"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/base64-note/"},{"@type":"ListItem","position":2,"name":"使う場面","item":"https://shoujikireview.com/base64-note/tsukau/"},{"@type":"ListItem","position":3,"name":"btoaで日本語がエラーになる原因と直し方 (JavaScript)","item":"https://shoujikireview.com/base64-note/btoa/"}]}</script>
+</head>
+<body data-base="/base64-note/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/base64-note/"><img src="/base64-note/_kit/chars/owl.svg" alt="">Base64のしくみノート</a>
+  <nav class="k-nav"><a href="/base64-note/shikumi/">しくみ</a><a href="/base64-note/nagasa/">長さと =</a><a href="/base64-note/kigou/">文字と種類</a><a href="/base64-note/tsukau/">使う場面</a><a href="/base64-note/chui/">つまずきと注意</a><a href="/base64-note/ichiran/">索引</a><a href="/base64-note/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/base64-note/">トップ</a> › <a href="/base64-note/tsukau/">使う場面</a> › btoaで日本語がエラーになる原因と直し方 (JavaScript)</div>
+<span class="k-tag">使う場面</span>
+<h1>btoaで日本語がエラーになる原因と直し方 (JavaScript)</h1>
+<div class="k-meta"><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/base64-note/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">btoa に日本語を渡したら止まったの。</div></div><div class="k-say"><div class="k-who"><img src="/base64-note/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">btoa は1文字を1バイトとして扱う。先にUTF-8のバイトにするのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>btoa が受け付けるのは<b>番号0〜255の文字だけ</b>です。日本語は TextEncoder でUTF-8のバイトにしてから渡します。</div>
+<div class="k-table"><table><tr><th>渡すもの</th><th>結果</th></tr><tr><td>&#x27;Sun&#x27;</td><td>U3Vu</td></tr><tr><td>&#x27;é&#x27; (番号233)</td><td>6Q==</td></tr><tr><td>&#x27;é&#x27; をUTF-8のバイトにしてから</td><td>w6k=</td></tr><tr><td>日本語の文字</td><td>InvalidCharacterError の例外</td></tr></table></div>
+<h2>直し方の順序</h2>
+<p>① new TextEncoder().encode(文字列) でバイトを得る ② 各バイトを String.fromCharCode で1文字にする ③ btoa に渡す。</p>
+<h2>戻すときは逆順</h2>
+<p>atob の結果は1文字1バイトの文字列です。バイト配列に直してから TextDecoder で読みます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/base64-note/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">エラーが出ない「é」なら、どこでも同じ結果？</div></div><div class="k-say"><div class="k-who"><img src="/base64-note/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">UTF-8で作る相手とは違う結果になるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>JavaScriptの文字列を学び直す人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScriptの入門書を探す</a></li><li><small>文字とバイトの違いを知りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%87%E5%AD%97%E3%82%B3%E3%83%BC%E3%83%89%20%E8%A7%A3%E8%AA%AC%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで文字コードの解説書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/base64-note/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="btoa-1"><div class="k-q">問1　btoa で日本語がエラーになる理由は？</div><button type="button" data-ok>番号が255を超える文字は1バイトにできないから</button><button type="button">日本語には = が使えないから</button><button type="button">文字数が3の倍数でないから</button><div class="k-exp" hidden>btoa は1文字=1バイトの入力を前提にします。</div></div>
+<div class="k-quiz" data-id="btoa-2"><div class="k-q">問2　btoa(&#x27;é&#x27;) とUTF-8でBase64にした é が違う理由は？</div><button type="button" data-ok>btoa は1バイト (233)、UTF-8は2バイトにするから</button><button type="button">UTF-8は = を付けないから</button><button type="button">btoa は小文字を大文字にするから</button><div class="k-exp" hidden>変換前のバイト列が違います。</div></div>
+<div class="k-quiz" data-id="btoa-3"><div class="k-q">問3　atob で戻した日本語が化ける場合の直し方は？</div><button type="button">もう一度 btoa を通す</button><button type="button">= を削る</button><button type="button" data-ok>バイト配列にして TextDecoder で読む</button><div class="k-exp" hidden>atob の結果はUTF-8の1バイトずつが1文字になった状態です。</div></div>
+<div class="k-quiz" data-id="btoa-4"><div class="k-q">問4　btoa の名前の向きとして正しいのは？</div><button type="button" data-ok>バイトの文字列からBase64を作る</button><button type="button">Base64を元に戻す</button><button type="button">JSONをBase64にする</button><div class="k-exp" hidden>戻す方が atob です。取り違えやすいので注意します。</div></div>
+<div class="k-quiz" data-id="btoa-5"><div class="k-q">問5　先に encodeURIComponent した日本語を btoa に通した結果は、UTF-8を直接Base64にした結果と同じ？</div><button type="button">同じ</button><button type="button">= の数だけが違う</button><button type="button" data-ok>違う (%E6 などの文字列を変換してしまう)</button><div class="k-exp" hidden>%で書いた表記そのものがバイトになります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>画面で試しながら進めたい人に</small><a href="https://www.amazon.co.jp/s?k=Web%E9%96%8B%E7%99%BA%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWeb開発の入門書を探す</a></li><li><small>エラー名を書き留める人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E7%BD%AB%E7%B7%9A%E5%85%A5%E3%82%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで付箋を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/base64-note/mojiretsu/"><b>日本語のBase64は文字コードで変わる</b></a><a class="k-card" href="/base64-note/data-url/"><b>データURLのbase64とは</b></a></div>
+<div class="k-pager"><a href="/base64-note/jwt/">← 前: JWTの中身はBase64を戻せば読める</a><a href="/base64-note/ango/">次: Base64は暗号ではない →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/btoa" rel="noopener">MDN Web Docs: Window btoa()</a> (2026年12月24日に確認)</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/base64-note/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/base64-note/about/">このサイトについて</a></div></div></footer>
+<script src="/base64-note/assets/app.js" defer></script>
+</body>
+</html>

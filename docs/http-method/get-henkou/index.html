@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>削除のリンクを GET にしてはいけない理由 | HTTPメソッドの使い分けノート</title>
+<meta name="description" content="状態を変える操作を GET に割り当ててはいけません。先読みや巡回の機能がリンクを開くだけで、削除が起きるおそれがあります。">
+<link rel="canonical" href="https://shoujikireview.com/http-method/get-henkou/">
+<meta property="og:title" content="削除のリンクを GET にしてはいけない理由 | HTTPメソッドの使い分けノート"><meta property="og:description" content="状態を変える操作を GET に割り当ててはいけません。先読みや巡回の機能がリンクを開くだけで、削除が起きるおそれがあります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/http-method/get-henkou/">
+<link rel="icon" href="/http-method/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/http-method/_kit/kit.css">
+<link rel="stylesheet" href="/http-method/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"削除のリンクを GET にしてはいけない理由","description":"状態を変える操作を GET に割り当ててはいけません。先読みや巡回の機能がリンクを開くだけで、削除が起きるおそれがあります。","url":"https://shoujikireview.com/http-method/get-henkou/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"HTTPメソッドの使い分けノート","url":"https://shoujikireview.com/http-method/","description":"GET・POST・PUT・PATCH・DELETE などを、場面ごとに1ページ1つの問いで整理したサイトです。安全・冪等・本文・二重送信を、仕様の文書と照らして短く確かめられます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"GET で変更しない 確認クイズ","url":"https://shoujikireview.com/http-method/get-henkou/#drill","hasPart":[{"@type":"Question","name":"/item?do=delete を開くと削除される作りで、起こりうる事故はどれ？","acceptedAnswer":{"@type":"Answer","text":"自動の巡回がリンクを開いて消える"}},{"@type":"Question","name":"操作を URL の条件で選ぶ作りで、安全でない操作への GET について仕様が求めることはどれ？","acceptedAnswer":{"@type":"Answer","text":"作る側が無効にする"}},{"@type":"Question","name":"削除のボタンを HTML だけで作るときの method はどれ？","acceptedAnswer":{"@type":"Answer","text":"post"}},{"@type":"Question","name":"リンクを押すと JavaScript の確認が出る GET の削除。問題が残る理由はどれ？","acceptedAnswer":{"@type":"Answer","text":"URL を直接開けば確認を通らない"}},{"@type":"Question","name":"削除を POST に直した後も、サーバーで必要な確認はどれ？","acceptedAnswer":{"@type":"Answer","text":"操作する人の権限"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/http-method/"},{"@type":"ListItem","position":2,"name":"読み取る依頼","item":"https://shoujikireview.com/http-method/yomu/"},{"@type":"ListItem","position":3,"name":"GET で変更しない","item":"https://shoujikireview.com/http-method/get-henkou/"}]}</script>
+</head>
+<body data-base="/http-method/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/http-method/"><img src="/http-method/_kit/chars/owl.svg" alt="">HTTPメソッドの使い分けノート</a>
+  <nav class="k-nav"><a href="/http-method/kihon/">基本の性質</a><a href="/http-method/yomu/">読み取る依頼</a><a href="/http-method/kakikae/">作る・変える・消す</a><a href="/http-method/gamen/">ブラウザと画面</a><a href="/http-method/ichiran/">索引</a><a href="/http-method/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/http-method/">トップ</a> › <a href="/http-method/yomu/">読み取る依頼</a> › GET で変更しない</div>
+<span class="k-tag">読み取る依頼</span>
+<h1>削除のリンクを GET にしてはいけない理由</h1>
+<div class="k-meta"><span>RFC 9110 と照合</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/http-method/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">一覧に「削除」のリンクを置いて、開くと消える作りは楽でいいよね？</div></div><div class="k-say"><div class="k-who"><img src="/http-method/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">危ないのじゃ。リンクは人が押す前に、機械がたどることがあるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>状態を変える操作を GET に割り当ててはいけません</b>。先読みや巡回の機能がリンクを開くだけで、削除が起きるおそれがあります。</div>
+<h2>置き換え方</h2>
+<ol class=steps><li>削除はリンクではなくフォームのボタンにする</li><li>フォームは POST で送り、サーバーは GET の削除を受け付けない</li><li>送った人に削除の権限があるかを確かめる</li></ol>
+<p>HTML のフォームは DELETE を指定できないため、画面からは POST を使うのが普通です。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/http-method/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">確認の画面を JavaScript で出せば GET のままでいい？</div></div><div class="k-say"><div class="k-who"><img src="/http-method/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">JavaScript を通さずに URL を開かれたら素通りじゃ。サーバー側で POST にするのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>安全な画面作りを学ぶ人に</small><a href="https://www.amazon.co.jp/s?k=Web%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%20%E3%82%BB%E3%82%AD%E3%83%A5%E3%83%AA%E3%83%86%E3%82%A3%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWeb アプリの安全対策の本を探す</a></li><li><small>画面の流れを紙で描く人に</small><a href="https://www.amazon.co.jp/s?k=%E7%84%A1%E5%9C%B0%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでA4 の無地ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/http-method/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="get-henkou-1"><div class="k-q">問1　/item?do=delete を開くと削除される作りで、起こりうる事故はどれ？</div><button type="button">リンクが押せなくなる</button><button type="button" data-ok>自動の巡回がリンクを開いて消える</button><button type="button">削除が2回目から暗号化される</button><div class="k-exp" hidden>巡回や先読みは、GET が安全だという約束を前提に動きます。</div></div>
+<div class="k-quiz" data-id="get-henkou-2"><div class="k-q">問2　操作を URL の条件で選ぶ作りで、安全でない操作への GET について仕様が求めることはどれ？</div><button type="button">利用者に注意させる</button><button type="button" data-ok>作る側が無効にする</button><button type="button">そのまま実行する</button><div class="k-exp" hidden>持ち主が無効化するか許可しないことが必須とされています。</div></div>
+<div class="k-quiz" data-id="get-henkou-3"><div class="k-q">問3　削除のボタンを HTML だけで作るときの method はどれ？</div><button type="button" data-ok>post</button><button type="button">get</button><button type="button">delete</button><div class="k-exp" hidden>form は delete に対応せず、get では安全でない操作になります。</div></div>
+<div class="k-quiz" data-id="get-henkou-4"><div class="k-q">問4　リンクを押すと JavaScript の確認が出る GET の削除。問題が残る理由はどれ？</div><button type="button" data-ok>URL を直接開けば確認を通らない</button><button type="button">GET は確認の後で POST になる</button><button type="button">確認は1回しか出せない</button><div class="k-exp" hidden>画面の確認は、サーバーの受け付け方を変えません。</div></div>
+<div class="k-quiz" data-id="get-henkou-5"><div class="k-q">問5　削除を POST に直した後も、サーバーで必要な確認はどれ？</div><button type="button">ブラウザの画面の幅</button><button type="button">要求の本文が大きいこと</button><button type="button" data-ok>操作する人の権限</button><div class="k-exp" hidden>POST にしても、誰でも送れることは変わりません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>管理画面を設計する人に</small><a href="https://www.amazon.co.jp/s?k=UI%20%E8%A8%AD%E8%A8%88%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで画面設計の本を探す</a></li><li><small>案を付せんで並べ替える人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E3%81%9B%E3%82%93%20%E3%82%AB%E3%83%A9%E3%83%BC%20%E3%82%BB%E3%83%83%E3%83%88&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで色分けの付せんを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/http-method/anzen/"><b>安全なメソッド</b></a><a class="k-card" href="/http-method/form-method/"><b>フォームの method</b></a><a class="k-card" href="/http-method/delete/"><b>DELETE の返事</b></a></div>
+<div class="k-pager"><a href="/http-method/head/">← 前: HEAD の使い方</a><a href="/http-method/post/">次: POST と 201 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.rfc-editor.org/rfc/rfc9110.txt" rel="noopener">RFC 9110「HTTP Semantics」</a> (2026年12月24日に確認)</li><li>仕様が定める内容と、実際のサーバーやブラウザの作りは違うことがあります。使うサービスの説明も確かめてください。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/http-method/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/http-method/about/">このサイトについて</a></div></div></footer>
+<script src="/http-method/assets/app.js" defer></script>
+</body>
+</html>

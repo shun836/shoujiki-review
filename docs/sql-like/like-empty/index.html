@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>検索語が空のとき LIKE &#x27;%%&#x27; は何を返す？｜全件になるが NULL は除く | SQLのLIKEと文字の検索ノート</title>
+<meta name="description" content="&#x27;%&#x27; || &#x27;&#x27; || &#x27;%&#x27; は NULL でない行すべて に当たります。NULL の行も出すなら条件を足します。">
+<link rel="canonical" href="https://shoujikireview.com/sql-like/like-empty/">
+<meta property="og:title" content="検索語が空のとき LIKE &#x27;%%&#x27; は何を返す？｜全件になるが NULL は除く | SQLのLIKEと文字の検索ノート"><meta property="og:description" content="&#x27;%&#x27; || &#x27;&#x27; || &#x27;%&#x27; は NULL でない行すべて に当たります。NULL の行も出すなら条件を足します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-like/like-empty/">
+<link rel="icon" href="/sql-like/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-like/_kit/kit.css">
+<link rel="stylesheet" href="/sql-like/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"検索語が空のとき LIKE '%%' は何を返す？｜全件になるが NULL は除く","description":"'%' || '' || '%' は NULL でない行すべて に当たります。NULL の行も出すなら条件を足します。","url":"https://shoujikireview.com/sql-like/like-empty/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"SQLのLIKEと文字の検索ノート","url":"https://shoujikireview.com/sql-like/","description":"複数の語で探したい、入力の % が邪魔をする、同じに見える文字が当たらない。LIKE と文字の検索で困る場面を、1ページに1つずつ例の結果で確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"空の検索語 確認クイズ","url":"https://shoujikireview.com/sql-like/like-empty/#drill","hasPart":[{"@type":"Question","name":"SQLite で、表 t(s) の行が ('a')、('')、(NULL) のとき、SELECT count(*) FROM t WHERE s LIKE '%'; の結果は？","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"SQLite で、表 t(s) の行が ('a')、('') のとき、SELECT count(*) FROM t WHERE s LIKE ''; の結果は？","acceptedAnswer":{"@type":"Answer","text":"1"}},{"@type":"Question","name":"SQLite で、表 t(s) の行が ('a')、('b') のとき、SELECT count(*) FROM t WHERE s LIKE '%' || NULL || '%'; の結果は？","acceptedAnswer":{"@type":"Answer","text":"0"}},{"@type":"Question","name":"SQLite で、表 t(s) の行が ('梅')、('')、('桜') のとき、SELECT count(*) FROM t WHERE s LIKE '_%'; の結果は？","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"SQLite で、表 t(s) の行が ('x')、(NULL)、('') のとき、SELECT count(*) FROM t WHERE coalesce(s, '') LIKE '%'; の結果は？","acceptedAnswer":{"@type":"Answer","text":"3"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-like/"},{"@type":"ListItem","position":2,"name":"型の組み立て","item":"https://shoujikireview.com/sql-like/kumitate/"},{"@type":"ListItem","position":3,"name":"空の検索語","item":"https://shoujikireview.com/sql-like/like-empty/"}]}</script>
+</head>
+<body data-base="/sql-like/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-like/"><img src="/sql-like/_kit/chars/owl.svg" alt="">SQLのLIKEと文字の検索ノート</a>
+  <nav class="k-nav"><a href="/sql-like/fukusu/">複数の言葉</a><a href="/sql-like/kumitate/">型の組み立て</a><a href="/sql-like/mojishu/">字の違いと範囲</a><a href="/sql-like/tsukai/">並べ替えと分類</a><a href="/sql-like/ichiran/">索引</a><a href="/sql-like/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-like/">トップ</a> › <a href="/sql-like/kumitate/">型の組み立て</a> › 空の検索語</div>
+<span class="k-tag">型の組み立て</span>
+<h1>検索語が空のとき LIKE &#x27;%%&#x27; は何を返す？｜全件になるが NULL は除く</h1>
+<div class="k-meta"><span>SQLite で動作を確認</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-like/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">検索欄が空のまま実行したら、ほとんど全部出たけれど1件足りないの。</div></div><div class="k-say"><div class="k-who"><img src="/sql-like/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">型が %% になったのじゃ。どんな文字列にも当たるが、NULL だけは別じゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>&#x27;%&#x27; || &#x27;&#x27; || &#x27;%&#x27; は <b>NULL でない行すべて</b> に当たります。NULL の行も出すなら条件を足します。</div>
+<h2>つまずきやすい書き方</h2>
+<p class="pl"><b>準備の表</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">CREATE TABLE t(s);&#10;INSERT INTO t VALUES ('青'), (''), (NULL);</pre><p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT s FROM t WHERE s LIKE '%' || '' || '%';</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">青&#10;''</pre>
+<h2>目的に合う書き方</h2>
+<p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT s FROM t WHERE s LIKE '%' || '' || '%' OR s IS NULL;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">青&#10;''&#10;NULL</pre>
+<h2>空の検索語の考え方</h2>
+<p>% は0文字以上なので、空文字の値にも当たります。一方、値が NULL だと LIKE の結果も NULL になり、WHERE に残りません。空欄では何も出したくない場合は、語が空でないという条件を足します。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-like/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">語が空なら0件にしたい。</div></div><div class="k-say"><div class="k-who"><img src="/sql-like/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">AND 語 &lt;&gt; &#x27;&#x27; を加えるのじゃ。仕様として決めて書くのがよいぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>アプリに SQLite の検索を組み込む人に</small><a href="https://www.amazon.co.jp/s?k=SQLite%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQLite の本を探す</a></li><li><small>% や _ や引用符をよく打つ人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列のキーボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-like/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="like-empty-1"><div class="k-q">問1　SQLite で、表 t(s) の行が (&#x27;a&#x27;)、(&#x27;&#x27;)、(NULL) のとき、SELECT count(*) FROM t WHERE s LIKE &#x27;%&#x27;; の結果は？</div><button type="button">1</button><button type="button">3</button><button type="button">0</button><button type="button" data-ok>2</button><div class="k-exp" hidden>a と空文字の2件です。</div></div>
+<div class="k-quiz" data-id="like-empty-2"><div class="k-q">問2　SQLite で、表 t(s) の行が (&#x27;a&#x27;)、(&#x27;&#x27;) のとき、SELECT count(*) FROM t WHERE s LIKE &#x27;&#x27;; の結果は？</div><button type="button">0</button><button type="button">エラー</button><button type="button">2</button><button type="button" data-ok>1</button><div class="k-exp" hidden>% のない空の型は、空文字の値だけに当たります。</div></div>
+<div class="k-quiz" data-id="like-empty-3"><div class="k-q">問3　SQLite で、表 t(s) の行が (&#x27;a&#x27;)、(&#x27;b&#x27;) のとき、SELECT count(*) FROM t WHERE s LIKE &#x27;%&#x27; || NULL || &#x27;%&#x27;; の結果は？</div><button type="button" data-ok>0</button><button type="button">1</button><button type="button">2</button><button type="button">NULL</button><div class="k-exp" hidden>語が NULL だと型も NULL で、1件も当たりません。</div></div>
+<div class="k-quiz" data-id="like-empty-4"><div class="k-q">問4　SQLite で、表 t(s) の行が (&#x27;梅&#x27;)、(&#x27;&#x27;)、(&#x27;桜&#x27;) のとき、SELECT count(*) FROM t WHERE s LIKE &#x27;_%&#x27;; の結果は？</div><button type="button">0</button><button type="button">1</button><button type="button" data-ok>2</button><button type="button">3</button><div class="k-exp" hidden>_% は1文字以上を求めるので、空文字が外れます。</div></div>
+<div class="k-quiz" data-id="like-empty-5"><div class="k-q">問5　SQLite で、表 t(s) の行が (&#x27;x&#x27;)、(NULL)、(&#x27;&#x27;) のとき、SELECT count(*) FROM t WHERE coalesce(s, &#x27;&#x27;) LIKE &#x27;%&#x27;; の結果は？</div><button type="button">1</button><button type="button" data-ok>3</button><button type="button">2</button><button type="button">0</button><div class="k-exp" hidden>NULL を空文字に置き換えると全部の行が当たります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>SELECT と WHERE から順に学び直す人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL 入門書を探す</a></li><li><small>検索の SQL を問題で練習したい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-like/like-param/"><b>? と %</b></a><a class="k-card" href="/sql-like/like-concat/"><b>型の組み立て</b></a></div>
+<div class="k-pager"><a href="/sql-like/like-user-escape/">← 前: 入力の記号</a><a href="/sql-like/like-position/">次: 位置の指定 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/lang_expr.html" rel="noopener">SQLite「SQL Language Expressions」</a> (2026年12月25日に確認)</li><li>例と問題の結果は SQLite のものです。ほかのデータベース製品では結果が変わる場合があります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-like/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-like/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-like/assets/app.js" defer></script>
+</body>
+</html>

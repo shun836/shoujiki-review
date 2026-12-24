@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${VAR:-既定値} の書き方｜未設定と空の違い | Docker Composeの書き方ノート</title>
+<meta name="description" content="${VAR:-既定値} は未設定か空なら既定値、${VAR-既定値} は未設定のときだけ既定値です。必須にするなら ${VAR:?メッセージ} を使います。">
+<link rel="canonical" href="https://shoujikireview.com/compose-kakikata/default-value/">
+<meta property="og:title" content="${VAR:-既定値} の書き方｜未設定と空の違い | Docker Composeの書き方ノート"><meta property="og:description" content="${VAR:-既定値} は未設定か空なら既定値、${VAR-既定値} は未設定のときだけ既定値です。必須にするなら ${VAR:?メッセージ} を使います。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/compose-kakikata/default-value/">
+<link rel="icon" href="/compose-kakikata/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/compose-kakikata/_kit/kit.css">
+<link rel="stylesheet" href="/compose-kakikata/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"${VAR:-既定値} の書き方｜未設定と空の違い","description":"${VAR:-既定値} は未設定か空なら既定値、${VAR-既定値} は未設定のときだけ既定値です。必須にするなら ${VAR:?メッセージ} を使います。","url":"https://shoujikireview.com/compose-kakikata/default-value/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"Docker Composeの書き方ノート","url":"https://shoujikireview.com/compose-kakikata/","description":"compose.yaml の書き方でつまずく場面を、1ページに1つずつ。Docker 公式の案内をもとに、短い見本と確認クイズで確かめられます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"既定値の指定 確認クイズ","url":"https://shoujikireview.com/compose-kakikata/default-value/#drill","hasPart":[{"@type":"Question","name":"TAG が空文字のとき、${TAG:-latest} の結果は？","acceptedAnswer":{"@type":"Answer","text":"latest"}},{"@type":"Question","name":"TAG が空文字のとき、${TAG-latest} の結果は？","acceptedAnswer":{"@type":"Answer","text":"空文字"}},{"@type":"Question","name":"変数が未設定か空なら、Compose をエラーで止める書き方は？","acceptedAnswer":{"@type":"Answer","text":"コロンと疑問符の ${VAR:?msg}"}},{"@type":"Question","name":"${VAR:+yes} で VAR に値がある場合の結果は？","acceptedAnswer":{"@type":"Answer","text":"yes"}},{"@type":"Question","name":"既定値も指定せず、変数が解決できない場合は？","acceptedAnswer":{"@type":"Answer","text":"警告して空文字にする"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/compose-kakikata/"},{"@type":"ListItem","position":2,"name":"環境変数と .env","item":"https://shoujikireview.com/compose-kakikata/env/"},{"@type":"ListItem","position":3,"name":"既定値の指定","item":"https://shoujikireview.com/compose-kakikata/default-value/"}]}</script>
+</head>
+<body data-base="/compose-kakikata/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/compose-kakikata/"><img src="/compose-kakikata/_kit/chars/owl.svg" alt="">Docker Composeの書き方ノート</a>
+  <nav class="k-nav"><a href="/compose-kakikata/kihon/">ファイルの形とサービス</a><a href="/compose-kakikata/net/">ポートとネットワーク</a><a href="/compose-kakikata/data/">ボリュームとマウント</a><a href="/compose-kakikata/order/">起動の順と再起動</a><a href="/compose-kakikata/env/">環境変数と .env</a><a href="/compose-kakikata/ichiran/">索引</a><a href="/compose-kakikata/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/compose-kakikata/">トップ</a> › <a href="/compose-kakikata/env/">環境変数と .env</a> › 既定値の指定</div>
+<span class="k-tag">環境変数と .env</span>
+<h1>${VAR:-既定値} の書き方｜未設定と空の違い</h1>
+<div class="k-meta"><span>Docker 公式の案内で確認</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/compose-kakikata/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">変数を設定し忘れても動くようにしたいの。</div></div><div class="k-say"><div class="k-who"><img src="/compose-kakikata/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">${TAG:-latest} のように書くのじゃ。未設定でも空でも、後ろの値が使われるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>${VAR:-既定値}</b> は未設定か空なら既定値、<b>${VAR-既定値}</b> は未設定のときだけ既定値です。必須にするなら <b>${VAR:?メッセージ}</b> を使います。</div>
+<h2>書き方の見本 1例</h2>
+<div class="ex"><div class="ex-h"><b>1. compose.yaml</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">services:
+  web:
+    image: &quot;webapp:${TAG:-latest}&quot;
+    environment:
+      - TOKEN=${TOKEN:?TOKEN を設定してください}</div></div>
+<div class="k-table"><table><tr><th>書き方</th><th>未設定</th><th>空文字</th></tr><tr><td>${VAR-x}</td><td>x</td><td>空のまま</td></tr><tr><td>${VAR:-x}</td><td>x</td><td>x</td></tr><tr><td>${VAR?msg}</td><td>エラー</td><td>空のまま</td></tr><tr><td>${VAR:?msg}</td><td>エラー</td><td>エラー</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/compose-kakikata/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">値が無い変数は、そこで必ず止まるんだよね？</div></div><div class="k-say"><div class="k-who"><img src="/compose-kakikata/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">既定値も必須の指定も無ければ、警告を出して空文字に置き換わるのじゃ。</div></div></div>
+<div class="k-point"><b>結果の確認</b>docker compose config で、置き換え後の内容を確かめられます。</div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>コンテナの中の操作に慣れたい人に</small><a href="https://www.amazon.co.jp/s?k=Linux%20%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでLinuxの入門書を探す</a></li><li><small>記号の読み書きを練習したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%B7%E3%82%A7%E3%83%AB%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%97%E3%83%88%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでシェルスクリプトの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/compose-kakikata/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="default-value-1"><div class="k-q">問1　TAG が空文字のとき、${TAG:-latest} の結果は？</div><button type="button" data-ok>latest</button><button type="button">エラー</button><button type="button">空文字</button><div class="k-exp" hidden>コロンありは空も未設定と同じ扱いです。</div></div>
+<div class="k-quiz" data-id="default-value-2"><div class="k-q">問2　TAG が空文字のとき、${TAG-latest} の結果は？</div><button type="button">latest</button><button type="button">エラー</button><button type="button" data-ok>空文字</button><div class="k-exp" hidden>コロンなしは設定済みの空を尊重します。</div></div>
+<div class="k-quiz" data-id="default-value-3"><div class="k-q">問3　変数が未設定か空なら、Compose をエラーで止める書き方は？</div><button type="button">コロンとプラスの ${VAR:+msg}</button><button type="button" data-ok>コロンと疑問符の ${VAR:?msg}</button><button type="button">コロンとハイフンの ${VAR:-msg}</button><div class="k-exp" hidden>? は必須の指定です。</div></div>
+<div class="k-quiz" data-id="default-value-4"><div class="k-q">問4　${VAR:+yes} で VAR に値がある場合の結果は？</div><button type="button">空文字</button><button type="button">VAR の値</button><button type="button" data-ok>yes</button><div class="k-exp" hidden>+ は値があるときに置き換え文字を使います。</div></div>
+<div class="k-quiz" data-id="default-value-5"><div class="k-q">問5　既定値も指定せず、変数が解決できない場合は？</div><button type="button" data-ok>警告して空文字にする</button><button type="button">${VAR} の文字が残る</button><button type="button">自動で latest になる</button><div class="k-exp" hidden>解決できないと空文字に置き換えます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>compose の書き方を通して学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Docker%20Compose%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでDockerの入門書を探す</a></li><li><small>プロジェクトごとのポート番号を控える人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/compose-kakikata/env-file/"><b>.env と env_file</b></a><a class="k-card" href="/compose-kakikata/dollar/"><b>$$ の書き方</b></a></div>
+<div class="k-pager"><a href="/compose-kakikata/env-format/">← 前: .env の書式</a><a href="/compose-kakikata/dollar/">次: $$ の書き方 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.docker.com/reference/compose-file/interpolation/" rel="noopener">Docker Docs「Interpolation」</a> (2026年12月25日に確認)</li><li>Compose の版によって使える項目が違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/compose-kakikata/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/compose-kakikata/about/">このサイトについて</a></div></div></footer>
+<script src="/compose-kakikata/assets/app.js" defer></script>
+</body>
+</html>

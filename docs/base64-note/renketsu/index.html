@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Base64の文字列はつないで戻せる？｜分割は3バイト単位 | Base64のしくみノート</title>
+<meta name="description" content="分割して変換するなら、最後以外の区切りを3バイトの倍数にします。そうでないと途中に = が入ります。">
+<link rel="canonical" href="https://shoujikireview.com/base64-note/renketsu/">
+<meta property="og:title" content="Base64の文字列はつないで戻せる？｜分割は3バイト単位 | Base64のしくみノート"><meta property="og:description" content="分割して変換するなら、最後以外の区切りを3バイトの倍数にします。そうでないと途中に = が入ります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/base64-note/renketsu/">
+<link rel="icon" href="/base64-note/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/base64-note/_kit/kit.css">
+<link rel="stylesheet" href="/base64-note/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Base64の文字列はつないで戻せる？｜分割は3バイト単位","description":"分割して変換するなら、最後以外の区切りを3バイトの倍数にします。そうでないと途中に = が入ります。","url":"https://shoujikireview.com/base64-note/renketsu/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Base64のしくみノート","url":"https://shoujikireview.com/base64-note/","description":"3バイトが4文字になる理由、末尾の = 、URL用の文字、改行、サイズの増え方、暗号ではないことを、1ページに1つずつ問題つきで確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"Base64の文字列はつないで戻せる？ 確認クイズ","url":"https://shoujikireview.com/base64-note/renketsu/#drill","hasPart":[{"@type":"Question","name":"分割して変換し、そのままつないでも一括と同じになる区切りは？","acceptedAnswer":{"@type":"Answer","text":"3000バイトずつ"}},{"@type":"Question","name":"2バイトと4バイトに分けて変換してつなぐと、何が起こる？","acceptedAnswer":{"@type":"Answer","text":"途中に = が入り、一括の結果と違う"}},{"@type":"Question","name":"長いBase64を少しずつ戻すとき、区切りの単位は？","acceptedAnswer":{"@type":"Answer","text":"4文字の倍数"}},{"@type":"Question","name":"最後の区切りだけは3の倍数でなくてよいのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"詰め物の = が文字列の末尾に来るから"}},{"@type":"Question","name":"3の倍数で区切った各部分の結果に = が付かないのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"余るバイトがないから"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/base64-note/"},{"@type":"ListItem","position":2,"name":"つまずきと注意","item":"https://shoujikireview.com/base64-note/chui/"},{"@type":"ListItem","position":3,"name":"Base64の文字列はつないで戻せる？","item":"https://shoujikireview.com/base64-note/renketsu/"}]}</script>
+</head>
+<body data-base="/base64-note/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/base64-note/"><img src="/base64-note/_kit/chars/owl.svg" alt="">Base64のしくみノート</a>
+  <nav class="k-nav"><a href="/base64-note/shikumi/">しくみ</a><a href="/base64-note/nagasa/">長さと =</a><a href="/base64-note/kigou/">文字と種類</a><a href="/base64-note/tsukau/">使う場面</a><a href="/base64-note/chui/">つまずきと注意</a><a href="/base64-note/ichiran/">索引</a><a href="/base64-note/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/base64-note/">トップ</a> › <a href="/base64-note/chui/">つまずきと注意</a> › Base64の文字列はつないで戻せる？</div>
+<span class="k-tag">つまずきと注意</span>
+<h1>Base64の文字列はつないで戻せる？｜分割は3バイト単位</h1>
+<div class="k-meta"><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/base64-note/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">大きなファイルを分けて変換して、後でつなげてもいい？</div></div><div class="k-say"><div class="k-who"><img src="/base64-note/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">3の倍数のバイトで区切れば、つないでも同じ結果になるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>分割して変換するなら、<b>最後以外の区切りを3バイトの倍数</b>にします。そうでないと途中に = が入ります。</div>
+<div class="k-table"><table><tr><th>分け方 (abcdef)</th><th>変換してつないだ結果</th></tr><tr><td>分けない</td><td>YWJjZGVm</td></tr><tr><td>3 + 3 バイト</td><td>YWJjZGVm</td></tr><tr><td>2 + 4 バイト</td><td>YWI=Y2RlZg==</td></tr></table></div>
+<h2>戻す側も4文字単位</h2>
+<p>文字列を分けて戻すときは、4文字の倍数で区切ります。途中で切ると3バイトの組が壊れます。</p>
+<h2>途中の = は目印</h2>
+<p>途中に = がある文字列は、別々の結果をつないだものかもしれません。道具により扱いが違うので、区切りごとに戻します。</p>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>大きいファイルを扱う人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%20SSD%20500GB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けSSDを探す</a></li><li><small>分割処理を書きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPythonの逆引き本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/base64-note/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="renketsu-1"><div class="k-q">問1　分割して変換し、そのままつないでも一括と同じになる区切りは？</div><button type="button">1024バイトずつ</button><button type="button" data-ok>3000バイトずつ</button><button type="button">1000バイトずつ</button><div class="k-exp" hidden>3000は3の倍数です。1000と1024は3で割り切れません。</div></div>
+<div class="k-quiz" data-id="renketsu-2"><div class="k-q">問2　2バイトと4バイトに分けて変換してつなぐと、何が起こる？</div><button type="button">一括の結果と同じ</button><button type="button">文字数が半分になる</button><button type="button" data-ok>途中に = が入り、一括の結果と違う</button><div class="k-exp" hidden>2バイトの側で詰め物が付きます。</div></div>
+<div class="k-quiz" data-id="renketsu-3"><div class="k-q">問3　長いBase64を少しずつ戻すとき、区切りの単位は？</div><button type="button" data-ok>4文字の倍数</button><button type="button">8文字の倍数でなければならない</button><button type="button">3文字の倍数</button><div class="k-exp" hidden>4文字が3バイトに対応します。8でも戻せますが必須ではありません。</div></div>
+<div class="k-quiz" data-id="renketsu-4"><div class="k-q">問4　最後の区切りだけは3の倍数でなくてよいのはなぜ？</div><button type="button" data-ok>詰め物の = が文字列の末尾に来るから</button><button type="button">最後は変換されないから</button><button type="button">最後だけ表が変わるから</button><div class="k-exp" hidden>末尾の = は一括の場合にも付きます。</div></div>
+<div class="k-quiz" data-id="renketsu-5"><div class="k-q">問5　3の倍数で区切った各部分の結果に = が付かないのはなぜ？</div><button type="button" data-ok>余るバイトがないから</button><button type="button">改行が代わりに入るから</button><button type="button">= を省く指定になるから</button><div class="k-exp" hidden>24ビットの組にちょうど分かれます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>区切りの計算を確かめる人に</small><a href="https://www.amazon.co.jp/s?k=%E9%9B%BB%E5%8D%93%2012%E6%A1%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで電卓を探す</a></li><li><small>持ち運んで移したい人に</small><a href="https://www.amazon.co.jp/s?k=USB%E3%83%A1%E3%83%A2%E3%83%AA%2064GB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでUSBメモリを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/base64-note/san-yon/"><b>Base64は3バイトを4文字にする</b></a><a class="k-card" href="/base64-note/incorrect-padding/"><b>Pythonの Incorrect padding の原因と直し方 (Base64)</b></a></div>
+<div class="k-pager"><a href="/base64-note/incorrect-padding/">← 前: Pythonの Incorrect padding の原因と直し方 (Base64)</a><a href="/base64-note/moji-gai/">次: Base64に使えない文字が混ざったとき →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.rfc-editor.org/rfc/rfc4648.txt" rel="noopener">RFC 4648 The Base16, Base32, and Base64 Data Encodings</a> (2026年12月24日に確認)</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/base64-note/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/base64-note/about/">このサイトについて</a></div></div></footer>
+<script src="/base64-note/assets/app.js" defer></script>
+</body>
+</html>

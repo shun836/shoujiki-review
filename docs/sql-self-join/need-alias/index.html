@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>自己結合で ambiguous column name｜別名と列の頭を付ける | SQLの自己結合ノート</title>
+<meta name="description" content="同じ表を2回読むときは FROM emp AS e JOIN emp AS m のように別名を分け、列は e.name、m.name と指定します。">
+<link rel="canonical" href="https://shoujikireview.com/sql-self-join/need-alias/">
+<meta property="og:title" content="自己結合で ambiguous column name｜別名と列の頭を付ける | SQLの自己結合ノート"><meta property="og:description" content="同じ表を2回読むときは FROM emp AS e JOIN emp AS m のように別名を分け、列は e.name、m.name と指定します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-self-join/need-alias/">
+<link rel="icon" href="/sql-self-join/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-self-join/_kit/kit.css">
+<link rel="stylesheet" href="/sql-self-join/assets/site.css">
+<link rel="stylesheet" href="/sql-self-join/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"自己結合で ambiguous column name｜別名と列の頭を付ける","description":"同じ表を2回読むときは FROM emp AS e JOIN emp AS m のように別名を分け、列は e.name、m.name と指定します。","url":"https://shoujikireview.com/sql-self-join/need-alias/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"SQLの自己結合ノート","url":"https://shoujikireview.com/sql-self-join/","description":"SQL の自己結合 (同じ表を別名で2回読む書き方) を、社員と上司、前の行との差、組み合わせ、重複、連続した日などの場面ごとに整理しました。結果の表は SQLite 3.49.1 で実行したものです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"別名と ambiguous 確認クイズ","url":"https://shoujikireview.com/sql-self-join/need-alias/#drill","hasPart":[{"@type":"Question","name":"FROM emp e JOIN emp m ON e.boss_id = m.id のとき、SELECT name と書くとどうなる？","acceptedAnswer":{"@type":"Answer","text":"ambiguous column name のエラー"}},{"@type":"Question","name":"自己結合で表の別名が必要になる理由はどれ？","acceptedAnswer":{"@type":"Answer","text":"2回読んだ行を区別するため"}},{"@type":"Question","name":"表の別名の書き方として、AS を付けた FROM emp AS e と同じ意味なのは？","acceptedAnswer":{"@type":"Answer","text":"FROM emp e"}},{"@type":"Question","name":"結果の列に boss という見出しを付ける書き方はどれ？","acceptedAnswer":{"@type":"Answer","text":"m.name AS boss"}},{"@type":"Question","name":"自己結合した表は、データベースの中でどうなる？","acceptedAnswer":{"@type":"Answer","text":"表は1つのまま、読み方が2通りになる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-self-join/"},{"@type":"ListItem","position":2,"name":"社員と上司","item":"https://shoujikireview.com/sql-self-join/joshi/"},{"@type":"ListItem","position":3,"name":"別名と ambiguous","item":"https://shoujikireview.com/sql-self-join/need-alias/"}]}</script>
+</head>
+<body data-base="/sql-self-join/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-self-join/"><img src="/sql-self-join/_kit/chars/owl.svg" alt="">SQLの自己結合ノート</a>
+  <nav class="k-nav"><a href="/sql-self-join/joshi/">社員と上司</a><a href="/sql-self-join/mae/">前の行と比べる</a><a href="/sql-self-join/kumi/">組を作る</a><a href="/sql-self-join/onaji/">同じ値の行</a><a href="/sql-self-join/renzoku/">連続と重なり</a><a href="/sql-self-join/ichiran/">索引</a><a href="/sql-self-join/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-self-join/">トップ</a> › <a href="/sql-self-join/joshi/">社員と上司</a> › 別名と ambiguous</div>
+<span class="k-tag">社員と上司</span>
+<h1>自己結合で ambiguous column name｜別名と列の頭を付ける</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-self-join/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">同じ表を2回書いたら ambiguous column name と出たの。</div></div><div class="k-say"><div class="k-who"><img src="/sql-self-join/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">name がどちらの行の name か決められないのじゃ。2つに別名を付けて、列の前に書くのじゃよ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>同じ表を2回読むときは <b>FROM emp AS e JOIN emp AS m</b> のように別名を分け、列は e.name、m.name と指定します。</div>
+<h2>使う表: 社員 emp (boss_id は上司の id。pay の単位は千円)</h2>
+<div class="k-table"><table><tr><th>id</th><th>name</th><th>boss_id</th><th>pay</th></tr><tr><td>1</td><td>佐藤</td><td>NULL</td><td>600</td></tr><tr><td>2</td><td>鈴木</td><td>1</td><td>450</td></tr><tr><td>3</td><td>高橋</td><td>1</td><td>520</td></tr><tr><td>4</td><td>田中</td><td>2</td><td>300</td></tr><tr><td>5</td><td>伊藤</td><td>2</td><td>470</td></tr><tr><td>6</td><td>渡辺</td><td>3</td><td>350</td></tr></table></div>
+<h2>SQL と実行結果</h2>
+<pre class="sql"><code>SELECT e.name AS emp, m.name AS boss, m.pay AS boss_pay
+FROM emp AS e
+JOIN emp AS m ON e.boss_id = m.id
+ORDER BY e.id;</code></pre>
+<div class="k-table"><table><tr><th>emp</th><th>boss</th><th>boss_pay</th></tr><tr><td>鈴木</td><td>佐藤</td><td>600</td></tr><tr><td>高橋</td><td>佐藤</td><td>600</td></tr><tr><td>田中</td><td>鈴木</td><td>450</td></tr><tr><td>伊藤</td><td>鈴木</td><td>450</td></tr><tr><td>渡辺</td><td>高橋</td><td>520</td></tr></table></div>
+<p>上の結果は SQLite 3.49.1 で実行したものです。</p>
+<p>列の見出しは AS で付けています。付けないと、どちらの name か読み分けにくくなります。</p>
+<h2>エラーになる書き方</h2>
+<div class="k-table"><table><tr><th>書き方</th><th>起きること</th></tr><tr><td>別名なしで2回書く</td><td>どちらの列か決められずエラー</td></tr><tr><td>別名を付けて name とだけ書く</td><td>2つに同じ列があるのでエラー</td></tr><tr><td>e.name と m.name と書く</td><td>実行できる</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-self-join/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">AS は必ず書かないといけないの？</div></div><div class="k-say"><div class="k-who"><img src="/sql-self-join/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">表の別名の AS は省いて FROM emp e とも書けるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>SQL を基礎から読み直したい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の入門書を探す</a></li><li><small>手を動かして書く数を増やしたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-self-join/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="need-alias-1"><div class="k-q">問1　FROM emp e JOIN emp m ON e.boss_id = m.id のとき、SELECT name と書くとどうなる？</div><button type="button">社員の名前が出る</button><button type="button">上司の名前が出る</button><button type="button" data-ok>ambiguous column name のエラー</button><div class="k-exp" hidden>name は e にも m にもあるので、片方に決められません。</div></div>
+<div class="k-quiz" data-id="need-alias-2"><div class="k-q">問2　自己結合で表の別名が必要になる理由はどれ？</div><button type="button" data-ok>2回読んだ行を区別するため</button><button type="button">表を物理的にコピーするため</button><button type="button">結果を速くするため</button><div class="k-exp" hidden>同じ表でも、別名ごとに別の行を指せるようになります。</div></div>
+<div class="k-quiz" data-id="need-alias-3"><div class="k-q">問3　表の別名の書き方として、AS を付けた FROM emp AS e と同じ意味なのは？</div><button type="button">FROM emp WHERE e</button><button type="button">FROM e emp</button><button type="button" data-ok>FROM emp e</button><div class="k-exp" hidden>表の名前の後ろに別名を置けば、AS は省けます。</div></div>
+<div class="k-quiz" data-id="need-alias-4"><div class="k-q">問4　結果の列に boss という見出しを付ける書き方はどれ？</div><button type="button">boss = m.name を FROM に書く</button><button type="button">m.boss AS name</button><button type="button" data-ok>m.name AS boss</button><div class="k-exp" hidden>列の式の後ろに AS と見出しを書きます。</div></div>
+<div class="k-quiz" data-id="need-alias-5"><div class="k-q">問5　自己結合した表は、データベースの中でどうなる？</div><button type="button">同じ内容の表がもう1つ保存される</button><button type="button" data-ok>表は1つのまま、読み方が2通りになる</button><button type="button">元の表の行が2倍に増える</button><div class="k-exp" hidden>別名は1つの問い合わせの中だけの呼び名です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>結果の表と SQL を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2024%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けモニターを探す</a></li><li><small>行がどう集計されるかを手で追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-self-join/boss-direction/"><b>ON の向き</b></a><a class="k-card" href="/sql-self-join/two-levels/"><b>上司の上司</b></a></div>
+<div class="k-pager"><a href="/sql-self-join/boss-direction/">← 前: ON の向き</a><a href="/sql-self-join/two-levels/">次: 上司の上司 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/lang_select.html" rel="noopener">SQLite公式「SELECT」の結合の説明</a> (2026年12月25日に確認)</li><li>例の結果は SQLite 3.49.1 で実行し、Python で別に計算した結果と照合しています。ほかのデータベース製品での動きは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-self-join/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-self-join/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-self-join/assets/app.js" defer></script>
+</body>
+</html>

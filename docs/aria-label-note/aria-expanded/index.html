@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>開閉ボタンは aria-expanded を書き換える | aria属性とラベルの付け方ノート</title>
+<meta name="description" content="開くボタンの側に aria-expanded を置き、閉じていれば false、開いていれば true に JavaScript で書き換えます。">
+<link rel="canonical" href="https://shoujikireview.com/aria-label-note/aria-expanded/">
+<meta property="og:title" content="開閉ボタンは aria-expanded を書き換える | aria属性とラベルの付け方ノート"><meta property="og:description" content="開くボタンの側に aria-expanded を置き、閉じていれば false、開いていれば true に JavaScript で書き換えます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/aria-label-note/aria-expanded/">
+<link rel="icon" href="/aria-label-note/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/aria-label-note/_kit/kit.css">
+<link rel="stylesheet" href="/aria-label-note/assets/site.css">
+<link rel="stylesheet" href="/aria-label-note/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"開閉ボタンは aria-expanded を書き換える","description":"開くボタンの側に aria-expanded を置き、閉じていれば false、開いていれば true に JavaScript で書き換えます。","url":"https://shoujikireview.com/aria-label-note/aria-expanded/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"aria属性とラベルの付け方ノート","url":"https://shoujikireview.com/aria-label-note/","description":"HTML の部品が読み上げソフトに何という名前で伝わるかを、1場面1ページで短いコードと表にしたサイトです。label、aria-label、alt、見出し、role の使い分けを、練習問題つきで確かめられます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"aria-expanded 確認クイズ","url":"https://shoujikireview.com/aria-label-note/aria-expanded/#drill","hasPart":[{"@type":"Question","name":"aria-expanded を付ける相手はどれ？","acceptedAnswer":{"@type":"Answer","text":"開閉を操作するボタン"}},{"@type":"Question","name":"<button aria-expanded=\"false\">詳細<\/button> で、button の読み上げの名前はどれ？","acceptedAnswer":{"@type":"Answer","text":"詳細"}},{"@type":"Question","name":"画面を開いたのに値が false のままだと起こることはどれ？","acceptedAnswer":{"@type":"Answer","text":"閉じていると誤って伝わる"}},{"@type":"Question","name":"名前を「メニューを開く」と「閉じる」に毎回替えつつ状態も付けると？","acceptedAnswer":{"@type":"Answer","text":"言い方が重なって分かりにくい"}},{"@type":"Question","name":"script を書かずに開閉と状態がそろう要素はどれ？","acceptedAnswer":{"@type":"Answer","text":"details と summary"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/aria-label-note/"},{"@type":"ListItem","position":2,"name":"隠す・開く・押した","item":"https://shoujikireview.com/aria-label-note/state/"},{"@type":"ListItem","position":3,"name":"aria-expanded","item":"https://shoujikireview.com/aria-label-note/aria-expanded/"}]}</script>
+</head>
+<body data-base="/aria-label-note/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/aria-label-note/"><img src="/aria-label-note/_kit/chars/owl.svg" alt="">aria属性とラベルの付け方ノート</a>
+  <nav class="k-nav"><a href="/aria-label-note/name/">名前の付け方</a><a href="/aria-label-note/image/">画像と図の名前</a><a href="/aria-label-note/role/">role を付ける時と付けない時</a><a href="/aria-label-note/state/">隠す・開く・押した</a><a href="/aria-label-note/tree/">見出しとまとまり</a><a href="/aria-label-note/ichiran/">索引</a><a href="/aria-label-note/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/aria-label-note/">トップ</a> › <a href="/aria-label-note/state/">隠す・開く・押した</a> › aria-expanded</div>
+<span class="k-tag">隠す・開く・押した</span>
+<h1>開閉ボタンは aria-expanded を書き換える</h1>
+<div class="k-meta"><span>Microsoft Edge で確認</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/aria-label-note/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">メニューのボタンを押すと開くけれど、開いたことは読み上げに伝わる？</div></div><div class="k-say"><div class="k-who"><img src="/aria-label-note/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">属性で状態を伝えねば分からぬことがある。ボタンに aria-expanded を付け、開閉のたびに書き換えるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>開くボタンの側に aria-expanded</b> を置き、閉じていれば false、開いていれば true に JavaScript で書き換えます。</div>
+<h2>状態の伝わり方</h2>
+<div class="k-table"><table><tr><th>書き方</th><th>見る要素</th><th>役割</th><th>名前</th></tr><tr><td>&lt;button aria-expanded=&quot;false&quot;&gt;メニュー&lt;/button&gt;</td><td>button</td><td>button expanded=false</td><td>メニュー</td></tr><tr><td>&lt;button aria-expanded=&quot;true&quot;&gt;メニュー&lt;/button&gt;</td><td>button</td><td>button expanded=true</td><td>メニュー</td></tr><tr><td>&lt;button&gt;メニュー&lt;/button&gt;</td><td>button</td><td>button</td><td>メニュー</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/aria-label-note/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">開いた中身の箱に aria-expanded を付ければいい？</div></div><div class="k-say"><div class="k-who"><img src="/aria-label-note/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">操作するボタンに付けるのじゃ。利用者が状態を知りたい場所は、そこだからな。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>開閉の処理を JavaScript で書きたい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScript の入門書を探す</a></li><li><small>メニューの設計を学びたい人に</small><a href="https://www.amazon.co.jp/s?k=UI%20%E3%83%87%E3%82%B6%E3%82%A4%E3%83%B3%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでUI デザインの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/aria-label-note/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="aria-expanded-1"><div class="k-q">問1　aria-expanded を付ける相手はどれ？</div><button type="button">開く中身の段落</button><button type="button" data-ok>開閉を操作するボタン</button><button type="button">ページの body</button><div class="k-exp" hidden>押す人が、今の状態をその場で知れます。</div></div>
+<div class="k-quiz" data-id="aria-expanded-2"><div class="k-q">問2　&lt;button aria-expanded=&quot;false&quot;&gt;詳細&lt;/button&gt; で、button の読み上げの名前はどれ？</div><button type="button">詳細 false</button><button type="button">false</button><button type="button" data-ok>詳細</button><div class="k-exp" hidden>状態は名前とは別に伝えられます。</div></div>
+<div class="k-quiz" data-id="aria-expanded-3"><div class="k-q">問3　画面を開いたのに値が false のままだと起こることはどれ？</div><button type="button">ボタンが消える</button><button type="button">画面が自動で閉じる</button><button type="button" data-ok>閉じていると誤って伝わる</button><div class="k-exp" hidden>属性は自動では変わらず、書いた値がそのまま伝わります。</div></div>
+<div class="k-quiz" data-id="aria-expanded-4"><div class="k-q">問4　名前を「メニューを開く」と「閉じる」に毎回替えつつ状態も付けると？</div><button type="button" data-ok>言い方が重なって分かりにくい</button><button type="button">状態が消える</button><button type="button">役割が link になる</button><div class="k-exp" hidden>名前は固定し、開閉は状態で表すと聞き取りやすくなります。</div></div>
+<div class="k-quiz" data-id="aria-expanded-5"><div class="k-q">問5　script を書かずに開閉と状態がそろう要素はどれ？</div><button type="button">div と span</button><button type="button" data-ok>details と summary</button><button type="button">label と input</button><div class="k-exp" hidden>開閉の動きを持つ要素が HTML にあります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>スマホの幅で開閉を試したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%B9%E3%83%9E%E3%83%9B%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでスマホスタンドを探す</a></li><li><small>キー操作で開閉を確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで有線キーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/aria-label-note/aria-pressed/"><b>aria-pressed</b></a><a class="k-card" href="/aria-label-note/div-role-button/"><b>div をボタンにする</b></a><a class="k-card" href="/aria-label-note/describedby/"><b>aria-describedby</b></a></div>
+<div class="k-pager"><a href="/aria-label-note/visually-hidden/">← 前: 見えない文字</a><a href="/aria-label-note/aria-pressed/">次: aria-pressed →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.w3.org/TR/wai-aria-1.2/" rel="noopener">W3C「Accessible Rich Internet Applications (WAI-ARIA) 1.2」</a> (2026年12月25日に確認)</li><li>名前と役割の表は、Windows 版の Microsoft Edge (2026年12月時点) のアクセシビリティの情報で確かめた値です。読み上げソフトやブラウザの版によって、読み方や順番は変わります。</li><li>役割の欄は、Edge が示す英語の呼び名です (textbox は文字の入力欄、generic は意味を持たない入れ物など)。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/aria-label-note/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/aria-label-note/about/">このサイトについて</a></div></div></footer>
+<script src="/aria-label-note/assets/app.js" defer></script>
+</body>
+</html>

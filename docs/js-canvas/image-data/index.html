@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>getImageDataの配列の読み方｜(x, y)の位置は(y×幅＋x)×4 | JavaScriptのcanvasの描き方ノート</title>
+<meta name="description" content="getImageData の data は RGBA の順に4個ずつ並びます。(x, y) の赤は (y × 幅 ＋ x) × 4 番目です。">
+<link rel="canonical" href="https://shoujikireview.com/js-canvas/image-data/">
+<meta property="og:title" content="getImageDataの配列の読み方｜(x, y)の位置は(y×幅＋x)×4 | JavaScriptのcanvasの描き方ノート"><meta property="og:description" content="getImageData の data は RGBA の順に4個ずつ並びます。(x, y) の赤は (y × 幅 ＋ x) × 4 番目です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-canvas/image-data/">
+<link rel="icon" href="/js-canvas/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-canvas/_kit/kit.css">
+<link rel="stylesheet" href="/js-canvas/assets/site.css">
+<link rel="stylesheet" href="/js-canvas/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"getImageDataの配列の読み方｜(x, y)の位置は(y×幅＋x)×4","description":"getImageData の data は RGBA の順に4個ずつ並びます。(x, y) の赤は (y × 幅 ＋ x) × 4 番目です。","url":"https://shoujikireview.com/js-canvas/image-data/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"JavaScriptのcanvasの描き方ノート","url":"https://shoujikireview.com/js-canvas/","description":"canvas でつまずきやすい場面を1ページに1つずつ取り上げ、短いコード、描いた結果の拡大図、画素の値を並べたサイトです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"画素の値を読む 確認クイズ","url":"https://shoujikireview.com/js-canvas/image-data/#drill","hasPart":[{"@type":"Question","name":"幅40・高さ30の canvas で、getImageData(0, 0, 40, 30).data の長さはどれ？","acceptedAnswer":{"@type":"Answer","text":"4800"}},{"@type":"Question","name":"幅40の範囲を取り出した data で、画素 (3, 2) の赤が入る番号はどれ？","acceptedAnswer":{"@type":"Answer","text":"332"}},{"@type":"Question","name":"幅40・高さ30の新しい canvas で ctx.fillStyle='rgb(10, 20, 30)'; ctx.fillRect(0,0,1,1); を実行した。画素 (0, 0) の data[1] の値はどれ？","acceptedAnswer":{"@type":"Answer","text":"20"}},{"@type":"Question","name":"幅40・高さ30の新しい canvas で ctx.fillStyle='rgb(10, 20, 30)'; ctx.fillRect(0,0,1,1); を実行した。画素 (0, 0) の data[3] の値はどれ？","acceptedAnswer":{"@type":"Answer","text":"255"}},{"@type":"Question","name":"別のサイトの画像を許可なしで描いた canvas に getImageData を呼ぶと、どうなる？","acceptedAnswer":{"@type":"Answer","text":"セキュリティのエラーになる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-canvas/"},{"@type":"ListItem","position":2,"name":"画素と画像","item":"https://shoujikireview.com/js-canvas/gazo/"},{"@type":"ListItem","position":3,"name":"画素の値を読む","item":"https://shoujikireview.com/js-canvas/image-data/"}]}</script>
+</head>
+<body data-base="/js-canvas/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-canvas/"><img src="/js-canvas/_kit/chars/owl.svg" alt="">JavaScriptのcanvasの描き方ノート</a>
+  <nav class="k-nav"><a href="/js-canvas/zahyo/">座標と大きさ</a><a href="/js-canvas/path/">パスと図形</a><a href="/js-canvas/sen/">線の見え方</a><a href="/js-canvas/jotai/">色と設定</a><a href="/js-canvas/kesu/">消し方と描き直し</a><a href="/js-canvas/ichiran/">索引</a><a href="/js-canvas/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-canvas/">トップ</a> › <a href="/js-canvas/gazo/">画素と画像</a> › 画素の値を読む</div>
+<span class="k-tag">画素と画像</span>
+<h1>getImageDataの配列の読み方｜(x, y)の位置は(y×幅＋x)×4</h1>
+<div class="k-meta"><span>Microsoft Edge で動作を確認</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-canvas/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">data の何番目が、ねらった画素の赤なの？</div></div><div class="k-say"><div class="k-who"><img src="/js-canvas/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">1画素は赤・緑・青・不透明度の4つ組じゃ。上の行から順に並んでおる。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>getImageData の data</b> は RGBA の順に4個ずつ並びます。(x, y) の赤は <b>(y × 幅 ＋ x) × 4</b> 番目です。</div>
+<h2>コードと描いた結果</h2>
+<p class="pl">HTML</p><pre class="code">&lt;canvas width=&quot;40&quot; height=&quot;30&quot;&gt;&lt;/canvas&gt;</pre><p class="pl">JavaScript</p><pre class="code">const canvas = document.querySelector(&#x27;canvas&#x27;);&#10;const ctx = canvas.getContext(&#x27;2d&#x27;);&#10;ctx.fillStyle=&#x27;rgb(10, 20, 30)&#x27;;&#10;ctx.fillRect(2, 1, 20, 20);</pre>
+<figure class="fig"><img src="/js-canvas/assets/image-data.png" alt="画素の値を読むの例を拡大した図。数字は下の表の点、市松模様は透明な所です" loading="lazy"><figcaption>画素の値を読むの例を拡大した図。数字は下の表の点、市松模様は透明な所です</figcaption></figure>
+<h2>実行後の画素の値</h2>
+<div class="k-table"><table><tr><th>点</th><th>座標 (x, y)</th><th>R,G,B,A の値</th><th>色</th></tr><tr><td>1</td><td>(2, 1)</td><td>10,20,30,255</td><td>中間の色</td></tr><tr><td>2</td><td>(30, 25)</td><td>0,0,0,0</td><td>透明</td></tr></table></div>
+<h2>覚えておくこと</h2>
+<p>data の値は 0〜255 の整数です。getImageData(x, y, 1, 1).data とすれば、1画素だけを長さ4の配列で受け取れます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-canvas/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">data は (x, y) の2次元の配列なの？</div></div><div class="k-say"><div class="k-who"><img src="/js-canvas/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">1列に並んだ配列じゃ。番号は自分で計算する。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>JavaScript を順に学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScript の入門書を探す</a></li><li><small>命令の引数を手元で引きたい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E3%83%AA%E3%83%95%E3%82%A1%E3%83%AC%E3%83%B3%E3%82%B9%20%E8%BE%9E%E5%85%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScript のリファレンス本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-canvas/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="image-data-1"><div class="k-q">問1　幅40・高さ30の canvas で、getImageData(0, 0, 40, 30).data の長さはどれ？</div><button type="button">70</button><button type="button">3600</button><button type="button">1200</button><button type="button" data-ok>4800</button><div class="k-exp" hidden>画素 40×30＝1200 個に、4つずつ値があります。</div></div>
+<div class="k-quiz" data-id="image-data-2"><div class="k-q">問2　幅40の範囲を取り出した data で、画素 (3, 2) の赤が入る番号はどれ？</div><button type="button" data-ok>332</button><button type="button">248</button><button type="button">20</button><button type="button">83</button><div class="k-exp" hidden>(2×40＋3)×4 です。</div></div>
+<div class="k-quiz" data-id="image-data-3"><div class="k-q">問3　幅40・高さ30の新しい canvas で ctx.fillStyle=&#x27;rgb(10, 20, 30)&#x27;; ctx.fillRect(0,0,1,1); を実行した。画素 (0, 0) の data[1] の値はどれ？</div><button type="button" data-ok>20</button><button type="button">255</button><button type="button">30</button><button type="button">10</button><div class="k-exp" hidden>0番が赤、1番が緑です。</div></div>
+<div class="k-quiz" data-id="image-data-4"><div class="k-q">問4　幅40・高さ30の新しい canvas で ctx.fillStyle=&#x27;rgb(10, 20, 30)&#x27;; ctx.fillRect(0,0,1,1); を実行した。画素 (0, 0) の data[3] の値はどれ？</div><button type="button" data-ok>255</button><button type="button">1</button><button type="button">30</button><button type="button">0</button><div class="k-exp" hidden>3番は不透明度で、不透明なら255です。</div></div>
+<div class="k-quiz" data-id="image-data-5"><div class="k-q">問5　別のサイトの画像を許可なしで描いた canvas に getImageData を呼ぶと、どうなる？</div><button type="button">そのまま読める</button><button type="button">すべて0が返る</button><button type="button" data-ok>セキュリティのエラーになる</button><button type="button">白が返る</button><div class="k-exp" hidden>別の配信元の画像が混ざった canvas は、画素の読み出しが禁止されます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>canvas で動くゲームを作りたい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20canvas%20%E3%82%B2%E3%83%BC%E3%83%A0%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでcanvas のゲーム制作の本を探す</a></li><li><small>スマホ実機で見え方を確かめる人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%B9%E3%83%9E%E3%83%9B%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでスマホスタンドを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-canvas/export-png/"><b>PNGで書き出す</b></a><a class="k-card" href="/js-canvas/draw-image/"><b>drawImageの引数</b></a><a class="k-card" href="/js-canvas/hidpi/"><b>画面の画素比</b></a></div>
+<div class="k-pager"><a href="/js-canvas/reset-width/">← 前: widthの再代入</a><a href="/js-canvas/draw-image/">次: drawImageの引数 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と実行して答える問いは Microsoft Edge で動かして確かめました。</li><li>図と画素の値は Windows 版の Microsoft Edge で実行した結果です。線の縁の中間の色は、ブラウザや端末で少し違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-canvas/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-canvas/about/">このサイトについて</a></div></div></footer>
+<script src="/js-canvas/assets/app.js" defer></script>
+</body>
+</html>

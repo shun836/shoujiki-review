@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Windowsで作ったzipの日本語ファイル名がPythonで化けるのを直す | Pythonのzipfileノート</title>
+<meta name="description" content="日本語の Windows で作られた古い形の zip は、名前が cp932 で入っていることがあります。Python 3.11 以降は ZipFile(パス, metadata_encoding=&quot;cp932&quot;) で、3.10 以前は …">
+<link rel="canonical" href="https://shoujikireview.com/python-zipfile/mojibake/">
+<meta property="og:title" content="Windowsで作ったzipの日本語ファイル名がPythonで化けるのを直す | Pythonのzipfileノート"><meta property="og:description" content="日本語の Windows で作られた古い形の zip は、名前が cp932 で入っていることがあります。Python 3.11 以降は ZipFile(パス, metadata_encoding=&quot;cp932&quot;) で、3.10 以前は …"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-zipfile/mojibake/">
+<link rel="icon" href="/python-zipfile/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-zipfile/_kit/kit.css">
+<link rel="stylesheet" href="/python-zipfile/assets/site.css">
+<link rel="stylesheet" href="/python-zipfile/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Windowsで作ったzipの日本語ファイル名がPythonで化けるのを直す","description":"日本語の Windows で作られた古い形の zip は、名前が cp932 で入っていることがあります。Python 3.11 以降は ZipFile(パス, metadata_encoding=\"cp932\") で、3.10 以前は …","url":"https://shoujikireview.com/python-zipfile/mojibake/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"Pythonのzipfileノート","url":"https://shoujikireview.com/python-zipfile/","description":"Python の zipfile で手が止まる場面を、「フォルダを入れたのに中身がない」「同じ名前が2つできた」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"名前の文字化け 確認クイズ","url":"https://shoujikireview.com/python-zipfile/mojibake/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nprint(\"表\".encode(\"cp932\").decode(\"cp437\") == \"表\")","acceptedAnswer":{"@type":"Answer","text":"False"}},{"@type":"Question","name":"次のコードを実行するとどうなる？\nimport zipfile\nzipfile.ZipFile(\"n.zip\", \"w\", metadata_encoding=\"cp932\")","acceptedAnswer":{"@type":"Answer","text":"ValueError"}},{"@type":"Question","name":"Python が日本語の名前を書いた zip で化けにくいのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"ASCII でない名前は UTF-8 で書き、その印を付けるから"}},{"@type":"Question","name":"metadata_encoding が使えるのはどの版から？","acceptedAnswer":{"@type":"Answer","text":"Python 3.11"}},{"@type":"Question","name":"encode(\"cp437\") で戻せるのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"cp437 は 256 通りのバイトに1文字ずつ対応するから"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-zipfile/"},{"@type":"ListItem","position":2,"name":"文字化け","item":"https://shoujikireview.com/python-zipfile/moji/"},{"@type":"ListItem","position":3,"name":"名前の文字化け","item":"https://shoujikireview.com/python-zipfile/mojibake/"}]}</script>
+</head>
+<body data-base="/python-zipfile/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-zipfile/"><img src="/python-zipfile/_kit/chars/owl.svg" alt="">Pythonのzipfileノート</a>
+  <nav class="k-nav"><a href="/python-zipfile/miru/">中を確かめる</a><a href="/python-zipfile/yomu/">読む・取り出す</a><a href="/python-zipfile/ireru/">入れて作る</a><a href="/python-zipfile/mode/">開き方と追記</a><a href="/python-zipfile/chijimeru/">圧縮の種類</a><a href="/python-zipfile/ichiran/">索引</a><a href="/python-zipfile/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-zipfile/">トップ</a> › <a href="/python-zipfile/moji/">文字化け</a> › 名前の文字化け</div>
+<span class="k-tag">文字化け</span>
+<h1>Windowsで作ったzipの日本語ファイル名がPythonで化けるのを直す</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-zipfile/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">もらった zip の名前が、記号だらけになるの。</div></div><div class="k-say"><div class="k-who"><img src="/python-zipfile/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">UTF-8 の印が無い名前は、<b>cp437 として読まれる</b>のじゃ。元が cp932 なら読み直せる。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>日本語の Windows で作られた古い形の zip は、名前が cp932 で入っていることがあります。Python 3.11 以降は <b>ZipFile(パス, metadata_encoding=&quot;cp932&quot;)</b> で、3.10 以前は <b>name.encode(&quot;cp437&quot;).decode(&quot;cp932&quot;)</b> で読めます。</div>
+<h2>化けた名前を作って直す</h2>
+<p class="pl">cp932 の名前を持つ zip を再現する</p><pre class="code">import zipfile&#10;with zipfile.ZipFile("a.zip", "w") as z:&#10;    z.writestr("AAAA.txt", "1")&#10;with open("a.zip", "rb") as f:&#10;    raw = f.read()&#10;with open("a.zip", "wb") as f:&#10;    f.write(raw.replace(b"AAAA", "資料".encode("cp932")))&#10;bad = zipfile.ZipFile("a.zip").namelist()[0&#93;&#10;print(bad == "資料.txt")&#10;print(bad.encode("cp437").decode("cp932"))&#10;print(zipfile.ZipFile("a.zip", metadata_encoding="cp932").namelist())</pre><p class="pl">実行結果</p><pre class="out">False&#10;資料.txt&#10;['資料.txt'&#93;</pre>
+<p>metadata_encoding は読むとき (r) だけの指定です。名前に UTF-8 の印がある項目は、指定してもそのまま読まれます。</p>
+<h2>UTF-8 の印を調べる</h2>
+<p class="pl">flag_bits の 0x800 を見る</p><pre class="code">import zipfile&#10;with zipfile.ZipFile("b.zip", "w") as z:&#10;    z.writestr("資料.txt", "1")&#10;    z.writestr("memo.txt", "1")&#10;for i in zipfile.ZipFile("b.zip").infolist():&#10;    print(i.filename, bool(i.flag_bits &amp; 0x800))</pre><p class="pl">実行結果</p><pre class="out">資料.txt True&#10;memo.txt False</pre>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-zipfile/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">中身の文字化けも、この指定で直る？</div></div><div class="k-say"><div class="k-who"><img src="/python-zipfile/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">直るのは名前と注釈だけじゃ。中身は decode で別に指定するのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>文字化けの仕組みから知りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%87%E5%AD%97%E3%82%B3%E3%83%BC%E3%83%89%20%E6%9C%AC%20Unicode%20UTF-8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで文字コードの解説書を探す</a></li><li><small>Python の基本から確かめ直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-zipfile/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="mojibake-1"><div class="k-q">問1　次のコードの表示は？
+print(&quot;表&quot;.encode(&quot;cp932&quot;).decode(&quot;cp437&quot;) == &quot;表&quot;)</div><button type="button" data-ok>False</button><button type="button">UnicodeDecodeError</button><button type="button">True</button><div class="k-exp" hidden>cp932 のバイトを cp437 で読むと、別の文字の並びになります。</div></div>
+<div class="k-quiz" data-id="mojibake-2"><div class="k-q">問2　次のコードを実行するとどうなる？
+import zipfile
+zipfile.ZipFile(&quot;n.zip&quot;, &quot;w&quot;, metadata_encoding=&quot;cp932&quot;)</div><button type="button">TypeError</button><button type="button">LookupError</button><button type="button" data-ok>ValueError</button><div class="k-exp" hidden>metadata_encoding は読み込み専用で、w と一緒には使えません。</div></div>
+<div class="k-quiz" data-id="mojibake-3"><div class="k-q">問3　Python が日本語の名前を書いた zip で化けにくいのはなぜ？</div><button type="button" data-ok>ASCII でない名前は UTF-8 で書き、その印を付けるから</button><button type="button">名前を英字に置きかえるから</button><button type="button">名前を2回書くから</button><div class="k-exp" hidden>flag_bits の 0x800 がその印です。</div></div>
+<div class="k-quiz" data-id="mojibake-4"><div class="k-q">問4　metadata_encoding が使えるのはどの版から？</div><button type="button">Python 3.13</button><button type="button" data-ok>Python 3.11</button><button type="button">Python 3.6</button><div class="k-exp" hidden>3.11 で追加されました。</div></div>
+<div class="k-quiz" data-id="mojibake-5"><div class="k-q">問5　encode(&quot;cp437&quot;) で戻せるのはなぜ？</div><button type="button">cp437 は日本語の文字コードだから</button><button type="button" data-ok>cp437 は 256 通りのバイトに1文字ずつ対応するから</button><button type="button">zip が自動で控えを持つから</button><div class="k-exp" hidden>化けた文字から元のバイトに戻し、cp932 で読み直せます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>作った zip を持ち運ぶ人に</small><a href="https://www.amazon.co.jp/s?k=USB%E3%83%A1%E3%83%A2%E3%83%AA%2064GB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでUSBメモリを探す</a></li><li><small>手元で文法を引きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E3%83%9D%E3%82%B1%E3%83%83%E3%83%88%E3%83%AA%E3%83%95%E3%82%A1%E3%83%AC%E3%83%B3%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython のリファレンス本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-zipfile/content-encoding/"><b>中身の文字コード</b></a><a class="k-card" href="/python-zipfile/namelist-files/"><b>中の一覧を出す</b></a></div>
+<div class="k-pager"><a href="/python-zipfile/per-file/">← 前: 方式を混ぜる</a><a href="/python-zipfile/content-encoding/">次: 中身の文字コード →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題は Python 3.12.10 で実行して確かめました。</li><li>版によって使える機能が違う所は、本文に版を書いています。表示している実行結果は Python 3.12.10 (Windows) で確かめたものです。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-zipfile/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-zipfile/about/">このサイトについて</a></div></div></footer>
+<script src="/python-zipfile/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>表示が-0.00になる｜マイナスゼロを消すz指定 | Pythonの丸めと誤差ノート</title>
+<meta name="description" content="f&quot;{x:z.2f}&quot; とすると、丸めて0になった負の値は 0.00 と表示されます。z は Python 3.11 から使えます。">
+<link rel="canonical" href="https://shoujikireview.com/python-marume/minus-zero/">
+<meta property="og:title" content="表示が-0.00になる｜マイナスゼロを消すz指定 | Pythonの丸めと誤差ノート"><meta property="og:description" content="f&quot;{x:z.2f}&quot; とすると、丸めて0になった負の値は 0.00 と表示されます。z は Python 3.11 から使えます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-marume/minus-zero/">
+<link rel="icon" href="/python-marume/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-marume/_kit/kit.css">
+<link rel="stylesheet" href="/python-marume/assets/site.css">
+<link rel="stylesheet" href="/python-marume/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"表示が-0.00になる｜マイナスゼロを消すz指定","description":"f\"{x:z.2f}\" とすると、丸めて0になった負の値は 0.00 と表示されます。z は Python 3.11 から使えます。","url":"https://shoujikireview.com/python-marume/minus-zero/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonの丸めと誤差ノート","url":"https://shoujikireview.com/python-marume/","description":"Python の round や表示の桁、割り算、小数の比較で困る場面を、1ページ1つの問いでまとめたサイトです。コードと実行結果は Python 3.12.10 で確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"-0.00を消す 確認クイズ","url":"https://shoujikireview.com/python-marume/minus-zero/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nprint(f\"{-0.4:.0f}\")","acceptedAnswer":{"@type":"Answer","text":"-0"}},{"@type":"Question","name":"次のコードの表示は？\nprint(round(-0.4, 0))","acceptedAnswer":{"@type":"Answer","text":"-0.0"}},{"@type":"Question","name":"abs(x) で -0.00 を直す方法の問題点は？","acceptedAnswer":{"@type":"Answer","text":"本当に負の値も正になる"}},{"@type":"Question","name":"書式の z 指定で表示が変わるのは、どんな値？","acceptedAnswer":{"@type":"Answer","text":"丸めると負の0になる値"}},{"@type":"Question","name":"差の判定で -0.0 < 0 はどうなる？","acceptedAnswer":{"@type":"Answer","text":"False"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-marume/"},{"@type":"ListItem","position":2,"name":"表示の桁","item":"https://shoujikireview.com/python-marume/hyouji/"},{"@type":"ListItem","position":3,"name":"-0.00を消す","item":"https://shoujikireview.com/python-marume/minus-zero/"}]}</script>
+</head>
+<body data-base="/python-marume/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-marume/"><img src="/python-marume/_kit/chars/owl.svg" alt="">Pythonの丸めと誤差ノート</a>
+  <nav class="k-nav"><a href="/python-marume/marume/">丸め</a><a href="/python-marume/hyouji/">表示の桁</a><a href="/python-marume/seisuu/">整数と割り算</a><a href="/python-marume/hikaku/">比較と判定</a><a href="/python-marume/shuukei/">集計</a><a href="/python-marume/ichiran/">索引</a><a href="/python-marume/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-marume/">トップ</a> › <a href="/python-marume/hyouji/">表示の桁</a> › -0.00を消す</div>
+<span class="k-tag">表示の桁</span>
+<h1>表示が-0.00になる｜マイナスゼロを消すz指定</h1>
+<div class="k-meta"><span>Python 3.12.10 で確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-marume/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">ほぼ0の差を表示したら、-0.00 になって見た目が変なの。</div></div><div class="k-say"><div class="k-who"><img src="/python-marume/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">負の小さな値を丸めると、符号だけが残るのじゃ。書式の z で消せるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>f&quot;{x:z.2f}&quot;</b> とすると、丸めて0になった負の値は 0.00 と表示されます。z は Python 3.11 から使えます。</div>
+<h2>符号が残る例</h2>
+<p class="pl">z の有無</p><pre class="code">d = -0.001&#10;print(f"&#123;d:.2f&#125;")&#10;print(f"&#123;d:z.2f&#125;")&#10;print(f"&#123;-0.02:z.2f&#125;")</pre><p class="pl">実行結果</p><pre class="out">-0.00&#10;0.00&#10;-0.02</pre>
+<div class="k-table"><table><tr><th>値</th><th>.2f</th><th>z.2f</th></tr><tr><td>-0.001</td><td>-0.00</td><td>0.00</td></tr><tr><td>-0.02</td><td>-0.02</td><td>-0.02</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-marume/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">abs を使って符号を消せばいいのでは？</div></div><div class="k-say"><div class="k-who"><img src="/python-marume/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">本当の負の値まで正になってしまう。z は丸めた結果が0のときだけじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>数値型の基本から学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8%20%E6%95%B0%E5%80%A4%20%E5%9F%BA%E7%A4%8E&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li><li><small>本の丸め方の表に印を付ける人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E3%82%A4%E3%83%B3%E3%83%87%E3%83%83%E3%82%AF%E3%82%B9%20%E7%B4%B0%E3%81%84&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで付せんセットを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-marume/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="minus-zero-1"><div class="k-q">問1　次のコードの表示は？
+print(f&quot;{-0.4:.0f}&quot;)</div><button type="button">0</button><button type="button">-1</button><button type="button" data-ok>-0</button><div class="k-exp" hidden>-0.4は整数に丸めると0ですが、負の符号が残ります。</div></div>
+<div class="k-quiz" data-id="minus-zero-2"><div class="k-q">問2　次のコードの表示は？
+print(round(-0.4, 0))</div><button type="button">0.0</button><button type="button" data-ok>-0.0</button><button type="button">-0</button><div class="k-exp" hidden>floatのまま丸めると、負の0になります。</div></div>
+<div class="k-quiz" data-id="minus-zero-3"><div class="k-q">問3　abs(x) で -0.00 を直す方法の問題点は？</div><button type="button">文字列になる</button><button type="button" data-ok>本当に負の値も正になる</button><button type="button">小数の桁が消える</button><div class="k-exp" hidden>符号が必要な -0.02 まで正になります。</div></div>
+<div class="k-quiz" data-id="minus-zero-4"><div class="k-q">問4　書式の z 指定で表示が変わるのは、どんな値？</div><button type="button">正の整数の値</button><button type="button" data-ok>丸めると負の0になる値</button><button type="button">負の値すべて</button><div class="k-exp" hidden>丸めても0にならない負の値は、符号が残ります。</div></div>
+<div class="k-quiz" data-id="minus-zero-5"><div class="k-q">問5　差の判定で -0.0 &lt; 0 はどうなる？</div><button type="button">エラー</button><button type="button">True</button><button type="button" data-ok>False</button><div class="k-exp" hidden>-0.0 と 0 は等しいので、小さいとは判定されません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>仕事で書き方を何度も引く人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引きレシピ本を探す</a></li><li><small>表とコードを並べて見比べる人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-marume/round-to-format/"><b>末尾の0が出ない</b></a><a class="k-card" href="/python-marume/shikii/"><b>境目の判定</b></a><a class="k-card" href="/python-string/decimal-places/"><b>floatの小数点以下の桁数を指定して表示する</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-marume/round-to-format/">← 前: 末尾の0が出ない</a><a href="/python-marume/amari-fu/">次: 負の数の余り →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題は Python 3.12.10 で実行して確かめました。</li><li>表示やエラー文は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-marume/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-marume/about/">このサイトについて</a></div></div></footer>
+<script src="/python-marume/assets/app.js" defer></script>
+</body>
+</html>

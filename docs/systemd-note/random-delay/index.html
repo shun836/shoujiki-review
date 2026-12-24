@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RandomizedDelaySec=で実行を分散する｜AccuracySecとの違い | systemdのタイマーとサービスノート</title>
+<meta name="description" content="RandomizedDelaySec= は、0から指定の値までのランダムな遅れを足します。AccuracySec= は起床をまとめる設定で、目的が逆です。">
+<link rel="canonical" href="https://shoujikireview.com/systemd-note/random-delay/">
+<meta property="og:title" content="RandomizedDelaySec=で実行を分散する｜AccuracySecとの違い | systemdのタイマーとサービスノート"><meta property="og:description" content="RandomizedDelaySec= は、0から指定の値までのランダムな遅れを足します。AccuracySec= は起床をまとめる設定で、目的が逆です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/systemd-note/random-delay/">
+<link rel="icon" href="/systemd-note/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/systemd-note/_kit/kit.css">
+<link rel="stylesheet" href="/systemd-note/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"RandomizedDelaySec=で実行を分散する｜AccuracySecとの違い","description":"RandomizedDelaySec= は、0から指定の値までのランダムな遅れを足します。AccuracySec= は起床をまとめる設定で、目的が逆です。","url":"https://shoujikireview.com/systemd-note/random-delay/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"systemdのタイマーとサービスノート","url":"https://shoujikireview.com/systemd-note/","description":"systemd の .timer と .service の書き方を、1ページに1つの場面で。OnCalendar の式と次に当てはまる時刻、Persistent=、After= と Requires= の違いを、練習問題で確かめられます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"RandomizedDelaySec= 確認クイズ","url":"https://shoujikireview.com/systemd-note/random-delay/#drill","hasPart":[{"@type":"Question","name":"*-*-* 01:00:00 に RandomizedDelaySec=30min を足すと、遅れを足した後の時刻の範囲は？","acceptedAnswer":{"@type":"Answer","text":"01:00から01:30"}},{"@type":"Question","name":"RandomizedDelaySec= の既定の値は？","acceptedAnswer":{"@type":"Answer","text":"0"}},{"@type":"Question","name":"毎回の遅れをそのタイマーで同じ値にする設定は？","acceptedAnswer":{"@type":"Answer","text":"FixedRandomDelay=true"}},{"@type":"Question","name":"多くの機械が同時にサーバーへ来るのを避ける設定は？","acceptedAnswer":{"@type":"Answer","text":"RandomizedDelaySec="}},{"@type":"Question","name":"FixedRandomDelay=true が意味を持つ条件は？","acceptedAnswer":{"@type":"Answer","text":"RandomizedDelaySec が0でない"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/systemd-note/"},{"@type":"ListItem","position":2,"name":"タイマーの設定","item":"https://shoujikireview.com/systemd-note/timer/"},{"@type":"ListItem","position":3,"name":"RandomizedDelaySec=","item":"https://shoujikireview.com/systemd-note/random-delay/"}]}</script>
+</head>
+<body data-base="/systemd-note/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/systemd-note/"><img src="/systemd-note/_kit/chars/owl.svg" alt="">systemdのタイマーとサービスノート</a>
+  <nav class="k-nav"><a href="/systemd-note/cal/">OnCalendarと時間の書き方</a><a href="/systemd-note/timer/">タイマーの設定</a><a href="/systemd-note/service/">サービスの設定</a><a href="/systemd-note/unit/">順番と置き場所</a><a href="/systemd-note/ichiran/">索引</a><a href="/systemd-note/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/systemd-note/">トップ</a> › <a href="/systemd-note/timer/">タイマーの設定</a> › RandomizedDelaySec=</div>
+<span class="k-tag">タイマーの設定</span>
+<h1>RandomizedDelaySec=で実行を分散する｜AccuracySecとの違い</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/systemd-note/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">何台もの機械が0時ちょうどに同じサーバーへ集まると困るの。</div></div><div class="k-say"><div class="k-who"><img src="/systemd-note/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">ランダムな遅れを足して、ばらけさせるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>RandomizedDelaySec=</b> は、0から指定の値までの<b>ランダムな遅れ</b>を足します。AccuracySec= は起床をまとめる設定で、目的が逆です。</div>
+<div class="k-table"><table><tr><th>設定</th><th>ねらい</th><th>既定</th></tr><tr><td>AccuracySec=</td><td>起こすのをまとめる</td><td>1分</td></tr><tr><td>RandomizedDelaySec=</td><td>起こすのを散らす</td><td>0</td></tr><tr><td>FixedRandomDelay=</td><td>遅れを毎回同じにする</td><td>false</td></tr></table></div>
+<h2>しっかり散らしたいとき</h2>
+<p>AccuracySec=1us にして、RandomizedDelaySec= を大きめにします。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/systemd-note/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">遅れは予定より前にも後にも付く？</div></div><div class="k-say"><div class="k-who"><img src="/systemd-note/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">足すだけじゃ。予定より前にはならぬ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>複数台で分散を試したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%B9%E3%82%A4%E3%83%83%E3%83%81%E3%83%B3%E3%82%B0%E3%83%8F%E3%83%96%205%E3%83%9D%E3%83%BC%E3%83%88&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでネットワークのハブを探す</a></li><li><small>機械どうしをつなぐ人に</small><a href="https://www.amazon.co.jp/s?k=LAN%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB%20Cat6%202m&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでLANケーブルを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/systemd-note/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="random-delay-1"><div class="k-q">問1　*-*-* 01:00:00 に RandomizedDelaySec=30min を足すと、遅れを足した後の時刻の範囲は？</div><button type="button">00:30から01:30</button><button type="button" data-ok>01:00から01:30</button><button type="button">01:30ちょうど</button><div class="k-exp" hidden>0から30分の遅れを足します。</div></div>
+<div class="k-quiz" data-id="random-delay-2"><div class="k-q">問2　RandomizedDelaySec= の既定の値は？</div><button type="button" data-ok>0</button><button type="button">1時間</button><button type="button">1分</button><div class="k-exp" hidden>指定しなければ遅れはありません。</div></div>
+<div class="k-quiz" data-id="random-delay-3"><div class="k-q">問3　毎回の遅れをそのタイマーで同じ値にする設定は？</div><button type="button">Persistent=true</button><button type="button">AccuracySec=0</button><button type="button" data-ok>FixedRandomDelay=true</button><div class="k-exp" hidden>遅れが決まった値になります。</div></div>
+<div class="k-quiz" data-id="random-delay-4"><div class="k-q">問4　多くの機械が同時にサーバーへ来るのを避ける設定は？</div><button type="button">AccuracySec=1us だけ</button><button type="button">OnClockChange=</button><button type="button" data-ok>RandomizedDelaySec=</button><div class="k-exp" hidden>時間の幅に散らします。</div></div>
+<div class="k-quiz" data-id="random-delay-5"><div class="k-q">問5　FixedRandomDelay=true が意味を持つ条件は？</div><button type="button">AccuracySec が1時間</button><button type="button" data-ok>RandomizedDelaySec が0でない</button><button type="button">Persistent が有効</button><div class="k-exp" hidden>遅れが0なら固定する値がありません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>予備の学習機をそろえたい人に</small><a href="https://www.amazon.co.jp/s?k=Raspberry%20Pi%204%20%E6%9C%AC%E4%BD%93&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでRaspberry Pi 本体を探す</a></li><li><small>どの機械かを区別したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A9%E3%83%99%E3%83%AB%E3%82%B7%E3%83%BC%E3%83%AB%20%E6%89%8B%E6%9B%B8%E3%81%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでラベルシールを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/systemd-note/accuracy/"><b>AccuracySec=</b></a><a class="k-card" href="/systemd-note/persistent/"><b>Persistent=</b></a></div>
+<div class="k-pager"><a href="/systemd-note/accuracy/">← 前: AccuracySec=</a><a href="/systemd-note/suspend/">次: スリープとタイマー →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://man7.org/linux/man-pages/man5/systemd.timer.5.html" rel="noopener">Linux man-pages「systemd.timer」</a> (2026年12月25日に確認)</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/systemd-note/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/systemd-note/about/">このサイトについて</a></div></div></footer>
+<script src="/systemd-note/assets/app.js" defer></script>
+</body>
+</html>

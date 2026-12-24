@@ -1,0 +1,14 @@
+# Pythonのsqlite3の使い方ノート
+
+Python の sqlite3 でつまずく場面を、「表がないと言われる」「? に値を渡せない」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で確かめています。
+
+- [sqlite3で「no such table」が出る？connectは無いファイルを新しく作る](https://shoujikireview.com/python-sqlite/new-file/): sqlite3.connect() は、指定した場所にファイルがなければ空のデータベースを新しく作ります。名前の打ち間違いや実行するフォルダの違いで、表のない別のファイルを開くのが原因になります。
+- [sqlite3で無いファイルを新しく作らせない方法は？uri=Trueとmode=rw](https://shoujikireview.com/python-sqlite/no-create/): sqlite3.connect("file:shop.db?mode=rw", uri=True) は、ファイルが無ければ OperationalError になります。読むだけなら mode=ro を使います。
+- [sqlite3の":memory:"は接続ごとに別？もう1つの接続から表が見えない](https://shoujikireview.com/python-sqlite/memory-db/): connect(":memory:") はメモリ上にデータベースを作ります。別の connect には中身が見えず、close すると消えます。
+- [Cannot operate on a closed databaseの原因は？closeした後に使っている](https://shoujikireview.com/python-sqlite/closed-use/): close() した接続やそのカーソルを使うと ProgrammingError になります。結果を fetchall で受け取ってから閉じる順にします。
+- [sqlite3のDBファイルが削除できない？WindowsのPermissionErrorとclose](https://shoujikireview.com/python-sqlite/delete-locked/): Windows では、接続を close() していないデータベースのファイルは削除できません。with con: は閉じないので、close() を呼んでから削除します。
+- [SQLite objects created in a threadのエラー｜別スレッドで接続を使う](https://shoujikireview.com/python-sqlite/thread-check/): sqlite3 の接続は、既定では 作ったスレッドでしか使えません。処理するスレッドの中で connect() するのが分かりやすい直し方です。
+- [sqlite3でO'Brienを入れると構文エラー？値は?で渡す](https://shoujikireview.com/python-sqlite/quote-value/): f文字列で値を SQL に埋めると、値の中の ' で文が崩れます。execute の2番目の引数にタプルで渡せば、そのまま保存でき、SQL として解釈されることもありません。
+- [Incorrect number of bindings suppliedの原因は？(name,)のカンマ忘れ](https://shoujikireview.com/python-sqlite/tuple-comma/): ("abc") はただの文字列なので、1文字ずつ3個の値と数えられます。値が1つでも ("abc",) のようにカンマを付けたタプルか、リストで渡します。
+
+全ページの一覧: https://shoujikireview.com/python-sqlite/sitemap.xml

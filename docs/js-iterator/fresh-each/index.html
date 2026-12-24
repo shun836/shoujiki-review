@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>何度でも回せるジェネレータの作り方 | JavaScriptのイテレータとジェネレータノート</title>
+<meta name="description" content="Symbol.iterator がジェネレータ関数を呼び直すオブジェクトにすると、配列に貯めずに何度でも回せます。">
+<link rel="canonical" href="https://shoujikireview.com/js-iterator/fresh-each/">
+<meta property="og:title" content="何度でも回せるジェネレータの作り方 | JavaScriptのイテレータとジェネレータノート"><meta property="og:description" content="Symbol.iterator がジェネレータ関数を呼び直すオブジェクトにすると、配列に貯めずに何度でも回せます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-iterator/fresh-each/">
+<link rel="icon" href="/js-iterator/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-iterator/_kit/kit.css">
+<link rel="stylesheet" href="/js-iterator/assets/site.css">
+<link rel="stylesheet" href="/js-iterator/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"何度でも回せるジェネレータの作り方","description":"Symbol.iterator がジェネレータ関数を呼び直すオブジェクトにすると、配列に貯めずに何度でも回せます。","url":"https://shoujikireview.com/js-iterator/fresh-each/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"JavaScriptのイテレータとジェネレータノート","url":"https://shoujikireview.com/js-iterator/","description":"for of で回せる値、next の戻り値、yield、途中でやめたときの動き。JavaScript の反復で迷う場面を、1ページに1つずつ実行結果つきでまとめました。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"何度も回したい 確認クイズ","url":"https://shoujikireview.com/js-iterator/fresh-each/#drill","hasPart":[{"@type":"Question","name":"次の JavaScript を実行すると表示されるのはどれ？ let c = 0; function* g() { c++; yield 1; } const o = { [Symbol.iterator]: g }; [...o]; [...o]; console.log(c);","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"次の JavaScript を実行すると表示されるのはどれ？ let x = 1; function* g() { yield x; } const o = { [Symbol.iterator]: g }; const a = [...o]; x = 2; console.log(a[0], [...o][0]);","acceptedAnswer":{"@type":"Answer","text":"1 2"}},{"@type":"Question","name":"次の JavaScript を実行すると表示されるのはどれ？ function* g() { yield 1; } console.log([...g()].length + [...g()].length);","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"次の JavaScript を実行すると表示されるのはどれ？ function* g() { yield 1; } const o = { [Symbol.iterator]: g() }; try { [...o]; console.log(\"ok\"); } catch (e) { console.log(e.name); }","acceptedAnswer":{"@type":"Answer","text":"TypeError"}},{"@type":"Question","name":"結果が数百万件で、2回読む。メモリを増やさない方法はどれ？","acceptedAnswer":{"@type":"Answer","text":"ジェネレータ関数を2回呼ぶ"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-iterator/"},{"@type":"ListItem","position":2,"name":"1回しか回せない","item":"https://shoujikireview.com/js-iterator/ikkai/"},{"@type":"ListItem","position":3,"name":"何度も回したい","item":"https://shoujikireview.com/js-iterator/fresh-each/"}]}</script>
+</head>
+<body data-base="/js-iterator/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-iterator/"><img src="/js-iterator/_kit/chars/owl.svg" alt="">JavaScriptのイテレータとジェネレータノート</a>
+  <nav class="k-nav"><a href="/js-iterator/mawaru/">回せる値</a><a href="/js-iterator/next/">next の戻り値</a><a href="/js-iterator/yield/">yield</a><a href="/js-iterator/tochu/">途中でやめる</a><a href="/js-iterator/ikkai/">1回しか回せない</a><a href="/js-iterator/ichiran/">索引</a><a href="/js-iterator/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-iterator/">トップ</a> › <a href="/js-iterator/ikkai/">1回しか回せない</a> › 何度も回したい</div>
+<span class="k-tag">1回しか回せない</span>
+<h1>何度でも回せるジェネレータの作り方</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-iterator/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">配列にすると大きすぎる。でも2回読みたいときはどうすればいい？</div></div><div class="k-say"><div class="k-who"><img src="/js-iterator/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">ジェネレータ関数を呼び直すか、呼ぶたびに新しく作るオブジェクトにすればよいのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>Symbol.iterator がジェネレータ関数を呼び直す</b>オブジェクトにすると、配列に貯めずに何度でも回せます。</div>
+<h2>実行して確かめた例</h2>
+<p class="pl">コード</p><pre class="code">function&#42; evens() &#123; for (let n = 2; n &lt;= 6; n += 2) yield n; &#125;&#10;const again = &#123; [Symbol.iterator&#93;: evens &#125;;&#10;console.log([...again&#93;);&#10;console.log([...again&#93;);</pre><p class="pl">コンソールの表示</p><pre class="out">[2, 4, 6&#93;&#10;[2, 4, 6&#93;</pre>
+<div class="k-point"><b>値は毎回作り直される</b>2回目も計算をやり直します。重い計算や、結果が変わる処理には向きません。</div>
+<h2>使い分けと動き方</h2>
+<div class="k-table"><table><tr><th>方法</th><th>メモリ</th><th>2回目の計算</th></tr><tr><td>配列にためる</td><td>件数分を使う</td><td>しない</td></tr><tr><td>関数を呼び直す</td><td>ためない</td><td>やり直す</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-iterator/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">const it = evens(); を渡し回すのと何が違うの？</div></div><div class="k-say"><div class="k-who"><img src="/js-iterator/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">it は読み手が1つだけじゃ。again は回すたびに新しい読み手が生まれるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>メソッドの戻り値を手元で引きたい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E3%83%AA%E3%83%95%E3%82%A1%E3%83%AC%E3%83%B3%E3%82%B9%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScript のリファレンス本を探す</a></li><li><small>件数の多いデータの扱い方まで知りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%A2%E3%83%AB%E3%82%B4%E3%83%AA%E3%82%BA%E3%83%A0%20%E3%83%87%E3%83%BC%E3%82%BF%E6%A7%8B%E9%80%A0%20%E5%85%A5%E9%96%80%20JavaScript&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでアルゴリズムとデータ構造の本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-iterator/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="fresh-each-1"><div class="k-q">問1　次の JavaScript を実行すると表示されるのはどれ？ let c = 0; function* g() { c++; yield 1; } const o = { [Symbol.iterator]: g }; [...o]; [...o]; console.log(c);</div><button type="button">1</button><button type="button" data-ok>2</button><button type="button">0</button><button type="button">4</button><div class="k-exp" hidden>回すたびに本体が最初から実行されます。</div></div>
+<div class="k-quiz" data-id="fresh-each-2"><div class="k-q">問2　次の JavaScript を実行すると表示されるのはどれ？ let x = 1; function* g() { yield x; } const o = { [Symbol.iterator]: g }; const a = [...o]; x = 2; console.log(a[0], [...o][0]);</div><button type="button">2 1</button><button type="button">1 1</button><button type="button" data-ok>1 2</button><button type="button">2 2</button><div class="k-exp" hidden>配列 a は作った時の値、2回目の反復は今の x を読みます。</div></div>
+<div class="k-quiz" data-id="fresh-each-3"><div class="k-q">問3　次の JavaScript を実行すると表示されるのはどれ？ function* g() { yield 1; } console.log([...g()].length + [...g()].length);</div><button type="button">TypeError</button><button type="button">0</button><button type="button" data-ok>2</button><button type="button">1</button><div class="k-exp" hidden>呼び直した結果はそれぞれ別の読み手です。</div></div>
+<div class="k-quiz" data-id="fresh-each-4"><div class="k-q">問4　次の JavaScript を実行すると表示されるのはどれ？ function* g() { yield 1; } const o = { [Symbol.iterator]: g() }; try { [...o]; console.log(&quot;ok&quot;); } catch (e) { console.log(e.name); }</div><button type="button">SyntaxError</button><button type="button">ok</button><button type="button">[1]</button><button type="button" data-ok>TypeError</button><div class="k-exp" hidden>g() と呼んだ結果は関数ではないため、Symbol.iterator には使えません。</div></div>
+<div class="k-quiz" data-id="fresh-each-5"><div class="k-q">問5　結果が数百万件で、2回読む。メモリを増やさない方法はどれ？</div><button type="button">同じジェネレータオブジェクトを2回回す</button><button type="button" data-ok>ジェネレータ関数を2回呼ぶ</button><button type="button">[...g()] で保存して使う</button><button type="button">Array.from(g()) で保存して使う</button><div class="k-exp" hidden>配列にすると全件を持ちます。同じオブジェクトでは2回目が空です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>反復やジェネレータを基礎から学び直す人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScript の入門書を探す</a></li><li><small>コードの範囲選択やコピーが多い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9E%E3%82%A6%E3%82%B9%20%E9%9D%99%E9%9F%B3%20%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%AC%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで静音マウスを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-iterator/only-once/"><b>1回しか回せない</b></a><a class="k-card" href="/js-iterator/yield-class/"><b>*[Symbol.iterator]</b></a><a class="k-card" href="/js-iterator/lazy/"><b>1件ずつ処理をつなぐ</b></a><a class="k-card" href="/python-generator/two-iterators/"><b>Python で読み手を2つ作る</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-iterator/only-once/">← 前: 1回しか回せない</a><a href="/js-iterator/share/">次: 残りを続きから読む →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例とクイズのコードは Microsoft Edge で実行し、表示内容を照合しました。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-iterator/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-iterator/about/">このサイトについて</a></div></div></footer>
+<script src="/js-iterator/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>propertyで読むだけにしたリストがappendで変わってしまう時 | Pythonのpropertyと属性ノート</title>
+<meta name="description" content="property が禁じるのは 属性への代入で、返した物の中身の変更は止めません。tuple や list の写しを返すと、元は変わりません。">
+<link rel="canonical" href="https://shoujikireview.com/python-property/readonly-list/">
+<meta property="og:title" content="propertyで読むだけにしたリストがappendで変わってしまう時 | Pythonのpropertyと属性ノート"><meta property="og:description" content="property が禁じるのは 属性への代入で、返した物の中身の変更は止めません。tuple や list の写しを返すと、元は変わりません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-property/readonly-list/">
+<link rel="icon" href="/python-property/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-property/_kit/kit.css">
+<link rel="stylesheet" href="/python-property/assets/site.css">
+<link rel="stylesheet" href="/python-property/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"propertyで読むだけにしたリストがappendで変わってしまう時","description":"property が禁じるのは 属性への代入で、返した物の中身の変更は止めません。tuple や list の写しを返すと、元は変わりません。","url":"https://shoujikireview.com/python-property/readonly-list/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのpropertyと属性ノート","url":"https://shoujikireview.com/python-property/","description":"Python で「property に代入できない」「setter の確かめが効かない」「__slots__ を付けたら vars() が使えない」といった場面を、1ページ1つの問いで確かめるサイトです。コードと実行結果は Python …","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"読むだけのリスト 確認クイズ","url":"https://shoujikireview.com/python-property/readonly-list/#drill","hasPart":[{"@type":"Question","name":"Python 3.12で次のコードを実行した表示は？\nclass C:\n    def __init__(self):\n        self._a = [1]\n    @property\n    def a(self):\n        return list(self._a)\nc = C()\nc.a.append(2)\nprint(c.a)","acceptedAnswer":{"@type":"Answer","text":"[1]"}},{"@type":"Question","name":"Python 3.12で次のコードを実行した表示は？\nclass C:\n    def __init__(self):\n        self._d = {\"x\": 1}\n    @property\n    def d(self):\n        return self._d\nc = C()\nc.d[\"x\"] = 9\nprint(c.d[\"x\"])","acceptedAnswer":{"@type":"Answer","text":"9"}},{"@type":"Question","name":"setter の無い property が返すリストに、外から append できるのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"append は属性への代入ではなく、返ったリストの変更だから"}},{"@type":"Question","name":"getter で list(self._items) を返すように変えたとき、起きることは？","acceptedAnswer":{"@type":"Answer","text":"外で足しても元のリストは変わらない"}},{"@type":"Question","name":"getter が tuple を返しても、外から中身を変えられてしまうのはどんな場合？","acceptedAnswer":{"@type":"Answer","text":"要素がリストなど、書き換えられる物の場合"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-property/"},{"@type":"ListItem","position":2,"name":"読むだけの属性","item":"https://shoujikireview.com/python-property/ro/"},{"@type":"ListItem","position":3,"name":"読むだけのリスト","item":"https://shoujikireview.com/python-property/readonly-list/"}]}</script>
+</head>
+<body data-base="/python-property/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-property/"><img src="/python-property/_kit/chars/owl.svg" alt="">Pythonのpropertyと属性ノート</a>
+  <nav class="k-nav"><a href="/python-property/ro/">読むだけの属性</a><a href="/python-property/check/">値の確かめ</a><a href="/python-property/calc/">計算する属性</a><a href="/python-property/cv/">クラス変数との違い</a><a href="/python-property/slots/">__slots__</a><a href="/python-property/ichiran/">索引</a><a href="/python-property/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-property/">トップ</a> › <a href="/python-property/ro/">読むだけの属性</a> › 読むだけのリスト</div>
+<span class="k-tag">読むだけの属性</span>
+<h1>propertyで読むだけにしたリストがappendで変わってしまう時</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-property/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">items は読むだけにしたのに、append したら中身が増えたの。</div></div><div class="k-say"><div class="k-who"><img src="/python-property/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">止まるのは items への代入だけじゃ。返したリストそのものは書き換えられるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>property が禁じるのは <b>属性への代入</b>で、返した物の中身の変更は止めません。<b>tuple や list の写しを返す</b>と、元は変わりません。</div>
+<h2>元のリストがそのまま返る</h2>
+<p class="pl">元のリストがそのまま返る</p><pre class="code">class Cart:&#10;    def __init__(self):&#10;        self._items = ["pen"&#93;&#10;&#10;    @property&#10;    def items(self):&#10;        return self._items&#10;&#10;c = Cart()&#10;c.items.append("cup")&#10;print(c.items)</pre><p class="pl">実行結果</p><pre class="out">['pen', 'cup'&#93;</pre>
+<h2>tupleにして返す</h2>
+<p class="pl">tupleにして返す</p><pre class="code">class Cart:&#10;    def __init__(self):&#10;        self._items = ["pen"&#93;&#10;&#10;    @property&#10;    def items(self):&#10;        return tuple(self._items)&#10;&#10;c = Cart()&#10;print(c.items)&#10;c.items.append("cup")</pre><p class="pl">実行結果</p><pre class="out">('pen',)&#10;AttributeError: 'tuple' object has no attribute 'append'</pre>
+<h2>返し方と書き換え</h2>
+<div class="k-table"><table><tr><th>getter の返し方</th><th>受け取った側の append</th></tr><tr><td>self._items</td><td>元のリストが増える</td></tr><tr><td>list(self._items)</td><td>写しが増えるだけ</td></tr><tr><td>tuple(self._items)</td><td>AttributeError で止まる</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-property/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">setter が無いから、何をしても安全だと思ったの。</div></div><div class="k-say"><div class="k-who"><img src="/python-property/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">守られるのは代入だけじゃ。中身は別の話じゃぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>属性を探す仕組みや特殊メソッドまで知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%AE%9F%E8%B7%B5%E5%85%A5%E9%96%80%20%E4%B8%AD%E7%B4%9A%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 中級者向けの本を探す</a></li><li><small>小さなクラスを自分で書いて試したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%20%E7%B7%B4%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-property/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="readonly-list-1"><div class="k-q">問1　Python 3.12で次のコードを実行した表示は？
+class C:
+    def __init__(self):
+        self._a = [1]
+    @property
+    def a(self):
+        return list(self._a)
+c = C()
+c.a.append(2)
+print(c.a)</div><button type="button">[2]</button><button type="button" data-ok>[1]</button><button type="button">[1, 2]</button><div class="k-exp" hidden>読むたびに新しい写しを返すので、写しに足した 2 は残りません。</div></div>
+<div class="k-quiz" data-id="readonly-list-2"><div class="k-q">問2　Python 3.12で次のコードを実行した表示は？
+class C:
+    def __init__(self):
+        self._d = {&quot;x&quot;: 1}
+    @property
+    def d(self):
+        return self._d
+c = C()
+c.d[&quot;x&quot;] = 9
+print(c.d[&quot;x&quot;])</div><button type="button">1</button><button type="button" data-ok>9</button><button type="button">KeyError</button><div class="k-exp" hidden>返しているのは元の辞書なので、中の値を入れ替えられます。</div></div>
+<div class="k-quiz" data-id="readonly-list-3"><div class="k-q">問3　setter の無い property が返すリストに、外から append できるのはなぜ？</div><button type="button">property は1回目の読み出しにしか働かないから</button><button type="button">append だけは setter を自動で作るから</button><button type="button" data-ok>append は属性への代入ではなく、返ったリストの変更だから</button><div class="k-exp" hidden>getter が返したリストは、元と同じ物です。</div></div>
+<div class="k-quiz" data-id="readonly-list-4"><div class="k-q">問4　getter で list(self._items) を返すように変えたとき、起きることは？</div><button type="button">外で足すと例外になる</button><button type="button">中に入っている要素まですべて複製される</button><button type="button" data-ok>外で足しても元のリストは変わらない</button><div class="k-exp" hidden>list() は外側だけの写しなので、例外は出ず、中の要素は同じ物です。</div></div>
+<div class="k-quiz" data-id="readonly-list-5"><div class="k-q">問5　getter が tuple を返しても、外から中身を変えられてしまうのはどんな場合？</div><button type="button" data-ok>要素がリストなど、書き換えられる物の場合</button><button type="button">要素が文字列の場合</button><button type="button">要素が整数の場合</button><div class="k-exp" hidden>tuple は並びを固定するだけで、要素のリストは書き換えられます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>下線やかっこの入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li><li><small>どの名前がどこに保存されるか図に描いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-property/init-assign-readonly/"><b>__init__で出るno setter</b></a><a class="k-card" href="/python-property/list-append-setter/"><b>appendは素通り</b></a></div>
+<div class="k-pager"><a href="/python-property/init-assign-readonly/">← 前: __init__で出るno setter</a><a href="/python-property/no-vars/">次: vars()に出ない →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は Python 3.12.10 で実行して確かめました。</li><li>エラー文や表示は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-property/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-property/about/">このサイトについて</a></div></div></footer>
+<script src="/python-property/assets/app.js" defer></script>
+</body>
+</html>

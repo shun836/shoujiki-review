@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Persistent=trueとは｜電源が切れていた分を後で実行 | systemdのタイマーとサービスノート</title>
+<meta name="description" content="Persistent=true は前回起こした時刻をディスクに残し、止まっていた間に1回でも予定があれば、すぐに起こします。OnCalendar= のタイマーだけが対象です。">
+<link rel="canonical" href="https://shoujikireview.com/systemd-note/persistent/">
+<meta property="og:title" content="Persistent=trueとは｜電源が切れていた分を後で実行 | systemdのタイマーとサービスノート"><meta property="og:description" content="Persistent=true は前回起こした時刻をディスクに残し、止まっていた間に1回でも予定があれば、すぐに起こします。OnCalendar= のタイマーだけが対象です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/systemd-note/persistent/">
+<link rel="icon" href="/systemd-note/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/systemd-note/_kit/kit.css">
+<link rel="stylesheet" href="/systemd-note/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Persistent=trueとは｜電源が切れていた分を後で実行","description":"Persistent=true は前回起こした時刻をディスクに残し、止まっていた間に1回でも予定があれば、すぐに起こします。OnCalendar= のタイマーだけが対象です。","url":"https://shoujikireview.com/systemd-note/persistent/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"systemdのタイマーとサービスノート","url":"https://shoujikireview.com/systemd-note/","description":"systemd の .timer と .service の書き方を、1ページに1つの場面で。OnCalendar の式と次に当てはまる時刻、Persistent=、After= と Requires= の違いを、練習問題で確かめられます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"Persistent= 確認クイズ","url":"https://shoujikireview.com/systemd-note/persistent/#drill","hasPart":[{"@type":"Question","name":"Persistent= の既定の値は？","acceptedAnswer":{"@type":"Answer","text":"false"}},{"@type":"Question","name":"Persistent=true の対象になるのはどの種類のタイマー？","acceptedAnswer":{"@type":"Answer","text":"OnCalendar= を使うもの"}},{"@type":"Question","name":"毎日3時の予定で、電源を切って3時を過ぎ、朝に起動した。Persistent=true なら？","acceptedAnswer":{"@type":"Answer","text":"タイマーが有効になるとすぐ起こす"}},{"@type":"Question","name":"Persistent=true が前回の実行時刻を残す場所は？","acceptedAnswer":{"@type":"Answer","text":"ディスク"}},{"@type":"Question","name":"Persistent=true と RandomizedDelaySec=10min を併用した追いかけ実行は？","acceptedAnswer":{"@type":"Answer","text":"遅れの指定が適用される"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/systemd-note/"},{"@type":"ListItem","position":2,"name":"タイマーの設定","item":"https://shoujikireview.com/systemd-note/timer/"},{"@type":"ListItem","position":3,"name":"Persistent=","item":"https://shoujikireview.com/systemd-note/persistent/"}]}</script>
+</head>
+<body data-base="/systemd-note/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/systemd-note/"><img src="/systemd-note/_kit/chars/owl.svg" alt="">systemdのタイマーとサービスノート</a>
+  <nav class="k-nav"><a href="/systemd-note/cal/">OnCalendarと時間の書き方</a><a href="/systemd-note/timer/">タイマーの設定</a><a href="/systemd-note/service/">サービスの設定</a><a href="/systemd-note/unit/">順番と置き場所</a><a href="/systemd-note/ichiran/">索引</a><a href="/systemd-note/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/systemd-note/">トップ</a> › <a href="/systemd-note/timer/">タイマーの設定</a> › Persistent=</div>
+<span class="k-tag">タイマーの設定</span>
+<h1>Persistent=trueとは｜電源が切れていた分を後で実行</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/systemd-note/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">夜中に電源を切っていたら、その日のバックアップは飛ばされる？</div></div><div class="k-say"><div class="k-who"><img src="/systemd-note/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">Persistent=true なら、次にタイマーが有効になった時に動かしてくれるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>Persistent=true</b> は前回起こした時刻をディスクに残し、止まっていた間に<b>1回でも予定があれば、すぐに起こします</b>。OnCalendar= のタイマーだけが対象です。</div>
+<div class="k-table"><table><tr><th>状況</th><th>Persistent=false (既定)</th><th>Persistent=true</th></tr><tr><td>予定の時刻にタイマーが止まっていた</td><td>その回は追いかけない</td><td>有効になった時にすぐ起こす</td></tr><tr><td>対象のタイマー</td><td>(指定なし)</td><td>OnCalendar= を使うもの</td></tr></table></div>
+<h2>合わせて知ること</h2>
+<p>RandomizedDelaySec= を指定していると、追いかけの実行にもその遅れが付きます。タイマーを消す前には systemctl clean --what=state で記録を消すように案内されています。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/systemd-note/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">3日分止まっていたら3回まとめて動く？</div></div><div class="k-say"><div class="k-who"><img src="/systemd-note/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">「1回でもあったはず」なら起こすという仕組みじゃ。日数分を並べて動かすものではないのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>電源を切る使い方でバックアップを続けたい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91HDD%202TB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けHDDを探す</a></li><li><small>長く置いた記録を分けて保管したい人に</small><a href="https://www.amazon.co.jp/s?k=HDD%20%E4%BF%9D%E8%AD%B7%E3%82%B1%E3%83%BC%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでHDDの保管ケースを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/systemd-note/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="persistent-1"><div class="k-q">問1　Persistent= の既定の値は？</div><button type="button">24h</button><button type="button">true</button><button type="button" data-ok>false</button><div class="k-exp" hidden>指定しなければ無効です。</div></div>
+<div class="k-quiz" data-id="persistent-2"><div class="k-q">問2　Persistent=true の対象になるのはどの種類のタイマー？</div><button type="button" data-ok>OnCalendar= を使うもの</button><button type="button">OnBootSec= だけのもの</button><button type="button">OnActiveSec= だけのもの</button><div class="k-exp" hidden>公式の説明でカレンダータイマー限定です。</div></div>
+<div class="k-quiz" data-id="persistent-3"><div class="k-q">問3　毎日3時の予定で、電源を切って3時を過ぎ、朝に起動した。Persistent=true なら？</div><button type="button">正午に起こす</button><button type="button" data-ok>タイマーが有効になるとすぐ起こす</button><button type="button">翌日の3時まで待つ</button><div class="k-exp" hidden>逃した予定があるのですぐに起こします。</div></div>
+<div class="k-quiz" data-id="persistent-4"><div class="k-q">問4　Persistent=true が前回の実行時刻を残す場所は？</div><button type="button">メモリだけ</button><button type="button">タイマーの設定ファイルの中</button><button type="button" data-ok>ディスク</button><div class="k-exp" hidden>再起動後も分かるように保存します。</div></div>
+<div class="k-quiz" data-id="persistent-5"><div class="k-q">問5　Persistent=true と RandomizedDelaySec=10min を併用した追いかけ実行は？</div><button type="button">実行されなくなる</button><button type="button" data-ok>遅れの指定が適用される</button><button type="button">遅れは無視される</button><div class="k-exp" hidden>追いかけの起動にも遅れがかかります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>停電で止まるのを避けたい人に</small><a href="https://www.amazon.co.jp/s?k=UPS%20%E7%84%A1%E5%81%9C%E9%9B%BB%E9%9B%BB%E6%BA%90%E8%A3%85%E7%BD%AE%20%E5%B0%8F%E5%9E%8B&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで無停電電源装置を探す</a></li><li><small>停電の備えをしたい人に</small><a href="https://www.amazon.co.jp/s?k=%E9%9B%B7%E3%82%AC%E3%83%BC%E3%83%89%20%E9%9B%BB%E6%BA%90%E3%82%BF%E3%83%83%E3%83%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで雷対策の電源タップを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/systemd-note/suspend/"><b>スリープとタイマー</b></a><a class="k-card" href="/systemd-note/cron-difference/"><b>cronとの違い</b></a></div>
+<div class="k-pager"><a href="/systemd-note/unit-active/">← 前: OnUnitActiveSec</a><a href="/systemd-note/accuracy/">次: AccuracySec= →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://man7.org/linux/man-pages/man5/systemd.timer.5.html" rel="noopener">Linux man-pages「systemd.timer」</a> (2026年12月25日に確認)</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/systemd-note/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/systemd-note/about/">このサイトについて</a></div></div></footer>
+<script src="/systemd-note/assets/app.js" defer></script>
+</body>
+</html>

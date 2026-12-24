@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>上司の上司まで出す SQL｜自己結合を3回読む形にする | SQLの自己結合ノート</title>
+<meta name="description" content="社員 e、上司 m、その上 g の3つを読み、m.boss_id = g.id をもう1つ結びます。上がいない人も残すなら LEFT JOIN を使います。">
+<link rel="canonical" href="https://shoujikireview.com/sql-self-join/two-levels/">
+<meta property="og:title" content="上司の上司まで出す SQL｜自己結合を3回読む形にする | SQLの自己結合ノート"><meta property="og:description" content="社員 e、上司 m、その上 g の3つを読み、m.boss_id = g.id をもう1つ結びます。上がいない人も残すなら LEFT JOIN を使います。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-self-join/two-levels/">
+<link rel="icon" href="/sql-self-join/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-self-join/_kit/kit.css">
+<link rel="stylesheet" href="/sql-self-join/assets/site.css">
+<link rel="stylesheet" href="/sql-self-join/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"上司の上司まで出す SQL｜自己結合を3回読む形にする","description":"社員 e、上司 m、その上 g の3つを読み、m.boss_id = g.id をもう1つ結びます。上がいない人も残すなら LEFT JOIN を使います。","url":"https://shoujikireview.com/sql-self-join/two-levels/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"SQLの自己結合ノート","url":"https://shoujikireview.com/sql-self-join/","description":"SQL の自己結合 (同じ表を別名で2回読む書き方) を、社員と上司、前の行との差、組み合わせ、重複、連続した日などの場面ごとに整理しました。結果の表は SQLite 3.49.1 で実行したものです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"上司の上司 確認クイズ","url":"https://shoujikireview.com/sql-self-join/two-levels/#drill","hasPart":[{"@type":"Question","name":"上司の上の人を出すために、3つ目の別名 g を結ぶ条件はどれ？ (e が本人、m が上司)","acceptedAnswer":{"@type":"Answer","text":"m.boss_id = g.id"}},{"@type":"Question","name":"本人、上司、その上の3人を横に並べるとき、表は何回読む？","acceptedAnswer":{"@type":"Answer","text":"3回"}},{"@type":"Question","name":"上の上がいない社員も残したいとき、使うのはどれ？","acceptedAnswer":{"@type":"Answer","text":"2つの結合をどちらも LEFT JOIN にする"}},{"@type":"Question","name":"段の数が行ごとに違う組織を、最後まで自己結合の JOIN だけでたどる難点は？","acceptedAnswer":{"@type":"Answer","text":"段の数だけ JOIN を書き足す必要がある"}},{"@type":"Question","name":"1番上の人について、LEFT JOIN で出した上司の列はどうなる？","acceptedAnswer":{"@type":"Answer","text":"NULL"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-self-join/"},{"@type":"ListItem","position":2,"name":"社員と上司","item":"https://shoujikireview.com/sql-self-join/joshi/"},{"@type":"ListItem","position":3,"name":"上司の上司","item":"https://shoujikireview.com/sql-self-join/two-levels/"}]}</script>
+</head>
+<body data-base="/sql-self-join/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-self-join/"><img src="/sql-self-join/_kit/chars/owl.svg" alt="">SQLの自己結合ノート</a>
+  <nav class="k-nav"><a href="/sql-self-join/joshi/">社員と上司</a><a href="/sql-self-join/mae/">前の行と比べる</a><a href="/sql-self-join/kumi/">組を作る</a><a href="/sql-self-join/onaji/">同じ値の行</a><a href="/sql-self-join/renzoku/">連続と重なり</a><a href="/sql-self-join/ichiran/">索引</a><a href="/sql-self-join/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-self-join/">トップ</a> › <a href="/sql-self-join/joshi/">社員と上司</a> › 上司の上司</div>
+<span class="k-tag">社員と上司</span>
+<h1>上司の上司まで出す SQL｜自己結合を3回読む形にする</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-self-join/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">上司のさらに上の人の名前も横に並べられる？</div></div><div class="k-say"><div class="k-who"><img src="/sql-self-join/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">同じ表を3回読めばよいのじゃ。段が1つ増えるごとに JOIN が1つ増えるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>社員 e、上司 m、その上 g の3つを読み、<b>m.boss_id = g.id</b> をもう1つ結びます。上がいない人も残すなら LEFT JOIN を使います。</div>
+<h2>使う表: 社員 emp (boss_id は上司の id。pay の単位は千円)</h2>
+<div class="k-table"><table><tr><th>id</th><th>name</th><th>boss_id</th><th>pay</th></tr><tr><td>1</td><td>佐藤</td><td>NULL</td><td>600</td></tr><tr><td>2</td><td>鈴木</td><td>1</td><td>450</td></tr><tr><td>3</td><td>高橋</td><td>1</td><td>520</td></tr><tr><td>4</td><td>田中</td><td>2</td><td>300</td></tr><tr><td>5</td><td>伊藤</td><td>2</td><td>470</td></tr><tr><td>6</td><td>渡辺</td><td>3</td><td>350</td></tr></table></div>
+<h2>SQL と実行結果</h2>
+<pre class="sql"><code>SELECT e.name AS emp, m.name AS boss, g.name AS upper
+FROM emp AS e
+LEFT JOIN emp AS m ON e.boss_id = m.id
+LEFT JOIN emp AS g ON m.boss_id = g.id
+ORDER BY e.id;</code></pre>
+<div class="k-table"><table><tr><th>emp</th><th>boss</th><th>upper</th></tr><tr><td>佐藤</td><td>NULL</td><td>NULL</td></tr><tr><td>鈴木</td><td>佐藤</td><td>NULL</td></tr><tr><td>高橋</td><td>佐藤</td><td>NULL</td></tr><tr><td>田中</td><td>鈴木</td><td>佐藤</td></tr><tr><td>伊藤</td><td>鈴木</td><td>佐藤</td></tr><tr><td>渡辺</td><td>高橋</td><td>佐藤</td></tr></table></div>
+<p>上の結果は SQLite 3.49.1 で実行したものです。</p>
+<p>上の段がない所は NULL です。内部結合にすると、上の上がいる人だけになります。</p>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>SQL を基礎から読み直したい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の入門書を探す</a></li><li><small>手を動かして書く数を増やしたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li></ul></aside>
+<h2>段の数と読む回数</h2>
+<div class="k-table"><table><tr><th>出したい人</th><th>表を読む回数</th></tr><tr><td>本人</td><td>1</td></tr><tr><td>本人と上司</td><td>2</td></tr><tr><td>本人と上司と、その上</td><td>3</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-self-join/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">段がいくつでも、JOIN を足せばいい？</div></div><div class="k-say"><div class="k-who"><img src="/sql-self-join/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">段の数が決まっていないと書き切れないのじゃ。そこは固定の段数の書き方だと覚えるのじゃよ。</div></div></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-self-join/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="two-levels-1"><div class="k-q">問1　上司の上の人を出すために、3つ目の別名 g を結ぶ条件はどれ？ (e が本人、m が上司)</div><button type="button" data-ok>m.boss_id = g.id</button><button type="button">e.boss_id = g.id</button><button type="button">g.boss_id = m.id</button><div class="k-exp" hidden>上司 m が持つ上司の番号を、g の社員番号に合わせます。</div></div>
+<div class="k-quiz" data-id="two-levels-2"><div class="k-q">問2　本人、上司、その上の3人を横に並べるとき、表は何回読む？</div><button type="button" data-ok>3回</button><button type="button">4回</button><button type="button">2回</button><div class="k-exp" hidden>1人分の列につき1回です。</div></div>
+<div class="k-quiz" data-id="two-levels-3"><div class="k-q">問3　上の上がいない社員も残したいとき、使うのはどれ？</div><button type="button">2つ目だけを内部結合にする</button><button type="button" data-ok>2つの結合をどちらも LEFT JOIN にする</button><button type="button">WHERE g.id IS NOT NULL を足す</button><div class="k-exp" hidden>内部結合や IS NOT NULL は、相手がない行を落とします。</div></div>
+<div class="k-quiz" data-id="two-levels-4"><div class="k-q">問4　段の数が行ごとに違う組織を、最後まで自己結合の JOIN だけでたどる難点は？</div><button type="button" data-ok>段の数だけ JOIN を書き足す必要がある</button><button type="button">2回目の結合は文法で禁止される</button><button type="button">NULL の行で必ずエラーになる</button><div class="k-exp" hidden>書いた JOIN の数より深い段は出せません。</div></div>
+<div class="k-quiz" data-id="two-levels-5"><div class="k-q">問5　1番上の人について、LEFT JOIN で出した上司の列はどうなる？</div><button type="button" data-ok>NULL</button><button type="button">空の文字列</button><button type="button">本人の名前</button><div class="k-exp" hidden>相手の行がない列は NULL で埋まります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>結果の表と SQL を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2024%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けモニターを探す</a></li><li><small>行がどう集計されるかを手で追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-self-join/boss-direction/"><b>ON の向き</b></a><a class="k-card" href="/sql-self-join/count-reports/"><b>部下の人数</b></a></div>
+<div class="k-pager"><a href="/sql-self-join/need-alias/">← 前: 別名と ambiguous</a><a href="/sql-self-join/count-reports/">次: 部下の人数 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/lang_select.html" rel="noopener">SQLite公式「SELECT」の結合の説明</a> (2026年12月25日に確認)</li><li>例の結果は SQLite 3.49.1 で実行し、Python で別に計算した結果と照合しています。ほかのデータベース製品での動きは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-self-join/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-self-join/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-self-join/assets/app.js" defer></script>
+</body>
+</html>

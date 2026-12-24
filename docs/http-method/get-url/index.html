@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GET の URL にパスワードを入れてはいけない理由 | HTTPメソッドの使い分けノート</title>
+<meta name="description" content="秘密の値は URL に入れないようにします。仕様も、URL に出すべきでない情報は GET より POST の本文で送ることを挙げています。">
+<link rel="canonical" href="https://shoujikireview.com/http-method/get-url/">
+<meta property="og:title" content="GET の URL にパスワードを入れてはいけない理由 | HTTPメソッドの使い分けノート"><meta property="og:description" content="秘密の値は URL に入れないようにします。仕様も、URL に出すべきでない情報は GET より POST の本文で送ることを挙げています。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/http-method/get-url/">
+<link rel="icon" href="/http-method/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/http-method/_kit/kit.css">
+<link rel="stylesheet" href="/http-method/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"GET の URL にパスワードを入れてはいけない理由","description":"秘密の値は URL に入れないようにします。仕様も、URL に出すべきでない情報は GET より POST の本文で送ることを挙げています。","url":"https://shoujikireview.com/http-method/get-url/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"HTTPメソッドの使い分けノート","url":"https://shoujikireview.com/http-method/","description":"GET・POST・PUT・PATCH・DELETE などを、場面ごとに1ページ1つの問いで整理したサイトです。安全・冪等・本文・二重送信を、仕様の文書と照らして短く確かめられます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"URL に秘密を載せない 確認クイズ","url":"https://shoujikireview.com/http-method/get-url/#drill","hasPart":[{"@type":"Question","name":"HTTPS を使っていても、URL に入れたパスワードが困る理由はどれ？","acceptedAnswer":{"@type":"Answer","text":"履歴やサーバーの記録に残ることがある"}},{"@type":"Question","name":"パスワードを送るログイン画面の作り方として適切なのはどれ？","acceptedAnswer":{"@type":"Answer","text":"HTTPS で POST の本文に入れる"}},{"@type":"Question","name":"GET の URL に秘密が入ると起きやすいことはどれ？","acceptedAnswer":{"@type":"Answer","text":"画面の写しに値が写り込む"}},{"@type":"Question","name":"URL の ? の後ろの値を Base64 に変換した。秘密の保護として正しい評価はどれ？","acceptedAnswer":{"@type":"Answer","text":"戻せるので保護にならない"}},{"@type":"Question","name":"秘密ではないが個人に関わる検索語を扱う。仕様が挙げる選択肢として合うのはどれ？","acceptedAnswer":{"@type":"Answer","text":"キャッシュの利点が要らなければ POST にする"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/http-method/"},{"@type":"ListItem","position":2,"name":"読み取る依頼","item":"https://shoujikireview.com/http-method/yomu/"},{"@type":"ListItem","position":3,"name":"URL に秘密を載せない","item":"https://shoujikireview.com/http-method/get-url/"}]}</script>
+</head>
+<body data-base="/http-method/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/http-method/"><img src="/http-method/_kit/chars/owl.svg" alt="">HTTPメソッドの使い分けノート</a>
+  <nav class="k-nav"><a href="/http-method/kihon/">基本の性質</a><a href="/http-method/yomu/">読み取る依頼</a><a href="/http-method/kakikae/">作る・変える・消す</a><a href="/http-method/gamen/">ブラウザと画面</a><a href="/http-method/ichiran/">索引</a><a href="/http-method/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/http-method/">トップ</a> › <a href="/http-method/yomu/">読み取る依頼</a> › URL に秘密を載せない</div>
+<span class="k-tag">読み取る依頼</span>
+<h1>GET の URL にパスワードを入れてはいけない理由</h1>
+<div class="k-meta"><span>RFC 9110 と照合</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/http-method/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">ログインの情報を URL の後ろに付けて送るのは何がまずいの？</div></div><div class="k-say"><div class="k-who"><img src="/http-method/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">URL は記録に残りやすいのじゃ。履歴やサーバーの記録に、そのまま並ぶことがある。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>秘密の値は URL に入れない</b>ようにします。仕様も、URL に出すべきでない情報は GET より POST の本文で送ることを挙げています。</div>
+<h2>URL が残りやすい場所</h2>
+<ul><li>ブラウザの閲覧履歴とブックマーク</li><li>サーバーや中継機器のアクセス記録</li><li>画面の共有やスクリーンショット</li></ul>
+<p>HTTPS は通信の途中を守りますが、両端の履歴や記録に URL が残ることは防げません。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/http-method/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">HTTPS なら URL に何を書いても平気？</div></div><div class="k-say"><div class="k-who"><img src="/http-method/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">途中で盗み見されにくいだけじゃ。届いた先の記録には残りうるぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>記録に残る情報を意識して学ぶ人に</small><a href="https://www.amazon.co.jp/s?k=Web%E3%82%BB%E3%82%AD%E3%83%A5%E3%83%AA%E3%83%86%E3%82%A3%20%E6%9B%B8%E7%B1%8D%20%E5%85%A5%E9%96%80&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWeb セキュリティの本を探す</a></li><li><small>画面の写り込みが気になる人に</small><a href="https://www.amazon.co.jp/s?k=%E3%81%AE%E3%81%9E%E3%81%8D%E8%A6%8B%E9%98%B2%E6%AD%A2%E3%83%95%E3%82%A3%E3%83%AB%E3%82%BF%E3%83%BC%20%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでのぞき見防止フィルターを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/http-method/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="get-url-1"><div class="k-q">問1　HTTPS を使っていても、URL に入れたパスワードが困る理由はどれ？</div><button type="button" data-ok>履歴やサーバーの記録に残ることがある</button><button type="button">GET では HTTPS が使えない</button><button type="button">HTTPS では URL が暗号化されず丸見えになる</button><div class="k-exp" hidden>通信中の URL の道筋は守られますが、端に残る記録は別です。</div></div>
+<div class="k-quiz" data-id="get-url-2"><div class="k-q">問2　パスワードを送るログイン画面の作り方として適切なのはどれ？</div><button type="button" data-ok>HTTPS で POST の本文に入れる</button><button type="button">http で POST の本文に入れる</button><button type="button">HTTPS で GET の URL に入れる</button><div class="k-exp" hidden>本文に入れたうえで、通信も暗号化する2つが必要です。</div></div>
+<div class="k-quiz" data-id="get-url-3"><div class="k-q">問3　GET の URL に秘密が入ると起きやすいことはどれ？</div><button type="button" data-ok>画面の写しに値が写り込む</button><button type="button">値が自動で伏せ字になる</button><button type="button">値が送信されなくなる</button><div class="k-exp" hidden>アドレス欄は画面の一部なので、そのまま写ります。</div></div>
+<div class="k-quiz" data-id="get-url-4"><div class="k-q">問4　URL の ? の後ろの値を Base64 に変換した。秘密の保護として正しい評価はどれ？</div><button type="button">POST と同じ扱いになる</button><button type="button">読めないので安全</button><button type="button" data-ok>戻せるので保護にならない</button><div class="k-exp" hidden>Base64 は形を変えるだけで、鍵なしで元に戻せます。</div></div>
+<div class="k-quiz" data-id="get-url-5"><div class="k-q">問5　秘密ではないが個人に関わる検索語を扱う。仕様が挙げる選択肢として合うのはどれ？</div><button type="button">DELETE にする</button><button type="button">必ず GET にする</button><button type="button" data-ok>キャッシュの利点が要らなければ POST にする</button><div class="k-exp" hidden>情報を URL に出さず本文で送るために POST を使うことができます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>パスワードの扱いを見直す人に</small><a href="https://www.amazon.co.jp/s?k=%E6%83%85%E5%A0%B1%E3%82%BB%E3%82%AD%E3%83%A5%E3%83%AA%E3%83%86%E3%82%A3%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで情報セキュリティの入門書を探す</a></li><li><small>会議で画面を映す人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%A6%E3%82%A7%E3%83%96%E3%82%AB%E3%83%A1%E3%83%A9%20%E3%82%AB%E3%83%90%E3%83%BC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでウェブカメラカバーを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/http-method/get-post/"><b>GET と POST の違い</b></a><a class="k-card" href="/http-method/get-body/"><b>GET と本文</b></a><a class="k-card" href="/http-method/head/"><b>HEAD の使い方</b></a></div>
+<div class="k-pager"><a href="/http-method/get-post/">← 前: GET と POST の違い</a><a href="/http-method/get-body/">次: GET と本文 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.rfc-editor.org/rfc/rfc9110.txt" rel="noopener">RFC 9110「HTTP Semantics」</a> (2026年12月24日に確認)</li><li>仕様が定める内容と、実際のサーバーやブラウザの作りは違うことがあります。使うサービスの説明も確かめてください。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/http-method/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/http-method/about/">このサイトについて</a></div></div></footer>
+<script src="/http-method/assets/app.js" defer></script>
+</body>
+</html>

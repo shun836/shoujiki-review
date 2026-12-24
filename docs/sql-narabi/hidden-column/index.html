@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SELECT にない列で ORDER BY できる？｜表示しない列で並べる | SQLの並べかえORDER BYノート</title>
+<meta name="description" content="出力しない列も、SQLite の ORDER BY に書けます。登録日を表示せずに新しい順にできます。">
+<link rel="canonical" href="https://shoujikireview.com/sql-narabi/hidden-column/">
+<meta property="og:title" content="SELECT にない列で ORDER BY できる？｜表示しない列で並べる | SQLの並べかえORDER BYノート"><meta property="og:description" content="出力しない列も、SQLite の ORDER BY に書けます。登録日を表示せずに新しい順にできます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-narabi/hidden-column/">
+<link rel="icon" href="/sql-narabi/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-narabi/_kit/kit.css">
+<link rel="stylesheet" href="/sql-narabi/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"SELECT にない列で ORDER BY できる？｜表示しない列で並べる","description":"出力しない列も、SQLite の ORDER BY に書けます。登録日を表示せずに新しい順にできます。","url":"https://shoujikireview.com/sql-narabi/hidden-column/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"SQLの並べかえORDER BYノート","url":"https://shoujikireview.com/sql-narabi/","description":"2列で並べたい、番号つきの名前を数の順にしたい、件数の多い順にしたい。ORDER BY でつまずく場面を1ページに1つずつ、実行した結果で確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"出さない列で並べる 確認クイズ","url":"https://shoujikireview.com/sql-narabi/hidden-column/#drill","hasPart":[{"@type":"Question","name":"SQLite では、表 m(title, price) の行が ('pen', 120)、('bag', 900)、('cap', 500) のとき、SELECT title FROM m ORDER BY price; の結果は？","acceptedAnswer":{"@type":"Answer","text":"pen、cap、bag"}},{"@type":"Question","name":"SQLite では、表 m(title, price) の行が ('pen', 120)、('bag', 900)、('cap', 500) のとき、SELECT title FROM m ORDER BY price DESC; の結果は？","acceptedAnswer":{"@type":"Answer","text":"bag、cap、pen"}},{"@type":"Question","name":"表示は name だけで、id の大きい順にしたい。書き方はどれ？","acceptedAnswer":{"@type":"Answer","text":"SELECT name FROM t ORDER BY id DESC"}},{"@type":"Question","name":"出していない列で並べた一覧を人に渡すとき、気をつけることは？","acceptedAnswer":{"@type":"Answer","text":"何の順かが分かる見出しを添える"}},{"@type":"Question","name":"UNION でつないだ結果を並べるとき、ORDER BY に書けるのは基本的にどれ？","acceptedAnswer":{"@type":"Answer","text":"結果に出ている列"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-narabi/"},{"@type":"ListItem","position":2,"name":"複数の列","item":"https://shoujikireview.com/sql-narabi/retsu/"},{"@type":"ListItem","position":3,"name":"出さない列で並べる","item":"https://shoujikireview.com/sql-narabi/hidden-column/"}]}</script>
+</head>
+<body data-base="/sql-narabi/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-narabi/"><img src="/sql-narabi/_kit/chars/owl.svg" alt="">SQLの並べかえORDER BYノート</a>
+  <nav class="k-nav"><a href="/sql-narabi/retsu/">複数の列</a><a href="/sql-narabi/kakikata/">指定の書き方</a><a href="/sql-narabi/shiki/">式で並べる</a><a href="/sql-narabi/matome/">まとめた結果</a><a href="/sql-narabi/ichiran/">索引</a><a href="/sql-narabi/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-narabi/">トップ</a> › <a href="/sql-narabi/retsu/">複数の列</a> › 出さない列で並べる</div>
+<span class="k-tag">複数の列</span>
+<h1>SELECT にない列で ORDER BY できる？｜表示しない列で並べる</h1>
+<div class="k-meta"><span>SQLite の実行結果つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-narabi/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">登録日の順にしたいけど、画面に登録日は出したくないの。</div></div><div class="k-say"><div class="k-who"><img src="/sql-narabi/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">ふつうの SELECT なら、出さない列も並びに使えるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>出力しない列も、<b>SQLite の ORDER BY に書けます</b>。登録日を表示せずに新しい順にできます。</div>
+<h2>思ったとおりにならない SQL</h2>
+<p class="pl"><b>準備の表</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">CREATE TABLE user(name, joined);&#10;INSERT INTO user VALUES ('aoi', '2026-03-01'), ('ren', '2026-01-15'), ('yui', '2026-05-20');</pre><p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT name FROM user ORDER BY name;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">aoi&#10;ren&#10;yui</pre>
+<h2>書き直した SQL</h2>
+<p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT name FROM user ORDER BY joined DESC;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">yui&#10;aoi&#10;ren</pre>
+<h2>出さない列で並べる の考え方</h2>
+<p>並びに使う列と、結果に出す列は別に選べます。ただし、見る人には順番の理由が分からないので、画面の見出しに「新しい順」などと添えると親切です。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-narabi/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">並べる列は必ず SELECT に入れるのかと思ってた。</div></div><div class="k-say"><div class="k-who"><img src="/sql-narabi/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">元の表にある列なら入れずに済む。GROUP BY や UNION を使う時は決まりが変わるぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>SELECT の書き方から順に学びたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL 入門書を探す</a></li><li><small>並びの優先順を紙で整理したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-narabi/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="hidden-column-1"><div class="k-q">問1　SQLite では、表 m(title, price) の行が (&#x27;pen&#x27;, 120)、(&#x27;bag&#x27;, 900)、(&#x27;cap&#x27;, 500) のとき、SELECT title FROM m ORDER BY price; の結果は？</div><button type="button">bag、cap、pen</button><button type="button">エラー</button><button type="button" data-ok>pen、cap、bag</button><div class="k-exp" hidden>price は出していませんが、安い順の並びに使われます。</div></div>
+<div class="k-quiz" data-id="hidden-column-2"><div class="k-q">問2　SQLite では、表 m(title, price) の行が (&#x27;pen&#x27;, 120)、(&#x27;bag&#x27;, 900)、(&#x27;cap&#x27;, 500) のとき、SELECT title FROM m ORDER BY price DESC; の結果は？</div><button type="button">エラー</button><button type="button" data-ok>bag、cap、pen</button><button type="button">pen、cap、bag</button><div class="k-exp" hidden>DESC を付けたので高い順です。</div></div>
+<div class="k-quiz" data-id="hidden-column-3"><div class="k-q">問3　表示は name だけで、id の大きい順にしたい。書き方はどれ？</div><button type="button">SELECT name, id DESC FROM t</button><button type="button" data-ok>SELECT name FROM t ORDER BY id DESC</button><button type="button">SELECT name FROM t WHERE id DESC</button><div class="k-exp" hidden>並びの指定は ORDER BY に書きます。</div></div>
+<div class="k-quiz" data-id="hidden-column-4"><div class="k-q">問4　出していない列で並べた一覧を人に渡すとき、気をつけることは？</div><button type="button">表示する列を名前順にそろえる</button><button type="button" data-ok>何の順かが分かる見出しを添える</button><button type="button">同じ SQL を2回実行する</button><div class="k-exp" hidden>並びの根拠が画面にないため、読む人には無作為に見えます。</div></div>
+<div class="k-quiz" data-id="hidden-column-5"><div class="k-q">問5　UNION でつないだ結果を並べるとき、ORDER BY に書けるのは基本的にどれ？</div><button type="button">どちらかの表にだけある未出力の列</button><button type="button">つないでいない別の表の列</button><button type="button" data-ok>結果に出ている列</button><div class="k-exp" hidden>UNION の後の ORDER BY は、結果の列を対象にします。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>自分で手を動かして身に付けたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>SQL と結果を左右に並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-narabi/distinct-order/"><b>重複なしを別の列の順で</b></a><a class="k-card" href="/sql-narabi/column-number/"><b>列番号の指定</b></a><a class="k-card" href="/sql-nyumon/lessons/order-by/"><b>ORDER BY の基本の形</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/sql-narabi/row-value/">← 前: かっこでまとめた列</a><a href="/sql-narabi/column-number/">次: 列番号の指定 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は SQLite で実行して確かめました。</li><li>例と問題の結果は SQLite のものです。ほかのデータベース製品では結果が変わる場合があります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-narabi/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-narabi/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-narabi/assets/app.js" defer></script>
+</body>
+</html>

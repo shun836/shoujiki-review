@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>openssl s_clientでサーバーの証明書を確認する｜Verify return codeの読み方 | サーバー証明書の読み方とエラー文ノート</title>
+<meta name="description" content="openssl s_client -connect ホスト名:443 で接続し、Certificate chain の一覧と末尾の Verify return code を読みます。0 (ok) なら検証は通っています。">
+<link rel="canonical" href="https://shoujikireview.com/shoumeisho-yomi/s-client/">
+<meta property="og:title" content="openssl s_clientでサーバーの証明書を確認する｜Verify return codeの読み方 | サーバー証明書の読み方とエラー文ノート"><meta property="og:description" content="openssl s_client -connect ホスト名:443 で接続し、Certificate chain の一覧と末尾の Verify return code を読みます。0 (ok) なら検証は通っています。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/shoumeisho-yomi/s-client/">
+<link rel="icon" href="/shoumeisho-yomi/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/shoumeisho-yomi/_kit/kit.css">
+<link rel="stylesheet" href="/shoumeisho-yomi/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"openssl s_clientでサーバーの証明書を確認する｜Verify return codeの読み方","description":"openssl s_client -connect ホスト名:443 で接続し、Certificate chain の一覧と末尾の Verify return code を読みます。0 (ok) なら検証は通っています。","url":"https://shoujikireview.com/shoumeisho-yomi/s-client/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"サーバー証明書の読み方とエラー文ノート","url":"https://shoujikireview.com/shoumeisho-yomi/","description":"証明書の期間、名前の一致、ワイルドカード、チェーン、エラー文を、1ページに1つずつ確かめます。どのページにも確認クイズがあります。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"s_clientで確認 確認クイズ","url":"https://shoujikireview.com/shoumeisho-yomi/s-client/#drill","hasPart":[{"@type":"Question","name":"s_client で検証エラーが無いとき、末尾の表示はどれ？","acceptedAnswer":{"@type":"Answer","text":"Verify return code: 0 (ok)"}},{"@type":"Question","name":"s_client の既定の動きで正しいのは？","acceptedAnswer":{"@type":"Answer","text":"検証に失敗しても手続きを続ける"}},{"@type":"Question","name":"検証に失敗した時点で s_client を止めたい。付ける指定は？","acceptedAnswer":{"@type":"Answer","text":"-verify_return_error"}},{"@type":"Question","name":"届いた証明書の本文を全部表示させる指定はどれ？","acceptedAnswer":{"@type":"Answer","text":"-showcerts"}},{"@type":"Question","name":"443 番で公開している www.example.com に接続する指定は？","acceptedAnswer":{"@type":"Answer","text":"-connect www.example.com:443"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/shoumeisho-yomi/"},{"@type":"ListItem","position":2,"name":"確かめる道具","item":"https://shoujikireview.com/shoumeisho-yomi/tool/"},{"@type":"ListItem","position":3,"name":"s_clientで確認","item":"https://shoujikireview.com/shoumeisho-yomi/s-client/"}]}</script>
+</head>
+<body data-base="/shoumeisho-yomi/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/shoumeisho-yomi/"><img src="/shoumeisho-yomi/_kit/chars/owl.svg" alt="">サーバー証明書の読み方とエラー文ノート</a>
+  <nav class="k-nav"><a href="/shoumeisho-yomi/yomi/">証明書の読み方</a><a href="/shoumeisho-yomi/chain/">チェーン</a><a href="/shoumeisho-yomi/tool/">確かめる道具</a><a href="/shoumeisho-yomi/error/">エラー文の意味</a><a href="/shoumeisho-yomi/ichiran/">索引</a><a href="/shoumeisho-yomi/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/shoumeisho-yomi/">トップ</a> › <a href="/shoumeisho-yomi/tool/">確かめる道具</a> › s_clientで確認</div>
+<span class="k-tag">確かめる道具</span>
+<h1>openssl s_clientでサーバーの証明書を確認する｜Verify return codeの読み方</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/shoumeisho-yomi/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">公開中のサーバーが、いま何を送っているかを見たい。</div></div><div class="k-say"><div class="k-who"><img src="/shoumeisho-yomi/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">openssl s_client で接続すると、届いた証明書と検証の結果が出るのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>openssl s_client -connect ホスト名:443 で接続し、Certificate chain の一覧と末尾の Verify return code を読みます。0 (ok) なら検証は通っています。</div>
+<div class="k-table"><table><tr><th>表示</th><th>読み取れること</th></tr><tr><td>Certificate chain</td><td>届いた証明書の並び</td></tr><tr><td>Verification: OK</td><td>検証が通った</td></tr><tr><td>Verify return code: 10 (certificate has expired)</td><td>期限切れ</td></tr><tr><td>Verify return code: 0 (ok)</td><td>検証のエラーなし</td></tr></table></div>
+<h2>そのまま使える文例 1例</h2>
+<div class="ex"><div class="ex-h"><b>1. 名前の照合も付けて接続</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">openssl s_client -connect www.example.com:443 -verify_hostname www.example.com</div></div>
+<h2>接続できても検証は別</h2>
+<p>s_client は試験用の道具で、検証に失敗しても接続の手続きを続けます。つながったことと、証明書が正しいことは分けて判断します。失敗した時点で止めるには -verify_return_error を付けます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/shoumeisho-yomi/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">画面にたくさん出たから、接続できた＝問題なし？</div></div><div class="k-say"><div class="k-who"><img src="/shoumeisho-yomi/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">Verify return code を必ず読むのじゃ。0 でなければ理由が書いてあるぞ。</div></div></div>
+<div class="k-point"><b>末尾まで読む</b>一覧と戻り番号の2つを控えるのじゃ。</div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>端末操作を基礎から覚える人に</small><a href="https://www.amazon.co.jp/s?k=Linux%20%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%83%A9%E3%82%A4%E3%83%B3%20%E5%85%A5%E9%96%80&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでコマンドラインの入門書を探す</a></li><li><small>出先のサーバー確認をする人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88PC%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E6%8A%98%E3%82%8A%E3%81%9F%E3%81%9F%E3%81%BF&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで軽量ノートパソコン用スタンドを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/shoumeisho-yomi/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="s-client-1"><div class="k-q">問1　s_client で検証エラーが無いとき、末尾の表示はどれ？</div><button type="button" data-ok>Verify return code: 0 (ok)</button><button type="button">Verify return code: 200 (ok)</button><button type="button">Verify return code: 1 (ok)</button><div class="k-exp" hidden>0 がエラーなしの番号です。200 は HTTP の成功を表す数で、別の物です。</div></div>
+<div class="k-quiz" data-id="s-client-2"><div class="k-q">問2　s_client の既定の動きで正しいのは？</div><button type="button">失敗すると必ず即座に切る</button><button type="button" data-ok>検証に失敗しても手続きを続ける</button><button type="button">検証を一切しない</button><div class="k-exp" hidden>試験用の道具なので、結果を表示しつつ続けます。</div></div>
+<div class="k-quiz" data-id="s-client-3"><div class="k-q">問3　検証に失敗した時点で s_client を止めたい。付ける指定は？</div><button type="button">-showcerts</button><button type="button" data-ok>-verify_return_error</button><button type="button">-quiet</button><div class="k-exp" hidden>-showcerts は送られた証明書の本文を出す指定です。</div></div>
+<div class="k-quiz" data-id="s-client-4"><div class="k-q">問4　届いた証明書の本文を全部表示させる指定はどれ？</div><button type="button">-servername</button><button type="button" data-ok>-showcerts</button><button type="button">-verify_return_error</button><div class="k-exp" hidden>-servername は名前を知らせる指定です。</div></div>
+<div class="k-quiz" data-id="s-client-5"><div class="k-q">問5　443 番で公開している www.example.com に接続する指定は？</div><button type="button">-port www.example.com</button><button type="button" data-ok>-connect www.example.com:443</button><button type="button">-servername 443</button><div class="k-exp" hidden>ホスト名とポート番号をコロンでつなぎます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ネットワークの調査を深めたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8D%E3%83%83%E3%83%88%E3%83%AF%E3%83%BC%E3%82%AF%20%E3%83%88%E3%83%A9%E3%83%96%E3%83%AB%E3%82%B7%E3%83%A5%E3%83%BC%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでネットワークの実務書を探す</a></li><li><small>有線でつないで切り分けたい人に</small><a href="https://www.amazon.co.jp/s?k=USB%20LAN%E3%82%A2%E3%83%80%E3%83%97%E3%82%BF%E3%83%BC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでUSB有線LANアダプターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/shoumeisho-yomi/soushin-jun/"><b>送られる順番</b></a><a class="k-card" href="/shoumeisho-yomi/verify-cmd/"><b>opensslのverify</b></a><a class="k-card" href="/shoumeisho-yomi/sni/"><b>SNIと-servername</b></a></div>
+<div class="k-pager"><a href="/shoumeisho-yomi/sni/">← 前: SNIと-servername</a><a href="/shoumeisho-yomi/verify-cmd/">次: opensslのverify →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.openssl.org/3.5/man1/openssl-s_client/" rel="noopener">OpenSSL 3.5 文書 openssl s_client</a> (2026年12月25日に確認)</li><li>openssl などの動きは、手元で作った架空の試験用証明書で確かめた内容を含みます。版や部品によって表示が違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/shoumeisho-yomi/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/shoumeisho-yomi/about/">このサイトについて</a></div></div></footer>
+<script src="/shoumeisho-yomi/assets/app.js" defer></script>
+</body>
+</html>

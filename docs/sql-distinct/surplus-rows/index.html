@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>重複で何行余っているかを数える｜全件数から組の数を引く | SQLの重複を除くDISTINCTノート</title>
+<meta name="description" content="減る行数は count(*) から SELECT DISTINCT の行数を引いた値です。count(*) - count(DISTINCT 列) は NULL の行がずれて数えられます。">
+<link rel="canonical" href="https://shoujikireview.com/sql-distinct/surplus-rows/">
+<meta property="og:title" content="重複で何行余っているかを数える｜全件数から組の数を引く | SQLの重複を除くDISTINCTノート"><meta property="og:description" content="減る行数は count(*) から SELECT DISTINCT の行数を引いた値です。count(*) - count(DISTINCT 列) は NULL の行がずれて数えられます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-distinct/surplus-rows/">
+<link rel="icon" href="/sql-distinct/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-distinct/_kit/kit.css">
+<link rel="stylesheet" href="/sql-distinct/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"重複で何行余っているかを数える｜全件数から組の数を引く","description":"減る行数は count(*) から SELECT DISTINCT の行数を引いた値です。count(*) - count(DISTINCT 列) は NULL の行がずれて数えられます。","url":"https://shoujikireview.com/sql-distinct/surplus-rows/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"SQLの重複を除くDISTINCTノート","url":"https://shoujikireview.com/sql-distinct/","description":"DISTINCT を付けても行が減らない、数が合わない。SQL の重複を除く場面を1ページに1つずつ、実行した結果で確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"余っている行数 確認クイズ","url":"https://shoujikireview.com/sql-distinct/surplus-rows/#drill","hasPart":[{"@type":"Question","name":"SQLite では、表 t(z) の行が (7)、(7)、(7)、(8)、(NULL)のとき、SELECT count(*) - count(DISTINCT z) FROM t; の結果は？","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"SQLite では、表 t(z) の行が (7)、(7)、(7)、(8)、(NULL)のとき、SELECT count(*) FROM (SELECT DISTINCT z FROM t); の結果は？","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"SQLite では、表 t(z) の行が (7)、(7)、(7)、(8)、(NULL)のとき、SELECT count(*) - count(z) FROM t; の結果は？","acceptedAnswer":{"@type":"Answer","text":"1"}},{"@type":"Question","name":"SQLite で、NULL がない列について、重複を除くと減る行数を表す式はどれですか。","acceptedAnswer":{"@type":"Answer","text":"count(*) - count(DISTINCT c)"}},{"@type":"Question","name":"SQLite で、SELECT DISTINCT と count(DISTINCT) の NULL の扱いはどうなりますか。","acceptedAnswer":{"@type":"Answer","text":"SELECT DISTINCT は1行残し、count は数えない"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-distinct/"},{"@type":"ListItem","position":2,"name":"重複を数える","item":"https://shoujikireview.com/sql-distinct/kazoe/"},{"@type":"ListItem","position":3,"name":"余っている行数","item":"https://shoujikireview.com/sql-distinct/surplus-rows/"}]}</script>
+</head>
+<body data-base="/sql-distinct/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-distinct/"><img src="/sql-distinct/_kit/chars/owl.svg" alt="">SQLの重複を除くDISTINCTノート</a>
+  <nav class="k-nav"><a href="/sql-distinct/hani/">重複とみなす範囲</a><a href="/sql-distinct/onaji/">同じ値の判定</a><a href="/sql-distinct/kazoe/">重複を数える</a><a href="/sql-distinct/atode/">ほかの句との順番</a><a href="/sql-distinct/nokosu/">1行だけ取り出す</a><a href="/sql-distinct/ichiran/">索引</a><a href="/sql-distinct/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-distinct/">トップ</a> › <a href="/sql-distinct/kazoe/">重複を数える</a> › 余っている行数</div>
+<span class="k-tag">重複を数える</span>
+<h1>重複で何行余っているかを数える｜全件数から組の数を引く</h1>
+<div class="k-meta"><span>SQLite で動作を確認</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-distinct/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">重複を消すと何行減るのか、先に知りたいの。</div></div><div class="k-say"><div class="k-who"><img src="/sql-distinct/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">全部の行数から、重複を除いた行数を引くのじゃ。NULL の扱いに気をつけるのじゃぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>減る行数は <b>count(*) から SELECT DISTINCT の行数を引いた値</b>です。count(*) - count(DISTINCT 列) は NULL の行がずれて数えられます。</div>
+<h2>思ったとおりにならない SQL</h2>
+<p class="pl"><b>準備の表</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">CREATE TABLE t(key);&#10;INSERT INTO t VALUES ('k1'), ('k1'), ('k2'), (NULL), (NULL);</pre><p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT count(&#42;) - count(DISTINCT key) FROM t;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">3</pre>
+<h2>書き直した SQL</h2>
+<p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT (SELECT count(&#42;) FROM t) - (SELECT count(&#42;) FROM (SELECT DISTINCT key FROM t));</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">2</pre>
+<h2>2つの差が合わない理由</h2>
+<p>count(DISTINCT key) は NULL を種類に入れません。一方 SELECT DISTINCT key は NULL の行を1つ残します。NULL が複数ある表では、引き算の結果が食い違います。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-distinct/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">count どうしの引き算なら必ず合うね。</div></div><div class="k-say"><div class="k-who"><img src="/sql-distinct/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">NULL がなければ合うが、ある表ではずれる。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>平均や件数を業務の集計に使う人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E3%83%87%E3%83%BC%E3%82%BF%E5%88%86%E6%9E%90%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL データ分析の本を探す</a></li><li><small>対象になる行を書き出して確かめる人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-distinct/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="surplus-rows-1"><div class="k-q">問1　SQLite では、表 t(z) の行が (7)、(7)、(7)、(8)、(NULL)のとき、SELECT count(*) - count(DISTINCT z) FROM t; の結果は？</div><button type="button" data-ok>3</button><button type="button">4</button><button type="button">2</button><div class="k-exp" hidden>5行から、NULL を除く種類の 7 と 8 を引きます。</div></div>
+<div class="k-quiz" data-id="surplus-rows-2"><div class="k-q">問2　SQLite では、表 t(z) の行が (7)、(7)、(7)、(8)、(NULL)のとき、SELECT count(*) FROM (SELECT DISTINCT z FROM t); の結果は？</div><button type="button">2</button><button type="button">5</button><button type="button" data-ok>3</button><div class="k-exp" hidden>7、8、NULL の3行が残ります。</div></div>
+<div class="k-quiz" data-id="surplus-rows-3"><div class="k-q">問3　SQLite では、表 t(z) の行が (7)、(7)、(7)、(8)、(NULL)のとき、SELECT count(*) - count(z) FROM t; の結果は？</div><button type="button">3</button><button type="button">0</button><button type="button" data-ok>1</button><div class="k-exp" hidden>count(z) は NULL でない4行です。</div></div>
+<div class="k-quiz" data-id="surplus-rows-4"><div class="k-q">問4　SQLite で、NULL がない列について、重複を除くと減る行数を表す式はどれですか。</div><button type="button" data-ok>count(*) - count(DISTINCT c)</button><button type="button">count(c) - count(*)</button><button type="button">count(DISTINCT c) - 1</button><div class="k-exp" hidden>行の総数と種類数の差が余りです。</div></div>
+<div class="k-quiz" data-id="surplus-rows-5"><div class="k-q">問5　SQLite で、SELECT DISTINCT と count(DISTINCT) の NULL の扱いはどうなりますか。</div><button type="button">どちらも数えない</button><button type="button">SELECT DISTINCT は全部残し、count は1と数える</button><button type="button" data-ok>SELECT DISTINCT は1行残し、count は数えない</button><div class="k-exp" hidden>一覧には NULL が現れ、件数には入りません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>問題を解いて身に付けたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>本の集計の項目に目印を付ける人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E3%82%A4%E3%83%B3%E3%83%87%E3%83%83%E3%82%AF%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで付せんを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-distinct/having-dup/"><b>重複している値の一覧</b></a><a class="k-card" href="/sql-distinct/concat-null-lost/"><b>NULL の組を数える</b></a></div>
+<div class="k-pager"><a href="/sql-distinct/having-dup/">← 前: 重複している値の一覧</a><a href="/sql-distinct/group-count/">次: GROUP BY との違い →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は SQLite で実行して確かめました。</li><li>例と問題の結果は SQLite のものです。ほかのデータベース製品では結果が変わる場合があります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-distinct/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-distinct/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-distinct/assets/app.js" defer></script>
+</body>
+</html>

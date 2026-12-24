@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>sqlite3に日付を保存するには？YYYY-MM-DDの文字列にする | Pythonのsqlite3の使い方ノート</title>
+<meta name="description" content="SQLite には日付の専用の型がないので、d.isoformat() で &quot;YYYY-MM-DD&quot; の文字列にして保存し、読むときは date.fromisoformat() で戻します。Python 3.12 では date をそのま…">
+<link rel="canonical" href="https://shoujikireview.com/python-sqlite/date-save/">
+<meta property="og:title" content="sqlite3に日付を保存するには？YYYY-MM-DDの文字列にする | Pythonのsqlite3の使い方ノート"><meta property="og:description" content="SQLite には日付の専用の型がないので、d.isoformat() で &quot;YYYY-MM-DD&quot; の文字列にして保存し、読むときは date.fromisoformat() で戻します。Python 3.12 では date をそのま…"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-sqlite/date-save/">
+<link rel="icon" href="/python-sqlite/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-sqlite/_kit/kit.css">
+<link rel="stylesheet" href="/python-sqlite/assets/site.css">
+<link rel="stylesheet" href="/python-sqlite/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"sqlite3に日付を保存するには？YYYY-MM-DDの文字列にする","description":"SQLite には日付の専用の型がないので、d.isoformat() で \"YYYY-MM-DD\" の文字列にして保存し、読むときは date.fromisoformat() で戻します。Python 3.12 では date をそのま…","url":"https://shoujikireview.com/python-sqlite/date-save/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"Pythonのsqlite3の使い方ノート","url":"https://shoujikireview.com/python-sqlite/","description":"Python の sqlite3 でつまずく場面を、「表がないと言われる」「? に値を渡せない」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"日付の保存 確認クイズ","url":"https://shoujikireview.com/python-sqlite/date-save/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nprint(sorted([\"2027/3/5\", \"2027/10/1\"]))","acceptedAnswer":{"@type":"Answer","text":"['2027/10/1', '2027/3/5']"}},{"@type":"Question","name":"次のコードの表示は？\nimport sqlite3\ncon = sqlite3.connect(\":memory:\")\nprint(con.execute(\"SELECT ? < ?\", (\"2027-03-05\", \"2027-10-01\")).fetchone()[0])","acceptedAnswer":{"@type":"Answer","text":"1"}},{"@type":"Question","name":"sqlite3 から読んだ \"2027-03-05\" の年を整数で得るには？","acceptedAnswer":{"@type":"Answer","text":"date.fromisoformat(s).year"}},{"@type":"Question","name":"sqlite3 で期間の検索を BETWEEN ? AND ? で行うために大事なことは？","acceptedAnswer":{"@type":"Answer","text":"保存する値と渡す値を同じ YYYY-MM-DD の形にする"}},{"@type":"Question","name":"日付の文字列を SQLite の関数で1日進める書き方は？","acceptedAnswer":{"@type":"Answer","text":"date(d, '+1 day')"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-sqlite/"},{"@type":"ListItem","position":2,"name":"型と日付","item":"https://shoujikireview.com/python-sqlite/kata/"},{"@type":"ListItem","position":3,"name":"日付の保存","item":"https://shoujikireview.com/python-sqlite/date-save/"}]}</script>
+</head>
+<body data-base="/python-sqlite/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-sqlite/"><img src="/python-sqlite/_kit/chars/owl.svg" alt="">Pythonのsqlite3の使い方ノート</a>
+  <nav class="k-nav"><a href="/python-sqlite/tsunagu/">つなぐ・閉じる</a><a href="/python-sqlite/atai/">値を渡す</a><a href="/python-sqlite/yomu/">結果を読む</a><a href="/python-sqlite/kaku/">書き込む</a><a href="/python-sqlite/kata/">型と日付</a><a href="/python-sqlite/ichiran/">索引</a><a href="/python-sqlite/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-sqlite/">トップ</a> › <a href="/python-sqlite/kata/">型と日付</a> › 日付の保存</div>
+<span class="k-tag">型と日付</span>
+<h1>sqlite3に日付を保存するには？YYYY-MM-DDの文字列にする</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-sqlite/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">SQLite には、日付の型が無いって本当？</div></div><div class="k-say"><div class="k-who"><img src="/python-sqlite/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">本当じゃ。<b>isoformat() の文字列</b>で保存して、読んだら日付に戻すのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>SQLite には日付の専用の型がないので、<b>d.isoformat() で &quot;YYYY-MM-DD&quot; の文字列</b>にして保存し、読むときは date.fromisoformat() で戻します。Python 3.12 では date をそのまま渡す標準の変換は非推奨です。</div>
+<h2>保存して戻す</h2>
+<p class="pl">文字列で往復する</p><pre class="code">import sqlite3&#10;from datetime import date&#10;con = sqlite3.connect(":memory:")&#10;con.execute("CREATE TABLE t(d TEXT)")&#10;con.execute("INSERT INTO t VALUES(?)", (date(2027, 3, 5).isoformat(),))&#10;s = con.execute("SELECT d FROM t").fetchone()[0&#93;&#10;print(type(s).__name__, s)&#10;print(date.fromisoformat(s).month)</pre><p class="pl">実行結果</p><pre class="out">str 2027-03-05&#10;3</pre>
+<h2>書き方と並び順</h2>
+<div class="k-table"><table><tr><th>保存する形</th><th>文字列のまま並べる</th></tr><tr><td>2027-03-05</td><td>日付の順になる</td></tr><tr><td>2027/3/5</td><td>順が崩れることがある</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-sqlite/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">2027/3/5 の形でも読めるから、平気よね？</div></div><div class="k-say"><div class="k-who"><img src="/python-sqlite/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">文字として比べるので、桁をそろえぬと10月が3月より前に来るぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>SELECT や INSERT の書き方を調べながら進める人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%E6%9B%B8%20SQLite&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の入門書を探す</a></li><li><small>仕事で書き方を何度も引く人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引きレシピ本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-sqlite/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="date-save-1"><div class="k-q">問1　次のコードの表示は？
+print(sorted([&quot;2027/3/5&quot;, &quot;2027/10/1&quot;]))</div><button type="button">[&#x27;2027/3/5&#x27;, &#x27;2027/10/1&#x27;]</button><button type="button" data-ok>[&#x27;2027/10/1&#x27;, &#x27;2027/3/5&#x27;]</button><button type="button">[]</button><div class="k-exp" hidden>文字を左から比べるので、1 の方が 3 より前になります。</div></div>
+<div class="k-quiz" data-id="date-save-2"><div class="k-q">問2　次のコードの表示は？
+import sqlite3
+con = sqlite3.connect(&quot;:memory:&quot;)
+print(con.execute(&quot;SELECT ? &lt; ?&quot;, (&quot;2027-03-05&quot;, &quot;2027-10-01&quot;)).fetchone()[0])</div><button type="button" data-ok>1</button><button type="button">True</button><button type="button">0</button><div class="k-exp" hidden>桁をそろえた形なら文字列の比較で日付の順になり、SQLite は 1 を返します。</div></div>
+<div class="k-quiz" data-id="date-save-3"><div class="k-q">問3　sqlite3 から読んだ &quot;2027-03-05&quot; の年を整数で得るには？</div><button type="button" data-ok>date.fromisoformat(s).year</button><button type="button">s.year</button><button type="button">s[0]</button><div class="k-exp" hidden>読んだ値は文字列なので、日付に直してから属性を使います。</div></div>
+<div class="k-quiz" data-id="date-save-4"><div class="k-q">問4　sqlite3 で期間の検索を BETWEEN ? AND ? で行うために大事なことは？</div><button type="button">渡す値を整数の月だけにする</button><button type="button" data-ok>保存する値と渡す値を同じ YYYY-MM-DD の形にする</button><button type="button">列の名前を date にする</button><div class="k-exp" hidden>形がそろっていないと、文字列の比較が日付の順になりません。</div></div>
+<div class="k-quiz" data-id="date-save-5"><div class="k-q">問5　日付の文字列を SQLite の関数で1日進める書き方は？</div><button type="button">next(d)</button><button type="button">d + 1</button><button type="button" data-ok>date(d, &#x27;+1 day&#x27;)</button><div class="k-exp" hidden>date() は日付の文字列を受け取って計算します。d + 1 は数の足し算になります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>データベースのファイルを控えに取る人に</small><a href="https://www.amazon.co.jp/s?k=USB%E3%83%A1%E3%83%A2%E3%83%AA%2064GB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでUSBメモリを探す</a></li><li><small>表の形を紙に書いて考える人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-sqlite/null-is/"><b>Noneの検索</b></a><a class="k-card" href="/python-sqlite/bool-value/"><b>Trueが1になる</b></a><a class="k-card" href="/python-hizuke/"><b>Python の日付の扱い</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/python-sqlite/unique-error/">← 前: 重複のエラー</a><a href="/python-sqlite/null-is/">次: Noneの検索 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/datatype3.html" rel="noopener">SQLite 公式ドキュメント「Datatypes In SQLite」</a> (2026年12月25日に確認)</li><li>エラー文や表示は Python と SQLite の版で変わることがあります。このサイトは Python 3.12.10 (SQLite 3.49.1、Windows) で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-sqlite/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-sqlite/about/">このサイトについて</a></div></div></footer>
+<script src="/python-sqlite/assets/app.js" defer></script>
+</body>
+</html>

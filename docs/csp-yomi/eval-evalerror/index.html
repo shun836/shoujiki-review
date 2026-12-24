@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EvalError と &#x27;unsafe-eval&#x27; の読み方｜CSP で eval が止まる | Content-Security-Policyの読み方ノート</title>
+<meta name="description" content="CSP で script を制限すると、eval のように文字列を実行する処理は止まり、EvalError になります。 文字列を実行しない書き方に直します。">
+<link rel="canonical" href="https://shoujikireview.com/csp-yomi/eval-evalerror/">
+<meta property="og:title" content="EvalError と &#x27;unsafe-eval&#x27; の読み方｜CSP で eval が止まる | Content-Security-Policyの読み方ノート"><meta property="og:description" content="CSP で script を制限すると、eval のように文字列を実行する処理は止まり、EvalError になります。 文字列を実行しない書き方に直します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/csp-yomi/eval-evalerror/">
+<link rel="icon" href="/csp-yomi/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/csp-yomi/_kit/kit.css">
+<link rel="stylesheet" href="/csp-yomi/assets/site.css">
+<link rel="stylesheet" href="/csp-yomi/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"EvalError と 'unsafe-eval' の読み方｜CSP で eval が止まる","description":"CSP で script を制限すると、eval のように文字列を実行する処理は止まり、EvalError になります。 文字列を実行しない書き方に直します。","url":"https://shoujikireview.com/csp-yomi/eval-evalerror/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Content-Security-Policyの読み方ノート","url":"https://shoujikireview.com/csp-yomi/","description":"violates the following Content Security Policy directive と出たときに、どの指定が止めたのか、自分のページの何を直すのかを、1ページ1場面で確かめるサイトです。エラー文は、自分のパソ…","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"eval が止まる 確認クイズ","url":"https://shoujikireview.com/csp-yomi/eval-evalerror/#drill","hasPart":[{"@type":"Question","name":"JSON の文字列をデータにするとき、CSP の下で使う方法はどれ？","acceptedAnswer":{"@type":"Answer","text":"JSON.parse"}},{"@type":"Question","name":"script-src 'nonce-r4nd0m' で setTimeout に文字列を渡すと、その文字列は実行される？","acceptedAnswer":{"@type":"Answer","text":"実行されない"}},{"@type":"Question","name":"同じ指定で setTimeout に関数を渡すと？","acceptedAnswer":{"@type":"Answer","text":"実行される"}},{"@type":"Question","name":"eval を止められた script の catch で受け取る e.name は？","acceptedAnswer":{"@type":"Answer","text":"EvalError"}},{"@type":"Question","name":"CSP の無いページでは動く部品が、CSP を付けた後に EvalError を出したら何を調べる？","acceptedAnswer":{"@type":"Answer","text":"部品の中で文字列を実行していないか"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/csp-yomi/"},{"@type":"ListItem","position":2,"name":"script が止まる","item":"https://shoujikireview.com/csp-yomi/script/"},{"@type":"ListItem","position":3,"name":"eval が止まる","item":"https://shoujikireview.com/csp-yomi/eval-evalerror/"}]}</script>
+</head>
+<body data-base="/csp-yomi/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/csp-yomi/"><img src="/csp-yomi/_kit/chars/owl.svg" alt="">Content-Security-Policyの読み方ノート</a>
+  <nav class="k-nav"><a href="/csp-yomi/kihon/">指定の基本</a><a href="/csp-yomi/script/">script が止まる</a><a href="/csp-yomi/resource/">画像・通信・枠・送信</a><a href="/csp-yomi/yomikata/">読み方と確かめ方</a><a href="/csp-yomi/ichiran/">索引</a><a href="/csp-yomi/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/csp-yomi/">トップ</a> › <a href="/csp-yomi/script/">script が止まる</a> › eval が止まる</div>
+<span class="k-tag">script が止まる</span>
+<h1>EvalError と &#x27;unsafe-eval&#x27; の読み方｜CSP で eval が止まる</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/csp-yomi/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">nonce は合っているのに、中の eval だけ失敗するよ。</div></div><div class="k-say"><div class="k-who"><img src="/csp-yomi/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">文字列をコードとして実行する働きは、別に止められているのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>CSP で script を制限すると、eval のように文字列を実行する処理は止まり、EvalError になります。</b> 文字列を実行しない書き方に直します。</div>
+<h2>直す前: 指定と実際の表示</h2>
+<p class="pl">返事のヘッダー</p><pre class="out">Content-Security-Policy: script-src 'nonce-r4nd0m'</pre><p class="pl">ページの HTML (http://127.0.0.1:8798/ で開く)</p><pre class="code">&lt;script nonce=r4nd0m&gt;window.L = [&#93;; try &#123; eval('1'); L.push('ok') &#125; catch (e) &#123; L.push(e.name) &#125;&lt;/script&gt;&lt;script nonce=r4nd0m&gt;setTimeout('L.push(1)', 0)&lt;/script&gt;</pre><p class="pl">コンソールの表示</p><pre class="err">Evaluating a string as JavaScript violates the following Content Security Policy directive because 'unsafe-eval' is not an allowed source of script: "script-src 'nonce-r4nd0m'".&#10; The action has been blocked.</pre><p class="pl">結果</p><pre class="out">script が残した記録 window.L: EvalError</pre>
+<h2>エラー文や指定の読み方</h2>
+<div class="k-table"><table><tr><th>文の部分</th><th>意味</th></tr><tr><td>Evaluating a string as JavaScript</td><td>文字列をコードとして実行しようとした</td></tr><tr><td>&#x27;unsafe-eval&#x27; is not an allowed source</td><td>それを許す値は指定に無い</td></tr></table></div>
+<h2>直し方</h2>
+<p>データの読み取りは JSON.parse、後で実行する処理は関数そのものを渡す形にします。</p>
+<p class="pl">返事のヘッダー</p><pre class="out">Content-Security-Policy: script-src 'nonce-r4nd0m'</pre><p class="pl">ページの HTML (http://127.0.0.1:8798/ で開く)</p><pre class="code">&lt;script nonce=r4nd0m&gt;window.L = [JSON.parse('&#123;"a":1&#125;').a&#93;&lt;/script&gt;</pre><p class="pl">コンソールの表示</p><pre class="err">(何も出ない)</pre><p class="pl">結果</p><pre class="out">script が残した記録 window.L: 1</pre>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>例の script を読めるようになりたい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScriptの入門書を探す</a></li><li><small>エラー文とヘッダーを並べて見比べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2>背景: eval が止まる</h2>
+<p>nonce はタグを許可するもので、中で文字列を実行することまでは許可しません。例には、eval を catch で受ける行と、setTimeout に文字列を渡す行の2つがあります。</p>
+<h2>確かめる順: eval が止まる</h2>
+<ol class=steps><li>EvalError や文の Evaluating を探す</li><li>eval、new Function、文字列を渡す setTimeout を探す</li><li>関数やデータの読み取りに置きかえる</li></ol>
+<h2>間違えやすい点</h2>
+<p>使っている部品の中で eval が呼ばれる場合もあります。コンソールの行番号でファイルを確かめます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/csp-yomi/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">&#x27;unsafe-eval&#x27; を足せば済むよね？</div></div><div class="k-say"><div class="k-who"><img src="/csp-yomi/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">済むが、文字列の実行を広く許す。書き直しを先に考えるのじゃ。</div></div></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/csp-yomi/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="eval-evalerror-1"><div class="k-q">問1　JSON の文字列をデータにするとき、CSP の下で使う方法はどれ？</div><button type="button">文字列を渡す setTimeout</button><button type="button" data-ok>JSON.parse</button><button type="button">eval</button><button type="button">new Function</button><div class="k-exp" hidden>JSON.parse はコードを実行しません。</div></div>
+<div class="k-quiz" data-id="eval-evalerror-2"><div class="k-q">問2　script-src &#x27;nonce-r4nd0m&#x27; で setTimeout に文字列を渡すと、その文字列は実行される？</div><button type="button">nonce が合うので実行される</button><button type="button">同じオリジンなら実行される</button><button type="button">1秒後なら実行される</button><button type="button" data-ok>実行されない</button><div class="k-exp" hidden>文字列を渡す形も eval と同じ扱いです。</div></div>
+<div class="k-quiz" data-id="eval-evalerror-3"><div class="k-q">問3　同じ指定で setTimeout に関数を渡すと？</div><button type="button">文字列と同じく止まる</button><button type="button">nonce を2回書くと動く</button><button type="button">EvalError になる</button><button type="button" data-ok>実行される</button><div class="k-exp" hidden>関数を渡すのは文字列の実行ではありません。</div></div>
+<div class="k-quiz" data-id="eval-evalerror-4"><div class="k-q">問4　eval を止められた script の catch で受け取る e.name は？</div><button type="button">RangeError</button><button type="button" data-ok>EvalError</button><button type="button">TypeError</button><button type="button">SyntaxError</button><div class="k-exp" hidden>ブラウザは EvalError を投げます。</div></div>
+<div class="k-quiz" data-id="eval-evalerror-5"><div class="k-q">問5　CSP の無いページでは動く部品が、CSP を付けた後に EvalError を出したら何を調べる？</div><button type="button">Cookie の期限</button><button type="button">画像の形式</button><button type="button">ページの題</button><button type="button" data-ok>部品の中で文字列を実行していないか</button><div class="k-exp" hidden>部品の内部の eval も同じように止まります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>返事のヘッダーの仕組みから読みたい人に</small><a href="https://www.amazon.co.jp/s?k=HTTP%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D%20%E3%83%98%E3%83%83%E3%83%80%E3%83%BC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでHTTPの入門書を探す</a></li><li><small>記号の多いヘッダーを打つ時間が長い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/csp-yomi/nonce/"><b>nonce の一致</b></a><a class="k-card" href="/csp-yomi/inline-script/"><b>インラインの script</b></a></div>
+<div class="k-pager"><a href="/csp-yomi/hash/">← 前: ハッシュの一致</a><a href="/csp-yomi/unsafe-inline-mushi/">次: unsafe-inline の無視 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>指定とコンソールの文は、当サイトで用意した確認用のサーバーとブラウザで実行して確かめました。</li><li>エラー文と動きは、Windows 版の Microsoft Edge 158 で、同じパソコン内の確認用サーバー (8798 番) を使って確かめた結果です。別のオリジンの例には localhost:8798 を使っています。ほかのブラウザや版では文や動きが違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/csp-yomi/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/csp-yomi/about/">このサイトについて</a></div></div></footer>
+<script src="/csp-yomi/assets/app.js" defer></script>
+</body>
+</html>

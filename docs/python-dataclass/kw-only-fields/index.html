@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>dataclassのkw_only=Trueとは。キーワードでしか渡せない項目にする | Pythonのdataclassの場面帳</title>
+<meta name="description" content="@dataclass(kw_only=True) は全項目をキーワード専用にします。順番の間違いが起きず、初期値の有無の順番も自由になります (3.10 以降)。">
+<link rel="canonical" href="https://shoujikireview.com/python-dataclass/kw-only-fields/">
+<meta property="og:title" content="dataclassのkw_only=Trueとは。キーワードでしか渡せない項目にする | Pythonのdataclassの場面帳"><meta property="og:description" content="@dataclass(kw_only=True) は全項目をキーワード専用にします。順番の間違いが起きず、初期値の有無の順番も自由になります (3.10 以降)。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-dataclass/kw-only-fields/">
+<link rel="icon" href="/python-dataclass/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-dataclass/_kit/kit.css">
+<link rel="stylesheet" href="/python-dataclass/assets/site.css">
+<link rel="stylesheet" href="/python-dataclass/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"dataclassのkw_only=Trueとは。キーワードでしか渡せない項目にする","description":"@dataclass(kw_only=True) は全項目をキーワード専用にします。順番の間違いが起きず、初期値の有無の順番も自由になります (3.10 以降)。","url":"https://shoujikireview.com/python-dataclass/kw-only-fields/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのdataclassの場面帳","url":"https://shoujikireview.com/python-dataclass/","description":"Python の dataclass を「初期値が全部の分で同じ値になる」「set に入れられない」のように1場面1ページでまとめたサイトです。コードと実行結果は Python 3.12.10 で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"キーワード専用 確認クイズ","url":"https://shoujikireview.com/python-dataclass/kw-only-fields/#drill","hasPart":[{"@type":"Question","name":"次のコードを実行するとどうなる？\nfrom dataclasses import dataclass\n@dataclass(kw_only=True)\nclass A:\n    x: int\nA(1)","acceptedAnswer":{"@type":"Answer","text":"TypeError"}},{"@type":"Question","name":"次のコードの表示は？\nfrom dataclasses import dataclass, field\n@dataclass\nclass A:\n    a: int = field(kw_only=True, default=0)\n    b: int = 5\nprint(A(9))","acceptedAnswer":{"@type":"Answer","text":"A(a=0, b=9)"}},{"@type":"Question","name":"次のコードの表示は？\nfrom dataclasses import dataclass, KW_ONLY, fields\n@dataclass\nclass A:\n    x: int\n    _: KW_ONLY\n    y: int\nprint([f.name for f in fields(A)])","acceptedAnswer":{"@type":"Answer","text":"['x', 'y']"}},{"@type":"Question","name":"初期値ありの項目の後に、初期値なしの必須項目を kw_only で置けるのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"キーワード専用の引数には順番の条件が無いから"}},{"@type":"Question","name":"位置で A(1, 2) と呼んでいるコードがある。dataclass の A に kw_only=True を付けるとどうなる？","acceptedAnswer":{"@type":"Answer","text":"位置で渡している呼び出しが TypeError になる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-dataclass/"},{"@type":"ListItem","position":2,"name":"初期値と項目の設定","item":"https://shoujikireview.com/python-dataclass/init/"},{"@type":"ListItem","position":3,"name":"キーワード専用","item":"https://shoujikireview.com/python-dataclass/kw-only-fields/"}]}</script>
+</head>
+<body data-base="/python-dataclass/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-dataclass/"><img src="/python-dataclass/_kit/chars/owl.svg" alt="">Pythonのdataclassの場面帳</a>
+  <nav class="k-nav"><a href="/python-dataclass/init/">初期値と項目の設定</a><a href="/python-dataclass/show/">表示と比べ方</a><a href="/python-dataclass/frozen/">固定とハッシュ</a><a href="/python-dataclass/order/">並べかえ</a><a href="/python-dataclass/convert/">変換とコピー</a><a href="/python-dataclass/ichiran/">索引</a><a href="/python-dataclass/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-dataclass/">トップ</a> › <a href="/python-dataclass/init/">初期値と項目の設定</a> › キーワード専用</div>
+<span class="k-tag">初期値と項目の設定</span>
+<h1>dataclassのkw_only=Trueとは。キーワードでしか渡せない項目にする</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-dataclass/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">数の項目が3つ続くと、順番を間違えて渡してしまうの。</div></div><div class="k-say"><div class="k-who"><img src="/python-dataclass/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">kw_only=True を付けると、名前を書かなければ渡せなくなるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>@dataclass(kw_only=True) は全項目をキーワード専用にします</b>。順番の間違いが起きず、初期値の有無の順番も自由になります (3.10 以降)。</div>
+<h2>クラス全体に付ける</h2>
+<p class="pl">クラス全体に付ける</p><pre class="code">from dataclasses import dataclass&#10;&#10;@dataclass(kw_only=True)&#10;class Size:&#10;    w: int = 1&#10;    h: int&#10;    d: int&#10;&#10;print(Size(h=2, d=3))</pre><p class="pl">実行結果</p><pre class="out">Size(w=1, h=2, d=3)</pre>
+<h2>途中から専用にする</h2>
+<p class="pl">途中から専用にする</p><pre class="code">from dataclasses import dataclass, KW_ONLY&#10;&#10;@dataclass&#10;class P:&#10;    name: str&#10;    _: KW_ONLY&#10;    age: int = 0&#10;&#10;print(P("ミミ", age=3))</pre><p class="pl">実行結果</p><pre class="out">P(name='ミミ', age=3)</pre>
+<h2>指定のしかた</h2>
+<div class="k-table"><table><tr><th>書き方</th><th>効く範囲</th></tr><tr><td>@dataclass(kw_only=True)</td><td>全部の項目</td></tr><tr><td>_: KW_ONLY の行</td><td>その下の項目</td></tr><tr><td>field(kw_only=True)</td><td>その項目だけ</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-dataclass/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">_ という項目も増えるの？</div></div><div class="k-say"><div class="k-who"><img src="/python-dataclass/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">増えぬ。KW_ONLY の行は区切りの印じゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>class や import を最初から学び直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li><li><small>仕事で書き方を何度も引く人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引きレシピ本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-dataclass/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="kw-only-fields-1"><div class="k-q">問1　次のコードを実行するとどうなる？
+from dataclasses import dataclass
+@dataclass(kw_only=True)
+class A:
+    x: int
+A(1)</div><button type="button">ValueError</button><button type="button">AttributeError</button><button type="button" data-ok>TypeError</button><div class="k-exp" hidden>位置で渡せる引数がありません。A(x=1) と書きます。</div></div>
+<div class="k-quiz" data-id="kw-only-fields-2"><div class="k-q">問2　次のコードの表示は？
+from dataclasses import dataclass, field
+@dataclass
+class A:
+    a: int = field(kw_only=True, default=0)
+    b: int = 5
+print(A(9))</div><button type="button">A(a=9, b=5)</button><button type="button">A(b=9, a=0)</button><button type="button" data-ok>A(a=0, b=9)</button><div class="k-exp" hidden>位置の 9 は b に入ります。表示は書いた順の a、b です。</div></div>
+<div class="k-quiz" data-id="kw-only-fields-3"><div class="k-q">問3　次のコードの表示は？
+from dataclasses import dataclass, KW_ONLY, fields
+@dataclass
+class A:
+    x: int
+    _: KW_ONLY
+    y: int
+print([f.name for f in fields(A)])</div><button type="button" data-ok>[&#x27;x&#x27;, &#x27;y&#x27;]</button><button type="button">[&#x27;y&#x27;]</button><button type="button">[&#x27;x&#x27;]</button><div class="k-exp" hidden>KW_ONLY の行は項目に数えられません。</div></div>
+<div class="k-quiz" data-id="kw-only-fields-4"><div class="k-q">問4　初期値ありの項目の後に、初期値なしの必須項目を kw_only で置けるのはなぜ？</div><button type="button" data-ok>キーワード専用の引数には順番の条件が無いから</button><button type="button">dataclass が項目を並べ替えて表示するから</button><button type="button">必須項目にも自動で None が入るから</button><div class="k-exp" hidden>名前で対応が決まるので、位置の順は関係しません。</div></div>
+<div class="k-quiz" data-id="kw-only-fields-5"><div class="k-q">問5　位置で A(1, 2) と呼んでいるコードがある。dataclass の A に kw_only=True を付けるとどうなる？</div><button type="button" data-ok>位置で渡している呼び出しが TypeError になる</button><button type="button">2つ目の値だけが無視される</button><button type="button">これまでどおり同じ値が入る</button><div class="k-exp" hidden>付けるなら、呼び出し側を名前つきに直す必要があります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>自分で書いて練習したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%20%E7%B7%B4%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li><li><small>下線やかっこの入力が多い人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-dataclass/order-of-defaults/"><b>初期値ありとなしの順番</b></a><a class="k-card" href="/python-dataclass/inherit-defaults/"><b>継承と項目の順番</b></a></div>
+<div class="k-pager"><a href="/python-dataclass/field-init-false/">← 前: 引数に出さない項目</a><a href="/python-dataclass/inherit-defaults/">次: 継承と項目の順番 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/dataclasses.html" rel="noopener">Python 公式ドキュメント「dataclasses」</a> (2026年12月24日に確認)</li><li>表示やエラー文は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-dataclass/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-dataclass/about/">このサイトについて</a></div></div></footer>
+<script src="/python-dataclass/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Accept-Encodingとは？使える圧縮方式をサーバーに伝えるヘッダー | HTTPの圧縮Content-Encodingノート</title>
+<meta name="description" content="Accept-Encoding は応答で受け入れられる圧縮方式を相手に伝えるヘッダーです。実際にかけた方式は、応答の Content-Encoding で確かめます。">
+<link rel="canonical" href="https://shoujikireview.com/http-asshuku/accept-encoding/">
+<meta property="og:title" content="Accept-Encodingとは？使える圧縮方式をサーバーに伝えるヘッダー | HTTPの圧縮Content-Encodingノート"><meta property="og:description" content="Accept-Encoding は応答で受け入れられる圧縮方式を相手に伝えるヘッダーです。実際にかけた方式は、応答の Content-Encoding で確かめます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/http-asshuku/accept-encoding/">
+<link rel="icon" href="/http-asshuku/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/http-asshuku/_kit/kit.css">
+<link rel="stylesheet" href="/http-asshuku/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Accept-Encodingとは？使える圧縮方式をサーバーに伝えるヘッダー","description":"Accept-Encoding は応答で受け入れられる圧縮方式を相手に伝えるヘッダーです。実際にかけた方式は、応答の Content-Encoding で確かめます。","url":"https://shoujikireview.com/http-asshuku/accept-encoding/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"HTTPの圧縮Content-Encodingノート","url":"https://shoujikireview.com/http-asshuku/","description":"「圧縮を有効にしたのに小さくならない」「gzip が二重になって文字化けする」。HTTP の圧縮を、1ページ1つの問いで読めるようにまとめました。仕様の決まりと、大きさを測った例を分けて書いています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"Accept-Encodingの役目 確認クイズ","url":"https://shoujikireview.com/http-asshuku/accept-encoding/#drill","hasPart":[{"@type":"Question","name":"GET に Accept-Encoding: gzip を付けた。200 の応答に Content-Encoding が無い。本文の状態として読めるのはどれ？","acceptedAnswer":{"@type":"Answer","text":"圧縮の符号化はかかっていない"}},{"@type":"Question","name":"応答に圧縮がかかったかを通信の記録で確かめる。最初に見るのはどれ？","acceptedAnswer":{"@type":"Answer","text":"応答の Content-Encoding"}},{"@type":"Question","name":"Accept-Encoding を gzip だけにしたのに br の応答が返った。どう評価する？","acceptedAnswer":{"@type":"Answer","text":"申告していない方式で返っており、設定や中継を疑う"}},{"@type":"Question","name":"サーバーが gzip に対応しているのに圧縮しない応答を返した。仕様上の扱いはどれ？","acceptedAnswer":{"@type":"Answer","text":"圧縮しない応答もふつうは許される"}},{"@type":"Question","name":"サーバーが応答に Accept-Encoding を付けることがある。意味はどれ？","acceptedAnswer":{"@type":"Answer","text":"次に本文を送るときに使ってほしい符号化を知らせる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/http-asshuku/"},{"@type":"ListItem","position":2,"name":"ヘッダーのやりとり","item":"https://shoujikireview.com/http-asshuku/yaritori/"},{"@type":"ListItem","position":3,"name":"Accept-Encodingの役目","item":"https://shoujikireview.com/http-asshuku/accept-encoding/"}]}</script>
+</head>
+<body data-base="/http-asshuku/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/http-asshuku/"><img src="/http-asshuku/_kit/chars/owl.svg" alt="">HTTPの圧縮Content-Encodingノート</a>
+  <nav class="k-nav"><a href="/http-asshuku/yaritori/">ヘッダーのやりとり</a><a href="/http-asshuku/houshiki/">圧縮の方式</a><a href="/http-asshuku/ookisa/">大きさと向き不向き</a><a href="/http-asshuku/wana/">キャッシュと範囲の落とし穴</a><a href="/http-asshuku/kakunin/">確かめ方と不具合</a><a href="/http-asshuku/ichiran/">索引</a><a href="/http-asshuku/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/http-asshuku/">トップ</a> › <a href="/http-asshuku/yaritori/">ヘッダーのやりとり</a> › Accept-Encodingの役目</div>
+<span class="k-tag">ヘッダーのやりとり</span>
+<h1>Accept-Encodingとは？使える圧縮方式をサーバーに伝えるヘッダー</h1>
+<div class="k-meta"><span>出典つき・練習問題つき</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/http-asshuku/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">リクエストに gzip, br と書いてあったの。必ず圧縮して返ってくる？</div></div><div class="k-say"><div class="k-who"><img src="/http-asshuku/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">いや、これは「この方式なら受け取れる」という申告じゃ。かけるかどうかはサーバーが決める。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>Accept-Encoding は<b>応答で受け入れられる圧縮方式</b>を相手に伝えるヘッダーです。実際にかけた方式は、応答の Content-Encoding で確かめます。</div>
+<div class="k-table"><table><tr><th>ヘッダー</th><th>付く向き (圧縮応答の場合)</th><th>表すこと</th></tr><tr><td>Accept-Encoding</td><td>リクエスト</td><td>受け取れる方式の申告</td></tr><tr><td>Content-Encoding</td><td>応答</td><td>本文に実際にかけた方式</td></tr></table></div>
+<h2>申告と結果は別に読む</h2>
+<p>開発者ツールでは、リクエスト側に方式が並んでいても、応答側に Content-Encoding が無ければ圧縮されずに届いています。設定を直すときは応答側を見ます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/http-asshuku/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">ブラウザが br を送ったから、この応答は br で圧縮されたんだね。</div></div><div class="k-say"><div class="k-who"><img src="/http-asshuku/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">送っただけでは分からぬ。応答の Content-Encoding を見て初めて、かかった方式が分かるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ヘッダーの往復を順に理解したい人に</small><a href="https://www.amazon.co.jp/s?k=HTTP%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでHTTPの解説書を探す</a></li><li><small>通信を図に書いて整理したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/http-asshuku/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="accept-encoding-1"><div class="k-q">問1　GET に Accept-Encoding: gzip を付けた。200 の応答に Content-Encoding が無い。本文の状態として読めるのはどれ？</div><button type="button">gzip がかかっているが表示が省かれた</button><button type="button">ブラウザが圧縮を禁止した</button><button type="button" data-ok>圧縮の符号化はかかっていない</button><div class="k-exp" hidden>符号化をかけた送り手は Content-Encoding を付けなければなりません。無ければ、かけていないと読みます。</div></div>
+<div class="k-quiz" data-id="accept-encoding-2"><div class="k-q">問2　応答に圧縮がかかったかを通信の記録で確かめる。最初に見るのはどれ？</div><button type="button">リクエストの Accept-Encoding</button><button type="button" data-ok>応答の Content-Encoding</button><button type="button">URL の拡張子</button><div class="k-exp" hidden>リクエスト側は申告だけで、結果は応答側に出ます。</div></div>
+<div class="k-quiz" data-id="accept-encoding-3"><div class="k-q">問3　Accept-Encoding を gzip だけにしたのに br の応答が返った。どう評価する？</div><button type="button">Accept-Encoding は応答の形式には関係しない</button><button type="button" data-ok>申告していない方式で返っており、設定や中継を疑う</button><button type="button">br は gzip の上位なので常に許される</button><div class="k-exp" hidden>一覧に無い方式は、* の指定がなければ受け入れ可能になりません。</div></div>
+<div class="k-quiz" data-id="accept-encoding-4"><div class="k-q">問4　サーバーが gzip に対応しているのに圧縮しない応答を返した。仕様上の扱いはどれ？</div><button type="button" data-ok>圧縮しない応答もふつうは許される</button><button type="button">必ず誤りになる</button><button type="button">415 に直す必要がある</button><div class="k-exp" hidden>無圧縮は、identity;q=0 などで除かれていない限り受け入れ可能です。</div></div>
+<div class="k-quiz" data-id="accept-encoding-5"><div class="k-q">問5　サーバーが応答に Accept-Encoding を付けることがある。意味はどれ？</div><button type="button">この応答本文にかけた符号化を示す</button><button type="button" data-ok>次に本文を送るときに使ってほしい符号化を知らせる</button><button type="button">ブラウザのキャッシュを無効にする</button><div class="k-exp" hidden>応答側の Accept-Encoding は、以後のリクエスト本文向けの案内です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>開発者ツールの読み方を学びたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%96%E3%83%A9%E3%82%A6%E3%82%B6%20%E9%96%8B%E7%99%BA%E8%80%85%E3%83%84%E3%83%BC%E3%83%AB%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでブラウザ開発者ツールの本を探す</a></li><li><small>ヘッダーに印を付けて覚えたい人に</small><a href="https://www.amazon.co.jp/s?k=%E8%9B%8D%E5%85%89%E3%83%9A%E3%83%B3%20%E3%82%BB%E3%83%83%E3%83%88&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで蛍光ペンを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/http-asshuku/content-encoding/"><b>Content-Encodingの読み方</b></a><a class="k-card" href="/http-asshuku/qvalue/"><b>q値と*の読み方</b></a><a class="k-card" href="/http-asshuku/nai-to-kara/"><b>無い指定と空の指定</b></a></div>
+<div class="k-pager"><span></span><a href="/http-asshuku/content-encoding/">次: Content-Encodingの読み方 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.rfc-editor.org/rfc/rfc9110.html" rel="noopener">RFC 9110 HTTP Semantics (2022年6月)</a> (2026年12月24日に確認)</li><li>大きさの例は Python 3.12 の gzip・zlib で、各ページに書いたデータと圧縮の段階で測った値です。中身や段階、ライブラリの版が変わると値は変わります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/http-asshuku/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/http-asshuku/about/">このサイトについて</a></div></div></footer>
+<script src="/http-asshuku/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>文章の中に登録語があるかを調べる｜LIKE の左右を逆にする | SQLのLIKEと文字の検索ノート</title>
+<meta name="description" content="一覧の語 w が文章に含まれるかは &#x27;文章&#x27; LIKE &#x27;%&#x27; || w || &#x27;%&#x27; で調べます。">
+<link rel="canonical" href="https://shoujikireview.com/sql-like/like-column/">
+<meta property="og:title" content="文章の中に登録語があるかを調べる｜LIKE の左右を逆にする | SQLのLIKEと文字の検索ノート"><meta property="og:description" content="一覧の語 w が文章に含まれるかは &#x27;文章&#x27; LIKE &#x27;%&#x27; || w || &#x27;%&#x27; で調べます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-like/like-column/">
+<link rel="icon" href="/sql-like/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-like/_kit/kit.css">
+<link rel="stylesheet" href="/sql-like/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"文章の中に登録語があるかを調べる｜LIKE の左右を逆にする","description":"一覧の語 w が文章に含まれるかは '文章' LIKE '%' || w || '%' で調べます。","url":"https://shoujikireview.com/sql-like/like-column/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"SQLのLIKEと文字の検索ノート","url":"https://shoujikireview.com/sql-like/","description":"複数の語で探したい、入力の % が邪魔をする、同じに見える文字が当たらない。LIKE と文字の検索で困る場面を、1ページに1つずつ例の結果で確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"左右の向き 確認クイズ","url":"https://shoujikireview.com/sql-like/like-column/#drill","hasPart":[{"@type":"Question","name":"SQLite で、表 t(w) の行が ('雨')、('雪')、('雨具') のとき、SELECT w FROM t WHERE '雨の日の持ち物' LIKE '%' || w || '%'; の結果は？","acceptedAnswer":{"@type":"Answer","text":"雨"}},{"@type":"Question","name":"SQLite で、表 t(w) の行が ('cat')、('at') のとき、SELECT w FROM t WHERE 'bat' LIKE '%' || w || '%'; の結果は？","acceptedAnswer":{"@type":"Answer","text":"at"}},{"@type":"Question","name":"SQLite で、表 t(w) の行が ('京都')、('京')、('東京都') のとき、SELECT count(*) FROM t WHERE '東京都庁' LIKE '%' || w || '%'; の結果は？","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"SQLite で、表 t(w) の行が ('春')、('夏休み')、('遠足') のとき、SELECT w FROM t WHERE '春の遠足' LIKE w || '%'; の結果は？","acceptedAnswer":{"@type":"Answer","text":"春"}},{"@type":"Question","name":"SQLite で 'ab' LIKE 'abc%' が 0 になる理由は？","acceptedAnswer":{"@type":"Answer","text":"型が求める abc が、左側の値の中にそろっていないから"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-like/"},{"@type":"ListItem","position":2,"name":"型の組み立て","item":"https://shoujikireview.com/sql-like/kumitate/"},{"@type":"ListItem","position":3,"name":"左右の向き","item":"https://shoujikireview.com/sql-like/like-column/"}]}</script>
+</head>
+<body data-base="/sql-like/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-like/"><img src="/sql-like/_kit/chars/owl.svg" alt="">SQLのLIKEと文字の検索ノート</a>
+  <nav class="k-nav"><a href="/sql-like/fukusu/">複数の言葉</a><a href="/sql-like/kumitate/">型の組み立て</a><a href="/sql-like/mojishu/">字の違いと範囲</a><a href="/sql-like/tsukai/">並べ替えと分類</a><a href="/sql-like/ichiran/">索引</a><a href="/sql-like/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-like/">トップ</a> › <a href="/sql-like/kumitate/">型の組み立て</a> › 左右の向き</div>
+<span class="k-tag">型の組み立て</span>
+<h1>文章の中に登録語があるかを調べる｜LIKE の左右を逆にする</h1>
+<div class="k-meta"><span>SQLite で動作を確認</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-like/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">問い合わせ文に含まれる語を、語の一覧から選びたいの。</div></div><div class="k-say"><div class="k-who"><img src="/sql-like/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">型は右側に置く決まりじゃ。文章を左、語から作った型を右にするのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>一覧の語 w が文章に含まれるかは <b>&#x27;文章&#x27; LIKE &#x27;%&#x27; || w || &#x27;%&#x27;</b> で調べます。</div>
+<h2>つまずきやすい書き方</h2>
+<p class="pl"><b>準備の表</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">CREATE TABLE t(w);&#10;INSERT INTO t VALUES ('返品'), ('送料'), ('会員');</pre><p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT w FROM t WHERE w LIKE '%返品したいので送料を知りたい%';</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">(0行。1件も返りません)</pre>
+<h2>目的に合う書き方</h2>
+<p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT w FROM t WHERE '返品したいので送料を知りたい' LIKE '%' || w || '%';</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">返品&#10;送料</pre>
+<h2>左右の向きの考え方</h2>
+<p>X LIKE Y は、右の Y を型として左の X に当てます。左右を入れ替えると別の意味になり、短い語の中に長い文章を探すことになります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-like/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">左に列を書かなくてもいいんだ。</div></div><div class="k-say"><div class="k-who"><img src="/sql-like/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">左も右も式でよいのじゃ。どちらが型かだけを間違えぬようにな。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>アプリに SQLite の検索を組み込む人に</small><a href="https://www.amazon.co.jp/s?k=SQLite%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQLite の本を探す</a></li><li><small>% や _ や引用符をよく打つ人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列のキーボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-like/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="like-column-1"><div class="k-q">問1　SQLite で、表 t(w) の行が (&#x27;雨&#x27;)、(&#x27;雪&#x27;)、(&#x27;雨具&#x27;) のとき、SELECT w FROM t WHERE &#x27;雨の日の持ち物&#x27; LIKE &#x27;%&#x27; || w || &#x27;%&#x27;; の結果は？</div><button type="button" data-ok>雨</button><button type="button">雨、雨具</button><button type="button">雨具</button><button type="button">0行</button><div class="k-exp" hidden>文章に雨は含まれますが、雨具という並びはありません。</div></div>
+<div class="k-quiz" data-id="like-column-2"><div class="k-q">問2　SQLite で、表 t(w) の行が (&#x27;cat&#x27;)、(&#x27;at&#x27;) のとき、SELECT w FROM t WHERE &#x27;bat&#x27; LIKE &#x27;%&#x27; || w || &#x27;%&#x27;; の結果は？</div><button type="button">cat、at</button><button type="button">0行</button><button type="button">cat</button><button type="button" data-ok>at</button><div class="k-exp" hidden>bat に含まれるのは at だけです。</div></div>
+<div class="k-quiz" data-id="like-column-3"><div class="k-q">問3　SQLite で、表 t(w) の行が (&#x27;京都&#x27;)、(&#x27;京&#x27;)、(&#x27;東京都&#x27;) のとき、SELECT count(*) FROM t WHERE &#x27;東京都庁&#x27; LIKE &#x27;%&#x27; || w || &#x27;%&#x27;; の結果は？</div><button type="button">0</button><button type="button">1</button><button type="button">2</button><button type="button" data-ok>3</button><div class="k-exp" hidden>3語とも『東京都庁』の中に現れます。</div></div>
+<div class="k-quiz" data-id="like-column-4"><div class="k-q">問4　SQLite で、表 t(w) の行が (&#x27;春&#x27;)、(&#x27;夏休み&#x27;)、(&#x27;遠足&#x27;) のとき、SELECT w FROM t WHERE &#x27;春の遠足&#x27; LIKE w || &#x27;%&#x27;; の結果は？</div><button type="button">0行</button><button type="button" data-ok>春</button><button type="button">遠足</button><button type="button">春、遠足</button><div class="k-exp" hidden>w || &#x27;%&#x27; は、文章がその語で始まるかを調べます。</div></div>
+<div class="k-quiz" data-id="like-column-5"><div class="k-q">問5　SQLite で &#x27;ab&#x27; LIKE &#x27;abc%&#x27; が 0 になる理由は？</div><button type="button" data-ok>型が求める abc が、左側の値の中にそろっていないから</button><button type="button">% が1文字以上を要るため左右が比べられないから</button><button type="button">右側の型は3文字以内にする決まりだから</button><button type="button">左側に定数は置けないから</button><div class="k-exp" hidden>左の値に型を当てる向きです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>SELECT と WHERE から順に学び直す人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL 入門書を探す</a></li><li><small>検索の SQL を問題で練習したい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-like/like-concat/"><b>型の組み立て</b></a><a class="k-card" href="/sql-like/like-values/"><b>語の一覧</b></a></div>
+<div class="k-pager"><a href="/sql-like/like-concat/">← 前: 型の組み立て</a><a href="/sql-like/like-param/">次: ? と % →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/lang_expr.html" rel="noopener">SQLite「SQL Language Expressions」</a> (2026年12月25日に確認)</li><li>例と問題の結果は SQLite のものです。ほかのデータベース製品では結果が変わる場合があります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-like/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-like/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-like/assets/app.js" defer></script>
+</body>
+</html>

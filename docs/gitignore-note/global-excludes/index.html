@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>どのリポジトリでも無視する core.excludesFile の設定と優先順位 | gitignoreの書き方ノート</title>
+<meta name="description" content="git config --global core.excludesFile でファイルを指定すると、自分の全リポジトリで無視できます。優先順位は3つの中で最も低いです。">
+<link rel="canonical" href="https://shoujikireview.com/gitignore-note/global-excludes/">
+<meta property="og:title" content="どのリポジトリでも無視する core.excludesFile の設定と優先順位 | gitignoreの書き方ノート"><meta property="og:description" content="git config --global core.excludesFile でファイルを指定すると、自分の全リポジトリで無視できます。優先順位は3つの中で最も低いです。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/gitignore-note/global-excludes/">
+<link rel="icon" href="/gitignore-note/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/gitignore-note/_kit/kit.css">
+<link rel="stylesheet" href="/gitignore-note/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"どのリポジトリでも無視する core.excludesFile の設定と優先順位","description":"git config --global core.excludesFile でファイルを指定すると、自分の全リポジトリで無視できます。優先順位は3つの中で最も低いです。","url":"https://shoujikireview.com/gitignore-note/global-excludes/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"gitignoreの書き方ノート","url":"https://shoujikireview.com/gitignore-note/","description":".gitignore の書き方を1ページに1つの場面ずつ取り上げます。スラッシュ、 と *、! での打ち消しなどを、例の行と「どのパスが無視されるか」の表で確かめられます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"全リポジトリ共通の無視 確認クイズ","url":"https://shoujikireview.com/gitignore-note/global-excludes/#drill","hasPart":[{"@type":"Question","name":"core.excludesFile のファイルに「*.bak」、.gitignore に「!a.bak」があるとき、a.bak はどうなる？","acceptedAnswer":{"@type":"Answer","text":"無視されない"}},{"@type":"Question","name":"core.excludesFile のファイルに「!a.o」、info/exclude に「*.o」があるとき、a.o はどうなる？","acceptedAnswer":{"@type":"Answer","text":"無視される"}},{"@type":"Question","name":"core.excludesFile のファイルに「/root.txt」と書いたとき、リポジトリの一番上の root.txt はどうなる？","acceptedAnswer":{"@type":"Answer","text":"無視される"}},{"@type":"Question","name":"自分では無視されるファイルが、仲間の status には出る理由として当てはまるのはどれ？","acceptedAnswer":{"@type":"Answer","text":"無視の行が自分の core.excludesFile にしか無いから"}},{"@type":"Question","name":"全リポジトリ共通の指定に向く行はどれ？","acceptedAnswer":{"@type":"Answer","text":".DS_Store"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/gitignore-note/"},{"@type":"ListItem","position":2,"name":"書く場所と優先順位","item":"https://shoujikireview.com/gitignore-note/place/"},{"@type":"ListItem","position":3,"name":"全リポジトリ共通の無視","item":"https://shoujikireview.com/gitignore-note/global-excludes/"}]}</script>
+</head>
+<body data-base="/gitignore-note/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/gitignore-note/"><img src="/gitignore-note/_kit/chars/owl.svg" alt="">gitignoreの書き方ノート</a>
+  <nav class="k-nav"><a href="/gitignore-note/kihon/">パターンの基本</a><a href="/gitignore-note/slash/">スラッシュと階層</a><a href="/gitignore-note/negate/">! で残す</a><a href="/gitignore-note/place/">書く場所と優先順位</a><a href="/gitignore-note/check/">効かない時の確かめ方</a><a href="/gitignore-note/ichiran/">索引</a><a href="/gitignore-note/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/gitignore-note/">トップ</a> › <a href="/gitignore-note/place/">書く場所と優先順位</a> › 全リポジトリ共通の無視</div>
+<span class="k-tag">書く場所と優先順位</span>
+<h1>どのリポジトリでも無視する core.excludesFile の設定と優先順位</h1>
+<div class="k-meta"><span>git 2.56.1 (Windows版) で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/gitignore-note/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">OS が作るファイルを、毎回 .gitignore に書くのが面倒…</div></div><div class="k-say"><div class="k-who"><img src="/gitignore-note/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">core.excludesFile に指定したファイルは、どのリポジトリでも読まれるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>git config --global core.excludesFile でファイルを指定すると、自分の全リポジトリで無視できます。優先順位は3つの中で最も低いです。</div>
+<h2>.gitignore の例 1例</h2>
+<div class="ex"><div class="ex-h"><b>1. 指定したファイルの中身</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">Thumbs.db
+.DS_Store</div></div>
+<h2>優先順位の並び</h2>
+<p>強い順に、.gitignore (近い階層ほど強い)、.git/info/exclude、core.excludesFile です。この設定は自分のパソコンだけのもので、ほかの人には伝わりません。チームで必要な行は .gitignore にも書きます。</p>
+<div class="k-table"><table><tr><th>パス</th><th>git の扱い</th></tr><tr><td>Thumbs.db</td><td>無視される</td></tr><tr><td>photos/.DS_Store</td><td>無視される</td></tr><tr><td>Thumbs.db.txt</td><td>無視されない</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/gitignore-note/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">全体の設定にしたから、仲間の環境でも無視されるよね？</div></div><div class="k-say"><div class="k-who"><img src="/gitignore-note/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">設定はお主のパソコンの中だけじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>エディタで設定ファイルを直す人に</small><a href="https://www.amazon.co.jp/s?k=Visual%20Studio%20Code%20%E8%A7%A3%E8%AA%AC%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでVS Code の解説書を探す</a></li><li><small>パターンを書き出して整理したい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/gitignore-note/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="global-excludes-1"><div class="k-q">問1　core.excludesFile のファイルに「*.bak」、.gitignore に「!a.bak」があるとき、a.bak はどうなる？</div><button type="button">2つの指定がエラーになる</button><button type="button" data-ok>無視されない</button><button type="button">無視される</button><div class="k-exp" hidden>.gitignore の方が強いので打ち消されます。</div></div>
+<div class="k-quiz" data-id="global-excludes-2"><div class="k-q">問2　core.excludesFile のファイルに「!a.o」、info/exclude に「*.o」があるとき、a.o はどうなる？</div><button type="button">無視されない</button><button type="button">設定の読み込みが止まる</button><button type="button" data-ok>無視される</button><div class="k-exp" hidden>info/exclude の方が強いので、弱い側の打ち消しは負けます。</div></div>
+<div class="k-quiz" data-id="global-excludes-3"><div class="k-q">問3　core.excludesFile のファイルに「/root.txt」と書いたとき、リポジトリの一番上の root.txt はどうなる？</div><button type="button">パソコンの一番上のファイルだけが対象になる</button><button type="button">無視されない</button><button type="button" data-ok>無視される</button><div class="k-exp" hidden>起点はそれぞれのリポジトリの一番上として扱われます。</div></div>
+<div class="k-quiz" data-id="global-excludes-4"><div class="k-q">問4　自分では無視されるファイルが、仲間の status には出る理由として当てはまるのはどれ？</div><button type="button">無視は clone した本人には効かない決まりだから</button><button type="button" data-ok>無視の行が自分の core.excludesFile にしか無いから</button><button type="button">仲間の .gitignore が自分より強くなるから</button><div class="k-exp" hidden>共有したい指定は .gitignore に書いてコミットします。</div></div>
+<div class="k-quiz" data-id="global-excludes-5"><div class="k-q">問5　全リポジトリ共通の指定に向く行はどれ？</div><button type="button" data-ok>.DS_Store</button><button type="button">このプロジェクトの build フォルダの道順</button><button type="button">このプロジェクトだけの設定ファイル名</button><div class="k-exp" hidden>OS やエディタが作るファイルはどのリポジトリでも現れます。プロジェクト固有の行は .gitignore に置くと仲間にも伝わります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>黒い画面の操作から慣れたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%83%A9%E3%82%A4%E3%83%B3%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでコマンドラインの入門書を探す</a></li><li><small>作業フォルダの控えを手元に取りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%20SSD%201TB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付け SSDを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/gitignore-note/info-exclude/"><b>自分だけの無視は info/exclude</b></a><a class="k-card" href="/gitignore-note/nested/"><b>下の階層の .gitignore が優先</b></a></div>
+<div class="k-pager"><a href="/gitignore-note/info-exclude/">← 前: 自分だけの無視は info/exclude</a><a href="/gitignore-note/status-ignored/">次: status --ignored で無視の一覧 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>表と問題の結果は git 2.56.1 (Windows版) の一時リポジトリで実行して確かめました。書き方の決まりは Git 公式ドキュメント「gitignore」も参照してください。</li><li>表の結果は、グローバル設定を読まない一時リポジトリで core.ignorecase を false にして確かめたものです (大文字小文字のページは両方)。お使いの設定によって結果が変わることがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/gitignore-note/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/gitignore-note/about/">このサイトについて</a></div></div></footer>
+<script src="/gitignore-note/assets/app.js" defer></script>
+</body>
+</html>

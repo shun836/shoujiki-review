@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>curlで圧縮を確かめる｜--compressedの有無で変わること | HTTPの圧縮Content-Encodingノート</title>
+<meta name="description" content="この確認の curl 8.23.0 では、--compressed を付けると申告を送り、届いた本文を展開しました。付けないと申告せず、圧縮のまま出力しました。">
+<link rel="canonical" href="https://shoujikireview.com/http-asshuku/curl/">
+<meta property="og:title" content="curlで圧縮を確かめる｜--compressedの有無で変わること | HTTPの圧縮Content-Encodingノート"><meta property="og:description" content="この確認の curl 8.23.0 では、--compressed を付けると申告を送り、届いた本文を展開しました。付けないと申告せず、圧縮のまま出力しました。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/http-asshuku/curl/">
+<link rel="icon" href="/http-asshuku/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/http-asshuku/_kit/kit.css">
+<link rel="stylesheet" href="/http-asshuku/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"curlで圧縮を確かめる｜--compressedの有無で変わること","description":"この確認の curl 8.23.0 では、--compressed を付けると申告を送り、届いた本文を展開しました。付けないと申告せず、圧縮のまま出力しました。","url":"https://shoujikireview.com/http-asshuku/curl/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"HTTPの圧縮Content-Encodingノート","url":"https://shoujikireview.com/http-asshuku/","description":"「圧縮を有効にしたのに小さくならない」「gzip が二重になって文字化けする」。HTTP の圧縮を、1ページ1つの問いで読めるようにまとめました。仕様の決まりと、大きさを測った例を分けて書いています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"curlでの確かめ方 確認クイズ","url":"https://shoujikireview.com/http-asshuku/curl/#drill","hasPart":[{"@type":"Question","name":"手元の curl 8.23.0 で指定を足さず、gzip を返すサーバーに GET した。出力はどれ？","acceptedAnswer":{"@type":"Answer","text":"圧縮されたままのバイト列"}},{"@type":"Question","name":"curl 8.23.0 に --compressed を付けて、gzip を返すサーバーに GET した当サイトの確認はどれ？","acceptedAnswer":{"@type":"Answer","text":"申告を送り、展開して出力した"}},{"@type":"Question","name":"圧縮が効いているかを curl で調べる。ヘッダーで見るのはどれ？","acceptedAnswer":{"@type":"Answer","text":"応答の Content-Encoding"}},{"@type":"Question","name":"Accept-Encoding を送らない要求に gzip が返った。仕様上の扱いはどれ？","acceptedAnswer":{"@type":"Answer","text":"受け入れ可能な形"}},{"@type":"Question","name":"curl の申告する方式が別の端末と違った。自然な理由はどれ？","acceptedAnswer":{"@type":"Answer","text":"組み込まれた圧縮ライブラリが違う"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/http-asshuku/"},{"@type":"ListItem","position":2,"name":"確かめ方と不具合","item":"https://shoujikireview.com/http-asshuku/kakunin/"},{"@type":"ListItem","position":3,"name":"curlでの確かめ方","item":"https://shoujikireview.com/http-asshuku/curl/"}]}</script>
+</head>
+<body data-base="/http-asshuku/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/http-asshuku/"><img src="/http-asshuku/_kit/chars/owl.svg" alt="">HTTPの圧縮Content-Encodingノート</a>
+  <nav class="k-nav"><a href="/http-asshuku/yaritori/">ヘッダーのやりとり</a><a href="/http-asshuku/houshiki/">圧縮の方式</a><a href="/http-asshuku/ookisa/">大きさと向き不向き</a><a href="/http-asshuku/wana/">キャッシュと範囲の落とし穴</a><a href="/http-asshuku/kakunin/">確かめ方と不具合</a><a href="/http-asshuku/ichiran/">索引</a><a href="/http-asshuku/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/http-asshuku/">トップ</a> › <a href="/http-asshuku/kakunin/">確かめ方と不具合</a> › curlでの確かめ方</div>
+<span class="k-tag">確かめ方と不具合</span>
+<h1>curlで圧縮を確かめる｜--compressedの有無で変わること</h1>
+<div class="k-meta"><span>出典つき・練習問題つき</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/http-asshuku/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">curl で取ったら、画面に化けた文字が出たの。サーバーの故障？</div></div><div class="k-say"><div class="k-who"><img src="/http-asshuku/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">圧縮されたまま表示したのかもしれぬ。--compressed を付けるかで扱いが変わるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>この確認の curl 8.23.0 では、<b>--compressed を付けると申告を送り、届いた本文を展開</b>しました。付けないと申告せず、圧縮のまま出力しました。</div>
+<div class="k-table"><table><tr><th>指定</th><th>送った Accept-Encoding</th><th>出力</th></tr><tr><td>指定なし</td><td>なし</td><td>圧縮のまま 1114バイト</td></tr><tr><td>--compressed</td><td>deflate, gzip</td><td>展開して 7385バイト</td></tr></table></div>
+<h2>版で変わる点</h2>
+<p>申告する方式は、curl がどのライブラリ付きで作られたかで変わります。試験用サーバーは申告に関係なく gzip を返すようにしてあります。指定なしの要求には Accept-Encoding が無いので、仕様上は gzip の応答も受け入れ可能な形です。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/http-asshuku/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">ブラウザで読めるのに curl で化けるなら、応答が壊れているね。</div></div><div class="k-say"><div class="k-who"><img src="/http-asshuku/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">ブラウザは自動で展開する。道具の違いを先に疑うのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>コマンド操作に慣れたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%83%A9%E3%82%A4%E3%83%B3%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでコマンドラインの入門書を探す</a></li><li><small>よく使う指定を貼っておきたい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E3%83%8E%E3%83%BC%E3%83%88%E5%9E%8B&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで付箋を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/http-asshuku/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="curl-1"><div class="k-q">問1　手元の curl 8.23.0 で指定を足さず、gzip を返すサーバーに GET した。出力はどれ？</div><button type="button" data-ok>圧縮されたままのバイト列</button><button type="button">展開した文章</button><button type="button">何も出力されない</button><div class="k-exp" hidden>この確認では先頭が 1f 8b の1114バイトでした。</div></div>
+<div class="k-quiz" data-id="curl-2"><div class="k-q">問2　curl 8.23.0 に --compressed を付けて、gzip を返すサーバーに GET した当サイトの確認はどれ？</div><button type="button" data-ok>申告を送り、展開して出力した</button><button type="button">ヘッダーだけを出力した</button><button type="button">本文を圧縮してから送った</button><div class="k-exp" hidden>受け取りの指定で、送る本文を圧縮する指定ではありません。</div></div>
+<div class="k-quiz" data-id="curl-3"><div class="k-q">問3　圧縮が効いているかを curl で調べる。ヘッダーで見るのはどれ？</div><button type="button">要求の Host</button><button type="button" data-ok>応答の Content-Encoding</button><button type="button">応答の Server</button><div class="k-exp" hidden>-D - などで応答のヘッダーを出して確かめます。</div></div>
+<div class="k-quiz" data-id="curl-4"><div class="k-q">問4　Accept-Encoding を送らない要求に gzip が返った。仕様上の扱いはどれ？</div><button type="button">必ず違反</button><button type="button" data-ok>受け入れ可能な形</button><button type="button">415 と同じ</button><div class="k-exp" hidden>欄が無ければどの符号化も可とされます。実際に解けるかは別の問題です。</div></div>
+<div class="k-quiz" data-id="curl-5"><div class="k-q">問5　curl の申告する方式が別の端末と違った。自然な理由はどれ？</div><button type="button">端末の時刻が違う</button><button type="button" data-ok>組み込まれた圧縮ライブラリが違う</button><button type="button">URL の長さが違う</button><div class="k-exp" hidden>対応する方式は作り方と版で変わります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>打ちやすい道具をそろえたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでキーボードを探す</a></li><li><small>試した結果を記録したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%20A4%20%E6%96%B9%E7%9C%BC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでA4のノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/http-asshuku/nijuu/"><b>二重圧縮を見つける</b></a><a class="k-card" href="/http-asshuku/kuichigai/"><b>欄と本文の食い違い</b></a><a class="k-card" href="/http-asshuku/breach/"><b>圧縮と秘密の漏れ</b></a></div>
+<div class="k-pager"><a href="/http-asshuku/range/">← 前: 圧縮とRange</a><a href="/http-asshuku/nijuu/">次: 二重圧縮を見つける →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.rfc-editor.org/rfc/rfc9110.html" rel="noopener">RFC 9110 HTTP Semantics (2022年6月)</a> (2026年12月24日に確認)</li><li>大きさの例は Python 3.12 の gzip・zlib で、各ページに書いたデータと圧縮の段階で測った値です。中身や段階、ライブラリの版が変わると値は変わります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/http-asshuku/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/http-asshuku/about/">このサイトについて</a></div></div></footer>
+<script src="/http-asshuku/assets/app.js" defer></script>
+</body>
+</html>

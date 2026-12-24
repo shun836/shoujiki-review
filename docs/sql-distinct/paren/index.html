@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DISTINCT(列) とかっこを付けても1列だけには効かない｜関数ではない | SQLの重複を除くDISTINCTノート</title>
+<meta name="description" content="DISTINCT は関数ではありません。SELECT DISTINCT(shop), item は SELECT DISTINCT shop, item と同じ結果になります。">
+<link rel="canonical" href="https://shoujikireview.com/sql-distinct/paren/">
+<meta property="og:title" content="DISTINCT(列) とかっこを付けても1列だけには効かない｜関数ではない | SQLの重複を除くDISTINCTノート"><meta property="og:description" content="DISTINCT は関数ではありません。SELECT DISTINCT(shop), item は SELECT DISTINCT shop, item と同じ結果になります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-distinct/paren/">
+<link rel="icon" href="/sql-distinct/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-distinct/_kit/kit.css">
+<link rel="stylesheet" href="/sql-distinct/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"DISTINCT(列) とかっこを付けても1列だけには効かない｜関数ではない","description":"DISTINCT は関数ではありません。SELECT DISTINCT(shop), item は SELECT DISTINCT shop, item と同じ結果になります。","url":"https://shoujikireview.com/sql-distinct/paren/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"SQLの重複を除くDISTINCTノート","url":"https://shoujikireview.com/sql-distinct/","description":"DISTINCT を付けても行が減らない、数が合わない。SQL の重複を除く場面を1ページに1つずつ、実行した結果で確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"DISTINCT のかっこ 確認クイズ","url":"https://shoujikireview.com/sql-distinct/paren/#drill","hasPart":[{"@type":"Question","name":"SQLite では、表 t(x, y) の行が (5, 5)、(5, 6)、(5, 6)のとき、SELECT count(*) FROM (SELECT DISTINCT(x), y FROM t); の結果は？","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"SQLite では、表 t(x, y) の行が (5, 5)、(5, 6)、(5, 6)のとき、SELECT count(*) FROM (SELECT DISTINCT(x) FROM t); の結果は？","acceptedAnswer":{"@type":"Answer","text":"1"}},{"@type":"Question","name":"SQLite で、SELECT DISTINCT(shop), item FROM t; のかっこを外すと結果の行の集まりはどうなりますか。","acceptedAnswer":{"@type":"Answer","text":"変わらない"}},{"@type":"Question","name":"SQLite で、SELECT item, DISTINCT(shop) FROM t; のように2列目に DISTINCT を書くとどうなりますか。","acceptedAnswer":{"@type":"Answer","text":"文法エラーになる"}},{"@type":"Question","name":"SQLite で、店ごとに必ず1行にして品数も出したいとき、使う書き方はどれですか。","acceptedAnswer":{"@type":"Answer","text":"GROUP BY shop と count(*)"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-distinct/"},{"@type":"ListItem","position":2,"name":"重複とみなす範囲","item":"https://shoujikireview.com/sql-distinct/hani/"},{"@type":"ListItem","position":3,"name":"DISTINCT のかっこ","item":"https://shoujikireview.com/sql-distinct/paren/"}]}</script>
+</head>
+<body data-base="/sql-distinct/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-distinct/"><img src="/sql-distinct/_kit/chars/owl.svg" alt="">SQLの重複を除くDISTINCTノート</a>
+  <nav class="k-nav"><a href="/sql-distinct/hani/">重複とみなす範囲</a><a href="/sql-distinct/onaji/">同じ値の判定</a><a href="/sql-distinct/kazoe/">重複を数える</a><a href="/sql-distinct/atode/">ほかの句との順番</a><a href="/sql-distinct/nokosu/">1行だけ取り出す</a><a href="/sql-distinct/ichiran/">索引</a><a href="/sql-distinct/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-distinct/">トップ</a> › <a href="/sql-distinct/hani/">重複とみなす範囲</a> › DISTINCT のかっこ</div>
+<span class="k-tag">重複とみなす範囲</span>
+<h1>DISTINCT(列) とかっこを付けても1列だけには効かない｜関数ではない</h1>
+<div class="k-meta"><span>SQLite で動作を確認</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-distinct/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">DISTINCT(shop), item と書けば、店だけまとまるの？</div></div><div class="k-say"><div class="k-who"><img src="/sql-distinct/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">かっこは shop という式を囲んだだけじゃ。item も比べられるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>DISTINCT は<b>関数ではありません</b>。SELECT DISTINCT(shop), item は SELECT DISTINCT shop, item と同じ結果になります。</div>
+<h2>思ったとおりにならない SQL</h2>
+<p class="pl"><b>準備の表</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">CREATE TABLE t(shop, item);&#10;INSERT INTO t VALUES ('駅前', 'パン'), ('駅前', '牛乳'), ('北口', 'パン');</pre><p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT DISTINCT(shop), item FROM t ORDER BY 1, 2;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">北口 | パン&#10;駅前 | パン&#10;駅前 | 牛乳</pre>
+<h2>書き直した SQL</h2>
+<p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT shop, group_concat(item, '・' ORDER BY item) FROM t GROUP BY shop ORDER BY shop;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">北口 | パン&#10;駅前 | パン・牛乳</pre>
+<h2>店を1行にしたい場合</h2>
+<p>店ごとに1行にするには GROUP BY shop を使い、item はまとめ方を指定します。ここでは group_concat で品名を1つの文字列にしました。どれか1品でよいなら min(item) のような集計でも書けます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-distinct/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">かっこを付けた列が特別扱いされると思った。</div></div><div class="k-say"><div class="k-who"><img src="/sql-distinct/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">(shop) は shop と同じ値じゃ。扱いは変わらん。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>関数や構文を手元で引きたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AA%E3%83%95%E3%82%A1%E3%83%AC%E3%83%B3%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の逆引き本を探す</a></li><li><small>表と結果を並べて見比べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-distinct/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="paren-1"><div class="k-q">問1　SQLite では、表 t(x, y) の行が (5, 5)、(5, 6)、(5, 6)のとき、SELECT count(*) FROM (SELECT DISTINCT(x), y FROM t); の結果は？</div><button type="button" data-ok>2</button><button type="button">1</button><button type="button">3</button><div class="k-exp" hidden>x がすべて 5 でも、y が 5 と 6 の2通りあります。</div></div>
+<div class="k-quiz" data-id="paren-2"><div class="k-q">問2　SQLite では、表 t(x, y) の行が (5, 5)、(5, 6)、(5, 6)のとき、SELECT count(*) FROM (SELECT DISTINCT(x) FROM t); の結果は？</div><button type="button" data-ok>1</button><button type="button">3</button><button type="button">2</button><div class="k-exp" hidden>列が x だけなら、5 の1種類です。</div></div>
+<div class="k-quiz" data-id="paren-3"><div class="k-q">問3　SQLite で、SELECT DISTINCT(shop), item FROM t; のかっこを外すと結果の行の集まりはどうなりますか。</div><button type="button">重複が除かれなくなる</button><button type="button" data-ok>変わらない</button><button type="button">店が1行ずつに減る</button><div class="k-exp" hidden>かっこは列の式を囲むだけで、DISTINCT の対象は変わりません。</div></div>
+<div class="k-quiz" data-id="paren-4"><div class="k-q">問4　SQLite で、SELECT item, DISTINCT(shop) FROM t; のように2列目に DISTINCT を書くとどうなりますか。</div><button type="button">shop だけがまとまる</button><button type="button">DISTINCT が無視される</button><button type="button" data-ok>文法エラーになる</button><div class="k-exp" hidden>DISTINCT を書ける場所は SELECT の直後 (と集計関数のかっこの中) です。</div></div>
+<div class="k-quiz" data-id="paren-5"><div class="k-q">問5　SQLite で、店ごとに必ず1行にして品数も出したいとき、使う書き方はどれですか。</div><button type="button">DISTINCT shop, item</button><button type="button" data-ok>GROUP BY shop と count(*)</button><button type="button">DISTINCT(shop), count(*) だけ</button><div class="k-exp" hidden>GROUP BY がないと count(*) は表全体を1行にします。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>問題を解いて身に付けたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E7%B7%B4%E7%BF%92%E5%95%8F%E9%A1%8C%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の問題集を探す</a></li><li><small>対象になる行を書き出して確かめる人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-distinct/all-columns/"><b>DISTINCT と2列</b></a><a class="k-card" href="/sql-distinct/group-count/"><b>GROUP BY との違い</b></a></div>
+<div class="k-pager"><a href="/sql-distinct/all-columns/">← 前: DISTINCT と2列</a><a href="/sql-distinct/select-star-id/">次: DISTINCT * と id →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は SQLite で実行して確かめました。</li><li>例と問題の結果は SQLite のものです。ほかのデータベース製品では結果が変わる場合があります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-distinct/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-distinct/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-distinct/assets/app.js" defer></script>
+</body>
+</html>

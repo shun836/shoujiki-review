@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tab キーでフォーカスが移る順と、keydown で止めた場合 | JavaScriptのキーボード入力ノート</title>
+<meta name="description" content="Tab の keydown は移動の前に起き、preventDefault すると移動しません。keyup は移動先で起きます。">
+<link rel="canonical" href="https://shoujikireview.com/js-keyboard/tab-focus/">
+<meta property="og:title" content="Tab キーでフォーカスが移る順と、keydown で止めた場合 | JavaScriptのキーボード入力ノート"><meta property="og:description" content="Tab の keydown は移動の前に起き、preventDefault すると移動しません。keyup は移動先で起きます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-keyboard/tab-focus/">
+<link rel="icon" href="/js-keyboard/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-keyboard/_kit/kit.css">
+<link rel="stylesheet" href="/js-keyboard/assets/site.css">
+<link rel="stylesheet" href="/js-keyboard/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Tab キーでフォーカスが移る順と、keydown で止めた場合","description":"Tab の keydown は移動の前に起き、preventDefault すると移動しません。keyup は移動先で起きます。","url":"https://shoujikireview.com/js-keyboard/tab-focus/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"JavaScriptのキーボード入力ノート","url":"https://shoujikireview.com/js-keyboard/","description":"キー入力の処理が思った通りに動かない場面を、1ページに1つずつ確かめるサイトです。key と code の違い、同時押し、押しっぱなし、日本語の変換中、入力欄、矢印やスペースの既定の動きを、短いコードで説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"Tab の移動 確認クイズ","url":"https://shoujikireview.com/js-keyboard/tab-focus/#drill","hasPart":[{"@type":"Question","name":"HTML <input id=\"a\"><input id=\"b\"> で、コードの変数は同じ id の要素とする。次のコードを実行してからTab を押します。表示は？　a.addEventListener('keydown', e => { if (e.key === 'Tab') e.preventDefault(); }); a.focus();　操作の後で実行するコードは console.log(document.activeElement.id);","acceptedAnswer":{"@type":"Answer","text":"a"}},{"@type":"Question","name":"今フォーカスのある要素を返すのは？","acceptedAnswer":{"@type":"Answer","text":"document.activeElement"}},{"@type":"Question","name":"Tab の移動を取り消せる時点は？","acceptedAnswer":{"@type":"Answer","text":"keydown"}},{"@type":"Question","name":"HTML <input id=\"a\"><input id=\"b\"> で、コードの変数は同じ id の要素とする。次のコードを実行してからTab を押します。表示は？　a.focus();　操作の後で実行するコードは console.log(document.activeElement.id);","acceptedAnswer":{"@type":"Answer","text":"b"}},{"@type":"Question","name":"Tab を取り消すと困るのは、どんな利用者の操作？","acceptedAnswer":{"@type":"Answer","text":"キーボードだけで欄を移る操作"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-keyboard/"},{"@type":"ListItem","position":2,"name":"ブラウザの既定の動き","item":"https://shoujikireview.com/js-keyboard/kitei/"},{"@type":"ListItem","position":3,"name":"Tab の移動","item":"https://shoujikireview.com/js-keyboard/tab-focus/"}]}</script>
+</head>
+<body data-base="/js-keyboard/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-keyboard/"><img src="/js-keyboard/_kit/chars/owl.svg" alt="">JavaScriptのキーボード入力ノート</a>
+  <nav class="k-nav"><a href="/js-keyboard/kiso/">key と code</a><a href="/js-keyboard/kumiawase/">同時押し</a><a href="/js-keyboard/renda/">押しっぱなしと順番</a><a href="/js-keyboard/ime/">日本語の変換中</a><a href="/js-keyboard/nyuryoku/">入力欄とフォーカス</a><a href="/js-keyboard/ichiran/">索引</a><a href="/js-keyboard/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-keyboard/">トップ</a> › <a href="/js-keyboard/kitei/">ブラウザの既定の動き</a> › Tab の移動</div>
+<span class="k-tag">ブラウザの既定の動き</span>
+<h1>Tab キーでフォーカスが移る順と、keydown で止めた場合</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-keyboard/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">Tab で次の欄へ移る前に、何かできる？</div></div><div class="k-say"><div class="k-who"><img src="/js-keyboard/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">Tab の keydown の時点では、まだ元の欄にフォーカスがある。取り消せば移動も止まるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>Tab の keydown は移動の前に起き</b>、preventDefault すると移動しません。keyup は移動先で起きます。</div>
+<h2>押して確かめるコード</h2>
+<p class="pl">HTML</p><pre class="code">&lt;input id="a"&gt;&#10;&lt;input id="b"&gt;</pre><p class="pl">JavaScript (btn や memo などは、同じ id の要素)</p><pre class="code">a.addEventListener('keydown', e =&gt; console.log('down a', e.key));&#10;b.addEventListener('keyup', e =&gt; console.log('up b', e.key));&#10;a.focus();</pre><p class="pl">操作: Tab</p><p class="pl">コンソールの表示</p><pre class="out">down a Tab&#10;up b Tab</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>down a Tab</td><td>移動する前の欄</td></tr><tr><td>2</td><td>up b Tab</td><td>移動した先の欄</td></tr></table></div>
+<h2>Tab はむやみに止めない</h2>
+<p>キーボードだけで操作する人は Tab で移動します。取り消すと欄から出られなくなるので、コード編集欄のように理由がある場合でも、別の抜け方を用意して画面に書いてください。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-keyboard/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">keydown と keyup は同じ要素で起きるよね？</div></div><div class="k-say"><div class="k-who"><img src="/js-keyboard/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">押している間にフォーカスが移れば、別の要素になるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>マウスなしの操作を練習したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%B7%E3%83%A7%E3%83%BC%E3%83%88%E3%82%AB%E3%83%83%E3%83%88%E3%82%AD%E3%83%BC%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでショートカットキーの本を探す</a></li><li><small>本を開いたままコードを打ちたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E6%9B%B8%E8%A6%8B%E5%8F%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでブックスタンドを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-keyboard/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="tab-focus-1"><div class="k-q">問1　HTML &lt;input id=&quot;a&quot;&gt;&lt;input id=&quot;b&quot;&gt; で、コードの変数は同じ id の要素とする。次のコードを実行してからTab を押します。表示は？　a.addEventListener(&#x27;keydown&#x27;, e =&gt; { if (e.key === &#x27;Tab&#x27;) e.preventDefault(); }); a.focus();　操作の後で実行するコードは console.log(document.activeElement.id);</div><button type="button">body</button><button type="button" data-ok>a</button><button type="button">null</button><button type="button">b</button><div class="k-exp" hidden>keydown の取り消しで移動が止まります。</div></div>
+<div class="k-quiz" data-id="tab-focus-2"><div class="k-q">問2　今フォーカスのある要素を返すのは？</div><button type="button">window.target</button><button type="button">document.focusElement</button><button type="button" data-ok>document.activeElement</button><button type="button">document.currentTarget</button><div class="k-exp" hidden>activeElement で現在の要素を読めます。</div></div>
+<div class="k-quiz" data-id="tab-focus-3"><div class="k-q">問3　Tab の移動を取り消せる時点は？</div><button type="button" data-ok>keydown</button><button type="button">keyup</button><button type="button">移動先の focus</button><button type="button">移動元の blur</button><div class="k-exp" hidden>keyup や focus の時点では移動が終わっています。</div></div>
+<div class="k-quiz" data-id="tab-focus-4"><div class="k-q">問4　HTML &lt;input id=&quot;a&quot;&gt;&lt;input id=&quot;b&quot;&gt; で、コードの変数は同じ id の要素とする。次のコードを実行してからTab を押します。表示は？　a.focus();　操作の後で実行するコードは console.log(document.activeElement.id);</div><button type="button">a</button><button type="button" data-ok>b</button><button type="button">null</button><button type="button">body</button><div class="k-exp" hidden>次の入力欄へフォーカスが移ります。</div></div>
+<div class="k-quiz" data-id="tab-focus-5"><div class="k-q">問5　Tab を取り消すと困るのは、どんな利用者の操作？</div><button type="button">ホイールで読む操作</button><button type="button">画面の拡大の操作</button><button type="button">マウスで欄を選ぶ操作</button><button type="button" data-ok>キーボードだけで欄を移る操作</button><div class="k-exp" hidden>欄の外へ出る手段が無くなります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>同時押しの割り当てを付せんで並べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E6%AD%A3%E6%96%B9%E5%BD%A2%2075mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正方形の付せんを探す</a></li><li><small>コードと表示を左右に並べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-keyboard/checkbox-space/"><b>チェックボックスのキー</b></a><a class="k-card" href="/js-keyboard/space-arrow-scroll/"><b>矢印とスペースのスクロール</b></a><a class="k-card" href="/html-dialog/"><b>HTML の dialog と details のノート</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-keyboard/button-enter-space/">← 前: ボタンの Enter と Space</a><a href="/js-keyboard/checkbox-space/">次: チェックボックスのキー →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.w3.org/TR/uievents/" rel="noopener">W3C UI Events</a> (2026年12月25日に確認)</li><li>コードの表示は、Windows 版の Microsoft Edge にキー操作を送って確かめた結果です。手でキーを押した確認、日本語入力、Mac や Firefox、Safari では確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-keyboard/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-keyboard/about/">このサイトについて</a></div></div></footer>
+<script src="/js-keyboard/assets/app.js" defer></script>
+</body>
+</html>

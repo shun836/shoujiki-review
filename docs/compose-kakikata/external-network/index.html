@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>別の compose プロジェクトとつなぐ｜external ネットワーク | Docker Composeの書き方ノート</title>
+<meta name="description" content="docker network create で作ったネットワークを、それぞれの compose.yaml で external: true と書いて参照します。">
+<link rel="canonical" href="https://shoujikireview.com/compose-kakikata/external-network/">
+<meta property="og:title" content="別の compose プロジェクトとつなぐ｜external ネットワーク | Docker Composeの書き方ノート"><meta property="og:description" content="docker network create で作ったネットワークを、それぞれの compose.yaml で external: true と書いて参照します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/compose-kakikata/external-network/">
+<link rel="icon" href="/compose-kakikata/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/compose-kakikata/_kit/kit.css">
+<link rel="stylesheet" href="/compose-kakikata/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"別の compose プロジェクトとつなぐ｜external ネットワーク","description":"docker network create で作ったネットワークを、それぞれの compose.yaml で external: true と書いて参照します。","url":"https://shoujikireview.com/compose-kakikata/external-network/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"Docker Composeの書き方ノート","url":"https://shoujikireview.com/compose-kakikata/","description":"compose.yaml の書き方でつまずく場面を、1ページに1つずつ。Docker 公式の案内をもとに、短い見本と確認クイズで確かめられます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"external network 確認クイズ","url":"https://shoujikireview.com/compose-kakikata/external-network/#drill","hasPart":[{"@type":"Question","name":"external: true のネットワークが存在しない状態で up するとどうなる？","acceptedAnswer":{"@type":"Answer","text":"Network not found で失敗する"}},{"@type":"Question","name":"compose の外で共有ネットワークを先に作るコマンドは？","acceptedAnswer":{"@type":"Answer","text":"docker network create"}},{"@type":"Question","name":"networks の定義で、実際のネットワーク名 inter-project を指定するキーは？","acceptedAnswer":{"@type":"Answer","text":"name"}},{"@type":"Question","name":"別のプロジェクトのサービスを名前で呼ぶための条件は？","acceptedAnswer":{"@type":"Answer","text":"同じ external ネットワークに参加している"}},{"@type":"Question","name":"サービスに default も書き足すねらいは？","acceptedAnswer":{"@type":"Answer","text":"プロジェクト内のネットワークにも残る"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/compose-kakikata/"},{"@type":"ListItem","position":2,"name":"ポートとネットワーク","item":"https://shoujikireview.com/compose-kakikata/net/"},{"@type":"ListItem","position":3,"name":"external network","item":"https://shoujikireview.com/compose-kakikata/external-network/"}]}</script>
+</head>
+<body data-base="/compose-kakikata/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/compose-kakikata/"><img src="/compose-kakikata/_kit/chars/owl.svg" alt="">Docker Composeの書き方ノート</a>
+  <nav class="k-nav"><a href="/compose-kakikata/kihon/">ファイルの形とサービス</a><a href="/compose-kakikata/net/">ポートとネットワーク</a><a href="/compose-kakikata/data/">ボリュームとマウント</a><a href="/compose-kakikata/order/">起動の順と再起動</a><a href="/compose-kakikata/env/">環境変数と .env</a><a href="/compose-kakikata/ichiran/">索引</a><a href="/compose-kakikata/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/compose-kakikata/">トップ</a> › <a href="/compose-kakikata/net/">ポートとネットワーク</a> › external network</div>
+<span class="k-tag">ポートとネットワーク</span>
+<h1>別の compose プロジェクトとつなぐ｜external ネットワーク</h1>
+<div class="k-meta"><span>Docker 公式の案内で確認</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/compose-kakikata/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">別のフォルダの compose で動かしている API を呼びたいの。</div></div><div class="k-say"><div class="k-who"><img src="/compose-kakikata/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">共通のネットワークを先に作り、両方の compose.yaml で external として参照するのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>docker network create</b> で作ったネットワークを、それぞれの compose.yaml で <b>external: true</b> と書いて参照します。</div>
+<h2>書き方の見本 1例</h2>
+<div class="ex"><div class="ex-h"><b>1. compose.yaml (API 側)</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">services:
+  api:
+    image: myapi:latest
+    networks:
+      - shared
+      - default
+networks:
+  shared:
+    external: true
+    name: inter-project</div></div>
+<ol class=steps><li>docker network create inter-project でネットワークを作る</li><li>両方の compose.yaml で external: true と name を書く</li><li>それぞれのフォルダで docker compose up する</li></ol>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/compose-kakikata/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">external と書けば、無いときは自動で作ってくれるんでしょ？</div></div><div class="k-say"><div class="k-who"><img src="/compose-kakikata/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">作らぬ。無ければ Network not found で失敗するのじゃ。</div></div></div>
+<div class="k-point"><b>内側のネットワークも残す</b>サービスに shared と default の両方を書くと、外と共有しつつプロジェクト内の通信も保てます。</div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ポートや名前解決の仕組みから知りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8D%E3%83%83%E3%83%88%E3%83%AF%E3%83%BC%E3%82%AF%20TCP/IP%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでネットワークの入門書を探す</a></li><li><small>コンテナの中の操作に慣れたい人に</small><a href="https://www.amazon.co.jp/s?k=Linux%20%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでLinuxの入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/compose-kakikata/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="external-network-1"><div class="k-q">問1　external: true のネットワークが存在しない状態で up するとどうなる？</div><button type="button">default に置きかわる</button><button type="button">自動で作られる</button><button type="button" data-ok>Network not found で失敗する</button><div class="k-exp" hidden>外部のネットワークは事前に作る必要があります。</div></div>
+<div class="k-quiz" data-id="external-network-2"><div class="k-q">問2　compose の外で共有ネットワークを先に作るコマンドは？</div><button type="button" data-ok>docker network create</button><button type="button">docker volume create</button><button type="button">docker compose config</button><div class="k-exp" hidden>ネットワークは docker network create で作ります。</div></div>
+<div class="k-quiz" data-id="external-network-3"><div class="k-q">問3　networks の定義で、実際のネットワーク名 inter-project を指定するキーは？</div><button type="button" data-ok>name</button><button type="button">alias</button><button type="button">driver</button><div class="k-exp" hidden>参照名とは別に name で実際の名前を書けます。</div></div>
+<div class="k-quiz" data-id="external-network-4"><div class="k-q">問4　別のプロジェクトのサービスを名前で呼ぶための条件は？</div><button type="button" data-ok>同じ external ネットワークに参加している</button><button type="button">両方が ports で公開している</button><button type="button">同じ名前のイメージを使う</button><div class="k-exp" hidden>同じネットワーク上ならサービス名で届きます。</div></div>
+<div class="k-quiz" data-id="external-network-5"><div class="k-q">問5　サービスに default も書き足すねらいは？</div><button type="button">ホストに公開する</button><button type="button">ボリュームを共有する</button><button type="button" data-ok>プロジェクト内のネットワークにも残る</button><div class="k-exp" hidden>指定した分だけに参加するので、内側も使うなら併記します。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>compose の書き方を通して学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Docker%20Compose%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでDockerの入門書を探す</a></li><li><small>記号を打ち間違えやすい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/compose-kakikata/networks-split/"><b>networks</b></a></div>
+<div class="k-pager"><a href="/compose-kakikata/networks-split/">← 前: networks</a><a href="/compose-kakikata/named-volume/">次: 名前付きボリューム →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.docker.com/compose/how-tos/networking/" rel="noopener">Docker Docs「Networking in Compose」</a> (2026年12月25日に確認)</li><li>Compose の版によって使える項目が違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/compose-kakikata/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/compose-kakikata/about/">このサイトについて</a></div></div></footer>
+<script src="/compose-kakikata/assets/app.js" defer></script>
+</body>
+</html>

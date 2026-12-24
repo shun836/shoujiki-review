@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ports の長い書き方｜target と published と host_ip | Docker Composeの書き方ノート</title>
+<meta name="description" content="長い書き方では target (コンテナのポート)、published (ホストに公開するポート)、host_ip、protocol を分けて書けます。">
+<link rel="canonical" href="https://shoujikireview.com/compose-kakikata/ports-long/">
+<meta property="og:title" content="ports の長い書き方｜target と published と host_ip | Docker Composeの書き方ノート"><meta property="og:description" content="長い書き方では target (コンテナのポート)、published (ホストに公開するポート)、host_ip、protocol を分けて書けます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/compose-kakikata/ports-long/">
+<link rel="icon" href="/compose-kakikata/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/compose-kakikata/_kit/kit.css">
+<link rel="stylesheet" href="/compose-kakikata/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"ports の長い書き方｜target と published と host_ip","description":"長い書き方では target (コンテナのポート)、published (ホストに公開するポート)、host_ip、protocol を分けて書けます。","url":"https://shoujikireview.com/compose-kakikata/ports-long/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"Docker Composeの書き方ノート","url":"https://shoujikireview.com/compose-kakikata/","description":"compose.yaml の書き方でつまずく場面を、1ページに1つずつ。Docker 公式の案内をもとに、短い見本と確認クイズで確かめられます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"ports の長い形 確認クイズ","url":"https://shoujikireview.com/compose-kakikata/ports-long/#drill","hasPart":[{"@type":"Question","name":"ports の長い書き方で、コンテナ側のポートを表すキーは？","acceptedAnswer":{"@type":"Answer","text":"target"}},{"@type":"Question","name":"ports の長い書き方で published: \"8080\" が指すのは？","acceptedAnswer":{"@type":"Answer","text":"ホスト側に公開する番号"}},{"@type":"Question","name":"短い書き方 \"127.0.0.1:8080:80\" を長い書き方にしたとき、127.0.0.1 を書くキーは？","acceptedAnswer":{"@type":"Answer","text":"host_ip"}},{"@type":"Question","name":"ports の protocol を書かなかった場合の値は？","acceptedAnswer":{"@type":"Answer","text":"tcp"}},{"@type":"Question","name":"published に \"8083-9000\" と範囲を書くと、実際の番号はどうなる？","acceptedAnswer":{"@type":"Answer","text":"範囲内の空いている番号が割り当てられる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/compose-kakikata/"},{"@type":"ListItem","position":2,"name":"ポートとネットワーク","item":"https://shoujikireview.com/compose-kakikata/net/"},{"@type":"ListItem","position":3,"name":"ports の長い形","item":"https://shoujikireview.com/compose-kakikata/ports-long/"}]}</script>
+</head>
+<body data-base="/compose-kakikata/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/compose-kakikata/"><img src="/compose-kakikata/_kit/chars/owl.svg" alt="">Docker Composeの書き方ノート</a>
+  <nav class="k-nav"><a href="/compose-kakikata/kihon/">ファイルの形とサービス</a><a href="/compose-kakikata/net/">ポートとネットワーク</a><a href="/compose-kakikata/data/">ボリュームとマウント</a><a href="/compose-kakikata/order/">起動の順と再起動</a><a href="/compose-kakikata/env/">環境変数と .env</a><a href="/compose-kakikata/ichiran/">索引</a><a href="/compose-kakikata/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/compose-kakikata/">トップ</a> › <a href="/compose-kakikata/net/">ポートとネットワーク</a> › ports の長い形</div>
+<span class="k-tag">ポートとネットワーク</span>
+<h1>ports の長い書き方｜target と published と host_ip</h1>
+<div class="k-meta"><span>Docker 公式の案内で確認</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/compose-kakikata/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">コロンで区切る書き方は順番を忘れちゃうの。名前で書ける？</div></div><div class="k-say"><div class="k-who"><img src="/compose-kakikata/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">書けるぞ。target がコンテナ側、published がホスト側の番号じゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>長い書き方では <b>target</b> (コンテナのポート)、<b>published</b> (ホストに公開するポート)、<b>host_ip</b>、<b>protocol</b> を分けて書けます。</div>
+<h2>書き方の見本 1例</h2>
+<div class="ex"><div class="ex-h"><b>1. compose.yaml</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">services:
+  web:
+    image: nginx
+    ports:
+      - target: 80
+        published: &quot;8080&quot;
+        host_ip: 127.0.0.1
+        protocol: tcp</div></div>
+<div class="k-table"><table><tr><th>キー</th><th>意味</th></tr><tr><td>target</td><td>コンテナ側のポート</td></tr><tr><td>published</td><td>ホスト側に公開するポート</td></tr><tr><td>host_ip</td><td>待ち受ける IP。省くとすべてのインターフェース</td></tr><tr><td>protocol</td><td>tcp か udp。省くと tcp</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/compose-kakikata/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">published はコンテナの中の番号だと思ってた。</div></div><div class="k-say"><div class="k-who"><img src="/compose-kakikata/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">逆じゃ。中の番号は target。published は外に出す側なのじゃよ。</div></div></div>
+<div class="k-point"><b>範囲指定</b>published は &quot;8083-9000&quot; のような範囲でも書けます。範囲内の空いている番号が使われます。</div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ポートや名前解決の仕組みから知りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8D%E3%83%83%E3%83%88%E3%83%AF%E3%83%BC%E3%82%AF%20TCP/IP%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでネットワークの入門書を探す</a></li><li><small>記号を打ち間違えやすい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/compose-kakikata/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="ports-long-1"><div class="k-q">問1　ports の長い書き方で、コンテナ側のポートを表すキーは？</div><button type="button">host_ip</button><button type="button">published</button><button type="button" data-ok>target</button><div class="k-exp" hidden>target がコンテナの中の番号です。</div></div>
+<div class="k-quiz" data-id="ports-long-2"><div class="k-q">問2　ports の長い書き方で published: &quot;8080&quot; が指すのは？</div><button type="button">コンテナの台数</button><button type="button">コンテナ内で待つ番号</button><button type="button" data-ok>ホスト側に公開する番号</button><div class="k-exp" hidden>published は外から接続する側の番号です。</div></div>
+<div class="k-quiz" data-id="ports-long-3"><div class="k-q">問3　短い書き方 &quot;127.0.0.1:8080:80&quot; を長い書き方にしたとき、127.0.0.1 を書くキーは？</div><button type="button" data-ok>host_ip</button><button type="button">name</button><button type="button">target</button><div class="k-exp" hidden>ホスト側の IP は host_ip で指定します。</div></div>
+<div class="k-quiz" data-id="ports-long-4"><div class="k-q">問4　ports の protocol を書かなかった場合の値は？</div><button type="button" data-ok>tcp</button><button type="button">udp</button><button type="button">http</button><div class="k-exp" hidden>省略時は tcp です。</div></div>
+<div class="k-quiz" data-id="ports-long-5"><div class="k-q">問5　published に &quot;8083-9000&quot; と範囲を書くと、実際の番号はどうなる？</div><button type="button" data-ok>範囲内の空いている番号が割り当てられる</button><button type="button">範囲の全番号が必ず開く</button><button type="button">9000 に固定される</button><div class="k-exp" hidden>長い書き方の範囲は、空きから1つを使う指定です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>compose の書き方を通して学びたい人に</small><a href="https://www.amazon.co.jp/s?k=Docker%20Compose%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでDockerの入門書を探す</a></li><li><small>プロジェクトごとのポート番号を控える人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/compose-kakikata/ports-order/"><b>ports の向き</b></a></div>
+<div class="k-pager"><a href="/compose-kakikata/ports-order/">← 前: ports の向き</a><a href="/compose-kakikata/expose/">次: expose →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.docker.com/reference/compose-file/workload-spec/" rel="noopener">Docker Docs「Workload specification」</a> (2026年12月25日に確認)</li><li>Compose の版によって使える項目が違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/compose-kakikata/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/compose-kakikata/about/">このサイトについて</a></div></div></footer>
+<script src="/compose-kakikata/assets/app.js" defer></script>
+</body>
+</html>

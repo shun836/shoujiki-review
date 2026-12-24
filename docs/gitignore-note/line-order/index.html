@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>gitignore の行の順番｜同じファイルでは後の行が勝つ | gitignoreの書き方ノート</title>
+<meta name="description" content="1つの .gitignore の中で複数の行が当たるときは、最後に当たった行が結果を決めます。">
+<link rel="canonical" href="https://shoujikireview.com/gitignore-note/line-order/">
+<meta property="og:title" content="gitignore の行の順番｜同じファイルでは後の行が勝つ | gitignoreの書き方ノート"><meta property="og:description" content="1つの .gitignore の中で複数の行が当たるときは、最後に当たった行が結果を決めます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/gitignore-note/line-order/">
+<link rel="icon" href="/gitignore-note/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/gitignore-note/_kit/kit.css">
+<link rel="stylesheet" href="/gitignore-note/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"gitignore の行の順番｜同じファイルでは後の行が勝つ","description":"1つの .gitignore の中で複数の行が当たるときは、最後に当たった行が結果を決めます。","url":"https://shoujikireview.com/gitignore-note/line-order/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"gitignoreの書き方ノート","url":"https://shoujikireview.com/gitignore-note/","description":".gitignore の書き方を1ページに1つの場面ずつ取り上げます。スラッシュ、 と *、! での打ち消しなどを、例の行と「どのパスが無視されるか」の表で確かめられます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"後ろの行ほど強い 確認クイズ","url":"https://shoujikireview.com/gitignore-note/line-order/#drill","hasPart":[{"@type":"Question","name":".gitignore が「!a.log」「*.log」の順の2行のとき、ファイル a.log はどうなる？","acceptedAnswer":{"@type":"Answer","text":"無視される"}},{"@type":"Question","name":".gitignore が「*.log」「!a.log」「a.*」の順の3行のとき、ファイル a.log はどうなる？","acceptedAnswer":{"@type":"Answer","text":"無視される"}},{"@type":"Question","name":"*.txt を無視して readme.txt は残す .gitignore はどれ？ (「、」は改行)","acceptedAnswer":{"@type":"Answer","text":"*.txt、!readme.txt"}},{"@type":"Question","name":"細かい行「!sub/x.bin」を先に、広い行「*.bin」を後に書くと x.bin が戻らない理由はどれ？","acceptedAnswer":{"@type":"Answer","text":"後から当たった行が結果を決めるから"}},{"@type":"Question","name":".gitignore が「*.md」「!d*.md」「draft*.md」の順の3行のとき、無視されないで残るのはどれ？","acceptedAnswer":{"@type":"Answer","text":"doc.md"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/gitignore-note/"},{"@type":"ListItem","position":2,"name":"! で残す","item":"https://shoujikireview.com/gitignore-note/negate/"},{"@type":"ListItem","position":3,"name":"後ろの行ほど強い","item":"https://shoujikireview.com/gitignore-note/line-order/"}]}</script>
+</head>
+<body data-base="/gitignore-note/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/gitignore-note/"><img src="/gitignore-note/_kit/chars/owl.svg" alt="">gitignoreの書き方ノート</a>
+  <nav class="k-nav"><a href="/gitignore-note/kihon/">パターンの基本</a><a href="/gitignore-note/slash/">スラッシュと階層</a><a href="/gitignore-note/negate/">! で残す</a><a href="/gitignore-note/place/">書く場所と優先順位</a><a href="/gitignore-note/check/">効かない時の確かめ方</a><a href="/gitignore-note/ichiran/">索引</a><a href="/gitignore-note/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/gitignore-note/">トップ</a> › <a href="/gitignore-note/negate/">! で残す</a> › 後ろの行ほど強い</div>
+<span class="k-tag">! で残す</span>
+<h1>gitignore の行の順番｜同じファイルでは後の行が勝つ</h1>
+<div class="k-meta"><span>git 2.56.1 (Windows版) で動作を確認</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/gitignore-note/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">!a.log を先に、*.log を後に書いたら、a.log はどうなる？</div></div><div class="k-say"><div class="k-who"><img src="/gitignore-note/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">後の行が勝つから、a.log は無視されるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>1つの .gitignore の中で複数の行が当たるときは、最後に当たった行が結果を決めます。</div>
+<h2>.gitignore の例 1例</h2>
+<div class="ex"><div class="ex-h"><b>1. 順番に意味がある .gitignore</b><button type="button" class="k-btn copy">コピー</button></div><div class="ex-t">*.log
+!important*.log
+important-tmp*.log</div></div>
+<h2>広い行を先に、例外を後に</h2>
+<p>広く無視する行を上に、残したい例外を下に書くと読みやすく、結果も意図どおりになります。例外の中にさらに例外を作るなら、その行はもっと下です。</p>
+<div class="k-table"><table><tr><th>パス</th><th>git の扱い</th></tr><tr><td>a.log</td><td>無視される</td></tr><tr><td>important.log</td><td>無視されない</td></tr><tr><td>important-tmp1.log</td><td>無視される</td></tr><tr><td>important-2.log</td><td>無視されない</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/gitignore-note/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">細かく指定した行の方が、順番に関係なく勝つんでしょ？</div></div><div class="k-say"><div class="k-who"><img src="/gitignore-note/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">細かさは関係せぬ。見るのは順番じゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>複数人で開発を回す準備をする人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%81%E3%83%BC%E3%83%A0%E9%96%8B%E7%99%BA%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでチーム開発の本を探す</a></li><li><small>ノートパソコンで長く作業する人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%20%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでノートPCスタンドを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/gitignore-note/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="line-order-1"><div class="k-q">問1　.gitignore が「!a.log」「*.log」の順の2行のとき、ファイル a.log はどうなる？</div><button type="button" data-ok>無視される</button><button type="button">どちらの行も無効になる</button><button type="button">無視されない</button><div class="k-exp" hidden>後ろの *.log が勝ちます。</div></div>
+<div class="k-quiz" data-id="line-order-2"><div class="k-q">問2　.gitignore が「*.log」「!a.log」「a.*」の順の3行のとき、ファイル a.log はどうなる？</div><button type="button">無視されない</button><button type="button">1行目だけが残り他は無効になる</button><button type="button" data-ok>無視される</button><div class="k-exp" hidden>3行目の a.* も当たり、最後の行が決めます。</div></div>
+<div class="k-quiz" data-id="line-order-3"><div class="k-q">問3　*.txt を無視して readme.txt は残す .gitignore はどれ？ (「、」は改行)</div><button type="button">!readme.txt、*.txt</button><button type="button">readme.txt、!a.txt</button><button type="button" data-ok>*.txt、!readme.txt</button><div class="k-exp" hidden>例外は広い行より後に書きます。readme.txt を無視の側に書くと逆になります。</div></div>
+<div class="k-quiz" data-id="line-order-4"><div class="k-q">問4　細かい行「!sub/x.bin」を先に、広い行「*.bin」を後に書くと x.bin が戻らない理由はどれ？</div><button type="button" data-ok>後から当たった行が結果を決めるから</button><button type="button">スラッシュのある行は打ち消せないから</button><button type="button">広い行は常に細かい行より強いから</button><div class="k-exp" hidden>2行の順番を入れ替えると戻ります。</div></div>
+<div class="k-quiz" data-id="line-order-5"><div class="k-q">問5　.gitignore が「*.md」「!d*.md」「draft*.md」の順の3行のとき、無視されないで残るのはどれ？</div><button type="button" data-ok>doc.md</button><button type="button">draft1.md</button><button type="button">a.md</button><div class="k-exp" hidden>doc.md は2行目が最後に当たる行です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>黒い画面の操作から慣れたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%83%A9%E3%82%A4%E3%83%B3%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでコマンドラインの入門書を探す</a></li><li><small>作業フォルダの控えを手元に取りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91%20SSD%201TB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付け SSDを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/gitignore-note/negate-basic/"><b>! は無視の打ち消し</b></a><a class="k-card" href="/gitignore-note/nested/"><b>下の階層の .gitignore が優先</b></a></div>
+<div class="k-pager"><a href="/gitignore-note/excluded-parent/">← 前: 親を無視すると ! が効かない</a><a href="/gitignore-note/keep-one-deep/">次: 全部無視して一部だけ残す →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>表と問題の結果は git 2.56.1 (Windows版) の一時リポジトリで実行して確かめました。書き方の決まりは Git 公式ドキュメント「gitignore」も参照してください。</li><li>表の結果は、グローバル設定を読まない一時リポジトリで core.ignorecase を false にして確かめたものです (大文字小文字のページは両方)。お使いの設定によって結果が変わることがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/gitignore-note/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/gitignore-note/about/">このサイトについて</a></div></div></footer>
+<script src="/gitignore-note/assets/app.js" defer></script>
+</body>
+</html>

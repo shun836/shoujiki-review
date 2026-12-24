@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Decimalや分数の平均をmeanで出す｜fmeanだと型が変わる | Pythonのstatisticsノート</title>
+<meta name="description" content="Decimal や Fraction の型を保ちたいときは statistics.mean を使います。fmean は値を float に変えるので、結果も float です。">
+<link rel="canonical" href="https://shoujikireview.com/python-statistics/mean-gata/">
+<meta property="og:title" content="Decimalや分数の平均をmeanで出す｜fmeanだと型が変わる | Pythonのstatisticsノート"><meta property="og:description" content="Decimal や Fraction の型を保ちたいときは statistics.mean を使います。fmean は値を float に変えるので、結果も float です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-statistics/mean-gata/">
+<link rel="icon" href="/python-statistics/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-statistics/_kit/kit.css">
+<link rel="stylesheet" href="/python-statistics/assets/site.css">
+<link rel="stylesheet" href="/python-statistics/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Decimalや分数の平均をmeanで出す｜fmeanだと型が変わる","description":"Decimal や Fraction の型を保ちたいときは statistics.mean を使います。fmean は値を float に変えるので、結果も float です。","url":"https://shoujikireview.com/python-statistics/mean-gata/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"Pythonのstatisticsノート","url":"https://shoujikireview.com/python-statistics/","description":"平均、中央値、最頻値、標準偏差、分位点を Python の statistics で出すときの困りごとを、1ページ1つの問いでまとめたサイトです。コードと実行結果は Python 3.12.10 で確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"Decimalの平均 確認クイズ","url":"https://shoujikireview.com/python-statistics/mean-gata/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nfrom fractions import Fraction; from statistics import mean; print(mean([Fraction(1, 4), Fraction(3, 4)]))","acceptedAnswer":{"@type":"Answer","text":"1/2"}},{"@type":"Question","name":"次のコードの表示は？\nfrom decimal import Decimal; from statistics import mean; print(type(mean([Decimal('1'), Decimal('2')])).__name__)","acceptedAnswer":{"@type":"Answer","text":"Decimal"}},{"@type":"Question","name":"次のコードの表示は？\nfrom decimal import Decimal; from statistics import fmean; print(type(fmean([Decimal('1'), Decimal('2')])).__name__)","acceptedAnswer":{"@type":"Answer","text":"float"}},{"@type":"Question","name":"型が混ざったデータを statistics に渡す前にすることは？","acceptedAnswer":{"@type":"Answer","text":"map などで1つの型にそろえる"}},{"@type":"Question","name":"金額の平均を Decimal のまま後の計算に使いたいときに呼ぶ関数は？","acceptedAnswer":{"@type":"Answer","text":"mean"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-statistics/"},{"@type":"ListItem","position":2,"name":"平均","item":"https://shoujikireview.com/python-statistics/heikin/"},{"@type":"ListItem","position":3,"name":"Decimalの平均","item":"https://shoujikireview.com/python-statistics/mean-gata/"}]}</script>
+</head>
+<body data-base="/python-statistics/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-statistics/"><img src="/python-statistics/_kit/chars/owl.svg" alt="">Pythonのstatisticsノート</a>
+  <nav class="k-nav"><a href="/python-statistics/heikin/">平均</a><a href="/python-statistics/chuuou/">中央値と最頻値</a><a href="/python-statistics/chirabari/">散らばり</a><a href="/python-statistics/bunii/">分位点と関係</a><a href="/python-statistics/data/">データと例外</a><a href="/python-statistics/ichiran/">索引</a><a href="/python-statistics/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-statistics/">トップ</a> › <a href="/python-statistics/heikin/">平均</a> › Decimalの平均</div>
+<span class="k-tag">平均</span>
+<h1>Decimalや分数の平均をmeanで出す｜fmeanだと型が変わる</h1>
+<div class="k-meta"><span>Python 3.12.10 で確認</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-statistics/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">金額を Decimal で持っているの。平均も Decimal のままにできる？</div></div><div class="k-say"><div class="k-who"><img src="/python-statistics/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">mean なら Decimal は Decimal で返るぞ。fmean は float に直してしまうのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>Decimal や Fraction の型を保ちたいときは statistics.mean</b> を使います。fmean は値を float に変えるので、結果も float です。</div>
+<h2>返る型</h2>
+<div class="k-table"><table><tr><th>渡すもの</th><th>mean の結果</th><th>fmean の結果</th></tr><tr><td>Decimal の列</td><td>Decimal</td><td>float</td></tr><tr><td>Fraction の列</td><td>Fraction</td><td>float</td></tr><tr><td>float の列</td><td>float</td><td>float</td></tr></table></div>
+<h2>コードと実行結果</h2>
+<p class="pl">Decimalを渡す</p><pre class="code">from decimal import Decimal&#10;from statistics import mean, fmean&#10;d = [Decimal('0.10'), Decimal('0.20'), Decimal('0.60')&#93;&#10;print(repr(mean(d)))&#10;print(repr(fmean(d)))</pre><p class="pl">実行結果</p><pre class="out">Decimal('0.3')&#10;0.3</pre>
+<p class="pl">Fractionを渡す</p><pre class="code">from fractions import Fraction&#10;from statistics import mean&#10;print(repr(mean([Fraction(1, 2), Fraction(1, 3)&#93;)))</pre><p class="pl">実行結果</p><pre class="out">Fraction(5, 12)</pre>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-statistics/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">Decimal と float を混ぜても平均できるよね？</div></div><div class="k-say"><div class="k-who"><img src="/python-statistics/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">型の混在は想定されておらぬ。先に map でどれか1つの型にそろえるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>平均や分散の意味から確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E7%B5%B1%E8%A8%88%E5%AD%A6%20%E5%85%A5%E9%96%80%E6%9B%B8%20%E5%88%9D%E5%AD%A6%E8%80%85&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで統計学の入門書を探す</a></li><li><small>途中の値を書いて追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-statistics/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="mean-gata-1"><div class="k-q">問1　次のコードの表示は？
+from fractions import Fraction; from statistics import mean; print(mean([Fraction(1, 4), Fraction(3, 4)]))</div><button type="button">Fraction(1, 2)</button><button type="button" data-ok>1/2</button><button type="button">0.5</button><button type="button">1</button><div class="k-exp" hidden>print は Fraction を分子/分母の形で表示します。</div></div>
+<div class="k-quiz" data-id="mean-gata-2"><div class="k-q">問2　次のコードの表示は？
+from decimal import Decimal; from statistics import mean; print(type(mean([Decimal(&#x27;1&#x27;), Decimal(&#x27;2&#x27;)])).__name__)</div><button type="button">Fraction</button><button type="button">float</button><button type="button">int</button><button type="button" data-ok>Decimal</button><div class="k-exp" hidden>mean は Decimal の列なら Decimal を返します。</div></div>
+<div class="k-quiz" data-id="mean-gata-3"><div class="k-q">問3　次のコードの表示は？
+from decimal import Decimal; from statistics import fmean; print(type(fmean([Decimal(&#x27;1&#x27;), Decimal(&#x27;2&#x27;)])).__name__)</div><button type="button" data-ok>float</button><button type="button">Decimal</button><button type="button">int</button><button type="button">str</button><div class="k-exp" hidden>fmean は計算の前に float へ直します。</div></div>
+<div class="k-quiz" data-id="mean-gata-4"><div class="k-q">問4　型が混ざったデータを statistics に渡す前にすることは？</div><button type="button">len で件数を数える</button><button type="button">sorted で並べ替える</button><button type="button">set にして重複を消す</button><button type="button" data-ok>map などで1つの型にそろえる</button><div class="k-exp" hidden>公式の説明では、混在した型の扱いは定まっていません。</div></div>
+<div class="k-quiz" data-id="mean-gata-5"><div class="k-q">問5　金額の平均を Decimal のまま後の計算に使いたいときに呼ぶ関数は？</div><button type="button">geometric_mean</button><button type="button">fmean</button><button type="button" data-ok>mean</button><button type="button">median_grouped</button><div class="k-exp" hidden>float を経由しないのは mean の側です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>仕事の集計を自動化したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 業務自動化の本を探す</a></li><li><small>長い時間画面を見て練習する人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%20%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E6%8A%98%E3%82%8A%E3%81%9F%E3%81%9F%E3%81%BF&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでノートパソコン台を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-statistics/fmean-omomi/"><b>重みつき平均</b></a><a class="k-card" href="/python-statistics/bunsuu-bunsan/"><b>小数の分散</b></a></div>
+<div class="k-pager"><a href="/python-statistics/fmean-omomi/">← 前: 重みつき平均</a><a href="/python-statistics/kika-heikin/">次: 伸び率の平均 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/3.12/library/statistics.html" rel="noopener">Python 公式ドキュメント「statistics」</a> (2026年12月25日に確認)</li><li>表示やエラー文は Python の版で変わることがあります。このサイトは 3.12.10 で確かめた結果です。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-statistics/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-statistics/about/">このサイトについて</a></div></div></footer>
+<script src="/python-statistics/assets/app.js" defer></script>
+</body>
+</html>

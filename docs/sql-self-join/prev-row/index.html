@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>日付が抜けた表で直前の行を結ぶ｜MAX で前の日を選ぶ | SQLの自己結合ノート</title>
+<meta name="description" content="p.d = (SELECT MAX(d) FROM sales WHERE d &lt; t.d) を ON に書くと、抜けがあっても直前の行が結ばれます。">
+<link rel="canonical" href="https://shoujikireview.com/sql-self-join/prev-row/">
+<meta property="og:title" content="日付が抜けた表で直前の行を結ぶ｜MAX で前の日を選ぶ | SQLの自己結合ノート"><meta property="og:description" content="p.d = (SELECT MAX(d) FROM sales WHERE d &lt; t.d) を ON に書くと、抜けがあっても直前の行が結ばれます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-self-join/prev-row/">
+<link rel="icon" href="/sql-self-join/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-self-join/_kit/kit.css">
+<link rel="stylesheet" href="/sql-self-join/assets/site.css">
+<link rel="stylesheet" href="/sql-self-join/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"日付が抜けた表で直前の行を結ぶ｜MAX で前の日を選ぶ","description":"p.d = (SELECT MAX(d) FROM sales WHERE d < t.d) を ON に書くと、抜けがあっても直前の行が結ばれます。","url":"https://shoujikireview.com/sql-self-join/prev-row/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"SQLの自己結合ノート","url":"https://shoujikireview.com/sql-self-join/","description":"SQL の自己結合 (同じ表を別名で2回読む書き方) を、社員と上司、前の行との差、組み合わせ、重複、連続した日などの場面ごとに整理しました。結果の表は SQLite 3.49.1 で実行したものです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"直前の行 確認クイズ","url":"https://shoujikireview.com/sql-self-join/prev-row/#drill","hasPart":[{"@type":"Question","name":"日付が 6/1, 6/2, 6/5 の3行で、6/5 の「直前の行」はどれ？","acceptedAnswer":{"@type":"Answer","text":"6/2"}},{"@type":"Question","name":"ON p.d < t.d だけで結ぶと、何が起きる？","acceptedAnswer":{"@type":"Answer","text":"前の日付の行がすべて結ばれる"}},{"@type":"Question","name":"直前の日付を選ぶ副問い合わせはどれ？","acceptedAnswer":{"@type":"Answer","text":"SELECT MAX(d) FROM sales WHERE d < t.d"}},{"@type":"Question","name":"一番古い日の行は、直前の行の列がどうなる？ (LEFT JOIN の場合)","acceptedAnswer":{"@type":"Answer","text":"NULL"}},{"@type":"Question","name":"日付が重複する行がある表で p.d = (直前の日付) と結ぶと？","acceptedAnswer":{"@type":"Answer","text":"直前の日の行がすべて結ばれて行が増える"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-self-join/"},{"@type":"ListItem","position":2,"name":"前の行と比べる","item":"https://shoujikireview.com/sql-self-join/mae/"},{"@type":"ListItem","position":3,"name":"直前の行","item":"https://shoujikireview.com/sql-self-join/prev-row/"}]}</script>
+</head>
+<body data-base="/sql-self-join/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-self-join/"><img src="/sql-self-join/_kit/chars/owl.svg" alt="">SQLの自己結合ノート</a>
+  <nav class="k-nav"><a href="/sql-self-join/joshi/">社員と上司</a><a href="/sql-self-join/mae/">前の行と比べる</a><a href="/sql-self-join/kumi/">組を作る</a><a href="/sql-self-join/onaji/">同じ値の行</a><a href="/sql-self-join/renzoku/">連続と重なり</a><a href="/sql-self-join/ichiran/">索引</a><a href="/sql-self-join/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-self-join/">トップ</a> › <a href="/sql-self-join/mae/">前の行と比べる</a> › 直前の行</div>
+<span class="k-tag">前の行と比べる</span>
+<h1>日付が抜けた表で直前の行を結ぶ｜MAX で前の日を選ぶ</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-self-join/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">休みの日が抜けていると、前日では結べないよね。</div></div><div class="k-say"><div class="k-who"><img src="/sql-self-join/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">「自分より前の日付のうち、一番新しい日」を選ぶのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>p.d = (SELECT MAX(d) FROM sales WHERE d &lt; t.d)</b> を ON に書くと、抜けがあっても直前の行が結ばれます。</div>
+<h2>使う表: 日別の売上 sales (6月4日の行はありません)</h2>
+<div class="k-table"><table><tr><th>d</th><th>yen</th></tr><tr><td>2026-06-01</td><td>100</td></tr><tr><td>2026-06-02</td><td>130</td></tr><tr><td>2026-06-03</td><td>120</td></tr><tr><td>2026-06-05</td><td>180</td></tr><tr><td>2026-06-06</td><td>160</td></tr></table></div>
+<h2>SQL と実行結果</h2>
+<pre class="sql"><code>SELECT t.d, t.yen, p.d AS prev_d, p.yen AS prev
+FROM sales AS t
+LEFT JOIN sales AS p
+  ON p.d = (SELECT MAX(d) FROM sales WHERE d &lt; t.d)
+ORDER BY t.d;</code></pre>
+<div class="k-table"><table><tr><th>d</th><th>yen</th><th>prev_d</th><th>prev</th></tr><tr><td>2026-06-01</td><td>100</td><td>NULL</td><td>NULL</td></tr><tr><td>2026-06-02</td><td>130</td><td>2026-06-01</td><td>100</td></tr><tr><td>2026-06-03</td><td>120</td><td>2026-06-02</td><td>130</td></tr><tr><td>2026-06-05</td><td>180</td><td>2026-06-03</td><td>120</td></tr><tr><td>2026-06-06</td><td>160</td><td>2026-06-05</td><td>180</td></tr></table></div>
+<p>上の結果は SQLite 3.49.1 で実行したものです。</p>
+<p>6月5日の直前は3日です。4日の行がなくても結べます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-self-join/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">d &lt; t.d だけで結べば直前になるの？</div></div><div class="k-say"><div class="k-who"><img src="/sql-self-join/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">それでは前のすべての日が結ばれて、行が増えるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>売上やログの集計を仕事で書く人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E3%83%87%E3%83%BC%E3%82%BF%E5%88%86%E6%9E%90%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL データ分析の本を探す</a></li><li><small>SQL を基礎から読み直したい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-self-join/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="prev-row-1"><div class="k-q">問1　日付が 6/1, 6/2, 6/5 の3行で、6/5 の「直前の行」はどれ？</div><button type="button">6/4</button><button type="button" data-ok>6/2</button><button type="button">6/1</button><div class="k-exp" hidden>6/5より前にある日付のうち最も新しいものです。</div></div>
+<div class="k-quiz" data-id="prev-row-2"><div class="k-q">問2　ON p.d &lt; t.d だけで結ぶと、何が起きる？</div><button type="button">自分の行が結ばれる</button><button type="button" data-ok>前の日付の行がすべて結ばれる</button><button type="button">直前の1行だけが結ばれる</button><div class="k-exp" hidden>&lt; を満たす行は1つとは限りません。</div></div>
+<div class="k-quiz" data-id="prev-row-3"><div class="k-q">問3　直前の日付を選ぶ副問い合わせはどれ？</div><button type="button">SELECT MIN(d) FROM sales WHERE d &lt; t.d</button><button type="button" data-ok>SELECT MAX(d) FROM sales WHERE d &lt; t.d</button><button type="button">SELECT MAX(d) FROM sales WHERE d &gt; t.d</button><div class="k-exp" hidden>MIN は最初の日、d &gt; t.d は後の日を選びます。</div></div>
+<div class="k-quiz" data-id="prev-row-4"><div class="k-q">問4　一番古い日の行は、直前の行の列がどうなる？ (LEFT JOIN の場合)</div><button type="button" data-ok>NULL</button><button type="button">一番新しい日の値</button><button type="button">自分の値</button><div class="k-exp" hidden>前の日付がないので、相手の行がありません。</div></div>
+<div class="k-quiz" data-id="prev-row-5"><div class="k-q">問5　日付が重複する行がある表で p.d = (直前の日付) と結ぶと？</div><button type="button" data-ok>直前の日の行がすべて結ばれて行が増える</button><button type="button">1行だけが自動で選ばれる</button><button type="button">エラーになる</button><div class="k-exp" hidden>条件に合う行は全部結ばれます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>長いクエリをノートPCで打つ人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97%20%E6%9C%89%E7%B7%9A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けキーボードを探す</a></li><li><small>本の構文の例に印を残したい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E3%82%A4%E3%83%B3%E3%83%87%E3%83%83%E3%82%AF%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで付せんを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-self-join/prev-day/"><b>前日との差</b></a><a class="k-card" href="/sql-self-join/latest-row/"><b>最新の行</b></a></div>
+<div class="k-pager"><a href="/sql-self-join/prev-day/">← 前: 前日との差</a><a href="/sql-self-join/running-total/">次: 累計 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/lang_aggfunc.html" rel="noopener">SQLite公式「Built-in Aggregate Functions」</a> (2026年12月25日に確認)</li><li>例の結果は SQLite 3.49.1 で実行し、Python で別に計算した結果と照合しています。ほかのデータベース製品での動きは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-self-join/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-self-join/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-self-join/assets/app.js" defer></script>
+</body>
+</html>

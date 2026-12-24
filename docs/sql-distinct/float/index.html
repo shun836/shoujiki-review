@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DISTINCT しても 0.3 が2行残る理由｜小数の誤差と ROUND | SQLの重複を除くDISTINCTノート</title>
+<meta name="description" content="浮動小数点の計算結果には微小な誤差があり、DISTINCT は値が少しでも違えば別の値とします。必要な桁で round() してから重複を除きます。">
+<link rel="canonical" href="https://shoujikireview.com/sql-distinct/float/">
+<meta property="og:title" content="DISTINCT しても 0.3 が2行残る理由｜小数の誤差と ROUND | SQLの重複を除くDISTINCTノート"><meta property="og:description" content="浮動小数点の計算結果には微小な誤差があり、DISTINCT は値が少しでも違えば別の値とします。必要な桁で round() してから重複を除きます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-distinct/float/">
+<link rel="icon" href="/sql-distinct/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-distinct/_kit/kit.css">
+<link rel="stylesheet" href="/sql-distinct/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"DISTINCT しても 0.3 が2行残る理由｜小数の誤差と ROUND","description":"浮動小数点の計算結果には微小な誤差があり、DISTINCT は値が少しでも違えば別の値とします。必要な桁で round() してから重複を除きます。","url":"https://shoujikireview.com/sql-distinct/float/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"SQLの重複を除くDISTINCTノート","url":"https://shoujikireview.com/sql-distinct/","description":"DISTINCT を付けても行が減らない、数が合わない。SQL の重複を除く場面を1ページに1つずつ、実行した結果で確かめます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"小数と DISTINCT 確認クイズ","url":"https://shoujikireview.com/sql-distinct/float/#drill","hasPart":[{"@type":"Question","name":"SQLite では、表 t(p) の行が (1.001)、(1.002)、(1.3)のとき、SELECT count(*) FROM (SELECT DISTINCT p FROM t); の結果は？","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"SQLite では、表 t(p) の行が (1.001)、(1.002)、(1.3)のとき、SELECT count(*) FROM (SELECT DISTINCT round(p, 2) FROM t); の結果は？","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"SQLite では、表 t(p) の行が (1.001)、(1.002)、(1.3)のとき、SELECT count(*) FROM (SELECT DISTINCT round(p, 0) FROM t); の結果は？","acceptedAnswer":{"@type":"Answer","text":"1"}},{"@type":"Question","name":"SQLite で、SELECT 0.1 + 0.2 = 0.3; の結果はどれですか。","acceptedAnswer":{"@type":"Answer","text":"0"}},{"@type":"Question","name":"SQLite で、小数の計算結果を第2位まででまとめて重複を除く列の指定はどれですか。","acceptedAnswer":{"@type":"Answer","text":"DISTINCT round(x, 2)"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-distinct/"},{"@type":"ListItem","position":2,"name":"同じ値の判定","item":"https://shoujikireview.com/sql-distinct/onaji/"},{"@type":"ListItem","position":3,"name":"小数と DISTINCT","item":"https://shoujikireview.com/sql-distinct/float/"}]}</script>
+</head>
+<body data-base="/sql-distinct/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-distinct/"><img src="/sql-distinct/_kit/chars/owl.svg" alt="">SQLの重複を除くDISTINCTノート</a>
+  <nav class="k-nav"><a href="/sql-distinct/hani/">重複とみなす範囲</a><a href="/sql-distinct/onaji/">同じ値の判定</a><a href="/sql-distinct/kazoe/">重複を数える</a><a href="/sql-distinct/atode/">ほかの句との順番</a><a href="/sql-distinct/nokosu/">1行だけ取り出す</a><a href="/sql-distinct/ichiran/">索引</a><a href="/sql-distinct/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-distinct/">トップ</a> › <a href="/sql-distinct/onaji/">同じ値の判定</a> › 小数と DISTINCT</div>
+<span class="k-tag">同じ値の判定</span>
+<h1>DISTINCT しても 0.3 が2行残る理由｜小数の誤差と ROUND</h1>
+<div class="k-meta"><span>SQLite で動作を確認</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-distinct/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">0.3 と 0.3 が別の行になった！</div></div><div class="k-say"><div class="k-who"><img src="/sql-distinct/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">片方は 0.1 + 0.2 の計算結果で、ごくわずかに 0.3 とずれておるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>浮動小数点の計算結果には微小な誤差があり、DISTINCT は<b>値が少しでも違えば別の値</b>とします。必要な桁で round() してから重複を除きます。</div>
+<h2>思ったとおりにならない SQL</h2>
+<p class="pl"><b>準備の表</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">CREATE TABLE t(x);&#10;INSERT INTO t VALUES (0.30000000000000004), (0.3), (0.5);</pre><p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT DISTINCT x, x = 0.3 FROM t ORDER BY x;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">0.3 | 1&#10;0.30000000000000004 | 0&#10;0.5 | 0</pre>
+<h2>書き直した SQL</h2>
+<p class="pl"><b>実行した SQL</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">SELECT DISTINCT round(x, 2) FROM t ORDER BY 1;</pre><p class="pl"><b>結果</b></p><pre class="code" style="overflow-x:auto;white-space:pre-wrap;word-break:break-word">0.3&#10;0.5</pre>
+<h2>丸める桁は目的で決める</h2>
+<p>round(x, 2) は小数第2位までに丸めます。桁を粗くしすぎると、本当に違う値まで1つになります。金額のように誤差を持たせたくない値は、整数 (銭や円の単位) で持つ方法もあります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-distinct/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">表示が同じなら同じ値だよね。</div></div><div class="k-say"><div class="k-who"><img src="/sql-distinct/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">道具によっては桁を省いて、どちらも 0.3 と見せる。= で比べて確かめるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>関数や構文を手元で引きたい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AA%E3%83%95%E3%82%A1%E3%83%AC%E3%83%B3%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL の逆引き本を探す</a></li><li><small>引用符やかっこを打ち直すことが多い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで打ちやすいキーボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-distinct/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="float-1"><div class="k-q">問1　SQLite では、表 t(p) の行が (1.001)、(1.002)、(1.3)のとき、SELECT count(*) FROM (SELECT DISTINCT p FROM t); の結果は？</div><button type="button">1</button><button type="button">2</button><button type="button" data-ok>3</button><div class="k-exp" hidden>3つの値は第3位や第1位で違います。</div></div>
+<div class="k-quiz" data-id="float-2"><div class="k-q">問2　SQLite では、表 t(p) の行が (1.001)、(1.002)、(1.3)のとき、SELECT count(*) FROM (SELECT DISTINCT round(p, 2) FROM t); の結果は？</div><button type="button">1</button><button type="button">3</button><button type="button" data-ok>2</button><div class="k-exp" hidden>1.001 と 1.002 はどちらも 1.0 になり、1.3 は別です。</div></div>
+<div class="k-quiz" data-id="float-3"><div class="k-q">問3　SQLite では、表 t(p) の行が (1.001)、(1.002)、(1.3)のとき、SELECT count(*) FROM (SELECT DISTINCT round(p, 0) FROM t); の結果は？</div><button type="button">3</button><button type="button">2</button><button type="button" data-ok>1</button><div class="k-exp" hidden>整数の位まで丸めると3つとも 1.0 です。</div></div>
+<div class="k-quiz" data-id="float-4"><div class="k-q">問4　SQLite で、SELECT 0.1 + 0.2 = 0.3; の結果はどれですか。</div><button type="button" data-ok>0</button><button type="button">1</button><button type="button">NULL</button><div class="k-exp" hidden>等しくないので偽を表す値が返ります。</div></div>
+<div class="k-quiz" data-id="float-5"><div class="k-q">問5　SQLite で、小数の計算結果を第2位まででまとめて重複を除く列の指定はどれですか。</div><button type="button">round(DISTINCT x, 2)</button><button type="button" data-ok>DISTINCT round(x, 2)</button><button type="button">DISTINCT x, 2</button><div class="k-exp" hidden>丸めた後の値を比べます。round のかっこの中に DISTINCT を書いても、行は減りません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>SQL を WHERE の条件から学び直す人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL 入門書を探す</a></li><li><small>本の集計の項目に目印を付ける人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E3%82%A4%E3%83%B3%E3%83%87%E3%83%83%E3%82%AF%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで付せんを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-distinct/int-real/"><b>型と DISTINCT</b></a><a class="k-card" href="/sql-distinct/trailing-space/"><b>DISTINCT と空白</b></a></div>
+<div class="k-pager"><a href="/sql-distinct/nocase/">← 前: 大文字小文字と DISTINCT</a><a href="/sql-distinct/int-real/">次: 型と DISTINCT →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例は SQLite で実行して確かめました。</li><li>例と問題の結果は SQLite のものです。ほかのデータベース製品では結果が変わる場合があります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-distinct/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-distinct/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-distinct/assets/app.js" defer></script>
+</body>
+</html>

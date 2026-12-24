@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>予約の時間の重なりを調べる SQL｜開始と終了の条件 | SQLの自己結合ノート</title>
+<meta name="description" content="a.s &lt; b.e AND b.s &lt; a.e (部屋も同じ、a.id &lt; b.id) で重なる組が出ます。">
+<link rel="canonical" href="https://shoujikireview.com/sql-self-join/time-overlap/">
+<meta property="og:title" content="予約の時間の重なりを調べる SQL｜開始と終了の条件 | SQLの自己結合ノート"><meta property="og:description" content="a.s &lt; b.e AND b.s &lt; a.e (部屋も同じ、a.id &lt; b.id) で重なる組が出ます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/sql-self-join/time-overlap/">
+<link rel="icon" href="/sql-self-join/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/sql-self-join/_kit/kit.css">
+<link rel="stylesheet" href="/sql-self-join/assets/site.css">
+<link rel="stylesheet" href="/sql-self-join/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"予約の時間の重なりを調べる SQL｜開始と終了の条件","description":"a.s < b.e AND b.s < a.e (部屋も同じ、a.id < b.id) で重なる組が出ます。","url":"https://shoujikireview.com/sql-self-join/time-overlap/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"SQLの自己結合ノート","url":"https://shoujikireview.com/sql-self-join/","description":"SQL の自己結合 (同じ表を別名で2回読む書き方) を、社員と上司、前の行との差、組み合わせ、重複、連続した日などの場面ごとに整理しました。結果の表は SQLite 3.49.1 で実行したものです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"時間の重なり 確認クイズ","url":"https://shoujikireview.com/sql-self-join/time-overlap/#drill","hasPart":[{"@type":"Question","name":"時間の重なりを表す条件はどれ？","acceptedAnswer":{"@type":"Answer","text":"a.s < b.e AND b.s < a.e"}},{"@type":"Question","name":"予約が9〜11時と11〜12時のとき、< で書いた条件では重なる？","acceptedAnswer":{"@type":"Answer","text":"重ならない"}},{"@type":"Question","name":"予約が10〜11時と8〜14時 (後者が丸ごと含む) は重なる？","acceptedAnswer":{"@type":"Answer","text":"重なる"}},{"@type":"Question","name":"「b の開始が a の時間内」だけの条件で抜けるのは？","acceptedAnswer":{"@type":"Answer","text":"b が a より先に始まって重なる予約"}},{"@type":"Question","name":"予約の重なりを調べる自己結合で、重なる2件が1回だけ出る条件は？","acceptedAnswer":{"@type":"Answer","text":"a.id < b.id"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/sql-self-join/"},{"@type":"ListItem","position":2,"name":"連続と重なり","item":"https://shoujikireview.com/sql-self-join/renzoku/"},{"@type":"ListItem","position":3,"name":"時間の重なり","item":"https://shoujikireview.com/sql-self-join/time-overlap/"}]}</script>
+</head>
+<body data-base="/sql-self-join/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/sql-self-join/"><img src="/sql-self-join/_kit/chars/owl.svg" alt="">SQLの自己結合ノート</a>
+  <nav class="k-nav"><a href="/sql-self-join/joshi/">社員と上司</a><a href="/sql-self-join/mae/">前の行と比べる</a><a href="/sql-self-join/kumi/">組を作る</a><a href="/sql-self-join/onaji/">同じ値の行</a><a href="/sql-self-join/renzoku/">連続と重なり</a><a href="/sql-self-join/ichiran/">索引</a><a href="/sql-self-join/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/sql-self-join/">トップ</a> › <a href="/sql-self-join/renzoku/">連続と重なり</a> › 時間の重なり</div>
+<span class="k-tag">連続と重なり</span>
+<h1>予約の時間の重なりを調べる SQL｜開始と終了の条件</h1>
+<div class="k-meta"><span>練習問題つき</span><span>出典つき</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-self-join/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">同じ部屋で時間がぶつかる予約を探したい。</div></div><div class="k-say"><div class="k-who"><img src="/sql-self-join/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">「一方の開始が他方の終了より前」が、両方向に成り立てば重なりじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>a.s &lt; b.e AND b.s &lt; a.e</b> (部屋も同じ、a.id &lt; b.id) で重なる組が出ます。</div>
+<h2>使う表: 予約 booking (s は開始、e は終了の時刻)</h2>
+<div class="k-table"><table><tr><th>id</th><th>room</th><th>s</th><th>e</th></tr><tr><td>1</td><td>A</td><td>9</td><td>11</td></tr><tr><td>2</td><td>A</td><td>10</td><td>12</td></tr><tr><td>3</td><td>A</td><td>12</td><td>13</td></tr><tr><td>4</td><td>B</td><td>10</td><td>11</td></tr><tr><td>5</td><td>A</td><td>11</td><td>12</td></tr></table></div>
+<h2>SQL と実行結果</h2>
+<pre class="sql"><code>SELECT a.id, b.id AS id2, a.room
+FROM booking AS a
+JOIN booking AS b
+  ON a.room = b.room AND a.id &lt; b.id
+  AND a.s &lt; b.e AND b.s &lt; a.e
+ORDER BY a.id, b.id;</code></pre>
+<div class="k-table"><table><tr><th>id</th><th>id2</th><th>room</th></tr><tr><td>1</td><td>2</td><td>A</td></tr><tr><td>2</td><td>5</td><td>A</td></tr></table></div>
+<p>上の結果は SQLite 3.49.1 で実行したものです。</p>
+<p>9時から11時と、11時からの予約は、&lt; なので重なりに数えません。</p>
+<h2>重なりの判定 (a は9時から11時)</h2>
+<div class="k-table"><table><tr><th>b の時間</th><th>重なる？</th></tr><tr><td>10時から12時</td><td>はい</td></tr><tr><td>11時から12時</td><td>いいえ</td></tr><tr><td>8時から14時</td><td>はい</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/sql-self-join/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">b の開始が a の中にあるかを見れば足りる？</div></div><div class="k-say"><div class="k-who"><img src="/sql-self-join/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">b が a を丸ごと含む場合や、先に始まる場合を落とすのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>読みやすいクエリに直したい人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E5%AE%9F%E8%B7%B5%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL 実践テクニックの本を探す</a></li><li><small>売上やログの集計を仕事で書く人に</small><a href="https://www.amazon.co.jp/s?k=SQL%20%E3%83%87%E3%83%BC%E3%82%BF%E5%88%86%E6%9E%90%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSQL データ分析の本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/sql-self-join/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="time-overlap-1"><div class="k-q">問1　時間の重なりを表す条件はどれ？</div><button type="button" data-ok>a.s &lt; b.e AND b.s &lt; a.e</button><button type="button">a.s &lt; b.s AND a.e &lt; b.e</button><button type="button">a.s = b.s OR a.e = b.e</button><div class="k-exp" hidden>開始と終了が互いに相手の区間へ食い込むことが重なりです。</div></div>
+<div class="k-quiz" data-id="time-overlap-2"><div class="k-q">問2　予約が9〜11時と11〜12時のとき、&lt; で書いた条件では重なる？</div><button type="button" data-ok>重ならない</button><button type="button">NULL になる</button><button type="button">重なる</button><div class="k-exp" hidden>11 &lt; 11 は偽です。</div></div>
+<div class="k-quiz" data-id="time-overlap-3"><div class="k-q">問3　予約が10〜11時と8〜14時 (後者が丸ごと含む) は重なる？</div><button type="button">重ならない</button><button type="button" data-ok>重なる</button><button type="button">開始が違うので判定できない</button><div class="k-exp" hidden>10&lt;14 と 8&lt;11 の両方が真です。</div></div>
+<div class="k-quiz" data-id="time-overlap-4"><div class="k-q">問4　「b の開始が a の時間内」だけの条件で抜けるのは？</div><button type="button" data-ok>b が a より先に始まって重なる予約</button><button type="button">a と同時に始まる予約</button><button type="button">a の途中で始まる予約</button><div class="k-exp" hidden>開始が a より前の b は、条件を満たしません。</div></div>
+<div class="k-quiz" data-id="time-overlap-5"><div class="k-q">問5　予約の重なりを調べる自己結合で、重なる2件が1回だけ出る条件は？</div><button type="button">a.s &lt; b.s</button><button type="button" data-ok>a.id &lt; b.id</button><button type="button">a.room &lt;&gt; b.room</button><div class="k-exp" hidden>a.s &lt; b.s では、開始が同じ予約の組が消えます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>長時間の集計作業で画面が低い人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%20%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでノートPCスタンドを探す</a></li><li><small>行がどう集計されるかを手で追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/sql-self-join/pair-once/"><b>組が2回出る</b></a><a class="k-card" href="/sql-self-join/empty-seats/"><b>隣の空席</b></a></div>
+<div class="k-pager"><a href="/sql-self-join/empty-seats/">← 前: 隣の空席</a><a href="/sql-self-join/gap-start/">次: 番号の抜け →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.sqlite.org/lang_select.html" rel="noopener">SQLite公式「SELECT」の結合の説明</a> (2026年12月25日に確認)</li><li>例の結果は SQLite 3.49.1 で実行し、Python で別に計算した結果と照合しています。ほかのデータベース製品での動きは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/sql-self-join/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/sql-self-join/about/">このサイトについて</a></div></div></footer>
+<script src="/sql-self-join/assets/app.js" defer></script>
+</body>
+</html>

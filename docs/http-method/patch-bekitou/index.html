@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PATCH は冪等？指示の中身で変わる理由 | HTTPメソッドの使い分けノート</title>
+<meta name="description" content="PATCH は冪等と定められていません。冪等になるように指示を作ることはできます。">
+<link rel="canonical" href="https://shoujikireview.com/http-method/patch-bekitou/">
+<meta property="og:title" content="PATCH は冪等？指示の中身で変わる理由 | HTTPメソッドの使い分けノート"><meta property="og:description" content="PATCH は冪等と定められていません。冪等になるように指示を作ることはできます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/http-method/patch-bekitou/">
+<link rel="icon" href="/http-method/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/http-method/_kit/kit.css">
+<link rel="stylesheet" href="/http-method/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"PATCH は冪等？指示の中身で変わる理由","description":"PATCH は冪等と定められていません。冪等になるように指示を作ることはできます。","url":"https://shoujikireview.com/http-method/patch-bekitou/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"HTTPメソッドの使い分けノート","url":"https://shoujikireview.com/http-method/","description":"GET・POST・PUT・PATCH・DELETE などを、場面ごとに1ページ1つの問いで整理したサイトです。安全・冪等・本文・二重送信を、仕様の文書と照らして短く確かめられます。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"PATCH と冪等 確認クイズ","url":"https://shoujikireview.com/http-method/patch-bekitou/#drill","hasPart":[{"@type":"Question","name":"次の指示のうち、2回適用すると結果が1回と変わるのはどれ？","acceptedAnswer":{"@type":"Answer","text":"在庫の数から1を引く"}},{"@type":"Question","name":"PATCH の冪等性についての正しい説明はどれ？","acceptedAnswer":{"@type":"Answer","text":"指示の作り方によって冪等にできる"}},{"@type":"Question","name":"「末尾に1行足す」PATCH を返事が無いので再送した。起こりうることはどれ？","acceptedAnswer":{"@type":"Answer","text":"行が2つ増える"}},{"@type":"Question","name":"再送で二重に直るのを防ぐために使える方法はどれ？","acceptedAnswer":{"@type":"Answer","text":"If-Match で版を確かめる"}},{"@type":"Question","name":"冪等でない PATCH を、クライアントが理由なく自動で再送することはどう扱われる？","acceptedAnswer":{"@type":"Answer","text":"避けるべき"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/http-method/"},{"@type":"ListItem","position":2,"name":"作る・変える・消す","item":"https://shoujikireview.com/http-method/kakikae/"},{"@type":"ListItem","position":3,"name":"PATCH と冪等","item":"https://shoujikireview.com/http-method/patch-bekitou/"}]}</script>
+</head>
+<body data-base="/http-method/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/http-method/"><img src="/http-method/_kit/chars/owl.svg" alt="">HTTPメソッドの使い分けノート</a>
+  <nav class="k-nav"><a href="/http-method/kihon/">基本の性質</a><a href="/http-method/yomu/">読み取る依頼</a><a href="/http-method/kakikae/">作る・変える・消す</a><a href="/http-method/gamen/">ブラウザと画面</a><a href="/http-method/ichiran/">索引</a><a href="/http-method/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/http-method/">トップ</a> › <a href="/http-method/kakikae/">作る・変える・消す</a> › PATCH と冪等</div>
+<span class="k-tag">作る・変える・消す</span>
+<h1>PATCH は冪等？指示の中身で変わる理由</h1>
+<div class="k-meta"><span>RFC 9110 と照合</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/http-method/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">「名前をうさにする」という PATCH なら、何回送っても同じでしょ？</div></div><div class="k-say"><div class="k-who"><img src="/http-method/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">その作りなら結果は同じじゃ。ただし PATCH というメソッド全体では冪等と約束されておらぬ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>PATCH は冪等と定められていません</b>。冪等になるように指示を作ることはできます。</div>
+<div class="k-table"><table><tr><th>指示の内容</th><th>2回適用すると</th></tr><tr><td>name を うさ にする</td><td>1回と同じ</td></tr><tr><td>数量に1を足す</td><td>2増える</td></tr><tr><td>一覧の末尾に1件足す</td><td>2件増える</td></tr><tr><td>版が3なら数量を5にして版を4にする</td><td>2回目は条件が合わず変わらない</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/http-method/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">うちの PATCH は冪等だから、相手も自動で再送してくれるはず！</div></div><div class="k-say"><div class="k-who"><img src="/http-method/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">相手はメソッド名だけでは知れぬ。両方の約束として示す必要があるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>失敗に強い設計を学ぶ人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%B7%E3%82%B9%E3%83%86%E3%83%A0%E8%A8%AD%E8%A8%88%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでシステム設計の本を探す</a></li><li><small>条件を整理して書きたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%20%E7%BD%AB%E7%B7%9A%20B5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで罫線ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/http-method/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="patch-bekitou-1"><div class="k-q">問1　次の指示のうち、2回適用すると結果が1回と変わるのはどれ？</div><button type="button">色を青にする</button><button type="button" data-ok>在庫の数から1を引く</button><button type="button">在庫の数を8にする</button><div class="k-exp" hidden>値を決め打ちする指示は繰り返しても同じですが、引き算は回数分だけ進みます。</div></div>
+<div class="k-quiz" data-id="patch-bekitou-2"><div class="k-q">問2　PATCH の冪等性についての正しい説明はどれ？</div><button type="button">どう作っても冪等にできない</button><button type="button">常に冪等と定められている</button><button type="button" data-ok>指示の作り方によって冪等にできる</button><div class="k-exp" hidden>値を指定する指示や条件付きの要求で、冪等な動きにできます。</div></div>
+<div class="k-quiz" data-id="patch-bekitou-3"><div class="k-q">問3　「末尾に1行足す」PATCH を返事が無いので再送した。起こりうることはどれ？</div><button type="button">元の行が全部消える</button><button type="button" data-ok>行が2つ増える</button><button type="button">行は必ず1つになる</button><div class="k-exp" hidden>1回目が適用済みなら、2回目も追記します。</div></div>
+<div class="k-quiz" data-id="patch-bekitou-4"><div class="k-q">問4　再送で二重に直るのを防ぐために使える方法はどれ？</div><button type="button" data-ok>If-Match で版を確かめる</button><button type="button">メソッド名を小文字にする</button><button type="button">本文を2回書く</button><div class="k-exp" hidden>1回目で版が変わるので、2回目は条件が合わず適用されません。</div></div>
+<div class="k-quiz" data-id="patch-bekitou-5"><div class="k-q">問5　冪等でない PATCH を、クライアントが理由なく自動で再送することはどう扱われる？</div><button type="button" data-ok>避けるべき</button><button type="button">必ず行う</button><button type="button">GET に変えて行う</button><div class="k-exp" hidden>冪等だと知る手段が無いなら、自動の再試行はしないのが原則です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>排他制御も学びたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%88%E3%83%A9%E3%83%B3%E3%82%B6%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%B3%20%E3%83%87%E3%83%BC%E3%82%BF%E3%83%99%E3%83%BC%E3%82%B9%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでデータベースの本を探す</a></li><li><small>作業時間を区切りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%BF%E3%82%A4%E3%83%9E%E3%83%BC%20%E5%AD%A6%E7%BF%92%E7%94%A8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでキッチンタイマーを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/http-method/bekitou/"><b>冪等なメソッド</b></a><a class="k-card" href="/http-method/patch/"><b>PATCH の意味</b></a><a class="k-card" href="/http-method/saisou/"><b>自動の送り直し</b></a></div>
+<div class="k-pager"><a href="/http-method/put-patch/">← 前: PUT と PATCH の違い</a><a href="/http-method/delete/">次: DELETE の返事 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://www.rfc-editor.org/rfc/rfc5789.txt" rel="noopener">RFC 5789「PATCH Method for HTTP」</a> (2026年12月24日に確認)</li><li>仕様が定める内容と、実際のサーバーやブラウザの作りは違うことがあります。使うサービスの説明も確かめてください。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/http-method/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/http-method/about/">このサイトについて</a></div></div></footer>
+<script src="/http-method/assets/app.js" defer></script>
+</body>
+</html>

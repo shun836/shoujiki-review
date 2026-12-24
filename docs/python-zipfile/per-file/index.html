@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ファイルごとに圧縮方式を変えてzipに入れる（compress_type） | Pythonのzipfileノート</title>
+<meta name="description" content="z.write(ファイル, compress_type=zipfile.ZIP_STORED) のように、項目ごとに方式を指定できます。指定しない項目は ZipFile 全体の compression になります。">
+<link rel="canonical" href="https://shoujikireview.com/python-zipfile/per-file/">
+<meta property="og:title" content="ファイルごとに圧縮方式を変えてzipに入れる（compress_type） | Pythonのzipfileノート"><meta property="og:description" content="z.write(ファイル, compress_type=zipfile.ZIP_STORED) のように、項目ごとに方式を指定できます。指定しない項目は ZipFile 全体の compression になります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-zipfile/per-file/">
+<link rel="icon" href="/python-zipfile/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-zipfile/_kit/kit.css">
+<link rel="stylesheet" href="/python-zipfile/assets/site.css">
+<link rel="stylesheet" href="/python-zipfile/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"ファイルごとに圧縮方式を変えてzipに入れる（compress_type）","description":"z.write(ファイル, compress_type=zipfile.ZIP_STORED) のように、項目ごとに方式を指定できます。指定しない項目は ZipFile 全体の compression になります。","url":"https://shoujikireview.com/python-zipfile/per-file/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-25","isPartOf":{"@type":"Course","name":"Pythonのzipfileノート","url":"https://shoujikireview.com/python-zipfile/","description":"Python の zipfile で手が止まる場面を、「フォルダを入れたのに中身がない」「同じ名前が2つできた」のように1ページずつまとめたサイトです。コードと実行結果は Python 3.12.10 で確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"方式を混ぜる 確認クイズ","url":"https://shoujikireview.com/python-zipfile/per-file/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示は？\nimport zipfile\nprint(zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)","acceptedAnswer":{"@type":"Answer","text":"0 8"}},{"@type":"Question","name":"次のコードの表示は？\nimport zipfile\nwith zipfile.ZipFile(\"i.zip\", \"w\") as z:\n    z.writestr(\"a\", \"z\" * 100, compress_type=zipfile.ZIP_DEFLATED)\nprint(zipfile.ZipFile(\"i.zip\").read(\"a\") == b\"z\" * 100)","acceptedAnswer":{"@type":"Answer","text":"True"}},{"@type":"Question","name":"compress_type を指定しない項目の方式は？","acceptedAnswer":{"@type":"Answer","text":"ZipFile を開くときの compression"}},{"@type":"Question","name":"圧縮済みのファイルを無圧縮で入れる利点は？","acceptedAnswer":{"@type":"Answer","text":"縮まない中身の圧縮に時間を使わない"}},{"@type":"Question","name":"compresslevel を write に指定できるようになった版は？","acceptedAnswer":{"@type":"Answer","text":"Python 3.7"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-zipfile/"},{"@type":"ListItem","position":2,"name":"圧縮の種類","item":"https://shoujikireview.com/python-zipfile/chijimeru/"},{"@type":"ListItem","position":3,"name":"方式を混ぜる","item":"https://shoujikireview.com/python-zipfile/per-file/"}]}</script>
+</head>
+<body data-base="/python-zipfile/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-zipfile/"><img src="/python-zipfile/_kit/chars/owl.svg" alt="">Pythonのzipfileノート</a>
+  <nav class="k-nav"><a href="/python-zipfile/miru/">中を確かめる</a><a href="/python-zipfile/yomu/">読む・取り出す</a><a href="/python-zipfile/ireru/">入れて作る</a><a href="/python-zipfile/mode/">開き方と追記</a><a href="/python-zipfile/chijimeru/">圧縮の種類</a><a href="/python-zipfile/ichiran/">索引</a><a href="/python-zipfile/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-zipfile/">トップ</a> › <a href="/python-zipfile/chijimeru/">圧縮の種類</a> › 方式を混ぜる</div>
+<span class="k-tag">圧縮の種類</span>
+<h1>ファイルごとに圧縮方式を変えてzipに入れる（compress_type）</h1>
+<div class="k-meta"><span>Python 3.12.10 で動作を確認</span><span>更新 2026年12月25日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-zipfile/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">写真はそのまま、文章だけ縮めたいの。</div></div><div class="k-say"><div class="k-who"><img src="/python-zipfile/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">write や writestr の <b>compress_type</b> で、1件ずつ指定できるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>z.write(ファイル, compress_type=zipfile.ZIP_STORED)</b> のように、項目ごとに方式を指定できます。指定しない項目は ZipFile 全体の compression になります。</div>
+<h2>拡張子で方式を分ける</h2>
+<p class="pl">.jpg は無圧縮、ほかは deflate</p><pre class="code">import zipfile&#10;with zipfile.ZipFile("a.zip", "w", zipfile.ZIP_DEFLATED) as z:&#10;    for name in ["photo.jpg", "note.txt"&#93;:&#10;        kind = zipfile.ZIP_STORED if name.endswith(".jpg") else None&#10;        z.writestr(name, "x" &#42; 200, compress_type=kind)&#10;with zipfile.ZipFile("a.zip") as z:&#10;    for i in z.infolist():&#10;        print(i.filename, i.compress_type, i.compress_size &lt; 200)</pre><p class="pl">実行結果</p><pre class="out">photo.jpg 0 False&#10;note.txt 8 True</pre>
+<p>compress_type の数は、0 が ZIP_STORED、8 が ZIP_DEFLATED です。例の中身は見た目だけの仮のデータです。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-zipfile/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">方式を混ぜた zip は、読むときも指定が要る？</div></div><div class="k-say"><div class="k-who"><img src="/python-zipfile/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">要らぬ。方式は項目ごとに記録されていて、read が合わせてくれるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>毎回の圧縮作業を自動にしたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E6%A5%AD%E5%8B%99%E8%87%AA%E5%8B%95%E5%8C%96%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython で仕事を自動化する本を探す</a></li><li><small>Python の基本から確かめ直したい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%E6%9B%B8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-zipfile/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="per-file-1"><div class="k-q">問1　次のコードの表示は？
+import zipfile
+print(zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)</div><button type="button">1 9</button><button type="button">0 1</button><button type="button" data-ok>0 8</button><div class="k-exp" hidden>zip の形式で決まっている番号です。</div></div>
+<div class="k-quiz" data-id="per-file-2"><div class="k-q">問2　次のコードの表示は？
+import zipfile
+with zipfile.ZipFile(&quot;i.zip&quot;, &quot;w&quot;) as z:
+    z.writestr(&quot;a&quot;, &quot;z&quot; * 100, compress_type=zipfile.ZIP_DEFLATED)
+print(zipfile.ZipFile(&quot;i.zip&quot;).read(&quot;a&quot;) == b&quot;z&quot; * 100)</div><button type="button">False</button><button type="button" data-ok>True</button><button type="button">TypeError</button><div class="k-exp" hidden>読むときは方式の指定なしで元の中身に戻ります。</div></div>
+<div class="k-quiz" data-id="per-file-3"><div class="k-q">問3　compress_type を指定しない項目の方式は？</div><button type="button">直前の項目と同じ</button><button type="button" data-ok>ZipFile を開くときの compression</button><button type="button">必ず ZIP_DEFLATED</button><div class="k-exp" hidden>全体の指定が使われます。</div></div>
+<div class="k-quiz" data-id="per-file-4"><div class="k-q">問4　圧縮済みのファイルを無圧縮で入れる利点は？</div><button type="button">ファイルが暗号になる</button><button type="button">名前の文字化けが直る</button><button type="button" data-ok>縮まない中身の圧縮に時間を使わない</button><div class="k-exp" hidden>大きさはほとんど変わらず、処理が軽くなります。</div></div>
+<div class="k-quiz" data-id="per-file-5"><div class="k-q">問5　compresslevel を write に指定できるようになった版は？</div><button type="button">Python 3.2</button><button type="button" data-ok>Python 3.7</button><button type="button">Python 3.13</button><div class="k-exp" hidden>compresslevel は 3.7 で追加されました。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>カメラの写真をまとめて固める人に</small><a href="https://www.amazon.co.jp/s?k=SD%E3%82%AB%E3%83%BC%E3%83%89%E3%83%AA%E3%83%BC%E3%83%80%E3%83%BC%20USB%20Type-C&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでSDカードリーダーを探す</a></li><li><small>控えの zip が増えてきた人に</small><a href="https://www.amazon.co.jp/s?k=%E5%A4%96%E4%BB%98%E3%81%91SSD%201TB&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで外付けSSDを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-zipfile/stored/"><b>小さくならない</b></a><a class="k-card" href="/python-zipfile/arcname/"><b>中の名前を決める</b></a></div>
+<div class="k-pager"><a href="/python-zipfile/stored/">← 前: 小さくならない</a><a href="/python-zipfile/mojibake/">次: 名前の文字化け →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例と問題は Python 3.12.10 で実行して確かめました。</li><li>版によって使える機能が違う所は、本文に版を書いています。表示している実行結果は Python 3.12.10 (Windows) で確かめたものです。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-zipfile/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-zipfile/about/">このサイトについて</a></div></div></footer>
+<script src="/python-zipfile/assets/app.js" defer></script>
+</body>
+</html>

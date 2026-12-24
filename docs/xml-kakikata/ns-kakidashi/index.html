@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ElementTree で ns0: になる理由｜register_namespace | XMLの書き方と名前空間ノート</title>
+<meta name="description" content="ElementTree は読み込むと接頭辞を URI に置き換えます。書き出しの接頭辞は ET.register_namespace(&#x27;b&#x27;, URI) で指定します。">
+<link rel="canonical" href="https://shoujikireview.com/xml-kakikata/ns-kakidashi/">
+<meta property="og:title" content="ElementTree で ns0: になる理由｜register_namespace | XMLの書き方と名前空間ノート"><meta property="og:description" content="ElementTree は読み込むと接頭辞を URI に置き換えます。書き出しの接頭辞は ET.register_namespace(&#x27;b&#x27;, URI) で指定します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/xml-kakikata/ns-kakidashi/">
+<link rel="icon" href="/xml-kakikata/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/xml-kakikata/_kit/kit.css">
+<link rel="stylesheet" href="/xml-kakikata/assets/site.css">
+<link rel="stylesheet" href="/xml-kakikata/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"ElementTree で ns0: になる理由｜register_namespace","description":"ElementTree は読み込むと接頭辞を URI に置き換えます。書き出しの接頭辞は ET.register_namespace('b', URI) で指定します。","url":"https://shoujikireview.com/xml-kakikata/ns-kakidashi/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"XMLの書き方と名前空間ノート","url":"https://shoujikireview.com/xml-kakikata/","description":"XML の閉じ忘れ、使えない文字、属性と要素、名前空間の付いた要素が見つからない時、文字コードの宣言を、1場面1ページで調べるサイトです。例の結果は Python の標準機能で実行して確かめています。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"ns0 が付く 確認クイズ","url":"https://shoujikireview.com/xml-kakikata/ns-kakidashi/#drill","hasPart":[{"@type":"Question","name":"登録をせずに <k:a xmlns:k=\"urn:q\"/> を書き出すと、開始の名前はどれ？","acceptedAnswer":{"@type":"Answer","text":"ns0:a"}},{"@type":"Question","name":"urn:q を k で書き出したいときの呼び方はどれ？","acceptedAnswer":{"@type":"Answer","text":"register_namespace('k', 'urn:q')"}},{"@type":"Question","name":"ns0:a の付いた出力を読み直したタグは、元の k:a のタグと比べてどうなる？","acceptedAnswer":{"@type":"Answer","text":"同じになる"}},{"@type":"Question","name":"register_namespace を呼ぶ必要があるのは、いつまで？","acceptedAnswer":{"@type":"Answer","text":"書き出すより前"}},{"@type":"Question","name":"登録は、呼んだ後の別の要素の書き出しでも使われる？","acceptedAnswer":{"@type":"Answer","text":"使われる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/xml-kakikata/"},{"@type":"ListItem","position":2,"name":"名前空間","item":"https://shoujikireview.com/xml-kakikata/ns/"},{"@type":"ListItem","position":3,"name":"ns0 が付く","item":"https://shoujikireview.com/xml-kakikata/ns-kakidashi/"}]}</script>
+</head>
+<body data-base="/xml-kakikata/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/xml-kakikata/"><img src="/xml-kakikata/_kit/chars/owl.svg" alt="">XMLの書き方と名前空間ノート</a>
+  <nav class="k-nav"><a href="/xml-kakikata/kihon/">形の決まり</a><a href="/xml-kakikata/moji/">文字と書き換え</a><a href="/xml-kakikata/zokusei/">属性と空白</a><a href="/xml-kakikata/ns/">名前空間</a><a href="/xml-kakikata/code/">宣言と文字コード</a><a href="/xml-kakikata/ichiran/">索引</a><a href="/xml-kakikata/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/xml-kakikata/">トップ</a> › <a href="/xml-kakikata/ns/">名前空間</a> › ns0 が付く</div>
+<span class="k-tag">名前空間</span>
+<h1>ElementTree で ns0: になる理由｜register_namespace</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/xml-kakikata/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">読んで書き出しただけなのに、ns0: という見覚えのない字が付くのはなぜ？</div></div><div class="k-say"><div class="k-who"><img src="/xml-kakikata/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">元の接頭辞は覚えておらぬのじゃ。書き出す前に登録すれば指定できる。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>ElementTree は読み込むと接頭辞を URI に置き換えます。書き出しの接頭辞は <b>ET.register_namespace(&#x27;b&#x27;, URI)</b> で指定します。</div>
+<h2>実行して確かめた結果</h2>
+<p class="pl">Python の式</p><pre class="code">out(parse(&#x27;&lt;b:a xmlns:b=&quot;http://example.com/book&quot;/&gt;&#x27;))</pre><p class="pl">結果</p><pre class="out">&lt;ns0:a xmlns:ns0=&quot;http://example.com/book&quot; /&gt;</pre><p class="pl">Python の式</p><pre class="code">reg(&#x27;b&#x27;, &#x27;http://example.com/book&#x27;, &#x27;&lt;b:a xmlns:b=&quot;http://example.com/book&quot;/&gt;&#x27;)</pre><p class="pl">結果</p><pre class="out">&lt;b:a xmlns:b=&quot;http://example.com/book&quot; /&gt;</pre><p class="pl">Python の式</p><pre class="code">reg(&#x27;&#x27;, &#x27;http://example.com/book&#x27;, &#x27;&lt;a xmlns=&quot;http://example.com/book&quot;/&gt;&#x27;)</pre><p class="pl">結果</p><pre class="out">&lt;a xmlns=&quot;http://example.com/book&quot; /&gt;</pre><p class="hint">ET は xml.etree.ElementTree。parse は ET.fromstring。out は ET.tostring(要素, encoding=&#x27;unicode&#x27;)。reg(接頭辞, URI, XML) は register_namespace してから書き出し、登録を元に戻す自作の関数です。</p>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>ファイル処理を自動化する人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E8%87%AA%E5%8B%95%E5%8C%96%20%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E5%87%A6%E7%90%86%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 業務自動化の本を探す</a></li><li><small>エラー文と直し方を残す人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼のノートを探す</a></li></ul></aside>
+<h2>指定の仕方</h2>
+<p>登録はプログラム全体に効き、後の書き出しにも使われます。空の文字列を接頭辞にすると、既定の名前空間の形で書き出せます。</p>
+<div class="k-table"><table><tr><th>登録</th><th>書き出しの形</th></tr><tr><td>なし</td><td>ns0:a</td></tr><tr><td>&#x27;b&#x27;</td><td>b:a</td></tr><tr><td>&#x27;&#x27;</td><td>a と xmlns</td></tr></table></div>
+<p>ns0 でも名前空間の意味は同じです。受け取る側が接頭辞の文字まで決め打ちしているときに登録します。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/xml-kakikata/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">ns0 が付いたら中身が壊れている？</div></div><div class="k-say"><div class="k-who"><img src="/xml-kakikata/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">壊れてはおらぬ。URI が同じなら同じ名前じゃ。</div></div></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/xml-kakikata/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="ns-kakidashi-1"><div class="k-q">問1　登録をせずに &lt;k:a xmlns:k=&quot;urn:q&quot;/&gt; を書き出すと、開始の名前はどれ？</div><button type="button" data-ok>ns0:a</button><button type="button">a</button><button type="button">k:a</button><div class="k-exp" hidden>元の接頭辞 k は引き継がれず、自動の名前が付きます。</div></div>
+<div class="k-quiz" data-id="ns-kakidashi-2"><div class="k-q">問2　urn:q を k で書き出したいときの呼び方はどれ？</div><button type="button" data-ok>register_namespace(&#x27;k&#x27;, &#x27;urn:q&#x27;)</button><button type="button">set_prefix(&#x27;k&#x27;, &#x27;urn:q&#x27;)</button><button type="button">register_prefix(&#x27;urn:q&#x27;)</button><div class="k-exp" hidden>1つ目が接頭辞、2つ目が URI です。</div></div>
+<div class="k-quiz" data-id="ns-kakidashi-3"><div class="k-q">問3　ns0:a の付いた出力を読み直したタグは、元の k:a のタグと比べてどうなる？</div><button type="button">ns0 の分だけ違う</button><button type="button" data-ok>同じになる</button><button type="button">読み直せない</button><div class="k-exp" hidden>タグは URI とローカル名なので、接頭辞の違いは残りません。</div></div>
+<div class="k-quiz" data-id="ns-kakidashi-4"><div class="k-q">問4　register_namespace を呼ぶ必要があるのは、いつまで？</div><button type="button">読み込んだ直後だけ</button><button type="button" data-ok>書き出すより前</button><button type="button">書き出した後</button><div class="k-exp" hidden>接頭辞は書き出すときに決まります。読み込んだ後でも間に合います。</div></div>
+<div class="k-quiz" data-id="ns-kakidashi-5"><div class="k-q">問5　登録は、呼んだ後の別の要素の書き出しでも使われる？</div><button type="button">読み込んだファイルだけで使われる</button><button type="button" data-ok>使われる</button><button type="button">直後の1回だけ使われる</button><div class="k-exp" hidden>対応表はモジュール全体で1つです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>HTML との違いも知りたい人に</small><a href="https://www.amazon.co.jp/s?k=Web%E6%8A%80%E8%A1%93%20%E5%9F%BA%E6%9C%AC%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWeb 技術の入門書を探す</a></li><li><small>長い時間コードを読む人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%20%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E8%A7%92%E5%BA%A6%E8%AA%BF%E6%95%B4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでノートPCスタンドを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/xml-kakikata/ns-kihon/"><b>xmlns の意味</b></a><a class="k-card" href="/xml-kakikata/ns-settouji/"><b>unbound prefix</b></a><a class="k-card" href="/xml-kakikata/indent/"><b>字下げして書き出す</b></a></div>
+<div class="k-pager"><a href="/xml-kakikata/ns-settouji/">← 前: unbound prefix</a><a href="/xml-kakikata/sengen-ichi/">次: 宣言の位置 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>表の結果は Python 3.12 の xml.etree.ElementTree で実行した値です。</li><li>エラー文や動作は Python と Expat の版で異なる場合があります (確かめた版は Python 3.12.10、Expat 2.7.1)。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/xml-kakikata/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/xml-kakikata/about/">このサイトについて</a></div></div></footer>
+<script src="/xml-kakikata/assets/app.js" defer></script>
+</body>
+</html>
