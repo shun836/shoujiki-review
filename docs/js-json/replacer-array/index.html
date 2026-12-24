@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JSON.stringify で必要なキーだけ出力する (配列の replacer) | JavaScriptのJSON変換ノート</title>
+<meta name="description" content="2番目にキー名の配列を渡すと、その名前の項目だけが出力されます。入れ子の中にも同じ一覧が使われます。">
+<link rel="canonical" href="https://shoujikireview.com/js-json/replacer-array/">
+<meta property="og:title" content="JSON.stringify で必要なキーだけ出力する (配列の replacer) | JavaScriptのJSON変換ノート"><meta property="og:description" content="2番目にキー名の配列を渡すと、その名前の項目だけが出力されます。入れ子の中にも同じ一覧が使われます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-json/replacer-array/">
+<link rel="icon" href="/js-json/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-json/_kit/kit.css">
+<link rel="stylesheet" href="/js-json/assets/site.css">
+<link rel="stylesheet" href="/js-json/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"JSON.stringify で必要なキーだけ出力する (配列の replacer)","description":"2番目にキー名の配列を渡すと、その名前の項目だけが出力されます。入れ子の中にも同じ一覧が使われます。","url":"https://shoujikireview.com/js-json/replacer-array/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのJSON変換ノート","url":"https://shoujikireview.com/js-json/","description":"JSON.parse と JSON.stringify でつまずく場面を、1ページに1つずつ確かめるサイトです。字下げ、項目の選び方、日付の戻し方、循環参照、エラー文の読み方を、短いコードと表示の結果で説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"キーを選んで出力 確認クイズ","url":"https://shoujikireview.com/js-json/replacer-array/#drill","hasPart":[{"@type":"Question","name":"次のコードで表示されるのは？　console.log(JSON.stringify({ a: { b: 1 } }, ['a']));","acceptedAnswer":{"@type":"Answer","text":"{\"a\":{}}"}},{"@type":"Question","name":"JSON.stringify の2番目にキー名の配列を渡したら入れ子が空の {} になった。原因は？","acceptedAnswer":{"@type":"Answer","text":"中のキー名が配列に入っていない"}},{"@type":"Question","name":"送ってはいけない項目があるとき、残すキーを並べる方式が除く方式より安全な理由は？","acceptedAnswer":{"@type":"Answer","text":"後で増えた項目が勝手に出ないから"}},{"@type":"Question","name":"次のコードで表示されるのは？　console.log(JSON.stringify([{ id: 1, v: 2 }], ['id']));","acceptedAnswer":{"@type":"Answer","text":"[{\"id\":1}]"}},{"@type":"Question","name":"配列の replacer で、キー 'a' の値だけ書き換えて出力することはできる？","acceptedAnswer":{"@type":"Answer","text":"できないので関数の replacer を使う"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-json/"},{"@type":"ListItem","position":2,"name":"出力を選ぶ・変える","item":"https://shoujikireview.com/js-json/erabu/"},{"@type":"ListItem","position":3,"name":"キーを選んで出力","item":"https://shoujikireview.com/js-json/replacer-array/"}]}</script>
+</head>
+<body data-base="/js-json/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-json/"><img src="/js-json/_kit/chars/owl.svg" alt="">JavaScriptのJSON変換ノート</a>
+  <nav class="k-nav"><a href="/js-json/katachi/">文字列にする</a><a href="/js-json/erabu/">出力を選ぶ・変える</a><a href="/js-json/modosu/">読み戻す</a><a href="/js-json/errors/">エラーを読む</a><a href="/js-json/ichiran/">索引</a><a href="/js-json/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-json/">トップ</a> › <a href="/js-json/erabu/">出力を選ぶ・変える</a> › キーを選んで出力</div>
+<span class="k-tag">出力を選ぶ・変える</span>
+<h1>JSON.stringify で必要なキーだけ出力する (配列の replacer)</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-json/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">利用者のデータから、名前と年だけを JSON にしたいの。</div></div><div class="k-say"><div class="k-who"><img src="/js-json/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">2番目の引数に、残したいキーの名前を配列で渡すのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>2番目に<b>キー名の配列</b>を渡すと、その名前の項目だけが出力されます。入れ子の中にも同じ一覧が使われます。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">コード</p><pre class="code">const user = &#123; id: 7, name: 'ミミ', pass: 'x', pet: &#123; name: 'ポチ', age: 2 &#125; &#125;;&#10;console.log(JSON.stringify(user, ['name'&#93;));&#10;console.log(JSON.stringify(user, ['name', 'pet'&#93;));&#10;console.log(JSON.stringify(user, ['name', 'pet', 'age'&#93;));</pre><p class="pl">コンソールの表示</p><pre class="out">&#123;"name":"ミミ"&#125;&#10;&#123;"name":"ミミ","pet":&#123;"name":"ポチ"&#125;&#125;&#10;&#123;"name":"ミミ","pet":&#123;"name":"ポチ","age":2&#125;&#125;</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>{&quot;name&quot;:&quot;ミミ&quot;}</td><td>name だけが残る</td></tr><tr><td>2</td><td>{&quot;name&quot;:&quot;ミミ&quot;,&quot;pet&quot;:{&quot;name&quot;:&quot;ポチ&quot;}}</td><td>pet の中でも name しか残らない</td></tr><tr><td>3</td><td>{&quot;name&quot;:&quot;ミミ&quot;,&quot;pet&quot;:{&quot;name&quot;:&quot;ポチ&quot;,&quot;age&quot;:2}}</td><td>age を一覧に足すと中の age も出る</td></tr></table></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>通信で受けたJSONを扱う人に</small><a href="https://www.amazon.co.jp/s?k=Web%20API%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D%20JSON&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWeb APIの入門書を探す</a></li><li><small>出力の形を紙に書いて比べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでA4の方眼ノートを探す</a></li></ul></aside>
+<h2>残す側を書くと漏れにくい</h2>
+<p>出したくない項目を除く書き方は、後で項目が増えると一緒に出てしまいます。送る相手が決まっているデータは、残すキーを並べる方が安全側になります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-json/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">pet を書けば、中身は全部出るんでしょ？</div></div><div class="k-say"><div class="k-who"><img src="/js-json/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">中の名前も一覧に照らされるのじゃ。書かねば空のかっこになることもあるぞ。</div></div></div>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-json/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="replacer-array-1"><div class="k-q">問1　次のコードで表示されるのは？　console.log(JSON.stringify({ a: { b: 1 } }, [&#x27;a&#x27;]));</div><button type="button">{&quot;b&quot;:1}</button><button type="button" data-ok>{&quot;a&quot;:{}}</button><button type="button">{}</button><button type="button">{&quot;a&quot;:{&quot;b&quot;:1}}</button><div class="k-exp" hidden>a は残りますが、中の b は一覧に無いので省かれます。</div></div>
+<div class="k-quiz" data-id="replacer-array-2"><div class="k-q">問2　JSON.stringify の2番目にキー名の配列を渡したら入れ子が空の {} になった。原因は？</div><button type="button">中の値が数値だった</button><button type="button">字下げを省いた</button><button type="button" data-ok>中のキー名が配列に入っていない</button><button type="button">入れ子は変換できない</button><div class="k-exp" hidden>一覧はすべての階層に適用されます。</div></div>
+<div class="k-quiz" data-id="replacer-array-3"><div class="k-q">問3　送ってはいけない項目があるとき、残すキーを並べる方式が除く方式より安全な理由は？</div><button type="button" data-ok>後で増えた項目が勝手に出ないから</button><button type="button">値が暗号になるから</button><button type="button">受け手が parse せずに済むから</button><button type="button">処理が必ず速いから</button><div class="k-exp" hidden>一覧に無い項目は出力されません。ただし値の暗号化はしません。</div></div>
+<div class="k-quiz" data-id="replacer-array-4"><div class="k-q">問4　次のコードで表示されるのは？　console.log(JSON.stringify([{ id: 1, v: 2 }], [&#x27;id&#x27;]));</div><button type="button">[null]</button><button type="button" data-ok>[{&quot;id&quot;:1}]</button><button type="button">[]</button><button type="button">[{&quot;id&quot;:1,&quot;v&quot;:2}]</button><div class="k-exp" hidden>配列の番号は一覧に書かなくても残り、中のオブジェクトの項目が絞られます。</div></div>
+<div class="k-quiz" data-id="replacer-array-5"><div class="k-q">問5　配列の replacer で、キー &#x27;a&#x27; の値だけ書き換えて出力することはできる？</div><button type="button">できる。配列に値を続けて書く</button><button type="button" data-ok>できないので関数の replacer を使う</button><button type="button">できる。字下げに指定する</button><button type="button">できない。どの方法でも不可能</button><div class="k-exp" hidden>配列は残すキーを選ぶだけで、値を変えるには関数を渡します。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>予想を書いては消して確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20A4%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで手元用ホワイトボードを探す</a></li><li><small>記号やかっこを打ち間違える人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-json/replacer-function/"><b>関数の replacer</b></a><a class="k-card" href="/js-json/replacer-root/"><b>最初の呼び出し</b></a><a class="k-card" href="/js-localstorage/json-hozon/"><b>localStorage にオブジェクトを保存する</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-json/compare-string/">← 前: 文字列にして比較</a><a href="/js-json/replacer-function/">次: 関数の replacer →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で実行した結果です。Node.js やほかのブラウザでは確かめていません。エラー文の言い回しはブラウザや版で変わることがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-json/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-json/about/">このサイトについて</a></div></div></footer>
+<script src="/js-json/assets/app.js" defer></script>
+</body>
+</html>

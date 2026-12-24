@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>mapにclassのメソッドを渡すとthisが使えない｜アローで包む | JavaScriptのクラスの書き方ノート</title>
+<meta name="description" content="メソッドを引数に渡すとどの実体かの情報が外れます。list.map(x =&gt; tax.add(x)) のように包んで呼びます。">
+<link rel="canonical" href="https://shoujikireview.com/js-class/callback-method/">
+<meta property="og:title" content="mapにclassのメソッドを渡すとthisが使えない｜アローで包む | JavaScriptのクラスの書き方ノート"><meta property="og:description" content="メソッドを引数に渡すとどの実体かの情報が外れます。list.map(x =&gt; tax.add(x)) のように包んで呼びます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-class/callback-method/">
+<link rel="icon" href="/js-class/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-class/_kit/kit.css">
+<link rel="stylesheet" href="/js-class/assets/site.css">
+<link rel="stylesheet" href="/js-class/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"mapにclassのメソッドを渡すとthisが使えない｜アローで包む","description":"メソッドを引数に渡すとどの実体かの情報が外れます。list.map(x => tax.add(x)) のように包んで呼びます。","url":"https://shoujikireview.com/js-class/callback-method/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのクラスの書き方ノート","url":"https://shoujikireview.com/js-class/","description":"class でつまずく場面を、1ページに1つずつ確かめるサイトです。constructor、継承と super、static、# の付いた項目、getter と setter、メソッドを渡したときを、短いコードと表示の結果で説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"mapに渡す 確認クイズ","url":"https://shoujikireview.com/js-class/callback-method/#drill","hasPart":[{"@type":"Question","name":"次のコードで表示されるのは？　class X { double(n) { return n * 2; } } console.log([1, 2].map(new X().double).join(','));","acceptedAnswer":{"@type":"Answer","text":"2,4"}},{"@type":"Question","name":"add が this.rate を読むとき、[100].map(tax.add) は失敗し [100].map(n => tax.add(n)) は動く理由は？","acceptedAnswer":{"@type":"Answer","text":"後者は tax を指定して呼ぶから"}},{"@type":"Question","name":"add(n, extra = 0) を list.map(x => obj.add(x)) で包むと何が防げる？","acceptedAnswer":{"@type":"Answer","text":"番号が extra に入ること"}},{"@type":"Question","name":"次のコードで表示されるのは？　class Y { k = 3; mul(n) { return n * this.k; } } const y = new Y(); console.log([1, 2].map(y.mul, y).join(','));","acceptedAnswer":{"@type":"Answer","text":"3,6"}},{"@type":"Question","name":"array.forEach(printer.print) で this を printer にする別の方法は？","acceptedAnswer":{"@type":"Answer","text":"第2引数に printer を渡す"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-class/"},{"@type":"ListItem","position":2,"name":"メソッドを渡す","item":"https://shoujikireview.com/js-class/watasu/"},{"@type":"ListItem","position":3,"name":"mapに渡す","item":"https://shoujikireview.com/js-class/callback-method/"}]}</script>
+</head>
+<body data-base="/js-class/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-class/"><img src="/js-class/_kit/chars/owl.svg" alt="">JavaScriptのクラスの書き方ノート</a>
+  <nav class="k-nav"><a href="/js-class/kihon/">classの基本</a><a href="/js-class/member/">getterとstatic</a><a href="/js-class/private/">#の付いた項目</a><a href="/js-class/keishou/">継承とsuper</a><a href="/js-class/watasu/">メソッドを渡す</a><a href="/js-class/ichiran/">索引</a><a href="/js-class/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-class/">トップ</a> › <a href="/js-class/watasu/">メソッドを渡す</a> › mapに渡す</div>
+<span class="k-tag">メソッドを渡す</span>
+<h1>mapにclassのメソッドを渡すとthisが使えない｜アローで包む</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-class/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">list.map(tax.add) と書いたら、rate が読めないと言われたの。</div></div><div class="k-say"><div class="k-who"><img src="/js-class/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">渡したのは関数だけで、tax が付いてこぬのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>メソッドを引数に渡すと<b>どの実体かの情報が外れます</b>。list.map(x =&gt; tax.add(x)) のように包んで呼びます。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">コード (普通の script で実行)</p><pre class="code">class Tax &#123;&#10;  rate = 10;&#10;  add(n) &#123; return n + n &#42; this.rate / 100; &#125;&#10;&#125;&#10;const tax = new Tax();&#10;try &#123; [100&#93;.map(tax.add); &#125; catch (e) &#123; console.log(e.name); &#125;&#10;console.log([100, 200&#93;.map(n =&gt; tax.add(n)).join(','));</pre><p class="pl">コンソールの表示</p><pre class="out">TypeError&#10;110,220</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>TypeError</td><td>this が &#117;ndefined になり rate を読めない</td></tr><tr><td>2</td><td>110,220</td><td>tax. を付けて呼ぶので計算できる</td></tr></table></div>
+<h2>呼ぶ時の点の左を残す</h2>
+<p>包んで呼ぶと、引数の数も自分で選べます。map は要素のほかに番号と配列も渡すので、そのまま渡すと意図しない値が入ることがあります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-class/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">this を使わないメソッドなら、そのまま渡せる？</div></div><div class="k-say"><div class="k-who"><img src="/js-class/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">渡せる。困るのは this を読む時じゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>画面の操作を受ける処理を書く人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20DOM%20%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでDOMとイベントの本を探す</a></li><li><small>継承の関係を紙に図で書きたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでA4の方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-class/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="callback-method-1"><div class="k-q">問1　次のコードで表示されるのは？　class X { double(n) { return n * 2; } } console.log([1, 2].map(new X().double).join(&#x27;,&#x27;));</div><button type="button">1,2</button><button type="button" data-ok>2,4</button><button type="button">TypeError</button><button type="button">NaN,NaN</button><div class="k-exp" hidden>this を読まないメソッドは、取り出して渡しても動きます。</div></div>
+<div class="k-quiz" data-id="callback-method-2"><div class="k-q">問2　add が this.rate を読むとき、[100].map(tax.add) は失敗し [100].map(n =&gt; tax.add(n)) は動く理由は？</div><button type="button">アロー関数は速いから</button><button type="button">前者は配列が短いから</button><button type="button">add が static になるから</button><button type="button" data-ok>後者は tax を指定して呼ぶから</button><div class="k-exp" hidden>呼び出しの形で this が決まります。</div></div>
+<div class="k-quiz" data-id="callback-method-3"><div class="k-q">問3　add(n, extra = 0) を list.map(x =&gt; obj.add(x)) で包むと何が防げる？</div><button type="button">配列が変わること</button><button type="button">戻り値が出ること</button><button type="button" data-ok>番号が extra に入ること</button><button type="button">this が実体になること</button><div class="k-exp" hidden>map は2つ目に番号を渡します。</div></div>
+<div class="k-quiz" data-id="callback-method-4"><div class="k-q">問4　次のコードで表示されるのは？　class Y { k = 3; mul(n) { return n * this.k; } } const y = new Y(); console.log([1, 2].map(y.mul, y).join(&#x27;,&#x27;));</div><button type="button">1,2</button><button type="button">TypeError</button><button type="button" data-ok>3,6</button><button type="button">3,3</button><div class="k-exp" hidden>map の第2引数に y を渡すと、this が y になります。</div></div>
+<div class="k-quiz" data-id="callback-method-5"><div class="k-q">問5　array.forEach(printer.print) で this を printer にする別の方法は？</div><button type="button">print の後にかっこを付ける</button><button type="button">new を付けて渡す</button><button type="button" data-ok>第2引数に printer を渡す</button><button type="button">forEach を2回呼ぶ</button><div class="k-exp" hidden>forEach と map は第2引数を this に使います。ただし print がアロー関数なら影響しません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>本を開いたままコードを打ちたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E6%9B%B8%E8%A6%8B%E5%8F%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでブックスタンドを探す</a></li><li><small>親と子の処理を付せんで並べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E6%AD%A3%E6%96%B9%E5%BD%A2%2075mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正方形の付せんを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-class/remove-bound/"><b>bindと解除</b></a><a class="k-card" href="/js-class/handle-event/"><b>handleEvent</b></a><a class="k-card" href="/javascript-drill/lessons/this-basics/"><b>this の基本 (JavaScriptドリル)</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-class/handle-event/">← 前: handleEvent</a><span></span></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で実行した結果です。Node.js やほかのブラウザでは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-class/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-class/about/">このサイトについて</a></div></div></footer>
+<script src="/js-class/assets/app.js" defer></script>
+</body>
+</html>

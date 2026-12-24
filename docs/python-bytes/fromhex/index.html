@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonで16進数の文字列をbytesにする方法 (bytes.fromhex) | Pythonのbytesと文字の変換 1場面1ページ</title>
+<meta name="description" content="bytes.fromhex(&quot;de ad&quot;) で2バイトになります。&quot;0x&quot; やコロンは読めないので先に除きます。">
+<link rel="canonical" href="https://shoujikireview.com/python-bytes/fromhex/">
+<meta property="og:title" content="Pythonで16進数の文字列をbytesにする方法 (bytes.fromhex) | Pythonのbytesと文字の変換 1場面1ページ"><meta property="og:description" content="bytes.fromhex(&quot;de ad&quot;) で2バイトになります。&quot;0x&quot; やコロンは読めないので先に除きます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-bytes/fromhex/">
+<link rel="icon" href="/python-bytes/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-bytes/_kit/kit.css">
+<link rel="stylesheet" href="/python-bytes/assets/site.css">
+<link rel="stylesheet" href="/python-bytes/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonで16進数の文字列をbytesにする方法 (bytes.fromhex)","description":"bytes.fromhex(\"de ad\") で2バイトになります。\"0x\" やコロンは読めないので先に除きます。","url":"https://shoujikireview.com/python-bytes/fromhex/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのbytesと文字の変換 1場面1ページ","url":"https://shoujikireview.com/python-bytes/","description":"encode と decode、バイト数、errors の指定、16進、整数との変換、バイト順を、困る場面ごとに1ページで説明します。例は Python 3.12 で実行した出力つきです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"16進文字列をbytesに 確認クイズ","url":"https://shoujikireview.com/python-bytes/fromhex/#drill","hasPart":[{"@type":"Question","name":"print(bytes.fromhex(\"41 42\")) の表示は？","acceptedAnswer":{"@type":"Answer","text":"b'AB'"}},{"@type":"Question","name":"bytes.fromhex(\"123\") を実行すると起きる例外は？","acceptedAnswer":{"@type":"Answer","text":"ValueError"}},{"@type":"Question","name":"bytes.fromhex(\"0x41\") を実行すると起きる例外は？","acceptedAnswer":{"@type":"Answer","text":"ValueError"}},{"@type":"Question","name":"bytes.fromhex(\"de:ad\") を実行すると起きる例外は？","acceptedAnswer":{"@type":"Answer","text":"ValueError"}},{"@type":"Question","name":"print(len(\"41\".encode()), len(bytes.fromhex(\"41\"))) の表示は？","acceptedAnswer":{"@type":"Answer","text":"2 1"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-bytes/"},{"@type":"ListItem","position":2,"name":"16進・整数・バイト順","item":"https://shoujikireview.com/python-bytes/suuchi/"},{"@type":"ListItem","position":3,"name":"16進文字列をbytesに","item":"https://shoujikireview.com/python-bytes/fromhex/"}]}</script>
+</head>
+<body data-base="/python-bytes/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-bytes/"><img src="/python-bytes/_kit/chars/owl.svg" alt="">Pythonのbytesと文字の変換 1場面1ページ</a>
+  <nav class="k-nav"><a href="/python-bytes/kihon/">strとbytesの基本</a><a href="/python-bytes/nagasa/">長さと区切り</a><a href="/python-bytes/errors/">errorsの指定とBOM</a><a href="/python-bytes/suuchi/">16進・整数・バイト順</a><a href="/python-bytes/ichiran/">索引</a><a href="/python-bytes/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-bytes/">トップ</a> › <a href="/python-bytes/suuchi/">16進・整数・バイト順</a> › 16進文字列をbytesに</div>
+<span class="k-tag">16進・整数・バイト順</span>
+<h1>Pythonで16進数の文字列をbytesにする方法 (bytes.fromhex)</h1>
+<div class="k-meta"><span>Python 3.12 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-bytes/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">仕様書にある &quot;de ad&quot; のような並びを、bytes にしたいの。</div></div><div class="k-say"><div class="k-who"><img src="/python-bytes/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">bytes.fromhex に渡すのじゃ。2桁の間の空白は読み飛ばすぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>bytes.fromhex(&quot;de ad&quot;)</b> で2バイトになります。&quot;0x&quot; やコロンは読めないので先に除きます。</div>
+<h2>文字列から作る</h2>
+<p class="pl">文字列から作るコード</p><pre class="code">text = "de:ad:be:ef"&#10;data = bytes.fromhex(text.replace(":", " "))&#10;print(len(data))&#10;print(data.hex())</pre><p class="pl">画面の出力</p><pre class="out">4&#10;deadbeef</pre>
+<ul><li>コロンやハイフンで区切られた値は、replace で空白にしてから渡します</li><li>戻すときは data.hex() で16進の文字列になります</li></ul>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-bytes/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">&quot;de&quot;.encode() とは違うの？</div></div><div class="k-say"><div class="k-who"><img src="/python-bytes/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">それは d と e の2字をバイトにする。値 0xDE の1バイトにはならぬ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>受信データやファイルの中身を読み解く人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%90%E3%82%A4%E3%83%8A%E3%83%AA%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでバイナリ解析の入門書を探す</a></li><li><small>書き方をすぐ引きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-bytes/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="fromhex-1"><div class="k-q">問1　print(bytes.fromhex(&quot;41 42&quot;)) の表示は？</div><button type="button">b&#x27;41 42&#x27;</button><button type="button">b&#x27;\x04\x01\x04\x02&#x27;</button><button type="button" data-ok>b&#x27;AB&#x27;</button><div class="k-exp" hidden>2桁で1バイトで、区切りの空白は無視されます。</div></div>
+<div class="k-quiz" data-id="fromhex-2"><div class="k-q">問2　bytes.fromhex(&quot;123&quot;) を実行すると起きる例外は？</div><button type="button" data-ok>ValueError</button><button type="button">例外なしで末尾を0にする</button><button type="button">TypeError</button><div class="k-exp" hidden>桁が奇数だと、最後の1バイトがそろいません。</div></div>
+<div class="k-quiz" data-id="fromhex-3"><div class="k-q">問3　bytes.fromhex(&quot;0x41&quot;) を実行すると起きる例外は？</div><button type="button" data-ok>ValueError</button><button type="button">TypeError</button><button type="button">例外なしで b&#x27;A&#x27;</button><div class="k-exp" hidden>x は16進の数字ではありません。</div></div>
+<div class="k-quiz" data-id="fromhex-4"><div class="k-q">問4　bytes.fromhex(&quot;de:ad&quot;) を実行すると起きる例外は？</div><button type="button" data-ok>ValueError</button><button type="button">TypeError</button><button type="button">例外なしで2バイトになる</button><div class="k-exp" hidden>読み飛ばせるのは空白類で、コロンは先に replace で除きます。</div></div>
+<div class="k-quiz" data-id="fromhex-5"><div class="k-q">問5　print(len(&quot;41&quot;.encode()), len(bytes.fromhex(&quot;41&quot;))) の表示は？</div><button type="button" data-ok>2 1</button><button type="button">2 2</button><button type="button">1 1</button><div class="k-exp" hidden>encode は字を数え、fromhex は値に直します。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>Python の基礎から確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 入門書を探す</a></li><li><small>引用符や逆斜線をよく打ち間違える人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-bytes/hex/"><b>bytesを16進表示</b></a><a class="k-card" href="/python-bytes/from-bytes/"><b>bytesを整数に</b></a></div>
+<div class="k-pager"><a href="/python-bytes/hex/">← 前: bytesを16進表示</a><a href="/python-bytes/from-bytes/">次: bytesを整数に →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/ja/3.12/library/stdtypes.html" rel="noopener">Python 3.12 ドキュメント 組み込み型</a> (2026年12月24日に確認)</li><li>出力は Windows の Python 3.12 で実行した結果です。ほかの版では違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-bytes/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-bytes/about/">このサイトについて</a></div></div></footer>
+<script src="/python-bytes/assets/app.js" defer></script>
+</body>
+</html>

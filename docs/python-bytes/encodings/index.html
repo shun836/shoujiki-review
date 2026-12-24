@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PythonでUTF-8・UTF-16・cp932のバイト数を比べる | Pythonのbytesと文字の変換 1場面1ページ</title>
+<meta name="description" content="&quot;あ&quot; は UTF-8 で3バイト、cp932 で2バイト、&quot;utf-16-le&quot; で2バイトです。&quot;utf-16&quot; は先頭の2バイト (BOM) も付きます。">
+<link rel="canonical" href="https://shoujikireview.com/python-bytes/encodings/">
+<meta property="og:title" content="PythonでUTF-8・UTF-16・cp932のバイト数を比べる | Pythonのbytesと文字の変換 1場面1ページ"><meta property="og:description" content="&quot;あ&quot; は UTF-8 で3バイト、cp932 で2バイト、&quot;utf-16-le&quot; で2バイトです。&quot;utf-16&quot; は先頭の2バイト (BOM) も付きます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-bytes/encodings/">
+<link rel="icon" href="/python-bytes/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-bytes/_kit/kit.css">
+<link rel="stylesheet" href="/python-bytes/assets/site.css">
+<link rel="stylesheet" href="/python-bytes/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"PythonでUTF-8・UTF-16・cp932のバイト数を比べる","description":"\"あ\" は UTF-8 で3バイト、cp932 で2バイト、\"utf-16-le\" で2バイトです。\"utf-16\" は先頭の2バイト (BOM) も付きます。","url":"https://shoujikireview.com/python-bytes/encodings/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのbytesと文字の変換 1場面1ページ","url":"https://shoujikireview.com/python-bytes/","description":"encode と decode、バイト数、errors の指定、16進、整数との変換、バイト順を、困る場面ごとに1ページで説明します。例は Python 3.12 で実行した出力つきです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"文字コード別のバイト数 確認クイズ","url":"https://shoujikireview.com/python-bytes/encodings/#drill","hasPart":[{"@type":"Question","name":"print(len(\"a\".encode(\"utf-16\"))) の表示は？","acceptedAnswer":{"@type":"Answer","text":"4"}},{"@type":"Question","name":"print(len(\"a\".encode(\"utf-16-le\"))) の表示は？","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"print(len(\"aあ\".encode(\"cp932\"))) の表示は？","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"print(len(\"😀\".encode(\"utf-16-le\"))) の表示は？","acceptedAnswer":{"@type":"Answer","text":"4"}},{"@type":"Question","name":"\"aa\".encode(\"utf-16\") の長さが \"a\".encode(\"utf-16\") の2倍にならないのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"BOM は先頭に1回だけ付くから"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-bytes/"},{"@type":"ListItem","position":2,"name":"長さと区切り","item":"https://shoujikireview.com/python-bytes/nagasa/"},{"@type":"ListItem","position":3,"name":"文字コード別のバイト数","item":"https://shoujikireview.com/python-bytes/encodings/"}]}</script>
+</head>
+<body data-base="/python-bytes/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-bytes/"><img src="/python-bytes/_kit/chars/owl.svg" alt="">Pythonのbytesと文字の変換 1場面1ページ</a>
+  <nav class="k-nav"><a href="/python-bytes/kihon/">strとbytesの基本</a><a href="/python-bytes/nagasa/">長さと区切り</a><a href="/python-bytes/errors/">errorsの指定とBOM</a><a href="/python-bytes/suuchi/">16進・整数・バイト順</a><a href="/python-bytes/ichiran/">索引</a><a href="/python-bytes/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-bytes/">トップ</a> › <a href="/python-bytes/nagasa/">長さと区切り</a> › 文字コード別のバイト数</div>
+<span class="k-tag">長さと区切り</span>
+<h1>PythonでUTF-8・UTF-16・cp932のバイト数を比べる</h1>
+<div class="k-meta"><span>Python 3.12 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-bytes/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">同じ文章なのに、保存の設定でファイルの大きさが変わるのはなぜ？</div></div><div class="k-say"><div class="k-who"><img src="/python-bytes/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">1字に使うバイト数が文字コードごとに違うのじゃ。encode して len で比べてみよ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>&quot;あ&quot;</b> は UTF-8 で3バイト、cp932 で2バイト、&quot;utf-16-le&quot; で2バイトです。&quot;utf-16&quot; は先頭の2バイト (BOM) も付きます。</div>
+<h2>同じ文字を並べて比べる</h2>
+<p class="pl">バイト数を並べるコード</p><pre class="code">for enc in ["utf-8", "cp932", "utf-16", "utf-16-le", "utf-32"&#93;:&#10;    print(enc, len("あ".encode(enc)))</pre><p class="pl">画面の出力</p><pre class="out">utf-8 3&#10;cp932 2&#10;utf-16 4&#10;utf-16-le 2&#10;utf-32 8</pre>
+<ul><li>ファイルの大きさを見積もるときは、保存に使う文字コードで encode して数えます</li><li>BOM の分は、文章の長さにかかわらず先頭の1回だけ足されます</li></ul>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-bytes/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">UTF-16 はいつも2バイト？</div></div><div class="k-say"><div class="k-who"><img src="/python-bytes/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">絵文字の多くは4バイトじゃ。2バイトで足りぬ番号は2つ1組にするぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>文字化けの原因を根から知りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%87%E5%AD%97%E3%82%B3%E3%83%BC%E3%83%89%20%E8%A7%A3%E8%AA%AC%20%E6%9C%AC%20UTF-8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで文字コードの解説書を探す</a></li><li><small>受信データやファイルの中身を読み解く人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%90%E3%82%A4%E3%83%8A%E3%83%AA%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでバイナリ解析の入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-bytes/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="encodings-1"><div class="k-q">問1　print(len(&quot;a&quot;.encode(&quot;utf-16&quot;))) の表示は？</div><button type="button" data-ok>4</button><button type="button">2</button><button type="button">1</button><div class="k-exp" hidden>a の2バイトの前に、BOM の2バイトが付きます。</div></div>
+<div class="k-quiz" data-id="encodings-2"><div class="k-q">問2　print(len(&quot;a&quot;.encode(&quot;utf-16-le&quot;))) の表示は？</div><button type="button" data-ok>2</button><button type="button">1</button><button type="button">4</button><div class="k-exp" hidden>le や be を名前に書くと、BOM は付きません。</div></div>
+<div class="k-quiz" data-id="encodings-3"><div class="k-q">問3　print(len(&quot;aあ&quot;.encode(&quot;cp932&quot;))) の表示は？</div><button type="button">4</button><button type="button">2</button><button type="button" data-ok>3</button><div class="k-exp" hidden>cp932 では英字が1バイト、ひらがなが2バイトです。</div></div>
+<div class="k-quiz" data-id="encodings-4"><div class="k-q">問4　print(len(&quot;😀&quot;.encode(&quot;utf-16-le&quot;))) の表示は？</div><button type="button">1</button><button type="button" data-ok>4</button><button type="button">2</button><div class="k-exp" hidden>サロゲートペアという2つ1組の形で表します。</div></div>
+<div class="k-quiz" data-id="encodings-5"><div class="k-q">問5　&quot;aa&quot;.encode(&quot;utf-16&quot;) の長さが &quot;a&quot;.encode(&quot;utf-16&quot;) の2倍にならないのはなぜ？</div><button type="button" data-ok>BOM は先頭に1回だけ付くから</button><button type="button">2字目が1バイトになるから</button><button type="button">同じ字はまとめられるから</button><div class="k-exp" hidden>長さは6と4で、増えるのは字の分だけです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>Python の基礎から確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 入門書を探す</a></li><li><small>書き方をすぐ引きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-bytes/length/"><b>文字数とバイト数</b></a><a class="k-card" href="/python-bytes/bom/"><b>utf-8-sigでBOMを除く</b></a></div>
+<div class="k-pager"><a href="/python-bytes/length/">← 前: 文字数とバイト数</a><a href="/python-bytes/limit-cut/">次: バイト数以内に切る →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/ja/3.12/library/codecs.html" rel="noopener">Python 3.12 ドキュメント codecs</a> (2026年12月24日に確認)</li><li>出力は Windows の Python 3.12 で実行した結果です。ほかの版では違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-bytes/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-bytes/about/">このサイトについて</a></div></div></footer>
+<script src="/python-bytes/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JSON.parse の戻り値はオブジェクトとは限らない (数値・null) | JavaScriptのJSON変換ノート</title>
+<meta name="description" content="JSON.parse は数値・文字列・真偽値・null・配列も返します。例外が出なかっただけでは、オブジェクトとは言えません。">
+<link rel="canonical" href="https://shoujikireview.com/js-json/parse-types/">
+<meta property="og:title" content="JSON.parse の戻り値はオブジェクトとは限らない (数値・null) | JavaScriptのJSON変換ノート"><meta property="og:description" content="JSON.parse は数値・文字列・真偽値・null・配列も返します。例外が出なかっただけでは、オブジェクトとは言えません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-json/parse-types/">
+<link rel="icon" href="/js-json/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-json/_kit/kit.css">
+<link rel="stylesheet" href="/js-json/assets/site.css">
+<link rel="stylesheet" href="/js-json/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"JSON.parse の戻り値はオブジェクトとは限らない (数値・null)","description":"JSON.parse は数値・文字列・真偽値・null・配列も返します。例外が出なかっただけでは、オブジェクトとは言えません。","url":"https://shoujikireview.com/js-json/parse-types/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのJSON変換ノート","url":"https://shoujikireview.com/js-json/","description":"JSON.parse と JSON.stringify でつまずく場面を、1ページに1つずつ確かめるサイトです。字下げ、項目の選び方、日付の戻し方、循環参照、エラー文の読み方を、短いコードと表示の結果で説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"戻り値の型 確認クイズ","url":"https://shoujikireview.com/js-json/parse-types/#drill","hasPart":[{"@type":"Question","name":"次のコードで表示されるのは？　const d = JSON.parse('null'); try { console.log(d.name); } catch (e) { console.log(e.name); }","acceptedAnswer":{"@type":"Answer","text":"TypeError"}},{"@type":"Question","name":"JSON.parse が例外を出さなければ、結果は必ずオブジェクト？","acceptedAnswer":{"@type":"Answer","text":"いいえ。数値や null のこともある"}},{"@type":"Question","name":"読み込んだ値が普通のオブジェクトか調べるとき、typeof が 'object' に加えて除くものは？","acceptedAnswer":{"@type":"Answer","text":"null と配列"}},{"@type":"Question","name":"次のコードで表示されるのは？　const d = JSON.parse('7'); console.log(d.name);","acceptedAnswer":{"@type":"Answer","text":"undefined"}},{"@type":"Question","name":"parse の結果の list を for で回す前に確かめることは？","acceptedAnswer":{"@type":"Answer","text":"Array.isArray で配列かどうか"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-json/"},{"@type":"ListItem","position":2,"name":"読み戻す","item":"https://shoujikireview.com/js-json/modosu/"},{"@type":"ListItem","position":3,"name":"戻り値の型","item":"https://shoujikireview.com/js-json/parse-types/"}]}</script>
+</head>
+<body data-base="/js-json/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-json/"><img src="/js-json/_kit/chars/owl.svg" alt="">JavaScriptのJSON変換ノート</a>
+  <nav class="k-nav"><a href="/js-json/katachi/">文字列にする</a><a href="/js-json/erabu/">出力を選ぶ・変える</a><a href="/js-json/modosu/">読み戻す</a><a href="/js-json/errors/">エラーを読む</a><a href="/js-json/ichiran/">索引</a><a href="/js-json/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-json/">トップ</a> › <a href="/js-json/modosu/">読み戻す</a> › 戻り値の型</div>
+<span class="k-tag">読み戻す</span>
+<h1>JSON.parse の戻り値はオブジェクトとは限らない (数値・null)</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-json/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">parse できたから、オブジェクトだと思っていいよね？</div></div><div class="k-say"><div class="k-who"><img src="/js-json/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">数だけ、null だけの文字列も正しい JSON じゃ。型は確かめねばならぬ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>JSON.parse は<b>数値・文字列・真偽値・null・配列</b>も返します。例外が出なかっただけでは、オブジェクトとは言えません。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">コード</p><pre class="code">console.log(typeof JSON.parse('12'));&#10;console.log(typeof JSON.parse('"12"'));&#10;console.log(typeof JSON.parse('true'));&#10;console.log(typeof JSON.parse('null'));&#10;console.log(Array.isArray(JSON.parse('[&#93;')));</pre><p class="pl">コンソールの表示</p><pre class="out">number&#10;string&#10;boolean&#10;object&#10;true</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>number</td><td>引用符が無ければ数値</td></tr><tr><td>2</td><td>string</td><td>引用符があれば文字列</td></tr><tr><td>3</td><td>boolean</td><td>真偽値も1つで JSON</td></tr><tr><td>4</td><td>object</td><td>null の typeof は object</td></tr><tr><td>5</td><td>true</td><td>配列の判定は Array.isArray</td></tr></table></div>
+<h2>typeof だけでは足りない</h2>
+<p>typeof の結果が object でも、null と配列が混ざります。オブジェクトを期待する所では、値が null でないことと、配列でないことも確かめます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-json/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">try で囲めば、中身は安心でしょ？</div></div><div class="k-say"><div class="k-who"><img src="/js-json/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">文法の誤りしか捕まらぬ。null が来れば、項目を読む所で失敗するぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>エラー文から原因を追う練習をしたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%20%E3%83%87%E3%83%90%E3%83%83%E3%82%B0%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでデバッグの解説書を探す</a></li><li><small>本を開いたままコードを打ちたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E6%9B%B8%E8%A6%8B%E5%8F%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでブックスタンドを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-json/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="parse-types-1"><div class="k-q">問1　次のコードで表示されるのは？　const d = JSON.parse(&#x27;null&#x27;); try { console.log(d.name); } catch (e) { console.log(e.name); }</div><button type="button">null</button><button type="button">&#117;ndefined</button><button type="button">SyntaxError</button><button type="button" data-ok>TypeError</button><div class="k-exp" hidden>parse は成功して null を返し、項目を読むところで TypeError になります。</div></div>
+<div class="k-quiz" data-id="parse-types-2"><div class="k-q">問2　JSON.parse が例外を出さなければ、結果は必ずオブジェクト？</div><button type="button">はい。必ず波かっこの形</button><button type="button">はい。失敗なら null</button><button type="button" data-ok>いいえ。数値や null のこともある</button><button type="button">いいえ。必ず文字列</button><div class="k-exp" hidden>値1つだけの文字列も正しい JSON です。</div></div>
+<div class="k-quiz" data-id="parse-types-3"><div class="k-q">問3　読み込んだ値が普通のオブジェクトか調べるとき、typeof が &#x27;object&#x27; に加えて除くものは？</div><button type="button" data-ok>null と配列</button><button type="button">true と false</button><button type="button">&#117;ndefined と関数</button><button type="button">数値と文字列</button><div class="k-exp" hidden>null と配列も typeof は object です。</div></div>
+<div class="k-quiz" data-id="parse-types-4"><div class="k-q">問4　次のコードで表示されるのは？　const d = JSON.parse(&#x27;7&#x27;); console.log(d.name);</div><button type="button" data-ok>&#117;ndefined</button><button type="button">null</button><button type="button">7</button><button type="button">TypeError</button><div class="k-exp" hidden>数値の name という項目は無いので、例外ではなく &#117;ndefined です。</div></div>
+<div class="k-quiz" data-id="parse-types-5"><div class="k-q">問5　parse の結果の list を for で回す前に確かめることは？</div><button type="button">typeof が string か</button><button type="button">キーが英字か</button><button type="button" data-ok>Array.isArray で配列かどうか</button><button type="button">字下げがあるか</button><div class="k-exp" hidden>期待と違う形のデータでも parse は成功します。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>予想を書いては消して確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20A4%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで手元用ホワイトボードを探す</a></li><li><small>記号やかっこを打ち間違える人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-json/reviver-date/"><b>日付を Date に戻す</b></a><a class="k-card" href="/js-json/reviver-order/"><b>reviver の順</b></a><a class="k-card" href="/json-error/json-kihon/"><b>JSON の書き方の基本</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-json/reviver-map/">← 前: 目印で型を戻す</a><a href="/js-json/circular/">次: 循環参照 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で実行した結果です。Node.js やほかのブラウザでは確かめていません。エラー文の言い回しはブラウザや版で変わることがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-json/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-json/about/">このサイトについて</a></div></div></footer>
+<script src="/js-json/assets/app.js" defer></script>
+</body>
+</html>

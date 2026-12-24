@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>replacer で Date を判定できないのはなぜ？toJSON が先に動く | JavaScriptのJSON変換ノート</title>
+<meta name="description" content="toJSON は replacer より先に動くので、日付は文字列で届きます。元の Date は this[key] で読めます (function で書いた場合)。">
+<link rel="canonical" href="https://shoujikireview.com/js-json/date-tojson/">
+<meta property="og:title" content="replacer で Date を判定できないのはなぜ？toJSON が先に動く | JavaScriptのJSON変換ノート"><meta property="og:description" content="toJSON は replacer より先に動くので、日付は文字列で届きます。元の Date は this[key] で読めます (function で書いた場合)。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-json/date-tojson/">
+<link rel="icon" href="/js-json/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-json/_kit/kit.css">
+<link rel="stylesheet" href="/js-json/assets/site.css">
+<link rel="stylesheet" href="/js-json/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"replacer で Date を判定できないのはなぜ？toJSON が先に動く","description":"toJSON は replacer より先に動くので、日付は文字列で届きます。元の Date は this[key] で読めます (function で書いた場合)。","url":"https://shoujikireview.com/js-json/date-tojson/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのJSON変換ノート","url":"https://shoujikireview.com/js-json/","description":"JSON.parse と JSON.stringify でつまずく場面を、1ページに1つずつ確かめるサイトです。字下げ、項目の選び方、日付の戻し方、循環参照、エラー文の読み方を、短いコードと表示の結果で説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"Date と replacer 確認クイズ","url":"https://shoujikireview.com/js-json/date-tojson/#drill","hasPart":[{"@type":"Question","name":"次のコードで表示されるのは？　console.log(JSON.stringify({ d: new Date(0) }, (k, v) => v instanceof Date ? 'date' : v));","acceptedAnswer":{"@type":"Answer","text":"{\"d\":\"1970-01-01T00:00:00.000Z\"}"}},{"@type":"Question","name":"JSON.stringify の replacer に Date の値はどんな型で渡る？","acceptedAnswer":{"@type":"Answer","text":"文字列"}},{"@type":"Question","name":"replacer の中で this[key] を使って元の値を読むには、関数をどう書く？","acceptedAnswer":{"@type":"Answer","text":"function を使って書く"}},{"@type":"Question","name":"次のコードで表示されるのは？　console.log(JSON.stringify({ d: new Date(5000) }, function (k, v) { return k === 'd' ? this[k].getTime() / 1000 : v; }));","acceptedAnswer":{"@type":"Answer","text":"{\"d\":5}"}},{"@type":"Question","name":"日本時間の表記で日付を JSON に書きたい。素直に書き出すと何で出る？","acceptedAnswer":{"@type":"Answer","text":"Z で終わる UTC の表記"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-json/"},{"@type":"ListItem","position":2,"name":"出力を選ぶ・変える","item":"https://shoujikireview.com/js-json/erabu/"},{"@type":"ListItem","position":3,"name":"Date と replacer","item":"https://shoujikireview.com/js-json/date-tojson/"}]}</script>
+</head>
+<body data-base="/js-json/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-json/"><img src="/js-json/_kit/chars/owl.svg" alt="">JavaScriptのJSON変換ノート</a>
+  <nav class="k-nav"><a href="/js-json/katachi/">文字列にする</a><a href="/js-json/erabu/">出力を選ぶ・変える</a><a href="/js-json/modosu/">読み戻す</a><a href="/js-json/errors/">エラーを読む</a><a href="/js-json/ichiran/">索引</a><a href="/js-json/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-json/">トップ</a> › <a href="/js-json/erabu/">出力を選ぶ・変える</a> › Date と replacer</div>
+<span class="k-tag">出力を選ぶ・変える</span>
+<h1>replacer で Date を判定できないのはなぜ？toJSON が先に動く</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-json/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">replacer で value instanceof Date を調べても、一度も当たらないの。</div></div><div class="k-say"><div class="k-who"><img src="/js-json/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">replacer に届く前に、日付は toJSON で文字列に変わっておるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>toJSON は replacer より先</b>に動くので、日付は文字列で届きます。元の Date は this[key] で読めます (function で書いた場合)。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">コード</p><pre class="code">const data = &#123; at: new Date(0) &#125;;&#10;JSON.stringify(data, function (key, value) &#123;&#10;  if (key === 'at') &#123;&#10;    console.log(typeof value);&#10;    console.log(this[key&#93; instanceof Date);&#10;  &#125;&#10;  return value;&#10;&#125;);</pre><p class="pl">コンソールの表示</p><pre class="out">string&#10;true</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>string</td><td>value は変換後の文字列</td></tr><tr><td>2</td><td>true</td><td>this[key] は元の Date</td></tr></table></div>
+<h2>矢印関数では this が親にならない</h2>
+<p>this[key] が使えるのは function で書いた replacer です。矢印関数の this は外側のものになるため、元の値は読めません。日付を秒の数で出すときは function を使います。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-json/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">instanceof が壊れているの？</div></div><div class="k-say"><div class="k-who"><img src="/js-json/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">壊れてはおらぬ。渡される値がもう文字列なのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>引数の意味をその場で引きたい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E3%83%AA%E3%83%95%E3%82%A1%E3%83%AC%E3%83%B3%E3%82%B9%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScriptのリファレンス本を探す</a></li><li><small>記号やかっこを打ち間違える人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-json/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="date-tojson-1"><div class="k-q">問1　次のコードで表示されるのは？　console.log(JSON.stringify({ d: new Date(0) }, (k, v) =&gt; v instanceof Date ? &#x27;date&#x27; : v));</div><button type="button" data-ok>{&quot;d&quot;:&quot;1970-01-01T00:00:00.000Z&quot;}</button><button type="button">{&quot;d&quot;:&quot;date&quot;}</button><button type="button">{&quot;d&quot;:{}}</button><button type="button">{&quot;d&quot;:0}</button><div class="k-exp" hidden>v は文字列なので条件に当たらず、そのまま出力されます。</div></div>
+<div class="k-quiz" data-id="date-tojson-2"><div class="k-q">問2　JSON.stringify の replacer に Date の値はどんな型で渡る？</div><button type="button">オブジェクト</button><button type="button">数値</button><button type="button">Date</button><button type="button" data-ok>文字列</button><div class="k-exp" hidden>Date の toJSON が先に呼ばれます。</div></div>
+<div class="k-quiz" data-id="date-tojson-3"><div class="k-q">問3　replacer の中で this[key] を使って元の値を読むには、関数をどう書く？</div><button type="button">引数を1つにする</button><button type="button" data-ok>function を使って書く</button><button type="button">矢印関数で書く</button><button type="button">async を付ける</button><div class="k-exp" hidden>矢印関数は自分の this を持ちません。</div></div>
+<div class="k-quiz" data-id="date-tojson-4"><div class="k-q">問4　次のコードで表示されるのは？　console.log(JSON.stringify({ d: new Date(5000) }, function (k, v) { return k === &#x27;d&#x27; ? this[k].getTime() / 1000 : v; }));</div><button type="button">{&quot;d&quot;:0}</button><button type="button">{&quot;d&quot;:&quot;1970-01-01T00:00:05.000Z&quot;}</button><button type="button" data-ok>{&quot;d&quot;:5}</button><button type="button">{&quot;d&quot;:5000}</button><div class="k-exp" hidden>this[k] の Date から秒の数を作って返しています。</div></div>
+<div class="k-quiz" data-id="date-tojson-5"><div class="k-q">問5　日本時間の表記で日付を JSON に書きたい。素直に書き出すと何で出る？</div><button type="button">年月日だけの表記</button><button type="button">1970年からの秒の数</button><button type="button">端末の現地時刻の表記</button><button type="button" data-ok>Z で終わる UTC の表記</button><div class="k-exp" hidden>Date の toJSON は UTC の ISO 形式を返すので、現地表記が要るときは自分で文字列を作ります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>出力の形を紙に書いて比べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでA4の方眼ノートを探す</a></li><li><small>予想を書いては消して確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20A4%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで手元用ホワイトボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-json/map-set-replacer/"><b>Map・Set を配列に</b></a><a class="k-card" href="/js-json/replacer-array/"><b>キーを選んで出力</b></a><a class="k-card" href="/js-localstorage/date/"><b>localStorage に日付を保存する</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-json/tojson/">← 前: toJSON で形を決める</a><a href="/js-json/map-set-replacer/">次: Map・Set を配列に →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で実行した結果です。Node.js やほかのブラウザでは確かめていません。エラー文の言い回しはブラウザや版で変わることがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-json/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-json/about/">このサイトについて</a></div></div></footer>
+<script src="/js-json/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>replacer で型を絞ると全部消える？最初のキーは空文字 | JavaScriptのJSON変換ノート</title>
+<meta name="description" content="replacer は最初にキー &#x27;&#x27; と全体の値で呼ばれます。型だけで省くと全体が消えるので、キーが空文字のときや入れ物は残します。">
+<link rel="canonical" href="https://shoujikireview.com/js-json/replacer-root/">
+<meta property="og:title" content="replacer で型を絞ると全部消える？最初のキーは空文字 | JavaScriptのJSON変換ノート"><meta property="og:description" content="replacer は最初にキー &#x27;&#x27; と全体の値で呼ばれます。型だけで省くと全体が消えるので、キーが空文字のときや入れ物は残します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-json/replacer-root/">
+<link rel="icon" href="/js-json/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-json/_kit/kit.css">
+<link rel="stylesheet" href="/js-json/assets/site.css">
+<link rel="stylesheet" href="/js-json/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"replacer で型を絞ると全部消える？最初のキーは空文字","description":"replacer は最初にキー '' と全体の値で呼ばれます。型だけで省くと全体が消えるので、キーが空文字のときや入れ物は残します。","url":"https://shoujikireview.com/js-json/replacer-root/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのJSON変換ノート","url":"https://shoujikireview.com/js-json/","description":"JSON.parse と JSON.stringify でつまずく場面を、1ページに1つずつ確かめるサイトです。字下げ、項目の選び方、日付の戻し方、循環参照、エラー文の読み方を、短いコードと表示の結果で説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"最初の呼び出し 確認クイズ","url":"https://shoujikireview.com/js-json/replacer-root/#drill","hasPart":[{"@type":"Question","name":"次のコードで表示されるのは？　console.log(JSON.stringify({ a: 1 }, (k, v) => typeof v === 'number' ? v : undefined));","acceptedAnswer":{"@type":"Answer","text":"undefined"}},{"@type":"Question","name":"JSON.stringify の replacer が最初に受け取るキーは？","acceptedAnswer":{"@type":"Answer","text":"空文字"}},{"@type":"Question","name":"replacer で文字列以外を省く条件を書くとき、入れ子の中の文字列も残すには何を通す？","acceptedAnswer":{"@type":"Answer","text":"オブジェクトと配列の値"}},{"@type":"Question","name":"次のコードで表示されるのは？　console.log(JSON.stringify({ a: 1, b: { c: 2 } }, (k, v) => k === '' ? v : typeof v === 'number' ? v : undefined));","acceptedAnswer":{"@type":"Answer","text":"{\"a\":1}"}},{"@type":"Question","name":"replacer で親の項目に undefined を返した場合、子の項目はどうなる？","acceptedAnswer":{"@type":"Answer","text":"replacer が呼ばれず出力もされない"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-json/"},{"@type":"ListItem","position":2,"name":"出力を選ぶ・変える","item":"https://shoujikireview.com/js-json/erabu/"},{"@type":"ListItem","position":3,"name":"最初の呼び出し","item":"https://shoujikireview.com/js-json/replacer-root/"}]}</script>
+</head>
+<body data-base="/js-json/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-json/"><img src="/js-json/_kit/chars/owl.svg" alt="">JavaScriptのJSON変換ノート</a>
+  <nav class="k-nav"><a href="/js-json/katachi/">文字列にする</a><a href="/js-json/erabu/">出力を選ぶ・変える</a><a href="/js-json/modosu/">読み戻す</a><a href="/js-json/errors/">エラーを読む</a><a href="/js-json/ichiran/">索引</a><a href="/js-json/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-json/">トップ</a> › <a href="/js-json/erabu/">出力を選ぶ・変える</a> › 最初の呼び出し</div>
+<span class="k-tag">出力を選ぶ・変える</span>
+<h1>replacer で型を絞ると全部消える？最初のキーは空文字</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-json/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">数値だけ残す replacer を書いたら、何も出なくなったの。</div></div><div class="k-say"><div class="k-who"><img src="/js-json/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">最初の呼び出しは、全体のオブジェクトに対してじゃ。それも数値ではなかろう。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>replacer は<b>最初にキー &#x27;&#x27; と全体の値</b>で呼ばれます。型だけで省くと全体が消えるので、キーが空文字のときや入れ物は残します。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">コード</p><pre class="code">const keys = [&#93;;&#10;JSON.stringify(&#123; a: 1, b: &#123; c: 2 &#125; &#125;, (k, v) =&gt; &#123; keys.push('[' + k + '&#93;'); return v; &#125;);&#10;console.log(keys.join(''));&#10;console.log(JSON.stringify(&#123; a: 1, b: 'x' &#125;, (k, v) =&gt; k === '' || typeof v === 'number' ? v : &#117;ndefined));</pre><p class="pl">コンソールの表示</p><pre class="out">[&#93;[a&#93;[b&#93;[c&#93;&#10;&#123;"a":1&#125;</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>[][a][b][c]</td><td>空のキーの後、外側から内側へ順に呼ばれる</td></tr><tr><td>2</td><td>{&quot;a&quot;:1}</td><td>全体を残す条件があるので、数値の a が出る</td></tr></table></div>
+<h2>呼ばれる順は外から内</h2>
+<p>親を残すと決めてから子が呼ばれます。親を省くと、子は呼ばれません。入れ子の中の数値も拾うときは、typeof v が &#x27;object&#x27; の値も通します。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-json/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">キーが空文字の項目なんて作ってないよ？</div></div><div class="k-say"><div class="k-who"><img src="/js-json/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">全体を仮の入れ物に入れて扱うのじゃ。そのときのキーが空文字になる。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>JSONの扱いを基礎から読み直したい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D%20%E3%82%AA%E3%83%96%E3%82%B8%E3%82%A7%E3%82%AF%E3%83%88%20JSON&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScriptの入門書を探す</a></li><li><small>予想を書いては消して確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20A4%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで手元用ホワイトボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-json/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="replacer-root-1"><div class="k-q">問1　次のコードで表示されるのは？　console.log(JSON.stringify({ a: 1 }, (k, v) =&gt; typeof v === &#x27;number&#x27; ? v : &#117;ndefined));</div><button type="button">{}</button><button type="button">{&quot;a&quot;:1}</button><button type="button" data-ok>&#117;ndefined</button><button type="button">1</button><div class="k-exp" hidden>全体はオブジェクトなので最初に省かれ、a は呼ばれません。</div></div>
+<div class="k-quiz" data-id="replacer-root-2"><div class="k-q">問2　JSON.stringify の replacer が最初に受け取るキーは？</div><button type="button">null</button><button type="button">root という文字列</button><button type="button">0</button><button type="button" data-ok>空文字</button><div class="k-exp" hidden>全体の値が、空文字のキーで渡されます。</div></div>
+<div class="k-quiz" data-id="replacer-root-3"><div class="k-q">問3　replacer で文字列以外を省く条件を書くとき、入れ子の中の文字列も残すには何を通す？</div><button type="button">真偽値の値</button><button type="button">数値の値</button><button type="button">キーが長い値</button><button type="button" data-ok>オブジェクトと配列の値</button><div class="k-exp" hidden>入れ物を省くと、その中は調べられません。</div></div>
+<div class="k-quiz" data-id="replacer-root-4"><div class="k-q">問4　次のコードで表示されるのは？　console.log(JSON.stringify({ a: 1, b: { c: 2 } }, (k, v) =&gt; k === &#x27;&#x27; ? v : typeof v === &#x27;number&#x27; ? v : &#117;ndefined));</div><button type="button">{&quot;a&quot;:1,&quot;b&quot;:{&quot;c&quot;:2}}</button><button type="button">{&quot;a&quot;:1,&quot;c&quot;:2}</button><button type="button" data-ok>{&quot;a&quot;:1}</button><button type="button">{&quot;a&quot;:1,&quot;b&quot;:{}}</button><div class="k-exp" hidden>b の値はオブジェクトなので省かれ、中の c は呼ばれません。</div></div>
+<div class="k-quiz" data-id="replacer-root-5"><div class="k-q">問5　replacer で親の項目に &#117;ndefined を返した場合、子の項目はどうなる？</div><button type="button">null で出力される</button><button type="button" data-ok>replacer が呼ばれず出力もされない</button><button type="button">子だけが出力される</button><button type="button">呼ばれて親の外に出る</button><div class="k-exp" hidden>省いた値の中はたどられません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>記号やかっこを打ち間違える人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li><li><small>出力の形を紙に書いて比べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでA4の方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-json/tojson/"><b>toJSON で形を決める</b></a><a class="k-card" href="/js-json/date-tojson/"><b>Date と replacer</b></a><a class="k-card" href="/javascript-drill/"><b>JavaScriptドリル</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-json/replacer-function/">← 前: 関数の replacer</a><a href="/js-json/tojson/">次: toJSON で形を決める →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で実行した結果です。Node.js やほかのブラウザでは確かめていません。エラー文の言い回しはブラウザや版で変わることがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-json/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-json/about/">このサイトについて</a></div></div></footer>
+<script src="/js-json/assets/app.js" defer></script>
+</body>
+</html>

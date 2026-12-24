@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>URLSearchParams を文字列にすると ? は付かない｜つなぎ方 | JavaScriptのURLとURLSearchParamsノート</title>
+<meta name="description" content="toString やテンプレートに入れた結果は、? の無い a=1&amp;b=2 の形です。先頭の ? は自分で足します。">
+<link rel="canonical" href="https://shoujikireview.com/js-url/to-string/">
+<meta property="og:title" content="URLSearchParams を文字列にすると ? は付かない｜つなぎ方 | JavaScriptのURLとURLSearchParamsノート"><meta property="og:description" content="toString やテンプレートに入れた結果は、? の無い a=1&amp;b=2 の形です。先頭の ? は自分で足します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-url/to-string/">
+<link rel="icon" href="/js-url/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-url/_kit/kit.css">
+<link rel="stylesheet" href="/js-url/assets/site.css">
+<link rel="stylesheet" href="/js-url/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"URLSearchParams を文字列にすると ? は付かない｜つなぎ方","description":"toString やテンプレートに入れた結果は、? の無い a=1&b=2 の形です。先頭の ? は自分で足します。","url":"https://shoujikireview.com/js-url/to-string/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのURLとURLSearchParamsノート","url":"https://shoujikireview.com/js-url/","description":"URL オブジェクトと URLSearchParams でつまずく場面を、1ページに1つずつ確かめるサイトです。部品の読み取り、項目の追加と削除、同じ名前、空白と +、相対の指定を、短いコードと表示の結果で説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"文字列にする 確認クイズ","url":"https://shoujikireview.com/js-url/to-string/#drill","hasPart":[{"@type":"Question","name":"コンソールに表示されるのは？　console.log(`/x?${ new URLSearchParams() }`.length);","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"fetch に渡すパス /api の後ろへ URLSearchParams の p をつなぐ。合う書き方は？","acceptedAnswer":{"@type":"Answer","text":"テンプレートで /api の後に ? を書いて p を入れる"}},{"@type":"Question","name":"url.search と url.searchParams.toString() の違いとして、項目があるときに当てはまるのは？","acceptedAnswer":{"@type":"Answer","text":"search には先頭の ? がある"}},{"@type":"Question","name":"コンソールに表示されるのは？　console.log(String(new URL('https://example.com/?m=1').searchParams).startsWith('?'));","acceptedAnswer":{"@type":"Answer","text":"false"}},{"@type":"Question","name":"ベース URL に既に ?lang=ja がある。条件を足すときに、二重の ? を防げる方法は？","acceptedAnswer":{"@type":"Answer","text":"new URL で読み searchParams に足す"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-url/"},{"@type":"ListItem","position":2,"name":"組み立てと相対指定","item":"https://shoujikireview.com/js-url/kumi/"},{"@type":"ListItem","position":3,"name":"文字列にする","item":"https://shoujikireview.com/js-url/to-string/"}]}</script>
+</head>
+<body data-base="/js-url/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-url/"><img src="/js-url/_kit/chars/owl.svg" alt="">JavaScriptのURLとURLSearchParamsノート</a>
+  <nav class="k-nav"><a href="/js-url/yomu/">URL を読み取る</a><a href="/js-url/kasanari/">同じ名前の項目</a><a href="/js-url/kakikae/">クエリを書きかえる</a><a href="/js-url/kumi/">組み立てと相対指定</a><a href="/js-url/moji/">空白と記号の変換</a><a href="/js-url/ichiran/">索引</a><a href="/js-url/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-url/">トップ</a> › <a href="/js-url/kumi/">組み立てと相対指定</a> › 文字列にする</div>
+<span class="k-tag">組み立てと相対指定</span>
+<h1>URLSearchParams を文字列にすると ? は付かない｜つなぎ方</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-url/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">パスの後ろに URLSearchParams をつないだら、区切りが無くなったの。</div></div><div class="k-say"><div class="k-who"><img src="/js-url/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">toString の結果に ? は入らぬ。自分で書くのじゃよ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>toString やテンプレートに入れた結果は、? の無い a=1&amp;b=2 の形</b>です。先頭の ? は自分で足します。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">コード</p><pre class="code">const p = new URLSearchParams(&#123; a: '1', b: '2' &#125;);&#10;console.log(p.toString());&#10;console.log('/find' + p);&#10;console.log(`/find?$&#123; p &#125;`);</pre><p class="pl">コンソールの表示</p><pre class="out">a=1&amp;b=2&#10;/finda=1&amp;b=2&#10;/find?a=1&amp;b=2</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>a=1&amp;b=2</td><td>? は付かない</td></tr><tr><td>2</td><td>/finda=1&amp;b=2</td><td>区切りが無く、パスとつながる</td></tr><tr><td>3</td><td>/find?a=1&amp;b=2</td><td>? を書けば正しい形</td></tr></table></div>
+<h2>項目が無いときの ?</h2>
+<p>項目が0件だと toString は空の文字列なので、? を固定で書くと末尾に ? だけが残ります。new URL で組み立てて searchParams に set する方法なら、? の有無を考えずに済みます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-url/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">search は ? 付きなのに、toString は付かないの？</div></div><div class="k-say"><div class="k-who"><img src="/js-url/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">そこが違うところじゃ。url.search は URL の部分、toString はクエリの中身じゃからな。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>テンプレート文字列の記号を打ち間違える人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li><li><small>コードとコンソールを並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-url/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="to-string-1"><div class="k-q">問1　コンソールに表示されるのは？　console.log(`/x?${ new URLSearchParams() }`.length);</div><button type="button" data-ok>3</button><button type="button">12</button><button type="button">2</button><button type="button">7</button><div class="k-exp" hidden>空の入れ物は空の文字列になり、残るのは / と x と ? の3文字です。</div></div>
+<div class="k-quiz" data-id="to-string-2"><div class="k-q">問2　fetch に渡すパス /api の後ろへ URLSearchParams の p をつなぐ。合う書き方は？</div><button type="button">プラス演算子でパスと p を直接つなぐ</button><button type="button">パスの後にシャープを書いて p をつなぐ</button><button type="button">テンプレートでパスの直後に p を入れる</button><button type="button" data-ok>テンプレートで /api の後に ? を書いて p を入れる</button><div class="k-exp" hidden>? を書かないとパスの一部になり、# の後ろはサーバーに送られません。</div></div>
+<div class="k-quiz" data-id="to-string-3"><div class="k-q">問3　url.search と url.searchParams.toString() の違いとして、項目があるときに当てはまるのは？</div><button type="button" data-ok>search には先頭の ? がある</button><button type="button">search は値だけを返す</button><button type="button">toString は配列を返す</button><button type="button">toString には先頭の ? がある</button><div class="k-exp" hidden>どちらも文字列ですが、? の有無が違います。空白の表し方が違う場合もあります。</div></div>
+<div class="k-quiz" data-id="to-string-4"><div class="k-q">問4　コンソールに表示されるのは？　console.log(String(new URL(&#x27;https://example.com/?m=1&#x27;).searchParams).startsWith(&#x27;?&#x27;));</div><button type="button" data-ok>false</button><button type="button">&#117;ndefined</button><button type="button">TypeError</button><button type="button">true</button><div class="k-exp" hidden>searchParams を文字列にすると m=1 で、先頭に ? は付きません。</div></div>
+<div class="k-quiz" data-id="to-string-5"><div class="k-q">問5　ベース URL に既に ?lang=ja がある。条件を足すときに、二重の ? を防げる方法は？</div><button type="button">末尾に ? と toString を足す</button><button type="button">文字列の頭に条件を足す</button><button type="button">href を2つ連結する</button><button type="button" data-ok>new URL で読み searchParams に足す</button><div class="k-exp" hidden>URL オブジェクトは、区切りの記号を自分で整えます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>通信とURLの流れを紙に図で書きたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでA4の方眼ノートを探す</a></li><li><small>出力を消して何度も予想したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20A4%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで手元用ホワイトボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-url/base-url/"><b>第2引数の基準</b></a><a class="k-card" href="/js-url/relative-query/"><b>クエリの引き継ぎ</b></a><a class="k-card" href="/javascript-drill/lessons/template-literals/"><b>テンプレート文字列 (JavaScriptドリル)</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-url/object-init/">← 前: オブジェクトから作る</a><a href="/js-url/base-url/">次: 第2引数の基準 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で実行した結果です。Node.js やほかのブラウザでは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-url/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-url/about/">このサイトについて</a></div></div></footer>
+<script src="/js-url/assets/app.js" defer></script>
+</body>
+</html>

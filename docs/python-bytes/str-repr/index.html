@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonでstr(bytes)にすると b&#x27;...&#x27; が残る原因と直し方 | Pythonのbytesと文字の変換 1場面1ページ</title>
+<meta name="description" content="中身を文字にするのは data.decode(&quot;utf-8&quot;) です。str(data) は b&#x27;...&#x27; という見た目の文字列になります。">
+<link rel="canonical" href="https://shoujikireview.com/python-bytes/str-repr/">
+<meta property="og:title" content="Pythonでstr(bytes)にすると b&#x27;...&#x27; が残る原因と直し方 | Pythonのbytesと文字の変換 1場面1ページ"><meta property="og:description" content="中身を文字にするのは data.decode(&quot;utf-8&quot;) です。str(data) は b&#x27;...&#x27; という見た目の文字列になります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-bytes/str-repr/">
+<link rel="icon" href="/python-bytes/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-bytes/_kit/kit.css">
+<link rel="stylesheet" href="/python-bytes/assets/site.css">
+<link rel="stylesheet" href="/python-bytes/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonでstr(bytes)にすると b'...' が残る原因と直し方","description":"中身を文字にするのは data.decode(\"utf-8\") です。str(data) は b'...' という見た目の文字列になります。","url":"https://shoujikireview.com/python-bytes/str-repr/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのbytesと文字の変換 1場面1ページ","url":"https://shoujikireview.com/python-bytes/","description":"encode と decode、バイト数、errors の指定、16進、整数との変換、バイト順を、困る場面ごとに1ページで説明します。例は Python 3.12 で実行した出力つきです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"b'...'が文字に残る 確認クイズ","url":"https://shoujikireview.com/python-bytes/str-repr/#drill","hasPart":[{"@type":"Question","name":"print(str(b\"abc\")) の表示は？","acceptedAnswer":{"@type":"Answer","text":"b'abc'"}},{"@type":"Question","name":"print(len(str(b\"abc\"))) の表示は？","acceptedAnswer":{"@type":"Answer","text":"6"}},{"@type":"Question","name":"print(str(b\"abc\", \"utf-8\")) の表示は？","acceptedAnswer":{"@type":"Answer","text":"abc"}},{"@type":"Question","name":"print(str(\"é\".encode(\"utf-8\"))[2:-1]) の表示は？","acceptedAnswer":{"@type":"Answer","text":"\\xc3\\xa9"}},{"@type":"Question","name":"print(b\"abc\".decode() == \"abc\", str(b\"abc\") == \"abc\") の表示は？","acceptedAnswer":{"@type":"Answer","text":"True False"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-bytes/"},{"@type":"ListItem","position":2,"name":"strとbytesの基本","item":"https://shoujikireview.com/python-bytes/kihon/"},{"@type":"ListItem","position":3,"name":"b'...'が文字に残る","item":"https://shoujikireview.com/python-bytes/str-repr/"}]}</script>
+</head>
+<body data-base="/python-bytes/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-bytes/"><img src="/python-bytes/_kit/chars/owl.svg" alt="">Pythonのbytesと文字の変換 1場面1ページ</a>
+  <nav class="k-nav"><a href="/python-bytes/kihon/">strとbytesの基本</a><a href="/python-bytes/nagasa/">長さと区切り</a><a href="/python-bytes/errors/">errorsの指定とBOM</a><a href="/python-bytes/suuchi/">16進・整数・バイト順</a><a href="/python-bytes/ichiran/">索引</a><a href="/python-bytes/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-bytes/">トップ</a> › <a href="/python-bytes/kihon/">strとbytesの基本</a> › b&#x27;...&#x27;が文字に残る</div>
+<span class="k-tag">strとbytesの基本</span>
+<h1>Pythonでstr(bytes)にすると b&#x27;...&#x27; が残る原因と直し方</h1>
+<div class="k-meta"><span>Python 3.12 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-bytes/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">CSV に書いたら、値に b&#x27; という飾りが付いてしまったの。</div></div><div class="k-say"><div class="k-who"><img src="/python-bytes/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">str() は中身の文字ではなく、表示の形を作るのじゃ。decode を使うのじゃよ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>中身を文字にするのは <b>data.decode(&quot;utf-8&quot;)</b> です。str(data) は b&#x27;...&#x27; という見た目の文字列になります。</div>
+<h2>str() と decode の違い</h2>
+<p class="pl">2つを比べるコード</p><pre class="code">data = "値".encode("utf-8")&#10;print(str(data))&#10;print(data.decode("utf-8"))</pre><p class="pl">画面の出力</p><pre class="out">b'\xe5\x80\xa4'&#10;値</pre>
+<ul><li>出力された値が b&#x27; で始まっていたら、書き込む前の str() を疑います</li><li>直すのは書き込んだ後の文字列ではなく、変換している場所です</li></ul>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-bytes/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">[2:-1] で b と引用符を切れば同じ？</div></div><div class="k-say"><div class="k-who"><img src="/python-bytes/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">日本語は \x の並びのままじゃ。切り取っても元の文字には戻らぬ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>Python の基礎から確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 入門書を探す</a></li><li><small>書き方をすぐ引きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-bytes/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="str-repr-1"><div class="k-q">問1　print(str(b&quot;abc&quot;)) の表示は？</div><button type="button">abc</button><button type="button">TypeError になる</button><button type="button" data-ok>b&#x27;abc&#x27;</button><div class="k-exp" hidden>b と引用符も文字として含まれます。</div></div>
+<div class="k-quiz" data-id="str-repr-2"><div class="k-q">問2　print(len(str(b&quot;abc&quot;))) の表示は？</div><button type="button">5</button><button type="button">3</button><button type="button" data-ok>6</button><div class="k-exp" hidden>a b c の3字に、先頭の b と引用符2つが加わります。</div></div>
+<div class="k-quiz" data-id="str-repr-3"><div class="k-q">問3　print(str(b&quot;abc&quot;, &quot;utf-8&quot;)) の表示は？</div><button type="button">TypeError になる</button><button type="button">b&#x27;abc&#x27;</button><button type="button" data-ok>abc</button><div class="k-exp" hidden>str に文字コードを渡すと decode と同じ動きになります。</div></div>
+<div class="k-quiz" data-id="str-repr-4"><div class="k-q">問4　print(str(&quot;é&quot;.encode(&quot;utf-8&quot;))[2:-1]) の表示は？</div><button type="button" data-ok>\xc3\xa9</button><button type="button">é</button><button type="button">Ã©</button><div class="k-exp" hidden>切り取れるのは \x で書いた8字で、文字には戻りません。</div></div>
+<div class="k-quiz" data-id="str-repr-5"><div class="k-q">問5　print(b&quot;abc&quot;.decode() == &quot;abc&quot;, str(b&quot;abc&quot;) == &quot;abc&quot;) の表示は？</div><button type="button">True True</button><button type="button" data-ok>True False</button><button type="button">False False</button><div class="k-exp" hidden>中身を取り出せるのは decode の方だけです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>文字化けの原因を根から知りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%87%E5%AD%97%E3%82%B3%E3%83%BC%E3%83%89%20%E8%A7%A3%E8%AA%AC%20%E6%9C%AC%20UTF-8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで文字コードの解説書を探す</a></li><li><small>型と変換の対応を書き出して覚える人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-bytes/decode/"><b>bytesを文字列にする</b></a><a class="k-card" href="/python-bytes/str-bytes-mix/"><b>strとbytesは足せない</b></a></div>
+<div class="k-pager"><a href="/python-bytes/equal/">← 前: bytesと文字列の比較</a><a href="/python-bytes/index/">次: 添字は数値になる →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/ja/3.12/library/stdtypes.html" rel="noopener">Python 3.12 ドキュメント 組み込み型</a> (2026年12月24日に確認)</li><li>出力は Windows の Python 3.12 で実行した結果です。ほかの版では違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-bytes/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-bytes/about/">このサイトについて</a></div></div></footer>
+<script src="/python-bytes/assets/app.js" defer></script>
+</body>
+</html>

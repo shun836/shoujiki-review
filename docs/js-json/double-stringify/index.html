@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JSON.parse しても文字列のまま？stringify を2回かけている | JavaScriptのJSON変換ノート</title>
+<meta name="description" content="stringify を2回かけた文字列は、parse を1回しても文字列です。二重にしている場所を直して、変換は1回にします。">
+<link rel="canonical" href="https://shoujikireview.com/js-json/double-stringify/">
+<meta property="og:title" content="JSON.parse しても文字列のまま？stringify を2回かけている | JavaScriptのJSON変換ノート"><meta property="og:description" content="stringify を2回かけた文字列は、parse を1回しても文字列です。二重にしている場所を直して、変換は1回にします。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-json/double-stringify/">
+<link rel="icon" href="/js-json/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-json/_kit/kit.css">
+<link rel="stylesheet" href="/js-json/assets/site.css">
+<link rel="stylesheet" href="/js-json/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"JSON.parse しても文字列のまま？stringify を2回かけている","description":"stringify を2回かけた文字列は、parse を1回しても文字列です。二重にしている場所を直して、変換は1回にします。","url":"https://shoujikireview.com/js-json/double-stringify/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのJSON変換ノート","url":"https://shoujikireview.com/js-json/","description":"JSON.parse と JSON.stringify でつまずく場面を、1ページに1つずつ確かめるサイトです。字下げ、項目の選び方、日付の戻し方、循環参照、エラー文の読み方を、短いコードと表示の結果で説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"2回の変換 確認クイズ","url":"https://shoujikireview.com/js-json/double-stringify/#drill","hasPart":[{"@type":"Question","name":"次のコードで表示されるのは？　console.log(JSON.stringify('ミミ'));","acceptedAnswer":{"@type":"Answer","text":"\"ミミ\""}},{"@type":"Question","name":"保存された値が \"{\\\"a\\\":1}\" のように引用符と \\ だらけだった。原因として考えられるのは？","acceptedAnswer":{"@type":"Answer","text":"JSON の文字列をもう一度 stringify した"}},{"@type":"Question","name":"二重に変換されたデータを2回 parse して読む直し方が危ないのはどんなとき？","acceptedAnswer":{"@type":"Answer","text":"1回だけ変換したデータが混ざっているとき"}},{"@type":"Question","name":"次のコードで表示されるのは？　console.log(JSON.parse(JSON.stringify('123')) + 1);","acceptedAnswer":{"@type":"Answer","text":"1231"}},{"@type":"Question","name":"通信の本文を作る部品が自動で JSON にする場合、呼ぶ側は何を渡すべき？","acceptedAnswer":{"@type":"Answer","text":"オブジェクトのまま"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-json/"},{"@type":"ListItem","position":2,"name":"文字列にする","item":"https://shoujikireview.com/js-json/katachi/"},{"@type":"ListItem","position":3,"name":"2回の変換","item":"https://shoujikireview.com/js-json/double-stringify/"}]}</script>
+</head>
+<body data-base="/js-json/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-json/"><img src="/js-json/_kit/chars/owl.svg" alt="">JavaScriptのJSON変換ノート</a>
+  <nav class="k-nav"><a href="/js-json/katachi/">文字列にする</a><a href="/js-json/erabu/">出力を選ぶ・変える</a><a href="/js-json/modosu/">読み戻す</a><a href="/js-json/errors/">エラーを読む</a><a href="/js-json/ichiran/">索引</a><a href="/js-json/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-json/">トップ</a> › <a href="/js-json/katachi/">文字列にする</a> › 2回の変換</div>
+<span class="k-tag">文字列にする</span>
+<h1>JSON.parse しても文字列のまま？stringify を2回かけている</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-json/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">parse したのに、data.name が読めないの。型を見たら string だったよ。</div></div><div class="k-say"><div class="k-who"><img src="/js-json/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">JSON にした文字列を、もう一度 JSON にしておらぬか。1回の parse では1枚しかはがれぬ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>stringify を2回</b>かけた文字列は、parse を1回しても文字列です。二重にしている場所を直して、変換は1回にします。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">コード</p><pre class="code">const once = JSON.stringify(&#123; name: 'ミミ' &#125;);&#10;const twice = JSON.stringify(once);&#10;console.log(once.startsWith('&#123;'));&#10;console.log(twice.startsWith('"'));&#10;console.log(typeof JSON.parse(twice));&#10;console.log(JSON.parse(JSON.parse(twice)).name);</pre><p class="pl">コンソールの表示</p><pre class="out">true&#10;true&#10;string&#10;ミミ</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>true</td><td>1回ならかっこで始まる</td></tr><tr><td>2</td><td>true</td><td>2回だと全体が引用符で囲まれる</td></tr><tr><td>3</td><td>string</td><td>1回の parse で出てくるのは文字列</td></tr><tr><td>4</td><td>ミミ</td><td>2回 parse するとオブジェクトになる</td></tr></table></div>
+<h2>先頭の1文字で見分ける</h2>
+<p>保存した中身や通信の本文を開き、先頭が引用符で中に \&quot; が並んでいれば二重です。読み側で2回 parse するより、書き側の余分な stringify を消す方が、後で混乱しません。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-json/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">parse を2回書けば直ったことにならない？</div></div><div class="k-say"><div class="k-who"><img src="/js-json/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">古いデータを読む間はよい。だが1回分のデータが混ざると2回目で失敗するぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>通信で受けたJSONを扱う人に</small><a href="https://www.amazon.co.jp/s?k=Web%20API%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D%20JSON&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWeb APIの入門書を探す</a></li><li><small>記号やかっこを打ち間違える人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-json/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="double-stringify-1"><div class="k-q">問1　次のコードで表示されるのは？　console.log(JSON.stringify(&#x27;ミミ&#x27;));</div><button type="button" data-ok>&quot;ミミ&quot;</button><button type="button">SyntaxError</button><button type="button">&#117;ndefined</button><button type="button">{}</button><div class="k-exp" hidden>文字列を JSON にすると、引用符が付いた形になります。</div></div>
+<div class="k-quiz" data-id="double-stringify-2"><div class="k-q">問2　保存された値が &quot;{\&quot;a\&quot;:1}&quot; のように引用符と \ だらけだった。原因として考えられるのは？</div><button type="button">字下げを指定した</button><button type="button">数値をキーにした</button><button type="button">parse を2回した</button><button type="button" data-ok>JSON の文字列をもう一度 stringify した</button><div class="k-exp" hidden>文字列を stringify すると、中の引用符が \ 付きになります。</div></div>
+<div class="k-quiz" data-id="double-stringify-3"><div class="k-q">問3　二重に変換されたデータを2回 parse して読む直し方が危ないのはどんなとき？</div><button type="button">字下げが付いているとき</button><button type="button">キーが日本語のとき</button><button type="button">データが配列のとき</button><button type="button" data-ok>1回だけ変換したデータが混ざっているとき</button><div class="k-exp" hidden>1回分のデータは2回目の parse にオブジェクトが渡り、例外になります。</div></div>
+<div class="k-quiz" data-id="double-stringify-4"><div class="k-q">問4　次のコードで表示されるのは？　console.log(JSON.parse(JSON.stringify(&#x27;123&#x27;)) + 1);</div><button type="button">NaN</button><button type="button">123</button><button type="button" data-ok>1231</button><button type="button">124</button><div class="k-exp" hidden>往復すると型は文字列のままなので、+ は文字の連結になります。</div></div>
+<div class="k-quiz" data-id="double-stringify-5"><div class="k-q">問5　通信の本文を作る部品が自動で JSON にする場合、呼ぶ側は何を渡すべき？</div><button type="button">2回 stringify した文字列</button><button type="button">stringify した文字列</button><button type="button" data-ok>オブジェクトのまま</button><button type="button">parse した後の文字列</button><div class="k-exp" hidden>部品の中で stringify されるので、呼ぶ側も変換すると二重になります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>本を開いたままコードを打ちたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E6%9B%B8%E8%A6%8B%E5%8F%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでブックスタンドを探す</a></li><li><small>かっこの対応を色で追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E8%9B%8D%E5%85%89%E3%83%9A%E3%83%B3%20%E3%82%BB%E3%83%83%E3%83%88%206%E8%89%B2&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで多色の蛍光ペンを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-json/compare-string/"><b>文字列にして比較</b></a><a class="k-card" href="/js-json/indent-space/"><b>字下げして出力</b></a><a class="k-card" href="/js-fetch/json-await/"><b>res.json() にも await</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-json/array-null/">← 前: 配列の穴は null</a><a href="/js-json/compare-string/">次: 文字列にして比較 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で実行した結果です。Node.js やほかのブラウザでは確かめていません。エラー文の言い回しはブラウザや版で変わることがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-json/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-json/about/">このサイトについて</a></div></div></footer>
+<script src="/js-json/assets/app.js" defer></script>
+</body>
+</html>

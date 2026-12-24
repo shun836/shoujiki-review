@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonで文字数とバイト数が違う理由と数え方 (len) | Pythonのbytesと文字の変換 1場面1ページ</title>
+<meta name="description" content="バイト数は len(s.encode(&quot;utf-8&quot;)) で数えます。len(s) は文字 (コードポイント) の数です。">
+<link rel="canonical" href="https://shoujikireview.com/python-bytes/length/">
+<meta property="og:title" content="Pythonで文字数とバイト数が違う理由と数え方 (len) | Pythonのbytesと文字の変換 1場面1ページ"><meta property="og:description" content="バイト数は len(s.encode(&quot;utf-8&quot;)) で数えます。len(s) は文字 (コードポイント) の数です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-bytes/length/">
+<link rel="icon" href="/python-bytes/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-bytes/_kit/kit.css">
+<link rel="stylesheet" href="/python-bytes/assets/site.css">
+<link rel="stylesheet" href="/python-bytes/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonで文字数とバイト数が違う理由と数え方 (len)","description":"バイト数は len(s.encode(\"utf-8\")) で数えます。len(s) は文字 (コードポイント) の数です。","url":"https://shoujikireview.com/python-bytes/length/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのbytesと文字の変換 1場面1ページ","url":"https://shoujikireview.com/python-bytes/","description":"encode と decode、バイト数、errors の指定、16進、整数との変換、バイト順を、困る場面ごとに1ページで説明します。例は Python 3.12 で実行した出力つきです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"文字数とバイト数 確認クイズ","url":"https://shoujikireview.com/python-bytes/length/#drill","hasPart":[{"@type":"Question","name":"print(len(\"abあ\"), len(\"abあ\".encode(\"utf-8\"))) の表示は？","acceptedAnswer":{"@type":"Answer","text":"3 5"}},{"@type":"Question","name":"10バイトの欄に UTF-8 で \"ああああ\" (4字) を入れられない理由は？","acceptedAnswer":{"@type":"Answer","text":"12バイトになるから"}},{"@type":"Question","name":"print(len(\"😀\".encode(\"utf-8\"))) の表示は？","acceptedAnswer":{"@type":"Answer","text":"4"}},{"@type":"Question","name":"print(len(\"a\\r\\n\".encode(\"utf-8\"))) の表示は？","acceptedAnswer":{"@type":"Answer","text":"3"}},{"@type":"Question","name":"\"é\" を1字で書いた \"\\u00e9\" と、e と結合記号で書いた \"e\\u0301\" の len の表示 print(len(\"\\u00e9\"), len(\"e\\u0301\")) は？","acceptedAnswer":{"@type":"Answer","text":"1 2"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-bytes/"},{"@type":"ListItem","position":2,"name":"長さと区切り","item":"https://shoujikireview.com/python-bytes/nagasa/"},{"@type":"ListItem","position":3,"name":"文字数とバイト数","item":"https://shoujikireview.com/python-bytes/length/"}]}</script>
+</head>
+<body data-base="/python-bytes/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-bytes/"><img src="/python-bytes/_kit/chars/owl.svg" alt="">Pythonのbytesと文字の変換 1場面1ページ</a>
+  <nav class="k-nav"><a href="/python-bytes/kihon/">strとbytesの基本</a><a href="/python-bytes/nagasa/">長さと区切り</a><a href="/python-bytes/errors/">errorsの指定とBOM</a><a href="/python-bytes/suuchi/">16進・整数・バイト順</a><a href="/python-bytes/ichiran/">索引</a><a href="/python-bytes/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-bytes/">トップ</a> › <a href="/python-bytes/nagasa/">長さと区切り</a> › 文字数とバイト数</div>
+<span class="k-tag">長さと区切り</span>
+<h1>Pythonで文字数とバイト数が違う理由と数え方 (len)</h1>
+<div class="k-meta"><span>Python 3.12 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-bytes/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">30バイトまでの欄に10文字の日本語を入れたら、入らなかったの。</div></div><div class="k-say"><div class="k-who"><img src="/python-bytes/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">len は str なら文字の数、bytes ならバイトの数じゃ。上限がどちらかを確かめるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>バイト数は <b>len(s.encode(&quot;utf-8&quot;))</b> で数えます。len(s) は文字 (コードポイント) の数です。</div>
+<h2>2つの len</h2>
+<p class="pl">2つの長さを出すコード</p><pre class="code">for s in ["abc", "本棚", "😀"&#93;:&#10;    print(s, len(s), len(s.encode("utf-8")))</pre><p class="pl">画面の出力</p><pre class="out">abc 3 3&#10;本棚 2 6&#10;😀 1 4</pre>
+<ul><li>データベースの列の上限は、文字数かバイト数かを定義で確かめます</li><li>画面の見た目の幅は、len のどちらの値とも一致するとは限りません</li></ul>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-bytes/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">日本語は1字3バイトと決めて掛ければいい？</div></div><div class="k-say"><div class="k-who"><img src="/python-bytes/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">英数字は1バイト、多くの絵文字は4バイトじゃ。実際に encode して数えるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>文字化けの原因を根から知りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%87%E5%AD%97%E3%82%B3%E3%83%BC%E3%83%89%20%E8%A7%A3%E8%AA%AC%20%E6%9C%AC%20UTF-8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで文字コードの解説書を探す</a></li><li><small>Python の基礎から確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-bytes/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="length-1"><div class="k-q">問1　print(len(&quot;abあ&quot;), len(&quot;abあ&quot;.encode(&quot;utf-8&quot;))) の表示は？</div><button type="button">3 9</button><button type="button">3 3</button><button type="button" data-ok>3 5</button><div class="k-exp" hidden>a と b は1バイトずつ、あは3バイトです。</div></div>
+<div class="k-quiz" data-id="length-2"><div class="k-q">問2　10バイトの欄に UTF-8 で &quot;ああああ&quot; (4字) を入れられない理由は？</div><button type="button">4字が上限だから</button><button type="button">encode が途中の字を捨てるから</button><button type="button" data-ok>12バイトになるから</button><div class="k-exp" hidden>ひらがなは UTF-8 で1字3バイトです。</div></div>
+<div class="k-quiz" data-id="length-3"><div class="k-q">問3　print(len(&quot;😀&quot;.encode(&quot;utf-8&quot;))) の表示は？</div><button type="button">1</button><button type="button" data-ok>4</button><button type="button">3</button><div class="k-exp" hidden>番号が大きい絵文字は4バイトになります。</div></div>
+<div class="k-quiz" data-id="length-4"><div class="k-q">問4　print(len(&quot;a\r\n&quot;.encode(&quot;utf-8&quot;))) の表示は？</div><button type="button">1</button><button type="button">2</button><button type="button" data-ok>3</button><div class="k-exp" hidden>見えない改行の2文字もバイト数に入ります。</div></div>
+<div class="k-quiz" data-id="length-5"><div class="k-q">問5　&quot;é&quot; を1字で書いた &quot;\u00e9&quot; と、e と結合記号で書いた &quot;e\u0301&quot; の len の表示 print(len(&quot;\u00e9&quot;), len(&quot;e\u0301&quot;)) は？</div><button type="button">2 2</button><button type="button">1 1</button><button type="button" data-ok>1 2</button><div class="k-exp" hidden>見た目が同じでも、コードポイントの数が違います。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>書き方をすぐ引きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li><li><small>型と変換の対応を書き出して覚える人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-bytes/encodings/"><b>文字コード別のバイト数</b></a><a class="k-card" href="/python-bytes/limit-cut/"><b>バイト数以内に切る</b></a></div>
+<div class="k-pager"><a href="/python-bytes/bytes-n/">← 前: bytes(5)とbytes([5])</a><a href="/python-bytes/encodings/">次: 文字コード別のバイト数 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/ja/3.12/library/stdtypes.html" rel="noopener">Python 3.12 ドキュメント 組み込み型</a> (2026年12月24日に確認)</li><li>出力は Windows の Python 3.12 で実行した結果です。ほかの版では違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-bytes/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-bytes/about/">このサイトについて</a></div></div></footer>
+<script src="/python-bytes/assets/app.js" defer></script>
+</body>
+</html>

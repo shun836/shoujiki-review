@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>子classでconstructorを省くとどうなる？引数は親へそのまま渡る | JavaScriptのクラスの書き方ノート</title>
+<meta name="description" content="子 class で constructor を省くと、受けた引数がそのまま親の constructor に渡ります。項目を足すときだけ書きます。">
+<link rel="canonical" href="https://shoujikireview.com/js-class/omit-constructor/">
+<meta property="og:title" content="子classでconstructorを省くとどうなる？引数は親へそのまま渡る | JavaScriptのクラスの書き方ノート"><meta property="og:description" content="子 class で constructor を省くと、受けた引数がそのまま親の constructor に渡ります。項目を足すときだけ書きます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-class/omit-constructor/">
+<link rel="icon" href="/js-class/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-class/_kit/kit.css">
+<link rel="stylesheet" href="/js-class/assets/site.css">
+<link rel="stylesheet" href="/js-class/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"子classでconstructorを省くとどうなる？引数は親へそのまま渡る","description":"子 class で constructor を省くと、受けた引数がそのまま親の constructor に渡ります。項目を足すときだけ書きます。","url":"https://shoujikireview.com/js-class/omit-constructor/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのクラスの書き方ノート","url":"https://shoujikireview.com/js-class/","description":"class でつまずく場面を、1ページに1つずつ確かめるサイトです。constructor、継承と super、static、# の付いた項目、getter と setter、メソッドを渡したときを、短いコードと表示の結果で説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"constructorの省略 確認クイズ","url":"https://shoujikireview.com/js-class/omit-constructor/#drill","hasPart":[{"@type":"Question","name":"次のコードで表示されるのは？　class A { constructor(x, y) { this.s = x + y; } } class B extends A { } console.log(new B(2, 3).s);","acceptedAnswer":{"@type":"Answer","text":"5"}},{"@type":"Question","name":"子に constructor(extra) を足したら親の name が undefined になった。原因の候補は？","acceptedAnswer":{"@type":"Answer","text":"super に name を渡していない"}},{"@type":"Question","name":"子 class の constructor(...args) { super(...args); } を消すと、new したときの動きはどうなる？","acceptedAnswer":{"@type":"Answer","text":"動きは変わらない"}},{"@type":"Question","name":"次のコードの表示の順は？　class A { constructor(x) { this.x = x; } } class B extends A { constructor(x) { super(); this.y = x; } } const b = new B(9); console.log(b.x); console.log(b.y);","acceptedAnswer":{"@type":"Answer","text":"undefined → 9"}},{"@type":"Question","name":"親が引数2つで、子が色を1つ足す。子の constructor の書き方は？","acceptedAnswer":{"@type":"Answer","text":"3つ受けて2つを super に渡す"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-class/"},{"@type":"ListItem","position":2,"name":"継承とsuper","item":"https://shoujikireview.com/js-class/keishou/"},{"@type":"ListItem","position":3,"name":"constructorの省略","item":"https://shoujikireview.com/js-class/omit-constructor/"}]}</script>
+</head>
+<body data-base="/js-class/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-class/"><img src="/js-class/_kit/chars/owl.svg" alt="">JavaScriptのクラスの書き方ノート</a>
+  <nav class="k-nav"><a href="/js-class/kihon/">classの基本</a><a href="/js-class/member/">getterとstatic</a><a href="/js-class/private/">#の付いた項目</a><a href="/js-class/keishou/">継承とsuper</a><a href="/js-class/watasu/">メソッドを渡す</a><a href="/js-class/ichiran/">索引</a><a href="/js-class/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-class/">トップ</a> › <a href="/js-class/keishou/">継承とsuper</a> › constructorの省略</div>
+<span class="k-tag">継承とsuper</span>
+<h1>子classでconstructorを省くとどうなる？引数は親へそのまま渡る</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-class/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">子にメソッドを足したいだけなの。constructor も書き写す？</div></div><div class="k-say"><div class="k-who"><img src="/js-class/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">不要じゃ。省けば親へ引数が全部渡るのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>子 class で constructor を<b>省くと、受けた引数がそのまま親の constructor に渡ります</b>。項目を足すときだけ書きます。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">コード (普通の script で実行)</p><pre class="code">class Shape &#123;&#10;  constructor(name, size) &#123; this.name = name; this.size = size; &#125;&#10;&#125;&#10;class Square extends Shape &#123;&#10;  area() &#123; return this.size &#42; this.size; &#125;&#10;&#125;&#10;const s = new Square('s', 5);&#10;console.log(s.name);&#10;console.log(s.area());</pre><p class="pl">コンソールの表示</p><pre class="out">s&#10;25</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>s</td><td>1つ目の引数が親で name になる</td></tr><tr><td>2</td><td>25</td><td>2つ目も親に届くので面積が出せる</td></tr></table></div>
+<h2>書くのは足したいときだけ</h2>
+<p>項目を足すために constructor を書いた場合は、親が必要とする引数も受け取って super に渡します。渡し忘れると親の項目が欠けます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-class/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">省くと、親の項目は作られないんじゃない？</div></div><div class="k-say"><div class="k-who"><img src="/js-class/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">作られるぞ。親の constructor は動くのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>継承を使う設計を学びたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AA%E3%83%96%E3%82%B8%E3%82%A7%E3%82%AF%E3%83%88%E6%8C%87%E5%90%91%20%E5%85%A5%E9%96%80%20JavaScript&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでオブジェクト指向の入門書を探す</a></li><li><small>本を開いたままコードを打ちたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E6%9B%B8%E8%A6%8B%E5%8F%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでブックスタンドを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-class/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="omit-constructor-1"><div class="k-q">問1　次のコードで表示されるのは？　class A { constructor(x, y) { this.s = x + y; } } class B extends A { } console.log(new B(2, 3).s);</div><button type="button">&#117;ndefined</button><button type="button">2</button><button type="button" data-ok>5</button><button type="button">NaN</button><div class="k-exp" hidden>引数は2つとも親に渡ります。</div></div>
+<div class="k-quiz" data-id="omit-constructor-2"><div class="k-q">問2　子に constructor(extra) を足したら親の name が &#117;ndefined になった。原因の候補は？</div><button type="button" data-ok>super に name を渡していない</button><button type="button">親のメソッドが消えた</button><button type="button">子が static になった</button><button type="button">extends が重複している</button><div class="k-exp" hidden>子の constructor を書くと、何を親へ渡すかは自分で決めます。</div></div>
+<div class="k-quiz" data-id="omit-constructor-3"><div class="k-q">問3　子 class の constructor(...args) { super(...args); } を消すと、new したときの動きはどうなる？</div><button type="button">親が呼ばれなくなる</button><button type="button">new でエラーになる</button><button type="button">引数が逆順になる</button><button type="button" data-ok>動きは変わらない</button><div class="k-exp" hidden>省略時も同じ形で親が呼ばれます。</div></div>
+<div class="k-quiz" data-id="omit-constructor-4"><div class="k-q">問4　次のコードの表示の順は？　class A { constructor(x) { this.x = x; } } class B extends A { constructor(x) { super(); this.y = x; } } const b = new B(9); console.log(b.x); console.log(b.y);</div><button type="button">&#117;ndefined → &#117;ndefined</button><button type="button" data-ok>&#117;ndefined → 9</button><button type="button">9 → 9</button><button type="button">9 → &#117;ndefined</button><div class="k-exp" hidden>super() に何も渡していないので、親の x は入りません。</div></div>
+<div class="k-quiz" data-id="omit-constructor-5"><div class="k-q">問5　親が引数2つで、子が色を1つ足す。子の constructor の書き方は？</div><button type="button">super を2回呼ぶ</button><button type="button">親の2つは自動で入る</button><button type="button">色だけ受けて super は不要</button><button type="button" data-ok>3つ受けて2つを super に渡す</button><div class="k-exp" hidden>super() の呼び出しは1回で、親に必要な値を渡します。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>表示の順を何度も予想したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20A4%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで手元用ホワイトボードを探す</a></li><li><small>かっこや # を打ち間違える人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-class/super-method/"><b>super.method</b></a><a class="k-card" href="/js-class/parent-constructor-call/"><b>初期化の順番</b></a><a class="k-card" href="/javascript-drill/lessons/throw-errors/"><b>throw とエラー (JavaScriptドリル)</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-class/extends-super/">← 前: extendsとsuper</a><a href="/js-class/super-method/">次: super.method →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で実行した結果です。Node.js やほかのブラウザでは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-class/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-class/about/">このサイトについて</a></div></div></footer>
+<script src="/js-class/assets/app.js" defer></script>
+</body>
+</html>

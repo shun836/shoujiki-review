@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>classのメソッドはどこにある？全部の実体で1つを共有する | JavaScriptのクラスの書き方ノート</title>
+<meta name="description" content="class に書いたメソッドは prototype に1つ置かれ、全部の実体がそれを参照します。constructor で作った関数は実体ごとに別です。">
+<link rel="canonical" href="https://shoujikireview.com/js-class/method-shared/">
+<meta property="og:title" content="classのメソッドはどこにある？全部の実体で1つを共有する | JavaScriptのクラスの書き方ノート"><meta property="og:description" content="class に書いたメソッドは prototype に1つ置かれ、全部の実体がそれを参照します。constructor で作った関数は実体ごとに別です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-class/method-shared/">
+<link rel="icon" href="/js-class/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-class/_kit/kit.css">
+<link rel="stylesheet" href="/js-class/assets/site.css">
+<link rel="stylesheet" href="/js-class/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"classのメソッドはどこにある？全部の実体で1つを共有する","description":"class に書いたメソッドは prototype に1つ置かれ、全部の実体がそれを参照します。constructor で作った関数は実体ごとに別です。","url":"https://shoujikireview.com/js-class/method-shared/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのクラスの書き方ノート","url":"https://shoujikireview.com/js-class/","description":"class でつまずく場面を、1ページに1つずつ確かめるサイトです。constructor、継承と super、static、# の付いた項目、getter と setter、メソッドを渡したときを、短いコードと表示の結果で説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"メソッドの共有 確認クイズ","url":"https://shoujikireview.com/js-class/method-shared/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示の順は？　class E { hi() { } } const e = new E(); console.log(Object.hasOwn(e, 'hi')); console.log('hi' in e);","acceptedAnswer":{"@type":"Answer","text":"false → true"}},{"@type":"Question","name":"class のメソッドが入った実体を JSON.stringify した結果に、メソッドが出ないのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"実体自身の項目ではないから"}},{"@type":"Question","name":"同じメソッドを constructor 内の代入で書くと増えるものは？","acceptedAnswer":{"@type":"Answer","text":"実体の数だけ関数ができる"}},{"@type":"Question","name":"次のコードで表示されるのは？　class F { m() { return 1; } } const f = new F(); F.prototype.m = () => 2; console.log(f.m());","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"実体 a と b で同じメソッドを呼んでも、別々の値を扱えるのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"this が呼んだ実体を指すから"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-class/"},{"@type":"ListItem","position":2,"name":"classの基本","item":"https://shoujikireview.com/js-class/kihon/"},{"@type":"ListItem","position":3,"name":"メソッドの共有","item":"https://shoujikireview.com/js-class/method-shared/"}]}</script>
+</head>
+<body data-base="/js-class/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-class/"><img src="/js-class/_kit/chars/owl.svg" alt="">JavaScriptのクラスの書き方ノート</a>
+  <nav class="k-nav"><a href="/js-class/kihon/">classの基本</a><a href="/js-class/member/">getterとstatic</a><a href="/js-class/private/">#の付いた項目</a><a href="/js-class/keishou/">継承とsuper</a><a href="/js-class/watasu/">メソッドを渡す</a><a href="/js-class/ichiran/">索引</a><a href="/js-class/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-class/">トップ</a> › <a href="/js-class/kihon/">classの基本</a> › メソッドの共有</div>
+<span class="k-tag">classの基本</span>
+<h1>classのメソッドはどこにある？全部の実体で1つを共有する</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-class/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">1000個 new したら、同じメソッドも1000個できるの？</div></div><div class="k-say"><div class="k-who"><img src="/js-class/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">メソッドは prototype という共通の置き場に1つだけじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>class に書いたメソッドは <b>prototype に1つ</b>置かれ、全部の実体がそれを参照します。constructor で作った関数は実体ごとに別です。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">コード (普通の script で実行)</p><pre class="code">class Dog &#123;&#10;  constructor() &#123; this.run = () =&gt; 'run'; &#125;&#10;  bark() &#123; return 'wan'; &#125;&#10;&#125;&#10;const a = new Dog();&#10;const b = new Dog();&#10;console.log(a.bark === b.bark);&#10;console.log(a.run === b.run);&#10;console.log(Object.keys(a).join(','));</pre><p class="pl">コンソールの表示</p><pre class="out">true&#10;false&#10;run</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>true</td><td>bark は共通の1つ</td></tr><tr><td>2</td><td>false</td><td>run は new のたびに作り直される</td></tr><tr><td>3</td><td>run</td><td>実体が自分で持つのは run だけ</td></tr></table></div>
+<h2>置き場所で数が変わる</h2>
+<p>ふつうはメソッドの形で書けば足ります。constructor で関数を作るのは、呼ぶ相手を固定したい等の理由があるときに限ります。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-class/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">Object.keys に bark が出ないのは、消えているから？</div></div><div class="k-say"><div class="k-who"><img src="/js-class/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">消えてはおらぬ。実体の外の prototype にあるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>class の書き方を最初から読みたい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D%20%E3%82%AF%E3%83%A9%E3%82%B9&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScriptの入門書を探す</a></li><li><small>コードと実行結果を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-class/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="method-shared-1"><div class="k-q">問1　次のコードの表示の順は？　class E { hi() { } } const e = new E(); console.log(Object.hasOwn(e, &#x27;hi&#x27;)); console.log(&#x27;hi&#x27; in e);</div><button type="button">true → true</button><button type="button">false → false</button><button type="button" data-ok>false → true</button><button type="button">true → false</button><div class="k-exp" hidden>hi は実体そのものには無く、prototype をたどると見つかります。</div></div>
+<div class="k-quiz" data-id="method-shared-2"><div class="k-q">問2　class のメソッドが入った実体を JSON.stringify した結果に、メソッドが出ないのはなぜ？</div><button type="button">メソッドは非公開だから</button><button type="button">class は変換できないから</button><button type="button">new が足りないから</button><button type="button" data-ok>実体自身の項目ではないから</button><div class="k-exp" hidden>出力されるのは実体が持つ値の項目で、関数はどちらにしても出ません。</div></div>
+<div class="k-quiz" data-id="method-shared-3"><div class="k-q">問3　同じメソッドを constructor 内の代入で書くと増えるものは？</div><button type="button">static の項目が増える</button><button type="button" data-ok>実体の数だけ関数ができる</button><button type="button">prototype が増える</button><button type="button">class の定義が増える</button><div class="k-exp" hidden>数が多いほど記憶領域を使います。</div></div>
+<div class="k-quiz" data-id="method-shared-4"><div class="k-q">問4　次のコードで表示されるのは？　class F { m() { return 1; } } const f = new F(); F.prototype.m = () =&gt; 2; console.log(f.m());</div><button type="button">3</button><button type="button">TypeError</button><button type="button" data-ok>2</button><button type="button">1</button><div class="k-exp" hidden>実体は写しを持たず、呼ぶ時に prototype を見に行きます。</div></div>
+<div class="k-quiz" data-id="method-shared-5"><div class="k-q">問5　実体 a と b で同じメソッドを呼んでも、別々の値を扱えるのはなぜ？</div><button type="button" data-ok>this が呼んだ実体を指すから</button><button type="button">関数が2つ複製されるから</button><button type="button">prototype が2つあるから</button><button type="button">引数が自動で変わるから</button><div class="k-exp" hidden>a.m() では this は a、b.m() では b です。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>かっこや # を打ち間違える人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li><li><small>継承の関係を紙に図で書きたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでA4の方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-class/field-init/"><b>クラスフィールド</b></a><a class="k-card" href="/js-class/typeof-instanceof/"><b>typeofとinstanceof</b></a><a class="k-card" href="/javascript-drill/lessons/object-basics/"><b>オブジェクトの基本 (JavaScriptドリル)</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-class/constructor-return/">← 前: constructorとreturn</a><a href="/js-class/field-init/">次: クラスフィールド →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で実行した結果です。Node.js やほかのブラウザでは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-class/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-class/about/">このサイトについて</a></div></div></footer>
+<script src="/js-class/assets/app.js" defer></script>
+</body>
+</html>

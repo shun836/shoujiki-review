@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unexpected end of JSON input の原因 (空文字・途中切れ) | JavaScriptのJSON変換ノート</title>
+<meta name="description" content="Unexpected end of JSON input は、空文字や途中で切れた文字列を parse すると出ます。届いた長さと末尾を確かめます。">
+<link rel="canonical" href="https://shoujikireview.com/js-json/error-empty/">
+<meta property="og:title" content="Unexpected end of JSON input の原因 (空文字・途中切れ) | JavaScriptのJSON変換ノート"><meta property="og:description" content="Unexpected end of JSON input は、空文字や途中で切れた文字列を parse すると出ます。届いた長さと末尾を確かめます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-json/error-empty/">
+<link rel="icon" href="/js-json/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-json/_kit/kit.css">
+<link rel="stylesheet" href="/js-json/assets/site.css">
+<link rel="stylesheet" href="/js-json/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Unexpected end of JSON input の原因 (空文字・途中切れ)","description":"Unexpected end of JSON input は、空文字や途中で切れた文字列を parse すると出ます。届いた長さと末尾を確かめます。","url":"https://shoujikireview.com/js-json/error-empty/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのJSON変換ノート","url":"https://shoujikireview.com/js-json/","description":"JSON.parse と JSON.stringify でつまずく場面を、1ページに1つずつ確かめるサイトです。字下げ、項目の選び方、日付の戻し方、循環参照、エラー文の読み方を、短いコードと表示の結果で説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"途中で終わる 確認クイズ","url":"https://shoujikireview.com/js-json/error-empty/#drill","hasPart":[{"@type":"Question","name":"次のコードで表示されるのは？　const s = ''; console.log(s ? JSON.parse(s) : 'empty');","acceptedAnswer":{"@type":"Answer","text":"empty"}},{"@type":"Question","name":"状態番号 204 の本文の無い返事を parse するとどうなる？","acceptedAnswer":{"@type":"Answer","text":"空なので失敗する"}},{"@type":"Question","name":"長い JSON が途中で切れて保存されたときに疑う点は？","acceptedAnswer":{"@type":"Answer","text":"書き込みや受信が終わる前に読んでいないか"}},{"@type":"Question","name":"次のコードで表示されるのは？　try { JSON.parse(' '); console.log('ok'); } catch (e) { console.log(e.name); }","acceptedAnswer":{"@type":"Answer","text":"SyntaxError"}},{"@type":"Question","name":"値が無いことを JSON の文字列で正しく表すには？","acceptedAnswer":{"@type":"Answer","text":"null と書く"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-json/"},{"@type":"ListItem","position":2,"name":"エラーを読む","item":"https://shoujikireview.com/js-json/errors/"},{"@type":"ListItem","position":3,"name":"途中で終わる","item":"https://shoujikireview.com/js-json/error-empty/"}]}</script>
+</head>
+<body data-base="/js-json/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-json/"><img src="/js-json/_kit/chars/owl.svg" alt="">JavaScriptのJSON変換ノート</a>
+  <nav class="k-nav"><a href="/js-json/katachi/">文字列にする</a><a href="/js-json/erabu/">出力を選ぶ・変える</a><a href="/js-json/modosu/">読み戻す</a><a href="/js-json/errors/">エラーを読む</a><a href="/js-json/ichiran/">索引</a><a href="/js-json/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-json/">トップ</a> › <a href="/js-json/errors/">エラーを読む</a> › 途中で終わる</div>
+<span class="k-tag">エラーを読む</span>
+<h1>Unexpected end of JSON input の原因 (空文字・途中切れ)</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-json/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">JSON input が途中で終わった、ってどういうこと？</div></div><div class="k-say"><div class="k-who"><img src="/js-json/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">読む側がまだ続きを待っている所で、文字が尽きたのじゃ。空文字でも起きる。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>Unexpected end of JSON input</b> は、空文字や途中で切れた文字列を parse すると出ます。届いた長さと末尾を確かめます。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">コード</p><pre class="code">for (const s of ['', '[1,', '&#123; "a":'&#93;) &#123;&#10;  try &#123;&#10;    JSON.parse(s);&#10;  &#125; catch (e) &#123;&#10;    console.log(e.message === 'Unexpected end of JSON input');&#10;  &#125;&#10;&#125;</pre><p class="pl">コンソールの表示</p><pre class="out">true&#10;true&#10;true</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>true</td><td>空文字には値が無い</td></tr><tr><td>2</td><td>true</td><td>カンマの後の値が無い</td></tr><tr><td>3</td><td>true</td><td>コロンの後の値が無い</td></tr></table></div>
+<h2>空の場合は先に分ける</h2>
+<p>本文の無い返事や、まだ何も書いていない入力欄では空文字が来ます。空は正常な状態として先に分岐し、壊れたデータと同じ扱いにしないようにします。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-json/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">空文字なら、parse すると null になる？</div></div><div class="k-say"><div class="k-who"><img src="/js-json/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">ならぬ。空は JSON の値ではないのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>エラー文から原因を追う練習をしたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%20%E3%83%87%E3%83%90%E3%83%83%E3%82%B0%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでデバッグの解説書を探す</a></li><li><small>出力の形を紙に書いて比べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでA4の方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-json/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="error-empty-1"><div class="k-q">問1　次のコードで表示されるのは？　const s = &#x27;&#x27;; console.log(s ? JSON.parse(s) : &#x27;empty&#x27;);</div><button type="button" data-ok>empty</button><button type="button">SyntaxError</button><button type="button">null</button><button type="button">&#117;ndefined</button><div class="k-exp" hidden>空文字は条件で偽になるので、parse は呼ばれません。</div></div>
+<div class="k-quiz" data-id="error-empty-2"><div class="k-q">問2　状態番号 204 の本文の無い返事を parse するとどうなる？</div><button type="button">null になる</button><button type="button">&#117;ndefined になる</button><button type="button" data-ok>空なので失敗する</button><button type="button">空の {} になる</button><div class="k-exp" hidden>本文が無ければ読む値がありません。先に状態を見て分けます。</div></div>
+<div class="k-quiz" data-id="error-empty-3"><div class="k-q">問3　長い JSON が途中で切れて保存されたときに疑う点は？</div><button type="button" data-ok>書き込みや受信が終わる前に読んでいないか</button><button type="button">字下げの数</button><button type="button">reviver の順</button><button type="button">キーが英字か</button><div class="k-exp" hidden>末尾の閉じかっこが無ければ、文字列が欠けています。</div></div>
+<div class="k-quiz" data-id="error-empty-4"><div class="k-q">問4　次のコードで表示されるのは？　try { JSON.parse(&#x27; &#x27;); console.log(&#x27;ok&#x27;); } catch (e) { console.log(e.name); }</div><button type="button">null</button><button type="button">TypeError</button><button type="button">ok</button><button type="button" data-ok>SyntaxError</button><div class="k-exp" hidden>空白だけの文字列にも値が無いため、失敗します。</div></div>
+<div class="k-quiz" data-id="error-empty-5"><div class="k-q">問5　値が無いことを JSON の文字列で正しく表すには？</div><button type="button" data-ok>null と書く</button><button type="button">空文字にする</button><button type="button">空白を1つ書く</button><button type="button">&#117;ndefined と書く</button><div class="k-exp" hidden>null は JSON の値で、&#117;ndefined や空は値ではありません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>本を開いたままコードを打ちたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E6%9B%B8%E8%A6%8B%E5%8F%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでブックスタンドを探す</a></li><li><small>かっこの対応を色で追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E8%9B%8D%E5%85%89%E3%83%9A%E3%83%B3%20%E3%82%BB%E3%83%83%E3%83%88%206%E8%89%B2&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで多色の蛍光ペンを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-json/parse-undefined/"><b>&#117;ndefined を parse</b></a><a class="k-card" href="/js-json/circular/"><b>循環参照</b></a><a class="k-card" href="/json-error/expecting-value/"><b>Python の Expecting value の原因</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-json/error-object/">← 前: オブジェクトを parse</a><a href="/js-json/parse-undefined/">次: &#117;ndefined を parse →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で実行した結果です。Node.js やほかのブラウザでは確かめていません。エラー文の言い回しはブラウザや版で変わることがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-json/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-json/about/">このサイトについて</a></div></div></footer>
+<script src="/js-json/assets/app.js" defer></script>
+</body>
+</html>

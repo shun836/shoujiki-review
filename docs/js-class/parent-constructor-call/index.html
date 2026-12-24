@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>親のconstructorで子のメソッドが動く｜子の項目はまだundefined | JavaScriptのクラスの書き方ノート</title>
+<meta name="description" content="親の constructor から呼ぶメソッドは子の版が動きますが、子のフィールドはまだ用意前です。">
+<link rel="canonical" href="https://shoujikireview.com/js-class/parent-constructor-call/">
+<meta property="og:title" content="親のconstructorで子のメソッドが動く｜子の項目はまだundefined | JavaScriptのクラスの書き方ノート"><meta property="og:description" content="親の constructor から呼ぶメソッドは子の版が動きますが、子のフィールドはまだ用意前です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-class/parent-constructor-call/">
+<link rel="icon" href="/js-class/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-class/_kit/kit.css">
+<link rel="stylesheet" href="/js-class/assets/site.css">
+<link rel="stylesheet" href="/js-class/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"親のconstructorで子のメソッドが動く｜子の項目はまだundefined","description":"親の constructor から呼ぶメソッドは子の版が動きますが、子のフィールドはまだ用意前です。","url":"https://shoujikireview.com/js-class/parent-constructor-call/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのクラスの書き方ノート","url":"https://shoujikireview.com/js-class/","description":"class でつまずく場面を、1ページに1つずつ確かめるサイトです。constructor、継承と super、static、# の付いた項目、getter と setter、メソッドを渡したときを、短いコードと表示の結果で説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"初期化の順番 確認クイズ","url":"https://shoujikireview.com/js-class/parent-constructor-call/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示の順は？　class P { constructor() { console.log(this.v); } } class C extends P { v = 1; } console.log(new C().v);","acceptedAnswer":{"@type":"Answer","text":"undefined → 1"}},{"@type":"Question","name":"親の constructor が this.init() を呼び、子の init() が this.items.push(1) をする。子の items がフィールド items = [] だと？","acceptedAnswer":{"@type":"Answer","text":"items が未定義で TypeError"}},{"@type":"Question","name":"親の constructor から呼んだ子のメソッドで、子のフィールドが undefined になる。避ける方法は？","acceptedAnswer":{"@type":"Answer","text":"new の後で init() を呼ぶ"}},{"@type":"Question","name":"次のコードの表示の順は？　class P { v = 'p'; constructor() { console.log(this.v); } } class C extends P { v = 'c'; } console.log(new C().v);","acceptedAnswer":{"@type":"Answer","text":"p → c"}},{"@type":"Question","name":"extends した子 class のフィールドに値が入るのはいつ？","acceptedAnswer":{"@type":"Answer","text":"super() が戻る時"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-class/"},{"@type":"ListItem","position":2,"name":"継承とsuper","item":"https://shoujikireview.com/js-class/keishou/"},{"@type":"ListItem","position":3,"name":"初期化の順番","item":"https://shoujikireview.com/js-class/parent-constructor-call/"}]}</script>
+</head>
+<body data-base="/js-class/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-class/"><img src="/js-class/_kit/chars/owl.svg" alt="">JavaScriptのクラスの書き方ノート</a>
+  <nav class="k-nav"><a href="/js-class/kihon/">classの基本</a><a href="/js-class/member/">getterとstatic</a><a href="/js-class/private/">#の付いた項目</a><a href="/js-class/keishou/">継承とsuper</a><a href="/js-class/watasu/">メソッドを渡す</a><a href="/js-class/ichiran/">索引</a><a href="/js-class/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-class/">トップ</a> › <a href="/js-class/keishou/">継承とsuper</a> › 初期化の順番</div>
+<span class="k-tag">継承とsuper</span>
+<h1>親のconstructorで子のメソッドが動く｜子の項目はまだundefined</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-class/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">子に label を書いたのに、最初の表示だけ &#117;ndefined なの。</div></div><div class="k-say"><div class="k-who"><img src="/js-class/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">親の constructor が先に走る。子の項目はその後じゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>親の constructor から呼ぶメソッドは<b>子の版が動きますが、子のフィールドはまだ用意前</b>です。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">コード (普通の script で実行)</p><pre class="code">class Parent &#123;&#10;  constructor() &#123; this.show(); &#125;&#10;  show() &#123; console.log('parent'); &#125;&#10;&#125;&#10;class Child extends Parent &#123;&#10;  label = 'child';&#10;  show() &#123; console.log(this.label); &#125;&#10;&#125;&#10;const c = new Child();&#10;c.show();</pre><p class="pl">コンソールの表示</p><pre class="out">&#117;ndefined&#10;child</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>&#117;ndefined</td><td>親の constructor の時点で label は未設定</td></tr><tr><td>2</td><td>child</td><td>new が終わった後は読める</td></tr></table></div>
+<h2>順番は親、子の項目、子の処理</h2>
+<p>子の項目は super() が戻る時に用意されます。親の constructor で上書きされうるメソッドを呼ぶ設計は避け、作った後に呼ぶようにします。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-class/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">フィールドは一番上に書けば、先に入る？</div></div><div class="k-say"><div class="k-who"><img src="/js-class/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">書く位置では変わらぬ。super() の後と決まっておる。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>継承を使う設計を学びたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AA%E3%83%96%E3%82%B8%E3%82%A7%E3%82%AF%E3%83%88%E6%8C%87%E5%90%91%20%E5%85%A5%E9%96%80%20JavaScript&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでオブジェクト指向の入門書を探す</a></li><li><small>親と子の処理を付せんで並べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E6%AD%A3%E6%96%B9%E5%BD%A2%2075mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正方形の付せんを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-class/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="parent-constructor-call-1"><div class="k-q">問1　次のコードの表示の順は？　class P { constructor() { console.log(this.v); } } class C extends P { v = 1; } console.log(new C().v);</div><button type="button">1 → 1</button><button type="button">1</button><button type="button">&#117;ndefined → &#117;ndefined</button><button type="button" data-ok>&#117;ndefined → 1</button><div class="k-exp" hidden>親の中ではまだ v が無く、new の後には1があります。</div></div>
+<div class="k-quiz" data-id="parent-constructor-call-2"><div class="k-q">問2　親の constructor が this.init() を呼び、子の init() が this.items.push(1) をする。子の items がフィールド items = [] だと？</div><button type="button">親の init が動く</button><button type="button" data-ok>items が未定義で TypeError</button><button type="button">空配列に追加される</button><button type="button">push が2回動く</button><div class="k-exp" hidden>子のフィールドは親の constructor の後に作られます。</div></div>
+<div class="k-quiz" data-id="parent-constructor-call-3"><div class="k-q">問3　親の constructor から呼んだ子のメソッドで、子のフィールドが &#117;ndefined になる。避ける方法は？</div><button type="button">super() を2回呼ぶ</button><button type="button">フィールドを一番下に書く</button><button type="button" data-ok>new の後で init() を呼ぶ</button><button type="button">init を static にするだけ</button><div class="k-exp" hidden>全部の項目がそろってから実行できます。</div></div>
+<div class="k-quiz" data-id="parent-constructor-call-4"><div class="k-q">問4　次のコードの表示の順は？　class P { v = &#x27;p&#x27;; constructor() { console.log(this.v); } } class C extends P { v = &#x27;c&#x27;; } console.log(new C().v);</div><button type="button">p → p</button><button type="button">&#117;ndefined → c</button><button type="button" data-ok>p → c</button><button type="button">c → c</button><div class="k-exp" hidden>親の constructor の時点では親の値で、その後に子の値で置き換わります。</div></div>
+<div class="k-quiz" data-id="parent-constructor-call-5"><div class="k-q">問5　extends した子 class のフィールドに値が入るのはいつ？</div><button type="button">super() の呼び出し前</button><button type="button">class を定義した時</button><button type="button" data-ok>super() が戻る時</button><button type="button">最初のメソッド呼び出し時</button><div class="k-exp" hidden>親の処理が終わってから、子の項目が順に入ります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>本を開いたままコードを打ちたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E6%9B%B8%E8%A6%8B%E5%8F%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでブックスタンドを探す</a></li><li><small>かっこや # を打ち間違える人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-class/extends-error/"><b>独自エラー</b></a><a class="k-card" href="/js-class/arrow-field-override/"><b>アロー関数の項目</b></a><a class="k-card" href="/javascript-drill/lessons/throw-errors/"><b>throw とエラー (JavaScriptドリル)</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-class/super-method/">← 前: super.method</a><a href="/js-class/extends-error/">次: 独自エラー →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で実行した結果です。Node.js やほかのブラウザでは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-class/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-class/about/">このサイトについて</a></div></div></footer>
+<script src="/js-class/assets/app.js" defer></script>
+</body>
+</html>

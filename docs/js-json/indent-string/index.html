@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JSON.stringify の字下げにタブや記号を使うと？10文字の上限 | JavaScriptのJSON変換ノート</title>
+<meta name="description" content="3番目に &#x27;\t&#x27; などの文字列を渡すと、その文字で字下げします。数は10まで、文字列は先頭10文字までが使われます。">
+<link rel="canonical" href="https://shoujikireview.com/js-json/indent-string/">
+<meta property="og:title" content="JSON.stringify の字下げにタブや記号を使うと？10文字の上限 | JavaScriptのJSON変換ノート"><meta property="og:description" content="3番目に &#x27;\t&#x27; などの文字列を渡すと、その文字で字下げします。数は10まで、文字列は先頭10文字までが使われます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-json/indent-string/">
+<link rel="icon" href="/js-json/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-json/_kit/kit.css">
+<link rel="stylesheet" href="/js-json/assets/site.css">
+<link rel="stylesheet" href="/js-json/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"JSON.stringify の字下げにタブや記号を使うと？10文字の上限","description":"3番目に '\\t' などの文字列を渡すと、その文字で字下げします。数は10まで、文字列は先頭10文字までが使われます。","url":"https://shoujikireview.com/js-json/indent-string/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのJSON変換ノート","url":"https://shoujikireview.com/js-json/","description":"JSON.parse と JSON.stringify でつまずく場面を、1ページに1つずつ確かめるサイトです。字下げ、項目の選び方、日付の戻し方、循環参照、エラー文の読み方を、短いコードと表示の結果で説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"字下げの文字と上限 確認クイズ","url":"https://shoujikireview.com/js-json/indent-string/#drill","hasPart":[{"@type":"Question","name":"次のコードで表示されるのは？　console.log(JSON.stringify([7], null, '> ').split('\\n')[1]);","acceptedAnswer":{"@type":"Answer","text":"> 7"}},{"@type":"Question","name":"JSON.stringify の3番目に 15 を渡すと、1段の字下げは空白いくつ？","acceptedAnswer":{"@type":"Answer","text":"10個"}},{"@type":"Question","name":"字下げした JSON 文字列を parse で読み戻せるようにしたい。字下げに使ってよい文字は？","acceptedAnswer":{"@type":"Answer","text":"空白とタブ"}},{"@type":"Question","name":"次のコードで表示されるのは？　const s = JSON.stringify([7], null, '> '); try { JSON.parse(s); console.log('読めた'); } catch (e) { console.log(e.name); }","acceptedAnswer":{"@type":"Answer","text":"SyntaxError"}},{"@type":"Question","name":"JSON.stringify([1], null, '') の出力は、字下げを指定しないときと比べてどうなる？","acceptedAnswer":{"@type":"Answer","text":"同じで1行になる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-json/"},{"@type":"ListItem","position":2,"name":"文字列にする","item":"https://shoujikireview.com/js-json/katachi/"},{"@type":"ListItem","position":3,"name":"字下げの文字と上限","item":"https://shoujikireview.com/js-json/indent-string/"}]}</script>
+</head>
+<body data-base="/js-json/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-json/"><img src="/js-json/_kit/chars/owl.svg" alt="">JavaScriptのJSON変換ノート</a>
+  <nav class="k-nav"><a href="/js-json/katachi/">文字列にする</a><a href="/js-json/erabu/">出力を選ぶ・変える</a><a href="/js-json/modosu/">読み戻す</a><a href="/js-json/errors/">エラーを読む</a><a href="/js-json/ichiran/">索引</a><a href="/js-json/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-json/">トップ</a> › <a href="/js-json/katachi/">文字列にする</a> › 字下げの文字と上限</div>
+<span class="k-tag">文字列にする</span>
+<h1>JSON.stringify の字下げにタブや記号を使うと？10文字の上限</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-json/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">字下げをタブにしたいときは、どう書くの？</div></div><div class="k-say"><div class="k-who"><img src="/js-json/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">3番目には文字列も渡せるのじゃ。ただし長さには上限があるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>3番目に <b>&#x27;\t&#x27; などの文字列</b>を渡すと、その文字で字下げします。数は10まで、文字列は先頭10文字までが使われます。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">コード</p><pre class="code">const tab = JSON.stringify([1&#93;, null, '\t');&#10;console.log(tab.charCodeAt(2));&#10;console.log(JSON.stringify([1&#93;, null, 20).split('\n')[1&#93;.length);&#10;console.log(JSON.stringify([1&#93;, null, '-'.repeat(15)).split('\n')[1&#93;);</pre><p class="pl">コンソールの表示</p><pre class="out">9&#10;11&#10;----------1</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>9</td><td>2行目の先頭の文字の番号9はタブ</td></tr><tr><td>2</td><td>11</td><td>20を指定しても空白は10個で、数字の1と合わせて11文字</td></tr><tr><td>3</td><td>----------1</td><td>15文字の文字列は先頭の10文字だけ使われる</td></tr></table></div>
+<h2>記号を使うと JSON ではなくなる</h2>
+<p>空白・タブ・改行以外を字下げに使うと、見た目の確認には使えても JSON.parse で読み戻せません。保存や送信に使う文字列では、数かタブを指定します。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-json/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">字下げを100にすれば100個入る？</div></div><div class="k-say"><div class="k-who"><img src="/js-json/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">10で打ち切られるのじゃ。エラーにもならぬから気づきにくいぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>引数の意味をその場で引きたい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E3%83%AA%E3%83%95%E3%82%A1%E3%83%AC%E3%83%B3%E3%82%B9%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScriptのリファレンス本を探す</a></li><li><small>かっこの対応を色で追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E8%9B%8D%E5%85%89%E3%83%9A%E3%83%B3%20%E3%82%BB%E3%83%83%E3%83%88%206%E8%89%B2&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで多色の蛍光ペンを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-json/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="indent-string-1"><div class="k-q">問1　次のコードで表示されるのは？　console.log(JSON.stringify([7], null, &#x27;&gt; &#x27;).split(&#x27;\n&#x27;)[1]);</div><button type="button">SyntaxError</button><button type="button" data-ok>&gt; 7</button><button type="button">&#117;ndefined</button><button type="button">4</button><div class="k-exp" hidden>渡した文字列がそのまま1段分の字下げになります。</div></div>
+<div class="k-quiz" data-id="indent-string-2"><div class="k-q">問2　JSON.stringify の3番目に 15 を渡すと、1段の字下げは空白いくつ？</div><button type="button">15個</button><button type="button">0個</button><button type="button" data-ok>10個</button><button type="button">8個</button><div class="k-exp" hidden>数の指定は10が上限です。</div></div>
+<div class="k-quiz" data-id="indent-string-3"><div class="k-q">問3　字下げした JSON 文字列を parse で読み戻せるようにしたい。字下げに使ってよい文字は？</div><button type="button" data-ok>空白とタブ</button><button type="button">全角の空白</button><button type="button">中点</button><button type="button">ハイフン</button><div class="k-exp" hidden>JSON が値の間に認める空白は、半角空白・タブ・改行・復帰だけです。</div></div>
+<div class="k-quiz" data-id="indent-string-4"><div class="k-q">問4　次のコードで表示されるのは？　const s = JSON.stringify([7], null, &#x27;&gt; &#x27;); try { JSON.parse(s); console.log(&#x27;読めた&#x27;); } catch (e) { console.log(e.name); }</div><button type="button" data-ok>SyntaxError</button><button type="button">TypeError</button><button type="button">RangeError</button><button type="button">読めた</button><div class="k-exp" hidden>記号の &gt; は JSON の文法に無いので、読み戻すと SyntaxError です。</div></div>
+<div class="k-quiz" data-id="indent-string-5"><div class="k-q">問5　JSON.stringify([1], null, &#x27;&#x27;) の出力は、字下げを指定しないときと比べてどうなる？</div><button type="button">エラーになる</button><button type="button">改行だけ増える</button><button type="button">空白が1個ずつ増える</button><button type="button" data-ok>同じで1行になる</button><div class="k-exp" hidden>空文字は字下げなしの扱いです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>予想を書いては消して確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20A4%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで手元用ホワイトボードを探す</a></li><li><small>記号やかっこを打ち間違える人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-json/top-undefined/"><b>戻り値が &#117;ndefined</b></a><a class="k-card" href="/js-json/array-null/"><b>配列の穴は null</b></a><a class="k-card" href="/javascript-drill/"><b>JavaScriptドリル</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-json/indent-space/">← 前: 字下げして出力</a><a href="/js-json/top-undefined/">次: 戻り値が &#117;ndefined →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で実行した結果です。Node.js やほかのブラウザでは確かめていません。エラー文の言い回しはブラウザや版で変わることがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-json/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-json/about/">このサイトについて</a></div></div></footer>
+<script src="/js-json/assets/app.js" defer></script>
+</body>
+</html>

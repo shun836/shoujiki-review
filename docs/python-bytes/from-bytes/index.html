@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonでbytesを整数に変換する方法 (int.from_bytes) | Pythonのbytesと文字の変換 1場面1ページ</title>
+<meta name="description" content="int.from_bytes(data, &quot;big&quot;) で整数になります。並びが下の位からのデータは &quot;little&quot; にします。">
+<link rel="canonical" href="https://shoujikireview.com/python-bytes/from-bytes/">
+<meta property="og:title" content="Pythonでbytesを整数に変換する方法 (int.from_bytes) | Pythonのbytesと文字の変換 1場面1ページ"><meta property="og:description" content="int.from_bytes(data, &quot;big&quot;) で整数になります。並びが下の位からのデータは &quot;little&quot; にします。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-bytes/from-bytes/">
+<link rel="icon" href="/python-bytes/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-bytes/_kit/kit.css">
+<link rel="stylesheet" href="/python-bytes/assets/site.css">
+<link rel="stylesheet" href="/python-bytes/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonでbytesを整数に変換する方法 (int.from_bytes)","description":"int.from_bytes(data, \"big\") で整数になります。並びが下の位からのデータは \"little\" にします。","url":"https://shoujikireview.com/python-bytes/from-bytes/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのbytesと文字の変換 1場面1ページ","url":"https://shoujikireview.com/python-bytes/","description":"encode と decode、バイト数、errors の指定、16進、整数との変換、バイト順を、困る場面ごとに1ページで説明します。例は Python 3.12 で実行した出力つきです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"bytesを整数に 確認クイズ","url":"https://shoujikireview.com/python-bytes/from-bytes/#drill","hasPart":[{"@type":"Question","name":"print(int.from_bytes(b\"\\x01\\x00\", \"big\")) の表示は？","acceptedAnswer":{"@type":"Answer","text":"256"}},{"@type":"Question","name":"print(int(b\"12\")) の表示は？","acceptedAnswer":{"@type":"Answer","text":"12"}},{"@type":"Question","name":"print(int.from_bytes(b\"12\", \"big\")) の表示は？","acceptedAnswer":{"@type":"Answer","text":"12594"}},{"@type":"Question","name":"int(b\"\\x01\\x02\") を実行すると起きる例外は？","acceptedAnswer":{"@type":"Answer","text":"ValueError"}},{"@type":"Question","name":"print(int.from_bytes(b\"\", \"big\")) の表示は？","acceptedAnswer":{"@type":"Answer","text":"0"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-bytes/"},{"@type":"ListItem","position":2,"name":"16進・整数・バイト順","item":"https://shoujikireview.com/python-bytes/suuchi/"},{"@type":"ListItem","position":3,"name":"bytesを整数に","item":"https://shoujikireview.com/python-bytes/from-bytes/"}]}</script>
+</head>
+<body data-base="/python-bytes/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-bytes/"><img src="/python-bytes/_kit/chars/owl.svg" alt="">Pythonのbytesと文字の変換 1場面1ページ</a>
+  <nav class="k-nav"><a href="/python-bytes/kihon/">strとbytesの基本</a><a href="/python-bytes/nagasa/">長さと区切り</a><a href="/python-bytes/errors/">errorsの指定とBOM</a><a href="/python-bytes/suuchi/">16進・整数・バイト順</a><a href="/python-bytes/ichiran/">索引</a><a href="/python-bytes/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-bytes/">トップ</a> › <a href="/python-bytes/suuchi/">16進・整数・バイト順</a> › bytesを整数に</div>
+<span class="k-tag">16進・整数・バイト順</span>
+<h1>Pythonでbytesを整数に変換する方法 (int.from_bytes)</h1>
+<div class="k-meta"><span>Python 3.12 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-bytes/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">長さの欄の4バイトを、数として使いたいの。</div></div><div class="k-say"><div class="k-who"><img src="/python-bytes/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">int.from_bytes に渡し、並び順を指定するのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>int.from_bytes(data, &quot;big&quot;)</b> で整数になります。並びが下の位からのデータは &quot;little&quot; にします。</div>
+<h2>4バイトを数にする</h2>
+<p class="pl">整数にするコード</p><pre class="code">header = b"\x00\x00\x01\x2c"&#10;print(int.from_bytes(header, "big"))</pre><p class="pl">画面の出力</p><pre class="out">300</pre>
+<ul><li>何バイト目から何バイト目かは、スライスで取り出してから渡します</li><li>届いた長さが足りないときも数になるため、先に len を確かめます</li></ul>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-bytes/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">int(data) ではだめ？</div></div><div class="k-say"><div class="k-who"><img src="/python-bytes/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">int は数字の文字を読むものじゃ。バイトの値を数にするのは from_bytes じゃよ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>受信データやファイルの中身を読み解く人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%90%E3%82%A4%E3%83%8A%E3%83%AA%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでバイナリ解析の入門書を探す</a></li><li><small>Python の基礎から確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-bytes/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="from-bytes-1"><div class="k-q">問1　print(int.from_bytes(b&quot;\x01\x00&quot;, &quot;big&quot;)) の表示は？</div><button type="button" data-ok>256</button><button type="button">1</button><button type="button">100</button><div class="k-exp" hidden>先の 01 が256の位になります。</div></div>
+<div class="k-quiz" data-id="from-bytes-2"><div class="k-q">問2　print(int(b&quot;12&quot;)) の表示は？</div><button type="button">TypeError になる</button><button type="button">12594</button><button type="button" data-ok>12</button><div class="k-exp" hidden>int は ASCII の数字の文字として読みます。</div></div>
+<div class="k-quiz" data-id="from-bytes-3"><div class="k-q">問3　print(int.from_bytes(b&quot;12&quot;, &quot;big&quot;)) の表示は？</div><button type="button">12</button><button type="button">3</button><button type="button" data-ok>12594</button><div class="k-exp" hidden>値 0x31 と 0x32 を並べた 0x3132 になります。</div></div>
+<div class="k-quiz" data-id="from-bytes-4"><div class="k-q">問4　int(b&quot;\x01\x02&quot;) を実行すると起きる例外は？</div><button type="button">OverflowError</button><button type="button" data-ok>ValueError</button><button type="button">例外なしで 258</button><div class="k-exp" hidden>このバイトは数字の文字ではないので読めません。</div></div>
+<div class="k-quiz" data-id="from-bytes-5"><div class="k-q">問5　print(int.from_bytes(b&quot;&quot;, &quot;big&quot;)) の表示は？</div><button type="button">None</button><button type="button">ValueError になる</button><button type="button" data-ok>0</button><div class="k-exp" hidden>空でも例外にならないため、受信できたかは長さで確かめます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>書き方をすぐ引きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li><li><small>型と変換の対応を書き出して覚える人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-bytes/to-bytes/"><b>整数をbytesに</b></a><a class="k-card" href="/python-bytes/byteorder/"><b>bigとlittle</b></a></div>
+<div class="k-pager"><a href="/python-bytes/fromhex/">← 前: 16進文字列をbytesに</a><a href="/python-bytes/to-bytes/">次: 整数をbytesに →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/ja/3.12/library/stdtypes.html" rel="noopener">Python 3.12 ドキュメント 組み込み型</a> (2026年12月24日に確認)</li><li>出力は Windows の Python 3.12 で実行した結果です。ほかの版では違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-bytes/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-bytes/about/">このサイトについて</a></div></div></footer>
+<script src="/python-bytes/assets/app.js" defer></script>
+</body>
+</html>

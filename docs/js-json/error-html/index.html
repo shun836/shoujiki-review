@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JSON.parse の Unexpected token で HTML が出たときの読み方 | JavaScriptのJSON変換ノート</title>
+<meta name="description" content="Unexpected token &#x27;&lt;&#x27; は、読めない場所に &lt; があった合図です。先頭が &lt; なら、URL の誤りやエラーページで HTML が返ったことをまず疑います。">
+<link rel="canonical" href="https://shoujikireview.com/js-json/error-html/">
+<meta property="og:title" content="JSON.parse の Unexpected token で HTML が出たときの読み方 | JavaScriptのJSON変換ノート"><meta property="og:description" content="Unexpected token &#x27;&lt;&#x27; は、読めない場所に &lt; があった合図です。先頭が &lt; なら、URL の誤りやエラーページで HTML が返ったことをまず疑います。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-json/error-html/">
+<link rel="icon" href="/js-json/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-json/_kit/kit.css">
+<link rel="stylesheet" href="/js-json/assets/site.css">
+<link rel="stylesheet" href="/js-json/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"JSON.parse の Unexpected token で HTML が出たときの読み方","description":"Unexpected token '<' は、読めない場所に < があった合図です。先頭が < なら、URL の誤りやエラーページで HTML が返ったことをまず疑います。","url":"https://shoujikireview.com/js-json/error-html/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのJSON変換ノート","url":"https://shoujikireview.com/js-json/","description":"JSON.parse と JSON.stringify でつまずく場面を、1ページに1つずつ確かめるサイトです。字下げ、項目の選び方、日付の戻し方、循環参照、エラー文の読み方を、短いコードと表示の結果で説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"先頭が < 確認クイズ","url":"https://shoujikireview.com/js-json/error-html/#drill","hasPart":[{"@type":"Question","name":"次のコードで表示されるのは？　const t = '<p>500<\/p>'; const ok = '{['.includes(t.trim()[0]); console.log(ok ? 'parse' : 'skip');","acceptedAnswer":{"@type":"Answer","text":"skip"}},{"@type":"Question","name":"通信の結果を parse して Unexpected token '<' が出た。最初に確かめるのは？","acceptedAnswer":{"@type":"Answer","text":"返ってきた本文とステータス"}},{"@type":"Question","name":"URL の打ち間違いで JSON の代わりに案内ページが返るとき、直す場所は？","acceptedAnswer":{"@type":"Answer","text":"呼び出している URL"}},{"@type":"Question","name":"次のコードで表示されるのは？　try { JSON.parse('<p>'); console.log('ok'); } catch (e) { console.log(e.name); }","acceptedAnswer":{"@type":"Answer","text":"SyntaxError"}},{"@type":"Question","name":"エラー文の文字列そのものを条件にして分岐するのを避ける理由は？","acceptedAnswer":{"@type":"Answer","text":"ブラウザや版で言い回しが違うから"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-json/"},{"@type":"ListItem","position":2,"name":"エラーを読む","item":"https://shoujikireview.com/js-json/errors/"},{"@type":"ListItem","position":3,"name":"先頭が <","item":"https://shoujikireview.com/js-json/error-html/"}]}</script>
+</head>
+<body data-base="/js-json/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-json/"><img src="/js-json/_kit/chars/owl.svg" alt="">JavaScriptのJSON変換ノート</a>
+  <nav class="k-nav"><a href="/js-json/katachi/">文字列にする</a><a href="/js-json/erabu/">出力を選ぶ・変える</a><a href="/js-json/modosu/">読み戻す</a><a href="/js-json/errors/">エラーを読む</a><a href="/js-json/ichiran/">索引</a><a href="/js-json/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-json/">トップ</a> › <a href="/js-json/errors/">エラーを読む</a> › 先頭が &lt;</div>
+<span class="k-tag">エラーを読む</span>
+<h1>JSON.parse の Unexpected token で HTML が出たときの読み方</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-json/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">エラー文に、小なり記号と DOCTYPE が出てきたの。</div></div><div class="k-say"><div class="k-who"><img src="/js-json/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">JSON ではなく HTML が届いておる。文字列の直し方より、取りに行った先を疑うのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>Unexpected token <b>&#x27;&lt;&#x27;</b> は、読めない場所に &lt; があった合図です。先頭が &lt; なら、URL の誤りやエラーページで HTML が返ったことをまず疑います。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">コード</p><pre class="code">const body = '&lt;!DOCTYPE html&gt;&lt;p&gt;not found&lt;/p&gt;';&#10;try &#123;&#10;  JSON.parse(body);&#10;&#125; catch (e) &#123;&#10;  console.log(e.message.includes("Unexpected token '&lt;'"));&#10;&#125;&#10;console.log(body.trim().startsWith('&lt;'));</pre><p class="pl">コンソールの表示</p><pre class="out">true&#10;true</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>true</td><td>Edge のエラー文は最初の読めない文字を示す</td></tr><tr><td>2</td><td>true</td><td>先頭を見れば HTML らしいと分かる</td></tr></table></div>
+<h2>本文の先頭と状態の番号を見る</h2>
+<p>通信で受けた場合は、parse の前にステータスと本文の先頭を記録に出します。404 や 500 の案内ページ、ログイン画面が返っている場合があります。エラー文の言い回しはブラウザによって違います。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-json/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">JSON の書き方を直せばいいのかな？</div></div><div class="k-say"><div class="k-who"><img src="/js-json/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">届いたのが別の物なら、直す場所は呼び出し先の方じゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>通信で受けたJSONを扱う人に</small><a href="https://www.amazon.co.jp/s?k=Web%20API%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D%20JSON&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでWeb APIの入門書を探す</a></li><li><small>記号やかっこを打ち間違える人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-json/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="error-html-1"><div class="k-q">問1　次のコードで表示されるのは？　const t = &#x27;&lt;p&gt;500&lt;/p&gt;&#x27;; const ok = &#x27;{[&#x27;.includes(t.trim()[0]); console.log(ok ? &#x27;parse&#x27; : &#x27;skip&#x27;);</div><button type="button">parse</button><button type="button">500</button><button type="button">SyntaxError</button><button type="button" data-ok>skip</button><div class="k-exp" hidden>先頭がかっこでないので parse しない分岐に進みます。</div></div>
+<div class="k-quiz" data-id="error-html-2"><div class="k-q">問2　通信の結果を parse して Unexpected token &#x27;&lt;&#x27; が出た。最初に確かめるのは？</div><button type="button">字下げの数</button><button type="button">reviver の有無</button><button type="button">キーの並び順</button><button type="button" data-ok>返ってきた本文とステータス</button><div class="k-exp" hidden>HTML が返っていることが多いため、中身を見ます。</div></div>
+<div class="k-quiz" data-id="error-html-3"><div class="k-q">問3　URL の打ち間違いで JSON の代わりに案内ページが返るとき、直す場所は？</div><button type="button">catch の中の文言</button><button type="button">画面の文字コードの表示</button><button type="button">parse の2番目の引数</button><button type="button" data-ok>呼び出している URL</button><div class="k-exp" hidden>HTML を無理に読んでも目的のデータはありません。</div></div>
+<div class="k-quiz" data-id="error-html-4"><div class="k-q">問4　次のコードで表示されるのは？　try { JSON.parse(&#x27;&lt;p&gt;&#x27;); console.log(&#x27;ok&#x27;); } catch (e) { console.log(e.name); }</div><button type="button">ok</button><button type="button">TypeError</button><button type="button">NetworkError</button><button type="button" data-ok>SyntaxError</button><div class="k-exp" hidden>HTML が届いた場合も、エラーの種類は SyntaxError です。</div></div>
+<div class="k-quiz" data-id="error-html-5"><div class="k-q">問5　エラー文の文字列そのものを条件にして分岐するのを避ける理由は？</div><button type="button" data-ok>ブラウザや版で言い回しが違うから</button><button type="button">例外が毎回消えるから</button><button type="button">文字列は比べられないから</button><button type="button">message が読めないから</button><div class="k-exp" hidden>分岐には instanceof SyntaxError などを使います。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>予想を書いては消して確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20A4%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで手元用ホワイトボードを探す</a></li><li><small>コードと出力を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-json/error-object/"><b>オブジェクトを parse</b></a><a class="k-card" href="/js-json/error-empty/"><b>途中で終わる</b></a><a class="k-card" href="/js-fetch/json-await/"><b>res.json() にも await</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-json/parse-catch/">← 前: try と catch</a><a href="/js-json/error-object/">次: オブジェクトを parse →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で実行した結果です。Node.js やほかのブラウザでは確かめていません。エラー文の言い回しはブラウザや版で変わることがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-json/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-json/about/">このサイトについて</a></div></div></footer>
+<script src="/js-json/assets/app.js" defer></script>
+</body>
+</html>

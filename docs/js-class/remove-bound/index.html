@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>bindしたメソッドがremoveEventListenerで外せない理由 | JavaScriptのクラスの書き方ノート</title>
+<meta name="description" content="bind は毎回新しい関数を返します。登録した関数を項目に保存し、解除でも同じ物を渡します。">
+<link rel="canonical" href="https://shoujikireview.com/js-class/remove-bound/">
+<meta property="og:title" content="bindしたメソッドがremoveEventListenerで外せない理由 | JavaScriptのクラスの書き方ノート"><meta property="og:description" content="bind は毎回新しい関数を返します。登録した関数を項目に保存し、解除でも同じ物を渡します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-class/remove-bound/">
+<link rel="icon" href="/js-class/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-class/_kit/kit.css">
+<link rel="stylesheet" href="/js-class/assets/site.css">
+<link rel="stylesheet" href="/js-class/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"bindしたメソッドがremoveEventListenerで外せない理由","description":"bind は毎回新しい関数を返します。登録した関数を項目に保存し、解除でも同じ物を渡します。","url":"https://shoujikireview.com/js-class/remove-bound/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのクラスの書き方ノート","url":"https://shoujikireview.com/js-class/","description":"class でつまずく場面を、1ページに1つずつ確かめるサイトです。constructor、継承と super、static、# の付いた項目、getter と setter、メソッドを渡したときを、短いコードと表示の結果で説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"bindと解除 確認クイズ","url":"https://shoujikireview.com/js-class/remove-bound/#drill","hasPart":[{"@type":"Question","name":"次のコードの表示の順は？　class W { n() { } } const w = new W(); const f = w.n.bind(w); console.log(f === f); console.log(f === w.n);","acceptedAnswer":{"@type":"Answer","text":"true → false"}},{"@type":"Question","name":"removeEventListener('click', () => this.close()) で解除できない理由は？","acceptedAnswer":{"@type":"Answer","text":"書くたびに別の関数になるから"}},{"@type":"Question","name":"解除に失敗したとき、removeEventListener はエラーを出す？","acceptedAnswer":{"@type":"Answer","text":"出さずに何もしない"}},{"@type":"Question","name":"次のコードで表示されるのは？　const t = new EventTarget(); let c = 0; const h = () => c++; t.addEventListener('x', h); t.removeEventListener('x', h); t.dispatchEvent(new Event('x')); console.log(c);","acceptedAnswer":{"@type":"Answer","text":"0"}},{"@type":"Question","name":"イベントを登録する画面部品を何度も作り直すと反応が重なる。見直す点は？","acceptedAnswer":{"@type":"Answer","text":"捨てる時の解除に同じ関数を使う"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-class/"},{"@type":"ListItem","position":2,"name":"メソッドを渡す","item":"https://shoujikireview.com/js-class/watasu/"},{"@type":"ListItem","position":3,"name":"bindと解除","item":"https://shoujikireview.com/js-class/remove-bound/"}]}</script>
+</head>
+<body data-base="/js-class/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-class/"><img src="/js-class/_kit/chars/owl.svg" alt="">JavaScriptのクラスの書き方ノート</a>
+  <nav class="k-nav"><a href="/js-class/kihon/">classの基本</a><a href="/js-class/member/">getterとstatic</a><a href="/js-class/private/">#の付いた項目</a><a href="/js-class/keishou/">継承とsuper</a><a href="/js-class/watasu/">メソッドを渡す</a><a href="/js-class/ichiran/">索引</a><a href="/js-class/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-class/">トップ</a> › <a href="/js-class/watasu/">メソッドを渡す</a> › bindと解除</div>
+<span class="k-tag">メソッドを渡す</span>
+<h1>bindしたメソッドがremoveEventListenerで外せない理由</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-class/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">add と remove の両方で this.on.bind(this) と書いたのに、外れないの。</div></div><div class="k-say"><div class="k-who"><img src="/js-class/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">bind は呼ぶたびに別の関数を作る。同じ物を取っておくのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>bind は毎回新しい関数を返します</b>。登録した関数を項目に保存し、解除でも同じ物を渡します。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">コード (普通の script で実行)</p><pre class="code">const bus = new EventTarget();&#10;class View &#123;&#10;  count = 0;&#10;  on() &#123; this.count++; &#125;&#10;  kept = this.on.bind(this);&#10;&#125;&#10;const v = new View();&#10;bus.addEventListener('a', v.on.bind(v));&#10;bus.removeEventListener('a', v.on.bind(v));&#10;bus.addEventListener('b', v.kept);&#10;bus.removeEventListener('b', v.kept);&#10;bus.dispatchEvent(new Event('a'));&#10;bus.dispatchEvent(new Event('b'));&#10;console.log(v.count);&#10;console.log(v.on.bind(v) === v.on.bind(v));</pre><p class="pl">コンソールの表示</p><pre class="out">1&#10;false</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>1</td><td>a の登録だけが残り、1回数える</td></tr><tr><td>2</td><td>false</td><td>同じ書き方でも別の関数</td></tr></table></div>
+<h2>登録した物そのものを渡す</h2>
+<p>constructor かフィールドで1回だけ bind して、その項目を add と remove の両方に使います。画面の部品を捨てる時の解除もこれで書けます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-class/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">見た目が同じ式なら、同じ関数とみなされる？</div></div><div class="k-say"><div class="k-who"><img src="/js-class/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">みなされぬ。比べるのは関数の実体じゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>画面の操作を受ける処理を書く人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20DOM%20%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでDOMとイベントの本を探す</a></li><li><small>かっこや # を打ち間違える人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-class/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="remove-bound-1"><div class="k-q">問1　次のコードの表示の順は？　class W { n() { } } const w = new W(); const f = w.n.bind(w); console.log(f === f); console.log(f === w.n);</div><button type="button">false → false</button><button type="button">false → true</button><button type="button" data-ok>true → false</button><button type="button">true → true</button><div class="k-exp" hidden>保存した f は自分自身と同じですが、元のメソッドとは別の関数です。</div></div>
+<div class="k-quiz" data-id="remove-bound-2"><div class="k-q">問2　removeEventListener(&#x27;click&#x27;, () =&gt; this.close()) で解除できない理由は？</div><button type="button">this が無いから</button><button type="button">click は解除不可だから</button><button type="button" data-ok>書くたびに別の関数になるから</button><button type="button">アロー関数は登録不可だから</button><div class="k-exp" hidden>登録時の関数を保存して渡します。</div></div>
+<div class="k-quiz" data-id="remove-bound-3"><div class="k-q">問3　解除に失敗したとき、removeEventListener はエラーを出す？</div><button type="button">false を返して停止する</button><button type="button">全部の登録を消す</button><button type="button" data-ok>出さずに何もしない</button><button type="button">TypeError を出す</button><div class="k-exp" hidden>そのため、外れていないことに気づきにくくなります。</div></div>
+<div class="k-quiz" data-id="remove-bound-4"><div class="k-q">問4　次のコードで表示されるのは？　const t = new EventTarget(); let c = 0; const h = () =&gt; c++; t.addEventListener(&#x27;x&#x27;, h); t.removeEventListener(&#x27;x&#x27;, h); t.dispatchEvent(new Event(&#x27;x&#x27;)); console.log(c);</div><button type="button">2</button><button type="button" data-ok>0</button><button type="button">1</button><button type="button">&#117;ndefined</button><div class="k-exp" hidden>同じ関数を渡したので解除され、呼ばれません。</div></div>
+<div class="k-quiz" data-id="remove-bound-5"><div class="k-q">問5　イベントを登録する画面部品を何度も作り直すと反応が重なる。見直す点は？</div><button type="button">bind を2回重ねる</button><button type="button">class 名を毎回変える</button><button type="button">event 名を長くする</button><button type="button" data-ok>捨てる時の解除に同じ関数を使う</button><div class="k-exp" hidden>解除できていない古い登録が残ると、重なって動きます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>表示の順を何度も予想したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20A4%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで手元用ホワイトボードを探す</a></li><li><small>コードと実行結果を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-class/handle-event/"><b>handleEvent</b></a><a class="k-card" href="/js-class/callback-method/"><b>mapに渡す</b></a><a class="k-card" href="/js-event/remove-listener/"><b>removeEventListener が効かないとき</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-class/arrow-field-override/">← 前: アロー関数の項目</a><a href="/js-class/handle-event/">次: handleEvent →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で実行した結果です。Node.js やほかのブラウザでは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-class/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-class/about/">このサイトについて</a></div></div></footer>
+<script src="/js-class/assets/app.js" defer></script>
+</body>
+</html>

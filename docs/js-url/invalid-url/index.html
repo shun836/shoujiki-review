@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>new URL が TypeError になる原因｜URL.canParse で先に調べる | JavaScriptのURLとURLSearchParamsノート</title>
+<meta name="description" content="基準を渡さない new URL には、https: などの方式から書いた文字列が必要です。読めないと TypeError になります。">
+<link rel="canonical" href="https://shoujikireview.com/js-url/invalid-url/">
+<meta property="og:title" content="new URL が TypeError になる原因｜URL.canParse で先に調べる | JavaScriptのURLとURLSearchParamsノート"><meta property="og:description" content="基準を渡さない new URL には、https: などの方式から書いた文字列が必要です。読めないと TypeError になります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-url/invalid-url/">
+<link rel="icon" href="/js-url/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-url/_kit/kit.css">
+<link rel="stylesheet" href="/js-url/assets/site.css">
+<link rel="stylesheet" href="/js-url/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"new URL が TypeError になる原因｜URL.canParse で先に調べる","description":"基準を渡さない new URL には、https: などの方式から書いた文字列が必要です。読めないと TypeError になります。","url":"https://shoujikireview.com/js-url/invalid-url/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのURLとURLSearchParamsノート","url":"https://shoujikireview.com/js-url/","description":"URL オブジェクトと URLSearchParams でつまずく場面を、1ページに1つずつ確かめるサイトです。部品の読み取り、項目の追加と削除、同じ名前、空白と +、相対の指定を、短いコードと表示の結果で説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"new URL のエラー 確認クイズ","url":"https://shoujikireview.com/js-url/invalid-url/#drill","hasPart":[{"@type":"Question","name":"コンソールに表示されるのは？　console.log(URL.canParse('/menu'), URL.canParse('/menu', 'https://example.com'));","acceptedAnswer":{"@type":"Answer","text":"false true"}},{"@type":"Question","name":"利用者が入力した文字列を、http か https のリンクとしてだけ受け付けたい。URL.canParse の後に確かめるのは？","acceptedAnswer":{"@type":"Answer","text":"new URL で作った値の protocol"}},{"@type":"Question","name":"new URL(input) で、input が空の文字列だった場合に起きることは？","acceptedAnswer":{"@type":"Answer","text":"TypeError が投げられる"}},{"@type":"Question","name":"コンソールに表示されるのは？　console.log(new URL('mailto:info@example.com').protocol);","acceptedAnswer":{"@type":"Answer","text":"mailto:"}},{"@type":"Question","name":"URL.canParse(text) の戻り値の型は？","acceptedAnswer":{"@type":"Answer","text":"真偽値"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-url/"},{"@type":"ListItem","position":2,"name":"URL を読み取る","item":"https://shoujikireview.com/js-url/yomu/"},{"@type":"ListItem","position":3,"name":"new URL のエラー","item":"https://shoujikireview.com/js-url/invalid-url/"}]}</script>
+</head>
+<body data-base="/js-url/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-url/"><img src="/js-url/_kit/chars/owl.svg" alt="">JavaScriptのURLとURLSearchParamsノート</a>
+  <nav class="k-nav"><a href="/js-url/yomu/">URL を読み取る</a><a href="/js-url/kasanari/">同じ名前の項目</a><a href="/js-url/kakikae/">クエリを書きかえる</a><a href="/js-url/kumi/">組み立てと相対指定</a><a href="/js-url/moji/">空白と記号の変換</a><a href="/js-url/ichiran/">索引</a><a href="/js-url/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-url/">トップ</a> › <a href="/js-url/yomu/">URL を読み取る</a> › new URL のエラー</div>
+<span class="k-tag">URL を読み取る</span>
+<h1>new URL が TypeError になる原因｜URL.canParse で先に調べる</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-url/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">入力欄の example.com を new URL に渡したら、止まってしまったの。</div></div><div class="k-say"><div class="k-who"><img src="/js-url/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">先頭の https:// が無いと、単独では URL として読めぬのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>基準を渡さない new URL には、https: などの方式から書いた文字列が必要</b>です。読めないと TypeError になります。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">コード</p><pre class="code">console.log(URL.canParse('example.com'));&#10;console.log(URL.canParse('https://example.com'));&#10;try &#123; new URL('example.com'); &#125; catch (e) &#123; console.log(e.name); &#125;</pre><p class="pl">コンソールの表示</p><pre class="out">false&#10;true&#10;TypeError</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>false</td><td>方式が無いので読めない</td></tr><tr><td>2</td><td>true</td><td>方式から書いてあるので読める</td></tr><tr><td>3</td><td>TypeError</td><td>読めない文字列は例外になる</td></tr></table></div>
+<h2>例外にする前に調べる</h2>
+<p>利用者の入力は、URL.canParse で確かめてから new URL に渡すか、try で囲みます。canParse が true でも、https とは限りません。開いてよいかは protocol を別に確かめます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-url/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">canParse が true なら、安全なリンクと考えていい？</div></div><div class="k-say"><div class="k-who"><img src="/js-url/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">それは早い。javascript: や mailto: で始まる文字列も読めるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>入力チェックの書き方を学びたい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E3%83%95%E3%82%A9%E3%83%BC%E3%83%A0%20%E5%85%A5%E5%8A%9B%E3%83%81%E3%82%A7%E3%83%83%E3%82%AF%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでフォーム実装の解説書を探す</a></li><li><small>出力を消して何度も予想したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20A4%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで手元用ホワイトボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-url/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="invalid-url-1"><div class="k-q">問1　コンソールに表示されるのは？　console.log(URL.canParse(&#x27;/menu&#x27;), URL.canParse(&#x27;/menu&#x27;, &#x27;https://example.com&#x27;));</div><button type="button">false false</button><button type="button">true true</button><button type="button" data-ok>false true</button><button type="button">true false</button><div class="k-exp" hidden>相対の書き方は、基準の URL を渡したときだけ読めます。</div></div>
+<div class="k-quiz" data-id="invalid-url-2"><div class="k-q">問2　利用者が入力した文字列を、http か https のリンクとしてだけ受け付けたい。URL.canParse の後に確かめるのは？</div><button type="button">search が空かどうか</button><button type="button" data-ok>new URL で作った値の protocol</button><button type="button">文字列の長さ</button><button type="button">pathname が / かどうか</button><div class="k-exp" hidden>canParse は読めるかを見るだけで、方式の種類は制限しません。</div></div>
+<div class="k-quiz" data-id="invalid-url-3"><div class="k-q">問3　new URL(input) で、input が空の文字列だった場合に起きることは？</div><button type="button" data-ok>TypeError が投げられる</button><button type="button">今のページの URL になる</button><button type="button">null が返る</button><button type="button">空の URL オブジェクトが返る</button><div class="k-exp" hidden>基準が無ければ、空の文字列は URL として読めません。</div></div>
+<div class="k-quiz" data-id="invalid-url-4"><div class="k-q">問4　コンソールに表示されるのは？　console.log(new URL(&#x27;mailto:info@example.com&#x27;).protocol);</div><button type="button">TypeError</button><button type="button">info:</button><button type="button">https:</button><button type="button" data-ok>mailto:</button><div class="k-exp" hidden>mailto: も方式のある URL として読めます。protocol は : まで含みます。</div></div>
+<div class="k-quiz" data-id="invalid-url-5"><div class="k-q">問5　URL.canParse(text) の戻り値の型は？</div><button type="button">文字列</button><button type="button">例外だけで値は無い</button><button type="button" data-ok>真偽値</button><button type="button">URL オブジェクトか null</button><div class="k-exp" hidden>読めれば true、読めなければ false で、例外は投げません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>コードとコンソールを並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li><li><small>本を開いたままコードを打ちたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E6%9B%B8%E8%A6%8B%E5%8F%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでブックスタンドを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-url/get-null/"><b>get の null</b></a><a class="k-card" href="/js-url/number-string/"><b>クエリの値は文字列</b></a><a class="k-card" href="/javascript-drill/lessons/try-catch/"><b>try と catch (JavaScriptドリル)</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-url/search-pathname/">← 前: search と hash の記号</a><a href="/js-url/get-null/">次: get の null →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で実行した結果です。Node.js やほかのブラウザでは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-url/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-url/about/">このサイトについて</a></div></div></footer>
+<script src="/js-url/assets/app.js" defer></script>
+</body>
+</html>

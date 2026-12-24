@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>カンマ入りの&quot;1,200&quot;を数値にする｜NaNや1になる理由 | JavaScriptの数の変換と丸め</title>
+<meta name="description" content="Number(s.replaceAll(&quot;,&quot;, &quot;&quot;)) とします。そのまま渡すと Number は NaN、parseInt はカンマの前の 1 を返します。">
+<link rel="canonical" href="https://shoujikireview.com/js-suuji/comma-kazu/">
+<meta property="og:title" content="カンマ入りの&quot;1,200&quot;を数値にする｜NaNや1になる理由 | JavaScriptの数の変換と丸め"><meta property="og:description" content="Number(s.replaceAll(&quot;,&quot;, &quot;&quot;)) とします。そのまま渡すと Number は NaN、parseInt はカンマの前の 1 を返します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-suuji/comma-kazu/">
+<link rel="icon" href="/js-suuji/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-suuji/_kit/kit.css">
+<link rel="stylesheet" href="/js-suuji/assets/site.css">
+<link rel="stylesheet" href="/js-suuji/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"カンマ入りの\"1,200\"を数値にする｜NaNや1になる理由","description":"Number(s.replaceAll(\",\", \"\")) とします。そのまま渡すと Number は NaN、parseInt はカンマの前の 1 を返します。","url":"https://shoujikireview.com/js-suuji/comma-kazu/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptの数の変換と丸め","url":"https://shoujikireview.com/js-suuji/","description":"「数にしたい」「丸めたい」で手が止まる場面を1ページずつに分け、JavaScript の書き方とブラウザで実行した表示をまとめました。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"カンマ入りを数に 確認クイズ","url":"https://shoujikireview.com/js-suuji/comma-kazu/#drill","hasPart":[{"@type":"Question","name":"次の JavaScript を実行すると表示されるのはどれ？ console.log(parseInt(\"12,800\", 10) * 2);","acceptedAnswer":{"@type":"Answer","text":"24"}},{"@type":"Question","name":"次の JavaScript を実行すると表示されるのはどれ？ console.log(Number(\"9,800\".replace(\",\", \"\")) + 200);","acceptedAnswer":{"@type":"Answer","text":"10000"}},{"@type":"Question","name":"\"3,500,000\" を Number(s.replace(\",\", \"\")) で数にすると NaN になった。理由はどれ？","acceptedAnswer":{"@type":"Answer","text":"2つ目のカンマが残っているから"}},{"@type":"Question","name":"価格の文字列 \"2,000\" を parseInt で数にしている。どんな形で不具合が出る？","acceptedAnswer":{"@type":"Answer","text":"エラーは出ず、2 として計算が進む"}},{"@type":"Question","name":"カンマを消してから数にする処理に、小数点をカンマで書く \"2,5\" が入力された。結果はどうなる？","acceptedAnswer":{"@type":"Answer","text":"25 になってしまう"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-suuji/"},{"@type":"ListItem","position":2,"name":"文字列を数にする","item":"https://shoujikireview.com/js-suuji/moji/"},{"@type":"ListItem","position":3,"name":"カンマ入りを数に","item":"https://shoujikireview.com/js-suuji/comma-kazu/"}]}</script>
+</head>
+<body data-base="/js-suuji/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-suuji/"><img src="/js-suuji/_kit/chars/owl.svg" alt="">JavaScriptの数の変換と丸め</a>
+  <nav class="k-nav"><a href="/js-suuji/moji/">文字列を数にする</a><a href="/js-suuji/hantei/">NaNと値の判定</a><a href="/js-suuji/marume/">丸めと範囲</a><a href="/js-suuji/keta/">桁と表示</a><a href="/js-suuji/nyuryoku/">入力欄の値</a><a href="/js-suuji/ichiran/">索引</a><a href="/js-suuji/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-suuji/">トップ</a> › <a href="/js-suuji/moji/">文字列を数にする</a> › カンマ入りを数に</div>
+<span class="k-tag">文字列を数にする</span>
+<h1>カンマ入りの&quot;1,200&quot;を数値にする｜NaNや1になる理由</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-suuji/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">表から写した「1,200」を数にしたら、1 になったの。</div></div><div class="k-say"><div class="k-who"><img src="/js-suuji/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">parseInt はカンマの手前で読むのをやめる。先にカンマを全部取り除いてから Number にするのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>Number(s.replaceAll(&quot;,&quot;, &quot;&quot;))</b> とします。そのまま渡すと Number は NaN、parseInt はカンマの前の 1 を返します。</div>
+<h2>ブラウザで実行した例</h2>
+<p class="pl">コード</p><pre class="code">const s = "1,234,500";&#10;console.log(Number(s));&#10;console.log(parseInt(s, 10));&#10;console.log(Number(s.replaceAll(",", "")));</pre><p class="pl">コンソールの表示</p><pre class="out">NaN&#10;1&#10;1234500</pre>
+<div class="k-point"><b>replace ではカンマが残る</b>replace に文字列を渡すと、置きかわるのは最初の1か所だけです。100万以上の数はカンマが2つ以上あります。</div>
+<h2>値ごとの結果</h2>
+<div class="k-table"><table><tr><th>書き方</th><th>結果</th><th>見るところ</th></tr><tr><td>Number(&quot;1,200&quot;)</td><td>NaN</td><td>カンマは数の一部にならない</td></tr><tr><td>parseInt(&quot;1,200&quot;, 10)</td><td>1</td><td>カンマの前まで</td></tr><tr><td>Number(&quot;1,234,500&quot;.replace(&quot;,&quot;, &quot;&quot;))</td><td>NaN</td><td>2つ目が残る</td></tr><tr><td>Number(&quot;1,234,500&quot;.replace(/,/g, &quot;&quot;))</td><td>1234500</td><td>g 付きの正規表現</td></tr></table></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-suuji/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">parseInt ならエラーにならないから、こっちで安心？</div></div><div class="k-say"><div class="k-who"><img src="/js-suuji/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">黙って 1 を返すほうが危ないぞ。1200円の品が1円になる。NaN なら気づけるのじゃ。</div></div></div>
+<div class="k-warn"><b>気をつけること</b>国や地域によっては、カンマが小数点を表します。&quot;1,5&quot; のような入力がありうる画面では、カンマをただ消すと 15 になります。</div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>メソッド名を手元で引きながら書きたい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScript の逆引き本を探す</a></li><li><small>入力の形を正規表現で調べる書き方に迷う人に</small><a href="https://www.amazon.co.jp/s?k=%E6%AD%A3%E8%A6%8F%E8%A1%A8%E7%8F%BE%20%E5%85%A5%E9%96%80%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正規表現の本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-suuji/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="comma-kazu-1"><div class="k-q">問1　次の JavaScript を実行すると表示されるのはどれ？ console.log(parseInt(&quot;12,800&quot;, 10) * 2);</div><button type="button">NaN</button><button type="button" data-ok>24</button><button type="button">25600</button><div class="k-exp" hidden>parseInt は 12 で読むのをやめるので、12×2 です。</div></div>
+<div class="k-quiz" data-id="comma-kazu-2"><div class="k-q">問2　次の JavaScript を実行すると表示されるのはどれ？ console.log(Number(&quot;9,800&quot;.replace(&quot;,&quot;, &quot;&quot;)) + 200);</div><button type="button">NaN</button><button type="button" data-ok>10000</button><button type="button">9800200</button><div class="k-exp" hidden>カンマが1つなので replace でも消え、9800+200 になります。</div></div>
+<div class="k-quiz" data-id="comma-kazu-3"><div class="k-q">問3　&quot;3,500,000&quot; を Number(s.replace(&quot;,&quot;, &quot;&quot;)) で数にすると NaN になった。理由はどれ？</div><button type="button" data-ok>2つ目のカンマが残っているから</button><button type="button">0 が6個以上続くと読めないから</button><button type="button">数が大きすぎて扱えないから</button><div class="k-exp" hidden>文字列を指定した replace は最初の1か所だけを置きかえます。replaceAll を使います。</div></div>
+<div class="k-quiz" data-id="comma-kazu-4"><div class="k-q">問4　価格の文字列 &quot;2,000&quot; を parseInt で数にしている。どんな形で不具合が出る？</div><button type="button">例外が出て処理が止まる</button><button type="button">NaN になり、画面に NaN と出る</button><button type="button" data-ok>エラーは出ず、2 として計算が進む</button><div class="k-exp" hidden>parseInt は読めた所までの数を返します。失敗の印が何も出ないので、合計が合わなくなって初めて気づきます。</div></div>
+<div class="k-quiz" data-id="comma-kazu-5"><div class="k-q">問5　カンマを消してから数にする処理に、小数点をカンマで書く &quot;2,5&quot; が入力された。結果はどうなる？</div><button type="button">2.5 と正しく読まれる</button><button type="button" data-ok>25 になってしまう</button><button type="button">NaN になって止まる</button><div class="k-exp" hidden>カンマを消すと &quot;25&quot; になります。小数点の書き方が違う入力は、消す前に扱いを決めておきます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>JavaScript の型と数の扱いを基礎から学び直す人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScript の入門書を探す</a></li><li><small>ノートパソコンの画面が低くて首がつらい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%8E%E3%83%BC%E3%83%88%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E6%8A%98%E3%82%8A%E3%81%9F%E3%81%9F%E3%81%BF&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでパソコンスタンドを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-suuji/zenkaku/"><b>全角の数字を数に</b></a><a class="k-card" href="/js-suuji/tanni-tsuki/"><b>単位付きから数を取る</b></a><a class="k-card" href="/js-suuji/yuukou/"><b>数かどうかの判定</b></a><a class="k-card" href="/js-mojiretsu/to-number/"><b>Number と parseInt の基本の違い</b><small>姉妹サイト</small></a><a class="k-card" href="/js-mojiretsu/comma/"><b>数値にカンマを付ける方法</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-suuji/karamoji/">← 前: 空欄が0になる</a><a href="/js-suuji/zenkaku/">次: 全角の数字を数に →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例・表・クイズのコードはブラウザで実行し、表示内容を照合しました。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-suuji/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-suuji/about/">このサイトについて</a></div></div></footer>
+<script src="/js-suuji/assets/app.js" defer></script>
+</body>
+</html>

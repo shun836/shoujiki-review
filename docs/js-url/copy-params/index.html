@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>new URLSearchParams(url.search) は切り離した写し｜元の URL は変わらない | JavaScriptのURLとURLSearchParamsノート</title>
+<meta name="description" content="new URLSearchParams(url.search) は独立した写しです。元の URL を変えるには、写しを url.search に戻します。">
+<link rel="canonical" href="https://shoujikireview.com/js-url/copy-params/">
+<meta property="og:title" content="new URLSearchParams(url.search) は切り離した写し｜元の URL は変わらない | JavaScriptのURLとURLSearchParamsノート"><meta property="og:description" content="new URLSearchParams(url.search) は独立した写しです。元の URL を変えるには、写しを url.search に戻します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-url/copy-params/">
+<link rel="icon" href="/js-url/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-url/_kit/kit.css">
+<link rel="stylesheet" href="/js-url/assets/site.css">
+<link rel="stylesheet" href="/js-url/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"new URLSearchParams(url.search) は切り離した写し｜元の URL は変わらない","description":"new URLSearchParams(url.search) は独立した写しです。元の URL を変えるには、写しを url.search に戻します。","url":"https://shoujikireview.com/js-url/copy-params/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのURLとURLSearchParamsノート","url":"https://shoujikireview.com/js-url/","description":"URL オブジェクトと URLSearchParams でつまずく場面を、1ページに1つずつ確かめるサイトです。部品の読み取り、項目の追加と削除、同じ名前、空白と +、相対の指定を、短いコードと表示の結果で説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"写しを作る 確認クイズ","url":"https://shoujikireview.com/js-url/copy-params/#drill","hasPart":[{"@type":"Question","name":"コンソールに表示されるのは？　console.log(new URLSearchParams('?id=7').get('id'));","acceptedAnswer":{"@type":"Answer","text":"7"}},{"@type":"Question","name":"今の URL は変えず、page だけ違うリンクの文字列を作りたい。最初にすることは？","acceptedAnswer":{"@type":"Answer","text":"クエリの写しを作る"}},{"@type":"Question","name":"写しの URLSearchParams を p とする。変更後の内容を url に入れる代入は？","acceptedAnswer":{"@type":"Answer","text":"url.search = p.toString()"}},{"@type":"Question","name":"コンソールに表示されるのは？　const u = new URL('https://example.com/?t=a'); const p = new URLSearchParams(u.searchParams); p.append('t', 'b'); console.log(u.search);","acceptedAnswer":{"@type":"Answer","text":"?t=a"}},{"@type":"Question","name":"new URLSearchParams に URL 全体の文字列 https://example.com/?a=1 を渡し、a を get すると？","acceptedAnswer":{"@type":"Answer","text":"null"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-url/"},{"@type":"ListItem","position":2,"name":"クエリを書きかえる","item":"https://shoujikireview.com/js-url/kakikae/"},{"@type":"ListItem","position":3,"name":"写しを作る","item":"https://shoujikireview.com/js-url/copy-params/"}]}</script>
+</head>
+<body data-base="/js-url/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-url/"><img src="/js-url/_kit/chars/owl.svg" alt="">JavaScriptのURLとURLSearchParamsノート</a>
+  <nav class="k-nav"><a href="/js-url/yomu/">URL を読み取る</a><a href="/js-url/kasanari/">同じ名前の項目</a><a href="/js-url/kakikae/">クエリを書きかえる</a><a href="/js-url/kumi/">組み立てと相対指定</a><a href="/js-url/moji/">空白と記号の変換</a><a href="/js-url/ichiran/">索引</a><a href="/js-url/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-url/">トップ</a> › <a href="/js-url/kakikae/">クエリを書きかえる</a> › 写しを作る</div>
+<span class="k-tag">クエリを書きかえる</span>
+<h1>new URLSearchParams(url.search) は切り離した写し｜元の URL は変わらない</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-url/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">URLSearchParams を作って set したのに、url が変わらないの。</div></div><div class="k-say"><div class="k-who"><img src="/js-url/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">new で作ると、中身を写した別の入れ物になるのじゃ。元とはつながっておらぬ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>new URLSearchParams(url.search) は独立した写し</b>です。元の URL を変えるには、写しを url.search に戻します。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">コード</p><pre class="code">const u = new URL('https://example.com/?page=1');&#10;const p = new URLSearchParams(u.search);&#10;p.set('page', '2');&#10;console.log(u.search);&#10;u.search = p.toString();&#10;console.log(u.search);</pre><p class="pl">コンソールの表示</p><pre class="out">?page=1&#10;?page=2</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>?page=1</td><td>写しを変えても元はそのまま</td></tr><tr><td>2</td><td>?page=2</td><td>戻すと反映される</td></tr></table></div>
+<h2>写しが役立つ場面</h2>
+<p>今の条件を残したまま「次のページ」のリンクを作るときは、写しを作って書きかえると元が汚れません。渡す文字列の先頭の ? は1つだけ取り除かれるので、search をそのまま渡せます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-url/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">? が付いたまま渡すと、名前が ?page にならない？</div></div><div class="k-say"><div class="k-who"><img src="/js-url/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">先頭の ? 1つは外してくれるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>元と写しの関係を図にして覚えたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20A4%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで手元用ホワイトボードを探す</a></li><li><small>操作の順を付せんで並べて確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E6%AD%A3%E6%96%B9%E5%BD%A2%2075mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正方形の付せんを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-url/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="copy-params-1"><div class="k-q">問1　コンソールに表示されるのは？　console.log(new URLSearchParams(&#x27;?id=7&#x27;).get(&#x27;id&#x27;));</div><button type="button" data-ok>7</button><button type="button">null</button><button type="button">id</button><button type="button">?id=7</button><div class="k-exp" hidden>先頭の ? は取り除かれ、名前は id になります。</div></div>
+<div class="k-quiz" data-id="copy-params-2"><div class="k-q">問2　今の URL は変えず、page だけ違うリンクの文字列を作りたい。最初にすることは？</div><button type="button">url.href を配列にする</button><button type="button" data-ok>クエリの写しを作る</button><button type="button">url.searchParams を直接 set する</button><button type="button">url.search を空にする</button><div class="k-exp" hidden>url.searchParams を直接変えると、元の url まで変わります。</div></div>
+<div class="k-quiz" data-id="copy-params-3"><div class="k-q">問3　写しの URLSearchParams を p とする。変更後の内容を url に入れる代入は？</div><button type="button">url.pathname = p.toString()</button><button type="button">url.hash = p.toString()</button><button type="button" data-ok>url.search = p.toString()</button><button type="button">url.searchParams = p</button><div class="k-exp" hidden>searchParams は読み取り専用の項目なので、search に文字列を入れます。</div></div>
+<div class="k-quiz" data-id="copy-params-4"><div class="k-q">問4　コンソールに表示されるのは？　const u = new URL(&#x27;https://example.com/?t=a&#x27;); const p = new URLSearchParams(u.searchParams); p.append(&#x27;t&#x27;, &#x27;b&#x27;); console.log(u.search);</div><button type="button">?t=a&amp;t=b</button><button type="button">何も表示されない (空の文字列)</button><button type="button" data-ok>?t=a</button><button type="button">?t=b</button><div class="k-exp" hidden>searchParams を渡しても、できるのは中身を写した別の入れ物です。</div></div>
+<div class="k-quiz" data-id="copy-params-5"><div class="k-q">問5　new URLSearchParams に URL 全体の文字列 https://example.com/?a=1 を渡し、a を get すると？</div><button type="button">TypeError</button><button type="button" data-ok>null</button><button type="button">https://example.com/</button><button type="button">1</button><div class="k-exp" hidden>URL 全体は解析されず、名前が https://example.com/?a になります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>記号やかっこを打ち間違える人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li><li><small>通信とURLの流れを紙に図で書きたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでA4の方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-url/append-set/"><b>append と set</b></a><a class="k-card" href="/js-url/delete-param/"><b>項目を消す</b></a><a class="k-card" href="/javascript-drill/lessons/spread-rest/"><b>スプレッド構文 (JavaScriptドリル)</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-url/live-params/">← 前: searchParams と href</a><a href="/js-url/object-init/">次: オブジェクトから作る →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で実行した結果です。Node.js やほかのブラウザでは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-url/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-url/about/">このサイトについて</a></div></div></footer>
+<script src="/js-url/assets/app.js" defer></script>
+</body>
+</html>

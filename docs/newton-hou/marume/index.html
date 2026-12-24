@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ε を小さくしすぎると終わらない｜倍精度の限界と最大反復回数 | ニュートン法と二分法の計算 1型1ページ</title>
+<meta name="description" content="倍精度では 1.4 付近の隣り合う数の間隔が約 2.2×10⁻¹⁶ です。それより小さい幅は作れないので、最大反復回数も決めます。">
+<link rel="canonical" href="https://shoujikireview.com/newton-hou/marume/">
+<meta property="og:title" content="ε を小さくしすぎると終わらない｜倍精度の限界と最大反復回数 | ニュートン法と二分法の計算 1型1ページ"><meta property="og:description" content="倍精度では 1.4 付近の隣り合う数の間隔が約 2.2×10⁻¹⁶ です。それより小さい幅は作れないので、最大反復回数も決めます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/newton-hou/marume/">
+<link rel="icon" href="/newton-hou/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/newton-hou/_kit/kit.css">
+<link rel="stylesheet" href="/newton-hou/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"ε を小さくしすぎると終わらない｜倍精度の限界と最大反復回数","description":"倍精度では 1.4 付近の隣り合う数の間隔が約 2.2×10⁻¹⁶ です。それより小さい幅は作れないので、最大反復回数も決めます。","url":"https://shoujikireview.com/newton-hou/marume/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"ニュートン法と二分法の計算 1型1ページ","url":"https://shoujikireview.com/newton-hou/","description":"式の作り方、1回ごとの表、近づく速さ、失敗する初期値、停止条件を、考え方1つにつき1ページにまとめた大学1年向けの練習サイトです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"丸めと打ち切り 確認クイズ","url":"https://shoujikireview.com/newton-hou/marume/#drill","hasPart":[{"@type":"Question","name":"区間 [1, 2] の二分法を倍精度で行うとき、while b−a>1e-20 と書くとどうなる？","acceptedAnswer":{"@type":"Answer","text":"隣り合う数で幅が縮まず、終わらない"}},{"@type":"Question","name":"倍精度で 1 と 2 の間の隣り合う数の間隔は？","acceptedAnswer":{"@type":"Answer","text":"2⁻⁵²"}},{"@type":"Question","name":"反復のプログラムに最大反復回数を入れる主な理由は？","acceptedAnswer":{"@type":"Answer","text":"収束しない場合でも必ず終わるようにする"}},{"@type":"Question","name":"最大反復回数に達して打ち切ったとき、プログラムがしてはいけないのは？","acceptedAnswer":{"@type":"Answer","text":"最後の値を収束した解として黙って返す"}},{"@type":"Question","name":"二分法の中点が a か b とまったく同じになった (倍精度)。意味することは？","acceptedAnswer":{"@type":"Answer","text":"a と b の間に表せる数がもうない"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/newton-hou/"},{"@type":"ListItem","position":2,"name":"止める条件","item":"https://shoujikireview.com/newton-hou/tomeru/"},{"@type":"ListItem","position":3,"name":"丸めと打ち切り","item":"https://shoujikireview.com/newton-hou/marume/"}]}</script>
+</head>
+<body data-base="/newton-hou/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/newton-hou/"><img src="/newton-hou/_kit/chars/owl.svg" alt="">ニュートン法と二分法の計算 1型1ページ</a>
+  <nav class="k-nav"><a href="/newton-hou/shiki/">式の作り方</a><a href="/newton-hou/hyou/">反復の表</a><a href="/newton-hou/nibun/">二分法</a><a href="/newton-hou/hayasa/">速さ</a><a href="/newton-hou/shippai/">失敗する例</a><a href="/newton-hou/tomeru/">停止条件</a><a href="/newton-hou/ichiran/">索引</a><a href="/newton-hou/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/newton-hou/">トップ</a> › <a href="/newton-hou/tomeru/">止める条件</a> › 丸めと打ち切り</div>
+<span class="k-tag">止める条件</span>
+<h1>ε を小さくしすぎると終わらない｜倍精度の限界と最大反復回数</h1>
+<div class="k-meta"><span>自作の問題</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/newton-hou/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">ε を 10⁻²⁰ にすれば、もっと正確な値になりますか？</div></div><div class="k-say"><div class="k-who"><img src="/newton-hou/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">ならぬ。倍精度の小数は約16桁までしか区別できず、条件が満たされぬまま回り続けることがあるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>倍精度では 1.4 付近の隣り合う数の間隔が約 <b>2.2×10⁻¹⁶</b> です。それより小さい幅は作れないので、<b>最大反復回数</b>も決めます。</div>
+<h2>[1, 2] の二分法</h2>
+<p>幅は 2⁻ⁿ で、52回目で隣り合う2つの数になります。その後は中点がどちらかの端と同じになり、幅が縮みません。</p>
+<div class="k-table"><table><tr><th>量</th><th>値</th></tr><tr><td>1 と 2 の間の数の間隔</td><td>2⁻⁵²</td></tr><tr><td>10進の目安</td><td>約 2.2×10⁻¹⁶</td></tr></table></div>
+<h2>停止条件の組み立て</h2>
+<ol class=steps><li>差か幅の条件 (相対の値を使う)</li><li>中点が端と同じになったら終了</li><li>最大反復回数</li></ol>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/newton-hou/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">二分法なら必ず止まるのでは？</div></div><div class="k-say"><div class="k-who"><img src="/newton-hou/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">理屈の上ではそうじゃが、小数の丸めがあると止まらぬ条件もあるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>浮動小数点のしくみを知りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%B5%AE%E5%8B%95%E5%B0%8F%E6%95%B0%E7%82%B9%20%E6%95%B0%E5%80%A4%E8%A8%88%E7%AE%97%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで計算機の算術の本を探す</a></li><li><small>打ち切りつきの反復を書きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%20while&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPythonの本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/newton-hou/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="marume-1"><div class="k-q">問1　区間 [1, 2] の二分法を倍精度で行うとき、while b−a&gt;1e-20 と書くとどうなる？</div><button type="button" data-ok>隣り合う数で幅が縮まず、終わらない</button><button type="button">20回で終わる</button><button type="button">エラーで直ちに止まる</button><button type="button">52回で正しく終わる</button><div class="k-exp" hidden>2つの隣り合う数の中点は端のどちらかに丸められ、幅が 2⁻⁵² より小さくなりません。</div></div>
+<div class="k-quiz" data-id="marume-2"><div class="k-q">問2　倍精度で 1 と 2 の間の隣り合う数の間隔は？</div><button type="button">2⁻²³</button><button type="button">2⁻¹⁰⁰</button><button type="button">10⁻²⁰</button><button type="button" data-ok>2⁻⁵²</button><div class="k-exp" hidden>倍精度の仮数は先頭の 1 を除いて52ビットあるためです。</div></div>
+<div class="k-quiz" data-id="marume-3"><div class="k-q">問3　反復のプログラムに最大反復回数を入れる主な理由は？</div><button type="button">2次収束にする</button><button type="button">答えの桁を増やす</button><button type="button" data-ok>収束しない場合でも必ず終わるようにする</button><button type="button">初期値を自動で直す</button><div class="k-exp" hidden>往復や発散の場合にも、決めた回数で必ず抜けられます。</div></div>
+<div class="k-quiz" data-id="marume-4"><div class="k-q">問4　最大反復回数に達して打ち切ったとき、プログラムがしてはいけないのは？</div><button type="button">収束しなかったと知らせる</button><button type="button" data-ok>最後の値を収束した解として黙って返す</button><button type="button">初期値を変えて試し直せるようにする</button><button type="button">最後の値と残差を表示する</button><div class="k-exp" hidden>打ち切りは成功ではないので、呼び出した側が区別できるようにします。</div></div>
+<div class="k-quiz" data-id="marume-5"><div class="k-q">問5　二分法の中点が a か b とまったく同じになった (倍精度)。意味することは？</div><button type="button">ε が大きすぎる</button><button type="button" data-ok>a と b の間に表せる数がもうない</button><button type="button">f が連続でない</button><button type="button">解がちょうど中点である</button><div class="k-exp" hidden>中点が表せる数に丸められて端と重なるのは、間に別の数がないからです。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>2の累乗の値を確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E9%96%A2%E6%95%B0%E9%9B%BB%E5%8D%93%20%E5%A4%A7%E5%AD%A6%E7%94%9F&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで関数電卓を探す</a></li><li><small>停止条件をまとめて貼りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E3%81%9B%E3%82%93%20%E5%A4%A7%E5%88%A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで付せんを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/newton-hou/tomeru-sa/"><b>差で止める</b></a><a class="k-card" href="/newton-hou/nibun-kaisuu/"><b>二分法の回数</b></a></div>
+<div class="k-pager"><a href="/newton-hou/tomeru-zansa/">← 前: 残差で止める</a><span></span></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>例題と問題は当サイトの自作です。反復の値は分数の計算と高い精度の小数計算で確かめています</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/newton-hou/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/newton-hou/about/">このサイトについて</a></div></div></footer>
+<script src="/newton-hou/assets/app.js" defer></script>
+</body>
+</html>

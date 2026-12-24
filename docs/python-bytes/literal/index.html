@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonの b&quot;...&quot; に日本語を書くとエラーになる理由 | Pythonのbytesと文字の変換 1場面1ページ</title>
+<meta name="description" content="日本語は &quot;こんにちは&quot;.encode(&quot;utf-8&quot;) で作ります。b&quot;...&quot; には ASCII の文字と \x などのエスケープしか書けません。">
+<link rel="canonical" href="https://shoujikireview.com/python-bytes/literal/">
+<meta property="og:title" content="Pythonの b&quot;...&quot; に日本語を書くとエラーになる理由 | Pythonのbytesと文字の変換 1場面1ページ"><meta property="og:description" content="日本語は &quot;こんにちは&quot;.encode(&quot;utf-8&quot;) で作ります。b&quot;...&quot; には ASCII の文字と \x などのエスケープしか書けません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-bytes/literal/">
+<link rel="icon" href="/python-bytes/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-bytes/_kit/kit.css">
+<link rel="stylesheet" href="/python-bytes/assets/site.css">
+<link rel="stylesheet" href="/python-bytes/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonの b\"...\" に日本語を書くとエラーになる理由","description":"日本語は \"こんにちは\".encode(\"utf-8\") で作ります。b\"...\" には ASCII の文字と \\x などのエスケープしか書けません。","url":"https://shoujikireview.com/python-bytes/literal/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのbytesと文字の変換 1場面1ページ","url":"https://shoujikireview.com/python-bytes/","description":"encode と decode、バイト数、errors の指定、16進、整数との変換、バイト順を、困る場面ごとに1ページで説明します。例は Python 3.12 で実行した出力つきです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"bリテラルに日本語 確認クイズ","url":"https://shoujikireview.com/python-bytes/literal/#drill","hasPart":[{"@type":"Question","name":"compile('b\"あ\"', \"x\", \"eval\") を実行すると起きる例外は？","acceptedAnswer":{"@type":"Answer","text":"SyntaxError"}},{"@type":"Question","name":"print(b\"\\x41\\x42\") の表示は？","acceptedAnswer":{"@type":"Answer","text":"b'AB'"}},{"@type":"Question","name":"print(len(b\"\\n\")) の表示は？","acceptedAnswer":{"@type":"Answer","text":"1"}},{"@type":"Question","name":"print(len(rb\"\\n\")) の表示は？","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"print(len(b\"\\u3042\")) が 6 になるのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"bytesでは \\u がエスケープにならない"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-bytes/"},{"@type":"ListItem","position":2,"name":"strとbytesの基本","item":"https://shoujikireview.com/python-bytes/kihon/"},{"@type":"ListItem","position":3,"name":"bリテラルに日本語","item":"https://shoujikireview.com/python-bytes/literal/"}]}</script>
+</head>
+<body data-base="/python-bytes/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-bytes/"><img src="/python-bytes/_kit/chars/owl.svg" alt="">Pythonのbytesと文字の変換 1場面1ページ</a>
+  <nav class="k-nav"><a href="/python-bytes/kihon/">strとbytesの基本</a><a href="/python-bytes/nagasa/">長さと区切り</a><a href="/python-bytes/errors/">errorsの指定とBOM</a><a href="/python-bytes/suuchi/">16進・整数・バイト順</a><a href="/python-bytes/ichiran/">索引</a><a href="/python-bytes/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-bytes/">トップ</a> › <a href="/python-bytes/kihon/">strとbytesの基本</a> › bリテラルに日本語</div>
+<span class="k-tag">strとbytesの基本</span>
+<h1>Pythonの b&quot;...&quot; に日本語を書くとエラーになる理由</h1>
+<div class="k-meta"><span>Python 3.12 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-bytes/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">b&quot;こんにちは&quot; と書いたら、実行前にエラーになったの。</div></div><div class="k-say"><div class="k-who"><img src="/python-bytes/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">b&quot;...&quot; に直接書けるのは ASCII の文字だけじゃ。日本語は encode するのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>日本語は <b>&quot;こんにちは&quot;.encode(&quot;utf-8&quot;)</b> で作ります。b&quot;...&quot; には ASCII の文字と \x などのエスケープしか書けません。</div>
+<h2>書ける形</h2>
+<p class="pl">書き方のコード</p><pre class="code">print(b"abc")&#10;print(b"\x41\x00")&#10;print("こんにちは".encode("utf-8")[:3&#93;)</pre><p class="pl">画面の出力</p><pre class="out">b'abc'&#10;b'A\x00'&#10;b'\xe3\x81\x93'</pre>
+<ul><li>日本語の固定文は、str で書いて使う場所で encode します</li><li>制御用の値は b&quot;\x02&quot; のように16進で書くと読み取りやすくなります</li></ul>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-bytes/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">\x41 と A は別のバイトなの？</div></div><div class="k-say"><div class="k-who"><img src="/python-bytes/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">同じ番号65じゃ。書き方が2通りあるだけで、表示では A になるぞ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>Python の基礎から確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 入門書を探す</a></li><li><small>引用符や逆斜線をよく打ち間違える人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-bytes/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="literal-1"><div class="k-q">問1　compile(&#x27;b&quot;あ&quot;&#x27;, &quot;x&quot;, &quot;eval&quot;) を実行すると起きる例外は？</div><button type="button">UnicodeEncodeError</button><button type="button">TypeError</button><button type="button" data-ok>SyntaxError</button><div class="k-exp" hidden>文字コードの指定がないので、コードを読む段階で拒まれます。</div></div>
+<div class="k-quiz" data-id="literal-2"><div class="k-q">問2　print(b&quot;\x41\x42&quot;) の表示は？</div><button type="button">b&#x27;4142&#x27;</button><button type="button" data-ok>b&#x27;AB&#x27;</button><button type="button">b&#x27;\x41\x42&#x27;</button><div class="k-exp" hidden>表示できる番号のバイトは、書き方にかかわらず文字で出ます。</div></div>
+<div class="k-quiz" data-id="literal-3"><div class="k-q">問3　print(len(b&quot;\n&quot;)) の表示は？</div><button type="button">2</button><button type="button" data-ok>1</button><button type="button">0</button><div class="k-exp" hidden>\n は改行を表すエスケープで、1バイトです。</div></div>
+<div class="k-quiz" data-id="literal-4"><div class="k-q">問4　print(len(rb&quot;\n&quot;)) の表示は？</div><button type="button" data-ok>2</button><button type="button">SyntaxError になる</button><button type="button">1</button><div class="k-exp" hidden>r を付けるとエスケープが効かず、逆斜線と n の2バイトになります。</div></div>
+<div class="k-quiz" data-id="literal-5"><div class="k-q">問5　print(len(b&quot;\u3042&quot;)) が 6 になるのはなぜ？</div><button type="button" data-ok>bytesでは \u がエスケープにならない</button><button type="button">UTF-8 で6バイトになる</button><button type="button">2回 encode される</button><div class="k-exp" hidden>逆斜線、u、数字4つがそのまま並びます。Python 3.12 では SyntaxWarning も出ます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>書き方をすぐ引きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li><li><small>文字化けの原因を根から知りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%87%E5%AD%97%E3%82%B3%E3%83%BC%E3%83%89%20%E8%A7%A3%E8%AA%AC%20%E6%9C%AC%20UTF-8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで文字コードの解説書を探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-bytes/encode/"><b>文字列をbytesにする</b></a><a class="k-card" href="/python-bytes/str-repr/"><b>b&#x27;...&#x27;が文字に残る</b></a></div>
+<div class="k-pager"><a href="/python-bytes/index/">← 前: 添字は数値になる</a><a href="/python-bytes/bytearray/">次: 一部を書き換える →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/ja/3.12/library/stdtypes.html" rel="noopener">Python 3.12 ドキュメント 組み込み型</a> (2026年12月24日に確認)</li><li>出力は Windows の Python 3.12 で実行した結果です。ほかの版では違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-bytes/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-bytes/about/">このサイトについて</a></div></div></footer>
+<script src="/python-bytes/assets/app.js" defer></script>
+</body>
+</html>

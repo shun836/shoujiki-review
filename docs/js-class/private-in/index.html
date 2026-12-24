@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>#name in objでそのclassの実体か調べる｜違う物を読むとTypeError | JavaScriptのクラスの書き方ノート</title>
+<meta name="description" content="その class の # を持たないオブジェクトから読むと TypeError です。#id in obj で先に確かめられます。">
+<link rel="canonical" href="https://shoujikireview.com/js-class/private-in/">
+<meta property="og:title" content="#name in objでそのclassの実体か調べる｜違う物を読むとTypeError | JavaScriptのクラスの書き方ノート"><meta property="og:description" content="その class の # を持たないオブジェクトから読むと TypeError です。#id in obj で先に確かめられます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-class/private-in/">
+<link rel="icon" href="/js-class/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-class/_kit/kit.css">
+<link rel="stylesheet" href="/js-class/assets/site.css">
+<link rel="stylesheet" href="/js-class/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"#name in objでそのclassの実体か調べる｜違う物を読むとTypeError","description":"その class の # を持たないオブジェクトから読むと TypeError です。#id in obj で先に確かめられます。","url":"https://shoujikireview.com/js-class/private-in/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのクラスの書き方ノート","url":"https://shoujikireview.com/js-class/","description":"class でつまずく場面を、1ページに1つずつ確かめるサイトです。constructor、継承と super、static、# の付いた項目、getter と setter、メソッドを渡したときを、短いコードと表示の結果で説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"#とin 確認クイズ","url":"https://shoujikireview.com/js-class/private-in/#drill","hasPart":[{"@type":"Question","name":"次のコードで表示されるのは？　class E { #k; static has(o) { return #k in o; } } console.log(E.has(new E()));","acceptedAnswer":{"@type":"Answer","text":"true"}},{"@type":"Question","name":"class の中で other.#price を読む前に #price in other を書く目的は？","acceptedAnswer":{"@type":"Answer","text":"別の型が来ても落ちないようにする"}},{"@type":"Question","name":"'id' in obj が true でも #id in obj が false になるのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"id と #id は別の名前だから"}},{"@type":"Question","name":"次のコードで表示されるのは？　class F { #k = 1; read(o) { return o.#k; } } try { console.log(new F().read({ })); } catch (e) { console.log(e.name); }","acceptedAnswer":{"@type":"Answer","text":"TypeError"}},{"@type":"Question","name":"#id in obj の obj に数値の 5 を渡すとどうなる？","acceptedAnswer":{"@type":"Answer","text":"TypeError になる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-class/"},{"@type":"ListItem","position":2,"name":"#の付いた項目","item":"https://shoujikireview.com/js-class/private/"},{"@type":"ListItem","position":3,"name":"#とin","item":"https://shoujikireview.com/js-class/private-in/"}]}</script>
+</head>
+<body data-base="/js-class/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-class/"><img src="/js-class/_kit/chars/owl.svg" alt="">JavaScriptのクラスの書き方ノート</a>
+  <nav class="k-nav"><a href="/js-class/kihon/">classの基本</a><a href="/js-class/member/">getterとstatic</a><a href="/js-class/private/">#の付いた項目</a><a href="/js-class/keishou/">継承とsuper</a><a href="/js-class/watasu/">メソッドを渡す</a><a href="/js-class/ichiran/">索引</a><a href="/js-class/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-class/">トップ</a> › <a href="/js-class/private/">#の付いた項目</a> › #とin</div>
+<span class="k-tag">#の付いた項目</span>
+<h1>#name in objでそのclassの実体か調べる｜違う物を読むとTypeError</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-class/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">引数が同じ class の物か分からないまま #id を読んでいい？</div></div><div class="k-say"><div class="k-who"><img src="/js-class/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">持たぬ物の # を読むと TypeError じゃ。先に in で確かめるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>その class の # を持たないオブジェクトから読むと <b>TypeError</b> です。<b>#id in obj</b> で先に確かめられます。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">コード (普通の script で実行)</p><pre class="code">class Card &#123;&#10;  #id = 1;&#10;  static same(x) &#123; return #id in x; &#125;&#10;  static read(x) &#123; return x.#id; &#125;&#10;&#125;&#10;console.log(Card.same(new Card()));&#10;console.log(Card.same(&#123; id: 1 &#125;));&#10;try &#123; Card.read(&#123; id: 1 &#125;); &#125; catch (e) &#123; console.log(e.name); &#125;</pre><p class="pl">コンソールの表示</p><pre class="out">true&#10;false&#10;TypeError</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>true</td><td>Card の実体は #id を持つ</td></tr><tr><td>2</td><td>false</td><td>公開の id は #id とは別</td></tr><tr><td>3</td><td>TypeError</td><td>持たない物の # は読めない</td></tr></table></div>
+<h2>比較の関数を作るときに使う</h2>
+<p>equals のように別の実体を受け取る関数では、相手が想定外の型でも落ちないように、in の確認を先に置きます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-class/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">x.#id が無ければ &#117;ndefined になるんでしょ？</div></div><div class="k-say"><div class="k-who"><img src="/js-class/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">公開の項目と違って、エラーになるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>仕様の細かい所まで読みたい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E4%B8%AD%E7%B4%9A%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScriptの中級者向けの本を探す</a></li><li><small>表示の順を何度も予想したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20A4%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで手元用ホワイトボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-class/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="private-in-1"><div class="k-q">問1　次のコードで表示されるのは？　class E { #k; static has(o) { return #k in o; } } console.log(E.has(new E()));</div><button type="button">TypeError</button><button type="button">&#117;ndefined</button><button type="button" data-ok>true</button><button type="button">false</button><div class="k-exp" hidden>値が &#117;ndefined でも、項目そのものは持っています。</div></div>
+<div class="k-quiz" data-id="private-in-2"><div class="k-q">問2　class の中で other.#price を読む前に #price in other を書く目的は？</div><button type="button" data-ok>別の型が来ても落ちないようにする</button><button type="button">price を初期化する</button><button type="button">処理を速くする</button><button type="button">値を非公開にする</button><div class="k-exp" hidden>false の場合は読まずに返せます。</div></div>
+<div class="k-quiz" data-id="private-in-3"><div class="k-q">問3　&#x27;id&#x27; in obj が true でも #id in obj が false になるのはなぜ？</div><button type="button" data-ok>id と #id は別の名前だから</button><button type="button">順番で変わるから</button><button type="button">in は # を見ないから</button><button type="button">obj が凍結されているから</button><div class="k-exp" hidden>公開の項目と private の項目は無関係です。</div></div>
+<div class="k-quiz" data-id="private-in-4"><div class="k-q">問4　次のコードで表示されるのは？　class F { #k = 1; read(o) { return o.#k; } } try { console.log(new F().read({ })); } catch (e) { console.log(e.name); }</div><button type="button" data-ok>TypeError</button><button type="button">SyntaxError</button><button type="button">1</button><button type="button">&#117;ndefined</button><div class="k-exp" hidden>空のオブジェクトは #k を持たないので、読むとエラーです。</div></div>
+<div class="k-quiz" data-id="private-in-5"><div class="k-q">問5　#id in obj の obj に数値の 5 を渡すとどうなる？</div><button type="button">&#117;ndefined になる</button><button type="button" data-ok>TypeError になる</button><button type="button">true になる</button><button type="button">false になる</button><div class="k-exp" hidden>in の右側はオブジェクトでなければなりません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>本を開いたままコードを打ちたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E6%9B%B8%E8%A6%8B%E5%8F%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでブックスタンドを探す</a></li><li><small>親と子の処理を付せんで並べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E6%AD%A3%E6%96%B9%E5%BD%A2%2075mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正方形の付せんを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-class/private-inherit/"><b>#と継承</b></a><a class="k-card" href="/js-class/private-field/"><b>#フィールド</b></a><a class="k-card" href="/javascript-drill/lessons/scope/"><b>スコープ (JavaScriptドリル)</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-class/private-declare/">← 前: #の宣言</a><a href="/js-class/private-inherit/">次: #と継承 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で実行した結果です。Node.js やほかのブラウザでは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-class/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-class/about/">このサイトについて</a></div></div></footer>
+<script src="/js-class/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>アロー関数のフィールドは子のメソッドより優先される｜superでも呼べない | JavaScriptのクラスの書き方ノート</title>
+<meta name="description" content="フィールドは実体に置かれ、prototype のメソッドより優先されます。親のアロー関数の項目は super.go() でも呼べません。">
+<link rel="canonical" href="https://shoujikireview.com/js-class/arrow-field-override/">
+<meta property="og:title" content="アロー関数のフィールドは子のメソッドより優先される｜superでも呼べない | JavaScriptのクラスの書き方ノート"><meta property="og:description" content="フィールドは実体に置かれ、prototype のメソッドより優先されます。親のアロー関数の項目は super.go() でも呼べません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-class/arrow-field-override/">
+<link rel="icon" href="/js-class/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-class/_kit/kit.css">
+<link rel="stylesheet" href="/js-class/assets/site.css">
+<link rel="stylesheet" href="/js-class/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"アロー関数のフィールドは子のメソッドより優先される｜superでも呼べない","description":"フィールドは実体に置かれ、prototype のメソッドより優先されます。親のアロー関数の項目は super.go() でも呼べません。","url":"https://shoujikireview.com/js-class/arrow-field-override/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのクラスの書き方ノート","url":"https://shoujikireview.com/js-class/","description":"class でつまずく場面を、1ページに1つずつ確かめるサイトです。constructor、継承と super、static、# の付いた項目、getter と setter、メソッドを渡したときを、短いコードと表示の結果で説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"アロー関数の項目 確認クイズ","url":"https://shoujikireview.com/js-class/arrow-field-override/#drill","hasPart":[{"@type":"Question","name":"次のコードで表示されるのは？　class A { f = () => 1; } class B extends A { f = () => 2; } console.log(new B().f());","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"親 class の項目が save = () => 'ok' のとき、子 class のメソッドで super.save() と呼ぶと？","acceptedAnswer":{"@type":"Answer","text":"TypeError になる"}},{"@type":"Question","name":"子 class が super. で親の処理に足せるようにするには、親の処理をどう書く？","acceptedAnswer":{"@type":"Answer","text":"ふつうのメソッドにする"}},{"@type":"Question","name":"次のコードで表示されるのは？　class A { f = () => 1; } console.log(typeof A.prototype.f);","acceptedAnswer":{"@type":"Answer","text":"undefined"}},{"@type":"Question","name":"親のアロー関数の項目が子のメソッドに勝つ理由は？","acceptedAnswer":{"@type":"Answer","text":"実体の項目が先に探されるから"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-class/"},{"@type":"ListItem","position":2,"name":"継承とsuper","item":"https://shoujikireview.com/js-class/keishou/"},{"@type":"ListItem","position":3,"name":"アロー関数の項目","item":"https://shoujikireview.com/js-class/arrow-field-override/"}]}</script>
+</head>
+<body data-base="/js-class/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-class/"><img src="/js-class/_kit/chars/owl.svg" alt="">JavaScriptのクラスの書き方ノート</a>
+  <nav class="k-nav"><a href="/js-class/kihon/">classの基本</a><a href="/js-class/member/">getterとstatic</a><a href="/js-class/private/">#の付いた項目</a><a href="/js-class/keishou/">継承とsuper</a><a href="/js-class/watasu/">メソッドを渡す</a><a href="/js-class/ichiran/">索引</a><a href="/js-class/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-class/">トップ</a> › <a href="/js-class/keishou/">継承とsuper</a> › アロー関数の項目</div>
+<span class="k-tag">継承とsuper</span>
+<h1>アロー関数のフィールドは子のメソッドより優先される｜superでも呼べない</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-class/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">親が go = () =&gt; と書いていて、子で go() を書いても変わらないの。</div></div><div class="k-say"><div class="k-who"><img src="/js-class/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">親の go は実体の項目じゃ。prototype の子のメソッドより先に見つかるのじゃよ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>フィールドは実体に置かれ、prototype のメソッドより優先</b>されます。親のアロー関数の項目は super.go() でも呼べません。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">コード (普通の script で実行)</p><pre class="code">class Base &#123;&#10;  go = () =&gt; 'base';&#10;&#125;&#10;class Sub extends Base &#123;&#10;  go() &#123; return 'sub'; &#125;&#10;  old() &#123; return super.go; &#125;&#10;&#125;&#10;const s = new Sub();&#10;console.log(s.go());&#10;console.log(s.old());</pre><p class="pl">コンソールの表示</p><pre class="out">base&#10;&#117;ndefined</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>base</td><td>実体の項目 go が先に見つかる</td></tr><tr><td>2</td><td>&#117;ndefined</td><td>super は親の prototype を見るので、項目は無い</td></tr></table></div>
+<h2>上書きしたい処理はメソッドで書く</h2>
+<p>子に差し替えてもらう想定の処理は、ふつうのメソッドにします。子もアロー関数の項目で書けば置き換わりますが、親の分は呼べません。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-class/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">子は後から作るから、子の go() が勝つんじゃないの？</div></div><div class="k-say"><div class="k-who"><img src="/js-class/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">順番より、実体にあるかが先に見られるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>継承を使う設計を学びたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AA%E3%83%96%E3%82%B8%E3%82%A7%E3%82%AF%E3%83%88%E6%8C%87%E5%90%91%20%E5%85%A5%E9%96%80%20JavaScript&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでオブジェクト指向の入門書を探す</a></li><li><small>コードと実行結果を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-class/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="arrow-field-override-1"><div class="k-q">問1　次のコードで表示されるのは？　class A { f = () =&gt; 1; } class B extends A { f = () =&gt; 2; } console.log(new B().f());</div><button type="button" data-ok>2</button><button type="button">&#117;ndefined</button><button type="button">3</button><button type="button">1</button><div class="k-exp" hidden>子のフィールドは同じ名前の項目を後から定義し直します。</div></div>
+<div class="k-quiz" data-id="arrow-field-override-2"><div class="k-q">問2　親 class の項目が save = () =&gt; &#x27;ok&#x27; のとき、子 class のメソッドで super.save() と呼ぶと？</div><button type="button" data-ok>TypeError になる</button><button type="button">子の処理が2回動く</button><button type="button">親の処理が動く</button><button type="button">何も起きない</button><div class="k-exp" hidden>親の prototype に save は無いので、&#117;ndefined を呼びます。</div></div>
+<div class="k-quiz" data-id="arrow-field-override-3"><div class="k-q">問3　子 class が super. で親の処理に足せるようにするには、親の処理をどう書く？</div><button type="button">アロー関数の項目にする</button><button type="button"># の項目に関数を入れる</button><button type="button" data-ok>ふつうのメソッドにする</button><button type="button">static の項目にする</button><div class="k-exp" hidden>メソッドは prototype にあり、super から呼べます。</div></div>
+<div class="k-quiz" data-id="arrow-field-override-4"><div class="k-q">問4　次のコードで表示されるのは？　class A { f = () =&gt; 1; } console.log(typeof A.prototype.f);</div><button type="button">object</button><button type="button">number</button><button type="button">function</button><button type="button" data-ok>&#117;ndefined</button><div class="k-exp" hidden>フィールドは prototype ではなく実体に作られます。</div></div>
+<div class="k-quiz" data-id="arrow-field-override-5"><div class="k-q">問5　親のアロー関数の項目が子のメソッドに勝つ理由は？</div><button type="button">アロー関数は速いから</button><button type="button" data-ok>実体の項目が先に探されるから</button><button type="button">親が後で読み込まれるから</button><button type="button">子のメソッドが削除されるから</button><div class="k-exp" hidden>子のメソッドは prototype に残っていますが、隠れます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>親と子の処理を付せんで並べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E6%AD%A3%E6%96%B9%E5%BD%A2%2075mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正方形の付せんを探す</a></li><li><small>表示の順を何度も予想したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20A4%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで手元用ホワイトボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-class/extends-super/"><b>extendsとsuper</b></a><a class="k-card" href="/js-class/omit-constructor/"><b>constructorの省略</b></a><a class="k-card" href="/javascript-drill/lessons/throw-errors/"><b>throw とエラー (JavaScriptドリル)</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-class/extends-error/">← 前: 独自エラー</a><a href="/js-class/remove-bound/">次: bindと解除 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で実行した結果です。Node.js やほかのブラウザでは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-class/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-class/about/">このサイトについて</a></div></div></footer>
+<script src="/js-class/assets/app.js" defer></script>
+</body>
+</html>

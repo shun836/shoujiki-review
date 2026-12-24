@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PythonのUnicodeEncodeError (cp932・ascii) の原因と直し方 | Pythonのbytesと文字の変換 1場面1ページ</title>
+<meta name="description" content="相手が読めるなら encode(&quot;utf-8&quot;) にします。cp932 のままなら errors で代わりの扱いを指定します。">
+<link rel="canonical" href="https://shoujikireview.com/python-bytes/encode-error/">
+<meta property="og:title" content="PythonのUnicodeEncodeError (cp932・ascii) の原因と直し方 | Pythonのbytesと文字の変換 1場面1ページ"><meta property="og:description" content="相手が読めるなら encode(&quot;utf-8&quot;) にします。cp932 のままなら errors で代わりの扱いを指定します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-bytes/encode-error/">
+<link rel="icon" href="/python-bytes/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-bytes/_kit/kit.css">
+<link rel="stylesheet" href="/python-bytes/assets/site.css">
+<link rel="stylesheet" href="/python-bytes/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"PythonのUnicodeEncodeError (cp932・ascii) の原因と直し方","description":"相手が読めるなら encode(\"utf-8\") にします。cp932 のままなら errors で代わりの扱いを指定します。","url":"https://shoujikireview.com/python-bytes/encode-error/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのbytesと文字の変換 1場面1ページ","url":"https://shoujikireview.com/python-bytes/","description":"encode と decode、バイト数、errors の指定、16進、整数との変換、バイト順を、困る場面ごとに1ページで説明します。例は Python 3.12 で実行した出力つきです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"UnicodeEncodeError 確認クイズ","url":"https://shoujikireview.com/python-bytes/encode-error/#drill","hasPart":[{"@type":"Question","name":"\"é\".encode(\"ascii\") を実行すると起きる例外は？","acceptedAnswer":{"@type":"Answer","text":"UnicodeEncodeError"}},{"@type":"Question","name":"\"価格😀\".encode(\"cp932\") を実行すると起きる例外は？","acceptedAnswer":{"@type":"Answer","text":"UnicodeEncodeError"}},{"@type":"Question","name":"print(\"価格😀\".encode(\"utf-8\").decode(\"utf-8\")) の表示は？","acceptedAnswer":{"@type":"Answer","text":"価格😀"}},{"@type":"Question","name":"try で \"ab😀\".encode(\"cp932\") の UnicodeEncodeError を e として受け、print(e.start) を実行すると表示されるのは？","acceptedAnswer":{"@type":"Answer","text":"2"}},{"@type":"Question","name":"画面に print できる文字列なのに、cp932 で encode すると失敗することがあるのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"画面と保存先で使える文字が違うから"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-bytes/"},{"@type":"ListItem","position":2,"name":"errorsの指定とBOM","item":"https://shoujikireview.com/python-bytes/errors/"},{"@type":"ListItem","position":3,"name":"UnicodeEncodeError","item":"https://shoujikireview.com/python-bytes/encode-error/"}]}</script>
+</head>
+<body data-base="/python-bytes/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-bytes/"><img src="/python-bytes/_kit/chars/owl.svg" alt="">Pythonのbytesと文字の変換 1場面1ページ</a>
+  <nav class="k-nav"><a href="/python-bytes/kihon/">strとbytesの基本</a><a href="/python-bytes/nagasa/">長さと区切り</a><a href="/python-bytes/errors/">errorsの指定とBOM</a><a href="/python-bytes/suuchi/">16進・整数・バイト順</a><a href="/python-bytes/ichiran/">索引</a><a href="/python-bytes/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-bytes/">トップ</a> › <a href="/python-bytes/errors/">errorsの指定とBOM</a> › UnicodeEncodeError</div>
+<span class="k-tag">errorsの指定とBOM</span>
+<h1>PythonのUnicodeEncodeError (cp932・ascii) の原因と直し方</h1>
+<div class="k-meta"><span>Python 3.12 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-bytes/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">cp932 で書き出すと、特定の記号のところで止まるの。</div></div><div class="k-say"><div class="k-who"><img src="/python-bytes/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">その文字コードに無い字があるのじゃ。文字コードを変えるか、代わりの扱いを決めるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>相手が読めるなら <b>encode(&quot;utf-8&quot;)</b> にします。cp932 のままなら errors で代わりの扱いを指定します。</div>
+<h2>無い字があると例外</h2>
+<p class="pl">例外が出るコード</p><pre class="code">try:&#10;    "予約😀".encode("cp932")&#10;except UnicodeEncodeError as e:&#10;    print(type(e).__name__)</pre><p class="pl">画面の出力</p><pre class="out">UnicodeEncodeError</pre>
+<h2>どの字かを調べる</h2>
+<p class="pl">位置と字を調べるコード</p><pre class="code">s = "予約😀"&#10;try:&#10;    s.encode("cp932")&#10;except UnicodeEncodeError as e:&#10;    print(e.start, s[e.start:e.end&#93;)</pre><p class="pl">画面の出力</p><pre class="out">2 😀</pre>
+<ul><li>例外の start と end で、書けなかった字の範囲が分かります</li><li>出力先が受け付ける文字コードを確かめてから、errors を決めます</li></ul>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-bytes/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">日本語なら cp932 で全部書けるよね？</div></div><div class="k-say"><div class="k-who"><img src="/python-bytes/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">絵文字や é は cp932 に無いぞ。無い字は1つでも例外になるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>文字化けの原因を根から知りたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%87%E5%AD%97%E3%82%B3%E3%83%BC%E3%83%89%20%E8%A7%A3%E8%AA%AC%20%E6%9C%AC%20UTF-8&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで文字コードの解説書を探す</a></li><li><small>書き方をすぐ引きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-bytes/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="encode-error-1"><div class="k-q">問1　&quot;é&quot;.encode(&quot;ascii&quot;) を実行すると起きる例外は？</div><button type="button">TypeError</button><button type="button" data-ok>UnicodeEncodeError</button><button type="button">UnicodeDecodeError</button><div class="k-exp" hidden>文字をバイトにする側の失敗なので Encode です。</div></div>
+<div class="k-quiz" data-id="encode-error-2"><div class="k-q">問2　&quot;価格😀&quot;.encode(&quot;cp932&quot;) を実行すると起きる例外は？</div><button type="button" data-ok>UnicodeEncodeError</button><button type="button">例外なしで絵文字が消える</button><button type="button">UnicodeDecodeError</button><div class="k-exp" hidden>errors の既定は strict で、黙って消すことはしません。</div></div>
+<div class="k-quiz" data-id="encode-error-3"><div class="k-q">問3　print(&quot;価格😀&quot;.encode(&quot;utf-8&quot;).decode(&quot;utf-8&quot;)) の表示は？</div><button type="button" data-ok>価格😀</button><button type="button">UnicodeDecodeError になる</button><button type="button">UnicodeEncodeError になる</button><div class="k-exp" hidden>UTF-8 は Unicode の文字を表せるので往復できます。</div></div>
+<div class="k-quiz" data-id="encode-error-4"><div class="k-q">問4　try で &quot;ab😀&quot;.encode(&quot;cp932&quot;) の UnicodeEncodeError を e として受け、print(e.start) を実行すると表示されるのは？</div><button type="button" data-ok>2</button><button type="button">0</button><button type="button">3</button><div class="k-exp" hidden>start は書けなかった字の位置で、0から数えます。</div></div>
+<div class="k-quiz" data-id="encode-error-5"><div class="k-q">問5　画面に print できる文字列なのに、cp932 で encode すると失敗することがあるのはなぜ？</div><button type="button">encode は日本語に非対応だから</button><button type="button" data-ok>画面と保存先で使える文字が違うから</button><button type="button">print が文字を消すから</button><div class="k-exp" hidden>表示できることは、目的の文字コードに字がある保証になりません。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>Python の基礎から確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 入門書を探す</a></li><li><small>型と変換の対応を書き出して覚える人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A5&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-bytes/errors-replace/"><b>replaceとignore</b></a><a class="k-card" href="/python-bytes/backslashreplace/"><b>番号を残す置き換え</b></a></div>
+<div class="k-pager"><a href="/python-bytes/cut-middle/">← 前: 分割受信のdecode</a><a href="/python-bytes/errors-replace/">次: replaceとignore →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/ja/3.12/library/codecs.html" rel="noopener">Python 3.12 ドキュメント codecs</a> (2026年12月24日に確認)</li><li>出力は Windows の Python 3.12 で実行した結果です。ほかの版では違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-bytes/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-bytes/about/">このサイトについて</a></div></div></footer>
+<script src="/python-bytes/assets/app.js" defer></script>
+</body>
+</html>

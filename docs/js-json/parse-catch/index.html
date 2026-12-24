@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JSON.parse のエラーを try と catch で受ける書き方 | JavaScriptのJSON変換ノート</title>
+<meta name="description" content="JSON.parse の失敗は SyntaxError です。try で受け、SyntaxError のときだけ代わりの値を返し、ほかのエラーは投げ直します。">
+<link rel="canonical" href="https://shoujikireview.com/js-json/parse-catch/">
+<meta property="og:title" content="JSON.parse のエラーを try と catch で受ける書き方 | JavaScriptのJSON変換ノート"><meta property="og:description" content="JSON.parse の失敗は SyntaxError です。try で受け、SyntaxError のときだけ代わりの値を返し、ほかのエラーは投げ直します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-json/parse-catch/">
+<link rel="icon" href="/js-json/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-json/_kit/kit.css">
+<link rel="stylesheet" href="/js-json/assets/site.css">
+<link rel="stylesheet" href="/js-json/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"JSON.parse のエラーを try と catch で受ける書き方","description":"JSON.parse の失敗は SyntaxError です。try で受け、SyntaxError のときだけ代わりの値を返し、ほかのエラーは投げ直します。","url":"https://shoujikireview.com/js-json/parse-catch/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのJSON変換ノート","url":"https://shoujikireview.com/js-json/","description":"JSON.parse と JSON.stringify でつまずく場面を、1ページに1つずつ確かめるサイトです。字下げ、項目の選び方、日付の戻し方、循環参照、エラー文の読み方を、短いコードと表示の結果で説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"try と catch 確認クイズ","url":"https://shoujikireview.com/js-json/parse-catch/#drill","hasPart":[{"@type":"Question","name":"次のコードで表示されるのは？　let r = 'x'; try { r = JSON.parse('{'); } catch (e) {} console.log(r);","acceptedAnswer":{"@type":"Answer","text":"x"}},{"@type":"Question","name":"JSON.parse が文法の誤りで投げる例外の種類は？","acceptedAnswer":{"@type":"Answer","text":"SyntaxError"}},{"@type":"Question","name":"catch で SyntaxError 以外を投げ直すのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"別の不具合を隠さないため"}},{"@type":"Question","name":"次のコードで表示されるのは？　try { const d = JSON.parse('null'); d.id; console.log('ok'); } catch (e) { console.log(e instanceof SyntaxError); }","acceptedAnswer":{"@type":"Answer","text":"false"}},{"@type":"Question","name":"try の中で parse の結果を使う処理まで行うと起きる問題は？","acceptedAnswer":{"@type":"Answer","text":"使う側の失敗まで読み込み失敗に見える"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-json/"},{"@type":"ListItem","position":2,"name":"エラーを読む","item":"https://shoujikireview.com/js-json/errors/"},{"@type":"ListItem","position":3,"name":"try と catch","item":"https://shoujikireview.com/js-json/parse-catch/"}]}</script>
+</head>
+<body data-base="/js-json/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-json/"><img src="/js-json/_kit/chars/owl.svg" alt="">JavaScriptのJSON変換ノート</a>
+  <nav class="k-nav"><a href="/js-json/katachi/">文字列にする</a><a href="/js-json/erabu/">出力を選ぶ・変える</a><a href="/js-json/modosu/">読み戻す</a><a href="/js-json/errors/">エラーを読む</a><a href="/js-json/ichiran/">索引</a><a href="/js-json/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-json/">トップ</a> › <a href="/js-json/errors/">エラーを読む</a> › try と catch</div>
+<span class="k-tag">エラーを読む</span>
+<h1>JSON.parse のエラーを try と catch で受ける書き方</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-json/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">壊れた文字列が来ると、画面の処理がそこで止まっちゃうの。</div></div><div class="k-say"><div class="k-who"><img src="/js-json/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">parse は失敗すると例外を投げる。try で囲み、代わりの値を決めておくのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>JSON.parse の失敗は <b>SyntaxError</b> です。try で受け、SyntaxError のときだけ代わりの値を返し、ほかのエラーは投げ直します。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">コード</p><pre class="code">function read(text, fallback) &#123;&#10;  try &#123;&#10;    return JSON.parse(text);&#10;  &#125; catch (e) &#123;&#10;    if (e instanceof SyntaxError) return fallback;&#10;    throw e;&#10;  &#125;&#10;&#125;&#10;console.log(read('[1,2&#93;', 0).length);&#10;console.log(read('&#123; bad &#125;', 0));</pre><p class="pl">コンソールの表示</p><pre class="out">2&#10;0</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>2</td><td>正しい文字列は配列になる</td></tr><tr><td>2</td><td>0</td><td>文法の誤りは代わりの値になる</td></tr></table></div>
+<h2>try の中を小さくする</h2>
+<p>読み込み後の処理まで try に入れると、別の失敗も壊れたデータ扱いになります。try に入れるのは parse の1行にして、形の確認は外で行います。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-json/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">失敗したら null を返せば、区別は要らないよね？</div></div><div class="k-say"><div class="k-who"><img src="/js-json/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">文字列 null も正しい JSON じゃ。失敗の印と取り違えぬようにな。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>エラー文から原因を追う練習をしたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%20%E3%83%87%E3%83%90%E3%83%83%E3%82%B0%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでデバッグの解説書を探す</a></li><li><small>コードと出力を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-json/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="parse-catch-1"><div class="k-q">問1　次のコードで表示されるのは？　let r = &#x27;x&#x27;; try { r = JSON.parse(&#x27;{&#x27;); } catch (e) {} console.log(r);</div><button type="button" data-ok>x</button><button type="button">{</button><button type="button">null</button><button type="button">&#117;ndefined</button><div class="k-exp" hidden>例外が出ると代入は行われず、前の値が残ります。</div></div>
+<div class="k-quiz" data-id="parse-catch-2"><div class="k-q">問2　JSON.parse が文法の誤りで投げる例外の種類は？</div><button type="button">ReferenceError</button><button type="button">RangeError</button><button type="button" data-ok>SyntaxError</button><button type="button">TypeError</button><div class="k-exp" hidden>文字列の中身が JSON の文法に合わないときのエラーです。</div></div>
+<div class="k-quiz" data-id="parse-catch-3"><div class="k-q">問3　catch で SyntaxError 以外を投げ直すのはなぜ？</div><button type="button" data-ok>別の不具合を隠さないため</button><button type="button">fallback を2回使うため</button><button type="button">parse を速くするため</button><button type="button">文字列を直すため</button><div class="k-exp" hidden>すべてを代わりの値にすると、コードの誤りに気づけません。</div></div>
+<div class="k-quiz" data-id="parse-catch-4"><div class="k-q">問4　次のコードで表示されるのは？　try { const d = JSON.parse(&#x27;null&#x27;); d.id; console.log(&#x27;ok&#x27;); } catch (e) { console.log(e instanceof SyntaxError); }</div><button type="button">true</button><button type="button">null</button><button type="button">ok</button><button type="button" data-ok>false</button><div class="k-exp" hidden>parse は成功し、その後の項目の読み取りで TypeError が出ています。</div></div>
+<div class="k-quiz" data-id="parse-catch-5"><div class="k-q">問5　try の中で parse の結果を使う処理まで行うと起きる問題は？</div><button type="button" data-ok>使う側の失敗まで読み込み失敗に見える</button><button type="button">parse が呼ばれなくなる</button><button type="button">catch が動かなくなる</button><button type="button">結果が文字列になる</button><div class="k-exp" hidden>どこで失敗したかが分からなくなります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>かっこの対応を色で追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E8%9B%8D%E5%85%89%E3%83%9A%E3%83%B3%20%E3%82%BB%E3%83%83%E3%83%88%206%E8%89%B2&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで多色の蛍光ペンを探す</a></li><li><small>予想を書いては消して確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20A4%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで手元用ホワイトボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-json/error-html/"><b>先頭が &lt;</b></a><a class="k-card" href="/js-json/error-object/"><b>オブジェクトを parse</b></a><a class="k-card" href="/js-localstorage/parse-error/"><b>保存した値が壊れたときの対処</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-json/bigint/">← 前: BigInt のエラー</a><a href="/js-json/error-html/">次: 先頭が &lt; →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で実行した結果です。Node.js やほかのブラウザでは確かめていません。エラー文の言い回しはブラウザや版で変わることがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-json/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-json/about/">このサイトについて</a></div></div></footer>
+<script src="/js-json/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Do not know how to serialize a BigInt の直し方 | JavaScriptのJSON変換ノート</title>
+<meta name="description" content="BigInt を含む値は TypeError になります。replacer で文字列に変えると書き出せます。">
+<link rel="canonical" href="https://shoujikireview.com/js-json/bigint/">
+<meta property="og:title" content="Do not know how to serialize a BigInt の直し方 | JavaScriptのJSON変換ノート"><meta property="og:description" content="BigInt を含む値は TypeError になります。replacer で文字列に変えると書き出せます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-json/bigint/">
+<link rel="icon" href="/js-json/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-json/_kit/kit.css">
+<link rel="stylesheet" href="/js-json/assets/site.css">
+<link rel="stylesheet" href="/js-json/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Do not know how to serialize a BigInt の直し方","description":"BigInt を含む値は TypeError になります。replacer で文字列に変えると書き出せます。","url":"https://shoujikireview.com/js-json/bigint/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのJSON変換ノート","url":"https://shoujikireview.com/js-json/","description":"JSON.parse と JSON.stringify でつまずく場面を、1ページに1つずつ確かめるサイトです。字下げ、項目の選び方、日付の戻し方、循環参照、エラー文の読み方を、短いコードと表示の結果で説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"BigInt のエラー 確認クイズ","url":"https://shoujikireview.com/js-json/bigint/#drill","hasPart":[{"@type":"Question","name":"次のコードで表示されるのは？　console.log(JSON.stringify({ n: Number(9007199254740993n) }));","acceptedAnswer":{"@type":"Answer","text":"{\"n\":9007199254740992}"}},{"@type":"Question","name":"BigInt を含むオブジェクトを JSON.stringify すると？","acceptedAnswer":{"@type":"Answer","text":"TypeError になる"}},{"@type":"Question","name":"大きな番号を JSON で正確に受け渡す形は？","acceptedAnswer":{"@type":"Answer","text":"文字列"}},{"@type":"Question","name":"次のコードで表示されるのは？　const o = JSON.parse('{ \"id\": \"12\" }', (k, v) => k === 'id' ? BigInt(v) : v); console.log(typeof o.id);","acceptedAnswer":{"@type":"Answer","text":"bigint"}},{"@type":"Question","name":"BigInt を文字列にして書き出した JSON を parse すると、型は？","acceptedAnswer":{"@type":"Answer","text":"文字列のまま"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-json/"},{"@type":"ListItem","position":2,"name":"エラーを読む","item":"https://shoujikireview.com/js-json/errors/"},{"@type":"ListItem","position":3,"name":"BigInt のエラー","item":"https://shoujikireview.com/js-json/bigint/"}]}</script>
+</head>
+<body data-base="/js-json/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-json/"><img src="/js-json/_kit/chars/owl.svg" alt="">JavaScriptのJSON変換ノート</a>
+  <nav class="k-nav"><a href="/js-json/katachi/">文字列にする</a><a href="/js-json/erabu/">出力を選ぶ・変える</a><a href="/js-json/modosu/">読み戻す</a><a href="/js-json/errors/">エラーを読む</a><a href="/js-json/ichiran/">索引</a><a href="/js-json/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-json/">トップ</a> › <a href="/js-json/errors/">エラーを読む</a> › BigInt のエラー</div>
+<span class="k-tag">エラーを読む</span>
+<h1>Do not know how to serialize a BigInt の直し方</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-json/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">大きな番号を BigInt にしたら、JSON にできなくなったの。</div></div><div class="k-say"><div class="k-who"><img src="/js-json/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">JSON.stringify は BigInt の書き方を決めておらぬ。文字列に直して渡すのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>BigInt を含む値は <b>TypeError</b> になります。replacer で文字列に変えると書き出せます。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">コード</p><pre class="code">const data = &#123; id: 9007199254740993n &#125;;&#10;try &#123;&#10;  JSON.stringify(data);&#10;&#125; catch (e) &#123;&#10;  console.log(e.name);&#10;&#125;&#10;console.log(JSON.stringify(data, (k, v) =&gt; typeof v === 'bigint' ? v.toString() : v));</pre><p class="pl">コンソールの表示</p><pre class="out">TypeError&#10;&#123;"id":"9007199254740993"&#125;</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>TypeError</td><td>BigInt はそのままでは変換できない</td></tr><tr><td>2</td><td>{&quot;id&quot;:&quot;9007199254740993&quot;}</td><td>引用符付きなら桁が保たれる</td></tr></table></div>
+<h2>数値に直すと下の桁が変わる</h2>
+<p>Number に変えると、大きな値は近い別の数になります。番号のように1の位まで必要なものは、文字列で書き、受け取った側で BigInt(文字列) にします。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-json/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">Number にして出せばいいんじゃない？</div></div><div class="k-say"><div class="k-who"><img src="/js-json/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">2の53乗を超える整数は、正確には持てぬのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>引数の意味をその場で引きたい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E3%83%AA%E3%83%95%E3%82%A1%E3%83%AC%E3%83%B3%E3%82%B9%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScriptのリファレンス本を探す</a></li><li><small>予想を書いては消して確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20A4%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで手元用ホワイトボードを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-json/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="bigint-1"><div class="k-q">問1　次のコードで表示されるのは？　console.log(JSON.stringify({ n: Number(9007199254740993n) }));</div><button type="button">null</button><button type="button">TypeError</button><button type="button">{&quot;n&quot;:9007199254740993}</button><button type="button" data-ok>{&quot;n&quot;:9007199254740992}</button><div class="k-exp" hidden>Number では表せないので、近い値の下1桁が変わります。</div></div>
+<div class="k-quiz" data-id="bigint-2"><div class="k-q">問2　BigInt を含むオブジェクトを JSON.stringify すると？</div><button type="button" data-ok>TypeError になる</button><button type="button">null になる</button><button type="button">数値で出力される</button><button type="button">項目が省かれる</button><div class="k-exp" hidden>&#117;ndefined のように黙って省かれることはありません。</div></div>
+<div class="k-quiz" data-id="bigint-3"><div class="k-q">問3　大きな番号を JSON で正確に受け渡す形は？</div><button type="button">真偽値</button><button type="button">小数</button><button type="button" data-ok>文字列</button><button type="button">指数表記の数値</button><div class="k-exp" hidden>文字列なら桁は変わりません。</div></div>
+<div class="k-quiz" data-id="bigint-4"><div class="k-q">問4　次のコードで表示されるのは？　const o = JSON.parse(&#x27;{ &quot;id&quot;: &quot;12&quot; }&#x27;, (k, v) =&gt; k === &#x27;id&#x27; ? BigInt(v) : v); console.log(typeof o.id);</div><button type="button">number</button><button type="button">string</button><button type="button" data-ok>bigint</button><button type="button">object</button><div class="k-exp" hidden>reviver で文字列から BigInt を作り直しています。</div></div>
+<div class="k-quiz" data-id="bigint-5"><div class="k-q">問5　BigInt を文字列にして書き出した JSON を parse すると、型は？</div><button type="button">&#117;ndefined</button><button type="button">数値</button><button type="button">自動で BigInt</button><button type="button" data-ok>文字列のまま</button><div class="k-exp" hidden>型の情報は JSON に残らないので、必要なら作り直します。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>出力の形を紙に書いて比べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでA4の方眼ノートを探す</a></li><li><small>かっこの対応を色で追いたい人に</small><a href="https://www.amazon.co.jp/s?k=%E8%9B%8D%E5%85%89%E3%83%9A%E3%83%B3%20%E3%82%BB%E3%83%83%E3%83%88%206%E8%89%B2&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで多色の蛍光ペンを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-json/parse-catch/"><b>try と catch</b></a><a class="k-card" href="/js-json/error-html/"><b>先頭が &lt;</b></a><a class="k-card" href="/json-error/big-number/"><b>JSON の大きな整数で下の桁が変わる理由</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-json/circular-weakset/">← 前: WeakSet で飛ばす</a><a href="/js-json/parse-catch/">次: try と catch →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で実行した結果です。Node.js やほかのブラウザでは確かめていません。エラー文の言い回しはブラウザや版で変わることがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-json/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-json/about/">このサイトについて</a></div></div></footer>
+<script src="/js-json/assets/app.js" defer></script>
+</body>
+</html>

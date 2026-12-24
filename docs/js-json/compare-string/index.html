@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JSON.stringify でオブジェクトを比べると同じなのに false になる | JavaScriptのJSON変換ノート</title>
+<meta name="description" content="JSON.stringify はキーを並んでいる順のまま書き出します。同じ内容でも順が違うと、文字列の比較は false です。">
+<link rel="canonical" href="https://shoujikireview.com/js-json/compare-string/">
+<meta property="og:title" content="JSON.stringify でオブジェクトを比べると同じなのに false になる | JavaScriptのJSON変換ノート"><meta property="og:description" content="JSON.stringify はキーを並んでいる順のまま書き出します。同じ内容でも順が違うと、文字列の比較は false です。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-json/compare-string/">
+<link rel="icon" href="/js-json/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-json/_kit/kit.css">
+<link rel="stylesheet" href="/js-json/assets/site.css">
+<link rel="stylesheet" href="/js-json/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"JSON.stringify でオブジェクトを比べると同じなのに false になる","description":"JSON.stringify はキーを並んでいる順のまま書き出します。同じ内容でも順が違うと、文字列の比較は false です。","url":"https://shoujikireview.com/js-json/compare-string/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのJSON変換ノート","url":"https://shoujikireview.com/js-json/","description":"JSON.parse と JSON.stringify でつまずく場面を、1ページに1つずつ確かめるサイトです。字下げ、項目の選び方、日付の戻し方、循環参照、エラー文の読み方を、短いコードと表示の結果で説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"文字列にして比較 確認クイズ","url":"https://shoujikireview.com/js-json/compare-string/#drill","hasPart":[{"@type":"Question","name":"次のコードで表示されるのは？　console.log(JSON.stringify({ a: 1, b: undefined }) === JSON.stringify({ a: 1 }));","acceptedAnswer":{"@type":"Answer","text":"true"}},{"@type":"Question","name":"同じ内容の2つのオブジェクトを JSON.stringify で比べると false になりうる理由は？","acceptedAnswer":{"@type":"Answer","text":"キーの並び順も文字列に出るから"}},{"@type":"Question","name":"NaN を持つ項目と null を持つ項目は、JSON.stringify の比較でどう見える？","acceptedAnswer":{"@type":"Answer","text":"同じに見える"}},{"@type":"Question","name":"次のコードで表示されるのは？　console.log(JSON.stringify([1, 2]) === JSON.stringify([2, 1]));","acceptedAnswer":{"@type":"Answer","text":"false"}},{"@type":"Question","name":"キーの配列を2番目に渡して順をそろえる比較で、入れ子のオブジェクトに必要な注意は？","acceptedAnswer":{"@type":"Answer","text":"中のキーも配列に入れる"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-json/"},{"@type":"ListItem","position":2,"name":"文字列にする","item":"https://shoujikireview.com/js-json/katachi/"},{"@type":"ListItem","position":3,"name":"文字列にして比較","item":"https://shoujikireview.com/js-json/compare-string/"}]}</script>
+</head>
+<body data-base="/js-json/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-json/"><img src="/js-json/_kit/chars/owl.svg" alt="">JavaScriptのJSON変換ノート</a>
+  <nav class="k-nav"><a href="/js-json/katachi/">文字列にする</a><a href="/js-json/erabu/">出力を選ぶ・変える</a><a href="/js-json/modosu/">読み戻す</a><a href="/js-json/errors/">エラーを読む</a><a href="/js-json/ichiran/">索引</a><a href="/js-json/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-json/">トップ</a> › <a href="/js-json/katachi/">文字列にする</a> › 文字列にして比較</div>
+<span class="k-tag">文字列にする</span>
+<h1>JSON.stringify でオブジェクトを比べると同じなのに false になる</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-json/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">中身が同じ2つを JSON にして比べたら、違うって言われたの。</div></div><div class="k-say"><div class="k-who"><img src="/js-json/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">JSON の文字列はキーの並びまで写すのじゃ。書いた順が違えば別の文字列になる。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>JSON.stringify は<b>キーを並んでいる順のまま</b>書き出します。同じ内容でも順が違うと、文字列の比較は false です。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">コード</p><pre class="code">const a = &#123; x: 1, y: 2 &#125;;&#10;const b = &#123; y: 2, x: 1 &#125;;&#10;console.log(a === b);&#10;console.log(JSON.stringify(a) === JSON.stringify(b));&#10;console.log(JSON.stringify(b, ['x', 'y'&#93;));</pre><p class="pl">コンソールの表示</p><pre class="out">false&#10;false&#10;&#123;"x":1,"y":2&#125;</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>false</td><td>別々のオブジェクトなので一致しない</td></tr><tr><td>2</td><td>false</td><td>キーの順が違うので文字列も違う</td></tr><tr><td>3</td><td>{&quot;x&quot;:1,&quot;y&quot;:2}</td><td>キーの配列を渡すと、その順で書き出される</td></tr></table></div>
+<h2>比べる前に順をそろえる</h2>
+<p>平らなオブジェクトなら、2番目の引数にキーの配列を渡すと順がそろいます。入れ子の中のキーも配列に無ければ消えるので、深いデータは項目ごとに比べる関数を書きます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-json/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">文字列にすれば、どんなときも中身を比べられる？</div></div><div class="k-say"><div class="k-who"><img src="/js-json/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">順の違いに加え、省かれる項目もある。一致しても同じとは限らぬのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>JSONの扱いの先へ進みたい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E4%B8%AD%E7%B4%9A%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScriptの中級者向けの本を探す</a></li><li><small>本を開いたままコードを打ちたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E6%9B%B8%E8%A6%8B%E5%8F%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでブックスタンドを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-json/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="compare-string-1"><div class="k-q">問1　次のコードで表示されるのは？　console.log(JSON.stringify({ a: 1, b: &#117;ndefined }) === JSON.stringify({ a: 1 }));</div><button type="button">TypeError</button><button type="button" data-ok>true</button><button type="button">false</button><button type="button">&#117;ndefined</button><div class="k-exp" hidden>&#117;ndefined の項目は省かれるので、項目の数が違っても同じ文字列になります。</div></div>
+<div class="k-quiz" data-id="compare-string-2"><div class="k-q">問2　同じ内容の2つのオブジェクトを JSON.stringify で比べると false になりうる理由は？</div><button type="button">parse していないから</button><button type="button" data-ok>キーの並び順も文字列に出るから</button><button type="button">数値が文字列になるから</button><button type="button">毎回字下げが変わるから</button><div class="k-exp" hidden>内容が同じでも、項目を追加した順が違うと文字列が変わります。</div></div>
+<div class="k-quiz" data-id="compare-string-3"><div class="k-q">問3　NaN を持つ項目と null を持つ項目は、JSON.stringify の比較でどう見える？</div><button type="button">違って見える</button><button type="button" data-ok>同じに見える</button><button type="button">例外になる</button><button type="button">NaN の項目だけ消える</button><div class="k-exp" hidden>NaN は null と書き出されるため、区別できません。</div></div>
+<div class="k-quiz" data-id="compare-string-4"><div class="k-q">問4　次のコードで表示されるのは？　console.log(JSON.stringify([1, 2]) === JSON.stringify([2, 1]));</div><button type="button" data-ok>false</button><button type="button">true</button><button type="button">SyntaxError</button><button type="button">null</button><div class="k-exp" hidden>配列は順番そのものが内容なので、並びが違えば別の文字列です。</div></div>
+<div class="k-quiz" data-id="compare-string-5"><div class="k-q">問5　キーの配列を2番目に渡して順をそろえる比較で、入れ子のオブジェクトに必要な注意は？</div><button type="button">字下げを必ず指定する</button><button type="button">先に freeze する</button><button type="button" data-ok>中のキーも配列に入れる</button><button type="button">中のキーは自動で残る</button><div class="k-exp" hidden>キーの配列はすべての階層で使われるので、書いていない名前は中でも省かれます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>出力の形を紙に書いて比べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでA4の方眼ノートを探す</a></li><li><small>予想を書いては消して確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20A4%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで手元用ホワイトボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-json/indent-space/"><b>字下げして出力</b></a><a class="k-card" href="/js-json/indent-string/"><b>字下げの文字と上限</b></a><a class="k-card" href="/javascript-drill/"><b>JavaScriptドリル</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-json/double-stringify/">← 前: 2回の変換</a><a href="/js-json/replacer-array/">次: キーを選んで出力 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で実行した結果です。Node.js やほかのブラウザでは確かめていません。エラー文の言い回しはブラウザや版で変わることがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-json/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-json/about/">このサイトについて</a></div></div></footer>
+<script src="/js-json/assets/app.js" defer></script>
+</body>
+</html>

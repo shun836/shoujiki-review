@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JSON にすると配列の中の &#117;ndefined が null になる理由 | JavaScriptのJSON変換ノート</title>
+<meta name="description" content="配列の中の undefined・関数・空いた場所は null になります。オブジェクトの項目のように省かれることはなく、長さは変わりません。">
+<link rel="canonical" href="https://shoujikireview.com/js-json/array-null/">
+<meta property="og:title" content="JSON にすると配列の中の undefined が null になる理由 | JavaScriptのJSON変換ノート"><meta property="og:description" content="配列の中の undefined・関数・空いた場所は null になります。オブジェクトの項目のように省かれることはなく、長さは変わりません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-json/array-null/">
+<link rel="icon" href="/js-json/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-json/_kit/kit.css">
+<link rel="stylesheet" href="/js-json/assets/site.css">
+<link rel="stylesheet" href="/js-json/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"JSON にすると配列の中の undefined が null になる理由","description":"配列の中の undefined・関数・空いた場所は null になります。オブジェクトの項目のように省かれることはなく、長さは変わりません。","url":"https://shoujikireview.com/js-json/array-null/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのJSON変換ノート","url":"https://shoujikireview.com/js-json/","description":"JSON.parse と JSON.stringify でつまずく場面を、1ページに1つずつ確かめるサイトです。字下げ、項目の選び方、日付の戻し方、循環参照、エラー文の読み方を、短いコードと表示の結果で説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"配列の穴は null 確認クイズ","url":"https://shoujikireview.com/js-json/array-null/#drill","hasPart":[{"@type":"Question","name":"次のコードで表示されるのは？　const [a = 5] = JSON.parse(JSON.stringify([undefined])); console.log(a);","acceptedAnswer":{"@type":"Answer","text":"null"}},{"@type":"Question","name":"JSON.stringify が配列の undefined を省かず null にすることの利点は？","acceptedAnswer":{"@type":"Answer","text":"後ろの要素の番号がずれないから"}},{"@type":"Question","name":"読み戻した配列で、もとが undefined だった場所を v === undefined で数えたら0件。理由は？","acceptedAnswer":{"@type":"Answer","text":"その場所は null になっているから"}},{"@type":"Question","name":"次のコードで表示されるのは？　console.log(JSON.stringify([1, undefined, 3].filter(v => v !== undefined)));","acceptedAnswer":{"@type":"Answer","text":"[1,3]"}},{"@type":"Question","name":"番号を飛ばして代入した配列を JSON にするとき、大きな番号を1つ入れるとどうなる？","acceptedAnswer":{"@type":"Answer","text":"手前の空きが全部 null として書き出される"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-json/"},{"@type":"ListItem","position":2,"name":"文字列にする","item":"https://shoujikireview.com/js-json/katachi/"},{"@type":"ListItem","position":3,"name":"配列の穴は null","item":"https://shoujikireview.com/js-json/array-null/"}]}</script>
+</head>
+<body data-base="/js-json/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-json/"><img src="/js-json/_kit/chars/owl.svg" alt="">JavaScriptのJSON変換ノート</a>
+  <nav class="k-nav"><a href="/js-json/katachi/">文字列にする</a><a href="/js-json/erabu/">出力を選ぶ・変える</a><a href="/js-json/modosu/">読み戻す</a><a href="/js-json/errors/">エラーを読む</a><a href="/js-json/ichiran/">索引</a><a href="/js-json/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-json/">トップ</a> › <a href="/js-json/katachi/">文字列にする</a> › 配列の穴は null</div>
+<span class="k-tag">文字列にする</span>
+<h1>JSON にすると配列の中の &#117;ndefined が null になる理由</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-json/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">配列を JSON にしたら、入れた覚えのない null が増えたの。</div></div><div class="k-say"><div class="k-who"><img src="/js-json/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">配列は順番が大事じゃから、表せない値の場所には null が入るのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>配列の中の <b>&#117;ndefined・関数・空いた場所は null</b> になります。オブジェクトの項目のように省かれることはなく、長さは変わりません。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">コード</p><pre class="code">const arr = [1, &#117;ndefined, () =&gt; 2, 4&#93;;&#10;console.log(JSON.stringify(arr));&#10;const holes = [&#93;;&#10;holes[2&#93; = 'c';&#10;console.log(JSON.stringify(holes));&#10;console.log(JSON.parse(JSON.stringify(arr)).length);</pre><p class="pl">コンソールの表示</p><pre class="out">[1,null,null,4&#93;&#10;[null,null,"c"&#93;&#10;4</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>[1,null,null,4]</td><td>&#117;ndefined と関数の場所に null が入る</td></tr><tr><td>2</td><td>[null,null,&quot;c&quot;]</td><td>値を入れていない0番と1番も null</td></tr><tr><td>3</td><td>4</td><td>読み戻しても要素数は4のまま</td></tr></table></div>
+<h2>読み戻すと null は null のまま</h2>
+<p>null になった要素は、読み戻しても &#117;ndefined には戻りません。要素が無かったことにしたいときは、変換の前に filter で取り除きます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-json/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">null は後で消してくれるんでしょ？</div></div><div class="k-say"><div class="k-who"><img src="/js-json/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">消えぬぞ。分割代入の既定値も null には効かぬのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>JSONの扱いを基礎から読み直したい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D%20%E3%82%AA%E3%83%96%E3%82%B8%E3%82%A7%E3%82%AF%E3%83%88%20JSON&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScriptの入門書を探す</a></li><li><small>コードと出力を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-json/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="array-null-1"><div class="k-q">問1　次のコードで表示されるのは？　const [a = 5] = JSON.parse(JSON.stringify([&#117;ndefined])); console.log(a);</div><button type="button">0</button><button type="button" data-ok>null</button><button type="button">5</button><button type="button">&#117;ndefined</button><div class="k-exp" hidden>読み戻した値は null で、既定値は &#117;ndefined のときだけ使われます。</div></div>
+<div class="k-quiz" data-id="array-null-2"><div class="k-q">問2　JSON.stringify が配列の &#117;ndefined を省かず null にすることの利点は？</div><button type="button">文字数が減るから</button><button type="button">型が文字列になるから</button><button type="button" data-ok>後ろの要素の番号がずれないから</button><button type="button">parse が速くなるから</button><div class="k-exp" hidden>省くと2番目以降の位置が変わり、番号で対応を取るデータが崩れます。</div></div>
+<div class="k-quiz" data-id="array-null-3"><div class="k-q">問3　読み戻した配列で、もとが &#117;ndefined だった場所を v === &#117;ndefined で数えたら0件。理由は？</div><button type="button">文字列 &#117;ndefined になったから</button><button type="button" data-ok>その場所は null になっているから</button><button type="button">配列が短くなったから</button><button type="button">0 になったから</button><div class="k-exp" hidden>null と &#117;ndefined は === では一致しません。</div></div>
+<div class="k-quiz" data-id="array-null-4"><div class="k-q">問4　次のコードで表示されるのは？　console.log(JSON.stringify([1, &#117;ndefined, 3].filter(v =&gt; v !== &#117;ndefined)));</div><button type="button" data-ok>[1,3]</button><button type="button">[1,&#117;ndefined,3]</button><button type="button">[1,3,null]</button><button type="button">[1,null,3]</button><div class="k-exp" hidden>変換の前に取り除くので、null は入りません。</div></div>
+<div class="k-quiz" data-id="array-null-5"><div class="k-q">問5　番号を飛ばして代入した配列を JSON にするとき、大きな番号を1つ入れるとどうなる？</div><button type="button">例外になる</button><button type="button" data-ok>手前の空きが全部 null として書き出される</button><button type="button">空きは省かれる</button><button type="button">番号がキーになる</button><div class="k-exp" hidden>配列は長さの分だけ書き出されます。番号の飛んだ対応表にはオブジェクトが向きます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>記号やかっこを打ち間違える人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li><li><small>出力の形を紙に書いて比べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでA4の方眼ノートを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-json/double-stringify/"><b>2回の変換</b></a><a class="k-card" href="/js-json/compare-string/"><b>文字列にして比較</b></a><a class="k-card" href="/javascript-drill/"><b>JavaScriptドリル</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-json/top-undefined/">← 前: 戻り値が &#117;ndefined</a><a href="/js-json/double-stringify/">次: 2回の変換 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で実行した結果です。Node.js やほかのブラウザでは確かめていません。エラー文の言い回しはブラウザや版で変わることがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-json/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-json/about/">このサイトについて</a></div></div></footer>
+<script src="/js-json/assets/app.js" defer></script>
+</body>
+</html>

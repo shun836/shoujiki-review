@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Object.fromEntries で同じ名前が消える｜最後の値だけ残る | JavaScriptのURLとURLSearchParamsノート</title>
+<meta name="description" content="Object.fromEntries では、同じ名前は最後の値だけが残ります。一方 get は最初の値を返します。">
+<link rel="canonical" href="https://shoujikireview.com/js-url/from-entries/">
+<meta property="og:title" content="Object.fromEntries で同じ名前が消える｜最後の値だけ残る | JavaScriptのURLとURLSearchParamsノート"><meta property="og:description" content="Object.fromEntries では、同じ名前は最後の値だけが残ります。一方 get は最初の値を返します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-url/from-entries/">
+<link rel="icon" href="/js-url/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-url/_kit/kit.css">
+<link rel="stylesheet" href="/js-url/assets/site.css">
+<link rel="stylesheet" href="/js-url/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Object.fromEntries で同じ名前が消える｜最後の値だけ残る","description":"Object.fromEntries では、同じ名前は最後の値だけが残ります。一方 get は最初の値を返します。","url":"https://shoujikireview.com/js-url/from-entries/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのURLとURLSearchParamsノート","url":"https://shoujikireview.com/js-url/","description":"URL オブジェクトと URLSearchParams でつまずく場面を、1ページに1つずつ確かめるサイトです。部品の読み取り、項目の追加と削除、同じ名前、空白と +、相対の指定を、短いコードと表示の結果で説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"オブジェクトに変える 確認クイズ","url":"https://shoujikireview.com/js-url/from-entries/#drill","hasPart":[{"@type":"Question","name":"コンソールに表示されるのは？　console.log(Object.keys(Object.fromEntries(new URLSearchParams('a=1&b=2&a=3'))).join());","acceptedAnswer":{"@type":"Answer","text":"a,b"}},{"@type":"Question","name":"size=S&size=M を Object.fromEntries でまとめた後、size はどうなる？","acceptedAnswer":{"@type":"Answer","text":"M だけになる"}},{"@type":"Question","name":"複数選択の項目 size と、1つだけの項目 q があるクエリをオブジェクトにしたい。抜けの無い方法は？","acceptedAnswer":{"@type":"Answer","text":"まとめた後、size は getAll の結果で入れ直す"}},{"@type":"Question","name":"コンソールに表示されるのは？　console.log(typeof Object.fromEntries(new URLSearchParams('n=5')).n);","acceptedAnswer":{"@type":"Answer","text":"string"}},{"@type":"Question","name":"同じクエリに id が2回あるとき、get で読む側とオブジェクトで読む側が別々の処理だと何が起きる？","acceptedAnswer":{"@type":"Answer","text":"2つの処理が違う id を使う"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-url/"},{"@type":"ListItem","position":2,"name":"同じ名前の項目","item":"https://shoujikireview.com/js-url/kasanari/"},{"@type":"ListItem","position":3,"name":"オブジェクトに変える","item":"https://shoujikireview.com/js-url/from-entries/"}]}</script>
+</head>
+<body data-base="/js-url/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-url/"><img src="/js-url/_kit/chars/owl.svg" alt="">JavaScriptのURLとURLSearchParamsノート</a>
+  <nav class="k-nav"><a href="/js-url/yomu/">URL を読み取る</a><a href="/js-url/kasanari/">同じ名前の項目</a><a href="/js-url/kakikae/">クエリを書きかえる</a><a href="/js-url/kumi/">組み立てと相対指定</a><a href="/js-url/moji/">空白と記号の変換</a><a href="/js-url/ichiran/">索引</a><a href="/js-url/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-url/">トップ</a> › <a href="/js-url/kasanari/">同じ名前の項目</a> › オブジェクトに変える</div>
+<span class="k-tag">同じ名前の項目</span>
+<h1>Object.fromEntries で同じ名前が消える｜最後の値だけ残る</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-url/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">クエリをオブジェクトにしたら、選んだ色が1つしか残らないの。</div></div><div class="k-say"><div class="k-who"><img src="/js-url/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">オブジェクトは同じ名前の項目を1つしか持てぬ。後の値で上書きされるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>Object.fromEntries では、同じ名前は最後の値だけが残ります</b>。一方 get は最初の値を返します。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">コード</p><pre class="code">const p = new URLSearchParams('color=red&amp;color=blue');&#10;const o = Object.fromEntries(p);&#10;console.log(o.color);&#10;console.log(p.get('color'));</pre><p class="pl">コンソールの表示</p><pre class="out">blue&#10;red</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>blue</td><td>後から来た値で上書き</td></tr><tr><td>2</td><td>red</td><td>get は最初の値</td></tr></table></div>
+<h2>2つの読み方は結果が違う</h2>
+<p>同じクエリでも、get とオブジェクト化では別の値になります。チェックボックスのように複数選べる項目があるページでは、まとめてオブジェクトにせず、その項目だけ getAll で取り出します。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-url/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">値が1つずつのクエリなら、fromEntries を使っていい？</div></div><div class="k-say"><div class="k-who"><img src="/js-url/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">よいぞ。ただし値はすべて文字列のままじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>オブジェクトと配列の違いを整理したい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E3%82%AA%E3%83%96%E3%82%B8%E3%82%A7%E3%82%AF%E3%83%88%20%E9%85%8D%E5%88%97%20%E8%A7%A3%E8%AA%AC%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでオブジェクトと配列の解説書を探す</a></li><li><small>通信とURLの流れを紙に図で書きたい人に</small><a href="https://www.amazon.co.jp/s?k=%E6%96%B9%E7%9C%BC%E3%83%8E%E3%83%BC%E3%83%88%20A4&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでA4の方眼ノートを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-url/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="from-entries-1"><div class="k-q">問1　コンソールに表示されるのは？　console.log(Object.keys(Object.fromEntries(new URLSearchParams(&#x27;a=1&amp;b=2&amp;a=3&#x27;))).join());</div><button type="button" data-ok>a,b</button><button type="button">b,a</button><button type="button">a,b,a</button><button type="button">1,2,3</button><div class="k-exp" hidden>名前 a は上書きされるだけで、位置は最初に現れたところのままです。</div></div>
+<div class="k-quiz" data-id="from-entries-2"><div class="k-q">問2　size=S&amp;size=M を Object.fromEntries でまとめた後、size はどうなる？</div><button type="button">S だけになる</button><button type="button">&#x27;S,M&#x27; の文字列になる</button><button type="button" data-ok>M だけになる</button><button type="button">S と M の配列になる</button><div class="k-exp" hidden>組を順に代入するので、後の M が残ります。配列にはまとまりません。</div></div>
+<div class="k-quiz" data-id="from-entries-3"><div class="k-q">問3　複数選択の項目 size と、1つだけの項目 q があるクエリをオブジェクトにしたい。抜けの無い方法は？</div><button type="button">sort してから fromEntries する</button><button type="button" data-ok>まとめた後、size は getAll の結果で入れ直す</button><button type="button">get を2回呼んで足す</button><button type="button">size を has で調べる</button><div class="k-exp" hidden>getAll は同じ名前の値をすべて配列で返します。</div></div>
+<div class="k-quiz" data-id="from-entries-4"><div class="k-q">問4　コンソールに表示されるのは？　console.log(typeof Object.fromEntries(new URLSearchParams(&#x27;n=5&#x27;)).n);</div><button type="button">object</button><button type="button">&#117;ndefined</button><button type="button">number</button><button type="button" data-ok>string</button><div class="k-exp" hidden>オブジェクトに変えても、値は文字列のままです。</div></div>
+<div class="k-quiz" data-id="from-entries-5"><div class="k-q">問5　同じクエリに id が2回あるとき、get で読む側とオブジェクトで読む側が別々の処理だと何が起きる？</div><button type="button">両方とも null になる</button><button type="button">必ず例外で止まる</button><button type="button">両方とも最後の値になる</button><button type="button" data-ok>2つの処理が違う id を使う</button><div class="k-exp" hidden>get は最初、fromEntries は最後を採るので、食い違いに気づきにくくなります。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>出力を消して何度も予想したい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%83%9C%E3%83%BC%E3%83%89%20A4%20%E5%8D%93%E4%B8%8A&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで手元用ホワイトボードを探す</a></li><li><small>記号やかっこを打ち間違える人に</small><a href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%20%E6%9C%89%E7%B7%9A%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E9%85%8D%E5%88%97&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで日本語配列キーボードを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-url/get-all/"><b>getAll で全部取る</b></a><a class="k-card" href="/javascript-drill/lessons/object-keys/"><b>オブジェクトのキー (JavaScriptドリル)</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-url/entries-loop/">← 前: 全部の項目を読む</a><a href="/js-url/get-all/">次: getAll で全部取る →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で実行した結果です。Node.js やほかのブラウザでは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-url/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-url/about/">このサイトについて</a></div></div></footer>
+<script src="/js-url/assets/app.js" defer></script>
+</body>
+</html>

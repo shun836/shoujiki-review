@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>setterで値を確かめる｜同じ名前に代入すると無限に呼ばれる | JavaScriptのクラスの書き方ノート</title>
+<meta name="description" content="setter の中で同じ名前に代入すると自分を呼び続けて RangeError になります。#age のような別の名前に保存します。">
+<link rel="canonical" href="https://shoujikireview.com/js-class/setter/">
+<meta property="og:title" content="setterで値を確かめる｜同じ名前に代入すると無限に呼ばれる | JavaScriptのクラスの書き方ノート"><meta property="og:description" content="setter の中で同じ名前に代入すると自分を呼び続けて RangeError になります。#age のような別の名前に保存します。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/js-class/setter/">
+<link rel="icon" href="/js-class/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/js-class/_kit/kit.css">
+<link rel="stylesheet" href="/js-class/assets/site.css">
+<link rel="stylesheet" href="/js-class/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"setterで値を確かめる｜同じ名前に代入すると無限に呼ばれる","description":"setter の中で同じ名前に代入すると自分を呼び続けて RangeError になります。#age のような別の名前に保存します。","url":"https://shoujikireview.com/js-class/setter/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"JavaScriptのクラスの書き方ノート","url":"https://shoujikireview.com/js-class/","description":"class でつまずく場面を、1ページに1つずつ確かめるサイトです。constructor、継承と super、static、# の付いた項目、getter と setter、メソッドを渡したときを、短いコードと表示の結果で説明します。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"setter 確認クイズ","url":"https://shoujikireview.com/js-class/setter/#drill","hasPart":[{"@type":"Question","name":"次のコードで表示されるのは？　class S { #v = 1; set v(x) { this.#v = x * 2; } get v() { return this.#v; } } const s = new S(); s.v = 5; console.log(s.v);","acceptedAnswer":{"@type":"Answer","text":"10"}},{"@type":"Question","name":"set price(v) の中で this.price = v と書くと RangeError になる理由は？","acceptedAnswer":{"@type":"Answer","text":"代入が同じ setter を呼び直すから"}},{"@type":"Question","name":"setter を作ったのに、読むと undefined になる。足りないものは？","acceptedAnswer":{"@type":"Answer","text":"同じ名前の getter"}},{"@type":"Question","name":"次のコードの表示の順は？　class W { set n(x) { this._n = x; } } const w = new W(); w.n = 4; console.log(w.n); console.log(w._n);","acceptedAnswer":{"@type":"Answer","text":"undefined → 4"}},{"@type":"Question","name":"set の引数の数の決まりは？","acceptedAnswer":{"@type":"Answer","text":"ちょうど1つ"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/js-class/"},{"@type":"ListItem","position":2,"name":"getterとstatic","item":"https://shoujikireview.com/js-class/member/"},{"@type":"ListItem","position":3,"name":"setter","item":"https://shoujikireview.com/js-class/setter/"}]}</script>
+</head>
+<body data-base="/js-class/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/js-class/"><img src="/js-class/_kit/chars/owl.svg" alt="">JavaScriptのクラスの書き方ノート</a>
+  <nav class="k-nav"><a href="/js-class/kihon/">classの基本</a><a href="/js-class/member/">getterとstatic</a><a href="/js-class/private/">#の付いた項目</a><a href="/js-class/keishou/">継承とsuper</a><a href="/js-class/watasu/">メソッドを渡す</a><a href="/js-class/ichiran/">索引</a><a href="/js-class/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/js-class/">トップ</a> › <a href="/js-class/member/">getterとstatic</a> › setter</div>
+<span class="k-tag">getterとstatic</span>
+<h1>setterで値を確かめる｜同じ名前に代入すると無限に呼ばれる</h1>
+<div class="k-meta"><span>練習問題つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-class/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">set age の中で this.age = v と書いたら、RangeError が出たの。</div></div><div class="k-say"><div class="k-who"><img src="/js-class/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">それは setter が自分をまた呼んでおる。保存先の名前を変えるのじゃ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b>setter の中で<b>同じ名前に代入すると自分を呼び続けて RangeError</b> になります。#age のような別の名前に保存します。</div>
+<h2>動かして確かめるコード</h2>
+<p class="pl">コード (普通の script で実行)</p><pre class="code">class Bad &#123;&#10;  set age(v) &#123; this.age = v; &#125;&#10;&#125;&#10;class Good &#123;&#10;  #age = 0;&#10;  set age(v) &#123; if (v &gt;= 0) this.#age = v; &#125;&#10;  get age() &#123; return this.#age; &#125;&#10;&#125;&#10;try &#123; new Bad().age = 1; &#125; catch (e) &#123; console.log(e.name); &#125;&#10;const g = new Good();&#10;g.age = 8;&#10;g.age = -3;&#10;console.log(g.age);</pre><p class="pl">コンソールの表示</p><pre class="out">RangeError&#10;8</pre>
+<h2>表示の1行ずつの意味</h2>
+<div class="k-table"><table><tr><th>順</th><th>表示</th><th>読み取れること</th></tr><tr><td>1</td><td>RangeError</td><td>呼び出しが重なりすぎて止まる</td></tr><tr><td>2</td><td>8</td><td>負の値は保存されず、8のまま</td></tr></table></div>
+<h2>入り口でまとめて確かめる</h2>
+<p>setter を通る代入はすべて同じ確認を受けます。黙って無視すると気づきにくいので、受け付けない値では throw する作りも考えます。</p>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/js-class/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">g.age(8) のように呼ぶの？</div></div><div class="k-say"><div class="k-who"><img src="/js-class/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">代入の形 g.age = 8 で呼ぶのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>項目や getter の使い分けを調べたい人に</small><a href="https://www.amazon.co.jp/s?k=JavaScript%20%E9%80%86%E5%BC%95%E3%81%8D%20%E6%9C%AC&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでJavaScriptの逆引き本を探す</a></li><li><small>親と子の処理を付せんで並べたい人に</small><a href="https://www.amazon.co.jp/s?k=%E4%BB%98%E7%AE%8B%20%E6%AD%A3%E6%96%B9%E5%BD%A2%2075mm&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonで正方形の付せんを探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/js-class/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="setter-1"><div class="k-q">問1　次のコードで表示されるのは？　class S { #v = 1; set v(x) { this.#v = x * 2; } get v() { return this.#v; } } const s = new S(); s.v = 5; console.log(s.v);</div><button type="button">5</button><button type="button">20</button><button type="button">1</button><button type="button" data-ok>10</button><div class="k-exp" hidden>代入で setter が1回動き、2倍が保存されます。読むときは倍にしません。</div></div>
+<div class="k-quiz" data-id="setter-2"><div class="k-q">問2　set price(v) の中で this.price = v と書くと RangeError になる理由は？</div><button type="button">getter が優先されるから</button><button type="button">price が定数だから</button><button type="button" data-ok>代入が同じ setter を呼び直すから</button><button type="button">v が数値でないから</button><div class="k-exp" hidden>呼び出しが積み重なって上限を超えます。</div></div>
+<div class="k-quiz" data-id="setter-3"><div class="k-q">問3　setter を作ったのに、読むと &#117;ndefined になる。足りないものは？</div><button type="button">constructor の return</button><button type="button" data-ok>同じ名前の getter</button><button type="button">2つ目の setter</button><button type="button">static の指定</button><div class="k-exp" hidden>setter だけでは読み取りの方法がありません。</div></div>
+<div class="k-quiz" data-id="setter-4"><div class="k-q">問4　次のコードの表示の順は？　class W { set n(x) { this._n = x; } } const w = new W(); w.n = 4; console.log(w.n); console.log(w._n);</div><button type="button">&#117;ndefined → &#117;ndefined</button><button type="button">4 → 4</button><button type="button">4 → &#117;ndefined</button><button type="button" data-ok>&#117;ndefined → 4</button><div class="k-exp" hidden>getter が無い n を読むと &#117;ndefined で、値は _n にあります。</div></div>
+<div class="k-quiz" data-id="setter-5"><div class="k-q">問5　set の引数の数の決まりは？</div><button type="button" data-ok>ちょうど1つ</button><button type="button">2つ以上が必要</button><button type="button">0個でもよい</button><button type="button">決まりは無い</button><div class="k-exp" hidden>代入の右辺が1つ渡されます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>コードと実行結果を並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li><li><small>本を開いたままコードを打ちたい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%96%E3%83%83%E3%82%AF%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89%20%E6%9B%B8%E8%A6%8B%E5%8F%B0&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでブックスタンドを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/js-class/getter-only/"><b>読み取り専用</b></a><a class="k-card" href="/js-class/static-method/"><b>staticメソッド</b></a><a class="k-card" href="/javascript-drill/lessons/object-keys/"><b>オブジェクトのキー一覧 (JavaScriptドリル)</b><small>姉妹サイト</small></a></div>
+<div class="k-pager"><a href="/js-class/getter/">← 前: getter</a><a href="/js-class/getter-only/">次: 読み取り専用 →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li>コードと表示の結果は当サイトで用意し、ブラウザで実行して確かめました。</li><li>コードの表示は、Windows 版の Microsoft Edge で実行した結果です。Node.js やほかのブラウザでは確かめていません。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/js-class/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/js-class/about/">このサイトについて</a></div></div></footer>
+<script src="/js-class/assets/app.js" defer></script>
+</body>
+</html>

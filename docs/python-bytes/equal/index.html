@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythonでb&quot;a&quot; == &quot;a&quot; がFalseになる理由と比べ方 | Pythonのbytesと文字の変換 1場面1ページ</title>
+<meta name="description" content="data == b&quot;OK&quot; か data.decode() == &quot;OK&quot; で比べます。型が違うと例外なしで False になります。">
+<link rel="canonical" href="https://shoujikireview.com/python-bytes/equal/">
+<meta property="og:title" content="Pythonでb&quot;a&quot; == &quot;a&quot; がFalseになる理由と比べ方 | Pythonのbytesと文字の変換 1場面1ページ"><meta property="og:description" content="data == b&quot;OK&quot; か data.decode() == &quot;OK&quot; で比べます。型が違うと例外なしで False になります。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujikireview.com/python-bytes/equal/">
+<link rel="icon" href="/python-bytes/_kit/chars/owl.svg">
+<link rel="stylesheet" href="/python-bytes/_kit/kit.css">
+<link rel="stylesheet" href="/python-bytes/assets/site.css">
+<link rel="stylesheet" href="/python-bytes/assets/extra.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pythonでb\"a\" == \"a\" がFalseになる理由と比べ方","description":"data == b\"OK\" か data.decode() == \"OK\" で比べます。型が違うと例外なしで False になります。","url":"https://shoujikireview.com/python-bytes/equal/","inLanguage":"ja","isAccessibleForFree":true,"dateModified":"2026-12-24","isPartOf":{"@type":"Course","name":"Pythonのbytesと文字の変換 1場面1ページ","url":"https://shoujikireview.com/python-bytes/","description":"encode と decode、バイト数、errors の指定、16進、整数との変換、バイト順を、困る場面ごとに1ページで説明します。例は Python 3.12 で実行した出力つきです。","provider":{"@type":"Organization","name":"正直レビュー","url":"https://shoujikireview.com/"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"bytesと文字列の比較 確認クイズ","url":"https://shoujikireview.com/python-bytes/equal/#drill","hasPart":[{"@type":"Question","name":"print(b\"OK\" == \"OK\") の表示は？","acceptedAnswer":{"@type":"Answer","text":"False"}},{"@type":"Question","name":"print(\"yes\" in [b\"yes\", b\"no\"]) の表示は？","acceptedAnswer":{"@type":"Answer","text":"False"}},{"@type":"Question","name":"d = dict([(b\"k\", 1)]); print(d.get(\"k\")) の表示は？","acceptedAnswer":{"@type":"Answer","text":"None"}},{"@type":"Question","name":"b\"abc\".startswith(\"a\") を実行すると起きる例外は？","acceptedAnswer":{"@type":"Answer","text":"TypeError"}},{"@type":"Question","name":"print(b\"OK\\r\\n\" == b\"OK\") の表示は？","acceptedAnswer":{"@type":"Answer","text":"False"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://shoujikireview.com/python-bytes/"},{"@type":"ListItem","position":2,"name":"strとbytesの基本","item":"https://shoujikireview.com/python-bytes/kihon/"},{"@type":"ListItem","position":3,"name":"bytesと文字列の比較","item":"https://shoujikireview.com/python-bytes/equal/"}]}</script>
+</head>
+<body data-base="/python-bytes/">
+<header class="k-head"><div class="k-head-in">
+  <a class="k-logo" href="/python-bytes/"><img src="/python-bytes/_kit/chars/owl.svg" alt="">Pythonのbytesと文字の変換 1場面1ページ</a>
+  <nav class="k-nav"><a href="/python-bytes/kihon/">strとbytesの基本</a><a href="/python-bytes/nagasa/">長さと区切り</a><a href="/python-bytes/errors/">errorsの指定とBOM</a><a href="/python-bytes/suuchi/">16進・整数・バイト順</a><a href="/python-bytes/ichiran/">索引</a><a href="/python-bytes/review/">復習</a><a href="/">正直レビュー</a></nav>
+</div></header>
+<div class="k-pr">PR・広告を含みます</div>
+<main>
+<div class="k-crumb"><a href="/python-bytes/">トップ</a> › <a href="/python-bytes/kihon/">strとbytesの基本</a> › bytesと文字列の比較</div>
+<span class="k-tag">strとbytesの基本</span>
+<h1>Pythonでb&quot;a&quot; == &quot;a&quot; がFalseになる理由と比べ方</h1>
+<div class="k-meta"><span>Python 3.12 で動作を確認</span><span>出典つき</span><span>更新 2026年12月24日</span></div>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-bytes/_kit/chars/rabbit-think.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">受信した b&quot;OK&quot; を &quot;OK&quot; と比べたのに、ずっと一致しないの。</div></div><div class="k-say"><div class="k-who"><img src="/python-bytes/_kit/chars/owl.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">bytes と str は、中身が似ていても等しくならぬのじゃ。型をそろえて比べるぞ。</div></div></div>
+<div class="k-answer"><b class="k-lbl">結論</b><b>data == b&quot;OK&quot;</b> か <b>data.decode() == &quot;OK&quot;</b> で比べます。型が違うと例外なしで False になります。</div>
+<h2>型が違うと False</h2>
+<p class="pl">比べるコード</p><pre class="code">data = b"OK"&#10;print(data == "OK")&#10;print(data == b"OK")&#10;print(data.decode("ascii") == "OK")</pre><p class="pl">画面の出力</p><pre class="out">False&#10;True&#10;True</pre>
+<ul><li>受信値の確認では、比べる前に print(repr(data)) で中身を見ると改行の混入に気づけます</li><li>startswith や in に渡す値も bytes にそろえます</li></ul>
+<div class="k-talk"><div class="k-say k-r"><div class="k-who"><img src="/python-bytes/_kit/chars/rabbit.svg" alt=""><span class="k-name">ミミ</span></div><div class="k-bubble">例外が出ないなら、どこで気づけるの？</div></div><div class="k-say"><div class="k-who"><img src="/python-bytes/_kit/chars/owl-happy.svg" alt=""><span class="k-name">ふくろう先生</span></div><div class="k-bubble">if の中が一度も動かぬ形で現れる。type を表示して確かめるのじゃ。</div></div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>書き方をすぐ引きたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E9%80%86%E5%BC%95%E3%81%8D%20%E3%83%AC%E3%82%B7%E3%83%94&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の逆引き本を探す</a></li><li><small>Python の基礎から確かめたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%85%A5%E9%96%80%20%E6%9B%B8%E7%B1%8D&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython 入門書を探す</a></li></ul></aside>
+<h2 id="drill">確認クイズ (5問)</h2><p class="hint">間違えた問題は<a href="/python-bytes/review/">復習ページ</a>に入ります (この端末のブラウザにだけ保存)。</p><div class="k-quiz" data-id="equal-1"><div class="k-q">問1　print(b&quot;OK&quot; == &quot;OK&quot;) の表示は？</div><button type="button">True</button><button type="button" data-ok>False</button><button type="button">TypeError になる</button><div class="k-exp" hidden>比較は例外にならず、型が違うので等しくありません。</div></div>
+<div class="k-quiz" data-id="equal-2"><div class="k-q">問2　print(&quot;yes&quot; in [b&quot;yes&quot;, b&quot;no&quot;]) の表示は？</div><button type="button">TypeError になる</button><button type="button" data-ok>False</button><button type="button">True</button><div class="k-exp" hidden>in も == で調べるため、str は bytes の一覧に見つかりません。</div></div>
+<div class="k-quiz" data-id="equal-3"><div class="k-q">問3　d = dict([(b&quot;k&quot;, 1)]); print(d.get(&quot;k&quot;)) の表示は？</div><button type="button" data-ok>None</button><button type="button">1</button><button type="button">KeyError になる</button><div class="k-exp" hidden>辞書のキーでも b&quot;k&quot; と &quot;k&quot; は別物です。</div></div>
+<div class="k-quiz" data-id="equal-4"><div class="k-q">問4　b&quot;abc&quot;.startswith(&quot;a&quot;) を実行すると起きる例外は？</div><button type="button">ValueError</button><button type="button" data-ok>TypeError</button><button type="button">例外なしで False</button><div class="k-exp" hidden>bytes のメソッドに渡す引数は、bytes などである必要があります。</div></div>
+<div class="k-quiz" data-id="equal-5"><div class="k-q">問5　print(b&quot;OK\r\n&quot; == b&quot;OK&quot;) の表示は？</div><button type="button">True</button><button type="button" data-ok>False</button><button type="button">TypeError になる</button><div class="k-exp" hidden>型が同じでも、行末の2バイトが残っていると一致しません。strip してから比べます。</div></div>
+<aside class="k-shop"><p class="k-shop-h">この場面で使う物<span class="k-pr-s">PR</span></p><ul><li><small>手を動かして覚えたい人に</small><a href="https://www.amazon.co.jp/s?k=Python%20%E5%95%8F%E9%A1%8C%E9%9B%86%20%E6%BC%94%E7%BF%92&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">AmazonでPython の問題集を探す</a></li><li><small>出力とコードを並べて見たい人に</small><a href="https://www.amazon.co.jp/s?k=%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%BC%2015.6%E3%82%A4%E3%83%B3%E3%83%81&amp;tag=review-shoujiki-22" rel="sponsored nofollow noopener" target="_blank">Amazonでモバイルモニターを探す</a></li></ul></aside>
+<h2>関連ページ</h2><div class="k-cards"><a class="k-card" href="/python-bytes/str-bytes-mix/"><b>strとbytesは足せない</b></a><a class="k-card" href="/python-bytes/index/"><b>添字は数値になる</b></a></div>
+<div class="k-pager"><a href="/python-bytes/str-bytes-mix/">← 前: strとbytesは足せない</a><a href="/python-bytes/str-repr/">次: b&#x27;...&#x27;が文字に残る →</a></div>
+<div class="k-source"><b>このページの確かめ方</b><ul><li><a href="https://docs.python.org/ja/3.12/library/stdtypes.html" rel="noopener">Python 3.12 ドキュメント 組み込み型</a> (2026年12月24日に確認)</li><li>出力は Windows の Python 3.12 で実行した結果です。ほかの版では違うことがあります。</li><li>非公式のまとめです</li></ul></div>
+</main>
+<footer class="k-foot"><div class="k-foot-in"><img src="/python-bytes/_kit/chars/owl.svg" alt="">
+<div>運営: <a href="/">正直レビュー</a> (慶應義塾大学環境情報学部卒業)。Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。<br>キャラクター: ふくろう先生・うさぎのミミ (当サイトのオリジナル) ・ <a href="/python-bytes/about/">このサイトについて</a></div></div></footer>
+<script src="/python-bytes/assets/app.js" defer></script>
+</body>
+</html>
